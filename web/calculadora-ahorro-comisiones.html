@@ -6,7 +6,7 @@
 <title>Calculadora de ahorro frente a Booksy, Fresha y Treatwell | Mecha</title>
 <meta name="description" content="Calcula en 30 segundos cuánto te cuestan al mes Booksy, Fresha o Treatwell con sus tarifas públicas y compáralo con la cuota fija de Mecha." />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#070a14" />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="canonical" href="https://www.mechaa.es/calculadora-ahorro-comisiones" />
 
 <meta property="og:type" content="website" />
@@ -20,11 +20,6 @@
 <meta name="twitter:image" content="https://www.mechaa.es/og-image.jpg" />
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
 <link rel="stylesheet" href="assets/directorio.css" />
 
 <script type="application/ld+json">
@@ -57,7 +52,7 @@
 <style>
   .calc-wrap { max-width: 960px; margin: 0 auto; padding: 20px 0 60px; }
   .calc-hero { text-align: center; margin-bottom: 36px; }
-  .calc-hero h1 { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-size: clamp(28px, 4.5vw, 42px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 10px; }
+  .calc-hero h1 { font-family: var(--d-titular); font-size: clamp(28px, 4.5vw, 42px); font-weight: 600; letter-spacing: -0.03em; margin: 0 0 10px; }
   .calc-hero h1 .em { background: var(--d-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .calc-hero p { font-size: 17px; color: var(--d-text-sec); max-width: 680px; margin: 0 auto; line-height: 1.6; }
 
@@ -65,17 +60,17 @@
   @media (max-width: 840px) { .calc-grid { grid-template-columns: 1fr; } }
 
   .calc-card { background: var(--d-card); border: 1px solid var(--d-border); border-radius: var(--d-r-lg); padding: 26px; }
-  .calc-card h2 { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-size: 20px; font-weight: 700; margin: 0 0 20px; }
+  .calc-card h2 { font-family: var(--d-titular); font-size: 20px; font-weight: 600; margin: 0 0 20px; }
 
   .slider-group { margin-bottom: 22px; }
   .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 14.5px; font-weight: 600; }
-  .slider-val { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-size: 19px; font-weight: 800; color: var(--d-fuego-hi); }
+  .slider-val { font-family: var(--d-titular); font-size: 19px; font-weight: 600; color: var(--d-fuego-hi); }
   .slider-input { width: 100%; height: 6px; border-radius: 999px; background: var(--d-border); -webkit-appearance: none; appearance: none; outline: none; cursor: pointer; }
   .slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--d-fuego-hi); cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
   .slider-hint { font-size: 12.5px; color: var(--d-text-ter); margin-top: 4px; }
 
   .res-box { background: var(--d-card-hi); border: 1px solid var(--d-border-hi); border-radius: var(--d-r-lg); padding: 24px; text-align: center; }
-  .res-big { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-size: clamp(34px, 5vw, 48px); font-weight: 800; color: #1a7f37; letter-spacing: -0.03em; margin: 10px 0; }
+  .res-big { font-family: var(--d-titular); font-size: clamp(34px, 5vw, 48px); font-weight: 600; color: #1a7f37; letter-spacing: -0.03em; margin: 10px 0; }
   .res-sub { font-size: 14px; color: var(--d-text-sec); margin-bottom: 24px; }
 
   .cmp-bars { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
@@ -84,17 +79,17 @@
   .cmp-track { width: 100%; height: 12px; border-radius: 6px; background: rgba(0,0,0,0.06); overflow: hidden; }
   .cmp-fill { height: 100%; border-radius: 6px; transition: width 0.3s ease; }
   .fill-mecha { background: #1a7f37; }
-  .fill-fresha { background: #e0340e; }
+  .fill-fresha { background: #D83A00; }
   .fill-booksy { background: #d97706; }
   .fill-treatwell { background: #dc2626; }
 
-  .calc-cta-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 15px; border-radius: var(--d-r-md); background: var(--d-grad); color: #fff; font-weight: 700; font-size: 15.5px; text-decoration: none; box-shadow: 0 4px 14px rgba(224,52,14,.25); }
+  .calc-cta-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 15px; border-radius: var(--d-r-md); background: var(--d-grad); color: #fff; font-weight: 600; font-size: 15.5px; text-decoration: none; box-shadow:none; }
   .calc-cta-btn:hover { filter: brightness(1.05); }
 
   .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 14px; }
   .breakdown-table th, .breakdown-table td { padding: 10px 12px; border-bottom: 1px solid var(--d-border); text-align: left; }
-  .breakdown-table th { font-weight: 700; color: var(--d-text); }
-  .breakdown-table td.money { text-align: right; font-weight: 700; }
+  .breakdown-table th { font-weight: 600; color: var(--d-text); }
+  .breakdown-table td.money { text-align: right; font-weight: 600; }
 </style>
 </head>
 <body class="directorio">
@@ -102,14 +97,8 @@
 <header class="d-top">
   <div class="d-wrap d-top-in">
     <a class="d-logo" href="/" aria-label="Mecha, inicio">
-      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-        <defs><linearGradient id="mGradCalc" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stop-color="#e0340e" /><stop offset=".5" stop-color="#ff7a2e" /><stop offset="1" stop-color="#ffcf4a" />
-        </linearGradient></defs>
-        <path d="M22.5 3.5c-1 5.5 2.5 8 3 12.5.4 3.4-1.8 5.6-4.2 5.6-2 0-3.3-1.4-3.3-3.3 0-1.6 1-2.8 1-4.4-3.2 2-6.5 5.6-6.5 11.2a9.5 9.5 0 0 0 19 .3c0-6.4-4.6-10.4-7-16.2-.6-1.5-1.2-3.4-2-5.7Z" fill="url(#mGradCalc)" />
-        <path d="M21.8 22.5c-.4 2.6-2.6 3.8-2.4 6.2.15 1.9 1.5 3.1 3.1 3.1 1.9 0 3.3-1.4 3.3-3.4 0-2.8-2-4.3-4-5.9Z" fill="#fffdfb" opacity=".92" />
-      </svg>
-      <span class="nm">Mecha<span class="dot" style="color:#f4501e">.</span></span>
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 60V27C7 15 14 8 22 8c6 0 10 3 12 8 3-5 7-8 13-8 7 0 11 5 11 13 0 14-7 23-9 39-5-14-3-26 0-36 1-5 0-8-4-8-5 0-9 5-9 12v32H25V30c0-7-2-11-6-11-4 0-7 4-7 9v32Z"/></svg>
+      <span class="nm">Mecha</span>
     </a>
     <span class="d-top-sp"></span>
     <a class="d-top-link" href="/salones">Directorio</a>
@@ -122,7 +111,7 @@
 <main class="d-wrap">
   <div class="calc-wrap">
     <div class="calc-hero">
-      <h1>Calculadora de <span class="em">ahorro en comisiones</span></h1>
+      <h1>Calculadora de ahorro en comisiones</h1>
       <p>Compara lo que cuestan Fresha, Booksy y Treatwell, con sus tarifas públicas, frente a la cuota fija de Mecha.</p>
     </div>
 
@@ -171,7 +160,7 @@
       <!-- Resultados -->
       <div class="calc-card">
         <div class="res-box">
-          <div style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a7f37">Tu ahorro estimado con Mecha</div>
+          <div style="font-size:14px;font-weight:600;letter-spacing:1px;color:#1a7f37">Tu ahorro estimado con Mecha</div>
           <div class="res-big" id="resAhorroAnual">+ 2.734 € / año</div>
           <div class="res-sub" id="resAhorroMensual">Frente a Fresha, ahorras <strong id="valAhorroMes">228 €</strong> cada mes</div>
 
@@ -181,7 +170,7 @@
               <div class="cmp-track"><div class="cmp-fill fill-mecha" id="barMecha" style="width: 10%;"></div></div>
             </div>
             <div class="cmp-row">
-              <div class="cmp-label"><span>Fresha (cuota + tarifa por cliente nuevo)</span><span id="costeFresha" style="color:#e0340e">267 €/mes</span></div>
+              <div class="cmp-label"><span>Fresha (cuota + tarifa por cliente nuevo)</span><span id="costeFresha" style="color:#D83A00">267 €/mes</span></div>
               <div class="cmp-track"><div class="cmp-fill fill-fresha" id="barFresha" style="width: 85%;"></div></div>
             </div>
             <div class="cmp-row">
@@ -222,15 +211,15 @@
           </tr>
           <tr>
             <td>Clientes nuevos del marketplace</td>
-            <td style="color:#1a7f37;font-weight:700">0 €</td>
+            <td style="color:#1a7f37;font-weight:600">0 €</td>
             <td id="tdFreshaNuevos">228 €</td>
             <td id="tdTreatwellNuevos">285 €</td>
             <td id="tdBooksyBoost">342 € (con Boost)</td>
           </tr>
-          <tr style="background:rgba(244,80,30,0.05);font-weight:700">
+          <tr style="background:rgba(216,58,0,0.05);font-weight:600">
             <td>Coste total mensual</td>
             <td style="color:#1a7f37;font-size:16px">39 €/mes</td>
-            <td id="tdTotalFresha" style="color:#e0340e">267 €/mes</td>
+            <td id="tdTotalFresha" style="color:#D83A00">267 €/mes</td>
             <td id="tdTotalTreatwell" style="color:#dc2626">285 €/mes + cuota</td>
             <td id="tdTotalBooksy" style="color:#d97706">393 €/mes</td>
           </tr>
@@ -246,7 +235,7 @@
     <div class="d-foot-cols">
       <div>
         <div class="marca">
-          <span class="nm">Mecha<span class="dot" style="color:#f4501e">.</span></span>
+          <span class="nm">Mecha</span>
         </div>
         <p class="desc">Software con IA para peluquerías, barberías y estética. Cero comisiones por reserva.</p>
       </div>

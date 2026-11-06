@@ -2,7 +2,7 @@
 // El index.html que genera Expo es un cascaron vacio: mientras el bundle (~7 MB)
 // descarga y arranca, el usuario veia una pantalla BLANCA varios segundos.
 // Este script inyecta en web/app/index.html:
-//   1. Un splash de marca inline (fondo crema + logo + spinner CSS puro) dentro
+//   1. Un splash de marca inline (fondo blanco + la m + spinner CSS puro) dentro
 //      de #root: pinta al instante y React lo reemplaza solo al montar.
 //   2. preconnect a Supabase y a las fuentes + la hoja de Google Fonts, para que
 //      esas conexiones avancen en paralelo con la descarga del bundle (antes las
@@ -55,7 +55,7 @@ if (html.includes('mecha-splash')) {
 }
 
 const headInject = `
-    <meta name="theme-color" content="#f4501e" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="preconnect" href="https://vtrggiogjrhqtwbhbgia.supabase.co" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -70,31 +70,26 @@ const headInject = `
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" /></noscript>
     <style id="mecha-splash-css">
-      #root { background: #f6f1ea; }
+      #root { background: #fff; }
       .mecha-splash {
-        position: fixed; inset: 0; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; gap: 18px;
-        background: #f6f1ea; z-index: 0;
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; background: #fff; z-index: 0;
       }
-      .mecha-splash-mark {
-        font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-        font-size: 34px; font-weight: 800; letter-spacing: -1.2px; color: #1c1814;
-      }
-      .mecha-splash-mark span { color: #f4501e; }
+      .mecha-splash-mark { width: 34px; height: 34px; fill: #1D1D1F; }
       .mecha-splash-spinner {
-        width: 26px; height: 26px; border-radius: 999px;
-        border: 3px solid rgba(244,80,30,0.18); border-top-color: #f4501e;
-        animation: mecha-spin 0.8s linear infinite;
+        width: 22px; height: 22px; border-radius: 50%;
+        border: 2px solid rgba(0,0,0,0.12); border-top-color: #1D1D1F; animation: mecha-splash-gira .8s linear infinite;
       }
-      .mecha-splash-hint { font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; color: #736658; }
-      @keyframes mecha-spin { to { transform: rotate(360deg); } }
+      .mecha-splash-hint { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; color: #6E6E73; }
+      @keyframes mecha-splash-gira { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .mecha-splash-spinner { animation-duration: 2.4s; } }
     </style>
 `;
 
 const splashHtml = `<div class="mecha-splash" id="mecha-splash" aria-hidden="true">
-      <div class="mecha-splash-mark">Mecha<span>.</span></div>
+      <svg class="mecha-splash-mark" viewBox="0 0 64 64" role="img" aria-label="Mecha"><path d="M7 60V27C7 15 14 8 22 8c6 0 10 3 12 8 3-5 7-8 13-8 7 0 11 5 11 13 0 14-7 23-9 39-5-14-3-26 0-36 1-5 0-8-4-8-5 0-9 5-9 12v32H25V30c0-7-2-11-6-11-4 0-7 4-7 9v32Z"/></svg>
       <div class="mecha-splash-spinner"></div>
-      <div class="mecha-splash-hint">Cargando tu salon…</div>
+      <div class="mecha-splash-hint">Cargando tu salón…</div>
     </div>`;
 
 html = html.replace('</head>', `${headInject}</head>`);
