@@ -302,6 +302,38 @@ body.menu-abierto { overflow: hidden; }
 .prosa th { font-weight: 600; }
 .tabla-ancha { overflow-x: auto; }
 
+/* ------------------------------------------------------------------ paginas legales */
+.legal { padding: clamp(48px, 7vw, 88px) 0 clamp(72px, 9vw, 112px); }
+.legal-head h1 { font-size: clamp(40px, 5.6vw, 56px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.legal-head .lead { margin-top: 14px; color: var(--tinta-2); font-size: clamp(19px, 1.9vw, 21px); line-height: 1.38; }
+.legal-meta { margin-top: 12px; color: var(--tinta-2); font-size: 13px; }
+.legal-disc { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--tinta-2); font-size: 15px; line-height: 1.45; }
+.legal-toc { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 24px; padding: 12px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); font-size: 15px; }
+.legal-toc a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.legal-sec { margin-top: 48px; scroll-margin-top: calc(var(--alto-barra) + 16px); }
+.legal-sec h2 { font-size: 28px; line-height: 1.14; letter-spacing: -.018em; }
+.legal-sec h3 { margin-top: 26px; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; }
+.legal-sec p, .legal-sec li { font-size: 17px; line-height: 1.5; }
+.legal-sec p { margin-top: 12px; }
+.legal-sec ul, .legal-sec ol { margin-top: 12px; padding-left: 20px; list-style: disc; }
+.legal-sec li { margin-top: 6px; }
+.legal-sec a:not(.boton) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.legal-card { margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.legal-card .k { color: var(--tinta-2); font-size: 13px; }
+.rights-grid { margin-top: 12px; border-top: 1px solid var(--linea); }
+.right-card { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.right-card .rt { font-weight: 600; }
+.right-card .rd { color: var(--tinta-2); font-size: 15px; line-height: 1.45; }
+.legal-cta { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--linea); }
+.legal-cta h2 { font-size: 28px; letter-spacing: -.018em; }
+.legal-cta p { margin: 8px 0 14px; color: var(--tinta-2); }
+.ck-table-wrap { margin-top: 14px; overflow-x: auto; }
+table.ck-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; }
+table.ck-table th, table.ck-table td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; line-height: 1.4; }
+table.ck-table th { font-weight: 600; }
+table.ck-table .nm { font-weight: 600; }
+.pill { color: var(--tinta-2); }
+
 /* ------------------------------------------------------------------ tableta y movil */
 @media (max-width: 1000px) {
   .barra-enlaces, .barra-sesion { display: none; }
