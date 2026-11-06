@@ -13,7 +13,7 @@ import { useLectorCodigoBarras } from '@/lib/hooks/useLectorCodigoBarras';
 import { cargarConsumos, cargarMovimientos, cargarProductos, moverStock } from '@/lib/inventario/datos';
 import {
   capacidadDe, coincideBusqueda, costeBaseMicros, DIAS_PARADO, enUnidades, estadoDe, lineasDePedido, loQueFalta, minimoSospechoso,
-  nombreCategoria, periodosMes, resumenConsumo, ritmosDeConsumo, salidasDe, textoCantidad, textoEnvases, valorStock,
+  MOTIVO_DESHACER, nombreCategoria, periodosMes, resumenConsumo, ritmosDeConsumo, salidasDe, textoCantidad, textoEnvases, valorStock,
   type ConsumoCita, type EstadoProducto, type MovimientoStock, type ProductoStock,
 } from '@/lib/inventario/stock';
 import { manualInventario } from '@/lib/manuals/inventario';
@@ -148,13 +148,12 @@ function InventarioScreen() {
 
   // Pulsar + cinco veces seguidas es un movimiento de cinco, no cinco movimientos: se acumula un
   // momento y se manda junto. La pantalla cambia al instante.
-  const pendientes = useRef(new Map<string, { delta: number; reloj: ReturnType<typeof setTimeout>; antes: number }>());
+  const pendientes = useRef(new Map<string, { delta: number; reloj: ReturnType<typeof setTimeout> }>());
   const paso = useCallback((p: ProductoStock, delta: number) => {
     setProductos((lista) => lista.map((x) => (x.id === p.id ? { ...x, stock_actual: x.stock_actual + delta } : x)));
     const previo = pendientes.current.get(p.id);
     if (previo) clearTimeout(previo.reloj);
     const total = (previo?.delta ?? 0) + delta;
-    const antes = previo?.antes ?? p.stock_actual;
     const reloj = setTimeout(async () => {
       pendientes.current.delete(p.id);
       if (total === 0) return;
@@ -167,9 +166,10 @@ function InventarioScreen() {
         mostrar(`${p.nombre}: ${total > 0 ? '+' : '−'}${textoCantidad(p, Math.abs(total))}`, {
           accion: {
             etiqueta: 'Deshacer',
-            // Con un recuento y no con el movimiento contrario: deshacer no es consumo.
+            // El movimiento contrario y no un recuento al valor de antes: entre medias pueden
+            // haberse vendido unidades, y un recuento se las comeria.
             onPress: () => {
-              moverStock({ productoId: p.id, tipo: 'ajuste', unidades: antes, motivo: 'Deshacer' })
+              moverStock({ productoId: p.id, tipo: total > 0 ? 'salida' : 'entrada', unidades: Math.abs(total), motivo: MOTIVO_DESHACER })
                 .then(() => { setCambios((c) => c + 1); cargar(); })
                 .catch((e) => avisar(mensajeDeError(e), true));
             },
@@ -181,7 +181,7 @@ function InventarioScreen() {
         cargar();
       }
     }, 700);
-    pendientes.current.set(p.id, { delta: total, reloj, antes });
+    pendientes.current.set(p.id, { delta: total, reloj });
   }, [avisar, cargar, mostrar]);
 
   useLectorCodigoBarras({
@@ -264,7 +264,7 @@ function InventarioScreen() {
                         tono="aviso" titulo="Casi todo sale bajo mínimo"
                         texto={`${contar(sospechoso.afectados, 'producto')} con el mismo mínimo: ${formatNumero(sospechoso.minimo)}. Si en tu estantería es normal tener menos, el mínimo es alto.`}
                         acciones={gestor ? (
-                          <Boton compacto onClick={() => setBloque({ ids: activos.filter((p) => p.stock_minimo === sospechoso.minimo).map((p) => p.id), minimo: sospechoso.minimo })}>Cambiar mínimo</Boton>
+                          <Boton compacto tipo="tinta" onClick={() => setBloque({ ids: activos.filter((p) => p.stock_minimo === sospechoso.minimo).map((p) => p.id), minimo: sospechoso.minimo })}>Cambiar mínimo</Boton>
                         ) : undefined}
                       />
                     </div>

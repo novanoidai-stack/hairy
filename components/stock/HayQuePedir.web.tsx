@@ -78,7 +78,8 @@ export function HayQuePedir({ lineas, salon, verDinero, onRecibido, avisar }: {
     } catch (e) {
       avisar(`Han entrado ${hechas} de ${lista.length}. ${mensajeDeError(e)}`, true);
     }
-    setRetocadas({});
+    // Solo las de este proveedor: lo retocado en los otros pedidos sigue pendiente.
+    setRetocadas((r) => Object.fromEntries(Object.entries(r).filter(([id]) => !lista.some((l) => l.productoId === id))));
     setRecibiendo(null);
     setOcupado(false);
     onRecibido();

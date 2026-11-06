@@ -40,6 +40,12 @@ Deno.test('un producto quitado de una cita devuelve lo que salio', () => {
   assertEquals(salidas.reduce((s, x) => s + x.cantidad, 0), 0);
 });
 
+Deno.test('deshacer una salida la anula y deshacer una entrada no cuenta como gasto', () => {
+  const anulada = salidasDe([mov({ unidades: 2, motivo: 'Uso en cabina' }), mov({ tipo: 'entrada', unidades: 2, motivo: 'Deshacer' })], []);
+  assertEquals(anulada.reduce((s, x) => s + x.cantidad, 0), 0);
+  assertEquals(salidasDe([mov({ tipo: 'salida', unidades: 3, motivo: 'Deshacer' })], []).length, 0);
+});
+
 Deno.test('un recuento no es consumo', () => {
   assertEquals(salidasDe([mov({ tipo: 'ajuste', unidades: -6 })], []).length, 0);
 });

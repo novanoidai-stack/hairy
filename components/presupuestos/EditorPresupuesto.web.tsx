@@ -151,13 +151,6 @@ export function EditorPresupuesto({ negocioId, profesionales, servicios, concept
     if (cambiaAceptado && !confirmado) { setAviso(true); return; }
     setAviso(false); setOcupado(true);
     try {
-      if (guardarNuevos) {
-        for (const l of lineas) {
-          if (l.libre && !l.concepto_id && l.nombre.trim() && parseEurToCents(l.precio) > 0) {
-            await guardarConcepto(negocioId, l.nombre, parseEurToCents(l.precio)).catch(() => {});
-          }
-        }
-      }
       const dias = parseInt(validez, 10);
       const validoHasta = !dias || dias <= 0 ? (existente?.valido_hasta ?? null) : fechaValidez(dias, Date.now());
       const guardado = await guardarPresupuesto({
@@ -166,6 +159,14 @@ export function EditorPresupuesto({ negocioId, profesionales, servicios, concept
         profesionalId: profesionalId || null, titulo: titulo.trim() || null, notas: notas.trim() || null,
         validoHasta, citaId: inicial?.cita_id ?? null, lineas: ls,
       });
+      // Despues del presupuesto: si falla, no se queda un concepto suelto en el catalogo.
+      if (guardarNuevos) {
+        for (const l of lineas) {
+          if (l.libre && !l.concepto_id && l.nombre.trim() && parseEurToCents(l.precio) > 0) {
+            await guardarConcepto(negocioId, l.nombre, parseEurToCents(l.precio)).catch(() => {});
+          }
+        }
+      }
       onGuardado(guardado);
     } catch (e) {
       setError(mensajeDeError(e));
@@ -179,12 +180,13 @@ export function EditorPresupuesto({ negocioId, profesionales, servicios, concept
       detalle={inicial && !existente ? 'Revisa lo propuesto antes de guardar.' : undefined}
       pie={(
         <div>
+          {/* En el pie y no arriba: el formulario es largo y el error se quedaria fuera de la vista. */}
+          {error ? <Aviso tono="error" texto={error} /> : null}
           <div className="p-total"><span>Total</span><strong>{formatEUR(total)}</strong></div>
           <Boton tipo="principal" ancho grande onClick={() => guardar()} disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar'}</Boton>
         </div>
       )}
     >
-      {error ? <div style={{ marginBottom: 12 }}><Aviso tono="error" texto={error} /></div> : null}
       {aviso ? (
         <div style={{ marginBottom: 12 }}>
           <Aviso

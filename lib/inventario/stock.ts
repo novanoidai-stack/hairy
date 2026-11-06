@@ -71,6 +71,9 @@ export interface ConsumoCita {
 
 export type ClaseSalida = 'venta' | 'uso' | 'merma' | 'otro';
 
+/** Motivo del movimiento contrario que apunta "Deshacer": no es consumo ni reposicion. */
+export const MOTIVO_DESHACER = 'Deshacer';
+
 export interface Salida {
   productoId: string;
   /** En unidad base. Negativa si devuelve lo que salio (un producto quitado de una cita). */
@@ -102,8 +105,9 @@ export function salidasDe(movimientos: MovimientoStock[], consumos: ConsumoCita[
     const fechaMs = Date.parse(m.created_at);
     if (m.tipo === 'salida') {
       if (m.motivo === 'Consumo en cita') continue; // ya esta en cita_consumos, con su coste
+      if (m.motivo === MOTIVO_DESHACER) continue; // retira una entrada equivocada: no se ha gastado nada
       salidas.push({ productoId: m.producto_id, cantidad: Math.abs(m.unidades), clase: clasificarSalida(m.motivo, m.referencia_tipo), fechaMs, costeMicros: null });
-    } else if (m.tipo === 'entrada' && m.motivo === 'Quitado de cita') {
+    } else if (m.tipo === 'entrada' && (m.motivo === 'Quitado de cita' || m.motivo === MOTIVO_DESHACER)) {
       salidas.push({ productoId: m.producto_id, cantidad: -Math.abs(m.unidades), clase: 'uso', fechaMs, costeMicros: null });
     }
   }
