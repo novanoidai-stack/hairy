@@ -8,7 +8,8 @@ import type { Borrador, LecturaDocumento, PropuestaTiempos, ServicioBorrador, Su
 export interface PuertoInicio extends EscrituraInicio {
   modo: 'real' | 'simulado';
   buscarSalon(texto: string): Promise<SugerenciaSalon[]>;
-  leerDocumento(archivo: File): Promise<LecturaDocumento>;
+  // La intencion solo orienta a la vista previa: la edge saca todo lo que encuentra.
+  leerDocumento(archivo: File, intencion?: 'carta' | 'clientas'): Promise<LecturaDocumento>;
   // Propuestas de tiempos de la IA para lo leido. Sin red o sin respuesta devuelve
   // lista vacia y se queda lo que ya se habia propuesto: nunca bloquea.
   afinarReposos(servicios: ServicioBorrador[]): Promise<PropuestaTiempos[]>;
