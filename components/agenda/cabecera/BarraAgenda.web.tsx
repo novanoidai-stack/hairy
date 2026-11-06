@@ -5,7 +5,6 @@
 // fecha, los filtros en su boton, y densidad, cerrar el salon y el manual en los tres
 // puntos. Crear un grupo o un bloqueo cuelga de Nueva cita, que es donde se busca.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { useRouter } from 'expo-router';
 import { Flotante } from '../ui/Flotante.web';
 import { Trazo } from '../ui/Trazo.web';
 import { AvatarProfesional } from '../ui/AvatarProfesional.web';
@@ -133,7 +132,6 @@ function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: b
 }
 
 export function BarraAgenda(p: BarraAgendaProps) {
-  const router = useRouter();
   const [menu, setMenu] = useState<null | 'fecha' | 'filtros' | 'mas' | 'crear'>(null);
   const botonFecha = useRef<HTMLButtonElement>(null);
   const botonFiltros = useRef<HTMLButtonElement>(null);
@@ -230,9 +228,9 @@ export function BarraAgenda(p: BarraAgendaProps) {
 
   const contenidoMas = (
     <div>
-      {p.esMovil ? (
+      {p.esMovil || p.compacta ? (
         <>
-          <div className="ag-fila-menu">
+          {p.esMovil ? <div className="ag-fila-menu">
             <span>Ver</span>
             <div className="ag-densidad">
               {VISTAS.map((v) => (
@@ -249,19 +247,23 @@ export function BarraAgenda(p: BarraAgendaProps) {
                 </button>
               ))}
             </div>
-          </div>
-          {p.vista === 'day' ? (
+          </div> : null}
+          {p.esMovil && p.vista === 'day' ? (
             <div className="ag-fila-menu">
               <span>Día en lista</span>
               <button type="button" className="ag-interruptor" role="switch" aria-checked={p.listaDia} aria-label="Día en lista" onClick={() => p.onListaDia(!p.listaDia)} />
             </div>
           ) : null}
-          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onLista(); }}>Todas las citas</button>
+          {p.esMovil ? <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onLista(); }}>Todas las citas</button> : null}
           <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onCola(); }}>Cola del día<small>{p.colaCuenta || ''}</small></button>
           <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onOrganizar(); }}>Organizar<small>{p.problemas || ''}</small></button>
-          <button type="button" className="ag-opcion" onClick={() => setMenu('filtros')}>Filtros<small>{nFiltros || ''}</small></button>
-          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onGrupo(); }}>Reserva de grupo o boda</button>
-          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onBloquear(); }}>Bloquear un hueco</button>
+          {p.esMovil ? (
+            <>
+              <button type="button" className="ag-opcion" onClick={() => setMenu('filtros')}>Filtros<small>{nFiltros || ''}</small></button>
+              <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onGrupo(); }}>Reserva de grupo o boda</button>
+              <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onBloquear(); }}>Bloquear un hueco</button>
+            </>
+          ) : null}
           <div className="ag-separador" />
         </>
       ) : null}
@@ -399,7 +401,6 @@ export function BarraAgenda(p: BarraAgendaProps) {
         <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onGrupo(); }}>Reserva de grupo o boda</button>
         <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onBloquear(); }}>Bloquear un hueco</button>
       </Flotante>
-      {void router}
     </>
   );
 }

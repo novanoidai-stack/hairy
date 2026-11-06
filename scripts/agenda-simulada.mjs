@@ -170,7 +170,10 @@ async function montarRutas(contexto) {
     if (tabla === 'citas_propuestas_cambio') return respuesta(route, []);
     if (tabla === 'lista_espera') return respuesta(route, espera);
     if (tabla === 'cola_dia') return respuesta(route, cola);
-    if (tabla === 'negocio_config') return respuesta(route, [{ config: estado.config }]);
+    if (tabla === 'negocio_config') {
+      console.log('negocio_config', req.headers()['accept'], JSON.stringify(estado.config).slice(0, 60));
+      return respuesta(route, [{ config: estado.config }]);
+    }
     return route.continue();
   });
 }
@@ -214,7 +217,7 @@ const scroll = (pagina, y) => marco(pagina).evaluate((v) => { const l = document
 const rect = (pagina, id) => marco(pagina).evaluate((c) => { const r = document.querySelector(`[data-mecha-cita="${c}"]`)?.getBoundingClientRect(); return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null; }, id);
 
 const navegador = await chromium.launch();
-const todas = ['dia', 'movil', 'arrastre', 'estirar', 'semana', 'mes', 'cola', 'densidades', 'nunca'];
+const todas = ['dia', 'movil', 'arrastre', 'estirar', 'semana', 'mes', 'cola', 'densidades', 'nunca', 'tableta', 'toque'];
 const pedir = (e) => (escenas.length ? escenas : todas).includes(e);
 const informe = [];
 
@@ -360,9 +363,45 @@ if (pedir('densidades')) {
 if (pedir('nunca')) {
   estado.config = { solapamiento: 'nunca', compactEmpty: true, alertaReposo: true, alertaReposoUmbral: 0, slotInterval: 30, startOfWeek: 'dom' };
   const { pagina, contexto } = await abrir(navegador);
+  await pagina.waitForTimeout(1500);
   await foto(pagina, 'ajustes-nunca-compacta');
+  await marco(pagina).getByRole('button', { name: 'Semana', exact: true }).click();
+  await pagina.waitForTimeout(400);
+  await foto(pagina, 'ajustes-semana-domingo');
   await contexto.close();
   estado.config = {};
+}
+
+if (pedir('tableta')) {
+  const { pagina, contexto, errores } = await abrir(navegador, { ancho: 820, alto: 1180 });
+  await foto(pagina, 'dia-820');
+  if (errores.length) informe.push(`tableta: ${errores.join(' | ')}`);
+  await contexto.close();
+}
+
+if (pedir('toque')) {
+  const { pagina, contexto, errores } = await abrir(navegador, { movil: true });
+  await scroll(pagina, 340);
+  await pagina.waitForTimeout(200);
+  const r = await rect(pagina, 'a6');
+  const cdp = await contexto.newCDPSession(pagina);
+  const x = r.x + 60;
+  const y = r.y + 30;
+  const antes = estado.parches.length;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await pagina.waitForTimeout(450);
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 26 }] });
+    await pagina.waitForTimeout(40);
+  }
+  await pagina.waitForTimeout(250);
+  await foto(pagina, 'toque-arrastrando');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await pagina.waitForTimeout(600);
+  await foto(pagina, 'toque-soltado');
+  informe.push(`toque: ${estado.parches.length - antes} escrituras ${JSON.stringify(estado.parches.slice(antes))}`);
+  if (errores.length) informe.push(`toque: ${errores.join(' | ')}`);
+  await contexto.close();
 }
 
 console.log(informe.join('\n'));

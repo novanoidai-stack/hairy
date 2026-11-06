@@ -43,7 +43,7 @@
 .ag-boton:disabled { opacity: .4; cursor: default; }
 .ag-boton-icono { width: 34px; padding: 0 !important; justify-content: center; }
 .ag-boton small { font-size: 13px; font-weight: 500; color: var(--m-tinta-3); font-variant-numeric: tabular-nums; }
-.ag-boton[data-aviso="si"] small { color: var(--m-acento); font-weight: 600; }
+.ag-boton[data-aviso="si"] small { color: var(--m-tinta); font-weight: 600; }
 .ag-fecha { height: 36px; padding: 0 6px !important; border-radius: 8px; font-size: 21px !important; font-weight: 600; letter-spacing: -.015em; color: var(--m-tinta) !important; white-space: nowrap; transition: background-color .15s var(--m-curva); }
 .ag-fecha:hover, .ag-fecha[aria-expanded="true"] { background: var(--m-superficie) !important; }
 .ag-fecha small { font-size: 21px; font-weight: 400; color: var(--m-tinta-2); letter-spacing: -.015em; }
@@ -187,8 +187,8 @@
 .ag-cadenas g[data-activa="si"] circle { fill: var(--m-tinta); }
 
 /* --- Ahora --------------------------------------------------------------------- */
-.ag-ahora { position: absolute; left: var(--ag-gutter); right: 0; height: 0; border-top: 1.5px solid var(--m-acento); z-index: 10; pointer-events: none; }
-.ag-ahora::before { content: ""; position: absolute; left: -4px; top: -4.75px; width: 8px; height: 8px; border-radius: 50%; background: var(--m-acento); }
+.ag-ahora { position: absolute; left: var(--ag-gutter); right: 0; height: 2px; margin-top: -1px; background: var(--m-acento); z-index: 10; pointer-events: none; }
+.ag-ahora::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--m-acento); }
 .ag-ahora-hora { position: absolute; right: 4px; transform: translateY(-50%); padding: 0 4px; background: var(--m-fondo); font-size: 12px; font-weight: 600; color: var(--m-acento); font-variant-numeric: tabular-nums; letter-spacing: 0; pointer-events: none; z-index: 2; }
 
 /* --- Arrastre ------------------------------------------------------------------ */
@@ -296,7 +296,7 @@
 .ag-persona-datos { flex: 1; min-width: 0; }
 .ag-persona-datos strong { display: block; font-size: 15px; font-weight: 600; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag-persona-datos span { display: block; font-size: 13px; line-height: 18px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ag-persona-datos em { display: block; font-style: normal; font-size: 13px; line-height: 18px; color: var(--m-acento); }
+.ag-persona-datos em { display: block; font-style: normal; font-size: 13px; line-height: 18px; color: var(--ag-aviso); }
 .ag-persona-acciones { display: flex; gap: 2px; flex-shrink: 0; }
 .ag-mini { height: 30px; padding: 0 10px !important; border-radius: 8px; font-size: 13px !important; font-weight: 500; color: var(--m-tinta) !important; background: var(--m-superficie) !important; white-space: nowrap; }
 .ag-mini:hover { background: #ececf0 !important; }
@@ -330,7 +330,7 @@
 .ag-fila-bloqueo { padding: 3px 8px; font-size: 12px; line-height: 15px; color: var(--m-tinta-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* --- Mes ------------------------------------------------------------------------- */
-.ag-mes-vista { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(104px, 1fr); min-height: 100%; }
+.ag-mes-vista { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 32px; grid-auto-rows: minmax(104px, 1fr); min-height: 100%; }
 .ag-mes-sem-cabeza { position: sticky; top: 0; z-index: 3; height: 32px; display: flex; align-items: center; padding: 0 10px; background: var(--m-fondo); border-bottom: 1px solid var(--m-linea); font-size: 13px; color: var(--m-tinta-2); }
 .ag-mes-celda { box-sizing: border-box; min-width: 0; padding: 8px 10px !important; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border-bottom: 1px solid var(--ag-linea-col) !important; border-left: 1px solid var(--ag-linea-col) !important; transition: background-color .15s var(--m-curva); }
 .ag-mes-celda:hover { background: var(--m-superficie) !important; }
@@ -389,7 +389,7 @@
   .ag-semana-dia { border-left: 0; }
   .ag-semana-lista { min-height: 0; }
   .ag-semana-cabeza { position: static; }
-  .ag-mes-vista { grid-auto-rows: minmax(64px, 1fr); }
+  .ag-mes-vista { grid-template-rows: 32px; grid-auto-rows: minmax(64px, 1fr); }
   .ag-mes-celda { padding: 6px !important; }
   .ag-mes-num { margin: -2px 0 0 -2px; font-size: 13px; min-width: 22px; height: 22px; }
   .ag-mes-dato { font-size: 12px; }

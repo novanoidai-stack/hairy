@@ -48,7 +48,8 @@ export function trazarCadena(rects: RectEslabon[]): TramoCadena[] {
     const x2 = haciaDerecha ? b.x : b.x + b.ancho;
     const y1 = yA - Math.min(ENTRADA_PX, a.alto / 2);
     const y2 = yB + Math.min(ENTRADA_PX, b.alto / 2);
-    const curva = Math.max(16, Math.abs(x2 - x1) / 2);
+    // Entre columnas vecinas hay unos pixeles: una curva con mas radio haria un rizo.
+    const curva = Math.abs(x2 - x1) / 2;
     const dir = haciaDerecha ? 1 : -1;
     tramos.push({
       d: `M ${x1} ${y1} C ${x1 + dir * curva} ${y1}, ${x2 - dir * curva} ${y2}, ${x2} ${y2}`,
