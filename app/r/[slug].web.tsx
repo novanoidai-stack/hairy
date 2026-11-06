@@ -236,6 +236,12 @@ export default function PortalReservaWeb() {
   const [slots, setSlots] = useState<SlotDisponible[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotSel, setSlotSel] = useState<SlotDisponible | null>(null);
+  // Espejo de `slotSel` fuera del ciclo de render: el efecto que recarga huecos
+  // al cambiar la cesta no puede depender de `slotSel` (re- dispararia la carga
+  // con cada seleccion) pero necesita saber que hora habia elegida para
+  // intentar conservarla.
+  const slotSelRef = useRef<SlotDisponible | null>(null);
+  slotSelRef.current = slotSel;
   const [diasDisp, setDiasDisp] = useState<Set<string>>(new Set());
   const [diasLoading, setDiasLoading] = useState(false);
 
@@ -429,12 +435,23 @@ export default function PortalReservaWeb() {
   useEffect(() => {
     if (!servicio) return;
     let cancel = false;
+    // La hora elegida hasta ahora (si la habia): al cambiar la cesta o el
+    // filtro, la visita dura distinto y el hueco puede dejar de valer. Se
+    // suelta al empezar la carga y solo se recupera si el hueco SIGUE en la
+    // disponibilidad nueva (misma hora y misma profesional). Asi, añadir un
+    // extra no obliga a re-empezar de cero cuando el salon absorbe el rato.
+    const previa = slotSelRef.current;
     (async () => {
       setSlotsLoading(true);
       setSlotSel(null);
       try {
         const data = await getDisponibilidadCadena(slug, servicioIds, fechaISOaClave(fecha), profId === ANY_PRO ? null : profId);
-        if (!cancel) setSlots(data);
+        if (cancel) return;
+        setSlots(data);
+        if (previa) {
+          const sigue = data.find((s) => s.slot === previa.slot && s.profesional_id === previa.profesional_id);
+          if (sigue) setSlotSel(sigue);
+        }
       } catch {
         if (!cancel) setSlots([]);
       } finally {
@@ -609,8 +626,9 @@ export default function PortalReservaWeb() {
 
   // Añadir/quitar un servicio de los sugeridos. Al añadir, se vuelven a pedir
   // sugerencias con la cesta entera: un corte puede sugerir barba, y la barba
-  // otra cosa. `slotSel` se suelta a proposito — la hora que habia elegido ya
-  // no vale, porque ahora la visita dura mas.
+  // otra cosa. La hora elegida NO se toca aqui: cambiar la cesta relanza la
+  // carga de disponibilidad, y esa es la que decide si el hueco aguanta la
+  // duracion nueva o se suelta.
   function alternarExtra(sv: ServicioSugerido) {
     const yaEsta = extras.some((e) => e.id === sv.id);
     // Tope de 3 extras (1 base + 3 = 4): crear_cita_publica_cadena rechaza
@@ -634,7 +652,6 @@ export default function PortalReservaWeb() {
           foto_url: null,
         } as PortalServicio];
     setExtras(nuevos);
-    setSlotSel(null);
     setError('');
     if (!yaEsta && servicio) {
       (async () => {
