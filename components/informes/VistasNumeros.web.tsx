@@ -28,6 +28,9 @@ export type DatosNumeros = {
   ocupacionPct: number | null;
   ocupacionAntPct: number | null;
   ocupacionPorProf: Array<{ id: string; nombre: string; pct: number | null; eurosHoraCents: number | null }>;
+  /** Citas que faltan del periodo, a precio de catalogo. Es previsto, no ingreso. */
+  reservadoCents: number;
+  objetivoCents: number | null;
   gastosCents: number;
   gastosAntCents: number;
   gastosPorCategoria: Map<string, number>;
@@ -110,7 +113,7 @@ function frasesPorQue(d: DatosNumeros): string[] {
   return frases.slice(0, 5);
 }
 
-export function VistaResumen({ d, analisis }: { d: DatosNumeros; analisis: ReactNode }) {
+export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; analisis: ReactNode; onObjetivo: () => void }) {
   const { m, mAnt, periodos: p } = d;
   const v = variacion(m.ingresosCents, mAnt.ingresosCents);
   const puntos = useMemo(() => puntosDe(p, d.serie), [p, d.serie]);
@@ -133,6 +136,17 @@ export function VistaResumen({ d, analisis }: { d: DatosNumeros; analisis: React
             ? <><Delta pct={v} /> {d.etiquetaAnterior}, {eur0(mAnt.ingresosCents)}</>
             : 'Sin periodo anterior con el que comparar.'}
         />
+        {p.tipo === 'mes' ? (
+          d.objetivoCents ? (
+            <div style={{ marginTop: 14, maxWidth: 420 }}>
+              <div className="n-t13 n-suave" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 5 }}>
+                <span>{formatPct(Math.min(999, (m.ingresosCents / d.objetivoCents) * 100))} del objetivo de {eur0(d.objetivoCents)}</span>
+                <Enlace neutro onClick={onObjetivo}>Cambiar</Enlace>
+              </div>
+              <Barra pct={(m.ingresosCents / d.objetivoCents) * 100} acento />
+            </div>
+          ) : <div style={{ marginTop: 8 }}><Enlace onClick={onObjetivo}>Ponerte un objetivo</Enlace></div>
+        ) : null}
         <div style={{ marginTop: 18 }}>
           <GraficaLinea
             puntos={puntos}
@@ -156,6 +170,9 @@ export function VistaResumen({ d, analisis }: { d: DatosNumeros; analisis: React
             />
           ) : null}
           <Cifra etiqueta="Clientas nuevas" valor={formatNumero(d.nuevas)} nota={<Delta pct={variacion(d.nuevas, d.nuevasAnt)} />} />
+          {p.enCurso && d.reservadoCents > 0 ? (
+            <Cifra etiqueta="Ya reservado" valor={eur0(d.reservadoCents)} nota="Citas que faltan, a precio de catálogo" />
+          ) : null}
           {d.gastosCents > 0 ? (
             <Cifra etiqueta="Tras gastos" valor={eur0(resultado)} nota="Sin nóminas ni comisiones si no están apuntadas" />
           ) : null}

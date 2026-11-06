@@ -15,8 +15,9 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 import { useAyudaIA } from '@/lib/hooks/useAyudaIA';
 import { ejecutarAccion } from '@/lib/chispaOps';
 import { CITA_STATUS, NEGOCIO_ID_FALLBACK } from '@/lib/constants';
+import { esActiva } from '@/lib/citasMetrics';
 import { todasLasFilas } from '@/lib/datos/todasLasFilas';
-import { formatEUR, formatPct } from '@/lib/dinero';
+import { aCentimos, centimosATexto, formatEUR } from '@/lib/dinero';
 import { ocupacion, type CitaMes } from '@/lib/equipo/numeros';
 import type { FilaBloqueo } from '@/lib/equipo/ausencias';
 import type { FilaCierre, FilaHorario } from '@/lib/equipo/turnos';
@@ -37,7 +38,7 @@ import { VistaAgenda, VistaClientas, VistaIngresos, VistaResumen, type DatosNume
 import { RegistrosLegales } from '@/components/informes/RegistrosLegales.web';
 import { abrirInformePdf, descargarCitasCsv } from '@/components/informes/exportarInforme.web';
 import {
-  Aviso, Boton, Cabecera, Cargando, Campo, Entrada, Pagina, Pestanas, Pliegue, Segmento, Vacio,
+  Aviso, Boton, Cabecera, Cargando, Campo, Entrada, Hoja, Pagina, Pestanas, Pliegue, Segmento, useBreve, Vacio,
 } from '@/components/numeros/kit.web';
 
 type Vista = 'resumen' | 'ingresos' | 'agenda' | 'clientas' | 'registros';
@@ -65,6 +66,7 @@ type Crudo = {
   cierres: FilaCierre[];
   conCita: Set<string>;
   stockBajo: number;
+  config: Record<string, unknown>;
 };
 
 const MESES_HISTORICO = 13;
@@ -121,6 +123,9 @@ function InformesScreen() {
   const [conSenales, setConSenales] = useState(false);
   const [crudo, setCrudo] = useState<Crudo | null>(null);
   const [verManual, setVerManual] = useState(false);
+  const [objetivo, setObjetivo] = useState<string | null>(null);
+  const [guardandoObjetivo, setGuardandoObjetivo] = useState(false);
+  const breve = useBreve();
 
   // Demo guiada: enfocar las descargas cuando la guia lo pide.
   const [demoExport, setDemoExport] = useState(false);
@@ -146,7 +151,7 @@ function InformesScreen() {
       const hasta = p.completo.hasta.toISOString();
       const ahora = new Date().toISOString();
 
-      const [cobros, citas, historico, clientes, profs, srvs, gastos, resenas, futuras, bloqueos, cierres, stock] = await Promise.all([
+      const [cobros, citas, historico, clientes, profs, srvs, gastos, resenas, futuras, bloqueos, cierres, stock, cfg] = await Promise.all([
         todasLasFilas<CobroInforme & { id: string }>((a, b) => supabase.from('cobros')
           .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, estado, profesional_id, cliente_id')
           .eq('negocio_id', negocio).eq('estado', 'completado').gte('cobrado_at', desde).lte('cobrado_at', hasta)
@@ -169,6 +174,7 @@ function InformesScreen() {
         supabase.from('bloqueos_profesional').select('profesional_id, tipo, inicio, fin, motivo').eq('negocio_id', negocio).lte('inicio', hasta).gte('fin', desde).limit(1000),
         supabase.from('cierres_negocio').select('fecha, motivo').eq('negocio_id', negocio),
         conStock ? supabase.rpc('productos_stock_bajo') : Promise.resolve({ data: [] as unknown[], error: null }),
+        supabase.from('negocio_config').select('config').eq('negocio_id', negocio).maybeSingle(),
       ]);
 
       const fallo = cobros.error ?? citas.error ?? historico.error ?? clientes.error ?? profs.error ?? srvs.error ?? gastos.error;
@@ -204,6 +210,7 @@ function InformesScreen() {
         cierres: (cierres.data ?? []) as FilaCierre[],
         conCita: new Set((futuras.data ?? []).map((c: { cliente_id: string }) => c.cliente_id)),
         stockBajo: Array.isArray(stock.data) ? stock.data.length : 0,
+        config: ((cfg.data as { config?: Record<string, unknown> } | null)?.config) ?? {},
       });
     } catch (err) {
       reportarError(err, { origen: 'app', tipo: 'operativo' });
@@ -339,6 +346,10 @@ function InformesScreen() {
       m,
       mAnt,
       serie: serieAcumulada(p, crudo.cobros),
+      reservadoCents: crudo.citas
+        .filter((c) => esActiva(c) && new Date(c.inicio).getTime() > p.visto.hasta.getTime() && dentro(c.inicio, p.completo))
+        .reduce((s, c) => s + precio(c.servicio_id), 0),
+      objetivoCents: typeof crudo.config.objetivoMensualCents === 'number' && crudo.config.objetivoMensualCents > 0 ? crudo.config.objetivoMensualCents : null,
       ocupacionPct: ocu.pct,
       ocupacionAntPct: ocuAnt.pct,
       ocupacionPorProf: ocu.porProf
@@ -422,6 +433,21 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
     const perfil = await getUserProfile();
     const res = await ejecutarAccion(bloque.accion, perfil?.id || '');
     setAccionIA(res.ok ? 'aplicada' : 'pendiente');
+  };
+
+  // El objetivo vive en negocio_config como el resto de preferencias del salon: no es un dato legal
+  // y no merece tabla. Se relee antes de escribir para no pisar lo que haya cambiado otra pantalla.
+  const guardarObjetivo = async () => {
+    const cents = aCentimos(objetivo ?? '') ?? 0;
+    setGuardandoObjetivo(true);
+    const { data, error: errLeer } = await supabase.from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle();
+    const config = { ...((data as { config?: Record<string, unknown> } | null)?.config ?? {}), objetivoMensualCents: cents > 0 ? cents : null };
+    const { error: err } = errLeer ? { error: errLeer } : await supabase.from('negocio_config').upsert({ negocio_id: negocioId, config });
+    setGuardandoObjetivo(false);
+    if (err) { breve.mostrar(mensajeDeError(err, 'No se ha podido guardar el objetivo.'), { error: true }); return; }
+    setObjetivo(null);
+    setCrudo((c) => (c ? { ...c, config } : c));
+    breve.mostrar(cents > 0 ? 'Objetivo guardado' : 'Objetivo quitado');
   };
 
   if (denegado) {
@@ -525,14 +551,29 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
 
       {vista !== 'registros' ? (cargando && !datos ? <Cargando lineas={7} /> : datos ? (
         <div style={{ opacity: cargando ? 0.5 : 1, transition: 'opacity .15s' }}>
-          {vista === 'resumen' ? <VistaResumen d={datos} analisis={analisis} /> : null}
+          {vista === 'resumen' ? (
+            <VistaResumen d={datos} analisis={analisis} onObjetivo={() => setObjetivo(datos.objetivoCents ? centimosATexto(datos.objetivoCents) : '')} />
+          ) : null}
           {vista === 'ingresos' ? <VistaIngresos d={datos} /> : null}
           {vista === 'agenda' ? <VistaAgenda d={datos} /> : null}
           {vista === 'clientas' ? <VistaClientas d={datos} /> : null}
         </div>
       ) : null) : null}
 
+      {objetivo !== null ? (
+        <Hoja
+          titulo="Objetivo del mes"
+          detalle="Cuánto quieres ingresar cada mes, sin propinas."
+          onCerrar={() => setObjetivo(null)}
+          pie={<Boton tipo="principal" grande ancho onClick={guardarObjetivo} disabled={guardandoObjetivo}>{guardandoObjetivo ? 'Guardando…' : 'Guardar'}</Boton>}
+        >
+          <Campo etiqueta="Objetivo" ayuda="Déjalo vacío para quitarlo.">
+            <Entrada importe autoFocus value={objetivo} placeholder="6.000" onChange={(e) => setObjetivo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void guardarObjetivo(); }} />
+          </Campo>
+        </Hoja>
+      ) : null}
       {verManual ? <ManualPanel content={manualInformes} isMobile={isMobile} onClose={() => setVerManual(false)} /> : null}
+      {breve.nodo}
     </Pagina>
   );
 }

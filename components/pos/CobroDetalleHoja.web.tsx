@@ -64,12 +64,17 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
   const anular = async () => {
     setOcupado(true);
     setError('');
-    const { data, error: err } = await supabase.rpc('anular_cobro', { p_cita_id: cobro.cita_id, p_motivo: motivo.trim() });
+    // Lo que viene de una cita se anula por la cita; una venta suelta, por su id. La segunda RPC llega
+    // con la migracion cobros_quien_cobra_y_anular_venta: hasta entonces se dice y no se hace nada.
+    const { data, error: err } = cobro.cita_id
+      ? await supabase.rpc('anular_cobro', { p_cita_id: cobro.cita_id, p_motivo: motivo.trim() })
+      : await supabase.rpc('anular_venta', { p_cobro_id: cobro.id, p_motivo: motivo.trim() });
     setOcupado(false);
+    if (err?.code === 'PGRST202') { setError('Las ventas sin cita aún no se pueden anular desde aquí.'); return; }
     if (err) { setError(mensajeDeError(err, 'No se ha podido anular.')); return; }
     if (!data?.ok) { setError(ERRORES_ANULAR[data?.error] ?? 'No se ha podido anular.'); return; }
     setAnulando(false);
-    onCambio('Cobro anulado. La cita vuelve a estar por cobrar.');
+    onCambio(cobro.cita_id ? 'Cobro anulado. La cita vuelve a estar por cobrar.' : 'Venta anulada.');
   };
 
   const reembolsar = async () => {
@@ -97,7 +102,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
             <Boton tipo="quieto" onClick={onVerLibro}>Ver en el libro de tickets</Boton>
             {porPasarela
               ? <Boton tipo="peligro" onClick={() => setReembolsando(true)}>Reembolsar</Boton>
-              : cobro.cita_id ? <Boton tipo="peligro" onClick={() => setAnulando(true)}>Anular</Boton> : null}
+              : <Boton tipo="peligro" onClick={() => setAnulando(true)}>Anular</Boton>}
           </div>
         )}
       >
@@ -122,7 +127,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
       {anulando ? (
         <Dialogo
           titulo="Anular este cobro"
-          texto="Queda anotado con tu nombre y el motivo. La cita vuelve a estar por cobrar."
+          texto={`Queda anotado con tu nombre y el motivo.${cobro.cita_id ? ' La cita vuelve a estar por cobrar.' : ''}`}
           confirmar={ocupado ? 'Anulando…' : 'Anular cobro'}
           peligro ocupado={ocupado || motivo.trim().length < 3}
           onConfirmar={anular}
