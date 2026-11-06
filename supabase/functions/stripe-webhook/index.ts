@@ -1,4 +1,5 @@
 import Stripe from 'npm:stripe@16';
+import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicio } from '../shared/claveServicio.ts';
 
@@ -72,6 +73,41 @@ const ESTADO_SUSCRIPCION: Record<string, string> = {
 
 // Desde la API 2025+ (dahlia) invoice.subscription es null; la suscripcion vive en
 // invoice.parent.subscription_details.subscription. Se admiten ambas ubicaciones.
+// Stripe reintenta el cobro varios dias. Sin este aviso, el salon se enteraba del problema al
+// perder el acceso (H-11.4). Un correo que falla no puede tumbar el webhook: el estado ya esta
+// guardado, y un 500 haria que Stripe repitiera todo el evento.
+async function avisarPagoFallido(customerId: string | undefined): Promise<void> {
+  const usuario = Deno.env.get('SMTP_USER') ?? '';
+  const clave = Deno.env.get('SMTP_PASS') ?? '';
+  if (!customerId || !usuario || !clave) return;
+  try {
+    const { data: perfil } = await supabase
+      .from('profiles').select('email').eq('stripe_customer_id', customerId).maybeSingle();
+    if (!perfil?.email) return;
+    const cliente = new SMTPClient({
+      connection: {
+        hostname: Deno.env.get('SMTP_HOST') ?? 'smtp.hostinger.com',
+        port: Number(Deno.env.get('SMTP_PORT') ?? '465'),
+        tls: true,
+        auth: { username: usuario, password: clave },
+      },
+    });
+    await cliente.send({
+      from: Deno.env.get('SMTP_FROM') ?? usuario,
+      to: perfil.email,
+      subject: 'No hemos podido cobrar tu suscripción de Mecha',
+      content:
+        'Hola,\n\nEl último cobro de tu suscripción de Mecha no ha salido. Lo volveremos a intentar ' +
+        'en los próximos días, y mientras tanto tu salón sigue funcionando.\n\nPara evitar que se ' +
+        'corte el acceso, revisa tu tarjeta en Ajustes > Suscripción: https://www.mechaa.es/acceso.html\n\n' +
+        'Si necesitas ayuda, responde a este correo.\n\nEl equipo de Mecha',
+    });
+    await cliente.close();
+  } catch (e) {
+    console.error('[stripe-webhook] no se pudo avisar del pago fallido:', e);
+  }
+}
+
 function subDeInvoice(inv: Stripe.Invoice): string | null {
   const i = inv as unknown as {
     subscription?: string | { id: string };
@@ -309,6 +345,7 @@ Deno.serve(async (req) => {
         p_estado: 'pago_pendiente',
       });
       if (error) throw new Error(`suscripcion_no_aplicada:${error.message}`);
+      await avisarPagoFallido(typeof inv.customer === 'string' ? inv.customer : inv.customer?.id);
     }
   } else {
     console.log('evento no manejado:', event.type);

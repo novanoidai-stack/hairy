@@ -200,6 +200,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     ['vigilancia_bd_invariantes', 'invariantes de datos'],
     ['vigilancia_bd_superficie_anon', 'superficie anonima'],
     ['vigilancia_bd_baja_salon', 'baja de salon'],
+    ['vigilancia_bd_envios', 'envios de whatsapp'],
   ];
 
   for (const [rpc, nombre] of vigilanciaSistema) {

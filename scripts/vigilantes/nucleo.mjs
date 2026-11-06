@@ -90,6 +90,7 @@ export const DE_RED = [
   './bd-invariantes.mjs',
   './bd-rpc-anon.mjs',
   './bd-baja-salon.mjs',
+  './bd-envios.mjs',
 ];
 
 // El ancla ya no esta donde estaba: el vigilante se ha quedado ciego.

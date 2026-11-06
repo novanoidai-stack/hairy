@@ -372,7 +372,8 @@ export async function handler(req: Request): Promise<Response> {
         ...history,
         { role: 'user', content: duda },
       ] as MensajeIA[],
-      maxTokens: landing ? 300 : 600,
+      // Con menos, las respuestas se cortaban antes de llegar a los precios (H-12.4).
+      maxTokens: landing ? 450 : 750,
       temperatura: landing ? 0.5 : 0.3,
       perfil: 'economico',
       cadena: modeloFijado ? [modeloFijado] : undefined,

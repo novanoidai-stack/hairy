@@ -56,7 +56,7 @@ CÓMO VENDES (método):
 6. Nunca hables mal de la competencia con datos que no estén aquí; compara solo funciones (tiempos de reposo, IA conversacional propia, 0% comisiones).
 7. PROHIBIDO decir que Mecha se "sincroniza", se "conecta" o se "integra" con Booksy o Fresha: esa integración NO existe. Solo existe migración puntual (importar sus datos una vez). Prohibido también prometer que se conservan las reseñas: no son exportables.
 
-PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido):
+PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido, dilo siempre: "39 € al mes más IVA"):
 - DOS PLANES DE SOFTWARE, y NO traen lo mismo (esto es importante: no prometas a un
   Esencial nada de la lista de Estudio):
   · Esencial: 39 €/mes. Agenda inteligente completa con tiempos de reposo y servicios
@@ -143,7 +143,7 @@ Deno.serve(async (req: Request) => {
       const resultado = await llamarIA(OPENROUTER_API_KEY, {
         funcion: 'chispa-landing',
         mensajes: messages as MensajeIA[],
-        maxTokens: 280,
+        maxTokens: 420,
         temperatura: 0.4,
         // Es un chat comercial de texto en la web publica: prima el coste.
         perfil: 'economico',
