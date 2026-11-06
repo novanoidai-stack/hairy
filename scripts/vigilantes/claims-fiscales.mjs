@@ -29,6 +29,7 @@
 
 import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { RAIZ, leer, capturar, hallazgo } from './nucleo.mjs';
 
 const ESTADO = 'lib/fiscal/estadoVerifactu.ts';
@@ -42,6 +43,10 @@ const SUPERFICIES_VIVAS = [
   'web/terminos.html',
   'web/demo.html',
   'web/acceso.html',
+  'web/llms.txt',
+  'web/llms-full.txt',
+  'llms.txt',
+  'llms-full.txt',
   'supabase/functions/chispa-landing/index.ts',
   'supabase/functions/chispa-dudas-demo/kb.ts',
   'supabase/functions/chispa-dudas-demo/index.ts',
@@ -80,6 +85,16 @@ const CLAIMS = [
     clave: 'envio-aeat',
     re: new RegExp(`(env[íi]${PAL}*|remit${PAL}*|manda${PAL}*|a la)\\s+${HUECO(4)}(?:AEAT|Hacienda|Agencia Tributaria)`, 'gi'),
     porque: 'No hay envio. No existe ni la columna donde anotar el resultado de uno.',
+  },
+  {
+    clave: 'qr-hacienda',
+    // Aunque QR_COTEJO_DISPONIBLE sea true (el QR se compone en local con los datos del ticket),
+    // prometer un QR de verificación o cotejo de Hacienda o de la AEAT exige que el registro
+    // haya sido remitido telemáticamente a la Agencia Tributaria. Mientras ENVIO_AEAT_DISPONIBLE sea false,
+    // vincular el QR a la verificación oficial de Hacienda/AEAT es un claim falso incondicional.
+    re: /(?:c[óo]digo\s+)?QR\s+(?:(?:(?:de|para)\s+(?:el\s+)?)?(?:verificaci[óo]n|cotejo)(?:\s+(?:fiscal|tributari[oa]|oficial))?\s+)?(?:de\s+|ante\s+)?(?:la\s+)?(?:Hacienda|AEAT|Agencia\s+Tributaria)/gi,
+    porque:
+      'El QR de cotejo no verifica oficialmente ante Hacienda ni la AEAT mientras no exista envio.',
   },
   {
     clave: 'qr-cotejo',
@@ -275,3 +290,23 @@ export default {
   descripcion: 'Ninguna superficie publica promete a la AEAT lo que el producto no hace',
   ejecutar,
 };
+
+if (
+  process.argv[1] &&
+  (import.meta.url === pathToFileURL(process.argv[1]).href ||
+    path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)))
+) {
+  const hallazgos = await ejecutar();
+  const bloqueantes = hallazgos.filter((h) => h.nivel === 'bloqueante');
+  if (hallazgos.length === 0) {
+    console.log('ok claims-fiscales: 0 hallazgos.');
+    process.exitCode = 0;
+  } else {
+    for (const h of hallazgos) {
+      const pref = h.nivel === 'bloqueante' ? 'BLOQUEANTE' : 'AVISO';
+      console.error(`[${pref}] ${h.fichero}:${h.linea || ''} - ${h.titulo}\n${h.detalle}\n`);
+    }
+    console.error(`Total: ${hallazgos.length} hallazgos (${bloqueantes.length} bloqueantes)`);
+    process.exitCode = bloqueantes.length > 0 ? 1 : 0;
+  }
+}
