@@ -117,7 +117,7 @@ export function PasoSalon({ b, cambiar, seguir, puerto, textoSeguir, saludo, pri
 
 // --- 2. El equipo -----------------------------------------------------------
 
-export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila }: PropsPaso) {
+export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila, saludo }: PropsPaso) {
   const [nuevo, setNuevo] = useState('');
   const entrada = useRef<HTMLInputElement>(null);
   const yo = nombrePila || 'Yo';
@@ -157,7 +157,7 @@ export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila }: Prop
   if (b.equipoModo !== 'varios') {
     return (
       <div className="i-paso">
-        <Titulo>¿Quién trabaja en el salón?</Titulo>
+        <Titulo antes={saludo}>¿Quién trabaja en el salón?</Titulo>
         <div className="i-opciones">
           <button type="button" className="i-opcion" onClick={soloYo}><strong>Solo yo</strong><Flecha /></button>
           <button type="button" className="i-opcion" onClick={somosMas}><strong>Somos más</strong><Flecha /></button>
@@ -174,7 +174,7 @@ export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila }: Prop
 
   return (
     <div className="i-paso">
-      <Titulo>¿Quién trabaja en el salón?</Titulo>
+      <Titulo antes={saludo}>¿Quién trabaja en el salón?</Titulo>
       <p className="i-nota">Cada persona es una columna de tu agenda.</p>
       <ul className="i-lista">
         {b.personas.map((p) => (
@@ -307,7 +307,7 @@ function aplicarLectura(x: Borrador, r: LecturaDocumento): Partial<Borrador> {
   };
 }
 
-export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir }: PropsPaso) {
+export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir, saludo }: PropsPaso) {
   const lectura = useLectura(puerto, 'carta');
   const [avisos, setAvisos] = useState<string[]>([]);
   const [nuevoId, setNuevoId] = useState<string | null>(null);
@@ -366,7 +366,7 @@ export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir }: Props
   if (lectura.leyendo) {
     return (
       <div className="i-paso">
-        <Titulo>¿Qué haces y cuánto cobras?</Titulo>
+        <Titulo antes={saludo}>¿Qué haces y cuánto cobras?</Titulo>
         <Leyendo texto="Leyendo tu carta…" miniatura={lectura.miniatura} onCancelar={lectura.cancelar} />
       </div>
     );
@@ -375,7 +375,7 @@ export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir }: Props
   if (b.servicios.length === 0) {
     return (
       <div className="i-paso">
-        <Titulo>¿Qué haces y cuánto cobras?</Titulo>
+        <Titulo antes={saludo}>¿Qué haces y cuánto cobras?</Titulo>
         <div className="i-opciones">
           <SubirArchivo titulo="Haz una foto a tu carta" detalle="También vale un PDF, un Excel o una captura." onArchivo={leerCarta} />
         </div>
@@ -402,7 +402,7 @@ export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir }: Props
 
   return (
     <div className="i-paso">
-      <Titulo>¿Qué haces y cuánto cobras?</Titulo>
+      <Titulo antes={saludo}>¿Qué haces y cuánto cobras?</Titulo>
       <div className="i-cabecera-lista">
         <p>{nombreOrigen}</p>
       </div>
@@ -441,10 +441,10 @@ export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir }: Props
 
 // --- 4. El horario ----------------------------------------------------------
 
-export function PasoHorario({ b, cambiar, seguir, textoSeguir }: PropsPaso) {
+export function PasoHorario({ b, cambiar, seguir, textoSeguir, saludo }: PropsPaso) {
   return (
     <div className="i-paso">
-      <Titulo>¿Cuándo abres?</Titulo>
+      <Titulo antes={saludo}>¿Cuándo abres?</Titulo>
       <p className="i-nota">Arrastra para pintar o borrar horas. Toca un día para cerrarlo.</p>
       <RejillaHorario semana={b.horario} onCambio={(horario) => cambiar({ horario, horarioTocado: true })} />
       <Pie
@@ -497,7 +497,7 @@ function FilaCita({ c, b, onCambio }: { c: CitaBorrador; b: Borrador; onCambio: 
   );
 }
 
-export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir }: PropsPaso) {
+export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }: PropsPaso) {
   const lectura = useLectura(puerto, 'clientas');
   const [avisos, setAvisos] = useState<string[]>([]);
   const [visibles, setVisibles] = useState(POR_PAGINA);
@@ -514,7 +514,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir }: PropsP
   if (lectura.leyendo) {
     return (
       <div className="i-paso">
-        <Titulo>{titulo}</Titulo>
+        <Titulo antes={saludo}>{titulo}</Titulo>
         <Leyendo texto="Leyendo…" miniatura={lectura.miniatura} onCancelar={lectura.cancelar} />
       </div>
     );
@@ -523,7 +523,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir }: PropsP
   if (b.clientas.length === 0 && b.citas.length === 0) {
     return (
       <div className="i-paso">
-        <Titulo>{titulo}</Titulo>
+        <Titulo antes={saludo}>{titulo}</Titulo>
         {b.clientasGuardadas > 0 ? <p className="i-nota">{b.clientasGuardadas} ya están en tu salón.</p> : null}
         <div className="i-opciones">
           <SubirArchivo titulo="Haz una foto a tu agenda" detalle="O a la libreta donde apuntas las citas." onArchivo={leer} />
@@ -541,11 +541,9 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir }: PropsP
     );
   }
 
-  const elegidas = b.citas.filter((c) => c.elegida).length;
-
   return (
     <div className="i-paso">
-      <Titulo>{titulo}</Titulo>
+      <Titulo antes={saludo}>{titulo}</Titulo>
       <div className="i-cabecera-lista">
         <p>{b.clientas.length === 1 ? 'He encontrado una clienta.' : `He encontrado ${b.clientas.length} clientas.`} Revísalas antes de seguir.</p>
       </div>
@@ -580,7 +578,6 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir }: PropsP
       <Pie
         texto={textoSeguir}
         onClick={() => { cambiar((x) => ({ clientas: x.clientas.filter((c) => c.nombre.trim()) })); seguir(); }}
-        secundario={elegidas > 0 ? undefined : undefined}
       />
     </div>
   );

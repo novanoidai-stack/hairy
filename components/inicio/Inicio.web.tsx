@@ -128,7 +128,7 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
   vista: VistaPrevia | null;
   soloPaso: PasoId | null;
   alTerminar: (b: Borrador, slug: string | null, descartadas: number) => void;
-  alSalir: () => void;
+  alSalir: (b: Borrador) => void;
 }) {
   const [b, setB] = useState<Borrador>(carga.borrador);
   const [fase, setFase] = useState<'preguntas' | 'preparando'>('preguntas');
@@ -139,6 +139,8 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
   const [saliendo, setSaliendo] = useState(false);
   const ultimo = useRef(b);
   ultimo.current = b;
+  // El saludo solo en la pregunta por la que se entra: repetirlo en cada una cansa.
+  const primerPaso = useRef(carga.borrador.paso);
 
   const cambiar = useCallback((p: Partial<Borrador> | ((x: Borrador) => Partial<Borrador>)) => {
     setB((x) => ({ ...x, ...(typeof p === 'function' ? p(x) : p), actualizado: Date.now() }));
@@ -216,7 +218,7 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
       if (r) escribirLocal(carga.negocioId, r.borrador, almacen());
       await puerto.guardarProgreso(r ? r.borrador : actual).catch(() => {});
     }
-    alSalir();
+    alSalir(actual);
   };
 
   const indice = indicePaso(b.paso);
@@ -253,7 +255,7 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
               seguir={seguir}
               puerto={puerto}
               textoSeguir={textoSeguir}
-              saludo={b.paso === 'salon' || carga.vuelve ? (b.paso === 'salon' || indice === indicePaso(carga.borrador.paso) ? saludo : undefined) : undefined}
+              saludo={!soloPaso && b.paso === primerPaso.current ? saludo : undefined}
               nombrePila={carga.nombrePila}
               privacidadPendiente={carga.privacidadPendiente && !b.privacidadAceptada}
             />
@@ -374,11 +376,15 @@ export function Inicio() {
     entrar();
   }, [a, cola, entrar, privacidad, soloPaso]);
 
-  const alSalir = useCallback(() => {
+  const alSalir = useCallback(async (b: Borrador) => {
     if (a.tipo === 'listo' && a.vista) return;
     sesion()?.setItem(SESION_LUEGO, '1');
+    // Sin esto, quien acepta en la primera pregunta y sale se encuentra la agenda tapada
+    // por el muro de privacidad, que pide otra vez lo mismo.
+    if (b.privacidadAceptada && !privacidad.accepted) await privacidad.accept().catch(() => {});
+    await cola.invalidateQueries();
     entrar();
-  }, [a, entrar]);
+  }, [a, cola, entrar, privacidad]);
 
   const contenido = useMemo(() => {
     if (fin && a.tipo === 'listo' && a.vista) return <AgendaSimulada vista={a.vista} slug={fin.slug ?? 'salon-ana'} b={fin.b} />;
