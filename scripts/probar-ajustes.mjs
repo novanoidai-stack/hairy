@@ -29,7 +29,17 @@ await pagina.waitForTimeout(2500);
 await pagina.getByText('Prefiero explorar por libre').click({ timeout: 15000 }).catch(() => {});
 await pagina.getByRole('button', { name: 'Rechazar' }).first().click({ timeout: 3000 }).catch(() => {});
 await pagina.waitForTimeout(4000);
+await pagina.evaluate(() => {
+  const f = document.getElementById('appFrame');
+  for (let e = f; e && e !== document.body; e = e.parentElement) {
+    for (const hermano of e.parentElement.children) if (hermano !== e) hermano.style.display = 'none';
+    e.style.transform = 'none';
+    e.style.position = 'static';
+  }
+  f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;border:0;background:#fff';
+});
 const marco = () => pagina.frames().find((f) => f.url().includes('/app')) ?? pagina.mainFrame();
+const foto = (nombre) => pagina.screenshot({ path: `/tmp/capturas-ajustes/${nombre}${movil ? '-movil' : ''}.png` });
 const ir = async (q) => {
   await marco().goto(`${BASE}/app/configuracion?demo=1${q}`, { waitUntil: 'domcontentloaded' });
   await marco().waitForSelector('.aj h1', { timeout: 15000 });
@@ -61,6 +71,7 @@ await buscador.fill('quiero cobrar señal');
 await pagina.waitForTimeout(250);
 const primero = await marco().locator('.aj-fila .aj-fila-titulo').first().textContent();
 ok('el buscador entiende la frase', /señal/i.test(primero ?? ''), primero);
+await foto('buscador');
 await buscador.press('Enter');
 await marco().waitForSelector('.aj-foco', { timeout: 5000 }).catch(() => {});
 ok('Intro lleva a la fila y la resalta', (await marco().locator('.aj-foco').count()) === 1, url());
@@ -88,6 +99,8 @@ await ir('&tab=servicios');
 await marco().locator('.aj-fila').first().click();
 await marco().waitForSelector('.aj-panel', { timeout: 5000 }).catch(() => {});
 ok('un servicio abre el panel', (await marco().locator('.aj-panel').count()) === 1);
+await pagina.waitForTimeout(400);
+await foto('inspector');
 await pagina.keyboard.press('Escape');
 await pagina.waitForTimeout(300);
 ok('Esc cierra el panel', (await marco().locator('.aj-panel').count()) === 0);
@@ -103,6 +116,7 @@ await ir('&tab=jornada');
 await marco().locator('[data-ajuste="control_horario_bloquear"] [role="switch"]').click();
 await pagina.waitForTimeout(300);
 ok('lo peligroso pide confirmar', (await marco().locator('.aj-dialogo').count()) === 1);
+await foto('confirmar');
 await marco().getByRole('button', { name: 'Cancelar' }).click();
 await pagina.waitForTimeout(200);
 ok('y cancelar lo deja como estaba', (await marco().locator('[data-ajuste="control_horario_bloquear"] [role="switch"]').getAttribute('aria-checked')) === 'false');

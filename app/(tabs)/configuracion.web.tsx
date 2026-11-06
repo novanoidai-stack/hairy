@@ -298,7 +298,7 @@ function useResumen(): [Resumen | null, () => void] {
 function lineaDeGrupo(id: GrupoId, r: Resumen | null, c: ReturnType<typeof useAjustes>): string {
   const nombre = c.portal?.nombre_publico || c.cfg.nombre || c.perfil.nombre_negocio || '';
   switch (id) {
-    case 'salon': return [nombre, r?.horario].filter(Boolean).join('. ') || 'Datos, horario y puestos.';
+    case 'salon': return `${[nombre, r?.horario].filter(Boolean).join('. ') || 'Datos, horario y puestos'}.`;
     case 'agenda_servicios':
       return r?.servicios != null ? `${r.servicios} ${r.servicios === 1 ? 'servicio' : 'servicios'} en el catálogo.` : 'Catálogo y reglas de la agenda.';
     case 'reservas_pagos': {

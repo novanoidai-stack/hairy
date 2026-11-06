@@ -135,19 +135,21 @@ export function SeccionHorario() {
                   </div>
                   {d.abierto ? (
                     <div className="aj-dia-horas">
-                      <TimeInput value={d.apertura} onChange={(v) => ponerDia(i, { apertura: v })} />
-                      <span>a</span>
-                      <TimeInput value={d.cierre} onChange={(v) => ponerDia(i, { cierre: v })} />
+                      <span className="aj-dia-tramo">
+                        <TimeInput value={d.apertura} onChange={(v) => ponerDia(i, { apertura: v })} />
+                        <span>a</span>
+                        <TimeInput value={d.cierre} onChange={(v) => ponerDia(i, { cierre: v })} />
+                      </span>
                       {verPausa ? (
-                        <>
-                          <span style={{ marginLeft: 8 }}>Cierra de</span>
+                        <span className="aj-dia-tramo">
+                          <span>Cierra de</span>
                           <TimeInput value={d.pausa_inicio} onChange={(v) => ponerDia(i, { pausa_inicio: v })} />
                           <span>a</span>
                           <TimeInput value={d.pausa_fin} onChange={(v) => ponerDia(i, { pausa_fin: v })} />
                           <IconBtn icon="x" size={30} title="Quitar el cierre de mediodía" onClick={() => quitarPausa(i)} />
-                        </>
+                        </span>
                       ) : (
-                        <button type="button" className="aj-enlace" style={{ marginLeft: 8 }} onClick={() => setConPausa((p) => ({ ...p, [i]: true }))}>
+                        <button type="button" className="aj-enlace" onClick={() => setConPausa((p) => ({ ...p, [i]: true }))}>
                           Cierre de mediodía
                         </button>
                       )}

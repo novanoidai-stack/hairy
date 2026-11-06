@@ -31,11 +31,14 @@ if (typeof document !== 'undefined') {
       .aj-fila-valor { flex-shrink: 0; max-width: 48%; overflow: hidden; font-size: 15px; color: var(--m-tinta-2); text-overflow: ellipsis; white-space: nowrap; }
       .aj-fila-valor.aviso { color: #b25000; }
       .aj-fila-flecha { flex-shrink: 0; display: inline-flex; color: #c7c7cc; }
-      .aj-fila:hover .aj-fila-flecha { color: var(--m-tinta-2); }
       .aj-fila.grande { padding: 18px 0; }
       .aj-fila.grande .aj-fila-titulo { font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
       .aj-fila.grande .aj-fila-sub { font-size: 15px; }
-      .aj-fila.grande:hover .aj-fila-titulo { color: var(--m-acento); }
+      /* Solo con raton: en tactil el hover se queda pegado despues de tocar. */
+      @media (hover: hover) {
+        .aj-fila:hover .aj-fila-flecha { color: var(--m-tinta-2); }
+        .aj-fila.grande:hover .aj-fila-titulo { color: var(--m-acento); }
+      }
 
       .aj-plegable { margin: 0 0 40px; }
       .aj-plegable-boton { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--m-tinta); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
@@ -48,7 +51,8 @@ if (typeof document !== 'undefined') {
       .aj-dia { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--m-linea); }
       .aj-dia:last-child { border-bottom: 0; }
       .aj-dia-nombre { display: flex; align-items: center; gap: 10px; width: 136px; font-size: 15px; }
-      .aj-dia-horas { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; font-size: 13px; color: var(--m-tinta-2); }
+      .aj-dia-horas { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; flex: 1; min-width: 0; font-size: 13px; color: var(--m-tinta-2); }
+      .aj-dia-tramo { display: flex; align-items: center; gap: 6px; }
       .aj-enlace { padding: 0; border: 0; background: none; color: var(--m-acento-encima); font: inherit; font-size: 13px; cursor: pointer; }
       .aj-enlace:hover { text-decoration: underline; }
       .aj-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; }
@@ -95,6 +99,8 @@ if (typeof document !== 'undefined') {
         .aj-fila.grande { padding: 14px 0; }
         .aj-fila-valor { max-width: 42%; }
         .aj-estado { bottom: 84px; }
+        .aj-dia-nombre { width: 100%; }
+        .aj-dia-horas { flex-basis: 100%; }
         .aj-panel { top: auto; left: 0; width: 100%; max-height: 92vh; border-radius: 18px 18px 0 0; animation-name: ajHoja; }
         @keyframes ajHoja { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
         .aj-panel-cabeza, .aj-panel-cuerpo, .aj-panel-pie { padding-left: 16px; padding-right: 16px; }
