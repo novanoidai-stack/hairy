@@ -93,6 +93,10 @@ Deno.test('la formula se lee en una linea', () => {
   assertEquals(mezclaTexto(color({ formula: [{ numero: '', gramos: '' }] })), '');
 });
 
+Deno.test('tambien lee las mezclas por partes', () => {
+  assertEquals(mezclaTexto(color({ formula: [{ tono: '9.1', partes: 2 }, { tono: '10.1', partes: 1 }] })), '9.1 · 2 partes + 10.1 · 1 parte');
+});
+
 Deno.test('la prueba de color virtual no es una formula', () => {
   assertEquals(esSimulacion(color({ marca_producto: 'Simulación IA' })), true);
   assertEquals(esSimulacion(color()), false);

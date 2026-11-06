@@ -177,7 +177,8 @@ export interface FichaColor {
   profesional_id: string | null;
   tipo_servicio: string;
   marca_producto: string | null;
-  formula: { numero?: string | null; gramos?: number | string | null }[] | null;
+  // Lo normal es {numero, gramos}. Las fichas de la demo llevan {tono, partes}.
+  formula: { numero?: string | null; gramos?: number | string | null; tono?: string | null; partes?: number | null }[] | null;
   oxidante_volumen: number | null;
   oxidante_proporcion: string | null;
   tiempo_exposicion_min: number | null;
@@ -200,9 +201,13 @@ export function esSimulacion(f: Pick<FichaColor, 'marca_producto'>): boolean {
 
 export function mezclaTexto(f: Pick<FichaColor, 'formula'>): string {
   return (Array.isArray(f.formula) ? f.formula : [])
-    .map((x) => ({ tono: `${x.numero ?? ''}`.trim(), gramos: `${x.gramos ?? ''}`.trim() }))
+    .map((x) => ({ tono: `${x.numero ?? x.tono ?? ''}`.trim(), gramos: `${x.gramos ?? ''}`.trim(), partes: x.partes ?? null }))
     .filter((x) => x.tono || x.gramos)
-    .map((x) => (x.gramos ? `${x.tono || 'Sin tono'} · ${x.gramos} g` : x.tono))
+    .map((x) => {
+      if (x.gramos) return `${x.tono || 'Sin tono'} · ${x.gramos} g`;
+      if (x.partes) return `${x.tono} · ${x.partes} ${x.partes === 1 ? 'parte' : 'partes'}`;
+      return x.tono;
+    })
     .join(' + ');
 }
 
