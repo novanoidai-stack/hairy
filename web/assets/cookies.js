@@ -55,6 +55,7 @@
     if (document.getElementById('mecha-cookies-style')) return;
     var css = ''
       + '@keyframes mckSlideUpCenter { from { opacity: 0; transform: translate(-50%, 30px) scale(0.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }'
+      + '@keyframes mckSlideUpMovil { from { opacity: 0; transform: translate(0, 20px); } to { opacity: 1; transform: translate(0, 0); } }'
       + '@keyframes mckFadeIn { from { opacity: 0; } to { opacity: 1; } }'
       + '@keyframes mckScaleIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }'
       + '@keyframes mckEmberGlow { 0%, 100% { box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 12px rgba(244, 80, 30, 0.2), inset 0 1px 0 rgba(255,255,255,0.03); } 50% { box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 26px rgba(244, 80, 30, 0.45), inset 0 1px 0 rgba(255,255,255,0.05); } }'
@@ -96,7 +97,9 @@
       + '.mck-fab:hover { transform: scale(1.08) rotate(15deg); border-color: #ff8a3d; color: #fff; background: #f4501e; box-shadow: 0 12px 28px rgba(244, 80, 30, 0.4); }'
       + '.mck-fab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }'
       + '@media(max-width:768px){'
-      + '  .mck-bar-wrap { left: 12px; bottom: 12px; width: calc(100% - 24px); transform: translate(0, 20px); }'
+      // La animacion centrada acaba en translate(-50%, 0) y con forwards pisaria el left de aqui:
+      // el banner quedaba media anchura fuera de pantalla, con Rechazar sin poder pulsarse.
+      + '  .mck-bar-wrap { left: 12px; bottom: 12px; width: calc(100% - 24px); transform: translate(0, 20px); animation-name: mckSlideUpMovil; }'
       + '  .mck-bar { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }'
       + '  .mck-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }'
       + '  #mckConfig { grid-column: span 2; text-align: center; margin-top: 4px; }'

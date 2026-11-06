@@ -5,7 +5,7 @@ Fuente de verdad: código del producto (app/), informes internos (informes/INFOR
 ## 1. Qué es Mecha
 - Software de gestión (SaaS) para peluquerías, barberías y salones de belleza. Web (app móvil-first en el navegador), iOS y Android (Expo/React Native compilado). Sin comisiones por reserva: todo lo que factura el salón es suyo.
 - Marca/web: mechaa.es (novanoidai.com es el espejo comercial). Demo navegable en /demo.html: es una CUENTA FALSA con datos ficticios (salón demo) para ver el funcionamiento real del software; nada de lo que se toca ahí afecta a salones reales.
-- Dos planes de software con el mismo contenido: Esencial 39 €/mes y Estudio 59 €/mes (IVA no incluido). 1 mes gratis sin tarjeta, sin permanencia, profesionales ilimitados. Addon opcional "Recepcionistas IA": Solo WhatsApp +19 €/mes, Solo voz +29 €/mes, Completo +39 €/mes.
+- Dos planes (IVA no incluido): Esencial 39 €/mes (agenda, clientes, portal de reserva, recordatorios, caja, informes, equipo y libro de tickets) y Estudio 59 €/mes (añade presupuestos, inventario, reseñas, señales, campañas y lista de espera). 1 mes gratis sin tarjeta, sin permanencia, hasta 15 profesionales incluidos. Addon opcional "Recepcionistas IA": Solo WhatsApp +19 €/mes, Solo voz +29 €/mes, Completo +39 €/mes.
 - 3 visitas gratis a la demo por cuenta; el equipo comparte enlaces ?share=1 que no gastan visitas.
 
 ## 2. Páginas / módulos de la app (navegación por tabs)
@@ -38,8 +38,8 @@ Tabs principales: Agenda (/(tabs)), Clientes (/(tabs)/clientes), Equipo (/(tabs)
 ### Fichajes (legal)
 - Fichaje de jornada por profesional conforme a la ley: entrada, salida, pausas. Horas calculadas por jornada/semana. Base para el cumplimiento de registro horario obligatorio.
 
-### Facturación legal — VeriFactu
-- Tickets/simplificadas homologadas VeriFactu (AEAT) con QR, encadenamiento de registros y requisitos del RD 1007/2023. Mecha genera la factura/ticket legal con impuestos y se queda listo para inspección. (informes/ARQUITECTURA_FISCAL_Y_COMPLIANCE_MECHA.md)
+### Facturación legal — libro de tickets inalterable
+- Tickets encadenados con hash SHA-256 y numeracion correlativa segun el RD 1007/2023; no se borran, se rectifican. El envio del registro a la AEAT y el QR de cotejo NO estan disponibles todavia: estan en desarrollo, y no hay que decir que Mecha "cumple VeriFactu". Mecha genera la factura/ticket legal con impuestos y se queda listo para inspección. (informes/ARQUITECTURA_FISCAL_Y_COMPLIANCE_MECHA.md)
 
 ### Equipo y comisiones
 - Roles: owner (dueño), profesional, con permisos por módulo (cada uno ve lo justo; dinero y ajustes solo el owner).
@@ -63,18 +63,18 @@ Tabs principales: Agenda (/(tabs)), Clientes (/(tabs)/clientes), Equipo (/(tabs)
 - Migración desde Booksy/Fresha: importación puntual de clientes e historial desde Excel exportado o foto de la agenda ("Migración Mágica", ~10 min). NO existe integración/sincronización continua con Booksy/Fresha, y las reseñas de esos marketplaces no son exportables (decirlo sin rodeos).
 
 ## 5. Cómo probar / acceder
-- Demo: mechaa.es → "Ver demo" (3 visitas gratis, cuenta demo con datos ficticios, tour guiado de 16 pasos + tutorial de configuración de 11 pasos, o explorar libre).
+- Demo: mechaa.es → "Ver demo" (3 visitas gratis, cuenta demo con datos ficticios). Tres recorridos guiados encadenados, 55 pasos en total (~6 min): 1) Los pilares — agenda, la cita entera por dentro (extras, encadenado, productos, cobro, estados), reposos, ficha de cliente y caja (20 pasos); 2) Todas las pantallas — citas, lista de espera, presupuestos, inventario, equipo y comisiones, fichajes, bandeja, campañas, reseñas, informes, IA y ayuda (18 pasos); 3) La configuración — las 17 pestañas de Ajustes (17 pasos). Se puede pausar, saltar pasos o explorar libre en cualquier momento.
 - Cuenta completa: crear cuenta gratis (1 mes sin tarjeta) o hablar con el equipo (reservar.html / WhatsApp +34 690 79 29 75) para activar el salón y dar de alta el equipo.
 
 ## 6. Landing y marketing (mechaa.es)
 - Landing principal con secciones: hero con demo de la recepcionista IA, características, calculadoras de ahorro (calculadora de comisiones vs marketplaces y de tiempo/dinero), carta comercial, especificaciones, comparativas contra competidores, FAQ y contacto (WhatsApp +34 690 79 29 75, LinkedIn de los fundadores).
 - SEO + AIO: manifiestos llms.txt y llms-full.txt para que los modelos de IA (ChatGPT, Claude, Gemini, Perplexity) lean e indexen Mecha; cientos de páginas prerenderizadas como HTML estático (landings de nicho, comparativas, páginas por ciudad tipo "peluquerías en X" y fichas de salón); sitemap dinámico regenerado en cada deploy; JSON-LD (Product, Offers, FAQPage); Cloudflare (DNS/WAF) + Vercel (edge) + Supabase con redirecciones canónicas.
 - MARKETPLACE PROPIO: directorio de salones dentro de mechaa.es. Cada salón activo tiene ficha pública (página propia indexable en Google) y portal de reserva online con su marca (enlace + QR). A diferencia de Booksy/Treatwell, Mecha NO cobra comisión por reserva ni comparte tus clientes con un marketplace: el directorio te da visibilidad gratis y las clientas son TUYAS.
-- Comparativa vs marketplaces (argumentos honestos): Booksy/Fresha/Treatwell cobran 20-35% de comisión por cliente nuevo + suscripción; Mecha 0% comisiones y planes desde 39 €/mes con todo incluido (agenda con reposos, IA, caja, VeriFactu, fichajes). Las reseñas de esos marketplaces no son exportables (se quedan allí); los clientes y el historial SÍ se migran (Excel o foto de la agenda, ~10 min).
+- Comparativa vs marketplaces (tarifas públicas, noviembre de 2026): Treatwell cobra un 25% + IVA en la primera reserva de cada cliente nuevo, más su tarifa mensual, con 12 meses de permanencia. Booksy cuesta 34,99 €/mes + 8 € por empleado adicional, sin comisión por reserva; con Boost, opcional, cobra el 30% de la primera visita, hasta 50 €. Fresha cuesta 19,95 €/mes o 12,95 € por miembro, más una tarifa por cliente nuevo. Mecha: 0% comisiones y planes desde 39 €/mes con hasta 15 profesionales (agenda con reposos, caja, libro de tickets, fichajes); la IA es un addon. Las reseñas de esos marketplaces no son exportables (se quedan allí); los clientes y el historial SÍ se migran (Excel o foto de la agenda, ~10 min).
 
 ## 7. Argumentos de venta (para dudas de decisión)
 - Anti no-show: recordatorios automáticos por WhatsApp + opción de cobrar señal/depósito por Stripe al reservar online (se descuenta del total). Un no-show medio ~35 €: evitando 1-2 al mes ya paga el plan o el addon IA.
-- Tiempos de reposo = facturar más sin alargar jornada (lo que Booksy/Fresha dejan vacío).
-- Todo lo legal español resuelto: fichajes conforme a ley, facturación VeriFactu con QR (Ley Antifraude), RGPD con portal de privacidad.
+- Tiempos de reposo = facturar más sin alargar jornada.
+- Lo legal español, dentro: fichajes conforme a ley y libro de tickets inalterable (Ley Antifraude).
 - Onboarding: el equipo monta el salón contigo (importa clientes, configura servicios y horarios); 1 mes gratis sin tarjeta, sin permanencia; se activa o cancela cuando quiera.
 - Si la duda es sobre precios/funciones no confirmadas: ofrecer la demo guiada (demo.html) o la llamada (reservar.html).

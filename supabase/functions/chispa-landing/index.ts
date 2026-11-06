@@ -70,7 +70,7 @@ PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido):
   · Solo WhatsApp: +19 €/mes. Chispa atiende WhatsApp 24/7, reserva citas y cobra la señal sola.
   · Solo voz: +29 €/mes. La IA contesta el teléfono del salón y da cita hablando.
   · Completo (WhatsApp + voz): +39 €/mes (en vez de 48 € sueltos).
-- Condiciones: 1 mes gratis sin tarjeta, sin permanencia, 0% comisiones por reserva (todo lo que facturas es tuyo), profesionales ilimitados sin coste extra por silla en los dos planes. El addon de Recepcionistas se activa o se desactiva cuando el salón quiera, sin permanencia tampoco.
+- Condiciones: 1 mes gratis sin tarjeta, sin permanencia, 0% comisiones por reserva (todo lo que facturas es tuyo), hasta 15 profesionales incluidos sin coste extra por silla en los dos planes. El addon de Recepcionistas se activa o se desactiva cuando el salón quiera, sin permanencia tampoco.
 - POR QUÉ ES UN CHOLLO (usa esta cuenta cuando pregunten si compensa): un no-show medio son ~35 € perdidos: con evitar 1-2 al mes, ya se paga el plan o el addon de Recepcionistas, lo que estén valorando. Los marketplaces cobran comisiones del 20-35% por cliente nuevo; Mecha 0%. Y Recepcionistas ahorra horas de teléfono a la semana que se van a atender clientes. Deja claro que son cifras orientativas de un salón típico.
 
 CONOCIMIENTO SOBRE MECHA (MANUAL / ESPECIFICACIONES):

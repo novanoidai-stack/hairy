@@ -1436,7 +1436,7 @@
         Mecha OS: El Cerebro Operativo <br/>que <span class="grad-txt">transforma</span> tu Salón.
       </h1>
       <p class="subtitle reveal">
-        No es otra agenda estática. Es el cerebro operativo que organiza tu día y un asistente de IA que atiende y reserva por ti — y de paso lleva tu facturación en regla (VeriFactu), los fichajes del equipo y el cobro sin comisiones abusivas.
+        No es otra agenda estática. Es el cerebro operativo que organiza tu día y un asistente de IA que atiende y reserva por ti — y de paso lleva tu facturación en regla (VeriFactu), los fichajes del equipo y el cobro sin comisiones por cliente.
       </p>
     </header>
 
@@ -1680,7 +1680,7 @@
           <div class="info-side">
             <h3>4. Conserva tus márgenes. Trae tu propio TPV comercial.</h3>
             <p>
-              Booksy y Fresha te obligan a usar su pasarela de pagos, cobrándote comisiones de hasta el 2.5% de tus ingresos con tarjeta. Es un impuesto oculto a tu crecimiento.
+              Cobrar por la pasarela de una app de citas tiene su comisión: Booksy, 2% + 0,15 € en pagos móviles; Fresha, 1,29% online. Con Mecha conectas tu propia pasarela y pagas solo la tasa de tu banco.
             </p>
             <ul class="value-bullets">
               <li class="value-bullet-item">
@@ -1850,7 +1850,7 @@
         <div class="calc-results">
           <div>
             <div class="result-row">
-              <span class="result-label">Booksy/Fresha: comisión de tarjeta (2,3 %) + su cuota:</span>
+              <span class="result-label">App de citas: comisión de tarjeta (2 %) + cuota de 35 €:</span>
               <span class="result-val lost" id="costeCompetencia">604 €</span>
             </div>
             <div class="result-row">
@@ -1872,8 +1872,8 @@
 
       </div>
       <p style="margin: 20px 0 0; font-size: 12px; color: var(--text-ter); line-height: 1.6;">
-        Escenario de ejemplo, no una previsión. La comisión de tarjeta y la cuota de la competencia
-        son sus tarifas públicas a fecha de publicación; el ahorro real depende de tu facturación, de
+        Escenario de ejemplo, no una previsión. La comisión de tarjeta y la cuota son las tarifas públicas
+        de Booksy en noviembre de 2026; el ahorro real depende de tu facturación, de
         la tasa de tu banco y de cuántos no-shows evites.
       </p>
     </div>
@@ -2633,7 +2633,7 @@
       valAusencias.textContent = `${ausencias} cita${ausencias !== 1 ? 's' : ''}`;
       valTicket.textContent = `${ticket} €`;
 
-      const costCompetidor = (facturacion * 0.023) + 29;
+      const costCompetidor = (facturacion * 0.02) + 34.99;
       const lostNoShow = ausencias * ticket;
       
       const costMechaVal = 39 + (facturacion * 0.004);

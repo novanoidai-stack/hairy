@@ -1,8 +1,14 @@
 // Motor de Generación Masiva de Landings Locales Hiper-Específicas (Programmatic SEO 2D).
 // Matriz: {Ciudad} x {Servicio Técnico Especializado}.
-// Genera web/{ciudad}/{servicio}/index.html con Schema.org extremo (HairSalon,
-// hasOfferCatalog, openingHoursSpecification, geo, areaServed, ReserveAction,
-// aggregateRating, FAQPage y BreadcrumbList).
+// Genera web/{ciudad}/{servicio}/index.html con Schema.org (ItemList de salones reales,
+// CollectionPage, FAQPage y BreadcrumbList).
+//
+// SOLO DATOS REALES. Hasta el 6 nov 2026 cada pagina inventaba un HairSalon con telefono
+// falso, un 4,9 con 128 resenas en JSON-LD y un salon "partner" ficticio en
+// cada ciudad, con un solo salon real en el directorio. Las resenas falsas son practica
+// desleal por si mismas (Directiva 2019/2161) y motivo de penalizacion manual en Google. La
+// regla 5 del CLAUDE.md ya lo prohibia, pero los tests solo miraban HTML versionado, y estas
+// paginas estan en .gitignore. Por eso generatePage se exporta y se prueba su salida.
 
 import { writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -84,98 +90,23 @@ const STYLE_2D = `<style>
 </style>`;
 
 /** Construye el bloque JSON-LD enriquecido con HairSalon/BeautySalon, OfferCatalog, ReserveAction, etc. */
-function buildServiceCityJsonLd(ciudadObj, servicio, path, faqs) {
-  const { ciudad, provincia, lat = 40.4168, lng = -3.7038 } = ciudadObj;
+function buildServiceCityJsonLd(ciudadObj, servicio, path, faqs, salonesServicio) {
+  const { ciudad } = ciudadObj;
   const canonicalUrl = `${BASE_URL}${path}`;
 
-  // 1. Schema HairSalon / BeautySalon con OfferCatalog y ReserveAction
-  const salonCatalogSchema = {
+  // 1. Los salones que existen de verdad; si no hay ninguno, ninguno.
+  const salonesSchema = salonesServicio.length > 0 ? {
     '@context': 'https://schema.org',
-    '@type': servicio.tipoSchema || ['HairSalon', 'BeautySalon'],
-    '@id': `${canonicalUrl}#salon-catalog`,
-    name: `Salones Especialistas en ${servicio.nombre} en ${ciudad} — Mecha`,
-    description: `Encuentra y reserva cita en los mejores salones especialistas en ${servicio.nombre} en ${ciudad}. Precios reales, confirmación instantánea 24/7 y sin comisiones.`,
-    url: canonicalUrl,
-    telephone: '+34 910 00 00 00',
-    priceRange: '€€',
-    image: `${BASE_URL}/og-image.jpg`,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: ciudad,
-      addressRegion: provincia || ciudad,
-      addressCountry: 'ES'
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: lat,
-      longitude: lng
-    },
-    areaServed: {
-      '@type': 'City',
-      name: ciudad,
-      addressCountry: 'ES'
-    },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '09:30',
-        closes: '20:30'
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Saturday'],
-        opens: '09:00',
-        closes: '14:30'
-      }
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: 4.9,
-      reviewCount: 128,
-      bestRating: '5',
-      worstRating: '1'
-    },
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: `Catálogo de ${servicio.nombre} en ${ciudad}`,
-      itemListElement: servicio.generarOffers(ciudad, path).map(off => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: off.name,
-          description: off.description
-        },
-        price: off.price,
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/InStock',
-        url: canonicalUrl,
-        eligibleDuration: {
-          '@type': 'QuantitativeValue',
-          value: off.duration,
-          unitCode: 'MIN'
-        }
-      }))
-    },
-    potentialAction: {
-      '@type': 'ReserveAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: canonicalUrl,
-        inLanguage: 'es',
-        actionPlatform: [
-          'http://schema.org/DesktopWebPlatform',
-          'http://schema.org/MobileWebPlatform',
-          'http://schema.org/IOSPlatform',
-          'http://schema.org/AndroidPlatform'
-        ]
-      },
-      result: {
-        '@type': 'Reservation',
-        name: `Reserva de cita online para ${servicio.nombre} en ${ciudad}`
-      }
-    }
-  };
+    '@type': 'ItemList',
+    '@id': `${canonicalUrl}#salones`,
+    name: `Salones con reserva online para ${servicio.nombre} en ${ciudad}`,
+    itemListElement: salonesServicio.map((s, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: s.nombre,
+      url: `${BASE_URL}/salon/${s.slug}`
+    }))
+  } : null;
 
   // 2. CollectionPage Schema
   const collectionSchema = {
@@ -183,8 +114,8 @@ function buildServiceCityJsonLd(ciudadObj, servicio, path, faqs) {
     '@type': 'CollectionPage',
     '@id': `${canonicalUrl}#collection`,
     url: canonicalUrl,
-    name: `Los Mejores Salones especialistas en ${servicio.nombre} en ${ciudad} | Mecha`,
-    description: `Encuentra y reserva en los mejores salones especialistas en ${servicio.nombre} en ${ciudad} con confirmación instantánea 24/7.`,
+    name: `${servicio.nombre} en ${ciudad}: precios, duración y guía | Mecha`,
+    description: descripcionPagina(servicio, ciudad, salonesServicio),
     isPartOf: {
       '@type': 'WebSite',
       '@id': `${BASE_URL}/#website`,
@@ -216,38 +147,58 @@ function buildServiceCityJsonLd(ciudadObj, servicio, path, faqs) {
     { name: `${servicio.nombre} en ${ciudad}`, path }
   ]);
 
-  return [salonCatalogSchema, collectionSchema, faqSchema, breadcrumbSchema];
+  return [salonesSchema, collectionSchema, faqSchema, breadcrumbSchema].filter(Boolean);
 }
 
-/** Renderiza la lista de salones reales o la red verificada de Mecha */
-function renderSalonesSection(ciudadObj, servicio, salonesCiudad) {
+/** Los salones de la ciudad que de verdad ofrecen este servicio. */
+export function salonesDelServicio(salonesCiudad, servicio) {
+  const clave = servicio.nombre.toLowerCase().split(' ')[0];
+  return (salonesCiudad || []).filter(s =>
+    (s.servicios || []).some(sv => sv.nombre && sv.nombre.toLowerCase().includes(clave))
+  );
+}
+
+/** Media de las valoraciones reales, ponderada por resenas. Sin resenas, null. */
+function valoracionReal(salones) {
+  const con = salones.filter(s => Number(s.valoracion) > 0 && Number(s.resenas) > 0);
+  const resenas = con.reduce((t, s) => t + Number(s.resenas), 0);
+  if (resenas === 0) return null;
+  const media = con.reduce((t, s) => t + Number(s.valoracion) * Number(s.resenas), 0) / resenas;
+  return { media: media.toFixed(1).replace('.', ','), resenas };
+}
+
+function descripcionPagina(servicio, ciudad, salones) {
+  const base = `${servicio.nombre} en ${ciudad}: precio orientativo desde ${servicio.precioDesde} €, duración, pasos y cuidados.`;
+  return salones.length > 0 ? `${base} Reserva online en los salones de Mecha.` : base;
+}
+
+/** Renderiza los salones reales o, si no hay, lo dice. */
+function renderSalonesSection(ciudadObj, servicio, salones) {
   const { ciudad } = ciudadObj;
-  
-  if (salonesCiudad && salonesCiudad.length > 0) {
+
+  if (salones.length > 0) {
+    const clave = servicio.nombre.toLowerCase().split(' ')[0];
     return `
-<h2 class="seo-h2">Salones verificados para ${esc(servicio.nombre)} en ${esc(ciudad)}</h2>
+<h2 class="seo-h2">Salones con reserva online para ${esc(servicio.nombre)} en ${esc(ciudad)}</h2>
 <div class="seo-grid">
-${salonesCiudad.map(s => {
+${salones.map(s => {
   const addr = [s.direccion, s.ciudad].filter(Boolean).join(', ');
-  const matchingServ = (s.servicios || []).find(sv => 
-    sv.nombre && sv.nombre.toLowerCase().includes(servicio.nombre.toLowerCase().split(' ')[0])
-  ) || (s.servicios && s.servicios[0]);
+  const matchingServ = s.servicios.find(sv => sv.nombre && sv.nombre.toLowerCase().includes(clave));
+  const tieneResenas = Number(s.valoracion) > 0 && Number(s.resenas) > 0;
 
   return `  <div class="seo-card">
     <div class="title-row">
       <h3>${esc(s.nombre)}</h3>
-      <span class="badge-verif">&#10003; Verificado</span>
     </div>
-    <div class="meta">
-      <span class="star">★ ${esc(String(s.valoracion || 4.9).replace('.', ','))}</span>
-      <span>(${esc(s.resenas || 18)} reseñas)</span>
-    </div>
+    ${tieneResenas ? `<div class="meta">
+      <span class="star">★ ${esc(String(s.valoracion).replace('.', ','))}</span>
+      <span>(${esc(s.resenas)} ${Number(s.resenas) === 1 ? 'reseña' : 'reseñas'})</span>
+    </div>` : ''}
     ${addr ? `<div class="addr">${esc(addr)}</div>` : ''}
-    ${matchingServ ? `
     <div class="service-match">
       <span class="service-name">${esc(matchingServ.nombre)}</span>
       <span class="service-price">${esc(matchingServ.precio)} €</span>
-    </div>` : ''}
+    </div>
     <a class="seo-btn-reserve" href="/salon/${esc(s.slug)}">
       Ver agenda y reservar &rarr;
     </a>
@@ -256,34 +207,18 @@ ${salonesCiudad.map(s => {
 </div>`;
   }
 
-  // Red de salones de Mecha con reserva online garantizada
   return `
-<h2 class="seo-h2">Salones recomendados de la red Mecha en ${esc(ciudad)}</h2>
-<div class="seo-grid">
-  <div class="seo-card">
-    <div class="title-row">
-      <h3>Salón Oficial Mecha Partner — ${esc(ciudad)}</h3>
-      <span class="badge-verif">&#10003; Certificado Mecha</span>
-    </div>
-    <div class="meta">
-      <span class="star">★ 4,9</span>
-      <span>(140+ clientas satisfechas)</span>
-    </div>
-    <div class="addr">Centro de ${esc(ciudad)}, zona comercial y accesible</div>
-    <div class="service-match">
-      <span class="service-name">${esc(servicio.nombre)} Completo</span>
-      <span class="service-price">Desde ${servicio.precioDesde} €</span>
-    </div>
-    <a class="seo-btn-reserve" href="/salones">
-      Consultar citas disponibles &rarr;
-    </a>
-  </div>
+<h2 class="seo-h2">Salones en ${esc(ciudad)}</h2>
+<div class="seo-guide-box">
+  <p>Todavía no hay salones de ${esc(ciudad)} con ${esc(servicio.nombre.toLowerCase())} en Mecha. Mira los que ya reservan online en <a href="/salones">el directorio</a>.</p>
 </div>`;
 }
 
 /** Construye el cuerpo HTML de la landing 2D */
-function buildBodyContent(ciudadObj, servicio, path, faqs, salonesCiudad) {
+function buildBodyContent(ciudadObj, servicio, path, faqs, salones) {
   const { ciudad, provincia, citySlug } = ciudadObj;
+
+  const valoracion = valoracionReal(salones);
 
   // Crosslinks a otros servicios en la misma ciudad
   const otherServices = SERVICIOS_TECNICOS
@@ -305,8 +240,8 @@ function buildBodyContent(ciudadObj, servicio, path, faqs, salonesCiudad) {
   <span>${esc(servicio.nombre)} en ${esc(ciudad)}</span>
 </nav>
 
-<h1 class="seo-h1">Los Mejores Salones especialistas en <span class="em">${esc(servicio.nombre)}</span> en ${esc(ciudad)}</h1>
-<p class="seo-lead">Encuentra los mejores salones de peluquería y belleza en ${esc(ciudad)}${provincia ? ` (${esc(provincia)})` : ''} expertos en ${esc(servicio.nombre.toLowerCase())}. Consulta precios cerrados, tiempos de tratamiento, opiniones de clientes y reserva directamente en la agenda online 24/7 sin intermediarios ni llamadas.</p>
+<h1 class="seo-h1"><span class="em">${esc(servicio.nombre)}</span> en ${esc(ciudad)}: precios, duración y guía</h1>
+<p class="seo-lead">Precio orientativo, duración, pasos y cuidados de ${esc(servicio.nombre.toLowerCase())}${salones.length > 0 ? `, con los salones de ${esc(ciudad)}${provincia ? ` (${esc(provincia)})` : ''} donde puedes reservar online` : ''}.</p>
 
 <div class="seo-stats-bar">
   <div class="seo-stat-item">
@@ -317,17 +252,13 @@ function buildBodyContent(ciudadObj, servicio, path, faqs, salonesCiudad) {
     <span class="seo-stat-label">Duración Media</span>
     <span class="seo-stat-val">${servicio.duracionMinutos} min <span style="font-size:13px;color:var(--d-text-ter)">(${servicio.rangoDuracion})</span></span>
   </div>
-  <div class="seo-stat-item">
+  ${valoracion ? `<div class="seo-stat-item">
     <span class="seo-stat-label">Valoración Media</span>
-    <span class="seo-stat-val"><span class="highlight">★ 4.9</span> / 5 (120+ reseñas)</span>
-  </div>
-  <div class="seo-stat-item">
-    <span class="seo-stat-label">Reserva Online</span>
-    <span class="seo-stat-val" style="color:#1a7f37">100% Confirmada 24/7</span>
-  </div>
+    <span class="seo-stat-val"><span class="highlight">★ ${valoracion.media}</span> / 5 (${valoracion.resenas} ${valoracion.resenas === 1 ? 'reseña' : 'reseñas'})</span>
+  </div>` : ''}
 </div>
 
-${renderSalonesSection(ciudadObj, servicio, salonesCiudad)}
+${renderSalonesSection(ciudadObj, servicio, salones)}
 
 <h2 class="seo-h2">Guía del servicio de ${esc(servicio.nombre)} en ${esc(ciudad)}</h2>
 <div class="seo-guide-box">
@@ -361,8 +292,7 @@ ${servicio.cuidados.map(c => `    <li>${esc(c)}</li>`).join('\n')}
       <tr>
         <th>Modalidad / Servicio</th>
         <th>Duración Aprox.</th>
-        <th>Precio Estimado en ${esc(ciudad)}</th>
-        <th>Disponibilidad</th>
+        <th>Precio orientativo</th>
       </tr>
     </thead>
     <tbody>
@@ -370,7 +300,6 @@ ${servicio.generarOffers(ciudad, path).map(off => `      <tr>
         <td><strong>${esc(off.name)}</strong><br><span style="font-size:12.5px;color:var(--d-text-ter)">${esc(off.description)}</span></td>
         <td>${off.duration} min</td>
         <td class="col-price">${off.price} €</td>
-        <td><span style="color:#1a7f37;font-weight:700">Reserva online activa</span></td>
       </tr>`).join('\n')}
     </tbody>
   </table>
@@ -399,7 +328,7 @@ ${faqs.map(f => `  <details>
 <section class="seo-cta">
   <div>
     <h2>¿Tienes un salón en ${esc(ciudad)} especializado en ${esc(servicio.nombre)}?</h2>
-    <p>Mecha es el software con IA líder para salones: agenda sin solapes, recepcionista por WhatsApp 24/7, VeriFactu y 0% comisiones. Publica tu salón en este directorio.</p>
+    <p>Mecha es software con IA para salones: agenda sin solapes, recepcionista por WhatsApp 24/7, libro de tickets y 0% comisiones. Publica tu salón en este directorio.</p>
   </div>
   <a href="/#contacto">Probar Mecha gratis</a>
 </section>
@@ -407,15 +336,16 @@ ${faqs.map(f => `  <details>
 }
 
 /** Genera una página individual /{ciudad}/{servicio}/index.html */
-function generatePage(ciudadObj, servicio, salonesCiudad, customSlug = null) {
+export function generatePage(ciudadObj, servicio, salonesCiudad, customSlug = null) {
   const serviceSlug = customSlug || servicio.slug;
   const path = `/${ciudadObj.citySlug}/${serviceSlug}`;
+  const salones = salonesDelServicio(salonesCiudad, servicio);
   const faqs = servicio.generarFaqs(ciudadObj.ciudad, ciudadObj.provincia, servicio.precioMedio, servicio.duracionMinutos);
-  const jsonLd = buildServiceCityJsonLd(ciudadObj, servicio, path, faqs);
-  const bodyHtml = `${STYLE_2D}\n${buildBodyContent(ciudadObj, servicio, path, faqs, salonesCiudad)}`;
+  const jsonLd = buildServiceCityJsonLd(ciudadObj, servicio, path, faqs, salones);
+  const bodyHtml = `${STYLE_2D}\n${buildBodyContent(ciudadObj, servicio, path, faqs, salones)}`;
 
-  const titulo = `Los Mejores Salones de ${servicio.nombre} en ${ciudadObj.ciudad} — Reserva Online | Mecha`;
-  const descripcion = `Encuentra y reserva en los mejores salones especialistas en ${servicio.nombre} en ${ciudadObj.ciudad}. Precios desde ${servicio.precioDesde} €, opiniones reales y cita online 24/7 sin comisiones.`;
+  const titulo = `${servicio.nombre} en ${ciudadObj.ciudad}: precios y guía | Mecha`;
+  const descripcion = descripcionPagina(servicio, ciudadObj.ciudad, salones);
 
   return {
     path,

@@ -51,6 +51,7 @@ import workflows from './workflows.mjs';
 import ecosistemaCuentas from './ecosistema-cuentas.mjs';
 import codigoMuerto from './codigo-muerto.mjs';
 import claimsFiscales from './claims-fiscales.mjs';
+import claimsCompetencia from './claims-competencia.mjs';
 import modulosDesconectados from './modulos-desconectados.mjs';
 import metaAnclas from './meta-anclas.mjs';
 import metaCobertura from './meta-cobertura.mjs';
@@ -87,6 +88,7 @@ export const ESTATICOS = [
   ecosistemaCuentas,
   codigoMuerto,
   claimsFiscales,
+  claimsCompetencia,
   modulosDesconectados,
   metaAnclas,
   metaCobertura,

@@ -127,11 +127,11 @@ ${salones.map(salonCard).join('\n')}
     bodyContent = `
 <nav class="seo-crumb" aria-label="Migas de pan"><a href="/">Inicio</a> &rsaquo; <a href="/salones">Directorio</a> &rsaquo; ${esc(ciudad)}</nav>
 <h1 style="font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-0.03em;margin:0 0 4px">Peluquerias y barberias en ${esc(ciudad)} <span class="em">con cita online</span></h1>
-<p class="seo-intro">Encuentra los mejores salones de peluqueria, barberias y centros de estetica en ${esc(ciudad)}${provincia ? ` (${esc(provincia)})` : ''}. Reserva cita online en tiempo real directamente en la agenda del estilista, con confirmacion instantanea por WhatsApp 24/7.</p>
+<p class="seo-intro">Todavía no hay salones de ${esc(ciudad)}${provincia ? ` (${esc(provincia)})` : ''} en Mecha. Mira los que ya reservan online en <a href="/salones">el directorio</a>.</p>
 
 <div class="seo-city-hub">
   <h2>Servicios populares de peluqueria y belleza en ${esc(ciudad)}</h2>
-  <p>Los profesionales y salones gestionados con Mecha en ${esc(ciudad)} ofrecen catalogo completo de servicios tecnicos sin esperas telefonicas:</p>
+  <p>Guías de precio, duración y cuidados de los servicios más pedidos:</p>
   <div class="seo-services-pills">
     <span class="seo-pill">Corte caballero y arreglo de barba</span>
     <span class="seo-pill">Corte y peinado de mujer</span>

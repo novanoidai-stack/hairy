@@ -29,6 +29,7 @@ const STYLE = `<style>
   .seo-cmp .yes{color:#1a7f37;font-weight:700}
   .seo-cmp .no{color:var(--d-text-ter)}
   .seo-cmp .col-mecha{background:rgba(244,80,30,0.04)}
+  .seo-fuente{font-size:12.5px;line-height:1.5;color:var(--d-text-ter);margin:10px 0 0}
   .seo-faq{display:flex;flex-direction:column;gap:10px}
   .seo-faq details{background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-md);padding:4px 18px}
   .seo-faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;font-size:15.5px}
@@ -112,6 +113,7 @@ ${page.bullets.map(b => `      <div class="seo-item"><h3>${esc(b.titulo)}</h3><p
   if (page.comparativa && page.comparativa.length) {
     parts.push(`<h2 class="seo-h2">Mecha vs ${esc(page.competidor)}, cara a cara</h2>`);
     parts.push(comparisonTable(page.comparativa, page.competidor));
+    if (page.fuente) parts.push(`<p class="seo-fuente">${esc(page.fuente)}</p>`);
   }
 
   if (page.faqs && page.faqs.length) {

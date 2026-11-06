@@ -4576,7 +4576,7 @@ function FotosClienteSection({ cliente, negocioId, bare = false, gridRef }: { cl
     // (publica, de la epoca del bucket abierto) ya no sirve para renderizar.
     const paths = rows.map((r: any) => r.storage_path).filter(Boolean);
     if (paths.length > 0) {
-      const { data: signed } = await supabase.storage.from('cliente-fotos').createSignedUrls(paths, 3600);
+      const { data: signed } = await supabase.storage.from('cliente-fotos').createSignedUrls(paths, 900);
       const byPath = new Map((signed ?? []).map((s: any) => [s.path, s.signedUrl]));
       rows.forEach((r: any) => { r.url = byPath.get(r.storage_path) || null; });
     }

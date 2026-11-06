@@ -92,7 +92,7 @@ export function ColorTryOnModal({ cliente, negocioId, onClose, onSaved }: { clie
       if (uploadErr) throw new Error('Error al subir la imagen: ' + uploadErr.message);
 
       // 2. Get signed url
-      const { data: signedData, error: signedErr } = await supabase.storage.from('cliente-fotos').createSignedUrl(fileName, 3600);
+      const { data: signedData, error: signedErr } = await supabase.storage.from('cliente-fotos').createSignedUrl(fileName, 900);
       if (signedErr || !signedData?.signedUrl) throw new Error('Error al generar enlace seguro: ' + (signedErr?.message || ''));
 
       // 3. Call Edge Function
