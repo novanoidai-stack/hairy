@@ -58,6 +58,18 @@ interface TabRecompensasProps {
   negocioId: string;
 }
 
+// La condicion se guarda como JSON. Quien la lee es el salon: «5 visitas», no {"visitas":5}.
+function condicionLegible(json: string): string {
+  try {
+    const c = JSON.parse(json || '{}') as { visitas?: number; gastado_cents?: number };
+    if (c.visitas != null) return `A las ${c.visitas} visitas`;
+    if (c.gastado_cents != null) return `Al gastar ${Math.round(c.gastado_cents / 100)} €`;
+    return Object.keys(c).length ? json : 'En la primera visita';
+  } catch {
+    return json;
+  }
+}
+
 export function TabRecompensas({ negocioId }: TabRecompensasProps) {
   const { confirmar, avisar } = useAjustes();
   const { isMobile } = useResponsive();
@@ -445,7 +457,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
             {searchRecompensa ? 'No hay recompensas que coincidan con la búsqueda.' : 'Aún no has creado ninguna recompensa.'}
           </div>
         ) : (
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+          <div>
             {recompensasFiltradas.map((r, i, arr) => (
               <div
                 key={r.id}
@@ -545,7 +557,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       {/* Sección de Logros */}
       <Section
         title="Logros desbloqueables"
-        desc="Badges y méritos especiales que los clientes pueden desbloquear. Se muestran en su perfil y pueden compartirse."
+        desc="Méritos que desbloquean tus clientas. Se ven en su ficha."
         action={
           <Btn variant="primary" size="md" icon="plus" onClick={() => setEditLogro({
             id: '',
@@ -568,7 +580,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
             Aún no has creado ningún logro.
           </div>
         ) : (
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+          <div>
             {logros.map((l, i, arr) => (
               <div
                 key={l.id}
@@ -588,12 +600,10 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                     <div style={{ fontSize: 13, fontWeight: 600, color: l.activo ? T.text : T.textMuted }}>
                       {l.nombre}
                     </div>
-                    <Badge tone={l.activo ? 'success' : 'neutral'}>
-                      {LOGRO_TIPO_LABEL[l.tipo]}
-                    </Badge>
+                    {LOGRO_TIPO_LABEL[l.tipo] ? <Badge tone={l.activo ? 'success' : 'neutral'}>{LOGRO_TIPO_LABEL[l.tipo]}</Badge> : null}
                   </div>
                   <div style={{ fontSize: 11, color: T.textTertiary, marginTop: 2 }}>
-                    Condición: <code style={{ background: T.bg, padding: '2px 6px', borderRadius: 4, fontSize: 10 }}>{l.condicion_json}</code>
+                    {condicionLegible(l.condicion_json)}
                   </div>
                 </div>
 
@@ -721,7 +731,7 @@ function NivelesList({ niveles, onEdit, onDelete, onReorder }: NivelesListProps)
   };
 
   return (
-    <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+    <div>
       {niveles.map((n, i, arr) => (
         <div
           key={n.id}
@@ -1305,7 +1315,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
               {logro.id ? 'Editar logro' : 'Nuevo logro'}
             </h2>
             <div style={{ fontSize: 12, color: T.textTertiary, marginTop: 2 }}>
-              Badge desbloqueable por clientes
+              Mérito que desbloquean tus clientas
             </div>
           </div>
           <button onClick={onClose} style={{

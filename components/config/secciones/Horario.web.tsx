@@ -214,7 +214,9 @@ function Cierres() {
 
   const legible = (f: string) => {
     const d = new Date(`${f}T00:00:00`);
-    return Number.isNaN(d.getTime()) ? f : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (Number.isNaN(d.getTime())) return f;
+    const texto = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
   };
   const ayuda = ajusteDe('cierres');
 
@@ -236,7 +238,7 @@ function Cierres() {
         ) : cierres.map((c) => (
           <div key={c.id} className="sa-fila">
             <div style={{ minWidth: 0 }}>
-              <span className="sa-fila-etiqueta" style={{ textTransform: 'capitalize' }}>{legible(c.fecha)}</span>
+              <span className="sa-fila-etiqueta">{legible(c.fecha)}</span>
               {c.motivo ? <p className="sa-fila-ayuda">{c.motivo}</p> : null}
             </div>
             <div className="sa-fila-control"><IconBtn icon="trash" size={34} title="Quitar el cierre" onClick={() => quitar(c)} /></div>

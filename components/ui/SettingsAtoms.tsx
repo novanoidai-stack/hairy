@@ -86,7 +86,7 @@ if (typeof document !== 'undefined') {
       .sa-dias.apagada { opacity: .5; }
       .sa-dia { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
       .sa-dia:hover:not(:disabled):not([aria-pressed="true"]) { background: #ececef; }
-      .sa-dia[aria-pressed="true"] { background: var(--m-tinta); color: #fff; }
+      .sa-dia[aria-pressed="true"] { background: var(--m-tinta); color: #fff !important; }
       .sa-dia:disabled { cursor: not-allowed; }
 
       .sa-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 980px; background: var(--m-superficie); font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap; }
@@ -119,7 +119,7 @@ if (typeof document !== 'undefined') {
 
       .sa-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 980px; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
       .sa-chip:hover:not([aria-pressed="true"]) { background: #ececef; color: var(--m-tinta); }
-      .sa-chip[aria-pressed="true"] { background: var(--m-tinta); color: #fff; }
+      .sa-chip[aria-pressed="true"], .sa-chip[aria-pressed="true"] * { background: var(--m-tinta); color: #fff !important; }
       .sa-chip-num { font-variant-numeric: tabular-nums; opacity: .7; }
 
       /* En tactil los controles pequenos conservan su tamano visual, pero no su zona de toque. */
@@ -566,7 +566,7 @@ export function TimeInput({ value, onChange, disabled }: TimeInputProps) {
     if (hora !== (value || '').slice(0, 5)) onChange(hora);
   };
   return (
-    <div className={`sa-caja sa-campo sa-mono${disabled ? ' apagada' : ''}`} style={{ width: 84 }}>
+    <div className={`sa-caja sa-campo sa-mono${disabled ? ' apagada' : ''}`} style={{ width: 72, padding: '0 6px' }}>
       <input
         id={campo?.id}
         inputMode="numeric"

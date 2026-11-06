@@ -175,7 +175,7 @@ export const AJUSTES: Ajuste[] = [
   { id: 'depositoNoShowCapturaAuto', seccion: 'politicas', etiqueta: 'Cobrar la retención al marcar «no vino»', ayuda: 'Apagado, la cobras tú a mano. Una retención caduca a los 7 días.', sinonimos: ['capturar', 'penalizacion', 'no show'] },
 
   // --- Cobros
-  { id: 'stripe', seccion: 'pagos', etiqueta: 'Stripe', ayuda: 'Cobra con tarjeta a tu cuenta. Sin pasarela no se puede cobrar online.', sinonimos: ['conectar stripe', 'tarjeta', 'cobrar online', 'pago online', 'quiero cobrar', 'datafono', 'tap to pay'] },
+  { id: 'stripe', seccion: 'pagos', etiqueta: 'Stripe', ayuda: 'Cobra con tarjeta y el dinero va a tu cuenta.', sinonimos: ['conectar stripe', 'tarjeta', 'cobrar online', 'pago online', 'quiero cobrar', 'datafono', 'tap to pay'] },
   { id: 'redsys', seccion: 'pagos', etiqueta: 'TPV de tu banco', ayuda: 'Redsys, con Bizum si tu banco lo tiene.', sinonimos: ['redsys', 'bizum', 'tpv virtual', 'banco', 'caixabank', 'santander', 'bbva', 'fuc'] },
   { id: 'propinasActivo', seccion: 'pagos', etiqueta: 'Ofrecer propina', ayuda: 'Al pagar el total por QR o enlace. Va a quien atendió, y no en la señal.', sinonimos: ['propina', 'tip', 'bote'] },
   { id: 'propinasSugeridas', seccion: 'pagos', etiqueta: 'Propinas sugeridas', ayuda: 'Los tres botones que ve la clienta.', sinonimos: ['porcentaje de propina'] },

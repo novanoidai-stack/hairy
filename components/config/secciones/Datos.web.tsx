@@ -129,10 +129,9 @@ export function SeccionDatos() {
 
   return (
     <>
-      <Section title="Datos">
-        <div onBlur={alSalirDelNombre}>
-          <Ajuste id="nombre"><STextInput value={nombre} onChange={cambiarNombre} width={280} placeholder="Studio Norte" /></Ajuste>
-        </div>
+      <div onBlur={alSalirDelNombre}>
+      <Section title="Contacto">
+        <Ajuste id="nombre"><STextInput value={nombre} onChange={cambiarNombre} width={280} placeholder="Studio Norte" /></Ajuste>
         <Ajuste id="direccion"><STextInput value={direccion} onChange={cambiarDireccion} width={280} placeholder="Calle Mayor 12, Madrid" /></Ajuste>
         <Ajuste id="telefono"><div style={{ width: 240, maxWidth: '100%' }}><PhoneInput compact value={telefono} onChange={cambiarTelefono} /></div></Ajuste>
         <Ajuste id="email"><STextInput value={cfg.email} onChange={(v) => poner('email', v)} width={280} type="email" placeholder="hola@tusalon.com" /></Ajuste>
@@ -143,12 +142,13 @@ export function SeccionDatos() {
           <SSelect width={240} value={cfg.timezone} onChange={cambiarZona} options={ZONAS_HORARIAS} />
         </Ajuste>
       </Section>
+      </div>
 
       <Section title="Tu marca">
         <Ajuste id="logo">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {portal?.logo_url
-              ? <img src={portal.logo_url} alt="Tu logo" style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 8 }} />
+              ? <img src={portal.logo_url} alt="" style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 8 }} />
               : null}
             <BotonArchivo onArchivos={subirLogo} disabled={subiendo}>
               {subiendo ? 'Subiendo…' : portal?.logo_url ? 'Cambiar' : 'Subir logo'}
@@ -160,7 +160,7 @@ export function SeccionDatos() {
         <Ajuste
           id="color_acento"
           full
-          efecto={colorValido && contrasteConBlanco(color) < 4.5 ? 'Con este color, el texto blanco de los botones se lee mal. Prueba uno más oscuro.' : null}
+          efecto={colorValido && color.toLowerCase() !== COLOR_DEFECTO && contrasteConBlanco(color) < 4.5 ? 'Con este color, el texto blanco de los botones se lee mal. Prueba uno más oscuro.' : null}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', width: '100%' }}>
             <div className="aj-colores">

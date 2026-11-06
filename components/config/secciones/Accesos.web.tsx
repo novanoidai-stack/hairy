@@ -255,7 +255,7 @@ export function SeccionAccesos() {
   return (
     <>
       {esPropietario ? (
-        <Section title="Cómo entra tu equipo">
+        <Section title="Entrar en Mecha">
           <Ajuste
             id="modo_acceso"
             full

@@ -16,10 +16,10 @@ if (typeof document !== 'undefined') {
       .aj-atras:hover { color: var(--m-tinta); }
       .aj h1 { margin: 0 0 28px; font-size: 28px; font-weight: 600; letter-spacing: -.015em; }
 
-      .aj-ancla { border-bottom: 1px solid var(--m-linea); border-radius: 8px; transition: background 400ms var(--m-curva); scroll-margin-top: 120px; }
+      .aj-ancla { border-bottom: 1px solid var(--m-linea); transition: background 400ms var(--m-curva); scroll-margin-top: 120px; }
       .aj-ancla:last-child { border-bottom: 0; }
       .aj-ancla .sa-fila { border-bottom: 0; }
-      .aj-ancla.aj-foco { background: var(--m-superficie); }
+      .aj-ancla.aj-foco { background: var(--m-superficie); box-shadow: -12px 0 0 var(--m-superficie), 12px 0 0 var(--m-superficie); }
       .aj-nota { margin: -6px 0 0; padding: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--m-tinta); }
       .aj-nota.pendiente { color: #b25000; }
 
@@ -47,7 +47,7 @@ if (typeof document !== 'undefined') {
 
       .aj-dia { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--m-linea); }
       .aj-dia:last-child { border-bottom: 0; }
-      .aj-dia-nombre { display: flex; align-items: center; gap: 12px; width: 150px; font-size: 15px; }
+      .aj-dia-nombre { display: flex; align-items: center; gap: 10px; width: 136px; font-size: 15px; }
       .aj-dia-horas { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; font-size: 13px; color: var(--m-tinta-2); }
       .aj-enlace { padding: 0; border: 0; background: none; color: var(--m-acento-encima); font: inherit; font-size: 13px; cursor: pointer; }
       .aj-enlace:hover { text-decoration: underline; }
@@ -59,7 +59,7 @@ if (typeof document !== 'undefined') {
       .aj-buscador input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; color: var(--m-tinta); font: inherit; font-size: 15px; }
       .aj-buscador input::placeholder { color: var(--m-tinta-2); }
       .aj-activa .aj-fila-titulo { color: var(--m-acento-encima); }
-      .aj-muestra { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 980px; color: #fff; font-size: 13px; font-weight: 500; }
+      .aj-muestra { flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 980px; color: #fff; font-size: 13px; font-weight: 500; }
       .aj-colores { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .aj-color { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
       .aj-color[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--m-fondo), 0 0 0 4px var(--m-tinta); }

@@ -193,7 +193,7 @@ function Pantalla({ tab, ajuste }: { tab: string | null; ajuste: string | null }
 
   const spotlight = useDemo(ir, tab, marco);
 
-  useEffect(() => { if (destino.tipo === 'portada') setResumen(); }, [destino.tipo, setResumen]);
+  useEffect(() => { if (destino.tipo !== 'seccion') setResumen(); }, [destino.tipo, setResumen]);
 
   const seccion = destino.tipo === 'seccion' ? destino.seccion : null;
   const Contenido = seccion ? CONTENIDO[seccion.id] : null;
@@ -203,7 +203,7 @@ function Pantalla({ tab, ajuste }: { tab: string | null; ajuste: string | null }
     <div ref={marco} className="aj-marco">
       <main className={`aj${seccion?.id === 'servicios' ? ' ancha' : ''}`}>
         {destino.tipo === 'portada' ? <Portada resumen={resumen} /> : null}
-        {destino.tipo === 'grupo' ? <PaginaGrupo grupo={destino.grupo.id} /> : null}
+        {destino.tipo === 'grupo' ? <PaginaGrupo grupo={destino.grupo.id} resumen={resumen} /> : null}
         {destino.tipo === 'seccion' && seccion ? (
           <>
             <Atras texto={destino.grupo.titulo} onClick={() => ir(destino.grupo.id)} />
@@ -361,10 +361,16 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
 }
 
 // El valor de la derecha en cada fila: lo que pasa ahora, sin tener que entrar.
-function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>): { texto?: string; aviso?: boolean } {
+function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen | null): { texto?: string; aviso?: boolean } {
   const seccion = seccionDe(id);
   if (seccion?.plan && !c.incluye(seccion.plan)) return { texto: 'Plan Estudio' };
   switch (id) {
+    case 'horarios': return { texto: r?.horario?.split(',')[0] };
+    case 'servicios': return { texto: r?.servicios != null ? String(r.servicios) : undefined };
+    case 'pagos':
+      if (!r) return {};
+      return r.pasarela ? { texto: r.pasarela === 'stripe' ? 'Stripe' : 'Tu banco' } : { texto: 'Sin conectar', aviso: true };
+    case 'fiscal': return r && !r.nif ? { texto: 'Falta el NIF', aviso: true } : {};
     case 'reserva': return { texto: c.portal?.portal_activo ? 'Activo' : 'Apagado' };
     case 'directorio': return { texto: c.portal?.directorio_visible ? 'Listado' : 'No listado' };
     case 'politicas': return { texto: c.cfg.depositoDinamicoActivo ? 'Según la clienta' : 'Por servicio' };
@@ -375,7 +381,7 @@ function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>): { texto?:
   }
 }
 
-function PaginaGrupo({ grupo }: { grupo: GrupoId }) {
+function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | null }) {
   const c = useAjustes();
   const titulo = grupoDe(grupo)?.titulo ?? '';
   return (
@@ -384,7 +390,7 @@ function PaginaGrupo({ grupo }: { grupo: GrupoId }) {
       <h1>{titulo}</h1>
       <div>
         {seccionesDe(grupo).map((s) => {
-          const v = valorDeSeccion(s.id, c);
+          const v = valorDeSeccion(s.id, c, resumen);
           return <FilaIr key={s.id} titulo={s.titulo} valor={v.texto} aviso={v.aviso} onClick={() => c.ir(s.id)} />;
         })}
       </div>
