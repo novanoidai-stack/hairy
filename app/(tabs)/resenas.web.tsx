@@ -61,6 +61,12 @@ function media(lista: Resena[], k: Clave) {
 
 const coma = (n: number) => String(n).replace('.', ',');
 
+/** Lo que puntuo por separado, en una linea. */
+function parciales(r: Resena) {
+  return ([['Trato', r.salon_trato_puntuacion], ['Limpieza', r.salon_productos_puntuacion], ['Profesional', r.profesional_puntuacion], ['Reservas', r.mecha_puntuacion], ['Facilidad', r.mecha_facilidad_puntuacion], ['Huecos', r.mecha_disponibilidad_puntuacion], ['Pagos', r.mecha_pagos_puntuacion]] as [string, number | null][])
+    .filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
+}
+
 function Estrellas({ valor }: { valor: number }) {
   const n = Math.round(valor);
   return <span className="mc-estrellas" aria-label={`${n} de 5`}>{'★'.repeat(n)}<i>{'★'.repeat(5 - n)}</i></span>;
@@ -127,7 +133,7 @@ function Pantalla() {
   const [responder, setResponder] = useState<Resena | null>(null);
   const [borrar, setBorrar] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [nota, setNota] = useState(0);
+  const [nota, setNota] = useState('0');
   const [periodo, setPeriodo] = useState('todo');
   const [prof, setProf] = useState('todos');
   const negocioId = perfil?.negocio_id ?? null;
@@ -157,7 +163,9 @@ function Pantalla() {
     const corte = periodo === 'todo' ? 0 : Date.now() - Number(periodo) * 86400000;
     const t = normalizarTexto(q);
     return resenas.filter((r) => {
-      if (nota && Math.round(r.puntuacion) !== nota) return false;
+      if (nota === 'comentario' && !r.comentario && !r.mecha_mejora_comentario) return false;
+      if (nota === 'reservas' && !r.mecha_puntuacion) return false;
+      if (Number(nota) > 0 && Math.round(r.puntuacion) !== Number(nota)) return false;
       if (corte && parseISO(r.created_at).getTime() < corte) return false;
       if (prof !== 'todos' && r.profesional_id !== prof) return false;
       return !t || normalizarTexto(`${r.comentario ?? ''} ${r.mecha_mejora_comentario ?? ''} ${r.autor_nombre ?? ''}`).includes(t);
@@ -204,6 +212,7 @@ function Pantalla() {
         <Estrellas valor={r.puntuacion} />
         {r.profesional_id ? <span className="mc-segundo" style={{ fontSize: 13, marginLeft: 8 }}>{equipo[r.profesional_id] ?? 'Profesional'}</span> : null}
         {r.comentario ? <p>{r.comentario}</p> : null}
+        {parciales(r) ? <p className="mc-segundo" style={{ fontSize: 13 }}>{parciales(r)}</p> : null}
         {r.mecha_mejora_comentario ? <p className="mc-segundo" style={{ fontSize: 13 }}>Mejoraría: {r.mecha_mejora_comentario}</p> : null}
         {r.respuesta_borrador ? <p className="mc-segundo" style={{ fontSize: 13 }}>Tu respuesta: {r.respuesta_borrador}</p> : null}
         <div className="mc-resena-acciones">
@@ -274,9 +283,11 @@ function Pantalla() {
               {ia.estado.tipo === 'listo' ? <div style={{ marginTop: 10, display: 'grid', gap: 8 }}>{ia.estado.bloques.map((b, i) => <BloqueRenderer key={i} bloque={b} />)}</div> : null}
               <div data-demo="resenas-filtros" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                 <input className="mc-entrada" style={{ flex: '1 1 200px', minHeight: 40 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en lo que dicen" aria-label="Buscar en las reseñas" />
-                <select className="mc-entrada" style={{ flex: '0 1 130px', minHeight: 40 }} value={nota} onChange={(e) => setNota(Number(e.target.value))} aria-label="Puntuación">
-                  <option value={0}>Todas</option>
+                <select className="mc-entrada" style={{ flex: '0 1 130px', minHeight: 40 }} value={nota} onChange={(e) => setNota(e.target.value)} aria-label="Puntuación">
+                  <option value="0">Todas</option>
                   {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} estrellas</option>)}
+                  <option value="comentario">Con comentario</option>
+                  <option value="reservas">Valoran las reservas</option>
                 </select>
                 <select className="mc-entrada" style={{ flex: '0 1 130px', minHeight: 40 }} value={periodo} onChange={(e) => setPeriodo(e.target.value)} aria-label="Periodo">
                   <option value="todo">Siempre</option><option value="7">7 días</option><option value="30">30 días</option><option value="90">90 días</option>

@@ -51,6 +51,18 @@ export function SeccionBonos({ negocioId, clienteId, citasCompletadas, refCaja }
             {Array.from({ length: b.sesiones_totales }).map((_, i) => <i key={i} className={i < b.sesiones_totales - b.sesiones_disponibles ? 'hecha' : ''} />)}
           </div>
           <p className="mc-segundo" style={{ marginTop: 6, fontSize: 13 }}>{bonoTexto(b, new Date())}</p>
+          {b.sesiones.length > 0 ? (
+            <details className="mc-pliegue" style={{ marginTop: 4 }}>
+              <summary>Sesiones</summary>
+              {b.sesiones.map((s) => (
+                <p key={s.id} className="mc-segundo" style={{ fontSize: 13, padding: '2px 0' }}>
+                  {s.numero}. {s.consumida_at
+                    ? `Hecha el ${new Date(s.consumida_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`
+                    : s.prevista_para ? `Prevista el ${new Date(s.prevista_para).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}` : 'Por agendar'}
+                </p>
+              ))}
+            </details>
+          ) : null}
         </div>
       ))}
       {recompensas.length > 0 ? (

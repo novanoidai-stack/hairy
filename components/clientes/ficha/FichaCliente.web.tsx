@@ -224,7 +224,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
           <Avatar nombre={c.nombre} tam={56} />
           <div className="mc-ficha-nombre">
             <h1>{c.nombre}</h1>
-            <p>{[c.visitas > 0 ? `${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : 'Sin visitas', c.primera_visita ? `desde ${new Date(c.primera_visita).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}` : '', c.tipo === 'mejor' ? 'de las mejores' : ''].filter(Boolean).join(' · ')}</p>
+            <p>{[c.visitas > 0 ? `${c.visitas} ${c.visitas === 1 ? 'visita' : 'visitas'}` : 'Sin visitas', c.primera_visita ? `desde ${new Date(c.primera_visita).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}` : '', c.tipo === 'mejor' ? 'de las mejores' : '', c.cumpleEn === null || c.cumpleEn > 7 ? '' : c.cumpleEn === 0 ? 'cumple hoy' : c.cumpleEn === 1 ? 'cumple mañana' : `cumple en ${c.cumpleEn} días`].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
 
