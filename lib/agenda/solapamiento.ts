@@ -12,15 +12,13 @@
 // dos reglas para lo mismo es justo como se llega a que una cita se pueda crear
 // en un sitio y no mover en otro.
 import { chocaActivaActiva, fasesDe, type CitaRetraso, type Fases } from '../retrasos.ts';
+import { leerAjustesAgenda, type Solapamiento } from './ajustes.ts';
 
-export type ModoSolapamiento = 'nunca' | 'reposo' | 'siempre';
+export type ModoSolapamiento = Solapamiento;
 
-export const SOLAPAMIENTO_POR_DEFECTO: ModoSolapamiento = 'reposo';
-
-/** Un valor raro o ausente en la config se lee como el defecto, nunca como barra libre. */
-export function modoSolapamiento(config?: { solapamiento?: unknown } | null): ModoSolapamiento {
-  const v = config?.solapamiento;
-  return v === 'nunca' || v === 'reposo' || v === 'siempre' ? v : SOLAPAMIENTO_POR_DEFECTO;
+/** El ajuste se lee en un solo sitio: `leerAjustesAgenda`, el mismo que usa la rejilla. */
+export function modoSolapamiento(config?: Record<string, unknown> | null): ModoSolapamiento {
+  return leerAjustesAgenda(config).solapamiento;
 }
 
 /**
