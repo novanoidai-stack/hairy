@@ -1,6 +1,6 @@
 // Ejecutar: deno test --allow-read --allow-env --sloppy-imports --no-check lib/ajustes/horario.test.ts
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { minutosAbiertoDelDia, normalizarHora, problemaDelDia, resumenHorario, type DiaHorario } from './horario.ts';
+import { minutosAbiertoDelDia, normalizarHora, problemaDelDia, resumenHorario, type DiaHorario } from './horario';
 
 const dia = (cambios: Partial<DiaHorario> = {}): DiaHorario => ({
   abierto: true, apertura: '09:00', cierre: '20:00', pausa_inicio: '', pausa_fin: '', ...cambios,
