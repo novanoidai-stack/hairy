@@ -1,6 +1,6 @@
-import Stripe from 'npm:stripe@16';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { clavePublicable, claveServicio } from '../shared/claveServicio.ts';
+import { PasarelaNoConfigurada, stripeParaNegocio } from '../_shared/stripeNegocio.ts';
 
 // S7.2 — Datafono virtual (Tap to Pay). Crea el PaymentIntent card_present para cobrar el TOTAL de
 // una cita por NFC. Auth staff (verify_jwt): iniciar_cobro_terminal() valida el negocio, crea/reusa
@@ -18,21 +18,6 @@ const json = (b: unknown, status = 200) =>
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const service = createClient(url, claveServicio());
-const PLATFORM_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-
-async function stripeParaNegocio(negocioId: string | null): Promise<Stripe> {
-  if (negocioId) {
-    try {
-      const { data: acct } = await service.rpc('pasarela_stripe_account', { p_negocio_id: negocioId });
-      if (typeof acct === 'string' && acct.startsWith('acct_')) {
-        return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20', stripeAccount: acct });
-      }
-      const { data: sk } = await service.rpc('pasarela_stripe_secret', { p_negocio_id: negocioId });
-      if (typeof sk === 'string' && sk.length > 10) return new Stripe(sk, { apiVersion: '2024-06-20' });
-    } catch { /* fallback plataforma */ }
-  }
-  return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20' });
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -55,7 +40,7 @@ Deno.serve(async (req) => {
     if (error) return json({ error: error.message ?? 'no_cobrable' }, 400);
     if (!r?.ok || !r?.pago_id) return json({ error: 'no_cobrable' }, 400);
 
-    const stripe = await stripeParaNegocio((r.negocio_id as string) ?? null);
+    const stripe = await stripeParaNegocio(service, (r.negocio_id as string) ?? null);
     const pi = await stripe.paymentIntents.create({
       amount: r.importe_cents as number,
       currency: String(r.moneda ?? 'EUR').toLowerCase(),
@@ -79,6 +64,8 @@ Deno.serve(async (req) => {
       importe_cents: r.importe_cents,
     });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    if (e instanceof PasarelaNoConfigurada) return json({ error: 'pasarela_no_configurada' }, 409);
+    console.error('[terminal-cobro-intent]', e);
+    return json({ error: 'error_interno' }, 500);
   }
 });

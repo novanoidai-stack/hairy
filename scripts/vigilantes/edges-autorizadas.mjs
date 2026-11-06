@@ -118,19 +118,19 @@ const AUTORIZAN_A_SU_MANERA = {
       'posible. La protege el limite de 3 intentos por email y hora (tabla rate_limit_reset).',
   },
   'chispa-landing': {
-    senal: /check_landing_rate_limit/,
+    senal: /quedaCupoIA/,
     porque:
       'Asistente comercial de la landing: lo usa un visitante sin cuenta. Publico a ' +
-      'proposito, con limite por IP (check_landing_rate_limit).',
+      'proposito, con limite por IP y tope global (quedaCupoIA, shared/limiteIA.ts).',
   },
   'chispa-dudas-demo': {
-    senal: /check_landing_rate_limit/,
+    senal: /quedaCupoIA/,
     porque:
       'Asistente de la demo publica, mismo caso que chispa-landing: visitante anonimo ' +
       'y limite por IP.',
   },
   'chispa-recepcionista': {
-    senal: /check_landing_rate_limit/,
+    senal: /quedaCupoIA/,
     porque:
       'Recepcionista de la demo publica. Ademas del limite por IP lleva un tope duro de ' +
       'turnos por conversacion, porque cada turno gasta tokens de un LLM.',
