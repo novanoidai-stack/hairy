@@ -52,7 +52,7 @@ body.demo { height: 100dvh; overflow: hidden; }
 .dm-red-lista { margin-top: 10px; max-height: 150px; overflow-y: auto; }
 .dm-share-modal { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; }
 @media (max-width: 734px) {
-  .dm-llamada, #shareBtn { display: none; }
+  .dm-llamada, #shareBtn, .dm-rotulo { display: none; }
   .dm-barra { padding: 0 12px; }
   .dm-capa { padding: 0; place-items: end stretch; }
   .dm-capa .dm-hoja { width: 100%; border-radius: 18px 18px 0 0; }

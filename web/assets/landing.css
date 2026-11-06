@@ -99,7 +99,7 @@
 .con-movimiento .dentro { --cae: 0; }
 .con-movimiento .ag-notas { position: absolute; margin: 0; z-index: 3; color: #1D1D1F; text-align: left; font-size: clamp(24px, 2.5vw, 36px); line-height: 1.16; letter-spacing: -.018em; }
 .con-movimiento .ag-notas li { margin-bottom: .55em; color: #1D1D1F; opacity: 0; transform: translateY(14px); transition: opacity var(--t-entrada) var(--curva), transform var(--t-entrada) var(--curva), color var(--t-entrada) var(--curva); }
-.con-movimiento .ag-notas li.vista { opacity: 1; transform: none; color: #A1A1A6; }
+.con-movimiento .ag-notas li.vista { opacity: 1; transform: none; color: #86868B; }
 .con-movimiento .ag-notas li.actual { opacity: 1; transform: none; color: #1D1D1F; }
 .con-movimiento .ag-final { position: absolute; left: 0; right: 0; top: 0; width: auto; margin: 0; padding: clamp(20px, 4.2vh, 44px) var(--lateral) 0; z-index: 3; opacity: 0; }
 .con-movimiento .ag-final p { max-width: 640px; margin: 10px auto 0; }
@@ -276,9 +276,8 @@
 .todo-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); margin-top: clamp(32px, 5vw, 64px); }
 .todo-item { padding: 26px 0; min-height: 42vh; min-height: 42svh; border-top: 1px solid var(--linea); }
 .todo-item h3 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.07; letter-spacing: -.02em; color: var(--tinta-3); transition: color var(--t-panel) var(--curva); }
-.todo-item p { margin-top: 12px; max-width: 420px; color: var(--tinta-2); font-size: clamp(17px, 1.6vw, 21px); line-height: 1.38; opacity: .5; transition: opacity var(--t-panel) var(--curva); }
+.todo-item p { margin-top: 12px; max-width: 420px; color: var(--tinta-2); font-size: clamp(17px, 1.6vw, 21px); line-height: 1.38; }
 .todo-item.activo h3 { color: var(--tinta); }
-.todo-item.activo p { opacity: 1; }
 .todo-objetos { position: sticky; top: calc(var(--alto-barra) + 40px); height: min(560px, 100svh - 120px); display: grid; align-items: center; justify-items: center; }
 .objeto { grid-area: 1 / 1; width: min(380px, 100%); opacity: 0; transform: translateY(14px); transition: opacity var(--t-panel) var(--curva), transform var(--t-panel) var(--curva); pointer-events: none; }
 .objeto.activo { opacity: 1; transform: none; }
