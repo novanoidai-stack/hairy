@@ -16,7 +16,7 @@
 .mck-boton-tinta { background: #1D1D1F; border-color: #1D1D1F; color: #fff; }
 .mck-boton-tinta:hover { background: #000; }
 .mck-boton:focus-visible, .mck-enlace:focus-visible { outline: 3px solid rgba(216, 58, 0, .55); outline-offset: 2px; }
-.mck-enlace { display: inline-block; min-height: 32px; margin-top: 6px; padding: 6px 0 0; border: 0; background: none; color: #6E6E73; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.mck-enlace { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .mck-panel { width: min(440px, 100% - 32px); margin: auto; padding: 26px 26px 22px; border: 0; border-radius: 18px; background: #fff; color: #1D1D1F; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); font: 400 15px/1.42 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.016em; }
 .mck-panel::backdrop { background: rgba(0, 0, 0, .48); }
 .mck-panel h2 { margin: 0 0 6px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }

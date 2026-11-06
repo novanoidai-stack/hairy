@@ -103,7 +103,10 @@
   function medir() {
     pendiente = false;
     if (panel.classList.contains('abierto')) return;
-    boton.classList.toggle('visible', window.scrollY > window.innerHeight * 0.7);
+    // En el movil las escenas llenan la pantalla: el boton espera a que acaben para no tapar nada.
+    var precios = document.getElementById('precios');
+    var desde = window.innerWidth < 735 && precios ? precios.offsetTop - window.innerHeight : window.innerHeight * 0.7;
+    boton.classList.toggle('visible', window.scrollY > desde);
   }
   window.addEventListener('scroll', function () {
     if (!pendiente) { pendiente = true; window.requestAnimationFrame(medir); }

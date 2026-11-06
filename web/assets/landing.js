@@ -323,7 +323,8 @@
     }
     var vigia = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (en) { if (en.isIntersecting) activar(en.target.getAttribute('data-objeto')); });
-    }, { rootMargin: '-46% 0px -46% 0px' });
+      // En el movil el objeto va fijo arriba: la linea que manda baja para que la palabra activa se vea.
+    }, { rootMargin: window.innerWidth < 735 ? '-62% 0px -30% 0px' : '-46% 0px -46% 0px' });
     items.forEach(function (i) { vigia.observe(i); });
   }
 

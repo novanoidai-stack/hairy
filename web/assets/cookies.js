@@ -61,12 +61,11 @@
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Aviso de cookies');
     d.innerHTML =
-      '<p>Usamos las cookies necesarias para que esto funcione y, si aceptas, otras para medir el uso. <a href="/cookies.html">Política de cookies</a></p>' +
+      '<p>Usamos las cookies necesarias y, si aceptas, otras para medir el uso. <a href="/cookies.html">Más información</a> · <button type="button" class="mck-enlace" id="mckConfig">Configurar</button></p>' +
       '<div class="mck-acciones">' +
       '<button type="button" class="mck-boton" id="mckReject">Rechazar</button>' +
       '<button type="button" class="mck-boton mck-boton-tinta" id="mckAccept">Aceptar todas</button>' +
-      '</div>' +
-      '<button type="button" class="mck-enlace" id="mckConfig">Configurar</button>';
+      '</div>';
     document.body.appendChild(d);
     d.querySelector('#mckAccept').addEventListener('click', function () { decide(true); });
     d.querySelector('#mckReject').addEventListener('click', function () { decide(false); });
