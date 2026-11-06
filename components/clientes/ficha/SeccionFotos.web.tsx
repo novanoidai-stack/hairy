@@ -49,10 +49,15 @@ export function SeccionFotos({ negocioId, clienteId, publicarPermitido, refCaja 
   async function borrar(f: FotoCliente) {
     setVisor(null);
     setConfirmar(false);
-    const { error: e1 } = await supabase.storage.from('cliente-fotos').remove([f.storage_path]);
-    const { error: e2 } = await supabase.from('cliente_fotos').delete().eq('id', f.id);
-    if (e1 || e2) avisar({ texto: mensajeDeError(e1 ?? e2, 'No se ha podido borrar la foto.') });
-    await qc.invalidateQueries({ queryKey: ['cliente_fotos', negocioId, clienteId] });
+    try {
+      const { error: e1 } = await supabase.storage.from('cliente-fotos').remove([f.storage_path]);
+      if (e1) throw e1;
+      const { error: e2 } = await supabase.from('cliente_fotos').delete().eq('id', f.id);
+      if (e2) throw e2;
+      await qc.invalidateQueries({ queryKey: ['cliente_fotos', negocioId, clienteId] });
+    } catch (e) {
+      avisar({ texto: mensajeDeError(e, 'No se ha podido borrar la foto.') });
+    }
   }
 
   return (

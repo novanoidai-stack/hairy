@@ -27,22 +27,24 @@ export function SupresionHoja({ clienteId, nombre, onCerrar, onExportar, puedeEx
   async function suprimir() {
     setTrabajando(true);
     setError('');
-    const { data, error: e } = await supabase.rpc('anonimizar_cliente', { p_cliente_id: clienteId });
-    const r = data as Respuesta | null;
-    if (e || !r?.ok) {
-      setError(e ? mensajeDeError(e, 'No se han podido suprimir sus datos.') : r?.error || 'No se han podido suprimir sus datos.');
+    try {
+      const { data, error: e } = await supabase.rpc('anonimizar_cliente', { p_cliente_id: clienteId });
+      const r = data as Respuesta | null;
+      if (e) throw e;
+      if (!r?.ok) { setError(r?.error || 'No se han podido suprimir sus datos.'); return; }
+      // La BD ya no tiene sus datos. Los ficheros se borran aparte, y si falla hay que decirlo: una
+      // foto olvidada en el bucket es un dato personal que se ha dicho que ya no existe.
+      const borrados = await Promise.all([
+        r.fotos_paths?.length ? supabase.storage.from('cliente-fotos').remove(r.fotos_paths) : Promise.resolve({ error: null }),
+        r.pdf_paths?.length ? supabase.storage.from('presupuestos').remove(r.pdf_paths) : Promise.resolve({ error: null }),
+      ]);
+      setArchivosPendientes(borrados.some((b) => b.error));
+      setHecho(r);
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se han podido suprimir sus datos.'));
+    } finally {
       setTrabajando(false);
-      return;
     }
-    // La BD ya no tiene sus datos. Los ficheros se borran aparte, y si falla hay que decirlo: una
-    // foto olvidada en el bucket es un dato personal que se ha dicho que ya no existe.
-    const borrados = await Promise.all([
-      r.fotos_paths?.length ? supabase.storage.from('cliente-fotos').remove(r.fotos_paths) : Promise.resolve({ error: null }),
-      r.pdf_paths?.length ? supabase.storage.from('presupuestos').remove(r.pdf_paths) : Promise.resolve({ error: null }),
-    ]);
-    setArchivosPendientes(borrados.some((b) => b.error));
-    setHecho(r);
-    setTrabajando(false);
   }
 
   if (hecho) {

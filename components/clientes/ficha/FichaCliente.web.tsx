@@ -79,10 +79,14 @@ function Preguntar({ id, nombre }: { id: string; nombre: string }) {
     const b = ia.estado.bloques.find((x) => x.tipo === 'accion');
     if (!b || b.tipo !== 'accion') return;
     setAccion('aplicando');
-    const { getUserProfile } = await import('@/lib/auth');
-    const p = await getUserProfile();
-    const r = await ejecutarAccion(b.accion, p?.id || '');
-    setAccion(r.ok ? 'aplicada' : 'pendiente');
+    try {
+      const { getUserProfile } = await import('@/lib/auth');
+      const p = await getUserProfile();
+      const r = await ejecutarAccion(b.accion, p?.id || '');
+      setAccion(r.ok ? 'aplicada' : 'pendiente');
+    } catch {
+      setAccion('pendiente');
+    }
   };
 
   return (
@@ -183,16 +187,25 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
   }
 
   async function sacarPdf() {
-    const historial = construirHistorial(citas.data ?? [], cobros.data ?? [], servicios, profesionales, new Date());
-    const fallo = await abrirFichaPdf(c, { notas: completo.data?.notas ?? null, salon: perfil?.nombre_negocio ?? null, fichas: fichas.data ?? [], historial });
-    if (fallo) avisar({ texto: fallo });
+    try {
+      const historial = construirHistorial(citas.data ?? [], cobros.data ?? [], servicios, profesionales, new Date());
+      const fallo = await abrirFichaPdf(c, { notas: completo.data?.notas ?? null, salon: perfil?.nombre_negocio ?? null, fichas: fichas.data ?? [], historial });
+      if (fallo) avisar({ texto: fallo });
+    } catch (e) {
+      avisar({ texto: mensajeDeError(e, 'No se ha podido sacar la ficha.') });
+    }
   }
 
   async function borrarFicha() {
-    const { error } = await supabase.from('clientes').delete().eq('id', c.id);
-    if (error) { avisar({ texto: mensajeDeError(error, 'No se ha podido borrar. Puede que tenga citas.') }); setHoja(null); return; }
-    await qc.invalidateQueries({ queryKey: ['clientes', negocioId] });
-    onBorrada();
+    try {
+      const { error } = await supabase.from('clientes').delete().eq('id', c.id);
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ['clientes', negocioId] });
+      onBorrada();
+    } catch (e) {
+      avisar({ texto: mensajeDeError(e, 'No se ha podido borrar. Puede que tenga citas.') });
+      setHoja(null);
+    }
   }
 
   // Borrar solo es para una ficha creada por error. Con historia, lo que procede es suprimir datos.

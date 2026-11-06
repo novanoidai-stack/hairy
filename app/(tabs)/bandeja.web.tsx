@@ -97,11 +97,13 @@ function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () 
   async function confirmar() {
     if (!propuesta || propuesta.tipo !== 'accion') return;
     setEstadoAccion('aplicando');
-    const { getUserProfile } = await import('@/lib/auth');
-    const p = await getUserProfile();
-    const r = await ejecutarAccion(propuesta.accion, p?.id || '');
-    if (r.ok) setEstadoAccion('aplicada');
-    else { setEstadoAccion('pendiente'); setError(r.error); }
+    try {
+      const { getUserProfile } = await import('@/lib/auth');
+      const p = await getUserProfile();
+      const r = await ejecutarAccion(propuesta.accion, p?.id || '');
+      if (r.ok) setEstadoAccion('aplicada');
+      else { setEstadoAccion('pendiente'); setError(r.error); }
+    } catch (e) { setEstadoAccion('pendiente'); setError(mensajeDeError(e)); }
   }
 
   async function enviarCorreo() {
@@ -246,12 +248,14 @@ function Pantalla() {
   };
 
   async function resolverAusencia(a: any, aprobar: boolean) {
-    const q2 = supabase.from('bloqueos_profesional');
-    const { error: e } = aprobar
-      ? await q2.update({ motivo: (a.motivo || '').replace('[PENDIENTE] ', '') }).eq('negocio_id', a.negocio_id).eq('id', a.id)
-      : await q2.delete().eq('negocio_id', a.negocio_id).eq('id', a.id);
-    if (e) { setError(mensajeDeError(e)); return; }
-    await cargarAusencias();
+    try {
+      const tabla = supabase.from('bloqueos_profesional');
+      const { error: e } = aprobar
+        ? await tabla.update({ motivo: (a.motivo || '').replace('[PENDIENTE] ', '') }).eq('negocio_id', a.negocio_id).eq('id', a.id)
+        : await tabla.delete().eq('negocio_id', a.negocio_id).eq('id', a.id);
+      if (e) throw e;
+      await cargarAusencias();
+    } catch (e) { setError(mensajeDeError(e)); }
   }
 
   const verLista = !isMobile || !conv;

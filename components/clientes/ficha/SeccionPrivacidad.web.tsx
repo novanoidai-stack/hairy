@@ -46,13 +46,18 @@ export function SeccionPrivacidad({ negocioId, cliente, puedeExportar, puedeSupr
   async function cambiar(tipo: string, activo: boolean) {
     setOcupado(true);
     const ahora = new Date().toISOString();
-    const { error } = await supabase.from('consentimientos_cliente').insert({
-      negocio_id: negocioId, cliente_id: cliente.id, tipo, aceptado: !activo, revocado: activo,
-      revocado_at: activo ? ahora : null, metodo_obtencion: 'app', fecha: ahora,
-    });
-    setOcupado(false);
-    if (error) { avisar({ texto: mensajeDeError(error, 'No se ha podido guardar el consentimiento.') }); return; }
-    await qc.invalidateQueries({ queryKey: ['consentimientos_cliente', negocioId, cliente.id] });
+    try {
+      const { error } = await supabase.from('consentimientos_cliente').insert({
+        negocio_id: negocioId, cliente_id: cliente.id, tipo, aceptado: !activo, revocado: activo,
+        revocado_at: activo ? ahora : null, metodo_obtencion: 'app', fecha: ahora,
+      });
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ['consentimientos_cliente', negocioId, cliente.id] });
+    } catch (e) {
+      avisar({ texto: mensajeDeError(e, 'No se ha podido guardar el consentimiento.') });
+    } finally {
+      setOcupado(false);
+    }
   }
 
   async function cambiarIa() {

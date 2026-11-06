@@ -247,7 +247,7 @@ export function SeccionColor({ negocioId, clienteId, alergias, consienteIa, nomb
           cliente={{ id: clienteId, consiente_ia: consienteIa }}
           negocioId={negocioId}
           onClose={() => setProbarColor(false)}
-          onSaved={async () => { await qc.invalidateQueries({ queryKey: ['fichas_tecnicas_color', negocioId, clienteId] }); }}
+          onSaved={() => qc.invalidateQueries({ queryKey: ['fichas_tecnicas_color', negocioId, clienteId] })}
         />
       ) : null}
     </Seccion>

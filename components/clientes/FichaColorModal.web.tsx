@@ -150,22 +150,32 @@ export function FichaColorModal({ mode, ficha, clienteId, cliente, negocioId, ci
       profesional_id: profesionalId || null,
       cita_id: citaId || null,
     };
-    const { error: e } = mode === 'edit' && ficha?.id
-      ? await supabase.from('fichas_tecnicas_color').update(fila).eq('id', ficha.id)
-      : await supabase.from('fichas_tecnicas_color').insert(fila);
-    setGuardando(false);
-    if (e) { setError(mensajeDeError(e)); return; }
-    await onSaved();
+    try {
+      const { error: e } = mode === 'edit' && ficha?.id
+        ? await supabase.from('fichas_tecnicas_color').update(fila).eq('id', ficha.id)
+        : await supabase.from('fichas_tecnicas_color').insert(fila);
+      if (e) throw e;
+      await onSaved();
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setGuardando(false);
+    }
   }
 
   async function borrar() {
     if (!ficha?.id) return;
     setGuardando(true);
     setError('');
-    const { error: e } = await supabase.from('fichas_tecnicas_color').delete().eq('id', ficha.id);
-    setGuardando(false);
-    if (e) { setError(mensajeDeError(e)); return; }
-    await onSaved();
+    try {
+      const { error: e } = await supabase.from('fichas_tecnicas_color').delete().eq('id', ficha.id);
+      if (e) throw e;
+      await onSaved();
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setGuardando(false);
+    }
   }
 
   const cambiarLinea = (i: number, campo: keyof Mezcla, v: string) =>

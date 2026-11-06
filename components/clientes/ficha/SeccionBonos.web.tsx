@@ -27,12 +27,18 @@ export function SeccionBonos({ negocioId, clienteId, citasCompletadas, refCaja }
 
   async function canjear(id: string) {
     setCanjeando(true);
-    const { data, error } = await supabase.rpc('canjear_recompensa', { p_recompensa_id: id, p_cliente_id: clienteId });
-    setCanjeando(false);
-    const r = data as { ok?: boolean; error?: string } | null;
-    if (error || !r?.ok) { avisar({ texto: error ? mensajeDeError(error) : r?.error || 'No se ha podido canjear.' }); return; }
-    avisar({ texto: 'Recompensa canjeada' });
-    await qc.invalidateQueries({ queryKey: ['recompensas_canjeadas', negocioId, clienteId] });
+    try {
+      const { data, error } = await supabase.rpc('canjear_recompensa', { p_recompensa_id: id, p_cliente_id: clienteId });
+      const r = data as { ok?: boolean; error?: string } | null;
+      if (error) throw error;
+      if (!r?.ok) { avisar({ texto: r?.error || 'No se ha podido canjear.' }); return; }
+      avisar({ texto: 'Recompensa canjeada' });
+      await qc.invalidateQueries({ queryKey: ['recompensas_canjeadas', negocioId, clienteId] });
+    } catch (e) {
+      avisar({ texto: mensajeDeError(e, 'No se ha podido canjear.') });
+    } finally {
+      setCanjeando(false);
+    }
   }
 
   return (
