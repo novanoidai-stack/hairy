@@ -17,7 +17,7 @@ Develop a robust automated test suite (using Playwright, Cypress, or similar) th
 ### R2. Authenticated Deep Audit
 The test suite must authenticate into the internal software dashboard using the provided credentials:
 - **Email:** `carlitosocanamartinez@gmail.com`
-- **Password:** `minicharlie2007`
+- **Password:** `(ver E2E_PASSWORD en .env)`
 Once logged in, it must thoroughly explore and interact with all settings and configuration panels.
 
 ### R3. Exhaustive Interaction

@@ -218,7 +218,7 @@ cd motion_design_pack && python -m http.server 8889
 ## 8. CREDENCIAL (⚠️ SENSIBLE — borrar antes de commitear este archivo)
 
 Producción: `https://www.mechaa.es`. Para capturar pantallas del software real:
-- Login (cuenta de Carlos): `carlitosocanamartinez@gmail.com` / `minicharlie2007`.
+- Login (cuenta de Carlos): `carlitosocanamartinez@gmail.com` / `(ver E2E_PASSWORD en .env)`.
 - El salón de esta cuenta está **vacío**; los datos poblados (10 citas, reposos) están en el **salón demo** accesible vía `/demo.html` (que embebe `/app?demo=1`). Usar `demo.html` + expandir iframe + `emulate` para capturar.
 - **NO guardar esta contraseña en código commitado ni en memoria permanente.** Este handoff no se commitea mientras la contenga.
 
