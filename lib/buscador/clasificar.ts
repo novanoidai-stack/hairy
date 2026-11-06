@@ -31,7 +31,7 @@ const ARRANQUES = new Set([
 const DIRECTAS = [
   /^(nueva|nuevo|crear) (cita|reserva)\b/,
   /^(anadir|nueva|nuevo|crear) (clienta?|cliente)\b/,
-  /^cobrar\b/,
+  /^cobra(r|le)?\b/,
   /^bloquear\b/,
   /^abrir caja\b/,
   /^(ir|ve|vete|voy|llevame|abre|abrir) (a|al|la|el)?\s?\S+/,
@@ -52,4 +52,19 @@ export function clasificarEntrada(texto: string): Clasificacion {
   if (n >= 5) return { tipo: 'frase', normal, palabras: n };
   if (n >= 3 && HORA_O_DIA.test(normal)) return { tipo: 'frase', normal, palabras: n };
   return { tipo: 'busqueda', normal, palabras: n };
+}
+
+export type VerboDirecto = 'ir' | 'cobrar' | 'nueva-cita';
+
+// "ir a caja", "cobrar a Marta", "nueva cita para Marta": el verbo dice que hacer y el resto, con que.
+// El resto se busca como cualquier otra cosa; sin esto, la busqueda exigiria encontrar tambien el verbo.
+export function leerDirecta(texto: string): { verbo: VerboDirecto; resto: string } | null {
+  const n = normalizar(texto);
+  let m = /^(?:ir|ve|vete|voy|llevame|abre|abrir)(?: a la| a el| al| a| la| el)?\s+(.+)$/.exec(n);
+  if (m) return { verbo: 'ir', resto: m[1] };
+  m = /^cobra(?:r|le)?(?: a la| a)?\s+(.+)$/.exec(n);
+  if (m) return { verbo: 'cobrar', resto: m[1] };
+  m = /^(?:nueva|nuevo|crear|apuntar) (?:cita|reserva)(?: para la| para| a la| a| de)?\s+(.+)$/.exec(n);
+  if (m) return { verbo: 'nueva-cita', resto: m[1] };
+  return null;
 }

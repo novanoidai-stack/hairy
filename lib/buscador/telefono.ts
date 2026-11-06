@@ -21,7 +21,7 @@ export function pareceTelefono(consulta: string): boolean {
 }
 
 // Lo escrito con prefijo explicito se compara sin el: "+34 612" tiene que encontrar 612 345 678.
-function consultaNacional(consulta: string): string {
+export function consultaNacional(consulta: string): string {
   const c = (consulta ?? '').trim();
   const d = soloDigitos(c);
   if (c.startsWith('+34')) return d.slice(2);

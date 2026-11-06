@@ -2,7 +2,7 @@
 // se recorren. Una cartera de veinte mil clientas se recorre en milisegundos (hay test), lo caro de
 // verdad seria pintar: por eso cada grupo sale recortado.
 import { normalizar, palabras, puntuar, puntuarAproximado } from './texto.ts';
-import { coincideTelefono, formatearTelefono, pareceTelefono } from './telefono.ts';
+import { consultaNacional, formatearTelefono, normalizarTelefono, pareceTelefono, soloDigitos } from './telefono.ts';
 import type { EntradaCatalogo } from './catalogo.ts';
 
 export interface ClienteBusqueda { id: string; nombre: string | null; telefono: string | null; email?: string | null }
@@ -18,7 +18,8 @@ export interface CitaBusqueda {
 interface Preparado<T> { dato: T; texto: string; palabras: string[] }
 
 export interface Indice {
-  clientes: (Preparado<ClienteBusqueda> & { email: string })[];
+  // Telefonos y correo ya limpios: se recorren en cada tecla y la limpieza es lo que mas cuesta.
+  clientes: (Preparado<ClienteBusqueda> & { email: string; nacional: string; digitos: string })[];
   servicios: Preparado<ServicioBusqueda>[];
   catalogo: Preparado<EntradaCatalogo>[];
   citas: CitaBusqueda[];
@@ -41,7 +42,12 @@ export function crearIndice(d: {
   const servicioPorId = new Map(d.servicios.map((s) => [s.id, s]));
   const profesionalPorId = new Map(d.profesionales.map((p) => [p.id, p]));
   return {
-    clientes: d.clientes.map((c) => ({ ...preparar(c, c.nombre ?? ''), email: normalizar(c.email) })),
+    clientes: d.clientes.map((c) => ({
+      ...preparar(c, c.nombre ?? ''),
+      email: normalizar(c.email),
+      nacional: normalizarTelefono(c.telefono),
+      digitos: soloDigitos(c.telefono),
+    })),
     servicios: d.servicios.filter((s) => s.activo !== false).map((s) => preparar(s, s.nombre)),
     catalogo: d.catalogo.map((e) => preparar(e, `${e.titulo} ${e.claves.join(' ')}`)),
     citas: d.citas,
@@ -90,20 +96,25 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
   if (tokens.length === 0) return [];
   const esTelefono = pareceTelefono(consulta);
 
-  const clientas: Resultado[] = [];
+  // Sin formatear nada todavia: de veinte mil coincidencias solo se pintan cinco.
+  const halladas: { c: ClienteBusqueda; puntos: number }[] = [];
+  const qTel = esTelefono ? consultaNacional(consulta) : soloDigitos(consulta).length >= 3 ? soloDigitos(consulta) : '';
   for (const c of ix.clientes) {
     let p = esTelefono ? 0 : puntuar(q, tokens, c.texto, c.palabras);
-    if (coincideTelefono(c.dato.telefono, consulta)) p = Math.max(p, 95);
+    if (qTel.length >= 3 && c.nacional && (c.nacional.includes(qTel) || c.digitos.includes(qTel))) p = Math.max(p, 95);
     if (!p && q.length >= 3 && c.email.startsWith(q)) p = 55;
-    if (p) clientas.push({ tipo: 'clienta', id: c.dato.id, puntos: p, cliente: c.dato, telefono: formatearTelefono(c.dato.telefono) });
+    if (p) halladas.push({ c: c.dato, puntos: p });
   }
   // Solo se tira de la aproximada si no hay nada exacto: si no, "Maria" traeria a todas las Marias y Marinas.
-  if (clientas.length === 0 && !esTelefono) {
+  if (halladas.length === 0 && !esTelefono) {
     for (const c of ix.clientes) {
       const p = puntuarAproximado(tokens, c.palabras);
-      if (p) clientas.push({ tipo: 'clienta', id: c.dato.id, puntos: p, cliente: c.dato, telefono: formatearTelefono(c.dato.telefono) });
+      if (p) halladas.push({ c: c.dato, puntos: p });
     }
   }
+  const clientas: Resultado[] = top(halladas, TOPES.clientas).map(({ c, puntos }) => ({
+    tipo: 'clienta', id: c.id, puntos, cliente: c, telefono: formatearTelefono(c.telefono),
+  }));
 
   const citas: Extract<Resultado, { tipo: 'cita' }>[] = [];
   if (!esTelefono && q.length >= 2) {
@@ -142,7 +153,7 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
   }
 
   const grupos: Grupo[] = [
-    { id: 'clientas', titulo: 'Clientas', filas: top(clientas, TOPES.clientas) },
+    { id: 'clientas', titulo: 'Clientas', filas: clientas },
     { id: 'hacer', titulo: 'Hacer', filas: top(hacer, TOPES.hacer) },
     { id: 'ir', titulo: 'Ir a', filas: top(ir, TOPES.ir) },
     { id: 'citas', titulo: 'Citas', filas: citas.slice(0, TOPES.citas) },
@@ -163,6 +174,20 @@ export function siguienteCita(citas: CitaBusqueda[], ahora: number = Date.now())
     if (c.oculta_en_calendario) continue;
     const t = new Date(c.inicio).getTime();
     if (t >= ahora && t < mejorT) { mejor = c; mejorT = t; }
+  }
+  return mejor;
+}
+
+// La cita que tocaria cobrar a una clienta: la ultima que ya empezo y sigue sin cobrar. Mismos
+// estados que la lista de pendientes de Caja.
+export function citaPorCobrar(citas: CitaBusqueda[], clienteId: string, ahora: number = Date.now()): CitaBusqueda | null {
+  let mejor: CitaBusqueda | null = null;
+  let mejorT = -Infinity;
+  for (const c of citas) {
+    if (c.cliente_id !== clienteId || c.cobrada) continue;
+    if (c.estado !== 'pendiente' && c.estado !== 'confirmada' && c.estado !== 'completada') continue;
+    const t = new Date(c.inicio).getTime();
+    if (t <= ahora && t > mejorT) { mejor = c; mejorT = t; }
   }
   return mejor;
 }

@@ -26,11 +26,11 @@ import { BloqueRenderer } from '@/components/chispa/BloqueRenderer.web';
 import { CHISPA_ASK_EVENT, CHISPA_ORGANIZAR_FLAG, CHISPA_CONFIG_GUIADA_EVENT, CHISPA_WAKE_EVENT } from '@/lib/chispaBloques';
 import { lanzarCoach } from '@/lib/coachGuias';
 import { catalogoPermitido, type Destino, type EntradaCatalogo } from '@/lib/buscador/catalogo';
-import { clasificarEntrada } from '@/lib/buscador/clasificar';
+import { clasificarEntrada, leerDirecta } from '@/lib/buscador/clasificar';
 import { interpretarOrden } from '@/lib/buscador/ordenes';
 import { normalizar, palabras, puntuar } from '@/lib/buscador/texto';
 import { formatearTelefono } from '@/lib/buscador/telefono';
-import { buscar, crearIndice, euros, fechaCorta, siguienteCita, type CitaBusqueda, type Resultado } from '@/lib/buscador/indice';
+import { buscar, citaPorCobrar, crearIndice, euros, fechaCorta, siguienteCita, type CitaBusqueda, type Resultado } from '@/lib/buscador/indice';
 import './busca.css';
 
 type Fila = {
@@ -456,6 +456,35 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
 
   const secciones = useMemo((): Seccion[] => {
     if (clasificacion.tipo === 'vacio') return charlando ? [] : seccionesAhora;
+    const directa = leerDirecta(texto);
+    // "ir a caja" busca "caja" solo entre lo que se puede abrir.
+    if (directa?.verbo === 'ir') {
+      return buscar(indice, directa.resto)
+        .filter((g) => g.id === 'ir' || g.id === 'ajustes' || g.id === 'hacer')
+        .map((g) => ({ id: g.id, titulo: g.titulo, filas: g.filas.map(filaResultado) }));
+    }
+    // "cobrar a Marta" y "nueva cita para Marta": la accion ya lleva puesta a la clienta.
+    const permitida = directa && catalogo.some((e) => e.id === (directa.verbo === 'cobrar' ? 'cobrar' : 'nueva-cita'));
+    if (directa && permitida) {
+      const clientas = buscar(indice, directa.resto).find((g) => g.id === 'clientas')?.filas ?? [];
+      const filasDirectas = clientas.flatMap((r): Fila[] => {
+        if (r.tipo !== 'clienta') return [];
+        const nombre = r.cliente.nombre || 'Sin nombre';
+        if (directa.verbo === 'nueva-cita') {
+          return [{ clave: `directa-${r.id}`, titulo: `Nueva cita para ${nombre}`, detalle: r.telefono, pista: 'Abrir', ejecutar: () => nuevaCita({ clienteId: r.id }) }];
+        }
+        const cita = citaPorCobrar(datos.citas, r.id);
+        return [{
+          clave: `directa-${r.id}`,
+          titulo: `Cobrar a ${nombre}`,
+          detalle: cita ? filaCita(cita).titulo.split(' · ').slice(1).join(' · ') || fechaCorta(cita.inicio) : 'Sin citas por cobrar: ir a Caja',
+          pista: 'Abrir',
+          // La cita lleva su cobro como accion principal, con el importe y la senal ya calculados.
+          ejecutar: () => (cita ? abrirCita(cita) : ir('/(tabs)/caja')),
+        }];
+      });
+      if (filasDirectas.length > 0) return [{ id: 'hacer', titulo: 'Hacer', filas: filasDirectas }];
+    }
     const encontrados: Seccion[] = buscar(indice, texto).map((g) => ({ id: g.id, titulo: g.titulo, filas: g.filas.map(filaResultado) }));
     const q = normalizar(texto);
     const tokens = palabras(q);
@@ -479,7 +508,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
     // aunque se escriba a mitad de conversacion. Con un nombre, abre el primer resultado.
     if ((charlando && clasificacion.tipo !== 'accion') || clasificacion.tipo === 'frase') return [pedirSeccion, ...encontrados.map((s) => ({ ...s, filas: s.filas.slice(0, 3) }))];
     return [...encontrados, pedirSeccion];
-  }, [asistenteActivo, charlando, clasificacion.tipo, filaResultado, imagen, indice, ordenLocal, pedir, seccionesAhora, sugerencias, texto]);
+  }, [abrirCita, asistenteActivo, catalogo, charlando, clasificacion.tipo, datos.citas, filaCita, filaResultado, imagen, indice, ir, nuevaCita, ordenLocal, pedir, seccionesAhora, sugerencias, texto]);
 
   const filas = useMemo(() => secciones.flatMap((s) => s.filas), [secciones]);
   useEffect(() => { setSel(0); }, [texto]);
