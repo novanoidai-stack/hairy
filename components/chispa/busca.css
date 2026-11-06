@@ -50,6 +50,8 @@
 /* Lista */
 .m-bp-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .m-bp-lista { padding: 6px 8px 10px; }
+/* En conversacion, al escribir, los resultados se quedan a la vista aunque se haya bajado a leer */
+.m-bp-lista.fija { position: sticky; top: 0; z-index: 1; background: var(--m-fondo); border-bottom: 1px solid var(--m-linea); }
 .m-bp-grupo { padding: 12px 10px 4px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
 .m-bp-fila { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
 .m-bp-fila[aria-selected="true"] { background: var(--m-superficie); }
@@ -159,6 +161,7 @@
   .m-bp-pie.teclas, .m-bp-pie .solo-teclado { display: none; }
   .m-bp-pista { display: none; }
   .m-bp-charla { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .m-bp-pie button, .m-bp-tras button, .m-ayuda-boton, .m-ayuda-lanzar, .m-bp-adjunto button { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

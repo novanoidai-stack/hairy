@@ -605,7 +605,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
             ) : null}
 
             <div className="m-bp-cuerpo" ref={cuerpo}>
-              <div className="m-bp-lista" id={idLista} role="listbox" aria-label="Resultados" hidden={charlando && filas.length === 0}>
+              <div className={`m-bp-lista${charlando ? ' fija' : ''}`} id={idLista} role="listbox" aria-label="Resultados" hidden={charlando && filas.length === 0}>
                 {secciones.map((s) => (
                   <div key={s.id} role="group" aria-label={s.titulo}>
                     {s.titulo ? <div className="m-bp-grupo" role="presentation">{s.titulo}</div> : null}

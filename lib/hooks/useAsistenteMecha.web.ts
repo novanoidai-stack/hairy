@@ -238,7 +238,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
         ],
       }],
     }));
-    seguir.current[bid] = (payload) => {
+    const alEnviar = (payload: unknown) => {
       const v = payload as Record<string, string>;
       const [dh, dm] = String(v.desde).split(':').map(Number);
       const [hh, hm] = String(v.hasta).split(':').map(Number);
@@ -248,10 +248,17 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
         tipo: 'bloquear', desde: { h: dh, m: dm, ambigua: false }, hasta: { h: hh, m: hm, ambigua: false },
         duracionMin: null, fecha: new Date(a, m - 1, d), resto: '',
       };
+      const resultado = proponerBloqueo(orden, lista, String(v.motivo || '').trim() || null, contexto());
+      // Si no vale (franja pasada, horas al reves) el formulario sigue abierto para corregirlo.
+      if (resultado.estado === 'mensaje') {
+        setRespuestas((prev) => { const { [bid]: _quitada, ...resto } = prev; return resto; });
+        seguir.current[bid] = alEnviar;
+      }
       const nuevo = nuevoId();
       setTurnos((prev) => [...prev, { id: nuevo, pregunta: '', pensando: true, bloques: [], accionEstado: null }]);
-      void pintar(nuevo, proponerBloqueo(orden, lista, String(v.motivo || '').trim() || null, contexto()), orden);
+      void pintar(nuevo, resultado, orden);
     };
+    seguir.current[bid] = alEnviar;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cambiar, contexto, nuevoId]);
 
