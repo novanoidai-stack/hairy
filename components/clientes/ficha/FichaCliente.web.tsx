@@ -11,7 +11,7 @@ import { useAyudaIA } from '@/lib/hooks/useAyudaIA';
 import { ejecutarAccion } from '@/lib/chispaOps';
 import { BloqueRenderer, type AccionEstado } from '@/components/chispa/BloqueRenderer.web';
 import { diasEntre, euros, fiabilidadTexto, haceTexto, ritmoFiable, ritmoTexto, type ClienteCartera } from '@/lib/clientes/cartera';
-import { construirHistorial, esSimulacion, estadoPrueba, formulaEnUnaLinea, TIPOS_COLOR, type NombreId } from '@/lib/clientes/ficha';
+import { construirHistorial, esSimulacion, estadoPrueba, formulaAntiguaEnUnaLinea, formulaEnUnaLinea, formulasAntiguas, TIPOS_COLOR, type NombreId } from '@/lib/clientes/ficha';
 import { abrirFichaPdf } from '@/lib/clientes/fichaPdf';
 import { telefonoParaWhatsapp } from '@/lib/clientes/telefono';
 import { guardarCliente } from '@/lib/datos/cartera';
@@ -150,6 +150,9 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
   const puedeSuprimir = ['propietario', 'direccion'].includes(roleOf(perfil));
 
   const ultimaFormula = useMemo(() => (fichas.data ?? []).find((f) => !esSimulacion(f)) ?? null, [fichas.data]);
+  // Quien solo tiene formulas apuntadas en sus citas antiguas tambien las ve en el vistazo.
+  const formulaAntigua = useMemo(() => (ultimaFormula ? null : formulasAntiguas(citas.data ?? [])[0] ?? null), [ultimaFormula, citas.data]);
+  const colorCargando = fichas.isLoading || citas.isLoading;
   const prueba = estadoPrueba(pruebas.data ?? []);
   const alergias = (completo.data?.alergias ?? c.alergias ?? '').trim();
   const bloqueado = completo.data?.bloqueado ?? c.bloqueado;
@@ -159,7 +162,8 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
   const f = ritmoFiable(c.frecuencia_dias);
   const servicioSuyo = nombreServicio(c.servicio_habitual_id ?? c.ultimo_servicio_id);
   const profSuya = nombreProf(c.profesional_habitual_id ?? c.ultimo_profesional_id);
-  const fotoPermitida = (() => { const r = consent.data?.get('uso_promocional_imagen'); return !!r?.aceptado && !r?.revocado; })();
+  // El post manda sus fotos a un modelo y luego se publican: hacen falta los dos permisos.
+  const fotoPermitida = (() => { const r = consent.data?.get('uso_promocional_imagen'); return !!r?.aceptado && !r?.revocado && completo.data?.consiente_ia !== false; })();
 
   const reservar = () => router.push({ pathname: '/screens/nueva-cita', params: { clienteId: c.id } } as never);
   const escribir = () => onEscribir({
@@ -273,9 +277,14 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
                 ? <small>{[nombreServicio(c.proxima_servicio_id), nombreProf(c.proxima_profesional_id) ? `con ${nombreProf(c.proxima_profesional_id)}` : ''].filter(Boolean).join(' ')}</small>
                 : f && ritmo && c.momento !== 'al_dia' ? <small>Sin cita</small> : null}
             </Fila>
-            <Fila etiqueta="Color" onClick={ultimaFormula ? () => raiz.current?.querySelector('#ficha-color')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : undefined}>
-              {ultimaFormula ? formulaEnUnaLinea(ultimaFormula) || TIPOS_COLOR[ultimaFormula.tipo_servicio] : <span className="mc-apagado">Sin fórmula</span>}
+            <Fila etiqueta="Color" onClick={ultimaFormula || formulaAntigua ? () => raiz.current?.querySelector('#ficha-color')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : undefined}>
+              {ultimaFormula
+                ? formulaEnUnaLinea(ultimaFormula) || TIPOS_COLOR[ultimaFormula.tipo_servicio]
+                : formulaAntigua
+                  ? formulaAntiguaEnUnaLinea(formulaAntigua) || 'Fórmula apuntada en su cita'
+                  : <span className="mc-apagado">{colorCargando ? ' ' : 'Sin fórmula'}</span>}
               {ultimaFormula ? <small>{TIPOS_COLOR[ultimaFormula.tipo_servicio]} · {haceTexto(diasEntre(ultimaFormula.created_at, new Date())).toLowerCase()}</small> : null}
+              {formulaAntigua ? <small>{haceTexto(diasEntre(formulaAntigua.fecha, new Date()))}</small> : null}
             </Fila>
             <Fila etiqueta="Gasta">
               {c.ticket_medio_cents ? `${euros(c.ticket_medio_cents)} por visita` : <span className="mc-apagado">Sin cobros todavía</span>}

@@ -160,7 +160,8 @@ export function SeccionColor({ negocioId, clienteId, alergias, consienteIa, nomb
   const reales = lista.filter((f) => !esSimulacion(f));
   const ultima = reales[0] ?? null;
   const resto = [...reales.slice(1), ...lista.filter(esSimulacion)];
-  const antiguas = reales.length === 0 ? formulasAntiguas((citas.data ?? []) as CitaFicha[]) : [];
+  // Solo con las fichas ya cargadas: mientras llegan no hay que ensenar las antiguas como si fueran todo.
+  const antiguas = fichas.isSuccess && reales.length === 0 ? formulasAntiguas((citas.data ?? []) as CitaFicha[]) : [];
   const { estado, prueba } = estadoPrueba(pruebas.data ?? []);
   const textoPrueba = {
     sin_prueba: 'Sin prueba de alergia',

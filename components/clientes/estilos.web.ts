@@ -166,6 +166,9 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-pliegue[open] > summary::after { content: "–"; }
 .mc-pliegue > summary:hover { color: var(--m-tinta); }
 
+/* PhoneInput trae sus propios estilos en linea: aqui se igualan a los demas campos. */
+.mc-telefono input, .mc-telefono button { background: var(--m-superficie) !important; border: 0 !important; border-radius: 12px !important; }
+
 /* Interruptor */
 .mc-interruptor { position: relative; flex-shrink: 0; width: 42px; height: 26px; border-radius: 13px; background: rgba(0,0,0,.14); transition: background .15s var(--m-curva); }
 .mc-interruptor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .15s var(--m-curva); }
@@ -216,7 +219,7 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-ficha-col { min-width: 0; }
 /* En una columna las secciones se reordenan: las notas pesan mas que los mensajes. */
 @media (max-width: 1279px) {
-  .mc-ficha-rejilla { display: flex; flex-direction: column; }
+  .mc-ficha-rejilla { display: flex; flex-direction: column; align-items: stretch; }
   .mc-ficha-col { display: contents; }
   .mc-orden-1 { order: 1; } .mc-orden-2 { order: 2; } .mc-orden-3 { order: 3; } .mc-orden-4 { order: 4; } .mc-orden-5 { order: 5; }
 }

@@ -70,7 +70,7 @@ export function SeccionFotos({ negocioId, clienteId, publicarPermitido, refCaja 
         <button
           type="button"
           className="mc-enlace"
-          onClick={() => { if (publicarPermitido) setPost(true); else avisar({ texto: 'Necesitas su consentimiento para publicar fotos. Actívalo en Privacidad.' }); }}
+          onClick={() => { if (publicarPermitido) setPost(true); else avisar({ texto: 'Necesitas su permiso para publicar fotos y para usar el asistente. Míralo en Privacidad.' }); }}
         >Preparar un post</button>
       ) : null}
     >

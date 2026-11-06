@@ -95,7 +95,7 @@ export function ClienteHoja({ cliente, negocioId, cartera, migrada, onCerrar, on
       </Campo>
       <div className="mc-campo">
         <span className="mc-etiqueta">Teléfono</span>
-        <PhoneInput value={telefono} onChange={(e164) => setTelefono(e164)} placeholder="611 234 567" />
+        <div className="mc-telefono"><PhoneInput value={telefono} onChange={(e164) => setTelefono(e164)} placeholder="611 234 567" /></div>
         {repetida ? (
           <small style={{ display: 'block', marginTop: 6, fontSize: 13 }}>
             Ese teléfono ya es de {repetida.nombre}. <button type="button" className="mc-enlace" style={{ color: 'var(--m-acento)' }} onClick={() => onAbrir(repetida.id)}>Abrir su ficha</button>
