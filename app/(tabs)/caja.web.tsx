@@ -16,7 +16,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { todasLasFilas } from '@/lib/datos/todasLasFilas';
-import { contar, formatEUR } from '@/lib/dinero';
+import { centimosATexto, contar, formatEUR } from '@/lib/dinero';
 import {
   aPendiente, clasificarPendientes, ESTADOS_COBRABLES, estaPorCobrar, SENAL_PAGADA,
   type CitaPendiente, type Concepto, type FilaCitaBD,
@@ -44,8 +44,8 @@ type Presupuesto = { id: string; numero: number | null; contacto_nombre: string 
 type CobroFila = CobroListado & ConCita & {
   online_cents?: number | null;
   bizum_cents?: number | null;
-  clientes?: { nombre?: string | null } | null;
-  profesionales?: { nombre?: string | null } | null;
+  cliente_id?: string | null;
+  profesional_id?: string | null;
 };
 
 type CobroAbierto =
@@ -57,7 +57,8 @@ type Linea = { nombre: string; precio: string; cantidad: string; ref_id?: string
 
 // La cita trae sus pagos para saber que parte del cobro es una senal de otro dia.
 const CAMPOS_DINERO = 'total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, citas!cobros_cita_id_fkey(pagos(tipo, importe_cents, estado))';
-const CAMPOS_COBRO = `id, cobrado_at, cita_id, idempotency_key, clientes(nombre), profesionales(nombre), ${CAMPOS_DINERO}`;
+// cobros no tiene clave ajena a clientes ni a profesionales: los nombres se piden aparte.
+const CAMPOS_COBRO = `id, cobrado_at, cita_id, cliente_id, profesional_id, idempotency_key, ${CAMPOS_DINERO}`;
 
 type ConCita = {
   citas?: { pagos?: Array<{ tipo?: string | null; importe_cents?: number | null; estado?: string | null }> | null } | null;
@@ -163,7 +164,20 @@ function CajaScreen() {
       if (fallo) throw fallo;
 
       setCitas(pendientes.filas.filter(estaPorCobrar).map(aPendiente));
-      setCobrosHoy((hoy.data ?? []) as unknown as CobroFila[]);
+      const filasHoy = (hoy.data ?? []) as unknown as CobroFila[];
+      const idsCli = Array.from(new Set(filasHoy.map((c) => c.cliente_id).filter(Boolean))) as string[];
+      const idsPro = Array.from(new Set(filasHoy.map((c) => c.profesional_id).filter(Boolean))) as string[];
+      const [cli, pro] = await Promise.all([
+        idsCli.length ? supabase.from('clientes').select('id, nombre').in('id', idsCli) : Promise.resolve({ data: [] as Array<{ id: string; nombre: string }> }),
+        idsPro.length ? supabase.from('profesionales').select('id, nombre').in('id', idsPro) : Promise.resolve({ data: [] as Array<{ id: string; nombre: string }> }),
+      ]);
+      const nombreCli = new Map((cli.data ?? []).map((c) => [c.id, c.nombre]));
+      const nombrePro = new Map((pro.data ?? []).map((c) => [c.id, c.nombre]));
+      setCobrosHoy(filasHoy.map((c) => ({
+        ...c,
+        clienteNombre: c.cliente_id ? nombreCli.get(c.cliente_id) ?? null : null,
+        profesionalNombre: c.profesional_id ? nombrePro.get(c.profesional_id) ?? null : null,
+      })));
       const anteriores = (previa.data ?? []) as unknown as Array<CobroDia & ConCita>;
       setIngresosComparables(anteriores.length ? resumenDia(anteriores.map((c) => ({ ...c, senal_cents: senalDe(c) }))).cobradoHoyCents : null);
       setPresupuestos((presup.data ?? []) as Presupuesto[]);
@@ -200,7 +214,7 @@ function CajaScreen() {
       .in('cita_id', lista.map((c) => c.id));
     setLineasCita((data ?? []).map((r: { producto_id: string | null; nombre: string; precio_cents: number | null; cantidad: number | null }) => ({
       nombre: r.nombre,
-      precio: String(Number(r.precio_cents ?? 0) / 100),
+      precio: centimosATexto(Number(r.precio_cents ?? 0)),
       cantidad: String(r.cantidad ?? 1),
       ref_id: r.producto_id ?? undefined,
     })));
@@ -218,7 +232,7 @@ function CajaScreen() {
   const descargarDia = () => {
     const filas: Array<Array<string | number>> = [['Hora', 'Clienta', 'Método', 'Total (€)', 'Efectivo (€)', 'Tarjeta (€)', 'Propina (€)']];
     cobrosHoy.forEach((c) => filas.push([
-      format(parseISO(c.cobrado_at), 'HH:mm'), c.clientes?.nombre ?? '', METODO_LABEL[c.metodo ?? ''] ?? c.metodo ?? '',
+      format(parseISO(c.cobrado_at), 'HH:mm'), c.clienteNombre ?? '', METODO_LABEL[c.metodo ?? ''] ?? c.metodo ?? '',
       decimal(c.total_cents), decimal(c.efectivo_cents), decimal(c.datafono_cents), decimal(c.propina_cents),
     ]));
     descargarCSV(`caja-cobros-${format(new Date(), 'yyyy-MM-dd')}.csv`, filas);
@@ -372,10 +386,10 @@ function CajaScreen() {
                   {cobrosHoy.map((c) => (
                     <Fila
                       key={c.id}
-                      titulo={c.clientes?.nombre || 'Sin clienta'}
-                      detalle={[format(parseISO(c.cobrado_at), 'H:mm'), METODO_LABEL[c.metodo ?? ''] ?? c.metodo, c.profesionales?.nombre].filter(Boolean).join(' · ')}
+                      titulo={c.clienteNombre || 'Sin clienta'}
+                      detalle={[format(parseISO(c.cobrado_at), 'H:mm'), METODO_LABEL[c.metodo ?? ''] ?? c.metodo, c.profesionalNombre].filter(Boolean).join(' · ')}
                       valor={formatEUR(c.total_cents, { decimales: 'auto' })}
-                      onPress={() => setDetalle({ ...c, clienteNombre: c.clientes?.nombre, profesionalNombre: c.profesionales?.nombre })}
+                      onPress={() => setDetalle(c)}
                     />
                   ))}
                 </Lista>

@@ -442,7 +442,7 @@ export function CobroSheet(props: CobroSheetProps) {
       if (i === -1) {
         return [...prev, {
           nombre: item.nombre,
-          precio: (item.precioCents / 100).toFixed(2),
+          precio: centimosATexto(item.precioCents),
           cantidad: '1',
           ref_id: item.id,
           tipo: item.tipo,
@@ -771,7 +771,7 @@ export function CobroSheet(props: CobroSheetProps) {
     if (!sugerencia) return;
     setLineas((prev) => [...prev, {
       nombre: sugerencia.nombre,
-      precio: (sugerencia.precio_cents / 100).toFixed(2),
+      precio: centimosATexto(sugerencia.precio_cents),
       cantidad: '1',
       ref_id: sugerencia.id,
       tipo: 'producto',

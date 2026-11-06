@@ -62,7 +62,7 @@
 .n-seccion:first-child { margin-top: 0; }
 .n-seccion-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
 .n-seccion-cabeza h2 { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -.018em; color: var(--m-tinta); }
-.n-seccion-cabeza .n-seccion-nota { font-size: 13px; color: var(--m-tinta-2); }
+.n-seccion-cabeza .n-seccion-nota { margin-right: auto; font-size: 13px; color: var(--m-tinta-2); }
 .n-seccion-texto { margin: 0 0 12px; max-width: 62ch; color: var(--m-tinta-2); }
 .n-seccion-accion { flex-shrink: 0; }
 
