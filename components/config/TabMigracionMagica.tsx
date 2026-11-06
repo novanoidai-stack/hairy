@@ -333,6 +333,9 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
           inicio: inicio.toISOString(),
           fin: fin.toISOString(),
           estado: 'confirmada',
+          // Son citas que la clienta ya conoce: importarlas no debe mandarle una
+          // confirmacion por cada una. El recordatorio de 24 h si sale.
+          confirmacion_enviada: true,
         });
         if (citaErr) errores.push(`Cita ${c.fecha} ${c.hora_inicio}: ${citaErr.message}`);
         else creadas++;
