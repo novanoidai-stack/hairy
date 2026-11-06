@@ -141,13 +141,13 @@ export function DialogoCierreSalon({ dia, citas, clienteMap, servicioMap, cargan
 // Lo que se decide con una cita que no llega. Nada de esto se hace solo.
 export function DialogoLlegada({ cita, nombre, servicio, minutos, onHaLlegado, onEsperar, onNoVino, onCerrar }: any) {
   const [ocupado, setOcupado] = useState(false);
-  const hacer = async (fn: () => Promise<unknown> | void) => {
+  // Los errores los cuenta quien hace la accion: aqui solo se bloquean los botones.
+  const hacer = (fn: () => Promise<unknown> | void) => {
     setOcupado(true);
-    try {
-      await fn();
-    } finally {
-      setOcupado(false);
-    }
+    Promise.resolve()
+      .then(fn)
+      .catch(() => {})
+      .finally(() => setOcupado(false));
   };
   return (
     <Dialogo titulo={`¿Ha llegado ${primerNombre(nombre)}?`} onCerrar={ocupado ? undefined : onCerrar}>

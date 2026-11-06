@@ -123,9 +123,10 @@ export function ColaDiaPanel({ negocioId, profesionales, servicios, onCobrar, on
               type="button"
               className="ag-mini"
               data-principal="si"
-              onClick={async () => {
-                await cambiar(it.id, 'completado');
-                onCobrar?.();
+              onClick={() => {
+                cambiar(it.id, 'completado')
+                  .then(() => onCobrar?.())
+                  .catch(() => setError('No se ha podido cerrar el turno.'));
               }}
             >
               Cobrar

@@ -116,11 +116,14 @@ export function PanelCola({
                       className="ag-mini"
                       data-principal="si"
                       disabled={confirmando === c.id}
-                      onClick={async () => {
+                      onClick={() => {
                         setConfirmando(c.id);
-                        const ok = await onConfirmar(c);
-                        setConfirmando(null);
-                        if (ok) setRemota((r) => (r ? r.filter((x) => x.id !== c.id) : r));
+                        onConfirmar(c)
+                          .then((ok) => {
+                            if (ok) setRemota((r) => (r ? r.filter((x) => x.id !== c.id) : r));
+                          })
+                          .catch(() => {})
+                          .finally(() => setConfirmando(null));
                       }}
                     >
                       Confirmar

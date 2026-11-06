@@ -228,10 +228,10 @@ export function MonthView({
               onClick={() => onElegirDia(dia)}
             >
               <span className="ag-mes-num">{d}</span>
-              {cerrado ? <span className="ag-mes-dato">{cierre?.motivo || "Cerrado"}</span> : null}
-              {total > 0 ? <span className="ag-mes-dato">{total} {total === 1 ? "cita" : "citas"}</span> : null}
+              {cerrado ? <span className="ag-mes-dato ag-mes-largo">{cierre?.motivo || "Cerrado"}</span> : null}
+              {total > 0 ? <span className="ag-mes-dato">{total}<span className="ag-mes-largo"> {total === 1 ? "cita" : "citas"}</span></span> : null}
               {nombres.length > 0 ? (
-                <span className="ag-mes-dato" title={nombres.join(", ")}>
+                <span className="ag-mes-dato ag-mes-largo" title={nombres.join(", ")}>
                   {nombres.length === 1 ? `Cumple ${nombres[0].split(" ")[0]}` : `${nombres.length} cumpleaños`}
                 </span>
               ) : null}

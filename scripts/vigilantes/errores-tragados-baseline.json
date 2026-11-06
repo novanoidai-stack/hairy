@@ -47,11 +47,6 @@
   "components/acceso/PuertaIdentidad.web.tsx": {
     "fuego-y-olvido": 3
   },
-  "components/agenda/AgendaCalendar.web.tsx": {
-    "fuego-y-olvido": 1,
-    "handler-async-sin-catch": 1,
-    "supabase-sin-comprobar": 2
-  },
   "components/agenda/OrganizarAgendaPanel.web.tsx": {
     "fuego-y-olvido": 6,
     "handler-async-sin-catch": 1
@@ -62,9 +57,6 @@
   },
   "components/agenda/modals/NewCitaModal.web.tsx": {
     "supabase-sin-comprobar": 1
-  },
-  "components/agenda/views/timeline/Timeline.web.tsx": {
-    "handler-async-sin-catch": 3
   },
   "components/config/ModalImportarTarifasIA.tsx": {
     "fuego-y-olvido": 1

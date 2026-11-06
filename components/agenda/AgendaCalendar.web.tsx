@@ -1340,15 +1340,19 @@ export default function AgendaCalendar() {
           servicio={(servicioMap.get(citaLlegada.servicio_id) as any)?.nombre}
           minutos={estadoLlegada(citaLlegada, Date.now(), cfgLlegada, { clientaDentro: clientaDentroPorCadena(citaLlegada, citasDia) }).minutos}
           onCerrar={() => setCitaLlegada(null)}
-          onHaLlegado={async () => {
-            if (await acciones.haLlegado(citaLlegada)) setCitaLlegada(null);
-          }}
-          onNoVino={async () => {
-            if (await acciones.noVino(citaLlegada)) {
-              setCitaLlegada(null);
-              avisar('Marcada como no vino');
-            }
-          }}
+          onHaLlegado={() =>
+            acciones.haLlegado(citaLlegada).then((ok) => {
+              if (ok) setCitaLlegada(null);
+            })
+          }
+          onNoVino={() =>
+            acciones.noVino(citaLlegada).then((ok) => {
+              if (ok) {
+                setCitaLlegada(null);
+                avisar('Marcada como no vino');
+              }
+            })
+          }
           onEsperar={(minutos: number) => {
             mover.soltar(citaLlegada, citaLlegada.profesional_id, new Date(citaLlegada.inicio).getTime() + minutos * 60000);
             setCitaLlegada(null);
