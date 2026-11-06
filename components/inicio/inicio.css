@@ -246,6 +246,7 @@
   .i-srv-reposo { justify-content: flex-start; }
   .i-srv .i-quitar { grid-column: 5; }
   .i-horario { --hora: 24px; }
+  .i-tramos label { min-height: 44px; }
   .i-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; box-shadow: var(--m-flota); max-width: none; max-height: 72vh; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); animation-name: iHoja; }
   @keyframes iHoja { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   .i-pastilla { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }

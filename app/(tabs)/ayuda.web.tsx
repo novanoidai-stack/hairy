@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { HubIA } from '@/components/config/HubIA';
 import { ListaRespuestas, Chevron } from '@/components/ayuda/Respuestas.web';
 import { getUserProfile } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { MAS_PREGUNTADAS, RESPUESTAS } from '@/lib/ayuda/respuestas';
@@ -99,7 +99,7 @@ export default function AyudaScreen() {
     () => MAS_PREGUNTADAS.map((id) => RESPUESTAS.find((r) => r.id === id)).filter((r): r is (typeof RESPUESTAS)[number] => !!r),
     [],
   );
-  const gestor = perfil.rol === 'owner' || perfil.rol === 'admin';
+  const gestor = !IS_DEMO_MODE && (perfil.rol === 'owner' || perfil.rol === 'admin');
 
   return (
     <main className="a-raiz">

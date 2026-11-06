@@ -41,7 +41,7 @@ type Arranque =
   | { tipo: 'simulada_agenda'; vista: VistaPrevia }
   | { tipo: 'listo'; carga: CargaInicio; puerto: PuertoInicio; vista: VistaPrevia | null };
 
-function usarArranque(soloPaso: PasoId | null): Arranque {
+function useArranque(soloPaso: PasoId | null): Arranque {
   const [a, setA] = useState<Arranque>({ tipo: 'cargando' });
 
   useEffect(() => {
@@ -356,7 +356,7 @@ export function Inicio() {
   const router = useRouter();
   const params = useLocalSearchParams<{ paso?: string; solo?: string }>();
   const soloPaso = params.solo === '1' && esPaso(params.paso) ? params.paso : null;
-  const a = usarArranque(soloPaso);
+  const a = useArranque(soloPaso);
   const cola = useQueryClient();
   const privacidad = usePrivacyConsent();
   const [fin, setFin] = useState<{ slug: string | null; b: Borrador } | null>(null);

@@ -22,6 +22,9 @@ const bien = (c, texto) => {
   if (!c) fallos++;
 };
 
+// Lo que contesta la lectura de documentos. Cada prueba pone aqui lo que necesita.
+const b_lectura = { actual: {}, propuestas: () => [] };
+
 const JWT = `e30.${Buffer.from(JSON.stringify({ exp: 4102444800, sub: 'u1', role: 'authenticated' })).toString('base64url')}.firma`;
 
 function backend({ perfil, tablas = {}, unicos = {} }) {
@@ -57,8 +60,10 @@ function backend({ perfil, tablas = {}, unicos = {} }) {
       return json({ access_token: JWT, refresh_token: 'r', expires_in: 3600, expires_at: 4102444800, token_type: 'bearer', user: { id: perfil.id, email: perfil.email } });
     }
     if (url.pathname.startsWith('/functions/v1/')) {
-      log.push({ op: 'fn', tabla: url.pathname.split('/').pop() });
-      return json({ ok: true, propuestas: [] });
+      const nombre = url.pathname.split('/').pop();
+      log.push({ op: 'fn', tabla: nombre, cuerpo: req.postDataJSON?.() });
+      if (nombre === 'migracion-magica') return json({ ok: true, data: b_lectura.actual });
+      return json({ ok: true, propuestas: b_lectura.propuestas(req.postDataJSON?.()) });
     }
     if (url.pathname.startsWith('/rest/v1/rpc/')) {
       const nombre = url.pathname.split('/').pop();
@@ -297,6 +302,68 @@ async function sinRed() {
   await p.context().close();
 }
 
+async function fotoDeLaCarta() {
+  console.log('\nFoto de la carta, por el camino real');
+  const perfil = perfilNuevo();
+  const b = { ...backend({ perfil }), perfil };
+  const p = await abrir(b);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const archivo = { name: 'carta.png', mimeType: 'image/png', buffer: png };
+  await p.goto(`${BASE}/app`, { waitUntil: 'domcontentloaded' });
+  await p.getByRole('heading', { name: /cómo se llama/i }).waitFor({ timeout: 15000 });
+  await seguir(p);
+  await p.getByRole('button', { name: 'Solo yo' }).click();
+
+  b_lectura.actual = { resumen: 'Ilegible', servicios: [], clientes: [], profesionales: [], citas: [] };
+  await p.setInputFiles('input[type=file]', archivo);
+  await p.getByRole('alert').waitFor({ timeout: 8000 });
+  bien((await p.getByRole('alert').textContent()).includes('de frente y con luz'), 'una foto ilegible dice que hacer, sin lista vacia');
+
+  b_lectura.actual = {
+    resumen: 'Carta', avisos: ['Un precio no se leía bien.'], clientes: [], citas: [], profesionales: [{ nombre: 'Marta' }],
+    servicios: [{ nombre: 'Tinte raíz', precio: 36, duracion_min: 90, categoria: 'Color' }, { nombre: 'Corte', precio: 20, duracion_min: 30, categoria: 'Corte' }, { nombre: 'Baño de color', precio: 25, duracion_min: 45, categoria: 'Color' }],
+  };
+  b_lectura.propuestas = (cuerpo) => (cuerpo?.servicios ?? []).filter((s) => /baño/i.test(s.nombre)).map((s) => ({
+    id: s.id, duracion_activa_min: 20, duracion_espera_min: 15, confianza: 'alta',
+  }));
+  await p.setInputFiles('input[type=file]', archivo);
+  await p.getByText(/He sacado 3 servicios/).waitFor({ timeout: 8000 });
+  bien(await p.getByText('Un precio no se leía bien.').count() === 1, 'los avisos de la lectura se ensenan');
+  await p.waitForTimeout(600);
+  const llamada = b.log.find((l) => l.tabla === 'tecnificar-catalogo');
+  bien(llamada?.cuerpo?.servicios?.length === 3, 'la IA recibe la carta leida antes de guardar nada');
+  bien(b.filas('servicios').length === 0, 'revisar no escribe');
+  bien(await p.getByLabel('Minutos de reposo').count() === 2, 'tinte por la tabla local y bano por la propuesta de la IA');
+  await seguir(p);
+  await seguir(p);
+  await p.getByRole('button', { name: /Empiezo sin clientas/ }).click();
+  await p.locator('.i-panel').waitFor({ timeout: 20000 });
+  const bano = b.filas('servicios').find((s) => s.nombre === 'Baño de color');
+  bien(bano?.duracion_espera_min === 15 && bano?.duracion_activa_min === 20 && bano?.duracion_activa_extra_min === 10, 'el reposo propuesto se guarda en sus tres tramos');
+  b_lectura.propuestas = () => [];
+
+  // Desde la lista: traer a las clientas despues, con el mismo paso y sin rehacer nada.
+  b_lectura.actual = {
+    resumen: 'Agenda', servicios: [], profesionales: [], citas: [],
+    clientes: [{ nombre: 'Eva Ruiz', telefono: '+34611222333' }, { nombre: 'Sara Gil', telefono: '' }],
+  };
+  await p.getByRole('button', { name: 'Trae a tus clientas' }).click();
+  await p.waitForURL(/inicio\?.*solo=1/, { timeout: 8000 });
+  await p.getByRole('heading', { name: /traes a tus clientas/i }).waitFor({ timeout: 10000 });
+  await p.locator('input[type=file]').first().setInputFiles(archivo);
+  await p.getByText(/He encontrado 2 clientas/).waitFor({ timeout: 8000 });
+  await p.getByRole('button', { name: 'Guardar' }).click();
+  await p.waitForURL((u) => !u.pathname.includes('inicio'), { timeout: 15000 });
+  bien(b.filas('clientes').length === 2, 'el paso suelto guarda las clientas');
+  bien(b.filas('servicios').length === 3 && b.filas('profesionales').length === 1, 'y no toca ni duplica lo demas');
+  await p.waitForTimeout(1500);
+  await p.locator('.i-pastilla').click().catch(() => {});
+  await p.waitForTimeout(400);
+  bien(await p.getByRole('button', { name: 'Trae a tus clientas' }).count() === 0, 'y esa fila desaparece sola de la lista');
+  bien(p.errores.length === 0, `sin errores de pagina ${p.errores.slice(0, 2).join(' | ')}`);
+  await p.context().close();
+}
+
 await altaCompleta('1440', { ancho: 1440, alto: 900 });
 await altaCompleta('390', { ancho: 390, alto: 844, movil: true });
 await noLoVe('Empleado invitado', perfilNuevo({ role: 'employee', nombre: 'Marta' }), {});
@@ -309,6 +376,7 @@ await noLoVe('Configurado (salon ya montado)', perfilNuevo({ privacy_accepted_at
 });
 await abandono();
 await sinRed();
+await fotoDeLaCarta();
 
 await navegador.close();
 console.log(fallos ? `\n${fallos} comprobaciones fallidas` : '\nTodo correcto');

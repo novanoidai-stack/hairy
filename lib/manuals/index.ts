@@ -16,7 +16,6 @@ import { manualResenas } from './resenas';
 import type { ManualContent } from './types';
 
 export * from './types';
-export * from './faqs';
 
 export interface ManualCategoria {
   id: string;
