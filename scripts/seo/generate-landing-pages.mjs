@@ -11,38 +11,7 @@ import { pageHtml, breadcrumbJsonLd, esc } from './render.mjs';
 
 const OUT_ROOT = join(root, 'web');
 
-const STYLE = `<style>
-  .seo-h1{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:clamp(27px,4.2vw,40px);font-weight:800;letter-spacing:-0.03em;margin:0 0 8px;line-height:1.08}
-  .seo-h1 .em{background:var(--d-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .seo-lead{font-size:18px;line-height:1.65;color:var(--d-text-sec);max-width:820px;margin:0 0 30px}
-  .seo-crumb{font-size:13px;color:var(--d-text-ter);margin:0 0 18px}
-  .seo-crumb a{color:var(--d-text-sec)}
-  .seo-h2{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:24px;font-weight:700;margin:38px 0 16px;letter-spacing:-0.02em}
-  .seo-feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-  .seo-item{background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-lg);padding:20px}
-  .seo-item h3{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:17px;font-weight:700;margin:0 0 8px}
-  .seo-item p{margin:0;font-size:14.5px;line-height:1.6;color:var(--d-text-sec)}
-  .seo-cmp{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-lg);overflow:hidden}
-  .seo-cmp th,.seo-cmp td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--d-border);vertical-align:top}
-  .seo-cmp thead th{background:var(--d-card-hi);font-family:'Bricolage Grotesque','Inter',sans-serif}
-  .seo-cmp tbody tr:last-child td{border-bottom:0}
-  .seo-cmp .yes{color:#1a7f37;font-weight:700}
-  .seo-cmp .no{color:var(--d-text-ter)}
-  .seo-cmp .col-mecha{background:rgba(244,80,30,0.04)}
-  .seo-fuente{font-size:12.5px;line-height:1.5;color:var(--d-text-ter);margin:10px 0 0}
-  .seo-faq{display:flex;flex-direction:column;gap:10px}
-  .seo-faq details{background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-md);padding:4px 18px}
-  .seo-faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;font-size:15.5px}
-  .seo-faq summary::-webkit-details-marker{display:none}
-  .seo-faq summary::after{content:'+';float:right;color:var(--d-fuego-hi)}
-  .seo-faq details[open] summary::after{content:'\\2212'}
-  .seo-faq p{margin:0 0 14px;font-size:14.5px;line-height:1.6;color:var(--d-text-sec)}
-  .seo-cta{margin-top:38px;background:var(--d-grad);border-radius:var(--d-r-lg);padding:28px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-  .seo-cta h2{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:22px;margin:0}
-  .seo-cta p{margin:6px 0 0;font-size:14.5px;opacity:.95}
-  .seo-cta a{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:var(--d-r-md);background:#fff;color:#b8360a;font-weight:700;text-decoration:none}
-  @media(max-width:680px){.seo-cta{flex-direction:column;align-items:flex-start}.seo-cmp{font-size:13px}.seo-cmp th,.seo-cmp td{padding:10px}}
-</style>`;
+const STYLE = `<link rel="stylesheet" href="/assets/seo-landing.css" />`;
 
 function faqVisible(faqs) {
   return `<div class="seo-faq" id="faq">
