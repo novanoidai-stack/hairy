@@ -92,7 +92,7 @@ export function VentaTarjetaRegaloModal({ onClose, onSuccess }: VentaTarjetaRega
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        style={{ background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 16, padding: 22, width: '100%', maxWidth: 420, boxShadow: '0 24px 70px rgba(40,30,24,0.35)' }}
+        style={{ background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 16, padding: 22, width: '100%', maxWidth: 420, boxShadow: '0 24px 70px rgba(0,0,0,0.35)' }}
       >
         <h4 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 800, color: T.text }}>Vender Tarjeta Regalo</h4>
 

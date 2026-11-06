@@ -128,7 +128,7 @@ export function SearchDropdown({
           padding: "8px 12px",
           borderRadius: 10,
           background: TOKENS.bgCard,
-          border: `1px solid ${open ? "rgba(244,80,30,0.40)" : TOKENS.border}`,
+          border: `1px solid ${open ? "rgba(216,58,0,0.40)" : TOKENS.border}`,
           cursor: "pointer",
           textAlign: "left",
           transition: "all 0.2s ease",
@@ -218,7 +218,7 @@ export function DropdownItem({ onClick, active, children }: any) {
         padding: "8px 10px",
         borderRadius: 8,
         background: active ? TOKENS.primarySoft : "transparent",
-        border: `1px solid ${active ? "rgba(244,80,30,0.30)" : "transparent"}`,
+        border: `1px solid ${active ? "rgba(216,58,0,0.30)" : "transparent"}`,
         cursor: "pointer",
         textAlign: "left",
         marginBottom: 2,
@@ -226,7 +226,7 @@ export function DropdownItem({ onClick, active, children }: any) {
       }}
       onMouseEnter={(e) => {
         if (!active) {
-          e.currentTarget.style.background = "rgba(244,80,30,0.06)";
+          e.currentTarget.style.background = "rgba(216,58,0,0.06)";
         }
       }}
       onMouseLeave={(e) => {
@@ -581,7 +581,7 @@ export function SequenceBar({
           <div
             style={{
               flex: activo / total,
-              background: `linear-gradient(180deg, #ff7a2e, #f4501e)`,
+              background: `linear-gradient(180deg, #ff7a2e, #D83A00)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -625,7 +625,7 @@ export function SequenceBar({
           <div
             style={{
               flex: activo2 / total,
-              background: `linear-gradient(180deg, #ff7a2e, #f4501e)`,
+              background: `linear-gradient(180deg, #ff7a2e, #D83A00)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -674,8 +674,8 @@ export function Avatar({ name, size }: any) {
   const hash =
     name?.split("").reduce((h: any, c: any) => h + c.charCodeAt(0), 0) || 0;
   const colors = [
-    "#f4501e",
-    "#c0260a",
+    "#D83A00",
+    "#B53000",
     "#ec4899",
     "#f59e0b",
     "#10b981",

@@ -52,24 +52,24 @@ const Icon = ({ name, size = 24, color = '#f8fafc' }: any) => {
 // DESIGN TOKENS
 // ────────────────────────────────────────────────────────────────────────────────
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.14)',
-  warning: '#e08a00',
-  warningSoft: 'rgba(224,138,0,0.16)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.14)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.14)',
+  warning: '#B25000',
+  warningSoft: 'rgba(178,80,0,0.16)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.14)',
 };
 
 // ────────────────────────────────────────────────────────────────────────────────
@@ -827,7 +827,7 @@ FORMATO OBLIGATORIO para el texto (nada de párrafos de prosa corridos):
 
             {medidaError && (
               <div style={{
-                background: 'rgba(226,59,52,0.12)', border: '1px solid rgba(226,59,52,0.35)',
+                background: 'rgba(215,0,21,0.12)', border: '1px solid rgba(215,0,21,0.35)',
                 borderRadius: 10, padding: '10px 12px', fontSize: 13, color: TOKENS.danger, marginTop: 10,
               }}>{medidaError}</div>
             )}
@@ -953,9 +953,9 @@ FORMATO OBLIGATORIO para el texto (nada de párrafos de prosa corridos):
       {/* Inyectamos estilos CSS personalizados para efectos avanzados */}
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes pulseAlert {
-          0% { box-shadow: 0 0 0 0 rgba(226, 59, 52, 0.4); }
-          70% { box-shadow: 0 0 0 10px rgba(226, 59, 52, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(226, 59, 52, 0); }
+          0% { box-shadow: 0 0 0 0 rgba(215,0,21, 0.4); }
+          70% { box-shadow: 0 0 0 10px rgba(215,0,21, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(215,0,21, 0); }
         }
         .pulse-alert-card {
           animation: pulseAlert 2.5s infinite;
@@ -965,8 +965,8 @@ FORMATO OBLIGATORIO para el texto (nada de párrafos de prosa corridos):
         }
         .card-premium:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 28px rgba(40, 30, 24, 0.10);
-          border-color: rgba(244, 80, 30, 0.30) !important;
+          box-shadow: 0 12px 28px rgba(0,0,0, 0.10);
+          border-color: rgba(216,58,0, 0.30) !important;
         }
         .btn-tab {
           transition: all 0.2s;
@@ -974,8 +974,8 @@ FORMATO OBLIGATORIO para el texto (nada de párrafos de prosa corridos):
         /* Estos botones fijan backgroundColor inline, asi que el hover necesita
            !important; y el activo se distingue con .is-active para no volverlo gris. */
         .btn-tab:hover:not(.is-active) {
-          background-color: rgba(40, 30, 24, 0.06) !important;
-          border-color: rgba(40, 30, 24, 0.2);
+          background-color: rgba(0,0,0, 0.06) !important;
+          border-color: rgba(0,0,0, 0.2);
         }
         .btn-tab.is-active:hover {
           filter: brightness(0.96);
@@ -984,14 +984,14 @@ FORMATO OBLIGATORIO para el texto (nada de párrafos de prosa corridos):
           transition: background-color 0.18s ease;
         }
         .row-hover:hover {
-          background-color: rgba(244, 80, 30, 0.06) !important;
+          background-color: rgba(216,58,0, 0.06) !important;
         }
         .btn-action-premium {
           transition: all 0.15s;
         }
         .btn-action-premium:hover {
           background-color: rgba(148, 163, 184, 0.12) !important;
-          border-color: rgba(244, 80, 30, 0.40) !important;
+          border-color: rgba(216,58,0, 0.40) !important;
           transform: scale(1.12);
         }
         .no-scrollbar::-webkit-scrollbar {
@@ -1095,7 +1095,7 @@ FORMATO OBLIGATORIO para el texto (nada de párrafos de prosa corridos):
             {!isMobile && <span style={styles.kpiSubtext}>Valoración a PVP</span>}
           </div>
           {!isMobile && (
-            <div style={{ ...styles.kpiIconWrapper, backgroundColor: 'rgba(15, 157, 107, 0.1)' }}>
+            <div style={{ ...styles.kpiIconWrapper, backgroundColor: 'rgba(30,127,79, 0.1)' }}>
               <Icon name="history" size={24} color={TOKENS.success} />
             </div>
           )}
@@ -1603,7 +1603,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 4px 10px rgba(244, 80, 30, 0.3)',
+    boxShadow: '0 4px 10px rgba(216,58,0, 0.3)',
   },
   headerTitle: {
     fontSize: '26px',
@@ -1627,7 +1627,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     justifyContent: 'space-between',
     alignItems: 'center',
     border: `1px solid ${TOKENS.border}`,
-    boxShadow: '0 2px 6px rgba(40, 30, 24, 0.02)',
+    boxShadow: '0 2px 6px rgba(0,0,0, 0.02)',
   },
   kpiContent: {
     display: 'flex',
@@ -1682,7 +1682,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     width: '30px',
     height: '30px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(226, 59, 52, 0.15)',
+    backgroundColor: 'rgba(215,0,21, 0.15)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1752,7 +1752,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     backgroundColor: TOKENS.primary,
     borderColor: TOKENS.primary,
     color: '#fff',
-    boxShadow: '0 4px 10px rgba(244, 80, 30, 0.2)',
+    boxShadow: '0 4px 10px rgba(216,58,0, 0.2)',
   },
   categoryTabCount: {
     padding: '2px 6px',
@@ -1787,7 +1787,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     border: `1px solid ${TOKENS.border}`,
     borderRadius: '10px',
     position: 'relative',
-    boxShadow: '0 2px 4px rgba(40, 30, 24, 0.01)',
+    boxShadow: '0 2px 4px rgba(0,0,0, 0.01)',
   },
   searchInput: {
     flex: 1,
@@ -1850,7 +1850,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontSize: '14px',
     fontWeight: '700',
     cursor: 'pointer',
-    boxShadow: '0 3px 8px rgba(244, 80, 30, 0.25)',
+    boxShadow: '0 3px 8px rgba(216,58,0, 0.25)',
     transition: 'all 0.2s',
   },
   buttonSecondary: {
@@ -1881,13 +1881,13 @@ const styles: { [key: string]: React.CSSProperties } = {
     padding: '20px',
     display: 'flex',
     flexDirection: 'column',
-    boxShadow: '0 4px 10px rgba(40, 30, 24, 0.015)',
+    boxShadow: '0 4px 10px rgba(0,0,0, 0.015)',
     position: 'relative',
     overflow: 'hidden',
   },
   productoCardAlert: {
     borderColor: TOKENS.warning,
-    backgroundColor: 'rgba(224, 138, 0, 0.02)',
+    backgroundColor: 'rgba(178,80,0, 0.02)',
   },
   cardHeader: {
     display: 'flex',
@@ -1910,7 +1910,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontSize: '10px',
     fontWeight: '600',
     color: TOKENS.textSec,
-    backgroundColor: 'rgba(40, 30, 24, 0.04)',
+    backgroundColor: 'rgba(0,0,0, 0.04)',
     padding: '3px 6px',
     borderRadius: '6px',
   },
@@ -1995,7 +1995,7 @@ const styles: { [key: string]: React.CSSProperties } = {
   },
   progressBarBg: {
     height: '6px',
-    backgroundColor: 'rgba(40, 30, 24, 0.05)',
+    backgroundColor: 'rgba(0,0,0, 0.05)',
     borderRadius: '3px',
     overflow: 'hidden',
   },
@@ -2010,7 +2010,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     backgroundColor: TOKENS.bgCard,
     borderRadius: '14px',
     border: `1px solid ${TOKENS.border}`,
-    boxShadow: '0 4px 10px rgba(40, 30, 24, 0.015)',
+    boxShadow: '0 4px 10px rgba(0,0,0, 0.015)',
     overflow: 'hidden',
   },
   tableWrapper: {
@@ -2035,7 +2035,7 @@ const styles: { [key: string]: React.CSSProperties } = {
     borderBottom: `1px solid ${TOKENS.border}`,
   },
   trAlert: {
-    backgroundColor: 'rgba(224, 138, 0, 0.01)',
+    backgroundColor: 'rgba(178,80,0, 0.01)',
   },
   td: {
     padding: '16px 20px',

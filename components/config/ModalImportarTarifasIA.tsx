@@ -198,13 +198,13 @@ export function ModalImportarTarifasIA({
                 width: 36,
                 height: 36,
                 borderRadius: 10,
-                background: 'linear-gradient(135deg, #f4501e 0%, #ff7043 100%)',
+                background: 'linear-gradient(135deg, #D83A00 0%, #ff7043 100%)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: 18,
-                boxShadow: '0 4px 10px rgba(244, 80, 30, 0.3)',
+                boxShadow: '0 4px 10px rgba(216,58,0, 0.3)',
               }}
             >
               ✨
@@ -265,11 +265,11 @@ export function ModalImportarTarifasIA({
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
                 style={{
-                  border: `2px dashed ${dragOver ? '#f4501e' : '#cbd5e1'}`,
+                  border: `2px dashed ${dragOver ? '#D83A00' : '#cbd5e1'}`,
                   borderRadius: 16,
                   padding: '40px 20px',
                   textAlign: 'center',
-                  backgroundColor: dragOver ? 'rgba(244, 80, 30, 0.04)' : '#fafaf9',
+                  backgroundColor: dragOver ? 'rgba(216,58,0, 0.04)' : '#fafaf9',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
@@ -303,7 +303,7 @@ export function ModalImportarTarifasIA({
                     border: '1px solid #e7e5e4',
                     fontSize: 13,
                     fontWeight: 600,
-                    color: '#f4501e',
+                    color: '#D83A00',
                     boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
                   }}
                 >
@@ -352,7 +352,7 @@ export function ModalImportarTarifasIA({
                   margin: '0 auto 20px',
                   borderRadius: '50%',
                   border: '4px solid #ffedd5',
-                  borderTopColor: '#f4501e',
+                  borderTopColor: '#D83A00',
                   animation: 'spin 1s linear infinite',
                 }}
               />
@@ -392,7 +392,7 @@ export function ModalImportarTarifasIA({
                 <div style={{ display: 'flex', gap: 12 }}>
                   <button
                     onClick={() => toggleSelectAll(true)}
-                    style={{ background: 'none', border: 'none', color: '#f4501e', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', color: '#D83A00', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                   >
                     Seleccionar todos
                   </button>
@@ -433,7 +433,7 @@ export function ModalImportarTarifasIA({
                       type="checkbox"
                       checked={s.seleccionado}
                       onChange={e => updateServicio(s.idTemp, { seleccionado: e.target.checked })}
-                      style={{ cursor: 'pointer', width: 16, height: 16, flexShrink: 0, accentColor: '#f4501e' }}
+                      style={{ cursor: 'pointer', width: 16, height: 16, flexShrink: 0, accentColor: '#D83A00' }}
                     />
                     <input
                       type="text"
@@ -545,7 +545,7 @@ export function ModalImportarTarifasIA({
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#f4501e',
+                    color: '#D83A00',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -559,7 +559,7 @@ export function ModalImportarTarifasIA({
                     type="checkbox"
                     checked={crearCatsAuto}
                     onChange={e => setCrearCatsAuto(e.target.checked)}
-                    style={{ accentColor: '#f4501e' }}
+                    style={{ accentColor: '#D83A00' }}
                   />
                   Crear automáticamente las categorías que no existan
                 </label>

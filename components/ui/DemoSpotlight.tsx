@@ -142,7 +142,7 @@ export function DemoSpotlight({
           height,
           borderRadius: radius,
           boxShadow:
-            '0 0 0 9999px rgba(4,3,2,0.85), 0 0 0 2px rgba(244,80,30,0.95), 0 0 34px 6px rgba(244,80,30,0.42)',
+            '0 0 0 9999px rgba(4,3,2,0.85), 0 0 0 2px rgba(216,58,0,0.95), 0 0 34px 6px rgba(216,58,0,0.42)',
           transform: 'translate3d(0, 0, 0)',
           willChange: 'top, left, width, height, opacity',
           transition: 'top 0.35s cubic-bezier(0.16, 1, 0.3, 1), left 0.35s cubic-bezier(0.16, 1, 0.3, 1), width 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease',
@@ -164,7 +164,7 @@ export function DemoSpotlight({
             background: 'rgba(18,13,10,0.9)',
             padding: '5px 11px',
             borderRadius: 8,
-            border: '1px solid rgba(244,80,30,0.5)',
+            border: '1px solid rgba(216,58,0,0.5)',
             boxShadow: '0 8px 20px -6px rgba(0,0,0,0.6)',
             transition: 'top 0.4s ease, left 0.4s ease, opacity 0.3s ease',
             opacity: active ? 1 : 0,

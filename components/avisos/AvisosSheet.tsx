@@ -199,7 +199,7 @@ const s = StyleSheet.create({
   },
   chipActive: {
     backgroundColor: tokens.primarySoft,
-    borderColor: 'rgba(244,80,30,0.35)',
+    borderColor: 'rgba(216,58,0,0.35)',
   },
   chipText: {
     fontSize: 12.5,

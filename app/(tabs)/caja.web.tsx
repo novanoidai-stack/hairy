@@ -28,34 +28,34 @@ import { GastosSection } from "@/components/informes/GastosSection";
 // Tokens (consistente con el resto de .web.tsx)
 // ─────────────────────────────────────────────────────────────────────────────────
 const T = {
-  bg: "#f6f1ea",
-  panel: "#fffdfb",
+  bg: "#FFFFFF",
+  panel: "#FFFFFF",
   card: "#ffffff",
-  cardHi: "#fbf6f0",
-  border: "rgba(40,30,24,0.10)",
-  borderHi: "rgba(40,30,24,0.16)",
-  text: "#1c1814",
-  textSec: "#5c5249",
-  textTer: "#736658",
-  primary: "#f4501e",
-  primaryHi: "#c0260a",
-  primarySoft: "rgba(244,80,30,0.10)",
-  success: "#0f9d6b",
-  successSoft: "rgba(15,157,107,0.12)",
-  warning: "#e08a00",
-  warningSoft: "rgba(224,138,0,0.14)",
-  danger: "#e23b34",
-  dangerSoft: "rgba(226,59,52,0.12)",
+  cardHi: "#F5F5F7",
+  border: "rgba(0,0,0,0.10)",
+  borderHi: "rgba(0,0,0,0.16)",
+  text: "#1D1D1F",
+  textSec: "#6E6E73",
+  textTer: "#6E6E73",
+  primary: "#D83A00",
+  primaryHi: "#B53000",
+  primarySoft: "rgba(216,58,0,0.10)",
+  success: "#1E7F4F",
+  successSoft: "rgba(30,127,79,0.12)",
+  warning: "#B25000",
+  warningSoft: "rgba(178,80,0,0.14)",
+  danger: "#D70015",
+  dangerSoft: "rgba(215,0,21,0.12)",
 };
 
 const ANIM = `
   @keyframes caFade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes caUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
   .ca-row { animation: caUp 0.35s cubic-bezier(0.16,1,0.3,1) both; transition: background 0.15s ease; }
-  .ca-row:hover { background: rgba(244,80,30,0.06) !important; }
+  .ca-row:hover { background: rgba(216,58,0,0.06) !important; }
   .ca-row.selected { background: ${T.primarySoft} !important; border-color: ${T.primary} !important; }
   .ca-btn { transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
-  .ca-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(40,30,24,0.12); }
+  .ca-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
   .ca-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); opacity: 0.9; transition-duration: 0.08s; }
   .ca-modal-overlay { animation: caFade 0.2s ease; }
   .ca-modal { animation: caUp 0.3s cubic-bezier(0.16,1,0.3,1) both; }
@@ -1098,11 +1098,11 @@ function CajaScreen() {
               <div
                 style={{
                   background: T.card,
-                  border: `1px solid ${opts.hero ? "rgba(244,80,30,0.32)" : T.border}`,
+                  border: `1px solid ${opts.hero ? "rgba(216,58,0,0.32)" : T.border}`,
                   borderRadius: 12,
                   padding: "14px 16px",
                   boxShadow: opts.hero
-                    ? "0 6px 20px -10px rgba(244,80,30,0.4)"
+                    ? "0 6px 20px -10px rgba(216,58,0,0.4)"
                     : "none",
                 }}
               >
@@ -1307,7 +1307,7 @@ function CajaScreen() {
                           padding: "7px 14px",
                           borderRadius: 9,
                           border: `1px solid ${T.danger}55`,
-                          background: T.dangerSoft ?? "rgba(226,59,52,0.10)",
+                          background: T.dangerSoft ?? "rgba(215,0,21,0.10)",
                           color: T.danger,
                           cursor:
                             reembolsando === c.id ? "not-allowed" : "pointer",
@@ -2332,7 +2332,7 @@ function CajaScreen() {
               maxHeight: "calc(90vh / var(--mecha-zoom, 1))",
               display: "flex",
               flexDirection: "column",
-              boxShadow: "0 24px 70px rgba(40,30,24,0.35)",
+              boxShadow: "0 24px 70px rgba(0,0,0,0.35)",
             }}
           >
             {/* Header */}
@@ -2546,7 +2546,7 @@ function CajaScreen() {
                               fontWeight: 800,
                               display: "grid",
                               placeItems: "center",
-                              boxShadow: "0 2px 6px rgba(244,80,30,0.4)",
+                              boxShadow: "0 2px 6px rgba(216,58,0,0.4)",
                             }}
                           >
                             {enCarrito.cantidad}

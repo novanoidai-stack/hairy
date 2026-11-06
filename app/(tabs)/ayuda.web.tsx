@@ -19,30 +19,30 @@ import { reportarError } from '@/lib/reportarError';
 import { SSelect, Btn, IconBtn } from '@/components/ui/SettingsAtoms';
 
 const T = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
   purple: '#8b5cf6',
   purpleSoft: 'rgba(139,92,246,0.12)',
   teal: '#0891b2',
   pink: '#e11d6b',
-  success: '#0f9d6b',
+  success: '#1E7F4F',
 };
 
 const ANIMATIONS = `
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slideInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
   .ayuda-card { animation: slideInUp 0.35s cubic-bezier(0.16,1,0.3,1) both; }
-  .ayuda-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(40,30,24,0.08); }
+  .ayuda-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
 `;
 
 export default function AyudaScreen() {
@@ -189,7 +189,7 @@ export default function AyudaScreen() {
           borderRadius: 20,
           padding: isMobile ? 18 : 24,
           marginBottom: 24,
-          boxShadow: '0 8px 24px rgba(40,30,24,0.04)',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.04)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
@@ -262,7 +262,7 @@ export default function AyudaScreen() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              boxShadow: '0 4px 14px rgba(244,80,30,0.25)',
+              boxShadow: '0 4px 14px rgba(216,58,0,0.25)',
             }}
           >
             <span>Preguntar a Chispa</span>
@@ -624,7 +624,7 @@ export default function AyudaScreen() {
                   }}
                 />
                 {errorSoporte && (
-                  <div style={{ marginTop: 10, fontSize: 12.5, color: '#e23b34' }}>{errorSoporte}</div>
+                  <div style={{ marginTop: 10, fontSize: 12.5, color: '#D70015' }}>{errorSoporte}</div>
                 )}
                 <button
                   onClick={enviarMensajeSoporte}

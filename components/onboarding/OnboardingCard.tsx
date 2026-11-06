@@ -59,9 +59,9 @@ export function OnboardingCard({ coreCompletados, coreTotal, onOpen, onHide }: P
 
 const s = StyleSheet.create({
   card: {
-    backgroundColor: `rgba(244,80,30,0.12)`,
+    backgroundColor: `rgba(216,58,0,0.12)`,
     borderWidth: 1,
-    borderColor: 'rgba(244,80,30,0.3)',
+    borderColor: 'rgba(216,58,0,0.3)',
     borderRadius: 14,
     padding: 12,
     marginBottom: 12,
@@ -105,7 +105,7 @@ const s = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 999,
-    backgroundColor: 'rgba(40,30,24,0.1)',
+    backgroundColor: 'rgba(0,0,0,0.1)',
     overflow: 'hidden',
   },
   progressFill: {

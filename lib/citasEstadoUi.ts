@@ -27,32 +27,32 @@ export const ESTADO_CITA_UI: Record<string, EstadoCitaUi> = {
   // Ambar: "esto todavia te pide algo". Es el aviso de que falta confirmar.
   [CITA_STATUS.PENDIENTE]: {
     label: 'Pendiente',
-    color: '#e08a00',
-    soft: 'rgba(224,138,0,0.16)',
+    color: '#B25000',
+    soft: 'rgba(178,80,0,0.16)',
   },
   // Verde de marca: la cita esta cerrada y en pie.
   [CITA_STATUS.CONFIRMADA]: {
     label: 'Confirmada',
-    color: '#0f9d6b',
-    soft: 'rgba(15,157,107,0.12)',
+    color: '#1E7F4F',
+    soft: 'rgba(30,127,79,0.12)',
   },
   // Verde de marca (success canon Mecha): ya paso y salio bien.
   [CITA_STATUS.COMPLETADA]: {
     label: 'Completada',
-    color: '#0f9d6b',
-    soft: 'rgba(15,157,107,0.12)',
+    color: '#1E7F4F',
+    soft: 'rgba(30,127,79,0.12)',
   },
   [CITA_STATUS.CANCELADA]: {
     label: 'Cancelada',
-    color: '#e23b34',
-    soft: 'rgba(226,59,52,0.12)',
+    color: '#D70015',
+    soft: 'rgba(215,0,21,0.12)',
   },
   // Rojo apagado, no ambar: un no-show es una perdida, no un aviso pendiente.
-  // Danger canon Mecha (#e23b34), no el rojo Tailwind.
+  // Danger canon Mecha (#D70015), no el rojo Tailwind.
   [CITA_STATUS.NO_PRESENTADA]: {
     label: 'No presentada',
-    color: '#e23b34',
-    soft: 'rgba(226,59,52,0.14)',
+    color: '#D70015',
+    soft: 'rgba(215,0,21,0.14)',
   },
 };
 
@@ -63,7 +63,7 @@ export function metaEstadoCita(estado?: string | null): EstadoCitaUi {
   return (
     ESTADO_CITA_UI[estado ?? ''] ?? {
       label: estado || 'Sin estado',
-      color: '#5c5249',
+      color: '#6E6E73',
       soft: 'rgba(148,163,184,0.12)',
     }
   );

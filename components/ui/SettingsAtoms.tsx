@@ -23,8 +23,8 @@ if (typeof document !== 'undefined') {
       .sa-num::-webkit-inner-spin-button,.sa-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
       .sa-num{-moz-appearance:textfield}
       .sa-tip{position:relative;display:inline-flex}
-      .sa-tip-bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#241a14;color:#fff;padding:8px 11px;border-radius:9px;font-size:11.5px;line-height:1.45;font-weight:500;width:max-content;max-width:240px;box-shadow:0 10px 28px rgba(28,24,20,0.28);opacity:0;visibility:hidden;transition:opacity .14s ease;z-index:200;pointer-events:none;text-align:left;white-space:normal}
-      .sa-tip-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#241a14}
+      .sa-tip-bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#1D1D1F;color:#fff;padding:8px 11px;border-radius:9px;font-size:11.5px;line-height:1.45;font-weight:500;width:max-content;max-width:240px;box-shadow:0 10px 28px rgba(28,24,20,0.28);opacity:0;visibility:hidden;transition:opacity .14s ease;z-index:200;pointer-events:none;text-align:left;white-space:normal}
+      .sa-tip-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1D1D1F}
       .sa-tip:hover .sa-tip-bubble,.sa-tip:active .sa-tip-bubble{opacity:1;visibility:visible}
     `;
     document.head.appendChild(style);
@@ -228,7 +228,7 @@ export function Toggle({ on, onChange, disabled, label, sub, accent }: TogglePro
         aria-checked={on}
         style={{
           width: 36, height: 20, borderRadius: 999,
-          background: on ? (disabled ? 'rgba(244,80,30,0.25)' : `${c}55`) : 'rgba(148,163,184,0.16)',
+          background: on ? (disabled ? 'rgba(216,58,0,0.25)' : `${c}55`) : 'rgba(148,163,184,0.16)',
           position: 'relative' as const, transition: 'background .2s ease',
           flexShrink: 0, border: `1px solid ${on ? c + '40' : T.border}`,
         }}
@@ -473,7 +473,7 @@ export function SSelect({ value, onChange, options, width = 200, disabled, place
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
                   transition: 'background .12s',
                 }}
-                onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'rgba(244,80,30,0.06)'; }}
+                onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.06)'; }}
                 onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -623,11 +623,11 @@ interface BadgeProps {
 
 const BADGE_TONES: Record<BadgeTone, { bg: string; color: string; border: string }> = {
   neutral: { bg: 'rgba(148,163,184,0.10)', color: T.textSec, border: T.border },
-  primary: { bg: T.primarySoft, color: T.primaryHi, border: 'rgba(244,80,30,0.3)' },
+  primary: { bg: T.primarySoft, color: T.primaryHi, border: 'rgba(216,58,0,0.3)' },
   success: { bg: 'rgba(16,185,129,0.12)', color: T.success, border: 'rgba(16,185,129,0.28)' },
   warning: { bg: 'rgba(245,158,11,0.12)', color: T.warning, border: 'rgba(245,158,11,0.28)' },
   danger:  { bg: 'rgba(239,68,68,0.12)', color: T.danger, border: 'rgba(239,68,68,0.28)' },
-  violet:  { bg: 'rgba(192,38,10,0.12)', color: T.violet, border: 'rgba(192,38,10,0.28)' },
+  violet:  { bg: 'rgba(181,48,0,0.12)', color: T.violet, border: 'rgba(181,48,0,0.28)' },
   soon:    { bg: 'rgba(245,158,11,0.10)', color: T.warning, border: 'rgba(245,158,11,0.22)' },
 };
 
@@ -681,7 +681,7 @@ export function SoonBanner({ icon, title, desc }: SoonBannerProps) {
     <div style={{
       display: 'flex', alignItems: 'flex-start', gap: 14,
       padding: '18px 20px', borderRadius: 14,
-      background: 'linear-gradient(135deg, rgba(245,158,11,0.06), rgba(244,80,30,0.04))',
+      background: 'linear-gradient(135deg, rgba(245,158,11,0.06), rgba(216,58,0,0.04))',
       border: '1px solid rgba(245,158,11,0.18)',
       marginBottom: 16,
     }}>
@@ -761,11 +761,11 @@ const BTN_VARIANTS: Record<BtnVariant, { base: Record<string, any>; hover: Recor
   },
   primary: {
     base: {
-      background: 'linear-gradient(180deg, #ff7a2e 0%, #f4501e 100%)',
+      background: 'linear-gradient(180deg, #ff7a2e 0%, #D83A00 100%)',
       border: 'none', color: '#fff',
-      boxShadow: 'rgba(244,80,30,.35) 0 6px 18px',
+      boxShadow: 'rgba(216,58,0,.35) 0 6px 18px',
     },
-    hover: { transform: 'translateY(-1px)', boxShadow: 'rgba(244,80,30,.55) 0 10px 28px' },
+    hover: { transform: 'translateY(-1px)', boxShadow: 'rgba(216,58,0,.55) 0 10px 28px' },
   },
   danger: {
     base: { background: 'transparent', border: `1px solid ${T.border}`, color: T.danger },
@@ -823,7 +823,7 @@ interface IconBtnProps {
 
 const ICONBTN_TONES: Record<IconBtnTone, { c: string; hc: string; hbg: string; hb: string }> = {
   neutral: { c: T.textSec, hc: T.text, hbg: 'rgba(148,163,184,.08)', hb: T.borderHi },
-  primary: { c: T.primary, hc: T.primaryHi, hbg: T.primarySoft, hb: 'rgba(244,80,30,.4)' },
+  primary: { c: T.primary, hc: T.primaryHi, hbg: T.primarySoft, hb: 'rgba(216,58,0,.4)' },
   danger:  { c: T.danger, hc: T.danger, hbg: 'rgba(239,68,68,.10)', hb: 'rgba(239,68,68,.4)' },
 };
 

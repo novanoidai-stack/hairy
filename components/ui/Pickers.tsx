@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
 const T = {
-  bg: '#f6f1ea',
+  bg: '#FFFFFF',
   bgCard: '#ffffff',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(244,80,30,0.25)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primarySoft: 'rgba(244,80,30,0.12)',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(216,58,0,0.25)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primarySoft: 'rgba(216,58,0,0.12)',
 };
 
 const ITEM_H = 36;
@@ -215,7 +215,7 @@ export function DateTimePicker({ value, onChange }: { value: string; onChange: (
           style={{
             padding: '9px 12px',
             background: T.bg,
-            border: `1px solid ${datePart ? 'rgba(244,80,30,0.4)' : T.border}`,
+            border: `1px solid ${datePart ? 'rgba(216,58,0,0.4)' : T.border}`,
             borderRadius: 8,
             color: datePart ? T.text : T.textTer,
             fontSize: 13,

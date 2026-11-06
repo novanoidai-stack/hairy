@@ -26,21 +26,21 @@ import * as chispaOps from '@/lib/chispaOps';
 import type { AccionPropuesta } from '@/lib/chispaOps';
 
 const T = {
-  bg: '#f6f1ea', panel: '#fffdfb', card: '#ffffff', cardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.10)', borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814', textSec: '#5c5249', textTer: '#736658',
-  primary: '#f4501e', primaryHi: '#c0260a', primarySoft: 'rgba(244,80,30,0.10)',
-  success: '#0f9d6b', successSoft: 'rgba(15,157,107,0.12)',
-  warning: '#e08a00', danger: '#e23b34', dangerSoft: 'rgba(226,59,52,0.12)',
+  bg: '#FFFFFF', panel: '#FFFFFF', card: '#ffffff', cardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.10)', borderHi: 'rgba(0,0,0,0.16)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73',
+  primary: '#D83A00', primaryHi: '#B53000', primarySoft: 'rgba(216,58,0,0.10)',
+  success: '#1E7F4F', successSoft: 'rgba(30,127,79,0.12)',
+  warning: '#B25000', danger: '#D70015', dangerSoft: 'rgba(215,0,21,0.12)',
 };
 
 const ANIM = `
   @keyframes pFade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes pUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
   .p-row { animation: pUp 0.3s cubic-bezier(0.16,1,0.3,1) both; transition: background 0.15s ease; }
-  .p-row:hover { background: rgba(244,80,30,0.06) !important; }
+  .p-row:hover { background: rgba(216,58,0,0.06) !important; }
   .p-btn { transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
-  .p-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(40,30,24,0.12); }
+  .p-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
   .p-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); opacity: 0.9; transition-duration: 0.08s; }
   .p-modal-overlay { animation: pFade 0.2s ease; }
   .p-modal { animation: pUp 0.3s cubic-bezier(0.16,1,0.3,1) both; }
@@ -293,7 +293,7 @@ function EditorModal({ profile, salon, profesionales, servicios, conceptos, init
     <div className="p-modal-overlay" onClick={() => { if (!busy) onClose(); }}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 220, display: 'grid', placeItems: isMobile ? 'end stretch' : 'center', padding: isMobile ? 0 : 16 }}>
       <div className="p-modal" onClick={e => e.stopPropagation()}
-        style={{ background: T.panel, border: `1px solid ${T.borderHi}`, borderRadius: isMobile ? '16px 16px 0 0' : 16, padding: isMobile ? '18px 18px 84px' : 24, width: '100%', maxWidth: 560, maxHeight: isMobile ? '94vh' : 'calc(92vh / var(--mecha-zoom, 1))', overflowY: 'auto', boxShadow: '0 24px 70px rgba(40,30,24,0.35)' }}>
+        style={{ background: T.panel, border: `1px solid ${T.borderHi}`, borderRadius: isMobile ? '16px 16px 0 0' : 16, padding: isMobile ? '18px 18px 84px' : 24, width: '100%', maxWidth: 560, maxHeight: isMobile ? '94vh' : 'calc(92vh / var(--mecha-zoom, 1))', overflowY: 'auto', boxShadow: '0 24px 70px rgba(0,0,0,0.35)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: T.text }}>{initial?.id ? `Presupuesto P-${initial.numero}` : 'Nuevo presupuesto'}</h3>
           <button onClick={onClose} className="p-btn" style={{ background: 'none', border: 'none', padding: 4 }}><Icon name="x" size={20} color={T.textTer} /></button>
@@ -313,7 +313,7 @@ function EditorModal({ profile, salon, profesionales, servicios, conceptos, init
             style={{ ...inputBase, paddingLeft: 34 }} />
           <span style={{ position: 'absolute', left: 11, top: 10 }}><Icon name="search" size={15} color={T.textTer} /></span>
           {clienteResultados.length > 0 && (
-            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 5, background: T.card, border: `1px solid ${T.borderHi}`, borderRadius: 9, marginTop: 4, boxShadow: '0 8px 24px rgba(40,30,24,0.18)', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 5, background: T.card, border: `1px solid ${T.borderHi}`, borderRadius: 9, marginTop: 4, boxShadow: '0 8px 24px rgba(0,0,0,0.18)', overflow: 'hidden' }}>
               {clienteResultados.map(c => (
                 <div key={c.id} className="p-btn" onClick={() => {
                   setClienteId(c.id); setContactoNombre(c.nombre || ''); setContactoTelefono(c.telefono || ''); setContactoEmail(c.email || '');
@@ -490,7 +490,7 @@ function PresupuestosScreen() {
   const [showManualPanel, setShowManualPanel] = useState(false);
   const paginaManual = usePaginaManualVista('presupuestos');
   const [profile, setProfile] = useState<{ negocio_id: string; id: string } | null>(null);
-  const [salon, setSalon] = useState<Salon>({ nombre: 'Salón', color: '#f4501e', direccion: null, telefono: null, slug: null });
+  const [salon, setSalon] = useState<Salon>({ nombre: 'Salón', color: '#D83A00', direccion: null, telefono: null, slug: null });
   const [profesionales, setProfesionales] = useState<Prof[]>([]);
   const [servicios, setServicios] = useState<Serv[]>([]);
   const [conceptos, setConceptos] = useState<Concepto[]>([]);
@@ -525,7 +525,7 @@ function PresupuestosScreen() {
       setConceptos(concs);
       if (portal) setSalon({
         nombre: portal.nombre_publico || p.nombre_negocio || 'Salón',
-        color: portal.color_acento && /^#?[0-9a-f]{6}$/i.test(portal.color_acento) ? (portal.color_acento.startsWith('#') ? portal.color_acento : `#${portal.color_acento}`) : '#f4501e',
+        color: portal.color_acento && /^#?[0-9a-f]{6}$/i.test(portal.color_acento) ? (portal.color_acento.startsWith('#') ? portal.color_acento : `#${portal.color_acento}`) : '#D83A00',
         direccion: portal.direccion, telefono: portal.telefono, slug: portal.slug,
       });
     } catch (e) {

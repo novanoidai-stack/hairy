@@ -266,7 +266,7 @@ export function FasesCitaPanel({
         margin: isMobileOrTablet ? '14px 18px 0' : '16px 32px 0',
         padding: '14px 16px',
         background: '#ffffff',
-        border: '1px solid rgba(40,30,24,0.12)',
+        border: '1px solid rgba(0,0,0,0.12)',
         borderRadius: 14,
         boxShadow: '0 1px 4px rgba(28,24,20,0.04)',
       }}
@@ -342,7 +342,7 @@ export function FasesCitaPanel({
                       : 'rgba(16,185,129,0.40)'
                     : esReposo
                       ? 'rgba(245,158,11,0.22)'
-                      : 'rgba(40,30,24,0.08)'
+                      : 'rgba(0,0,0,0.08)'
                 }`,
                 gap: 8,
               }}
@@ -402,7 +402,7 @@ export function FasesCitaPanel({
                           style={{
                             padding: '1px 7px',
                             borderRadius: 6,
-                            border: '1px solid rgba(40,30,24,0.18)',
+                            border: '1px solid rgba(0,0,0,0.18)',
                             background: '#ffffff',
                             color: TOKENS.text,
                             fontSize: 10.5,
@@ -420,7 +420,7 @@ export function FasesCitaPanel({
                           style={{
                             padding: '1px 7px',
                             borderRadius: 6,
-                            border: '1px solid rgba(40,30,24,0.18)',
+                            border: '1px solid rgba(0,0,0,0.18)',
                             background: '#ffffff',
                             color: TOKENS.text,
                             fontSize: 10.5,
@@ -518,7 +518,7 @@ export function FasesCitaPanel({
           style={{
             marginTop: 10,
             paddingTop: 10,
-            borderTop: '1px dashed rgba(40,30,24,0.14)',
+            borderTop: '1px dashed rgba(0,0,0,0.14)',
           }}
         >
           <div style={{ fontSize: 11, fontWeight: 800, color: TOKENS.text, marginBottom: 6 }}>
@@ -534,8 +534,8 @@ export function FasesCitaPanel({
                   fontWeight: 700,
                   padding: '2px 8px',
                   borderRadius: 999,
-                  background: 'rgba(15,157,107,0.10)',
-                  border: '1px solid rgba(15,157,107,0.30)',
+                  background: 'rgba(30,127,79,0.10)',
+                  border: '1px solid rgba(30,127,79,0.30)',
                   color: '#0f7a52',
                   whiteSpace: 'nowrap',
                 }}

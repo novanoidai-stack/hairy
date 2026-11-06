@@ -6,9 +6,9 @@ import { TText } from '@/components/ui/TText';
 export default function ResenaNative() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f6f1ea', padding: 24 }}>
-      <TText style={{ fontSize: 16, fontWeight: '700', color: '#1c1814', marginBottom: 6 }}>Valoraciones</TText>
-      <TText style={{ fontSize: 14, color: '#5c5249', textAlign: 'center' }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', padding: 24 }}>
+      <TText style={{ fontSize: 16, fontWeight: '700', color: '#1D1D1F', marginBottom: 6 }}>Valoraciones</TText>
+      <TText style={{ fontSize: 14, color: '#6E6E73', textAlign: 'center' }}>
         Abre el enlace de valoracion ({String(slug)}) desde el navegador.
       </TText>
     </View>

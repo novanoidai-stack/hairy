@@ -117,10 +117,10 @@ const ReposoFreeGapInteractive = memo(
           // de reposo: la franja rayada de alrededor va en neutro a proposito,
           // porque el reposo no es un estado, es estructura de la cita.
           background: hov
-            ? "rgba(15,157,107,0.26)"
-            : "rgba(15,157,107,0.10)",
+            ? "rgba(30,127,79,0.26)"
+            : "rgba(30,127,79,0.10)",
           boxShadow: hov
-            ? "inset 0 0 12px rgba(15,157,107,0.45), 0 0 10px rgba(15,157,107,0.28)"
+            ? "inset 0 0 12px rgba(30,127,79,0.45), 0 0 10px rgba(30,127,79,0.28)"
             : "none",
           border: hov ? `1.5px solid ${TOKENS.success}` : "none",
           borderRadius: hov ? 6 : 0,
@@ -146,7 +146,7 @@ const ReposoFreeGapInteractive = memo(
               color: "#ffffff",
               whiteSpace: "nowrap",
               boxShadow: hov
-                ? "0 2px 8px rgba(15,157,107,0.45)"
+                ? "0 2px 8px rgba(30,127,79,0.45)"
                 : "0 1px 3px rgba(28,24,20,0.15)",
               transform: hov ? "scale(1.05)" : "scale(1)",
               transition: "all 0.15s ease",

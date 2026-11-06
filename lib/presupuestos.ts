@@ -50,12 +50,12 @@ export interface Concepto {
 
 // Metadatos de estado para pintar chips de forma consistente con la marca.
 export const ESTADO_META: Record<PresupuestoEstado, { label: string; color: string; bg: string }> = {
-  borrador: { label: 'Borrador', color: '#736658', bg: 'rgba(115,102,88,0.12)' },
-  enviado: { label: 'Enviado', color: '#e08a00', bg: 'rgba(224,138,0,0.14)' },
-  aceptado: { label: 'Aceptado', color: '#0f9d6b', bg: 'rgba(15,157,107,0.14)' },
-  rechazado: { label: 'Rechazado', color: '#e23b34', bg: 'rgba(226,59,52,0.12)' },
-  caducado: { label: 'Caducado', color: '#8a7d70', bg: 'rgba(138,125,112,0.12)' },
-  cobrado: { label: 'Cobrado', color: '#f4501e', bg: 'rgba(244,80,30,0.12)' },
+  borrador: { label: 'Borrador', color: '#6E6E73', bg: 'rgba(115,102,88,0.12)' },
+  enviado: { label: 'Enviado', color: '#B25000', bg: 'rgba(178,80,0,0.14)' },
+  aceptado: { label: 'Aceptado', color: '#1E7F4F', bg: 'rgba(30,127,79,0.14)' },
+  rechazado: { label: 'Rechazado', color: '#D70015', bg: 'rgba(215,0,21,0.12)' },
+  caducado: { label: 'Caducado', color: '#86868B', bg: 'rgba(138,125,112,0.12)' },
+  cobrado: { label: 'Cobrado', color: '#D83A00', bg: 'rgba(216,58,0,0.12)' },
 };
 
 // ── Dinero (siempre en céntimos internamente) ──

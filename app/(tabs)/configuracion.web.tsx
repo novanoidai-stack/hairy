@@ -66,12 +66,12 @@ if (typeof document !== 'undefined') {
     const style = document.createElement('style');
     style.id = id;
     style.textContent = `
-      .cfg-fields input, .cfg-fields textarea { background-color: #f6f1ea !important; }
+      .cfg-fields input, .cfg-fields textarea { background-color: #FFFFFF !important; }
       /* Chips e interruptores de esta pantalla: el fondo va inline, asi que el hover
          necesita !important y distinguir el activo para no volverlo gris. */
       .cfg-chip:hover:not(.is-active) {
-        background: rgba(40,30,24,0.06) !important;
-        border-color: rgba(40,30,24,0.20) !important;
+        background: rgba(0,0,0,0.06) !important;
+        border-color: rgba(0,0,0,0.20) !important;
       }
       .cfg-chip.is-active:hover { filter: brightness(0.96); }
       .cfg-chip { transition: all 0.15s ease; }
@@ -357,7 +357,7 @@ function resaltarCoincidencia(texto: string, q: string): ReactNode {
   return (
     <>
       {texto.slice(0, idx)}
-      <span style={{ textDecoration: 'underline', textDecorationColor: '#f4501e', textUnderlineOffset: 2, color: '#c0260a', fontWeight: 700 }}>
+      <span style={{ textDecoration: 'underline', textDecorationColor: '#D83A00', textUnderlineOffset: 2, color: '#B53000', fontWeight: 700 }}>
         {texto.slice(idx, idx + query.length)}
       </span>
       {texto.slice(idx + query.length)}
@@ -381,7 +381,7 @@ const DAY_LABELS = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado
 const DEFAULT_CONFIG: ConfigState = {
   nombre: '', direccion: '', telefono: '', email: '',
   moneda: 'EUR', timezone: 'Europe/Madrid',
-  brandColor: '#f4501e', theme: 'dark', tamanoTexto: 'pequeno',
+  brandColor: '#D83A00', theme: 'dark', tamanoTexto: 'pequeno',
   slotInterval: 15, defaultView: 'dia', startOfWeek: 'lun',
   showOutsideHours: false, compactEmpty: true,
   antelacionGlobal: 60, antelacionMax: 60, permitirMismoDia: true,
@@ -1406,7 +1406,7 @@ export default function ConfiguracionWeb() {
               onChange={(e) => setBuscarTab(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && resultadosBusqueda[0]) { setTerminoResaltado(buscarTab.trim()); setTab(resultadosBusqueda[0].tab.id); setBuscarTab(''); } }}
               placeholder="Buscar ajuste…"
-              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px 8px 30px', borderRadius: 9, border: '1px solid rgba(40,30,24,0.14)', background: '#fffdfb', color: '#1c1814', fontSize: 12.5, outline: 'none' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px 8px 30px', borderRadius: 9, border: '1px solid rgba(0,0,0,0.14)', background: '#FFFFFF', color: '#1D1D1F', fontSize: 12.5, outline: 'none' }}
             />
             <span style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: T.textTertiary, display: 'inline-flex', pointerEvents: 'none' }}>
               <SettingsIcon name="search" size={13} />
@@ -1470,7 +1470,7 @@ export default function ConfiguracionWeb() {
           <button
             onClick={() => setTab('soporte')}
             onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.borderColor = 'rgba(244,80,30,0.3)';
+              (e.currentTarget as HTMLElement).style.borderColor = 'rgba(216,58,0,0.3)';
               (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
             }}
             onMouseLeave={e => {
@@ -1692,9 +1692,9 @@ function TabButton({ t, active, onClick, demoActive = false }: { t: TabDef; acti
         // En la demo, la pestana activa se eleva por encima del velo del
         // spotlight (z-index 1000) y se ilumina, para que se vea en que pagina
         // estamos mientras se enfoca la sub-seccion.
-        ...(demoActive ? { zIndex: 1001, boxShadow: '0 0 0 2px rgba(244,80,30,0.9), 0 8px 28px rgba(244,80,30,0.45)' } : {}),
+        ...(demoActive ? { zIndex: 1001, boxShadow: '0 0 0 2px rgba(216,58,0,0.9), 0 8px 28px rgba(216,58,0,0.45)' } : {}),
         background: demoActive ? '#ffffff' : (active ? T.primarySoft : (hov ? 'rgba(148,163,184,0.05)' : 'transparent')),
-        border: `1px solid ${active ? 'rgba(244,80,30,0.25)' : 'transparent'}`,
+        border: `1px solid ${active ? 'rgba(216,58,0,0.25)' : 'transparent'}`,
         color: active ? T.text : T.textSecondary,
         fontSize: 13, fontWeight: active ? 600 : 500,
         cursor: 'pointer', transition: 'all .2s ease',
@@ -1766,7 +1766,7 @@ function TabGeneral({ config, setC }: { config: ConfigState; setC: (k: keyof Con
               width: 72, height: 72, borderRadius: 14,
               background: `linear-gradient(135deg, ${T.primaryHi}, ${T.primary})`,
               display: 'grid', placeItems: 'center',
-              boxShadow: '0 8px 28px rgba(244,80,30,.35)', color: '#fff',
+              boxShadow: '0 8px 28px rgba(216,58,0,.35)', color: '#fff',
             }}>
               <SettingsIcon name="scissors" size={28} />
             </div>
@@ -1779,8 +1779,8 @@ function TabGeneral({ config, setC }: { config: ConfigState; setC: (k: keyof Con
         <FieldRow label="Color de marca" hint="Acento usado en botones primarios y estados activos.">
           <div style={{ display: 'flex', gap: 8 }}>
             {[
-              { v: '#f4501e', name: 'Indigo' },
-              { v: '#c0260a', name: 'Violeta' },
+              { v: '#D83A00', name: 'Indigo' },
+              { v: '#B53000', name: 'Violeta' },
               { v: '#ec4899', name: 'Rosa' },
               { v: '#06b6d4', name: 'Cian' },
               { v: '#10b981', name: 'Verde' },
@@ -1926,8 +1926,8 @@ function TabReferidos() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {tree.map((r, i) => {
               // Degradado de profundidad legible sobre el fondo crema del software.
-              const dot = r.nivel === 1 ? '#f4501e' : (r.nivel === 2 ? '#f0853f' : '#d99a3f');
-              const ring = r.nivel === 1 ? 'rgba(244,80,30,0.16)' : 'rgba(240,133,63,0.14)';
+              const dot = r.nivel === 1 ? '#D83A00' : (r.nivel === 2 ? '#f0853f' : '#d99a3f');
+              const ring = r.nivel === 1 ? 'rgba(216,58,0,0.16)' : 'rgba(240,133,63,0.14)';
               return (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10 }}>
                   <span style={{ width: 9, height: 9, borderRadius: 999, background: dot, flexShrink: 0, boxShadow: `0 0 0 3px ${ring}` }} />
@@ -2224,8 +2224,8 @@ function TabAccesos({ negocioId, currentUserId, currentRole }: { negocioId: stri
           {modoMsg && (
             <div style={{
               marginTop: 10, padding: '9px 11px', borderRadius: 10, fontSize: 12.5, lineHeight: 1.5,
-              background: modoMsg.ok ? 'rgba(15,157,107,0.10)' : 'rgba(239,68,68,0.10)',
-              border: `1px solid ${modoMsg.ok ? 'rgba(15,157,107,0.30)' : 'rgba(239,68,68,0.30)'}`,
+              background: modoMsg.ok ? 'rgba(30,127,79,0.10)' : 'rgba(239,68,68,0.10)',
+              border: `1px solid ${modoMsg.ok ? 'rgba(30,127,79,0.30)' : 'rgba(239,68,68,0.30)'}`,
               color: T.text,
             }}>
               {modoMsg.text}
@@ -2237,7 +2237,7 @@ function TabAccesos({ negocioId, currentUserId, currentRole }: { negocioId: stri
       {/* Salón que entra con un solo correo: aquí el jefe pone el PIN que
           separa lo suyo (caja, informes, configuración) del resto del equipo. */}
       {modoAcceso === 'compartido' && (
-        <div style={{ marginBottom: 14, padding: 14, background: 'rgba(244,80,30,0.06)', border: '1px solid rgba(244,80,30,0.22)', borderRadius: 12 }}>
+        <div style={{ marginBottom: 14, padding: 14, background: 'rgba(216,58,0,0.06)', border: '1px solid rgba(216,58,0,0.22)', borderRadius: 12 }}>
           <div style={{ fontSize: 13.5, fontWeight: 700, color: T.text, marginBottom: 4 }}>
             Este salón entra con un solo correo
           </div>
@@ -2317,14 +2317,14 @@ function TabAccesos({ negocioId, currentUserId, currentRole }: { negocioId: stri
             {formError && <span style={{ fontSize: 12, color: T.danger }}>{formError}</span>}
           </div>
           {creada && (
-            <div style={{ padding: 10, background: 'rgba(15,157,107,0.10)', border: '1px solid rgba(15,157,107,0.30)', borderRadius: 10, fontSize: 12, color: T.text }}>
+            <div style={{ padding: 10, background: 'rgba(30,127,79,0.10)', border: '1px solid rgba(30,127,79,0.30)', borderRadius: 10, fontSize: 12, color: T.text }}>
               Invitación enviada a <b>{creada.email}</b>. Aparecerá como pendiente hasta que abra el correo y elija su contraseña.
             </div>
           )}
           {/* La cuenta se creó pero su ficha de la agenda no: sin ficha no hay
               columna donde darle citas, así que se dice aquí y no en un log. */}
           {creada?.aviso && (
-            <div style={{ padding: 10, background: 'rgba(244,80,30,0.10)', border: '1px solid rgba(244,80,30,0.30)', borderRadius: 10, fontSize: 12, color: T.text }}>
+            <div style={{ padding: 10, background: 'rgba(216,58,0,0.10)', border: '1px solid rgba(216,58,0,0.30)', borderRadius: 10, fontSize: 12, color: T.text }}>
               {creada.aviso}
             </div>
           )}
@@ -2374,7 +2374,7 @@ function TabAccesos({ negocioId, currentUserId, currentRole }: { negocioId: stri
             return (
               <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px', background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 999, background: 'rgba(244,80,30,0.12)', color: T.primaryHi, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 999, background: 'rgba(216,58,0,0.12)', color: T.primaryHi, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
                     {(c.nombre || c.email || '?').trim().charAt(0).toUpperCase()}
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
@@ -2613,13 +2613,13 @@ function TabCuenta({ account, userId, profCount }: { account: AccountInfo | null
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             gap: 16, padding: '16px 20px', borderRadius: 14,
-            background: 'linear-gradient(135deg, rgba(124,108,240,0.12), rgba(244,80,30,0.08))',
+            background: 'linear-gradient(135deg, rgba(124,108,240,0.12), rgba(216,58,0,0.08))',
             border: '1px solid rgba(124,108,240,0.3)', flexWrap: 'wrap',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 11,
-                background: 'linear-gradient(135deg, #7c6cf0, #f4501e)',
+                background: 'linear-gradient(135deg, #7c6cf0, #D83A00)',
                 display: 'grid', placeItems: 'center', color: '#fff', fontSize: 20, flexShrink: 0,
               }}>
                 🛡️
@@ -2816,7 +2816,7 @@ function TabSoporte({ account }: { account: AccountInfo | null }) {
 
   return (
     <>
-      <div style={{ marginBottom: 16, padding: '14px 18px', background: 'rgba(244,80,30,0.06)', border: '1px solid rgba(244,80,30,0.22)', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+      <div style={{ marginBottom: 16, padding: '14px 18px', background: 'rgba(216,58,0,0.06)', border: '1px solid rgba(216,58,0,0.22)', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <div style={{ fontSize: 13.5, fontWeight: 700, color: T.text, marginBottom: 2 }}>📚 Centro de Ayuda y Manuales de Mecha</div>
           <div style={{ fontSize: 12.5, color: T.textSec }}>Consulta guías paso a paso de cada módulo, preguntas frecuentes o pregunta directamente a Chispa por voz o chat.</div>
@@ -2831,14 +2831,14 @@ function TabSoporte({ account }: { account: AccountInfo | null }) {
       <div style={{
         display: 'flex', alignItems: 'flex-start', gap: 16,
         padding: '22px 24px', borderRadius: 16, marginBottom: 16,
-        background: 'linear-gradient(135deg, rgba(244,80,30,0.08), rgba(192,38,10,0.04))',
-        border: `1px solid rgba(244,80,30,0.18)`,
+        background: 'linear-gradient(135deg, rgba(216,58,0,0.08), rgba(181,48,0,0.04))',
+        border: `1px solid rgba(216,58,0,0.18)`,
       }}>
         <div style={{
           width: 48, height: 48, borderRadius: 13, flexShrink: 0,
           background: `linear-gradient(135deg, ${T.primaryHi}, ${T.primary})`,
           display: 'grid', placeItems: 'center', color: '#fff',
-          boxShadow: '0 8px 24px rgba(244,80,30,.32)',
+          boxShadow: '0 8px 24px rgba(216,58,0,.32)',
         }}>
           <SettingsIcon name="mail" size={22} color="#fff" />
         </div>
@@ -2902,7 +2902,7 @@ function TabSoporte({ account }: { account: AccountInfo | null }) {
               key={t.asunto}
               onClick={() => { window.location.href = buildMailto(t.asunto, t.intro); }}
               onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(244,80,30,0.3)';
+                (e.currentTarget as HTMLElement).style.borderColor = 'rgba(216,58,0,0.3)';
                 (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)';
                 (e.currentTarget as HTMLElement).style.background = T.bgCardHi;
               }}
@@ -3306,13 +3306,13 @@ function TabServicios({ services, profesionales, profId, setProfId, allOverrides
                   gap: 6,
                   padding: '8px 14px',
                   borderRadius: 10,
-                  background: 'linear-gradient(135deg, #f4501e 0%, #ff7043 100%)',
+                  background: 'linear-gradient(135deg, #D83A00 0%, #ff7043 100%)',
                   color: '#ffffff',
                   border: 'none',
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(244, 80, 30, 0.25)',
+                  boxShadow: '0 4px 12px rgba(216,58,0, 0.25)',
                   transition: 'transform 0.15s ease',
                 }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)'; }}
@@ -3341,8 +3341,8 @@ function TabServicios({ services, profesionales, profId, setProfId, allOverrides
             padding: '12px 16px',
             borderRadius: 14,
             marginBottom: 16,
-            background: 'linear-gradient(135deg, rgba(244,80,30,0.08) 0%, rgba(255,112,67,0.03) 100%)',
-            border: '1px solid rgba(244,80,30,0.2)',
+            background: 'linear-gradient(135deg, rgba(216,58,0,0.08) 0%, rgba(255,112,67,0.03) 100%)',
+            border: '1px solid rgba(216,58,0,0.2)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -3450,7 +3450,7 @@ function TabServicios({ services, profesionales, profId, setProfId, allOverrides
                       style={(isMobile || isTablet)
                         ? { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '12px 14px', borderBottom: expandedDur === s.id ? 'none' : (i < arr.length - 1 ? `1px solid ${T.border}` : 'none'), transition: 'background 0.2s' }
                         : { display: 'grid', gridTemplateColumns: '1fr 110px 110px 110px 80px', padding: '14px 16px', alignItems: 'center', borderBottom: expandedDur === s.id ? 'none' : (i < arr.length - 1 ? `1px solid ${T.border}` : 'none'), transition: 'background 0.2s' }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(244,80,30,0.04)'; }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)'; }}
                       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
                     >
 
@@ -3463,7 +3463,7 @@ function TabServicios({ services, profesionales, profId, setProfId, allOverrides
                         <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: T.text, display: 'flex', alignItems: 'center', gap: 8 }}>
                           {s.nombre}
                           {!profId && s.id && variantCounts[s.id] > 0 && (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 6, background: 'rgba(244,80,30,0.18)', border: `1px solid rgba(244,80,30,0.4)`, fontSize: 10, fontWeight: 700, color: T.primaryHi, flexShrink: 0 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: 6, background: 'rgba(216,58,0,0.18)', border: `1px solid rgba(216,58,0,0.4)`, fontSize: 10, fontWeight: 700, color: T.primaryHi, flexShrink: 0 }}>
                               {variantCounts[s.id]}
                             </span>
                           )}
@@ -3480,7 +3480,7 @@ function TabServicios({ services, profesionales, profId, setProfId, allOverrides
                         borderRadius: 6,
                         transition: 'background 0.15s',
                       }}
-                      onMouseEnter={e => profId && (e.currentTarget.style.background = 'rgba(244,80,30,0.08)')}
+                      onMouseEnter={e => profId && (e.currentTarget.style.background = 'rgba(216,58,0,0.08)')}
                       onMouseLeave={e => profId && (e.currentTarget.style.background = 'transparent')}
                       onClick={() => profId && s.id && setExpandedDur(expandedDur === s.id ? null : s.id)}
                     >
@@ -3711,7 +3711,7 @@ function TabAgenda({ config, setC, bloqueoCounts }: {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 4 }}>
           {[
             { l: 'Vacaciones', c: '#10b981', k: 'vacaciones' },
-            { l: 'Formacion',  c: '#c0260a', k: 'formacion' },
+            { l: 'Formacion',  c: '#B53000', k: 'formacion' },
             { l: 'Baja',       c: '#ef4444', k: 'baja' },
             { l: 'Reunion',    c: '#3b82f6', k: 'reunion' },
             { l: 'Descanso',   c: '#f59e0b', k: 'descanso' },
@@ -3967,7 +3967,7 @@ function TabPlantillas({ config, setC }: { config: ConfigState; setC: (k: keyof 
             <span key={`${a}-${i}`} style={{
               display: 'inline-flex', alignItems: 'center', gap: 6,
               padding: '6px 8px 6px 12px', borderRadius: 999,
-              background: 'rgba(226,59,52,0.10)', border: `1px solid rgba(226,59,52,0.28)`,
+              background: 'rgba(215,0,21,0.10)', border: `1px solid rgba(215,0,21,0.28)`,
               color: T.danger, fontSize: 12, fontWeight: 600,
             }}>
               {a}
@@ -3975,7 +3975,7 @@ function TabPlantillas({ config, setC }: { config: ConfigState; setC: (k: keyof 
                 className="m-btn-danger"
                 onClick={() => removeAlergia(i)}
                 title="Quitar"
-                style={{ display: 'grid', placeItems: 'center', width: 18, height: 18, borderRadius: 999, border: 'none', background: 'rgba(226,59,52,0.16)', color: T.danger, cursor: 'pointer', padding: 0 }}
+                style={{ display: 'grid', placeItems: 'center', width: 18, height: 18, borderRadius: 999, border: 'none', background: 'rgba(215,0,21,0.16)', color: T.danger, cursor: 'pointer', padding: 0 }}
               >
                 <SettingsIcon name="x" size={11} color={T.danger} />
               </button>
@@ -4254,10 +4254,10 @@ function PasarelaStripeSection({ negocioId }: { negocioId: string }) {
     <Section title="Pasarela de pago (Stripe)"
       desc="Conecta TU cuenta Stripe para que los cobros online (senal, QR, retenciones) vayan a tu banco. Nunca vemos tu clave secreta: te llevamos a Stripe y solo guardamos el identificador de tu cuenta. Si no la conectas, se usa la cuenta de Mecha por defecto.">
       {!!retorno && (
-        <div style={{ fontSize: 12.5, color: '#0f9d6b', background: 'rgba(15,157,107,0.10)', border: '1px solid rgba(15,157,107,0.3)', borderRadius: 10, padding: '9px 12px', marginBottom: 12 }}>{retorno}</div>
+        <div style={{ fontSize: 12.5, color: '#1E7F4F', background: 'rgba(30,127,79,0.10)', border: '1px solid rgba(30,127,79,0.3)', borderRadius: 10, padding: '9px 12px', marginBottom: 12 }}>{retorno}</div>
       )}
       <FieldRow label="Estado">
-        <span style={{ fontSize: 13, fontWeight: 700, color: (conectadoConnect || conectadoLegacy) ? '#0f9d6b' : '#b45309' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: (conectadoConnect || conectadoLegacy) ? '#1E7F4F' : '#b45309' }}>
           {conectadoConnect ? 'Conectada con Stripe' : conectadoLegacy ? 'Conectada (clave propia)' : 'No conectada (usando cuenta Mecha)'}
         </span>
       </FieldRow>
@@ -4265,22 +4265,22 @@ function PasarelaStripeSection({ negocioId }: { negocioId: string }) {
       {conectadoConnect ? (
         <>
           <FieldRow label="Cuenta">
-            <span style={{ fontSize: 12.5, color: '#5c5249', fontFamily: 'monospace' }}>{accountId}</span>
+            <span style={{ fontSize: 12.5, color: '#6E6E73', fontFamily: 'monospace' }}>{accountId}</span>
           </FieldRow>
-          {!!msg && <div style={{ fontSize: 12.5, color: '#5c5249', marginTop: 4 }}>{msg}</div>}
+          {!!msg && <div style={{ fontSize: 12.5, color: '#6E6E73', marginTop: 4 }}>{msg}</div>}
           <div style={{ marginTop: 10 }}>
             <button onClick={desconectar} disabled={desconectando}
-              style={{ padding: '10px 18px', background: '#fff', color: '#e23b34', border: '1px solid rgba(226,59,52,0.5)', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: desconectando ? 'default' : 'pointer', opacity: desconectando ? 0.7 : 1 }}>
+              style={{ padding: '10px 18px', background: '#fff', color: '#D70015', border: '1px solid rgba(215,0,21,0.5)', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: desconectando ? 'default' : 'pointer', opacity: desconectando ? 0.7 : 1 }}>
               {desconectando ? 'Desconectando…' : 'Desconectar'}
             </button>
           </div>
         </>
       ) : (
         <>
-          <p style={{ fontSize: 12.5, color: '#5c5249', margin: '4px 0 0' }}>
+          <p style={{ fontSize: 12.5, color: '#6E6E73', margin: '4px 0 0' }}>
             Pulsa el boton y te llevamos a Stripe para conectar (o crear) tu cuenta. Al volver, tus cobros iran a tu banco.
           </p>
-          {!!msg && <div style={{ fontSize: 12.5, color: '#5c5249', marginTop: 4 }}>{msg}</div>}
+          {!!msg && <div style={{ fontSize: 12.5, color: '#6E6E73', marginTop: 4 }}>{msg}</div>}
           <div style={{ marginTop: 10 }}>
             <button onClick={conectar} disabled={connecting}
               onMouseEnter={(e) => { if (!connecting) e.currentTarget.style.filter = 'brightness(1.06)'; }}
@@ -4291,7 +4291,7 @@ function PasarelaStripeSection({ negocioId }: { negocioId: string }) {
           </div>
 
           <details style={{ marginTop: 16 }}>
-            <summary style={{ fontSize: 12, color: '#8a7d70', cursor: 'pointer' }}>Opcion avanzada: conectar pegando tu clave secreta (no recomendado)</summary>
+            <summary style={{ fontSize: 12, color: '#86868B', cursor: 'pointer' }}>Opcion avanzada: conectar pegando tu clave secreta (no recomendado)</summary>
             <div style={{ marginTop: 10 }}>
               <FieldRow label="Clave secreta (sk_)" hint="Stripe -> Desarrolladores -> Claves de API -> Clave secreta.">
                 <STextInput value={sk} onChange={setSk} type="password" placeholder={conectadoLegacy ? 'dejar vacio para no cambiar' : 'sk_live_...'} />
@@ -4303,11 +4303,11 @@ function PasarelaStripeSection({ negocioId }: { negocioId: string }) {
                 <STextInput value={pk} onChange={setPk} placeholder="pk_live_..." />
               </FieldRow>
               <FieldRow label="URL del webhook" hint="Crea un webhook en Stripe con ESTA URL exacta y suscribe los eventos de pago (checkout, payment_intent, charge.refunded).">
-                <span style={{ fontSize: 11.5, color: '#5c5249', wordBreak: 'break-all', fontFamily: 'monospace' }}>{webhookUrl}</span>
+                <span style={{ fontSize: 11.5, color: '#6E6E73', wordBreak: 'break-all', fontFamily: 'monospace' }}>{webhookUrl}</span>
               </FieldRow>
               <div style={{ marginTop: 10 }}>
                 <button onClick={guardar} disabled={saving}
-                  style={{ padding: '9px 16px', background: '#fff', color: '#1c1814', border: '1px solid rgba(40,30,24,0.2)', borderRadius: 10, fontWeight: 700, fontSize: 12.5, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+                  style={{ padding: '9px 16px', background: '#fff', color: '#1D1D1F', border: '1px solid rgba(0,0,0,0.2)', borderRadius: 10, fontWeight: 700, fontSize: 12.5, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}>
                   {saving ? 'Guardando…' : 'Guardar clave'}
                 </button>
               </div>
@@ -4356,7 +4356,7 @@ function PasarelaRedsysSection({ negocioId }: { negocioId: string }) {
     <Section title="Pasarela de pago (Redsys / Bizum)"
       desc="Alternativa a Stripe: cobra por el TPV virtual de tu banco (Redsys), con Bizum incluido si tu banco lo tiene activo. La clave se guarda cifrada. Activar Redsys hace que tus cobros online vayan por tu banco en vez de Stripe.">
       <FieldRow label="Estado">
-        <span style={{ fontSize: 13, fontWeight: 700, color: activo ? '#0f9d6b' : '#736658' }}>{activo ? 'Redsys activo' : 'No activo'}</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: activo ? '#1E7F4F' : '#6E6E73' }}>{activo ? 'Redsys activo' : 'No activo'}</span>
       </FieldRow>
       <FieldRow label="Codigo de comercio (FUC)" hint="Tu numero de comercio Redsys (lo da tu banco).">
         <STextInput value={fuc} onChange={setFuc} placeholder="999008881" />
@@ -4371,14 +4371,14 @@ function PasarelaRedsysSection({ negocioId }: { negocioId: string }) {
         <Toggle on={test} onChange={setTest} />
       </FieldRow>
       <FieldRow label="URL de notificacion" hint="En tu panel Redsys, ponla como URL de notificacion online.">
-        <span style={{ fontSize: 11.5, color: '#5c5249', wordBreak: 'break-all', fontFamily: 'monospace' }}>{notifUrl}</span>
+        <span style={{ fontSize: 11.5, color: '#6E6E73', wordBreak: 'break-all', fontFamily: 'monospace' }}>{notifUrl}</span>
       </FieldRow>
-      {!!msg && <div style={{ fontSize: 12.5, color: '#5c5249', marginTop: 4 }}>{msg}</div>}
+      {!!msg && <div style={{ fontSize: 12.5, color: '#6E6E73', marginTop: 4 }}>{msg}</div>}
       <div style={{ marginTop: 10 }}>
         <button onClick={guardar} disabled={saving}
           onMouseEnter={(e) => { if (!saving) e.currentTarget.style.filter = 'brightness(1.06)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
-          style={{ padding: '10px 18px', background: '#f4501e', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1, boxShadow: '0 6px 16px rgba(244,80,30,0.28)', transition: 'filter 0.16s ease' }}>
+          style={{ padding: '10px 18px', background: '#D83A00', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1, boxShadow: '0 6px 16px rgba(216,58,0,0.28)', transition: 'filter 0.16s ease' }}>
           {saving ? 'Guardando…' : 'Guardar y activar Redsys'}
         </button>
       </div>
@@ -4441,7 +4441,7 @@ function FiscalidadSection({ negocioId }: { negocioId: string }) {
     <Section title="Fiscalidad (facturacion / VeriFactu)"
       desc="Identidad fiscal de tu salon para tickets y facturas. La emision legal a Hacienda (VeriFactu) se activa mas adelante, cuando este el certificado; aqui defines tus datos.">
       <FieldRow label="Estado de facturacion">
-        <span style={{ fontSize: 13, fontWeight: 700, color: activo ? '#0f9d6b' : '#736658' }}>{activo ? 'Facturacion activa' : 'No activa (solo configuracion)'}</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: activo ? '#1E7F4F' : '#6E6E73' }}>{activo ? 'Facturacion activa' : 'No activa (solo configuracion)'}</span>
       </FieldRow>
       <FieldRow label="NIF / CIF" hint="Identificador fiscal del salon (obligado tributario).">
         <STextInput value={nif} onChange={setNif} placeholder="B12345678" />
@@ -4474,13 +4474,13 @@ function FiscalidadSection({ negocioId }: { negocioId: string }) {
       <FieldRow label="Aplica VeriFactu" hint="Desactivalo si el salon esta en SII, modulos o territorio foral.">
         <Toggle on={foral ? false : aplica} onChange={setAplica} disabled={foral} />
       </FieldRow>
-      {foral && <div style={{ fontSize: 12, color: '#e08a00', marginTop: 2 }}>Territorio foral: VeriFactu no aplica; se usara TicketBAI/Batuz (proximamente).</div>}
-      {!!msg && <div style={{ fontSize: 12.5, color: '#5c5249', marginTop: 4 }}>{msg}</div>}
+      {foral && <div style={{ fontSize: 12, color: '#B25000', marginTop: 2 }}>Territorio foral: VeriFactu no aplica; se usara TicketBAI/Batuz (proximamente).</div>}
+      {!!msg && <div style={{ fontSize: 12.5, color: '#6E6E73', marginTop: 4 }}>{msg}</div>}
       <div style={{ marginTop: 10 }}>
         <button onClick={guardar} disabled={saving}
           onMouseEnter={(e) => { if (!saving) e.currentTarget.style.filter = 'brightness(1.06)'; }}
           onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
-          style={{ padding: '10px 18px', background: '#f4501e', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1, boxShadow: '0 6px 16px rgba(244,80,30,0.28)', transition: 'filter 0.16s ease' }}>
+          style={{ padding: '10px 18px', background: '#D83A00', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1, boxShadow: '0 6px 16px rgba(216,58,0,0.28)', transition: 'filter 0.16s ease' }}>
           {saving ? 'Guardando…' : 'Guardar datos fiscales'}
         </button>
       </div>
@@ -4860,7 +4860,7 @@ function VistaPreviaDirectorio({ negocioId, datosPortal, avisos }: {
           {avisosTodos.length > 0 && (
             <div style={{
               display: 'flex', flexDirection: 'column', gap: 6, padding: '11px 13px',
-              background: 'rgba(224,138,0,0.10)', border: '1px solid rgba(224,138,0,0.28)', borderRadius: 10,
+              background: 'rgba(178,80,0,0.10)', border: '1px solid rgba(178,80,0,0.28)', borderRadius: 10,
             }}>
               {avisosTodos.map((a) => (
                 <span key={a} style={{ fontSize: 12, color: T.textSecondary, lineHeight: 1.5 }}>{a}</span>
@@ -4872,7 +4872,7 @@ function VistaPreviaDirectorio({ negocioId, datosPortal, avisos }: {
             ref={cajaRef}
             style={{
               position: 'relative', width: '100%', overflow: 'hidden',
-              border: `1px solid ${T.border}`, borderRadius: 12, background: '#f6f1ea',
+              border: `1px solid ${T.border}`, borderRadius: 12, background: '#FFFFFF',
               height: sinIframe && !listo ? 120 : alto * escala,
             }}
           >
@@ -5362,7 +5362,7 @@ function TabReservaOnline({ negocioId, defaultNombre, defaultDireccion, defaultT
                 : <span style={{ fontSize: 10, color: T.textTertiary }}>Sin foto</span>}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 8, background: 'rgba(244,80,30,0.14)', border: '1px solid rgba(244,80,30,0.4)', color: T.primaryHi, fontSize: 11, fontWeight: 600, cursor: subiendoFondo ? 'default' : 'pointer' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 8, background: 'rgba(216,58,0,0.14)', border: '1px solid rgba(216,58,0,0.4)', color: T.primaryHi, fontSize: 11, fontWeight: 600, cursor: subiendoFondo ? 'default' : 'pointer' }}>
                 {subiendoFondo ? 'Subiendo...' : fondoPortalUrl ? 'Cambiar fondo' : 'Subir foto'}
                 <input type="file" accept="image/*" disabled={subiendoFondo} onChange={e => subirFondoPortal(e.target.files)} style={{ display: 'none' }} />
               </label>
@@ -5475,7 +5475,7 @@ function TabReservaOnline({ negocioId, defaultNombre, defaultDireccion, defaultT
               {geocodificando ? 'Calculando…' : 'Calcular desde la direccion'}
             </button>
             {geoMsg && (
-              <span style={{ fontSize: 12, color: geoMsg.ok ? '#1a7f37' : '#c0260a' }}>{geoMsg.text}</span>
+              <span style={{ fontSize: 12, color: geoMsg.ok ? '#1a7f37' : '#B53000' }}>{geoMsg.text}</span>
             )}
           </div>
         </FieldRow>
@@ -5488,7 +5488,7 @@ function TabReservaOnline({ negocioId, defaultNombre, defaultDireccion, defaultT
                     <div style={{ position: 'relative', width: 132, height: 96, borderRadius: 9, overflow: 'hidden', background: T.bgCardHi, border: `1px solid ${T.border}` }}>
                       <img src={f.url} alt={f.alt || ''} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                       {i === 0 && (
-                        <span style={{ position: 'absolute', top: 6, left: 6, padding: '2px 7px', borderRadius: 999, background: 'rgba(244,80,30,0.92)', color: '#fff', fontSize: 10, fontWeight: 700 }}>Principal</span>
+                        <span style={{ position: 'absolute', top: 6, left: 6, padding: '2px 7px', borderRadius: 999, background: 'rgba(216,58,0,0.92)', color: '#fff', fontSize: 10, fontWeight: 700 }}>Principal</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: 10, marginTop: 5 }}>
@@ -5508,7 +5508,7 @@ function TabReservaOnline({ negocioId, defaultNombre, defaultDireccion, defaultT
               </div>
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 8, background: 'rgba(244,80,30,0.14)', border: '1px solid rgba(244,80,30,0.4)', color: T.primaryHi, fontSize: 11, fontWeight: 600, cursor: subiendoFotos ? 'default' : 'pointer' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 8, background: 'rgba(216,58,0,0.14)', border: '1px solid rgba(216,58,0,0.4)', color: T.primaryHi, fontSize: 11, fontWeight: 600, cursor: subiendoFotos ? 'default' : 'pointer' }}>
                 {subiendoFotos ? 'Subiendo...' : fotos.length ? 'Anadir fotos' : 'Subir fotos'}
                 <input type="file" accept="image/*" multiple disabled={subiendoFotos} onChange={(e) => { subirFotos(e.target.files); e.target.value = ''; }} style={{ display: 'none' }} />
               </label>
@@ -5548,11 +5548,11 @@ function TabReservaOnline({ negocioId, defaultNombre, defaultDireccion, defaultT
 // ---------------------------------------------------------------------------
 // TabResenas: Gestión de opiniones del salón
 // ---------------------------------------------------------------------------
-function FlameIcon({ filled = true, size = 16, color = '#f4501e' }: { filled?: boolean; size?: number; color?: string }) {
+function FlameIcon({ filled = true, size = 16, color = '#D83A00' }: { filled?: boolean; size?: number; color?: string }) {
   const path = 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z';
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-      <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={filled ? '#ff8a3d' : 'rgba(40,30,24,0.18)'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={filled ? '#ff8a3d' : 'rgba(0,0,0,0.18)'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d={path} />
       </svg>
     </span>
@@ -5775,8 +5775,8 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
   };
 
   const accentColor = isProfMode ? prof!.color : T.primary;
-  const accentSoft = isProfMode ? `${prof!.color}1a` : 'rgba(244,80,30,0.18)';
-  const accentBorder = isProfMode ? `${prof!.color}55` : 'rgba(244,80,30,0.4)';
+  const accentSoft = isProfMode ? `${prof!.color}1a` : 'rgba(216,58,0,0.18)';
+  const accentBorder = isProfMode ? `${prof!.color}55` : 'rgba(216,58,0,0.4)';
   const accentText = isProfMode ? prof!.color : T.primaryHi;
 
   const handleSave = async () => {
@@ -5810,7 +5810,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(11,18,32,0.65)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: 24 }}>
-      <div style={{ width: 520, maxWidth: '100%', maxHeight: '85vh', background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 18, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,80,30,0.15)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ width: 520, maxWidth: '100%', maxHeight: '85vh', background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 18, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(216,58,0,0.15)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 22px', paddingBottom: 0 }}>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: T.text }}>
@@ -5887,7 +5887,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                       : <span style={{ fontSize: 10, color: T.textTertiary }}>Sin foto</span>}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 8, background: 'rgba(244,80,30,0.14)', border: '1px solid rgba(244,80,30,0.4)', color: T.primaryHi, fontSize: 11, fontWeight: 600, cursor: subiendoFoto ? 'default' : 'pointer' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 13px', borderRadius: 8, background: 'rgba(216,58,0,0.14)', border: '1px solid rgba(216,58,0,0.4)', color: T.primaryHi, fontSize: 11, fontWeight: 600, cursor: subiendoFoto ? 'default' : 'pointer' }}>
                       {subiendoFoto ? 'Subiendo...' : fotoUrl ? 'Cambiar foto' : 'Subir foto'}
                       <input type="file" accept="image/*" disabled={subiendoFoto} onChange={e => subirFoto(e.target.files)} style={{ display: 'none' }} />
                     </label>
@@ -5949,7 +5949,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {[15, 30, 45, 60, 90].map(m => (
                     <button key={m} className={durActiva === m ? 'cfg-chip is-active' : 'cfg-chip'} onClick={() => setDurActiva(m)}
-                      style={{ flex: '1 1 calc(20% - 5px)', padding: '8px 6px', borderRadius: 8, background: durActiva === m ? 'rgba(244,80,30,0.18)' : 'rgba(148,163,184,0.06)', border: `1px solid ${durActiva === m ? 'rgba(244,80,30,0.4)' : T.border}`, color: durActiva === m ? T.primaryHi : T.textSecondary, fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s ease' }}>
+                      style={{ flex: '1 1 calc(20% - 5px)', padding: '8px 6px', borderRadius: 8, background: durActiva === m ? 'rgba(216,58,0,0.18)' : 'rgba(148,163,184,0.06)', border: `1px solid ${durActiva === m ? 'rgba(216,58,0,0.4)' : T.border}`, color: durActiva === m ? T.primaryHi : T.textSecondary, fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s ease' }}>
                       {m}
                     </button>
                   ))}
@@ -5966,8 +5966,8 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
 
               {/* Spec 1: Constructor y previsualización de secuencia de fases */}
               <div style={{
-                background: 'rgba(244,80,30,0.06)',
-                border: '1px solid rgba(244,80,30,0.20)',
+                background: 'rgba(216,58,0,0.06)',
+                border: '1px solid rgba(216,58,0,0.20)',
                 borderRadius: 10,
                 padding: '10px 12px',
                 fontSize: 12,
@@ -6036,7 +6036,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                   {addons.length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
                       {addons.map((a) => editingAddonId === a.id ? (
-                        <div key={a.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, background: T.bgCard, borderRadius: 8, border: '1px solid rgba(244,80,30,0.4)' }}>
+                        <div key={a.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, background: T.bgCard, borderRadius: 8, border: '1px solid rgba(216,58,0,0.4)' }}>
                           <input className="m-input" value={editAddonNombre} onChange={e => setEditAddonNombre(e.target.value)} placeholder="Nombre" style={{ ...inputStyle, padding: '8px 10px', fontSize: 12 }} />
                           <div>
                             <div style={{ fontSize: 9, color: T.textTertiary, marginBottom: 3 }}>Precio (EUR)</div>
@@ -6064,7 +6064,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                       ) : (
                         <div key={a.id}
                           onClick={() => { setEditingAddonId(a.id); setEditAddonNombre(a.nombre); setEditAddonPrecio(String(a.precio)); }}
-                          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(244,80,30,0.4)'; }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(216,58,0,0.4)'; }}
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = T.border; }}
                           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 10px', background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 8, cursor: 'pointer', transition: 'all 0.15s ease' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
@@ -6153,7 +6153,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                   {variants.length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
                       {variants.map((v: any) => editingVarId === v.id ? (
-                        <div key={v.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, background: T.bgCard, borderRadius: 8, border: '1px solid rgba(244,80,30,0.4)' }}>
+                        <div key={v.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, background: T.bgCard, borderRadius: 8, border: '1px solid rgba(216,58,0,0.4)' }}>
                           <input className="m-input" value={editVarNombre} onChange={e => setEditVarNombre(e.target.value)} placeholder="Nombre variante" style={{ ...inputStyle, padding: '8px 10px', fontSize: 12 }} />
                           <div style={{ display: 'flex', gap: 8 }}>
                             <div style={{ flex: 1 }}><div style={{ fontSize: 9, color: T.textTertiary, marginBottom: 3 }}>Precio (EUR)</div><input className="m-input" value={editVarPrecio} onChange={e => setEditVarPrecio(e.target.value)} style={{ ...inputStyle, padding: '8px 10px', fontSize: 12 }} /></div>
@@ -6181,7 +6181,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                       ) : (
                         <div key={v.id}
                           onClick={() => { setEditingVarId(v.id); setEditVarNombre(v.nombre); setEditVarPrecio(String(v.precio)); setEditVarDur(v.duracion_activa_min); setEditVarEspera(v.duracion_espera_min); setEditVarExtra(v.duracion_activa_extra_min); }}
-                          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(244,80,30,0.4)'; }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(216,58,0,0.4)'; }}
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = T.border; }}
                           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 8, cursor: 'pointer', transition: 'all 0.15s ease' }}>
                           <div>
@@ -6257,7 +6257,7 @@ function EditServiceModal({ service, onClose, onSave, onDelete, prof, override, 
                               placeholder={String(precio || '--')}
                               style={{
                                 width: '100%', padding: '6px 10px', borderRadius: 6,
-                                background: T.bg, border: `1px solid ${changed ? 'rgba(244,80,30,0.4)' : T.border}`,
+                                background: T.bg, border: `1px solid ${changed ? 'rgba(216,58,0,0.4)' : T.border}`,
                                 color: T.text, fontSize: 12, outline: 'none', fontFamily: 'inherit',
                                 boxSizing: 'border-box' as const, transition: 'border-color 0.15s ease',
                               }}
@@ -6489,7 +6489,7 @@ function CategoriasModal({ categorias, services, onClose, onSave, onDelete, onRe
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(11,18,32,0.65)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: 24 }}>
-      <div style={{ width: 460, maxWidth: '100%', maxHeight: '85vh', background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 18, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,80,30,0.15)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ width: 460, maxWidth: '100%', maxHeight: '85vh', background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 18, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(216,58,0,0.15)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 22px', paddingBottom: 0 }}>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: T.text }}>Categorias de servicio</h3>
           <button

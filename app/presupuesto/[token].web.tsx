@@ -14,9 +14,9 @@ import { es } from 'date-fns/locale';
 // aceptar_presupuesto_publico). Lenguaje visual del portal de reserva.
 // ---------------------------------------------------------------------------
 const T = {
-  bg: '#f7f0e8', card: '#ffffff', cardHi: '#fbf5ef', border: 'rgba(40,30,24,0.10)',
-  text: '#241a14', textSec: '#5c5249', textTer: '#736658',
-  success: '#0f9d6b', successSoft: 'rgba(15,157,107,0.12)', danger: '#e23b34',
+  bg: '#f7f0e8', card: '#ffffff', cardHi: '#F5F5F7', border: 'rgba(0,0,0,0.10)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73',
+  success: '#1E7F4F', successSoft: 'rgba(30,127,79,0.12)', danger: '#D70015',
 };
 const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 
@@ -117,7 +117,7 @@ export default function PresupuestoPublicoScreen() {
   if (loading) {
     return <div style={{ minHeight: '100vh', background: T.bg, display: 'grid', placeItems: 'center' }}>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      <div style={{ width: 34, height: 34, border: '3px solid #e3d8cc', borderTopColor: data?.salon?.color || '#f4501e', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: 34, height: 34, border: '3px solid #e3d8cc', borderTopColor: data?.salon?.color || '#D83A00', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
     </div>;
   }
 
@@ -130,7 +130,7 @@ export default function PresupuestoPublicoScreen() {
     </div>;
   }
 
-  const accent = data.salon.color || '#f4501e';
+  const accent = data.salon.color || '#D83A00';
   const isAccepted = accepted || data.aceptado;
   const rechazado = yaRechazado || data.estado === 'rechazado';
 
@@ -147,7 +147,7 @@ export default function PresupuestoPublicoScreen() {
         </div>
 
         {/* Tarjeta presupuesto */}
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 18, overflow: 'hidden', boxShadow: '0 18px 50px -28px rgba(40,30,24,0.4)' }}>
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 18, overflow: 'hidden', boxShadow: '0 18px 50px -28px rgba(0,0,0,0.4)' }}>
           <div style={{ height: 6, background: accent }} />
           <div style={{ padding: '22px 22px 24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 }}>
@@ -197,7 +197,7 @@ export default function PresupuestoPublicoScreen() {
                 Este presupuesto ha caducado. Pide a tu salón que te lo actualice.
               </div>
             ) : rechazado ? (
-              <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(226,59,52,0.10)', borderRadius: 10, color: T.danger, fontSize: 13.5 }}>
+              <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(215,0,21,0.10)', borderRadius: 10, color: T.danger, fontSize: 13.5 }}>
                 Has rechazado este presupuesto. Si el salón te lo actualiza, podrás aceptarlo aquí.
               </div>
             ) : data.aceptable ? (
@@ -222,7 +222,7 @@ export default function PresupuestoPublicoScreen() {
                     {mensajes.map((m, i) => (
                       <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: m.autor === 'cliente' ? 'flex-end' : 'flex-start' }}>
                         {m.autor === 'cliente' && m.tipo !== 'mensaje' ? (
-                          <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, color: m.tipo === 'rechazo' ? T.danger : '#e08a00', marginBottom: 3 }}>
+                          <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, color: m.tipo === 'rechazo' ? T.danger : '#B25000', marginBottom: 3 }}>
                             {m.tipo === 'rechazo' ? 'Rechazado' : 'Petición de cambio'}
                           </div>
                         ) : null}

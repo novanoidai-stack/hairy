@@ -45,7 +45,7 @@ export function AvisosAgendaPanel({
     <div
       role="alert"
       style={{
-        background: 'rgba(226,59,52,0.10)',
+        background: 'rgba(215,0,21,0.10)',
         border: `2px solid ${TOKENS.danger}`,
         borderRadius: 12,
         padding: 14,

@@ -2,7 +2,7 @@ import { MechaMark } from '@/components/ui/MechaMark';
 
 // Pantalla de exito tras pagar la senal (success_url de Stripe). El webhook ya ha
 // confirmado la cita en la BD de forma asincrona; aqui solo damos feedback al cliente.
-const T = { border: 'rgba(40,30,24,0.10)', text: '#241a14', textSec: '#5c5249', primary: '#f4501e' };
+const T = { border: 'rgba(0,0,0,0.10)', text: '#1D1D1F', textSec: '#6E6E73', primary: '#D83A00' };
 const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 const ANIM = `
   @keyframes okRing { 0% { transform: scale(0.6); opacity: 0.55 } 100% { transform: scale(1.9); opacity: 0 } }
@@ -13,12 +13,12 @@ const ANIM = `
 
 export default function PagoOkWeb() {
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #fdf6ee 0%, #f7ede1 60%, #f3e7d8 100%)', fontFamily: 'Inter, system-ui, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 60%, #f3e7d8 100%)', fontFamily: 'Inter, system-ui, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center' }}>
       <style dangerouslySetInnerHTML={{ __html: ANIM }} />
       <div style={{ maxWidth: 380 }}>
         <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
-          <span style={{ position: 'absolute', width: 84, height: 84, borderRadius: '50%', background: 'rgba(244,80,30,0.10)', animation: 'okRing 1.8s ease-out infinite' }} />
-          <span style={{ position: 'relative', display: 'inline-flex', width: 84, height: 84, borderRadius: '50%', background: '#fff', border: `1px solid ${T.border}`, alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(192,38,10,0.18)' }}>
+          <span style={{ position: 'absolute', width: 84, height: 84, borderRadius: '50%', background: 'rgba(216,58,0,0.10)', animation: 'okRing 1.8s ease-out infinite' }} />
+          <span style={{ position: 'relative', display: 'inline-flex', width: 84, height: 84, borderRadius: '50%', background: '#fff', border: `1px solid ${T.border}`, alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(181,48,0,0.18)' }}>
             <span className="ok-flame"><MechaMark size={44} /></span>
           </span>
         </div>

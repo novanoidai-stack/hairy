@@ -459,7 +459,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                   transition: 'background 0.2s',
                   flexWrap: isMobile ? 'wrap' : 'nowrap',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(244,80,30,0.04)'; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 {/* Nombre y descripción */}
@@ -580,7 +580,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                   borderBottom: i < arr.length - 1 ? `1px solid ${T.border}` : 'none',
                   transition: 'background 0.2s',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(244,80,30,0.04)'; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -742,7 +742,7 @@ function NivelesList({ niveles, onEdit, onDelete, onReorder }: NivelesListProps)
             opacity: dragging === n.id ? 0.5 : 1,
           }}
           onMouseEnter={e => {
-            if (dragging !== n.id) (e.currentTarget as HTMLElement).style.background = 'rgba(244,80,30,0.04)';
+            if (dragging !== n.id) (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)';
           }}
           onMouseLeave={e => {
             if (dragging !== n.id) (e.currentTarget as HTMLElement).style.background = 'transparent';
@@ -993,8 +993,8 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
           <div style={{
             margin: '0 24px',
             padding: '10px 12px',
-            background: 'rgba(226,59,52,0.10)',
-            border: '1px solid rgba(226,59,52,0.30)',
+            background: 'rgba(215,0,21,0.10)',
+            border: '1px solid rgba(215,0,21,0.30)',
             borderRadius: 10,
             fontSize: 12,
             color: T.danger,
@@ -1059,7 +1059,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
   };
 
   const COLORES = [
-    { v: '#f4501e', name: 'Fuego' },
+    { v: '#D83A00', name: 'Fuego' },
     { v: '#10b981', name: 'Verde' },
     { v: '#3b82f6', name: 'Azul' },
     { v: '#8b5cf6', name: 'Violeta' },
@@ -1187,8 +1187,8 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
           <div style={{
             margin: '0 24px',
             padding: '10px 12px',
-            background: 'rgba(226,59,52,0.10)',
-            border: '1px solid rgba(226,59,52,0.30)',
+            background: 'rgba(215,0,21,0.10)',
+            border: '1px solid rgba(215,0,21,0.30)',
             borderRadius: 10,
             fontSize: 12,
             color: T.danger,
@@ -1384,8 +1384,8 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
           <div style={{
             margin: '0 24px',
             padding: '10px 12px',
-            background: 'rgba(226,59,52,0.10)',
-            border: '1px solid rgba(226,59,52,0.30)',
+            background: 'rgba(215,0,21,0.10)',
+            border: '1px solid rgba(215,0,21,0.30)',
             borderRadius: 10,
             fontSize: 12,
             color: T.danger,

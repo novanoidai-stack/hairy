@@ -60,7 +60,7 @@ function Icon({ name, size = 18, color = T.text }: { name: string; size?: number
   );
 }
 
-function IconStarFilled({ size = 15, color = "#e08a00" }: { size?: number, color?: string }) {
+function IconStarFilled({ size = 15, color = "#B25000" }: { size?: number, color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
       <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill={color}></path>
@@ -68,7 +68,7 @@ function IconStarFilled({ size = 15, color = "#e08a00" }: { size?: number, color
   );
 }
 
-function IconStarOutline({ size = 15, color = "rgba(40,30,24,0.28)" }: { size?: number, color?: string }) {
+function IconStarOutline({ size = 15, color = "rgba(0,0,0,0.28)" }: { size?: number, color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
       <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" fill="none" stroke={color} strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round"></path>
@@ -120,7 +120,7 @@ function ServicioFila({ sv, selected, mostrarPrecio, conCategoria, demoAbrir, on
           <span style={{ display: 'block', fontSize: 10.5, fontWeight: 800, letterSpacing: 0.8, textTransform: 'uppercase', color: T.primaryHi, marginBottom: 2 }}>{sv.categoria_nombre}</span>
         )}
         <span style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{sv.nombre}</span>
-        <span style={{ display: 'block', fontSize: 12.5, color: '#736658', marginTop: 2 }}>{sv.duracion} min{mostrarPrecio ? ` · ${sv.precio}€` : ''}</span>
+        <span style={{ display: 'block', fontSize: 12.5, color: '#6E6E73', marginTop: 2 }}>{sv.duracion} min{mostrarPrecio ? ` · ${sv.precio}€` : ''}</span>
       </span>
       {selected && (
         <span style={{ display: 'inline-flex', width: 24, height: 24, borderRadius: '50%', background: T.primary, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -199,13 +199,13 @@ const ANIM = `
   @keyframes rpShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
   .rp-shake { animation: rpShake 0.4s ease-in-out; }
   @media (prefers-reduced-motion: reduce) { .rp-shake { animation: none; } }
-  a { color: #c0260a; }
-  a:hover { color: #f4501e; }
+  a { color: #B53000; }
+  a:hover { color: #D83A00; }
   ::-webkit-scrollbar { height: 0; }
   .rp-step { animation: rpUp 0.45s cubic-bezier(0.16,1,0.3,1) both; }
   /* El checkbox real del consentimiento esta escondido: cuando recibe el foco
      por teclado, el que se marca es el cuadrito pintado que va justo detras. */
-  .rp-consent input:focus-visible + span { outline: 2px solid #f4501e; outline-offset: 2px; }
+  .rp-consent input:focus-visible + span { outline: 2px solid #D83A00; outline-offset: 2px; }
 `;
 
 export default function PortalReservaWeb() {
@@ -682,7 +682,7 @@ export default function PortalReservaWeb() {
             <defs>
               <linearGradient id="spinnerGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={T.primary} />
-                <stop offset="100%" stopColor="rgba(244,80,30,0.15)" />
+                <stop offset="100%" stopColor="rgba(216,58,0,0.15)" />
               </linearGradient>
             </defs>
             <style>{`
@@ -692,7 +692,7 @@ export default function PortalReservaWeb() {
               .mecha-spinner-core { transform-box: fill-box; transform-origin: center; animation: mechaPulse 2.2s ease-in-out infinite; }
             `}</style>
             <circle className="mecha-spinner-ring" cx="40" cy="40" r="32" stroke="url(#spinnerGrad)" strokeWidth="4" strokeLinecap="round" strokeDasharray="140 60" fill="none" />
-            <circle className="mecha-spinner-core" cx="40" cy="40" r="16" fill={T.primary} style={{ filter: 'drop-shadow(0 0 10px rgba(244,80,30,0.4))' }} />
+            <circle className="mecha-spinner-core" cx="40" cy="40" r="16" fill={T.primary} style={{ filter: 'drop-shadow(0 0 10px rgba(216,58,0,0.4))' }} />
           </svg>
         </div>
         <div style={{ fontSize: 12, fontWeight: 700, color: T.primary, textTransform: 'uppercase', letterSpacing: '0.14em', marginBottom: 4 }}>{t('splash_powered')}</div>
@@ -707,13 +707,13 @@ export default function PortalReservaWeb() {
   );
 
   if (loading) return (
-    <div style={{ minHeight: '100vh', background: '#f6f1ea', fontFamily: 'Inter,system-ui,sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: '#FFFFFF', fontFamily: 'Inter,system-ui,sans-serif' }}>
       <div style={{ padding: 40, textAlign: 'center' }}>Cargando...</div>
     </div>
   );
 
   if (notFound || !info) return (
-    <div style={{ minHeight: '100vh', background: '#f6f1ea', fontFamily: 'Inter,system-ui,sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: '#FFFFFF', fontFamily: 'Inter,system-ui,sans-serif' }}>
       <div style={{ padding: '44px 24px', textAlign: 'center' }}>
         <div style={{ fontFamily: SERIF, fontSize: 26, color: T.text, marginBottom: 6 }}>{t('notfound_title')}</div>
         <div style={{ fontSize: 14, color: T.textSec }}>{t('notfound_sub')}</div>
@@ -752,36 +752,36 @@ export default function PortalReservaWeb() {
   const sinHuecos = !diasLoading && diasDisp.size > 0 && horas.length === 0;
   const sinHuecoHorizonte = servicioElegido && !diasLoading && diasDisp.size === 0;
 
-  const inputStyle = { width: '100%', padding: '13px 14px', borderRadius: 11, border: '1.5px solid rgba(40,30,24,0.08)', fontSize: 14.5, fontFamily: 'inherit', outline: 'none', background: '#fff', color: '#1c1814' };
+  const inputStyle = { width: '100%', padding: '13px 14px', borderRadius: 11, border: '1.5px solid rgba(0,0,0,0.08)', fontSize: 14.5, fontFamily: 'inherit', outline: 'none', background: '#fff', color: '#1D1D1F' };
   const textareaStyle = { ...inputStyle, minHeight: 58, resize: 'vertical' as const };
-  const errorStyleBox = { padding: '10px 12px', background: T.dangerSoft, border: '1px solid rgba(226,59,52,0.35)', borderRadius: 10, color: T.danger, fontSize: 12.5, marginTop: 14 };
+  const errorStyleBox = { padding: '10px 12px', background: T.dangerSoft, border: '1px solid rgba(215,0,21,0.35)', borderRadius: 10, color: T.danger, fontSize: 12.5, marginTop: 14 };
 
   const ratingBars = barrasDistribucion(resenas?.distribucion, resenas?.total ?? 0);
   return (
-    <div data-screen-label="Portal de reservas" style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', background: '#f6f1ea', fontFamily: 'Inter,system-ui,sans-serif', color: '#1c1814' }}>
-      <header style={{ position: 'sticky', top: 0, zIndex: 30, background: '#fffdfb', borderBottom: '1px solid rgba(40,30,24,0.08)' }}>
+    <div data-screen-label="Portal de reservas" style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', background: '#FFFFFF', fontFamily: 'Inter,system-ui,sans-serif', color: '#1D1D1F' }}>
+      <header style={{ position: 'sticky', top: 0, zIndex: 30, background: '#FFFFFF', borderBottom: '1px solid rgba(0,0,0,0.08)' }}>
         <div style={{ maxWidth: 1360, margin: '0 auto', padding: isMobile ? '12px 20px' : '14px 40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-            <button onClick={volverAtras} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, minWidth: 44, minHeight: 44, borderRadius: 11, background: 'rgba(40,30,24,0.06)', border: 'none', cursor: 'pointer' }} title="Volver a los salones">
+            <button onClick={volverAtras} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, minWidth: 44, minHeight: 44, borderRadius: 11, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }} title="Volver a los salones">
               <Icon name="chevronLeft" size={18} />
             </button>
             <span style={{ display: 'inline-flex', width: 38, height: 38, borderRadius: 11, background: T.primarySoft, alignItems: 'center', justifyContent: 'center' }}><MechaMark size={20} /></span>
             <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: -0.2 }}>{info.negocio.nombre}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#5c5249', whiteSpace: 'nowrap' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#6E6E73', whiteSpace: 'nowrap' }}>
               {resenas && resenas.total > 0 ? (
-                <><IconStarFilled size={14} /> <b style={{ color: '#1c1814' }}>{resenas.media}</b>&nbsp;· {resenas.total} {resenas.total === 1 ? 'reseña' : 'reseñas'}</>
+                <><IconStarFilled size={14} /> <b style={{ color: '#1D1D1F' }}>{resenas.media}</b>&nbsp;· {resenas.total} {resenas.total === 1 ? 'reseña' : 'reseñas'}</>
               ) : null}
             </span>
             {info.negocio.direccion && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#5c5249', whiteSpace: 'nowrap' }}>
-                <Icon name="mapPin" size={14} color="#736658" /> {info.negocio.direccion}
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#6E6E73', whiteSpace: 'nowrap' }}>
+                <Icon name="mapPin" size={14} color="#6E6E73" /> {info.negocio.direccion}
               </span>
             )}
             {info.negocio.telefono && (
-              <a href={`tel:${info.negocio.telefono}`} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 15px', borderRadius: 10, border: '1.5px solid rgba(40,30,24,0.14)', color: '#1c1814', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                <Icon name="phone" size={14} color="#1c1814" /> {info.negocio.telefono}
+              <a href={`tel:${info.negocio.telefono}`} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 15px', borderRadius: 10, border: '1.5px solid rgba(0,0,0,0.14)', color: '#1D1D1F', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                <Icon name="phone" size={14} color="#1D1D1F" /> {info.negocio.telefono}
               </a>
             )}
           </div>
@@ -789,7 +789,7 @@ export default function PortalReservaWeb() {
       </header>
 
       <div data-demo="portal-cabecera" style={{ position: 'relative', height: 236, overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: 'linear-gradient(135deg,#3a2a20 0%,#1c1814 100%)' }}>
+        <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', background: 'linear-gradient(135deg,#3a2a20 0%,#1D1D1F 100%)' }}>
           {/* Foto de fondo elegida por el salon en Ajustes > Portal. Sin ella, degradado de marca. */}
           {info.negocio.fondo_portal_url && <img src={info.negocio.fondo_portal_url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />}
         </div>
@@ -803,11 +803,11 @@ export default function PortalReservaWeb() {
       </div>
 
       <div style={{ maxWidth: 1360, margin: '-30px auto 0', padding: isMobile ? '0 16px 40px' : '0 40px 56px', position: 'relative', zIndex: 2 }}>
-        <div style={{ background: '#fffdfb', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 24, boxShadow: '0 24px 60px rgba(40,30,24,0.12)', padding: isMobile ? 20 : 32 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 24, boxShadow: '0 24px 60px rgba(0,0,0,0.12)', padding: isMobile ? 20 : 32 }}>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 14, marginBottom: 28 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: '#736658', fontWeight: 600 }}>
-              <Icon name="check" size={14} color="#0f9d6b" /> Confirmación inmediata · Sin registro
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: '#6E6E73', fontWeight: 600 }}>
+              <Icon name="check" size={14} color="#1E7F4F" /> Confirmación inmediata · Sin registro
             </div>
           </div>
 
@@ -843,7 +843,7 @@ export default function PortalReservaWeb() {
                       {qBusqueda ? (
                         // Buscando: lista plana de coincidencias, sin acordeon.
                         resultadosBusqueda.length === 0 ? (
-                          <div style={{ padding: '20px 14px', textAlign: 'center', fontSize: 13.5, color: '#736658', background: '#fff', border: `1px solid ${T.border}`, borderRadius: 16 }}>
+                          <div style={{ padding: '20px 14px', textAlign: 'center', fontSize: 13.5, color: '#6E6E73', background: '#fff', border: `1px solid ${T.border}`, borderRadius: 16 }}>
                             No encontramos ningún servicio con «{busqueda}».
                           </div>
                         ) : (
@@ -890,7 +890,7 @@ export default function PortalReservaWeb() {
                                   {tieneSeleccion && !abierta && (
                                     <span style={{ fontSize: 12, fontWeight: 700, color: T.primaryHi, whiteSpace: 'nowrap' }}>1 elegido</span>
                                   )}
-                                  <span style={{ fontSize: 12.5, color: '#736658', flexShrink: 0 }}>{g.servicios.length}</span>
+                                  <span style={{ fontSize: 12.5, color: '#6E6E73', flexShrink: 0 }}>{g.servicios.length}</span>
                                   <span style={{ display: 'inline-flex', flexShrink: 0, transform: abierta ? 'rotate(90deg)' : 'none', transition: 'transform 0.18s ease' }}>
                                     <Icon name="chevronRight" size={16} color={T.textSec} />
                                   </span>
@@ -924,7 +924,7 @@ export default function PortalReservaWeb() {
                         <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontSize: 24, marginBottom: 4 }}>
                           Lo que se suele añadir con esto
                         </div>
-                        <div style={{ fontSize: 13, color: '#736658', marginBottom: 12, lineHeight: 1.5 }}>
+                        <div style={{ fontSize: 13, color: '#6E6E73', marginBottom: 12, lineHeight: 1.5 }}>
                           Si lo añades ahora te guardamos el tiempo necesario. Si no, puede que no dé tiempo a hacerlo el mismo día.
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -962,7 +962,7 @@ export default function PortalReservaWeb() {
                                 </span>
                                 <span style={{ flex: 1, minWidth: 0 }}>
                                   <span style={{ display: 'block', fontSize: 15, fontWeight: 600, color: '#2b2620' }}>{sv.nombre}</span>
-                                  <span style={{ display: 'block', fontSize: 12.5, color: '#736658', marginTop: 2 }}>
+                                  <span style={{ display: 'block', fontSize: 12.5, color: '#6E6E73', marginTop: 2 }}>
                                     +{sv.duracion_min} min
                                     {mostrarPrecioEnLista && sv.precio ? ` · +${sv.precio}€` : ''}
                                   </span>
@@ -986,7 +986,7 @@ export default function PortalReservaWeb() {
                       <div ref={pasoProfRef} data-demo="portal-profesional" style={{ marginBottom: 22, scrollMarginTop: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
                           <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1, textTransform: 'uppercase', color: T.primaryHi }}>2 · Profesional</div>
-                          <button onClick={() => setServicio(null)} style={{ background: 'none', border: 'none', color: '#5c5249', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '10px 12px', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Cambiar servicio</button>
+                          <button onClick={() => setServicio(null)} style={{ background: 'none', border: 'none', color: '#6E6E73', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '10px 12px', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>Cambiar servicio</button>
                         </div>
                         <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontSize: 24, marginBottom: 12 }}>¿Con quién prefieres ir?</div>
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1029,11 +1029,11 @@ export default function PortalReservaWeb() {
                         </div>
 
                         {(sinHuecos || sinHuecoHorizonte) && (
-                          <div style={{ padding: '26px 20px', textAlign: 'center', border: '1px dashed rgba(40,30,24,0.14)', borderRadius: 16, background: '#fbf6f0' }}>
+                          <div style={{ padding: '26px 20px', textAlign: 'center', border: '1px dashed rgba(0,0,0,0.14)', borderRadius: 16, background: '#F5F5F7' }}>
                             <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4, color: T.text }}>
                               {sinHuecoHorizonte ? 'No hay hueco libre en las próximas 3 semanas' : 'Sin huecos disponibles este día'}
                             </div>
-                            <div style={{ fontSize: 13, color: '#5c5249', marginBottom: 14 }}>
+                            <div style={{ fontSize: 13, color: '#6E6E73', marginBottom: 14 }}>
                               {sinHuecoHorizonte ? 'Apúntate a la lista de espera y te avisamos por WhatsApp en cuanto se libere un hueco.' : 'Prueba otro día o apúntate a la lista de espera para avisarte si alguien cancela.'}
                             </div>
                             <button onClick={() => { setWlNombre(nombre); setWlTelefono(telefono); setShowWlModal(true); }} style={{ padding: '10px 20px', borderRadius: 12, background: T.primary, color: '#fff', border: 'none', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.12)' }}>
@@ -1052,7 +1052,7 @@ export default function PortalReservaWeb() {
                               <span style={{ display: 'inline-flex', width: 22, height: 22, borderRadius: 7, background: T.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                                 <Icon name={fr.icon} size={12} color={T.primary} />
                               </span>
-                              <span style={{ fontSize: 12.5, fontWeight: 700, color: '#5c5249' }}>{fr.label}</span>
+                              <span style={{ fontSize: 12.5, fontWeight: 700, color: '#6E6E73' }}>{fr.label}</span>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(84px,1fr))', gap: 7 }}>
                               {fr.items.map(s => {
@@ -1125,19 +1125,19 @@ export default function PortalReservaWeb() {
                         <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontSize: 24, marginBottom: 12 }}>Para confirmar la cita</div>
                         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
                           <label style={{ display: 'block' }}>
-                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 6 }}>Nombre</span>
+                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 6 }}>Nombre</span>
                             <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Tu nombre" style={inputStyle} />
                           </label>
                           <label style={{ display: 'block' }}>
-                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 6 }}>Teléfono</span>
+                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 6 }}>Teléfono</span>
                             <PhoneInput value={telefono} onChange={setTelefono} placeholder="600 000 000" />
                           </label>
                           <label style={{ display: 'block' }}>
-                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 6 }}>Email (opcional)</span>
+                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 6 }}>Email (opcional)</span>
                             <input value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" style={inputStyle} />
                           </label>
                           <label style={{ display: 'block' }}>
-                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 6 }}>Notas (opcional)</span>
+                            <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 6 }}>Notas (opcional)</span>
                             <input value={notas} onChange={e => setNotas(e.target.value)} placeholder="Alergias, preferencias…" style={inputStyle} />
                           </label>
                         </div>
@@ -1160,7 +1160,7 @@ export default function PortalReservaWeb() {
                           <span aria-hidden style={{ flexShrink: 0, marginTop: 1, width: 21, height: 21, borderRadius: 6, border: '2px solid ' + (consent ? T.primary : consentFallo ? T.danger : T.borderHi), background: consent ? T.primary : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             {consent && <Icon name="check" size={14} color="#fff" />}
                           </span>
-                          <span style={{ fontSize: 12.5, color: consentFallo ? T.danger : '#5c5249', lineHeight: 1.45, fontWeight: consentFallo ? 600 : 400 }}>He leído y acepto la política de privacidad. Solo usamos tus datos para gestionar esta cita.</span>
+                          <span style={{ fontSize: 12.5, color: consentFallo ? T.danger : '#6E6E73', lineHeight: 1.45, fontWeight: consentFallo ? 600 : 400 }}>He leído y acepto la política de privacidad. Solo usamos tus datos para gestionar esta cita.</span>
                         </label>
                       </div>
                     )}
@@ -1168,11 +1168,11 @@ export default function PortalReservaWeb() {
 
                   {/* Aside Resumen */}
                   <div style={{ position: 'sticky', top: 88, width: isMobile ? '100%' : 340, flexShrink: 0 }}>
-                    <div style={{ background: '#fbf6f0', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 18, padding: 20 }}>
+                    <div style={{ background: '#F5F5F7', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 18, padding: 20 }}>
                       <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 14 }}>Resumen de tu reserva</div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                          <span style={{ fontSize: 12.5, color: '#736658' }}>{extras.length > 0 ? 'Servicios' : 'Servicio'}</span>
+                          <span style={{ fontSize: 12.5, color: '#6E6E73' }}>{extras.length > 0 ? 'Servicios' : 'Servicio'}</span>
                           <span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>
                             {servicio
                               ? [servicio.nombre, ...extras.map((e) => e.nombre)].join(' + ')
@@ -1184,34 +1184,34 @@ export default function PortalReservaWeb() {
                             le cuadra la tarde. */}
                         {extras.length > 0 && (
                           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                            <span style={{ fontSize: 12.5, color: '#736658' }}>Duración</span>
+                            <span style={{ fontSize: 12.5, color: '#6E6E73' }}>Duración</span>
                             <span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{duracionTotal} min</span>
                           </div>
                         )}
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                          <span style={{ fontSize: 12.5, color: '#736658' }}>Profesional</span><span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{servicioElegido ? (profSel ? profSel.nombre : 'Cualquiera disponible') : '—'}</span>
+                          <span style={{ fontSize: 12.5, color: '#6E6E73' }}>Profesional</span><span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{servicioElegido ? (profSel ? profSel.nombre : 'Cualquiera disponible') : '—'}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                          <span style={{ fontSize: 12.5, color: '#736658' }}>Fecha</span><span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{slotElegido ? capFirst(fmtFechaLarga(new Date(slotSel!.slot), loc)) : '—'}</span>
+                          <span style={{ fontSize: 12.5, color: '#6E6E73' }}>Fecha</span><span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{slotElegido ? capFirst(fmtFechaLarga(new Date(slotSel!.slot), loc)) : '—'}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                          <span style={{ fontSize: 12.5, color: '#736658' }}>Hora</span><span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{slotElegido ? `${fmtHora(slotSel!.slot, loc)} · ${slotSel!.profesional_nombre.split(' ')[0]}` : '—'}</span>
+                          <span style={{ fontSize: 12.5, color: '#6E6E73' }}>Hora</span><span style={{ fontSize: 13, fontWeight: 700, textAlign: 'right' }}>{slotElegido ? `${fmtHora(slotSel!.slot, loc)} · ${slotSel!.profesional_nombre.split(' ')[0]}` : '—'}</span>
                         </div>
                       </div>
                       {(mostrarPrecioResumen && servicio) && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(40,30,24,0.08)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(0,0,0,0.08)' }}>
                           <span style={{ fontSize: 13.5, fontWeight: 700 }}>Total</span><span style={{ fontSize: 19, fontWeight: 800 }}>{precioTotal}€</span>
                         </div>
                       )}
                       {error && <div style={errorStyleBox}>{error}</div>}
                       <button onClick={confirmar} disabled={ctaDisabled || enviando} style={{ width: '100%', marginTop: 18, padding: '14px 16px', borderRadius: 13, border: 'none', background: ctaDisabled ? T.borderHi : FIRE, color: ctaDisabled ? T.textTer : '#fff', fontSize: 15, fontWeight: 800, cursor: ctaDisabled ? 'default' : 'pointer', boxShadow: ctaDisabled ? 'none' : '0 12px 26px rgba(0,0,0,0.18)' }}>{enviando ? 'Confirmando...' : 'Confirmar reserva'}</button>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 16 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#5c5249' }}><Icon name="check" size={13} color="#0f9d6b" /> Confirmación inmediata por WhatsApp</div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#5c5249' }}><Icon name="check" size={13} color="#0f9d6b" /> Cancelación gratuita hasta 24h antes</div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#5c5249' }}><Icon name="check" size={13} color="#0f9d6b" /> {(servicio?.prepago || extras.some((e) => e.prepago)) ? 'Se requerirá señal de reserva' : 'Pago en el salón el día de la cita'}</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6E6E73' }}><Icon name="check" size={13} color="#1E7F4F" /> Confirmación inmediata por WhatsApp</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6E6E73' }}><Icon name="check" size={13} color="#1E7F4F" /> Cancelación gratuita hasta 24h antes</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6E6E73' }}><Icon name="check" size={13} color="#1E7F4F" /> {(servicio?.prepago || extras.some((e) => e.prepago)) ? 'Se requerirá señal de reserva' : 'Pago en el salón el día de la cita'}</div>
                       </div>
                     </div>
-                    <button onClick={() => { setWlNombre(nombre); setWlTelefono(telefono); setShowWlModal(true); }} style={{ width: '100%', marginTop: 12, padding: '13px 14px', borderRadius: 14, border: `1px dashed ${T.primary}`, background: T.primarySoft, color: '#1c1814', fontSize: 13, fontWeight: 700, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                    <button onClick={() => { setWlNombre(nombre); setWlTelefono(telefono); setShowWlModal(true); }} style={{ width: '100%', marginTop: 12, padding: '13px 14px', borderRadius: 14, border: `1px dashed ${T.primary}`, background: T.primarySoft, color: '#1D1D1F', fontSize: 13, fontWeight: 700, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                       <span style={{ minWidth: 0 }}>¿No te encaja ninguna hora? Únete a la lista de espera</span>
                       <Icon name="chevronRight" size={16} color={T.primaryHi} />
                     </button>
@@ -1223,25 +1223,25 @@ export default function PortalReservaWeb() {
                 <div ref={exitoRef} style={{ textAlign: 'center', padding: '20px 0 4px' }}>
                   <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
                     <span style={{ position: 'absolute', width: 84, height: 84, borderRadius: '50%', background: T.primarySoft, animation: 'rpRing 1.8s ease-out infinite' }} />
-                    <span style={{ position: 'relative', display: 'inline-flex', width: 84, height: 84, borderRadius: '50%', background: '#fff', border: '1px solid rgba(40,30,24,0.08)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(244,80,30,0.22)' }}>
+                    <span style={{ position: 'relative', display: 'inline-flex', width: 84, height: 84, borderRadius: '50%', background: '#fff', border: '1px solid rgba(0,0,0,0.08)', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(216,58,0,0.22)' }}>
                       <Icon name="check" size={36} color={T.primary} />
                     </span>
                   </div>
                   <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontSize: 34, marginBottom: 8 }}>¡Reserva confirmada!</div>
-                  <div style={{ maxWidth: 420, margin: '0 auto 20px', fontSize: 15, color: '#5c5249', lineHeight: 1.5 }}>Te esperamos {capFirst(fmtFechaLarga(new Date(slotSel!.slot), loc))} a las {fmtHora(slotSel!.slot, loc)}. Hemos enviado la confirmación por WhatsApp.</div>
-                  <div style={{ maxWidth: 420, margin: '0 auto 20px', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 16, overflow: 'hidden', textAlign: 'left' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '13px 16px', borderBottom: '1px solid rgba(40,30,24,0.08)' }}><span style={{ fontSize: 12.5, color: '#736658' }}>{extras.length > 0 ? 'Servicios' : 'Servicio'}</span><span style={{ fontSize: 13.5, fontWeight: 700, textAlign: 'right' }}>{[servicio!.nombre, ...extras.map((e) => e.nombre)].join(' + ')}{extras.length > 0 ? ` · ${duracionTotal} min` : ''}</span></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '13px 16px', borderBottom: '1px solid rgba(40,30,24,0.08)' }}><span style={{ fontSize: 12.5, color: '#736658' }}>Profesional</span><span style={{ fontSize: 13.5, fontWeight: 700 }}>{slotSel!.profesional_nombre}</span></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '13px 16px' }}><span style={{ fontSize: 12.5, color: '#736658' }}>Cuándo</span><span style={{ fontSize: 13.5, fontWeight: 700 }}>{capFirst(fmtFechaLarga(new Date(slotSel!.slot), loc))} a las {fmtHora(slotSel!.slot, loc)}</span></div>
+                  <div style={{ maxWidth: 420, margin: '0 auto 20px', fontSize: 15, color: '#6E6E73', lineHeight: 1.5 }}>Te esperamos {capFirst(fmtFechaLarga(new Date(slotSel!.slot), loc))} a las {fmtHora(slotSel!.slot, loc)}. Hemos enviado la confirmación por WhatsApp.</div>
+                  <div style={{ maxWidth: 420, margin: '0 auto 20px', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, overflow: 'hidden', textAlign: 'left' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '13px 16px', borderBottom: '1px solid rgba(0,0,0,0.08)' }}><span style={{ fontSize: 12.5, color: '#6E6E73' }}>{extras.length > 0 ? 'Servicios' : 'Servicio'}</span><span style={{ fontSize: 13.5, fontWeight: 700, textAlign: 'right' }}>{[servicio!.nombre, ...extras.map((e) => e.nombre)].join(' + ')}{extras.length > 0 ? ` · ${duracionTotal} min` : ''}</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '13px 16px', borderBottom: '1px solid rgba(0,0,0,0.08)' }}><span style={{ fontSize: 12.5, color: '#6E6E73' }}>Profesional</span><span style={{ fontSize: 13.5, fontWeight: 700 }}>{slotSel!.profesional_nombre}</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '13px 16px' }}><span style={{ fontSize: 12.5, color: '#6E6E73' }}>Cuándo</span><span style={{ fontSize: 13.5, fontWeight: 700 }}>{capFirst(fmtFechaLarga(new Date(slotSel!.slot), loc))} a las {fmtHora(slotSel!.slot, loc)}</span></div>
                   </div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: 'rgba(15,157,107,0.1)', borderRadius: 999, fontSize: 12, fontWeight: 700, color: '#0f9d6b', margin: '0 auto 16px' }}>
-                    <Icon name="check" size={14} color="#0f9d6b" /> Confirmación enviada por WhatsApp
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: 'rgba(30,127,79,0.1)', borderRadius: 999, fontSize: 12, fontWeight: 700, color: '#1E7F4F', margin: '0 auto 16px' }}>
+                    <Icon name="check" size={14} color="#1E7F4F" /> Confirmación enviada por WhatsApp
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 320, margin: '0 auto' }}>
-                    <a href={gcalLink(nombreVisita, info.negocio.nombre || 'tu salon', slotSel!.slot, duracionTotal, info.negocio.direccion)} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px 16px', borderRadius: 14, background: '#fff', border: '1.5px solid rgba(40,30,24,0.1)', color: '#1c1814', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+                    <a href={gcalLink(nombreVisita, info.negocio.nombre || 'tu salon', slotSel!.slot, duracionTotal, info.negocio.direccion)} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px 16px', borderRadius: 14, background: '#fff', border: '1.5px solid rgba(0,0,0,0.1)', color: '#1D1D1F', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
                       <Icon name="calendar" size={16} color={T.primary} /> Añadir a Google Calendar
                     </a>
-                    <button onClick={() => appleCalendarDownload(nombreVisita, info.negocio.nombre || 'tu salon', slotSel!.slot, duracionTotal, info.negocio.direccion)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px 16px', borderRadius: 14, background: '#fff', border: '1.5px solid rgba(40,30,24,0.1)', color: '#1c1814', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                    <button onClick={() => appleCalendarDownload(nombreVisita, info.negocio.nombre || 'tu salon', slotSel!.slot, duracionTotal, info.negocio.direccion)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px 16px', borderRadius: 14, background: '#fff', border: '1.5px solid rgba(0,0,0,0.1)', color: '#1D1D1F', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
                       <Icon name="calendar" size={16} color={T.primary} /> Añadir a Apple Calendar
                     </button>
                     {resultado?.cita_id && (
@@ -1253,7 +1253,7 @@ export default function PortalReservaWeb() {
                         y solo si ella decide bajar: nunca arrastrandola sin avisar. */}
                     <button
                       onClick={() => { setShowReviewForm(true); requestAnimationFrame(() => reviewsRef.current?.scrollIntoView({ behavior: 'smooth' })); }}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px 16px', borderRadius: 14, background: '#fff', border: '1.5px solid rgba(40,30,24,0.1)', color: '#1c1814', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '13px 16px', borderRadius: 14, background: '#fff', border: '1.5px solid rgba(0,0,0,0.1)', color: '#1D1D1F', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
                     >
                       <Icon name="edit" size={16} color={T.primary} /> ¿Ya nos conoces? Déjanos tu opinión
                     </button>
@@ -1278,11 +1278,11 @@ export default function PortalReservaWeb() {
           </div>
 
           {showReviewForm && !reviewSubmitted && (
-            <div style={{ background: '#fffdfb', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 20, padding: 22, marginBottom: 22 }}>
+            <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 20, padding: 22, marginBottom: 22 }}>
               <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontWeight: 800, fontSize: 19, marginBottom: 14 }}>Cuéntanos tu experiencia</div>
               <div style={{ border: `1.5px solid ${T.primary}`, background: T.primarySoft, borderRadius: 14, padding: '14px 16px', marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
-                  <span style={{ fontSize: 13, color: '#5c5249' }}>¿Cómo calificarías tu experiencia?</span>
+                  <span style={{ fontSize: 13, color: '#6E6E73' }}>¿Cómo calificarías tu experiencia?</span>
                   <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: T.primaryHi, whiteSpace: 'nowrap', flexShrink: 0 }}>Obligatorio</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -1296,24 +1296,24 @@ export default function PortalReservaWeb() {
                   {rPuntuacion > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: T.primaryHi }}>{['', 'Lo siento', 'Mejorable', 'Bien', 'Muy bien', '¡Excelente!'][rPuntuacion]}</span>}
                 </div>
               </div>
-              <div style={{ border: '1.5px dashed rgba(40,30,24,0.16)', background: 'rgba(40,30,24,0.02)', borderRadius: 14, padding: 16, marginBottom: 16 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: '#736658', marginBottom: 12 }}>Opcional</div>
+              <div style={{ border: '1.5px dashed rgba(0,0,0,0.16)', background: 'rgba(0,0,0,0.02)', borderRadius: 14, padding: 16, marginBottom: 16 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: '#6E6E73', marginBottom: 12 }}>Opcional</div>
                 <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12, marginBottom: 10 }}>
                   <div>
-                    <span style={{ display: 'block', fontSize: 11.5, color: '#736658', marginBottom: 5 }}>Trato recibido</span>
+                    <span style={{ display: 'block', fontSize: 11.5, color: '#6E6E73', marginBottom: 5 }}>Trato recibido</span>
                     <div style={{ display: 'flex', gap: 4 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRTrato(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rTrato ? <IconStarFilled size={20} /> : <IconStarOutline size={20} />}</button>)}</div>
                   </div>
                   <div>
-                    <span style={{ display: 'block', fontSize: 11.5, color: '#736658', marginBottom: 5 }}>Limpieza y productos</span>
+                    <span style={{ display: 'block', fontSize: 11.5, color: '#6E6E73', marginBottom: 5 }}>Limpieza y productos</span>
                     <div style={{ display: 'flex', gap: 4 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRProductos(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rProductos ? <IconStarFilled size={20} /> : <IconStarOutline size={20} />}</button>)}</div>
                   </div>
                 </div>
                 <label style={{ display: 'block', marginBottom: 14 }}>
-                  <span style={{ display: 'block', fontSize: 11.5, color: '#736658', marginBottom: 5 }}>¿Algo que destacar del salón?</span>
+                  <span style={{ display: 'block', fontSize: 11.5, color: '#6E6E73', marginBottom: 5 }}>¿Algo que destacar del salón?</span>
                   <textarea value={rComentario} onChange={e => setRComentario(e.target.value)} placeholder="¿Qué destacarías de tu experiencia?" style={textareaStyle}></textarea>
                 </label>
-                <div style={{ borderTop: '1px solid rgba(40,30,24,0.06)', paddingTop: 12, marginBottom: 14 }}>
-                  <span style={{ display: 'block', fontSize: 11.5, color: '#736658', marginBottom: 6 }}>¿Quién te atendió?</span>
+                <div style={{ borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: 12, marginBottom: 14 }}>
+                  <span style={{ display: 'block', fontSize: 11.5, color: '#6E6E73', marginBottom: 6 }}>¿Quién te atendió?</span>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
                     {[{ id: '', nombre: 'Prefiero no decirlo' }, ...info.profesionales].map(pr => {
                       const sel = rProfesionalId === pr.id;
@@ -1322,23 +1322,23 @@ export default function PortalReservaWeb() {
                   </div>
                   {rProfesionalId && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 11.5, color: '#736658' }}>Su atención:</span>
+                      <span style={{ fontSize: 11.5, color: '#6E6E73' }}>Su atención:</span>
                       <div style={{ display: 'flex', gap: 4 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRProfesionalPuntuacion(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rProfesionalPuntuacion ? <IconStarFilled size={22} /> : <IconStarOutline size={22} />}</button>)}</div>
                     </div>
                   )}
                 </div>
-                <div style={{ borderTop: '1px solid rgba(40,30,24,0.06)', paddingTop: 12 }}>
+                <div style={{ borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                    <span style={{ fontSize: 11.5, color: '#736658', whiteSpace: 'nowrap', flexShrink: 0 }}>Reserva online:</span>
+                    <span style={{ fontSize: 11.5, color: '#6E6E73', whiteSpace: 'nowrap', flexShrink: 0 }}>Reserva online:</span>
                     <div style={{ display: 'flex', gap: 4 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaPuntuacion(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaPuntuacion ? <IconStarFilled size={24} /> : <IconStarOutline size={24} />}</button>)}</div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, background: 'rgba(40,30,24,0.02)', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 10, padding: '9px 12px', marginBottom: 12 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 11.5, color: '#736658' }}>Facilidad</span><div style={{ display: 'flex', gap: 3 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaFacilidad(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaFacilidad ? <IconStarFilled size={16} /> : <IconStarOutline size={16} />}</button>)}</div></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 11.5, color: '#736658' }}>Disponibilidad</span><div style={{ display: 'flex', gap: 3 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaDisponibilidad(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaDisponibilidad ? <IconStarFilled size={16} /> : <IconStarOutline size={16} />}</button>)}</div></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 11.5, color: '#736658' }}>Rapidez y pago</span><div style={{ display: 'flex', gap: 3 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaPagos(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaPagos ? <IconStarFilled size={16} /> : <IconStarOutline size={16} />}</button>)}</div></div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, background: 'rgba(0,0,0,0.02)', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 10, padding: '9px 12px', marginBottom: 12 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 11.5, color: '#6E6E73' }}>Facilidad</span><div style={{ display: 'flex', gap: 3 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaFacilidad(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaFacilidad ? <IconStarFilled size={16} /> : <IconStarOutline size={16} />}</button>)}</div></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 11.5, color: '#6E6E73' }}>Disponibilidad</span><div style={{ display: 'flex', gap: 3 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaDisponibilidad(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaDisponibilidad ? <IconStarFilled size={16} /> : <IconStarOutline size={16} />}</button>)}</div></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontSize: 11.5, color: '#6E6E73' }}>Rapidez y pago</span><div style={{ display: 'flex', gap: 3 }}>{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRMechaPagos(n)} style={{ background: 'none', border: 'none', padding: 1, cursor: 'pointer' }}>{n <= rMechaPagos ? <IconStarFilled size={16} /> : <IconStarOutline size={16} />}</button>)}</div></div>
                   </div>
                   <label style={{ display: 'block', marginBottom: 12 }}>
-                    <span style={{ display: 'block', fontSize: 11.5, color: '#736658', marginBottom: 5 }}>¿Qué mejorarías del sistema de reserva?</span>
+                    <span style={{ display: 'block', fontSize: 11.5, color: '#6E6E73', marginBottom: 5 }}>¿Qué mejorarías del sistema de reserva?</span>
                     <textarea value={rMechaMejora} onChange={e => setRMechaMejora(e.target.value)} placeholder="Sugerencias…" style={textareaStyle}></textarea>
                   </label>
                   <input value={rNombre} onChange={e => setRNombre(e.target.value)} placeholder="Tu nombre (opcional, se mostrará públicamente)" style={inputStyle} />
@@ -1347,53 +1347,53 @@ export default function PortalReservaWeb() {
               {rError && <div style={errorStyleBox}>{rError}</div>}
               <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
                 <button onClick={submitReview} style={{ padding: '14px 16px', borderRadius: 13, border: 'none', background: FIRE, color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', flex: 1 }}>Enviar reseña</button>
-                <button onClick={() => setShowReviewForm(false)} style={{ padding: '14px 18px', borderRadius: 13, border: '1.5px solid rgba(40,30,24,0.14)', background: '#fff', color: '#5c5249', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>Cancelar</button>
+                <button onClick={() => setShowReviewForm(false)} style={{ padding: '14px 18px', borderRadius: 13, border: '1.5px solid rgba(0,0,0,0.14)', background: '#fff', color: '#6E6E73', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>Cancelar</button>
               </div>
             </div>
           )}
 
           {showReviewForm && reviewSubmitted && (
-            <div style={{ background: '#fffdfb', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 20, padding: '30px 26px', marginBottom: 22, textAlign: 'center' }}>
+            <div style={{ background: '#FFFFFF', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 20, padding: '30px 26px', marginBottom: 22, textAlign: 'center' }}>
               <span style={{ display: 'inline-flex', width: 52, height: 52, borderRadius: '50%', background: T.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                 <IconStarFilled size={24} color={T.primary} />
               </span>
               <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontWeight: 800, fontSize: 19, marginBottom: 5 }}>¡Gracias por tu opinión!</div>
-              <div style={{ fontSize: 13, color: '#5c5249' }}>Nos ayuda muchísimo a mejorar el servicio.</div>
+              <div style={{ fontSize: 13, color: '#6E6E73' }}>Nos ayuda muchísimo a mejorar el servicio.</div>
             </div>
           )}
 
           {resenas && resenas.total > 0 && (
           <ResponsiveGrid mobile="minmax(0,1fr)" desktop="260px minmax(0,1fr)" gap={24} style={{ alignItems: 'start' }}>
-            <div style={{ background: '#fbf6f0', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 18, padding: 20 }}>
+            <div style={{ background: '#F5F5F7', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 18, padding: 20 }}>
               <div style={{ fontFamily: 'Inter,system-ui,sans-serif', fontWeight: 800, fontSize: 34, lineHeight: 1 }}>{resenas.media}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 3, margin: '8px 0 4px' }}>
                 {[1, 2, 3, 4, 5].map(n => <IconStarFilled key={n} size={15} />)}
               </div>
-              <div style={{ fontSize: 12, color: '#736658', marginBottom: 14 }}>{resenas.total} {resenas.total === 1 ? 'reseña' : 'reseñas'}</div>
+              <div style={{ fontSize: 12, color: '#6E6E73', marginBottom: 14 }}>{resenas.total} {resenas.total === 1 ? 'reseña' : 'reseñas'}</div>
               {ratingBars.map(rb => (
                 <div key={rb.star} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                  <span style={{ fontSize: 11, color: '#736658', width: 10 }}>{rb.star}</span>
-                  <div style={{ flex: 1, height: 6, borderRadius: 99, background: 'rgba(40,30,24,0.08)', overflow: 'hidden' }}><div style={{ height: '100%', borderRadius: 99, background: '#e08a00', width: rb.pct + '%' }}></div></div>
+                  <span style={{ fontSize: 11, color: '#6E6E73', width: 10 }}>{rb.star}</span>
+                  <div style={{ flex: 1, height: 6, borderRadius: 99, background: 'rgba(0,0,0,0.08)', overflow: 'hidden' }}><div style={{ height: '100%', borderRadius: 99, background: '#B25000', width: rb.pct + '%' }}></div></div>
                 </div>
               ))}
             </div>
             <ResponsiveGrid mobile="minmax(0,1fr)" desktop="repeat(auto-fill,minmax(240px,1fr))" gap={12}>
               {resenas.ultimas.map((r, i) => (
-                <div key={i} style={{ background: '#fff', border: '1px solid rgba(40,30,24,0.08)', borderRadius: 16, padding: 15 }}>
+                <div key={i} style={{ background: '#fff', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 16, padding: 15 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 8 }}>
                     <span style={{ display: 'inline-flex', width: 34, height: 34, borderRadius: '50%', background: T.primarySoft, color: T.primaryHi, alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>{(r.autor || 'A')[0].toUpperCase()}</span>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontSize: 13, fontWeight: 700 }}>{r.autor || 'Anónimo'}</div>
-                      <div style={{ fontSize: 11, color: '#736658' }}>{[r.servicio, fmtFechaRelativa(r.fecha, loc)].filter(Boolean).join(' · ')}</div>
+                      <div style={{ fontSize: 11, color: '#6E6E73' }}>{[r.servicio, fmtFechaRelativa(r.fecha, loc)].filter(Boolean).join(' · ')}</div>
                     </div>
-                    {r.verificada && <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 800, color: '#0f9d6b', background: 'rgba(15,157,107,0.08)', borderRadius: 6, padding: '2px 6px' }}>Verificada</span>}
+                    {r.verificada && <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 800, color: '#1E7F4F', background: 'rgba(30,127,79,0.08)', borderRadius: 6, padding: '2px 6px' }}>Verificada</span>}
                   </div>
-                  <div style={{ display: 'flex', gap: 2, marginBottom: 7 }}>{[1,2,3,4,5].map(n => <IconStarFilled key={n} size={12} color={n <= Math.round(r.puntuacion) ? undefined : 'rgba(40,30,24,0.15)'} />)}</div>
-                  {r.profesional && <div style={{ fontSize: 11, color: '#736658', marginBottom: 6 }}>Atendido por <b style={{ color: '#3a332c' }}>{r.profesional}</b>{r.profesional_puntuacion ? ` · ${r.profesional_puntuacion}/5` : ''}</div>}
+                  <div style={{ display: 'flex', gap: 2, marginBottom: 7 }}>{[1,2,3,4,5].map(n => <IconStarFilled key={n} size={12} color={n <= Math.round(r.puntuacion) ? undefined : 'rgba(0,0,0,0.15)'} />)}</div>
+                  {r.profesional && <div style={{ fontSize: 11, color: '#6E6E73', marginBottom: 6 }}>Atendido por <b style={{ color: '#3a332c' }}>{r.profesional}</b>{r.profesional_puntuacion ? ` · ${r.profesional_puntuacion}/5` : ''}</div>}
                   {subNotas(r).length > 0 && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 7 }}>
                       {subNotas(r).map(sn => (
-                        <span key={sn.etiqueta} style={{ fontSize: 10.5, color: '#736658', background: 'rgba(40,30,24,0.04)', borderRadius: 6, padding: '2px 6px' }}>{sn.etiqueta}: {sn.valor}/5</span>
+                        <span key={sn.etiqueta} style={{ fontSize: 10.5, color: '#6E6E73', background: 'rgba(0,0,0,0.04)', borderRadius: 6, padding: '2px 6px' }}>{sn.etiqueta}: {sn.valor}/5</span>
                       ))}
                     </div>
                   )}
@@ -1406,10 +1406,10 @@ export default function PortalReservaWeb() {
         </div>
       </div>
 
-      <div style={{ textAlign: 'center', fontSize: 11.5, color: '#736658', marginTop: 18 }}>Reservas gestionadas por <b style={{ color: '#c0260a' }}>{info.negocio.nombre}</b></div>
+      <div style={{ textAlign: 'center', fontSize: 11.5, color: '#6E6E73', marginTop: 18 }}>Reservas gestionadas por <b style={{ color: '#B53000' }}>{info.negocio.nombre}</b></div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 8, paddingBottom: 40 }}>
-        <IconStarFilled size={12} color="#f4501e" />
-        <span style={{ fontSize: 11, color: '#736658' }}>Con <b style={{ color: '#f4501e' }}>mecha</b></span>
+        <IconStarFilled size={12} color="#D83A00" />
+        <span style={{ fontSize: 11, color: '#6E6E73' }}>Con <b style={{ color: '#D83A00' }}>mecha</b></span>
       </div>
 
       <ConsentBanner onAccept={() => { giveConsent(); setAnalyticsConsent(true); }} onReject={() => { withdrawConsent(); setAnalyticsConsent(false); }} />
@@ -1460,14 +1460,14 @@ export default function PortalReservaWeb() {
                 } finally { setWlEnviando(false); }
               }}>
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 4 }}>Alcance del aviso</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 4 }}>Alcance del aviso</label>
                   <select value={wlRango} onChange={(e) => setWlRango(e.target.value as any)} style={inputStyle}>
                     <option value="semanal">Cualquier día de las próximas 2 semanas (Global)</option>
                     <option value="dia">Solo este día específico ({fecha ? fecha.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' }) : ''})</option>
                   </select>
                 </div>
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 4 }}>Preferencia horaria</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 4 }}>Preferencia horaria</label>
                   <select value={wlFranja} onChange={(e) => setWlFranja(e.target.value as any)} style={inputStyle}>
                     <option value="cualquiera">Cualquier hora</option>
                     <option value="manana">Mañana</option>
@@ -1475,16 +1475,16 @@ export default function PortalReservaWeb() {
                   </select>
                 </div>
                 <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 4 }}>Tu nombre</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 4 }}>Tu nombre</label>
                   <input value={wlNombre} onChange={e => setWlNombre(e.target.value)} placeholder="Nombre" style={inputStyle} />
                 </div>
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5c5249', marginBottom: 4 }}>Tu teléfono WhatsApp</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6E6E73', marginBottom: 4 }}>Tu teléfono WhatsApp</label>
                   <PhoneInput value={wlTelefono} onChange={setWlTelefono} placeholder="600 000 000" />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 16, cursor: 'pointer' }}>
                   <input type="checkbox" checked={wlConsent} onChange={e => setWlConsent(e.target.checked)} style={{ marginTop: 2 }} />
-                  <span style={{ fontSize: 12, color: '#5c5249', lineHeight: 1.4 }}>Acepto la política de privacidad para que me contacten sobre esta solicitud.</span>
+                  <span style={{ fontSize: 12, color: '#6E6E73', lineHeight: 1.4 }}>Acepto la política de privacidad para que me contacten sobre esta solicitud.</span>
                 </label>
                 {wlError && <div style={{ fontSize: 12.5, color: '#dc2626', marginBottom: 12 }}>{wlError}</div>}
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>

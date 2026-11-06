@@ -79,24 +79,24 @@ const PANEL_STYLES = `
   @keyframes chispaTabIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
   @keyframes chispaDot { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1); } }
   @keyframes chispaOrbFloat {
-    0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 10px 28px rgba(244,80,30,0.45), 0 0 18px rgba(255,140,66,0.3); }
-    50% { transform: translateY(-5px) scale(1.05); box-shadow: 0 18px 36px rgba(244,80,30,0.65), 0 0 28px rgba(255,140,66,0.5); }
+    0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 10px 28px rgba(216,58,0,0.45), 0 0 18px rgba(255,140,66,0.3); }
+    50% { transform: translateY(-5px) scale(1.05); box-shadow: 0 18px 36px rgba(216,58,0,0.65), 0 0 28px rgba(255,140,66,0.5); }
   }
   @keyframes chispaPulseRing {
     0% { transform: scale(0.9); opacity: 0.8; }
     100% { transform: scale(1.55); opacity: 0; }
   }
   @keyframes chispaThinkingOrb {
-    0% { transform: rotate(0deg) scale(0.96); box-shadow: 0 0 14px rgba(244,80,30,0.5), inset 0 0 10px rgba(255,255,255,0.7); }
-    50% { transform: rotate(180deg) scale(1.12); box-shadow: 0 0 28px rgba(244,80,30,0.9), inset 0 0 18px rgba(255,255,255,0.95); }
-    100% { transform: rotate(360deg) scale(0.96); box-shadow: 0 0 14px rgba(244,80,30,0.5), inset 0 0 10px rgba(255,255,255,0.7); }
+    0% { transform: rotate(0deg) scale(0.96); box-shadow: 0 0 14px rgba(216,58,0,0.5), inset 0 0 10px rgba(255,255,255,0.7); }
+    50% { transform: rotate(180deg) scale(1.12); box-shadow: 0 0 28px rgba(216,58,0,0.9), inset 0 0 18px rgba(255,255,255,0.95); }
+    100% { transform: rotate(360deg) scale(0.96); box-shadow: 0 0 14px rgba(216,58,0,0.5), inset 0 0 10px rgba(255,255,255,0.7); }
   }
   @keyframes chispaLogoGlow {
-    0%, 100% { box-shadow: 0 0 8px 2px rgba(244,80,30,0.28), 0 0 18px 4px rgba(255,140,66,0.14); }
-    50% { box-shadow: 0 0 14px 4px rgba(244,80,30,0.42), 0 0 28px 8px rgba(255,140,66,0.22); }
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(216,58,0,0.28), 0 0 18px 4px rgba(255,140,66,0.14); }
+    50% { box-shadow: 0 0 14px 4px rgba(216,58,0,0.42), 0 0 28px 8px rgba(255,140,66,0.22); }
   }
   @keyframes chispaTypewriter { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes chispaStatusPulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(15,157,107,0.14); } 50% { box-shadow: 0 0 0 3px rgba(15,157,107,0.28), 0 0 6px rgba(15,157,107,0.4); } }
+  @keyframes chispaStatusPulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(30,127,79,0.14); } 50% { box-shadow: 0 0 0 3px rgba(30,127,79,0.28), 0 0 6px rgba(30,127,79,0.4); } }
   .chispa-status-dot { animation: chispaStatusPulse 2.4s ease-in-out infinite; }
   @keyframes chispaMicPulso { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
   .chispa-mic-pulso { animation: chispaMicPulso 1.4s ease-in-out infinite; }
@@ -111,9 +111,9 @@ const PANEL_STYLES = `
   .chispa-thinking-orb { animation: chispaThinkingOrb 2.2s ease-in-out infinite; }
   .chispa-logo-badge { animation: chispaLogoGlow 3s ease-in-out infinite; }
   .chispa-typewriter-word { display: inline; animation: chispaTypewriter 0.18s ease-out both; }
-  .chispa-text-bubble strong, .chispa-text-bubble b { font-weight: 700; color: #1c1814; }
+  .chispa-text-bubble strong, .chispa-text-bubble b { font-weight: 700; color: #1D1D1F; }
   .chispa-text-bubble em, .chispa-text-bubble i { font-style: italic; }
-  .chispa-text-bubble code { background: rgba(40,30,24,0.06); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-family: monospace; }
+  .chispa-text-bubble code { background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-family: monospace; }
   .chispa-text-bubble ul, .chispa-text-bubble ol { margin: 4px 0; padding-left: 18px; }
   .chispa-text-bubble li { margin-bottom: 2px; }
   .chispa-widescreen-grid { display: flex; flex-direction: row; height: 100%; width: 100%; }
@@ -1450,12 +1450,12 @@ export default function ChispaPanel({
             style={{
               width: 56, height: 56, borderRadius: '50%', border: 'none',
               background: T.fireGradient, color: '#fff',
-              boxShadow: '0 12px 32px rgba(244, 80, 30, 0.45), 0 0 20px rgba(255, 140, 66, 0.35)',
+              boxShadow: '0 12px 32px rgba(216,58,0, 0.45), 0 0 20px rgba(255, 140, 66, 0.35)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               position: 'relative', outline: 'none',
             }}
           >
-            <span className="chispa-pulse-ring" style={{ position: 'absolute', inset: -4, borderRadius: '50%', border: '2px solid rgba(244,80,30,0.6)', pointerEvents: 'none' }} />
+            <span className="chispa-pulse-ring" style={{ position: 'absolute', inset: -4, borderRadius: '50%', border: '2px solid rgba(216,58,0,0.6)', pointerEvents: 'none' }} />
             <IconoRayo size={26} color="#fff" />
           </button>
         </div>
@@ -1700,7 +1700,7 @@ export default function ChispaPanel({
                           borderRadius: primeroDelGrupo ? '18px 18px 4px 18px' : '18px 4px 4px 18px',
                           background: T.fireGradient, fontSize: 13.5, color: '#fff', lineHeight: 1.5,
                           wordBreak: 'break-word', whiteSpace: 'pre-wrap',
-                          boxShadow: '0 4px 12px rgba(244, 80, 30, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
+                          boxShadow: '0 4px 12px rgba(216,58,0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
                         }}>
                           {msg.content}
                         </div>
@@ -1765,7 +1765,7 @@ export default function ChispaPanel({
                       {tipCarga ? (
                         <div style={{
                           marginTop: 4, padding: '10px 14px', borderRadius: 12,
-                          background: 'rgba(244,80,30,0.06)', border: `1px solid rgba(244,80,30,0.18)`,
+                          background: 'rgba(216,58,0,0.06)', border: `1px solid rgba(216,58,0,0.18)`,
                           fontSize: 12, color: T.textSecondary, lineHeight: 1.45,
                           display: 'flex', flexDirection: 'column', gap: 3
                         }}>
@@ -1900,7 +1900,7 @@ export default function ChispaPanel({
                    <button className="btn-interactive" onClick={() => setImagenB64(null)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: T.danger, fontSize: '12px', fontWeight: 700 }}>Quitar</button>
                 </div>
               )}
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', background: '#fff', border: `1px solid ${hayAccionPendiente ? T.border : 'rgba(40,30,24,0.08)'}`, borderRadius: 24, padding: '8px 8px 8px 16px', boxShadow: '0 8px 24px rgba(40,30,24,0.06)', transition: 'border-color 0.15s ease' }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', background: '#fff', border: `1px solid ${hayAccionPendiente ? T.border : 'rgba(0,0,0,0.08)'}`, borderRadius: 24, padding: '8px 8px 8px 16px', boxShadow: '0 8px 24px rgba(0,0,0,0.06)', transition: 'border-color 0.15s ease' }}>
                 <input
                   ref={inputRef}
                   value={texto}
@@ -1942,7 +1942,7 @@ export default function ChispaPanel({
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     opacity: voz.estado === 'transcribiendo' ? 0.6 : 1,
                     boxShadow: voz.estado === 'escuchando'
-                      ? `0 0 0 ${2 + Math.round(voz.nivelAudio * 8)}px rgba(226,59,52,${(0.12 + voz.nivelAudio * 0.25).toFixed(2)})`
+                      ? `0 0 0 ${2 + Math.round(voz.nivelAudio * 8)}px rgba(215,0,21,${(0.12 + voz.nivelAudio * 0.25).toFixed(2)})`
                       : 'none',
                     transition: 'border-color 0.15s ease, background 0.15s ease, box-shadow 0.08s linear',
                   }}>

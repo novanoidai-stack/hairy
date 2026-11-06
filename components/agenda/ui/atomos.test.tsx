@@ -42,7 +42,7 @@ describe('Avatar', () => {
 
 describe('Pill', () => {
   it('pinta su contenido', () => {
-    render(<Pill color="#f4501e" soft="#fee">Confirmada</Pill>);
+    render(<Pill color="#D83A00" soft="#fee">Confirmada</Pill>);
     expect(screen.getByText('Confirmada')).toBeInTheDocument();
   });
 });

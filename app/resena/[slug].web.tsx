@@ -18,7 +18,7 @@ export default function ResenaRedirect() {
   }, [slug]);
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'system-ui, sans-serif', background: '#f6f1ea', color: '#5c5249' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', fontFamily: 'system-ui, sans-serif', background: '#FFFFFF', color: '#6E6E73' }}>
       <p>Redirigiendo al portal del salón...</p>
     </div>
   );

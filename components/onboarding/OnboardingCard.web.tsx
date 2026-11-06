@@ -53,7 +53,7 @@ export function OnboardingCard({ coreCompletados, coreTotal, coreDone, completad
 
       {/* Barra de progreso (nucleo antes de operar; total una vez operativo) */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <div style={{ flex: 1, height: 6, borderRadius: 999, background: 'rgba(40,30,24,0.10)', overflow: 'hidden' }}>
+        <div style={{ flex: 1, height: 6, borderRadius: 999, background: 'rgba(0,0,0,0.10)', overflow: 'hidden' }}>
           <div style={{ width: `${pct}%`, height: '100%', borderRadius: 999, background: T.primary, transition: 'width 0.4s cubic-bezier(0.16,1,0.3,1)' }} />
         </div>
         <span style={{ fontSize: 11, fontWeight: 700, color: T.primaryHi, flexShrink: 0 }}>{num}/{den}</span>

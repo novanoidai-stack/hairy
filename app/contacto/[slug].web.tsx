@@ -10,9 +10,9 @@ import { negocioContactoPublico, enviarMensajeContactoPublico, notificarBandeja 
 // correo — sin hilo de seguimiento aquí, a diferencia del presupuesto).
 // ---------------------------------------------------------------------------
 const T = {
-  bg: '#f7f0e8', card: '#ffffff', border: 'rgba(40,30,24,0.10)',
-  text: '#241a14', textSec: '#5c5249', textTer: '#736658',
-  success: '#0f9d6b', successSoft: 'rgba(15,157,107,0.12)', danger: '#e23b34',
+  bg: '#f7f0e8', card: '#ffffff', border: 'rgba(0,0,0,0.10)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73',
+  success: '#1E7F4F', successSoft: 'rgba(30,127,79,0.12)', danger: '#D70015',
 };
 const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 
@@ -78,7 +78,7 @@ export default function ContactoPublicoScreen() {
   if (loading) {
     return <div style={{ minHeight: '100vh', background: T.bg, display: 'grid', placeItems: 'center' }}>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      <div style={{ width: 34, height: 34, border: '3px solid #e3d8cc', borderTopColor: negocio?.color || '#f4501e', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: 34, height: 34, border: '3px solid #e3d8cc', borderTopColor: negocio?.color || '#D83A00', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
     </div>;
   }
 
@@ -91,7 +91,7 @@ export default function ContactoPublicoScreen() {
     </div>;
   }
 
-  const accent = negocio.color || '#f4501e';
+  const accent = negocio.color || '#D83A00';
   const tel = (negocio.telefono || '').trim();
   const telDigits = tel.replace(/[^\d+]/g, '');
 
@@ -106,7 +106,7 @@ export default function ContactoPublicoScreen() {
           {negocio.direccion ? <div style={{ fontSize: 12.5, color: T.textTer, marginTop: 4 }}>{negocio.direccion}</div> : null}
         </div>
 
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 18, overflow: 'hidden', boxShadow: '0 18px 50px -28px rgba(40,30,24,0.4)' }}>
+        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 18, overflow: 'hidden', boxShadow: '0 18px 50px -28px rgba(0,0,0,0.4)' }}>
           <div style={{ height: 6, background: accent }} />
           <div style={{ padding: '22px 22px 24px' }}>
             <h1 style={{ margin: '0 0 6px', fontFamily: SERIF, fontSize: 24, color: T.text }}>Contactar con el salón</h1>

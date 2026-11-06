@@ -1666,7 +1666,7 @@ export default function NewCitaModal({
             height: 40,
             borderRadius: 999,
             border: "3px solid rgba(255,255,255,0.14)",
-            borderTopColor: "#f4501e",
+            borderTopColor: "#D83A00",
             animation: "spin 0.9s linear infinite",
           }}
         />
@@ -1738,7 +1738,7 @@ export default function NewCitaModal({
           border: isMobileOrTablet ? "none" : `1px solid ${TOKENS.borderHi}`,
           borderRadius: isMobileOrTablet ? 0 : 18,
           boxShadow:
-            "0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,80,30,0.15)",
+            "0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(216,58,0,0.15)",
           animation: isMobileOrTablet
             ? "slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
             : "scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
@@ -2130,7 +2130,7 @@ export default function NewCitaModal({
                           height: "100%",
                           borderRadius: 999,
                           background: isOverflow
-                            ? "linear-gradient(90deg, #f59e0b 0%, #e23b34 100%)"
+                            ? "linear-gradient(90deg, #f59e0b 0%, #D70015 100%)"
                             : "linear-gradient(90deg, #10b981 0%, #059669 100%)",
                           transition: "width 0.3s ease",
                         }}
@@ -2185,9 +2185,9 @@ export default function NewCitaModal({
                 padding: "8px 13px",
                 borderRadius: 11,
                 background: horaActual
-                  ? "rgba(244,80,30,0.10)"
+                  ? "rgba(216,58,0,0.10)"
                   : "rgba(148,163,184,0.06)",
-                border: `1px solid ${horaActual ? "rgba(244,80,30,0.38)" : TOKENS.border}`,
+                border: `1px solid ${horaActual ? "rgba(216,58,0,0.38)" : TOKENS.border}`,
                 transition: "all 0.2s ease",
               }}
             >
@@ -2196,7 +2196,7 @@ export default function NewCitaModal({
                 height="13"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke={horaActual ? "#e0340e" : TOKENS.textTer}
+                stroke={horaActual ? "#D83A00" : TOKENS.textTer}
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -2208,7 +2208,7 @@ export default function NewCitaModal({
               <span
                 style={{
                   fontSize: 11,
-                  color: horaActual ? "#e0340e" : TOKENS.textTer,
+                  color: horaActual ? "#D83A00" : TOKENS.textTer,
                   fontWeight: 600,
                 }}
               >
@@ -2217,7 +2217,7 @@ export default function NewCitaModal({
               <span
                 style={{
                   fontSize: 14,
-                  color: horaActual ? "#e0340e" : TOKENS.textTer,
+                  color: horaActual ? "#D83A00" : TOKENS.textTer,
                   fontWeight: 700,
                   fontVariantNumeric: "tabular-nums",
                 }}
@@ -2234,7 +2234,7 @@ export default function NewCitaModal({
                 style={{
                   fontSize: 10,
                   fontWeight: 700,
-                  color: "#e0340e",
+                  color: "#D83A00",
                   textTransform: "uppercase",
                   letterSpacing: 0.6,
                   marginBottom: 8,
@@ -2248,8 +2248,8 @@ export default function NewCitaModal({
                     key={idx}
                     style={{
                       padding: "8px 12px",
-                      background: "rgba(192,38,10,0.06)",
-                      border: "1px solid rgba(192,38,10,0.2)",
+                      background: "rgba(181,48,0,0.06)",
+                      border: "1px solid rgba(181,48,0,0.2)",
                       borderRadius: 8,
                       display: "flex",
                       alignItems: "center",
@@ -2332,8 +2332,8 @@ export default function NewCitaModal({
                         width: 22,
                         height: 22,
                         borderRadius: 6,
-                        background: "rgba(226,59,52,0.08)",
-                        border: "1px solid rgba(226,59,52,0.2)",
+                        background: "rgba(215,0,21,0.08)",
+                        border: "1px solid rgba(215,0,21,0.2)",
                         color: TOKENS.danger,
                         cursor: "pointer",
                         fontSize: 11,
@@ -2344,11 +2344,11 @@ export default function NewCitaModal({
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.background =
-                          "rgba(226,59,52,0.18)";
+                          "rgba(215,0,21,0.18)";
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.background =
-                          "rgba(226,59,52,0.08)";
+                          "rgba(215,0,21,0.08)";
                       }}
                     >
                       x
@@ -2401,9 +2401,9 @@ export default function NewCitaModal({
                       (n === 1 && (selectedCliente || sinCliente)) ||
                       (n === 2 && selectedServicio) ||
                       (n === 3 && selectedHora)
-                        ? "rgba(244,80,30,0.18)"
+                        ? "rgba(216,58,0,0.18)"
                         : "rgba(148,163,184,0.06)",
-                    border: `1px solid ${(n === 1 && (selectedCliente || sinCliente)) || (n === 2 && selectedServicio) || (n === 3 && selectedHora) ? "rgba(244,80,30,0.4)" : TOKENS.border}`,
+                    border: `1px solid ${(n === 1 && (selectedCliente || sinCliente)) || (n === 2 && selectedServicio) || (n === 3 && selectedHora) ? "rgba(216,58,0,0.4)" : TOKENS.border}`,
                   }}
                 >
                   <div
@@ -2456,8 +2456,8 @@ export default function NewCitaModal({
               style={{
                 marginBottom: 14,
                 padding: "10px 14px",
-                background: "rgba(244,80,30,0.06)",
-                border: `1px solid rgba(244,80,30,0.2)`,
+                background: "rgba(216,58,0,0.06)",
+                border: `1px solid rgba(216,58,0,0.2)`,
                 borderRadius: 10,
                 display: "flex",
                 alignItems: "center",
@@ -2565,9 +2565,9 @@ export default function NewCitaModal({
                             padding: "8px 12px",
                             background:
                               selectedCliente === c.id
-                                ? "rgba(244,80,30,0.18)"
+                                ? "rgba(216,58,0,0.18)"
                                 : TOKENS.bgCard,
-                            border: `1px solid ${selectedCliente === c.id ? "rgba(244,80,30,0.4)" : TOKENS.border}`,
+                            border: `1px solid ${selectedCliente === c.id ? "rgba(216,58,0,0.4)" : TOKENS.border}`,
                             borderRadius: 8,
                             color:
                               selectedCliente === c.id
@@ -2580,15 +2580,15 @@ export default function NewCitaModal({
                             transition: "all 0.15s ease",
                           }}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.boxShadow = `0 4px 12px rgba(244,80,30,0.2)`;
+                            e.currentTarget.style.boxShadow = `0 4px 12px rgba(216,58,0,0.2)`;
                             e.currentTarget.style.borderColor =
-                              "rgba(244,80,30,0.4)";
+                              "rgba(216,58,0,0.4)";
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.boxShadow = "none";
                             e.currentTarget.style.borderColor =
                               selectedCliente === c.id
-                                ? "rgba(244,80,30,0.4)"
+                                ? "rgba(216,58,0,0.4)"
                                 : TOKENS.border;
                           }}
                         >
@@ -2651,9 +2651,9 @@ export default function NewCitaModal({
                   style={{
                     padding: "8px 12px",
                     background: sinCliente
-                      ? "rgba(244,80,30,0.18)"
+                      ? "rgba(216,58,0,0.18)"
                       : TOKENS.bgCard,
-                    border: `1px dashed ${sinCliente ? "rgba(244,80,30,0.45)" : TOKENS.borderHi}`,
+                    border: `1px dashed ${sinCliente ? "rgba(216,58,0,0.45)" : TOKENS.borderHi}`,
                     borderRadius: 8,
                     color: sinCliente ? TOKENS.primaryHi : TOKENS.textSec,
                     cursor: "pointer",
@@ -2678,8 +2678,8 @@ export default function NewCitaModal({
                   marginBottom: 14,
                   padding: "10px 12px",
                   borderRadius: 10,
-                  background: "rgba(244,80,30,0.08)",
-                  border: `1px solid rgba(244,80,30,0.30)`,
+                  background: "rgba(216,58,0,0.08)",
+                  border: `1px solid rgba(216,58,0,0.30)`,
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
@@ -2873,9 +2873,9 @@ export default function NewCitaModal({
                               padding: "6px 12px",
                               borderRadius: 8,
                               background: sel
-                                ? "rgba(244,80,30,0.18)"
+                                ? "rgba(216,58,0,0.18)"
                                 : TOKENS.bgCard,
-                              border: `1px solid ${sel ? "rgba(244,80,30,0.4)" : TOKENS.border}`,
+                              border: `1px solid ${sel ? "rgba(216,58,0,0.4)" : TOKENS.border}`,
                               color: sel ? TOKENS.primaryHi : TOKENS.textSec,
                               fontSize: 11,
                               fontWeight: 600,
@@ -2916,9 +2916,9 @@ export default function NewCitaModal({
                               padding: "6px 12px",
                               borderRadius: 8,
                               background: sel
-                                ? "rgba(244,80,30,0.18)"
+                                ? "rgba(216,58,0,0.18)"
                                 : TOKENS.bgCard,
-                              border: `1px solid ${sel ? "rgba(244,80,30,0.4)" : TOKENS.border}`,
+                              border: `1px solid ${sel ? "rgba(216,58,0,0.4)" : TOKENS.border}`,
                               color: sel ? TOKENS.primaryHi : TOKENS.textSec,
                               fontSize: 11,
                               fontWeight: 600,
@@ -3024,9 +3024,9 @@ export default function NewCitaModal({
                           padding: "12px",
                           background:
                             selectedServicio === s.id
-                              ? "rgba(244,80,30,0.12)"
+                              ? "rgba(216,58,0,0.12)"
                               : TOKENS.bgCard,
-                          border: `1px solid ${selectedServicio === s.id ? "rgba(244,80,30,0.4)" : TOKENS.border}`,
+                          border: `1px solid ${selectedServicio === s.id ? "rgba(216,58,0,0.4)" : TOKENS.border}`,
                           borderRadius: 10,
                           color: TOKENS.text,
                           cursor: "pointer",
@@ -3039,13 +3039,13 @@ export default function NewCitaModal({
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = "translateY(-1px)";
                           e.currentTarget.style.borderColor = TOKENS.primary;
-                          e.currentTarget.style.boxShadow = `0 4px 16px rgba(244,80,30,0.15)`;
+                          e.currentTarget.style.boxShadow = `0 4px 16px rgba(216,58,0,0.15)`;
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = "translateY(0)";
                           e.currentTarget.style.borderColor =
                             selectedServicio === s.id
-                              ? "rgba(244,80,30,0.4)"
+                              ? "rgba(216,58,0,0.4)"
                               : TOKENS.border;
                           e.currentTarget.style.boxShadow = "none";
                         }}
@@ -3170,10 +3170,10 @@ export default function NewCitaModal({
                   padding: "10px 14px",
                   borderRadius: 10,
                   background: agendarAlergia48h
-                    ? "rgba(244,80,30,0.08)"
+                    ? "rgba(216,58,0,0.08)"
                     : "rgba(0,0,0,0.03)",
                   border: agendarAlergia48h
-                    ? "1px solid rgba(244,80,30,0.30)"
+                    ? "1px solid rgba(216,58,0,0.30)"
                     : `1px solid ${TOKENS.border}`,
                   marginBottom: 14,
                 }}
@@ -3294,8 +3294,8 @@ export default function NewCitaModal({
               style={{
                 marginBottom: 14,
                 padding: "11px 13px",
-                background: "rgba(244,80,30,0.06)",
-                border: `1px solid rgba(244,80,30,0.28)`,
+                background: "rgba(216,58,0,0.06)",
+                border: `1px solid rgba(216,58,0,0.28)`,
                 borderRadius: 11,
                 display: "flex",
                 alignItems: "center",
@@ -3308,7 +3308,7 @@ export default function NewCitaModal({
                   width: 26,
                   height: 26,
                   borderRadius: 7,
-                  background: "rgba(244,80,30,0.12)",
+                  background: "rgba(216,58,0,0.12)",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
@@ -3644,8 +3644,8 @@ export default function NewCitaModal({
                           fontSize: 11,
                           fontWeight: 700,
                           color: TOKENS.danger,
-                          background: "rgba(226,59,52,0.10)",
-                          border: `1px solid rgba(226,59,52,0.35)`,
+                          background: "rgba(215,0,21,0.10)",
+                          border: `1px solid rgba(215,0,21,0.35)`,
                           borderRadius: 8,
                           padding: "7px 9px",
                           marginBottom: 8,
@@ -3689,7 +3689,7 @@ export default function NewCitaModal({
                           style={{
                             fontSize: 9,
                             fontWeight: 600,
-                            color: "#e0340e",
+                            color: "#D83A00",
                             letterSpacing: 0.5,
                             marginBottom: 4,
                             textTransform: "uppercase",
@@ -3711,13 +3711,13 @@ export default function NewCitaModal({
                             fontSize: 12,
                             fontWeight: 700,
                             cursor: "pointer",
-                            border: `1.5px solid ${selectedHora === horaSugerida && !horaPersonalizada ? "#e0340e" : "rgba(167,139,250,0.4)"}`,
+                            border: `1.5px solid ${selectedHora === horaSugerida && !horaPersonalizada ? "#D83A00" : "rgba(167,139,250,0.4)"}`,
                             background:
                               selectedHora === horaSugerida &&
                               !horaPersonalizada
-                                ? "rgba(192,38,10,0.2)"
-                                : "rgba(192,38,10,0.06)",
-                            color: "#e0340e",
+                                ? "rgba(181,48,0,0.2)"
+                                : "rgba(181,48,0,0.06)",
+                            color: "#D83A00",
                             transition: "all 0.2s ease",
                           }}
                         >
@@ -3854,11 +3854,11 @@ export default function NewCitaModal({
                               padding: esReposo ? "5px 0 4px" : "8px 0",
                               borderRadius: 8,
                               background: selected
-                                ? `linear-gradient(180deg,#ff7a2e,#f4501e)`
+                                ? `linear-gradient(180deg,#ff7a2e,#D83A00)`
                                 : esReposo
                                   ? "rgba(245,158,11,0.08)"
                                   : TOKENS.bgCard,
-                              border: `1px solid ${selected ? "#f4501e" : esReposo ? "rgba(245,158,11,0.45)" : TOKENS.border}`,
+                              border: `1px solid ${selected ? "#D83A00" : esReposo ? "rgba(245,158,11,0.45)" : TOKENS.border}`,
                               color: selected
                                 ? "#fff"
                                 : esReposo
@@ -3884,15 +3884,15 @@ export default function NewCitaModal({
                                   : TOKENS.primary;
                                 e.currentTarget.style.boxShadow = esReposo
                                   ? `0 4px 12px rgba(245,158,11,0.25)`
-                                  : `0 4px 12px rgba(244,80,30,0.2)`;
+                                  : `0 4px 12px rgba(216,58,0,0.2)`;
                               } else {
-                                e.currentTarget.style.boxShadow = `0 6px 20px rgba(244,80,30,0.4)`;
+                                e.currentTarget.style.boxShadow = `0 6px 20px rgba(216,58,0,0.4)`;
                               }
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.transform = "scale(1)";
                               e.currentTarget.style.borderColor = selected
-                                ? "#f4501e"
+                                ? "#D83A00"
                                 : esReposo
                                   ? "rgba(245,158,11,0.45)"
                                   : TOKENS.border;
@@ -4000,8 +4000,8 @@ export default function NewCitaModal({
             <div
               style={{
                 padding: "10px 12px",
-                background: "rgba(224,138,0,0.10)",
-                border: "1px solid rgba(224,138,0,0.28)",
+                background: "rgba(178,80,0,0.10)",
+                border: "1px solid rgba(178,80,0,0.28)",
                 borderRadius: 10,
                 marginTop: 8,
                 display: "flex",
@@ -4014,7 +4014,7 @@ export default function NewCitaModal({
                   width: 6,
                   height: 6,
                   borderRadius: 999,
-                  background: "#e08a00",
+                  background: "#B25000",
                   flexShrink: 0,
                 }}
               />
@@ -4148,8 +4148,8 @@ export default function NewCitaModal({
           {errMsg && (
             <div
               style={{
-                background: "rgba(226,59,52,0.12)",
-                border: `1px solid rgba(226,59,52,0.3)`,
+                background: "rgba(215,0,21,0.12)",
+                border: `1px solid rgba(215,0,21,0.3)`,
                 borderRadius: 10,
                 padding: 12,
                 marginBottom: 18,
@@ -4616,7 +4616,7 @@ export default function NewCitaModal({
                     type="checkbox"
                     checked={repetir}
                     onChange={(e) => setRepetir(e.target.checked)}
-                    style={{ accentColor: "#f4501e", width: 15, height: 15 }}
+                    style={{ accentColor: "#D83A00", width: 15, height: 15 }}
                   />
                   Repetir cita
                 </label>
@@ -4743,9 +4743,9 @@ export default function NewCitaModal({
                   onClick={handleEncadenarServicio}
                   style={{
                     padding: "9px 18px",
-                    background: "rgba(192,38,10,0.1)",
-                    border: "1px solid rgba(192,38,10,0.35)",
-                    color: "#e0340e",
+                    background: "rgba(181,48,0,0.1)",
+                    border: "1px solid rgba(181,48,0,0.35)",
+                    color: "#D83A00",
                     borderRadius: 8,
                     cursor: "pointer",
                     fontSize: 12,
@@ -4753,12 +4753,12 @@ export default function NewCitaModal({
                     transition: "all 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgba(192,38,10,0.18)";
-                    e.currentTarget.style.borderColor = "#e0340e";
+                    e.currentTarget.style.background = "rgba(181,48,0,0.18)";
+                    e.currentTarget.style.borderColor = "#D83A00";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "rgba(192,38,10,0.1)";
-                    e.currentTarget.style.borderColor = "rgba(192,38,10,0.35)";
+                    e.currentTarget.style.background = "rgba(181,48,0,0.1)";
+                    e.currentTarget.style.borderColor = "rgba(181,48,0,0.35)";
                   }}
                 >
                   + Encadenar otro
@@ -4774,8 +4774,8 @@ export default function NewCitaModal({
                   flex: isMobileOrTablet ? 1 : undefined,
                   padding: isMobileOrTablet ? "12px 18px" : "9px 18px",
                   background: !puedeGuardar
-                    ? "rgba(244,80,30,0.5)"
-                    : `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`,
+                    ? "rgba(216,58,0,0.5)"
+                    : `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`,
                   color: "#fff",
                   border: "none",
                   borderRadius: 8,
@@ -4784,20 +4784,20 @@ export default function NewCitaModal({
                   fontWeight: 600,
                   boxShadow: !puedeGuardar
                     ? "none"
-                    : `0 4px 12px rgba(244,80,30,0.4)`,
+                    : `0 4px 12px rgba(216,58,0,0.4)`,
                   transition: "all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
                   transform: "translateY(0)",
                 }}
                 onMouseEnter={(e) => {
                   if (puedeGuardar) {
                     e.currentTarget.style.transform = "translateY(-1px)";
-                    e.currentTarget.style.boxShadow = `0 8px 24px rgba(244,80,30,0.6)`;
+                    e.currentTarget.style.boxShadow = `0 8px 24px rgba(216,58,0,0.6)`;
                   }
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = "translateY(0)";
                   e.currentTarget.style.boxShadow = puedeGuardar
-                    ? `0 4px 12px rgba(244,80,30,0.4)`
+                    ? `0 4px 12px rgba(216,58,0,0.4)`
                     : "none";
                 }}
               >

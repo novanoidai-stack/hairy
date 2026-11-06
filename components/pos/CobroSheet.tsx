@@ -780,7 +780,7 @@ export function CobroSheet(props: CobroSheetProps) {
         // lineas y señal descontada). Se enseña abriendola en modo 'walkin',
         // que es el unico que se abre con un solo boton.
         data-demo="caja-cobrar"
-        style={{ background: inline ? 'transparent' : T.bgPanel, border: inline ? 'none' : `1px solid ${T.borderHi}`, borderRadius: inline ? 0 : 16, padding: inline ? 0 : 22, width: '100%', maxWidth: inline ? '100%' : 420, maxHeight: inline ? 'none' : '90vh', overflowY: inline ? 'visible' : 'auto', boxShadow: inline ? 'none' : '0 24px 70px rgba(40,30,24,0.35)' }}
+        style={{ background: inline ? 'transparent' : T.bgPanel, border: inline ? 'none' : `1px solid ${T.borderHi}`, borderRadius: inline ? 0 : 16, padding: inline ? 0 : 22, width: '100%', maxWidth: inline ? '100%' : 420, maxHeight: inline ? 'none' : '90vh', overflowY: inline ? 'visible' : 'auto', boxShadow: inline ? 'none' : '0 24px 70px rgba(0,0,0,0.35)' }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
           <h4 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: T.text }}>{titulo}</h4>
@@ -1179,7 +1179,7 @@ export function CobroSheet(props: CobroSheetProps) {
               <button onClick={confirmar} disabled={enviando}
                 onMouseEnter={(e) => { if (!enviando) { e.currentTarget.style.filter = 'brightness(1.08)'; e.currentTarget.style.transform = 'translateY(-1px)'; } }}
                 onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; e.currentTarget.style.transform = 'none'; }}
-                style={{ padding: '9px 20px', background: enviando ? T.textTer : `linear-gradient(180deg, ${T.success}, #15803d)`, color: '#fff', border: 'none', borderRadius: 8, cursor: enviando ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, opacity: enviando ? 0.7 : 1, boxShadow: enviando ? 'none' : '0 6px 16px rgba(15,157,107,0.28)', transition: 'filter 0.16s ease, transform 0.16s ease', position: 'relative', overflow: 'hidden' }}>
+                style={{ padding: '9px 20px', background: enviando ? T.textTer : `linear-gradient(180deg, ${T.success}, #15803d)`, color: '#fff', border: 'none', borderRadius: 8, cursor: enviando ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, opacity: enviando ? 0.7 : 1, boxShadow: enviando ? 'none' : '0 6px 16px rgba(30,127,79,0.28)', transition: 'filter 0.16s ease, transform 0.16s ease', position: 'relative', overflow: 'hidden' }}>
                 {enviando ? (
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-spin" style={{ animation: 'spin 1s linear infinite' }}><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>

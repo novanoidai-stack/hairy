@@ -133,7 +133,7 @@ export function SugerenciasServicios({
       desc="Cuando una clienta elige un servicio en tu página de reservas, le proponemos estos antes de que elija la hora. Así reservas el tiempo real de la visita en vez de quedarte corta."
     >
       {error ? (
-        <div style={{ marginBottom: 10, fontSize: 12.5, color: '#c0260a' }}>{error}</div>
+        <div style={{ marginBottom: 10, fontSize: 12.5, color: '#B53000' }}>{error}</div>
       ) : null}
 
       <div
@@ -192,8 +192,8 @@ export function SugerenciasServicios({
                     style={{
                       display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
                       padding: '8px 12px', borderRadius: 10,
-                      border: '1px solid rgba(40,30,24,0.10)',
-                      background: f.activo ? '#fffdfb' : 'rgba(40,30,24,0.04)',
+                      border: '1px solid rgba(0,0,0,0.10)',
+                      background: f.activo ? '#FFFFFF' : 'rgba(0,0,0,0.04)',
                       opacity: f.activo ? 1 : 0.62,
                     }}
                   >

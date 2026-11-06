@@ -54,7 +54,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 
   const themeColorMeta = document.createElement('meta');
   themeColorMeta.name = 'theme-color';
-  themeColorMeta.content = '#f4501e';
+  themeColorMeta.content = '#D83A00';
   document.head.appendChild(themeColorMeta);
 
   // Inject global CSS with warm charcoal as default text on light bg.
@@ -63,10 +63,10 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   // la CSP bloqueaba esa peticion y solo dejaba un error en consola.)
   const style = document.createElement('style');
   style.textContent = `
-    * { color: #1c1814; }
-    input::placeholder, textarea::placeholder { color: #8a7d70 !important; }
-    input, select, textarea { background-color: #f6f1ea; color: #1c1814 !important; border-color: rgba(40,30,24,0.14); }
-    option { background-color: #f6f1ea; color: #1c1814 !important; }
+    * { color: #1D1D1F; }
+    input::placeholder, textarea::placeholder { color: #86868B !important; }
+    input, select, textarea { background-color: #FFFFFF; color: #1D1D1F !important; border-color: rgba(0,0,0,0.14); }
+    option { background-color: #FFFFFF; color: #1D1D1F !important; }
   `;
   document.head.appendChild(style);
 }
@@ -424,8 +424,8 @@ export default function RootLayout() {
 
   if (session === undefined || esperandoDemo || recuperandoSesion) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f6f1ea' }}>
-        <ActivityIndicator size="large" color="#f4501e" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
+        <ActivityIndicator size="large" color="#D83A00" />
       </View>
     );
   }
@@ -443,9 +443,9 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="r/[slug]" />
         <Stack.Screen name="resena/[slug]" />
-        <Stack.Screen name="screens/agenda-detalle" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Cita', headerStyle: { backgroundColor: '#fffdfb' }, headerTintColor: '#1c1814' }} />
-        <Stack.Screen name="screens/nueva-cita" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Nueva cita', headerBackTitle: 'Agenda', headerStyle: { backgroundColor: '#fffdfb' }, headerTintColor: '#1c1814' }} />
-        <Stack.Screen name="screens/configuracion" options={{ headerShown: true, title: 'Configuración', headerStyle: { backgroundColor: '#fffdfb' }, headerTintColor: '#1c1814' }} />
+        <Stack.Screen name="screens/agenda-detalle" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Cita', headerStyle: { backgroundColor: '#FFFFFF' }, headerTintColor: '#1D1D1F' }} />
+        <Stack.Screen name="screens/nueva-cita" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Nueva cita', headerBackTitle: 'Agenda', headerStyle: { backgroundColor: '#FFFFFF' }, headerTintColor: '#1D1D1F' }} />
+        <Stack.Screen name="screens/configuracion" options={{ headerShown: true, title: 'Configuración', headerStyle: { backgroundColor: '#FFFFFF' }, headerTintColor: '#1D1D1F' }} />
       </Stack>
       {/* Foco guiado generico de la demo: enfoca cualquier `data-demo` de cualquier pantalla. */}
       {isWeb && IS_DEMO_MODE && <DemoZonaGlobal />}

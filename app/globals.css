@@ -1,38 +1,38 @@
 /* Global CSS Variables from DESIGN_TOKENS — Mecha (tema claro cálido) */
 :root {
   /* Backgrounds */
-  --color-bg: #f6f1ea;
-  --color-bg-panel: #fffdfb;
+  --color-bg: #FFFFFF;
+  --color-bg-panel: #FFFFFF;
   --color-bg-card: #ffffff;
-  --color-bg-card-hi: #fbf6f0;
+  --color-bg-card-hi: #F5F5F7;
 
   /* Borders */
-  --color-border: rgba(40, 30, 24, 0.08);
-  --color-border-hi: rgba(40, 30, 24, 0.14);
+  --color-border: rgba(0,0,0, 0.08);
+  --color-border-hi: rgba(0,0,0, 0.14);
 
   /* Text */
-  --color-text: #1c1814;
-  --color-text-secondary: #5c5249;
-  --color-text-tertiary: #8a7d70;
-  --color-text-muted: #b3a89d;
+  --color-text: #1D1D1F;
+  --color-text-secondary: #6E6E73;
+  --color-text-tertiary: #86868B;
+  --color-text-muted: #C7C7CC;
 
   /* Primary (Fuego Mecha) */
-  --color-primary: #f4501e;
-  --color-primary-hi: #c0260a;
-  --color-primary-soft: rgba(244, 80, 30, 0.12);
-  --color-primary-glow: rgba(244, 80, 30, 0.30);
+  --color-primary: #D83A00;
+  --color-primary-hi: #B53000;
+  --color-primary-soft: rgba(216,58,0, 0.12);
+  --color-primary-glow: rgba(216,58,0, 0.30);
 
   /* Status */
-  --color-success: #0f9d6b;
-  --color-success-soft: rgba(15, 157, 107, 0.14);
-  --color-warning: #e08a00;
-  --color-warning-soft: rgba(224, 138, 0, 0.16);
-  --color-danger: #e23b34;
-  --color-danger-soft: rgba(226, 59, 52, 0.14);
+  --color-success: #1E7F4F;
+  --color-success-soft: rgba(30,127,79, 0.14);
+  --color-warning: #B25000;
+  --color-warning-soft: rgba(178,80,0, 0.16);
+  --color-danger: #D70015;
+  --color-danger-soft: rgba(215,0,21, 0.14);
 
   /* Additional */
-  --color-violet: #c0260a;
-  --color-violet-soft: rgba(192, 38, 10, 0.14);
+  --color-violet: #B53000;
+  --color-violet-soft: rgba(181,48,0, 0.14);
   --color-cyan: #0891b2;
   --color-cyan-soft: rgba(8, 145, 178, 0.14);
   --color-rose: #e11d6b;
@@ -89,7 +89,7 @@ body, html {
 .btn-interactive:hover:not(:disabled) {
   transform: translateY(-1px);
   filter: brightness(1.04);
-  box-shadow: 0 4px 14px rgba(40,30,24,0.12);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
 }
 
 .btn-interactive:active:not(:disabled) {
@@ -114,8 +114,8 @@ body, html {
   background: rgba(255, 253, 251, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(40, 30, 24, 0.08);
-  box-shadow: 0 8px 28px rgba(40, 30, 24, 0.08);
+  border: 1px solid rgba(0,0,0, 0.08);
+  box-shadow: 0 8px 28px rgba(0,0,0, 0.08);
 }
 
 .magic-border {
@@ -162,9 +162,67 @@ body, html {
 /* Resaltado del buscador de Configuracion (CSS Custom Highlight API).
    Subraya en acento fuego la palabra buscada dentro del contenido. */
 ::highlight(cfg-busqueda) {
-  background-color: rgba(244, 80, 30, 0.16);
-  color: #c0260a;
+  background-color: rgba(216,58,0, 0.16);
+  color: #B53000;
   text-decoration: underline;
-  text-decoration-color: #f4501e;
+  text-decoration-color: #D83A00;
   text-underline-offset: 2px;
 }
+
+/* ---------------------------------------------------------------------------
+   Lenguaje de Mecha: docs/fase-b/LENGUAJE.md
+   --------------------------------------------------------------------------- */
+:root {
+  --m-fondo: #fff;
+  --m-superficie: #f5f5f7;
+  --m-tinta: #1d1d1f;
+  --m-tinta-2: #6e6e73;
+  --m-tinta-3: #86868b;
+  --m-linea: rgba(0, 0, 0, .08);
+  --m-acento: #d83a00;
+  --m-acento-encima: #c23400;
+  --m-curva: cubic-bezier(.28, .11, .32, 1);
+  --m-flota: 0 8px 30px rgba(0, 0, 0, .12);
+}
+
+:focus-visible { outline: 2px solid var(--m-acento); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Barra global */
+.m-barra { height: 52px; flex-shrink: 0; background: var(--m-fondo); border-bottom: 1px solid var(--m-linea); position: relative; z-index: 40; }
+.m-barra-dentro { height: 100%; display: flex; align-items: center; gap: 4px; padding: 0 18px; }
+.m-barra button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.m-barra-marca { display: flex; align-items: center; margin-right: 18px; }
+.m-barra-enlace { height: 36px; padding: 0 12px !important; border-radius: 8px; font-size: 15px !important; font-weight: 500; color: var(--m-tinta-2) !important; transition: color .15s var(--m-curva); }
+.m-barra-enlace:hover { color: var(--m-tinta) !important; }
+.m-barra-enlace.activo { color: var(--m-tinta) !important; font-weight: 600; }
+.m-barra-hueco { flex: 1; }
+.m-barra-busca { height: 34px; width: 248px; padding: 0 10px !important; display: flex; align-items: center; gap: 8px; border-radius: 10px; background: var(--m-superficie) !important; color: var(--m-tinta-3) !important; font-size: 13px !important; text-align: left; margin-right: 6px; }
+.m-barra-busca span { flex: 1; }
+.m-barra-busca kbd { font: inherit; font-size: 12px; color: var(--m-tinta-3); }
+.m-barra-icono { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; }
+.m-barra-icono:hover { background: var(--m-superficie) !important; }
+.m-barra-punto { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--m-acento); box-shadow: 0 0 0 2px var(--m-fondo); }
+.m-barra-persona { position: relative; margin-left: 6px; }
+.m-barra-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--m-tinta) !important; color: #fff !important; font-size: 12px !important; font-weight: 600; display: grid; place-items: center; }
+.m-menu { position: absolute; right: 0; top: 40px; width: 240px; padding: 6px; background: var(--m-fondo); border-radius: 14px; box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); display: flex; flex-direction: column; }
+.m-menu-cabeza { padding: 10px 10px 12px; }
+.m-menu-nombre { font-size: 15px; font-weight: 600; color: var(--m-tinta); }
+.m-menu-detalle { font-size: 13px; color: var(--m-tinta-2); margin-top: 2px; }
+.m-menu button { height: 36px; padding: 0 10px !important; border-radius: 8px; font-size: 15px !important; text-align: left; color: var(--m-tinta) !important; }
+.m-menu button:hover { background: var(--m-superficie) !important; }
+.m-menu hr { width: 100%; height: 1px; border: 0; background: var(--m-linea); margin: 6px 0; }
+@media (max-width: 1180px) { .m-barra-busca { width: 170px; } .m-barra-busca kbd { display: none; } }
+
+/* Destino Salon */
+.m-hub { max-width: 720px; width: 100%; margin: 0 auto; padding: 56px 24px; overflow-y: auto; }
+.m-hub h1 { margin: 0 0 28px; font-size: 40px; font-weight: 600; letter-spacing: -.02em; color: var(--m-tinta); }
+.m-hub-lista { display: flex; flex-direction: column; }
+.m-hub-fila { width: 100%; padding: 18px 2px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: none; border: 0; border-top: 1px solid var(--m-linea); cursor: pointer; text-align: left; font: inherit; }
+.m-hub-fila:last-child { border-bottom: 1px solid var(--m-linea); }
+.m-hub-fila strong { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.015em; color: var(--m-tinta); }
+.m-hub-fila small { display: block; margin-top: 3px; font-size: 15px; color: var(--m-tinta-2); }
+.m-hub-fila:hover strong { color: var(--m-acento); }

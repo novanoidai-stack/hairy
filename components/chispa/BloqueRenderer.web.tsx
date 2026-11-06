@@ -62,7 +62,7 @@ function renderChispaMarkdown(raw: string): string {
     }
 
     if (isBullet) {
-      html.push(`<div style="display:flex;gap:6px;align-items:baseline;margin:2px 0"><span style="color:#f4501e;font-weight:700;flex-shrink:0">•</span><span>${animated}</span></div>`);
+      html.push(`<div style="display:flex;gap:6px;align-items:baseline;margin:2px 0"><span style="color:#D83A00;font-weight:700;flex-shrink:0">•</span><span>${animated}</span></div>`);
     } else {
       html.push(`<div style="margin:1px 0">${animated}</div>`);
     }
@@ -285,7 +285,7 @@ function BloqueFormulario({ bloque, respondido, anchoAmplio, onEnviar }: {
             background: faltaRequerido ? T.bgCardHi : T.fireGradient,
             color: faltaRequerido ? T.textMuted : '#fff',
             fontSize: 13.5, fontWeight: 700, cursor: faltaRequerido ? 'not-allowed' : 'pointer',
-            boxShadow: faltaRequerido ? 'none' : '0 6px 18px rgba(192,38,10,0.22)',
+            boxShadow: faltaRequerido ? 'none' : '0 6px 18px rgba(181,48,0,0.22)',
           }}
         >
           {bloque.enviarLabel || 'Enviar'}
@@ -691,7 +691,7 @@ export function BloqueRenderer({ bloque, accionEstado = 'pendiente', onConfirmar
               Cancelar
             </button>
             <button className="btn-interactive" onClick={onConfirmar} disabled={aplicando}
-              style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', background: T.fireGradient, color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: aplicando ? 'default' : 'pointer', opacity: aplicando ? 0.7 : 1, boxShadow: '0 6px 18px rgba(192,38,10,0.22)' }}>
+              style={{ flex: 2, padding: '9px 0', borderRadius: 10, border: 'none', background: T.fireGradient, color: '#fff', fontSize: 13.5, fontWeight: 700, cursor: aplicando ? 'default' : 'pointer', opacity: aplicando ? 0.7 : 1, boxShadow: '0 6px 18px rgba(181,48,0,0.22)' }}>
               {aplicando ? 'Aplicando...' : 'Confirmar'}
             </button>
           </div>

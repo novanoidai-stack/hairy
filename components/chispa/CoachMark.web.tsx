@@ -86,7 +86,7 @@ export function CoachMark({
         style={{
           position: 'absolute', top: ringTop, left: ringLeft, width: ringW, height: ringH,
           borderRadius: 14, border: `2px solid ${T.primary}`,
-          boxShadow: '0 0 0 3px rgba(244,80,30,0.18), 0 0 28px 6px rgba(244,80,30,0.34)',
+          boxShadow: '0 0 0 3px rgba(216,58,0,0.18), 0 0 28px 6px rgba(216,58,0,0.34)',
           transition: trans, pointerEvents: 'none',
         }}
       />

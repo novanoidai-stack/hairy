@@ -22,28 +22,22 @@ type NavItem = {
   cap?: Capability;    // capacidad requerida (gating por rol)
   managerOnly?: boolean;
   plan?: FuncionPlan;   // funcion del plan que hace falta (gating por plan contratado)
+  agrupa?: string[];
 };
 
-// Destinos PRIMARIOS (siempre visibles en la barra). Maximo 4 + el boton "Mas".
+// Los cuatro destinos de la app, igual que en la barra de escritorio. `agrupa`: las pantallas que
+// viven dentro de ese destino, para que siga marcado al entrar en ellas.
 const PRIMARY: NavItem[] = [
-  { name: 'index', label: 'Agenda', labelKey: 'nav_agenda', icon: 'calendar', route: '/(tabs)' },
-  { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true },
-  { name: 'lista-espera', label: 'Espera', labelKey: 'nav_lista_espera_corta', icon: 'time', route: '/(tabs)/lista-espera', plan: 'lista_espera' },
-  { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver' },
+  { name: 'index', label: 'Hoy', labelKey: 'nav_hoy', icon: 'today', route: '/(tabs)', agrupa: ['citas', 'lista-espera'] },
+  { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver', agrupa: ['bandeja'] },
+  { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true, agrupa: ['presupuestos'] },
+  { name: 'salon', label: 'Salón', labelKey: 'nav_salon', icon: 'storefront', route: '/(tabs)/salon', agrupa: ['informes', 'equipo', 'mi-jornada', 'inventario', 'campanas', 'resenas'] },
 ];
 
-// Destinos SECUNDARIOS (viven en la hoja "Mas").
+// La hoja "Mas": lo que en escritorio vive en el menu de la persona.
 const MORE: NavItem[] = [
-  { name: 'mi-jornada', label: 'Mi jornada', labelKey: 'nav_mi_jornada', icon: 'person-circle', route: '/(tabs)/mi-jornada' },
+  { name: 'configuracion', label: 'Ajustes', labelKey: 'nav_configuracion', icon: 'settings', route: '/(tabs)/configuracion' },
   { name: 'ayuda', label: 'Ayuda', labelKey: 'nav_ayuda', icon: 'help-buoy', route: '/(tabs)/ayuda' },
-  { name: 'presupuestos', label: 'Presupuestos', labelKey: 'nav_presupuestos', icon: 'document-text', route: '/(tabs)/presupuestos', plan: 'presupuestos' },
-  { name: 'bandeja', label: 'Bandeja', labelKey: 'nav_bandeja', icon: 'mail', route: '/(tabs)/bandeja' },
-  { name: 'resenas', label: 'Reseñas', labelKey: 'nav_resenas', icon: 'star', route: '/(tabs)/resenas', plan: 'resenas' },
-  { name: 'campanas', label: 'Campañas', labelKey: 'nav_campanas', icon: 'megaphone', route: '/(tabs)/campanas', cap: 'informes.ver', plan: 'campanas' },
-  { name: 'equipo', label: 'Equipo', labelKey: 'nav_equipo', icon: 'person', route: '/(tabs)/equipo', cap: 'equipo.ver' },
-  { name: 'inventario', label: 'Inventario', labelKey: 'nav_inventario', icon: 'cube', route: '/(tabs)/inventario', plan: 'inventario' },
-  { name: 'informes', label: 'Informes y Registros', labelKey: 'nav_informes', icon: 'bar-chart', route: '/(tabs)/informes', cap: 'informes.ver' },
-  { name: 'configuracion', label: 'Ajustes', labelKey: 'nav_configuracion', icon: 'settings', route: '/(tabs)/configuracion', cap: 'config.ver' },
 ];
 
 // Padding inferior respetando la zona segura del notch en web; valor fijo en nativo.
@@ -117,8 +111,8 @@ export function MobileTabBar({ state }: TabBarProps) {
   };
 
   const renderTab = (item: NavItem) => {
-    const active = currentName === item.name;
-    const color = active ? tokens.primary : tokens.textTertiary;
+    const active = currentName === item.name || !!item.agrupa?.includes(currentName);
+    const color = active ? tokens.text : tokens.textTertiary;
     return (
       <TouchableOpacity
         key={item.name}
@@ -377,12 +371,12 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: tokens.radius.lg,
-    backgroundColor: 'rgba(40,30,24,0.05)',
+    backgroundColor: 'rgba(0,0,0,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowIconActive: {
-    backgroundColor: 'rgba(244,80,30,0.14)',
+    backgroundColor: 'rgba(216,58,0,0.14)',
   },
   rowLabel: {
     flex: 1,

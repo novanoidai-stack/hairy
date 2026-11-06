@@ -108,7 +108,7 @@ export default function AgendaDetalleScreen() {
     }
   }
 
-  if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator color="#f4501e" /></View>;
+  if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator color="#D83A00" /></View>;
   if (!cita) return null;
 
   const estadoUi = metaEstadoCita(cita.estado);
@@ -250,10 +250,10 @@ export default function AgendaDetalleScreen() {
               {(['clienta', 'negocio'] as const).map((opcion) => (
                 <TouchableOpacity
                   key={opcion}
-                  style={[s.canceladoPorBtn, canceladoPor === opcion && s.canceladoPorBtnActive, { borderColor: canceladoPor === opcion ? '#f4501e' : c.border }]}
+                  style={[s.canceladoPorBtn, canceladoPor === opcion && s.canceladoPorBtnActive, { borderColor: canceladoPor === opcion ? '#D83A00' : c.border }]}
                   onPress={() => setCanceladoPor(opcion)}
                 >
-                  <TText style={[s.canceladoPorBtnText, { color: canceladoPor === opcion ? '#f4501e' : c.textSecondary }]}>
+                  <TText style={[s.canceladoPorBtnText, { color: canceladoPor === opcion ? '#D83A00' : c.textSecondary }]}>
                     {opcion === 'clienta' ? 'Cliente' : 'Negocio'}
                   </TText>
                 </TouchableOpacity>
@@ -376,7 +376,7 @@ function FormulaSection({ cita, onSave, actualizando }: {
         onPress={() => setExpanded(v => !v)}
         style={[s.formulaToggle, { backgroundColor: c.surface, borderColor: c.border }]}
       >
-        <Ionicons name="color-palette-outline" size={18} color={'#c0260a'} />
+        <Ionicons name="color-palette-outline" size={18} color={'#B53000'} />
         <View style={{ flex: 1 }}>
           <TText style={[s.sectionTitle, { color: c.text, fontWeight: fontWeight.semibold }]}>Formula de color / quimica</TText>
           <TText style={[s.formulaSub, { color: c.textTertiary }]}>
@@ -713,9 +713,9 @@ function AjustarHorarioSection({ cita, onCitaUpdated }: {
       {/* Mover cita */}
       <TouchableOpacity
         onPress={() => { setMoveOpen(v => !v); setExtOpen(false); }}
-        style={[s.formulaToggle, { backgroundColor: '#f4501e12', borderColor: '#f4501e40' }]}
+        style={[s.formulaToggle, { backgroundColor: '#D83A0012', borderColor: '#D83A0040' }]}
       >
-        <Ionicons name="arrow-forward-circle-outline" size={18} color="#f4501e" />
+        <Ionicons name="arrow-forward-circle-outline" size={18} color="#D83A00" />
         <View style={{ flex: 1 }}>
           <TText style={[s.sectionTitle, { color: c.text, fontWeight: fontWeight.semibold }]}>Cambiar hora de inicio</TText>
           <TText style={[s.formulaSub, { color: c.textTertiary }]}>Duracion se mantiene ({durTotalMin} min)</TText>
@@ -759,7 +759,7 @@ function AjustarHorarioSection({ cita, onCitaUpdated }: {
             <TouchableOpacity
               onPress={handleMover}
               disabled={saving}
-              style={[s.formulaSaveBtn, { flex: 1, backgroundColor: '#f4501e' }, saving && { opacity: 0.6 }]}
+              style={[s.formulaSaveBtn, { flex: 1, backgroundColor: '#D83A00' }, saving && { opacity: 0.6 }]}
             >
               <TText style={s.formulaSaveBtnText}>{saving ? '...' : 'Mover'}</TText>
             </TouchableOpacity>
@@ -945,7 +945,7 @@ const s = StyleSheet.create({
   formulaBox: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, gap: spacing.md },
   formulaEditBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1 },
   formulaEditBtnText: { fontSize: fontSize.sm, fontWeight: fontWeight.medium },
-  formulaSaveBtn: { flex: 1, backgroundColor: '#c0260a', paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  formulaSaveBtn: { flex: 1, backgroundColor: '#B53000', paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   formulaSaveBtnText: { color: '#fff', fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' },
   panel: { width: 480, maxHeight: '85%' as any, borderRadius: 20, overflow: 'hidden' },
@@ -964,7 +964,7 @@ const s = StyleSheet.create({
   dialogLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.medium, marginTop: spacing.md, marginBottom: spacing.xs },
   canceladoPorRow: { flexDirection: 'row', gap: spacing.sm },
   canceladoPorBtn: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.md, borderWidth: 1, alignItems: 'center' },
-  canceladoPorBtnActive: { backgroundColor: 'rgba(244,80,30,0.1)' },
+  canceladoPorBtnActive: { backgroundColor: 'rgba(216,58,0,0.1)' },
   canceladoPorBtnText: { fontSize: fontSize.sm, fontWeight: fontWeight.medium },
   motivoInput: { borderWidth: 1, borderRadius: radius.md, padding: spacing.sm, fontSize: fontSize.sm, minHeight: 60, textAlignVertical: 'top', marginBottom: spacing.xs },
 });

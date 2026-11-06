@@ -43,7 +43,7 @@ export function ConsentBanner({ onAccept, onReject }: ConsentBannerProps) {
       background: 'rgba(16, 23, 41, 0.95)',
       backdropFilter: 'blur(12px)',
       padding: '16px 24px',
-      borderTop: '1px solid rgba(244, 80, 30, 0.3)',
+      borderTop: '1px solid rgba(216,58,0, 0.3)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -83,7 +83,7 @@ export function ConsentBanner({ onAccept, onReject }: ConsentBannerProps) {
           style={{
             padding: '10px 18px',
             background: 'transparent',
-            border: '1px solid rgba(244, 80, 30, 0.4)',
+            border: '1px solid rgba(216,58,0, 0.4)',
             borderRadius: 8,
             color: '#f6f8ff',
             fontSize: 13,
@@ -91,7 +91,7 @@ export function ConsentBanner({ onAccept, onReject }: ConsentBannerProps) {
             transition: 'all 0.16s ease',
           }}
           onMouseOver={(e) => {
-            e.currentTarget.style.background = 'rgba(244, 80, 30, 0.1)';
+            e.currentTarget.style.background = 'rgba(216,58,0, 0.1)';
           }}
           onMouseOut={(e) => {
             e.currentTarget.style.background = 'transparent';
@@ -107,7 +107,7 @@ export function ConsentBanner({ onAccept, onReject }: ConsentBannerProps) {
           }}
           style={{
             padding: '10px 18px',
-            background: 'linear-gradient(135deg, #e0340e 0%, #ff7a2e 55%, #ffcf4a 100%)',
+            background: 'linear-gradient(#D83A00,#D83A00)',
             border: 'none',
             borderRadius: 8,
             color: '#fff',

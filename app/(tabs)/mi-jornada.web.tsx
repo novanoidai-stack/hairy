@@ -786,7 +786,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso y motiv
         )}
 
         {nuevaResena && (
-          <div style={{ background: 'linear-gradient(135deg, rgba(244,80,30,0.1), rgba(244,80,30,0.02))', border: `1px solid ${T.primary}`, borderRadius: 16, padding: '16px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ background: 'linear-gradient(135deg, rgba(216,58,0,0.1), rgba(216,58,0,0.02))', border: `1px solid ${T.primary}`, borderRadius: 16, padding: '16px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ display: 'grid', placeItems: 'center', width: 44, height: 44, borderRadius: '50%', background: T.primary, flexShrink: 0, fontSize: 24 }}>
               ⭐
             </div>
@@ -1035,7 +1035,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso y motiv
               <div data-demo="jornada-resumen" style={{ background: T.bgCard, borderRadius: 14, border: `1px solid ${T.border}`, overflow: 'hidden', marginBottom: 18 }}>
                 <MetricRow icon="scissors" label="Citas completadas" value={String(resumen?.citas_completadas ?? 0)} sub={pLabel} color={T.primary} />
                 <MetricRow icon="drop" label="Tintes / color" value={String(resumen?.tintes ?? 0)} sub="de tus citas" color="#6366f1" />
-                <MetricRow icon="clock" label="Horas trabajadas" value={fmtHoras(resumen?.horas ?? 0)} sub={pLabel} color="#e08a00" />
+                <MetricRow icon="clock" label="Horas trabajadas" value={fmtHoras(resumen?.horas ?? 0)} sub={pLabel} color="#B25000" />
                 {verImportes && (
                   <>
                     <MetricRow icon="cash" label="Cobrado" value={eur(cobroRealCents)} sub={`${cobrosCount} cobro${cobrosCount === 1 ? '' : 's'}`} color={T.success} />
@@ -1127,7 +1127,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso y motiv
                       padding: '13px 16px',
                       background: T.bgCard,
                       borderRadius: 12,
-                      border: `1px solid ${c.es_tinte ? 'rgba(244,80,30,0.25)' : T.border}`,
+                      border: `1px solid ${c.es_tinte ? 'rgba(216,58,0,0.25)' : T.border}`,
                       cursor: 'pointer',
                       transition: 'all 0.2s cubic-bezier(0.16,1,0.3,1)',
                       animationDelay: `${Math.min(idx, 12) * 0.025}s`,
@@ -1138,7 +1138,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso y motiv
                       e.currentTarget.style.boxShadow = `0 4px 16px ${T.primarySoft}`;
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = c.es_tinte ? 'rgba(244,80,30,0.25)' : T.border;
+                      e.currentTarget.style.borderColor = c.es_tinte ? 'rgba(216,58,0,0.25)' : T.border;
                       e.currentTarget.style.transform = 'none';
                       e.currentTarget.style.boxShadow = 'none';
                     }}
@@ -1232,7 +1232,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso y motiv
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {ausencias.map((a) => {
-                  const TIPO_COLORS: Record<string, string> = { vacaciones: '#e08a00', baja: '#e23b34', formacion: '#c0260a', descanso: '#0f9d6b', reunion: '#3b82f6', otro: '#8a7d70' };
+                  const TIPO_COLORS: Record<string, string> = { vacaciones: '#B25000', baja: '#D70015', formacion: '#B53000', descanso: '#1E7F4F', reunion: '#3b82f6', otro: '#86868B' };
                   const TIPO_LABELS: Record<string, string> = { vacaciones: 'Vacaciones', baja: 'Baja médica', formacion: 'Formación', descanso: 'Descanso', reunion: 'Reunión', otro: 'Otro bloqueo' };
                   const col = TIPO_COLORS[a.tipo] || T.textSec;
                   const isPast = new Date(a.fin) < new Date();

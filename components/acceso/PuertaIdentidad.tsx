@@ -79,7 +79,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
             keyboardType="number-pad"
             secureTextEntry
             placeholder="••••"
-            placeholderTextColor="#8a7d70"
+            placeholderTextColor="#86868B"
             style={[s.inputPin, error ? s.inputPinError : null]}
           />
           {!!error && <Text style={s.error}>{error}</Text>}
@@ -110,7 +110,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
         <View style={s.rejilla}>
           {fichas.map((f) => (
             <TouchableOpacity key={f.id} style={s.ficha} onPress={() => entrar(f.id, f.nombre, f.rol_acceso)}>
-              <View style={[s.avatar, { backgroundColor: f.color || '#f4501e' }]}>
+              <View style={[s.avatar, { backgroundColor: f.color || '#D83A00' }]}>
                 <Text style={s.avatarTexto}>{iniciales(f.nombre)}</Text>
               </View>
               <Text style={s.fichaNombre}>{f.nombre}</Text>
@@ -144,44 +144,44 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
 }
 
 const s = StyleSheet.create({
-  fondo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#f6f1ea', zIndex: 10000 },
+  fondo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#FFFFFF', zIndex: 10000 },
   scroll: { padding: 22, paddingTop: 60, alignItems: 'center' },
-  salon: { fontSize: 12, fontWeight: '700', letterSpacing: 1.4, color: '#8a7d70' },
-  titulo: { fontSize: 28, fontWeight: '800', color: '#1c1814', marginTop: 8 },
-  sub: { fontSize: 14, color: '#5c5249', textAlign: 'center', marginTop: 6, marginBottom: 22 },
+  salon: { fontSize: 12, fontWeight: '700', letterSpacing: 1.4, color: '#86868B' },
+  titulo: { fontSize: 28, fontWeight: '800', color: '#1D1D1F', marginTop: 8 },
+  sub: { fontSize: 14, color: '#6E6E73', textAlign: 'center', marginTop: 6, marginBottom: 22 },
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 },
   ficha: {
     width: 150, alignItems: 'center', paddingVertical: 18, paddingHorizontal: 10,
-    backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(40,30,24,0.10)',
+    backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(0,0,0,0.10)',
   },
-  fichaJefe: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: 'rgba(40,30,24,0.16)' },
+  fichaJefe: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: 'rgba(0,0,0,0.16)' },
   avatar: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  avatarJefe: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(40,30,24,0.16)' },
+  avatarJefe: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(0,0,0,0.16)' },
   avatarTexto: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  avatarJefeTexto: { fontSize: 14, fontWeight: '800', letterSpacing: 1, color: '#8a7d70' },
-  fichaNombre: { fontSize: 15, fontWeight: '700', color: '#1c1814', marginTop: 10, textAlign: 'center' },
-  fichaRol: { fontSize: 11, fontWeight: '600', color: '#8a7d70', marginTop: 4 },
-  vacio: { fontSize: 13, color: '#5c5249', textAlign: 'center', marginTop: 18 },
-  pie: { fontSize: 11.5, color: '#8a7d70', textAlign: 'center', marginTop: 24 },
+  avatarJefeTexto: { fontSize: 14, fontWeight: '800', letterSpacing: 1, color: '#86868B' },
+  fichaNombre: { fontSize: 15, fontWeight: '700', color: '#1D1D1F', marginTop: 10, textAlign: 'center' },
+  fichaRol: { fontSize: 11, fontWeight: '600', color: '#86868B', marginTop: 4 },
+  vacio: { fontSize: 13, color: '#6E6E73', textAlign: 'center', marginTop: 18 },
+  pie: { fontSize: 11.5, color: '#86868B', textAlign: 'center', marginTop: 24 },
   tarjetaPin: {
-    margin: 'auto', width: 320, backgroundColor: '#fffdfb', borderRadius: 18, padding: 24,
-    borderWidth: 1, borderColor: 'rgba(40,30,24,0.16)', alignItems: 'center',
+    margin: 'auto', width: 320, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24,
+    borderWidth: 1, borderColor: 'rgba(0,0,0,0.16)', alignItems: 'center',
   },
-  nombrePin: { fontSize: 16, fontWeight: '700', color: '#1c1814' },
-  descPin: { fontSize: 12.5, color: '#5c5249', textAlign: 'center', marginTop: 6, marginBottom: 16 },
+  nombrePin: { fontSize: 16, fontWeight: '700', color: '#1D1D1F' },
+  descPin: { fontSize: 12.5, color: '#6E6E73', textAlign: 'center', marginTop: 6, marginBottom: 16 },
   inputPin: {
     width: '100%', paddingVertical: 12, paddingHorizontal: 14, fontSize: 22, letterSpacing: 8,
-    textAlign: 'center', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(40,30,24,0.16)',
-    backgroundColor: '#f6f1ea', color: '#1c1814', marginBottom: 10,
+    textAlign: 'center', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0,0,0,0.16)',
+    backgroundColor: '#FFFFFF', color: '#1D1D1F', marginBottom: 10,
   },
-  inputPinError: { borderColor: '#e23b34' },
-  error: { fontSize: 12.5, color: '#e23b34', marginBottom: 10 },
+  inputPinError: { borderColor: '#D70015' },
+  error: { fontSize: 12.5, color: '#D70015', marginBottom: 10 },
   botonPrimario: {
-    width: '100%', paddingVertical: 13, borderRadius: 12, backgroundColor: '#f4501e', alignItems: 'center',
+    width: '100%', paddingVertical: 13, borderRadius: 12, backgroundColor: '#D83A00', alignItems: 'center',
   },
-  botonApagado: { backgroundColor: 'rgba(244,80,30,0.35)' },
+  botonApagado: { backgroundColor: 'rgba(216,58,0,0.35)' },
   botonPrimarioTexto: { color: '#fff', fontSize: 14.5, fontWeight: '700' },
-  volver: { marginTop: 12, color: '#5c5249', fontSize: 13, fontWeight: '600' },
+  volver: { marginTop: 12, color: '#6E6E73', fontSize: 13, fontWeight: '600' },
 });
 
 export default PuertaIdentidad;

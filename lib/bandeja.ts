@@ -43,9 +43,9 @@ export interface Conversacion {
 }
 
 export const TIPO_META: Record<MensajeTipo, { label: string; color: string }> = {
-  mensaje: { label: 'Mensaje', color: '#5c5249' },
-  rechazo: { label: 'Rechazo', color: '#e23b34' },
-  cambio: { label: 'Petición de cambio', color: '#e08a00' },
+  mensaje: { label: 'Mensaje', color: '#6E6E73' },
+  rechazo: { label: 'Rechazo', color: '#D70015' },
+  cambio: { label: 'Petición de cambio', color: '#B25000' },
 };
 
 // ── Staff (autenticado, scope por negocio via RLS) ──

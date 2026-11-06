@@ -2,31 +2,31 @@ import { useThemeMode } from './themeContext';
 
 export const colors = {
   // Fuego Mecha
-  primary: '#f4501e',
+  primary: '#D83A00',
   primaryLight: '#ff8a3d',
-  primaryDark: '#c0260a',
+  primaryDark: '#B53000',
   primarySoft: '#fdece6',
 
-  success: '#0f9d6b',
+  success: '#1E7F4F',
   successSoft: '#dff5ec',
-  warning: '#e08a00',
+  warning: '#B25000',
   warningSoft: '#fdeccd',
-  danger: '#e23b34',
+  danger: '#D70015',
   dangerSoft: '#fbe2e0',
 
   light: {
-    bg: '#f6f1ea',
-    bgSecondary: '#fffdfb',
-    bgTertiary: '#fbf6f0',
+    bg: '#FFFFFF',
+    bgSecondary: '#FFFFFF',
+    bgTertiary: '#F5F5F7',
     surface: '#ffffff',
-    surfaceHover: '#fbf6f0',
-    border: 'rgba(40,30,24,0.08)',
-    borderStrong: 'rgba(40,30,24,0.14)',
-    text: '#1c1814',
-    textSecondary: '#5c5249',
-    textTertiary: '#736658',
-    tabBar: '#fffdfb',
-    tabBarBorder: 'rgba(40,30,24,0.08)',
+    surfaceHover: '#F5F5F7',
+    border: 'rgba(0,0,0,0.08)',
+    borderStrong: 'rgba(0,0,0,0.14)',
+    text: '#1D1D1F',
+    textSecondary: '#6E6E73',
+    textTertiary: '#6E6E73',
+    tabBar: '#FFFFFF',
+    tabBarBorder: 'rgba(0,0,0,0.08)',
   },
   dark: {
     // Design tokens from Claude Design

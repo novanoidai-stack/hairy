@@ -24,21 +24,21 @@ import { supabase } from '@/lib/supabase';
 import { useFocusEffect } from 'expo-router';
 
 const T = {
-  bg: '#f6f1ea', panel: '#fffdfb', card: '#ffffff', cardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.10)', borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814', textSec: '#5c5249', textTer: '#736658',
-  primary: '#f4501e', primaryHi: '#c0260a', primarySoft: 'rgba(244,80,30,0.10)',
-  success: '#0f9d6b', successSoft: 'rgba(15,157,107,0.12)',
-  warning: '#e08a00', warningSoft: 'rgba(224,138,0,0.12)', danger: '#e23b34', dangerSoft: 'rgba(226,59,52,0.12)',
+  bg: '#FFFFFF', panel: '#FFFFFF', card: '#ffffff', cardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.10)', borderHi: 'rgba(0,0,0,0.16)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73',
+  primary: '#D83A00', primaryHi: '#B53000', primarySoft: 'rgba(216,58,0,0.10)',
+  success: '#1E7F4F', successSoft: 'rgba(30,127,79,0.12)',
+  warning: '#B25000', warningSoft: 'rgba(178,80,0,0.12)', danger: '#D70015', dangerSoft: 'rgba(215,0,21,0.12)',
 };
 
 const ANIM = `
   @keyframes bFade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes bUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
   .b-row { animation: bUp 0.3s cubic-bezier(0.16,1,0.3,1) both; transition: background 0.15s ease; cursor: pointer; }
-  .b-row:hover { background: rgba(244,80,30,0.06) !important; }
+  .b-row:hover { background: rgba(216,58,0,0.06) !important; }
   .b-btn { transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
-  .b-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(40,30,24,0.12); }
+  .b-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
   .b-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); opacity: 0.9; transition-duration: 0.08s; }
   .b-modal-overlay { animation: bFade 0.2s ease; }
   .b-modal { animation: bUp 0.3s cubic-bezier(0.16,1,0.3,1) both; }
@@ -226,7 +226,7 @@ function DetalleModal({ conv, onClose, onEstadoCambiado }: {
     <div className="b-modal-overlay" onClick={() => { if (!enviando) onClose(); }}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 220, display: 'grid', placeItems: isMobile ? 'end stretch' : 'center', padding: isMobile ? 0 : 16 }}>
       <div className="b-modal" onClick={(e) => e.stopPropagation()}
-        style={{ background: T.panel, border: `1px solid ${T.borderHi}`, borderRadius: isMobile ? '16px 16px 0 0' : 16, padding: isMobile ? '18px 18px 84px' : 24, width: '100%', maxWidth: 560, maxHeight: isMobile ? 'calc(92vh / var(--mecha-zoom, 1))' : '88vh', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 70px rgba(40,30,24,0.35)' }}>
+        style={{ background: T.panel, border: `1px solid ${T.borderHi}`, borderRadius: isMobile ? '16px 16px 0 0' : 16, padding: isMobile ? '18px 18px 84px' : 24, width: '100%', maxWidth: 560, maxHeight: isMobile ? 'calc(92vh / var(--mecha-zoom, 1))' : '88vh', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 70px rgba(0,0,0,0.35)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12, gap: 10 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>

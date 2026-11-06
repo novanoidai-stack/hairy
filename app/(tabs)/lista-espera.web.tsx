@@ -22,39 +22,39 @@ import { withPlanGate } from '@/components/PlanGateOverlay';
 // Tokens (consistentes con el resto de .web.tsx)
 // ---------------------------------------------------------------------------
 const T = {
-  bg: '#f6f1ea',
-  panel: '#fffdfb',
+  bg: '#FFFFFF',
+  panel: '#FFFFFF',
   card: '#ffffff',
-  cardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.10)',
-  borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.10)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.12)',
-  warning: '#e08a00',
-  warningSoft: 'rgba(224,138,0,0.14)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.12)',
+  cardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.10)',
+  borderHi: 'rgba(0,0,0,0.16)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.10)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.12)',
+  warning: '#B25000',
+  warningSoft: 'rgba(178,80,0,0.14)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.12)',
 };
 
 const ANIM = `
   @keyframes leFade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes leUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
   .le-row { animation: leUp 0.35s cubic-bezier(0.16,1,0.3,1) both; transition: background 0.15s ease; }
-  .le-row:hover { background: rgba(244,80,30,0.06) !important; }
+  .le-row:hover { background: rgba(216,58,0,0.06) !important; }
   .le-btn { transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
-  .le-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(40,30,24,0.12); }
+  .le-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
   .le-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); opacity: 0.9; transition-duration: 0.08s; }
   .le-chip { transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease; cursor: pointer; }
-  .le-chip:hover:not(.is-active) { background: rgba(40,30,24,0.06) !important; border-color: rgba(40,30,24,0.20) !important; }
+  .le-chip:hover:not(.is-active) { background: rgba(0,0,0,0.06) !important; border-color: rgba(0,0,0,0.20) !important; }
   .le-chip.is-active:hover { filter: brightness(0.96); }
   .le-opt { transition: background 0.12s ease; }
-  .le-opt:hover { background: rgba(244,80,30,0.06) !important; }
+  .le-opt:hover { background: rgba(216,58,0,0.06) !important; }
 `;
 
 function Icon({ name, size = 16, color = T.text }: { name: string; size?: number; color?: string }) {
@@ -364,7 +364,7 @@ function ListaEsperaScreen() {
                     </div>
 
                     {item.nota && (
-                      <div style={{ fontSize: 12, color: T.textSec, background: 'rgba(244,80,30,0.03)', borderLeft: `3px solid ${T.primary}`, padding: '6px 10px', borderRadius: '0 8px 8px 0', fontStyle: 'italic' }}>
+                      <div style={{ fontSize: 12, color: T.textSec, background: 'rgba(216,58,0,0.03)', borderLeft: `3px solid ${T.primary}`, padding: '6px 10px', borderRadius: '0 8px 8px 0', fontStyle: 'italic' }}>
                         {item.nota}
                       </div>
                     )}

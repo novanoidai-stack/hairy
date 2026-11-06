@@ -25,7 +25,7 @@ function asegurarCss() {
   document.head.appendChild(el);
 }
 
-export const InfoDot = ({ text, color = '#736658' }: { text: string; color?: string }) => {
+export const InfoDot = ({ text, color = '#6E6E73' }: { text: string; color?: string }) => {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement | null>(null);
   // El tooltip se renderiza en un PORTAL a document.body con position:fixed y sus
@@ -104,7 +104,7 @@ export const InfoDot = ({ text, color = '#736658' }: { text: string; color?: str
           style={{
             position: 'fixed', left: pos.left, top: pos.top, transform: 'translateX(-50%)',
             width: TOOLTIP_W, padding: '10px 12px', borderRadius: 10, zIndex: 120,
-            background: '#241d17', color: '#f6f1ea', fontSize: 11.5, lineHeight: 1.5,
+            background: '#241d17', color: '#FFFFFF', fontSize: 11.5, lineHeight: 1.5,
             fontWeight: 400, fontStyle: 'normal', textTransform: 'none', letterSpacing: 'normal',
             textAlign: 'left', boxShadow: '0 12px 34px rgba(28,24,20,0.30)', pointerEvents: 'none',
             animation: 'infoPop 0.16s cubic-bezier(0.16,1,0.3,1) both',

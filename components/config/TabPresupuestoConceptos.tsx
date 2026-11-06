@@ -8,9 +8,9 @@ import { parseEurToCents, type Concepto } from '@/lib/presupuestos';
 // Se rellena solo cuando guardas un concepto nuevo desde el editor de presupuestos;
 // aquí puedes revisarlos, ajustar el precio o eliminarlos.
 const T = {
-  card: '#ffffff', panel: '#fffdfb', border: 'rgba(40,30,24,0.10)', borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814', textSec: '#5c5249', textTer: '#736658', primary: '#f4501e',
-  primarySoft: 'rgba(244,80,30,0.10)', danger: '#e23b34',
+  card: '#ffffff', panel: '#FFFFFF', border: 'rgba(0,0,0,0.10)', borderHi: 'rgba(0,0,0,0.16)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73', primary: '#D83A00',
+  primarySoft: 'rgba(216,58,0,0.10)', danger: '#D70015',
 };
 
 export function TabPresupuestoConceptos({ negocioId }: { negocioId: string }) {
@@ -128,7 +128,7 @@ export function TabPresupuestoConceptos({ negocioId }: { negocioId: string }) {
               );
             })}
           </div>
-          {policyMsg && <div style={{ fontSize: 12, color: policyMsg === 'Guardado' ? '#0f9d6b' : T.danger, marginTop: 10 }}>{policyMsg}</div>}
+          {policyMsg && <div style={{ fontSize: 12, color: policyMsg === 'Guardado' ? '#1E7F4F' : T.danger, marginTop: 10 }}>{policyMsg}</div>}
           <p style={{ fontSize: 11.5, color: T.textTer, marginTop: 12 }}>
             El correo sale siempre con el nombre del salón. Si el profesional no tiene correo, se usa el del salón.
           </p>

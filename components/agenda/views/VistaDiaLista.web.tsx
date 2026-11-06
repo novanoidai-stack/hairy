@@ -154,7 +154,7 @@ export function DayListView({
                   alignItems: "center",
                   justifyContent: "space-between",
                   padding: "12px 16px",
-                  background: "rgba(244,80,30,0.02)",
+                  background: "rgba(216,58,0,0.02)",
                   border: `1.5px dashed ${theme.primary}33`,
                   borderRadius: 12,
                   cursor: "pointer",
@@ -166,7 +166,7 @@ export function DayListView({
                   e.currentTarget.style.background = theme.primarySoft;
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "rgba(244,80,30,0.02)";
+                  e.currentTarget.style.background = "rgba(216,58,0,0.02)";
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -225,7 +225,7 @@ export function DayListView({
                   background: "#ffffff",
                   border: `1px solid ${TOKENS.border}`,
                   borderRadius: 14,
-                  boxShadow: "0 2px 8px rgba(40,30,24,0.04)",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
                   cursor: "pointer",
                   opacity: cancelada ? 0.6 : 1,
                   transition: "transform 0.15s ease, border-color 0.15s ease",

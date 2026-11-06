@@ -75,33 +75,33 @@ const Icon = ({ name, size = 24, color = '#f8fafc' }: any) => {
 // Design tokens (identical across all .web.tsx files)
 // ---------------------------------------------------------------------------
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
-  primaryGlow: 'rgba(244,80,30,0.30)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.14)',
-  warning: '#e08a00',
-  warningSoft: 'rgba(224,138,0,0.16)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.14)',
-  violet: '#c0260a',
-  violetSoft: 'rgba(192,38,10,0.14)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
+  primaryGlow: 'rgba(216,58,0,0.30)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.14)',
+  warning: '#B25000',
+  warningSoft: 'rgba(178,80,0,0.16)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.14)',
+  violet: '#B53000',
+  violetSoft: 'rgba(181,48,0,0.14)',
   cyan: '#0891b2',
   cyanSoft: 'rgba(8,145,178,0.14)',
   rose: '#e11d6b',
   roseSoft: 'rgba(225,29,107,0.14)',
-  amber: '#e08a00',
-  amberSoft: 'rgba(224,138,0,0.16)',
+  amber: '#B25000',
+  amberSoft: 'rgba(178,80,0,0.16)',
 };
 
 // ---------------------------------------------------------------------------
@@ -129,8 +129,8 @@ const ANIMATIONS = `
     50% { opacity: 0.5; }
   }
   @keyframes glow {
-    0%, 100% { box-shadow: 0 0 8px rgba(244,80,30,0.3); }
-    50% { box-shadow: 0 0 16px rgba(244,80,30,0.6); }
+    0%, 100% { box-shadow: 0 0 8px rgba(216,58,0,0.3); }
+    50% { box-shadow: 0 0 16px rgba(216,58,0,0.6); }
   }
   @keyframes shimmer {
     0% { background-position: -600px 0; }
@@ -153,7 +153,7 @@ const ANIMATIONS = `
     transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
   }
   .metric-row:hover {
-    background: rgba(244,80,30,0.06) !important;
+    background: rgba(216,58,0,0.06) !important;
   }
   .metric-row {
     transition: all 0.2s ease;
@@ -161,7 +161,7 @@ const ANIMATIONS = `
   /* Selectores segmentados (periodo, comision): el fondo va inline, asi que el
      hover necesita !important y separar el activo. */
   .seg-btn:hover:not(.is-active) {
-    background: rgba(40, 30, 24, 0.06) !important;
+    background: rgba(0,0,0, 0.06) !important;
     color: ${TOKENS.text} !important;
   }
   .seg-btn.is-active:hover {
@@ -1382,30 +1382,30 @@ SIEMPRE debe llevar el texto del informe: nunca termines con una respuesta vacia
 <title>Informe Mecha - ${esc(periodoLabel)}</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1c1814; background: #fff; padding: 30px 34px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 3px solid #f4501e; padding-bottom: 14px; margin-bottom: 22px; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1D1D1F; background: #fff; padding: 30px 34px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 3px solid #D83A00; padding-bottom: 14px; margin-bottom: 22px; }
   .brand { font-size: 27px; font-weight: 800; letter-spacing: -0.6px; }
-  .brand .dot { color: #f4501e; }
-  .brand .sub { font-size: 12px; font-weight: 600; color: #736658; letter-spacing: 0.4px; margin-top: 2px; }
-  .meta { text-align: right; font-size: 12px; color: #5c5249; line-height: 1.6; }
-  .meta strong { color: #1c1814; }
-  h2 { font-size: 14px; font-weight: 700; margin: 22px 0 10px; padding-left: 10px; border-left: 4px solid #f4501e; }
+  .brand .dot { color: #D83A00; }
+  .brand .sub { font-size: 12px; font-weight: 600; color: #6E6E73; letter-spacing: 0.4px; margin-top: 2px; }
+  .meta { text-align: right; font-size: 12px; color: #6E6E73; line-height: 1.6; }
+  .meta strong { color: #1D1D1F; }
+  h2 { font-size: 14px; font-weight: 700; margin: 22px 0 10px; padding-left: 10px; border-left: 4px solid #D83A00; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .kpi { border: 1px solid rgba(40,30,24,0.12); border-radius: 10px; padding: 11px 13px; }
-  .kpi-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #736658; font-weight: 700; }
+  .kpi { border: 1px solid rgba(0,0,0,0.12); border-radius: 10px; padding: 11px 13px; }
+  .kpi-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #6E6E73; font-weight: 700; }
   .kpi-value { font-size: 19px; font-weight: 800; margin-top: 4px; letter-spacing: -0.3px; }
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-  th { text-align: left; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #736658; font-weight: 700; padding: 6px 9px; border-bottom: 2px solid rgba(40,30,24,0.14); }
-  td { padding: 6px 9px; border-bottom: 1px solid rgba(40,30,24,0.07); }
+  th { text-align: left; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #6E6E73; font-weight: 700; padding: 6px 9px; border-bottom: 2px solid rgba(0,0,0,0.14); }
+  td { padding: 6px 9px; border-bottom: 1px solid rgba(0,0,0,0.07); }
   th.num, td.num { text-align: right; }
   tr:nth-child(even) td { background: #faf7f3; }
-  tfoot td { font-weight: 800; border-top: 2px solid rgba(40,30,24,0.20); background: #fff !important; }
-  .empty { color: #736658; font-style: italic; }
+  tfoot td { font-weight: 800; border-top: 2px solid rgba(0,0,0,0.20); background: #fff !important; }
+  .empty { color: #6E6E73; font-style: italic; }
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
-  .coltitle { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5c5249; margin-bottom: 6px; }
+  .coltitle { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #6E6E73; margin-bottom: 6px; }
   section { page-break-inside: avoid; margin-bottom: 6px; }
-  .foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid rgba(40,30,24,0.12); font-size: 9.5px; color: #736658; text-align: center; }
+  .foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.12); font-size: 9.5px; color: #6E6E73; text-align: center; }
   @page { margin: 13mm; }
   @media print { body { padding: 0; } }
 </style></head>
@@ -1517,7 +1517,7 @@ SIEMPRE debe llevar el texto del informe: nunca termines con una respuesta vacia
       <tbody>${comRows}</tbody>
       <tfoot><tr><td>Total</td><td class="num">${comTotCitas}</td><td class="num">${fmtEur(comisionCalculo.totales.baseSinIva)} €</td><td class="num">${fmtEur(comisionCalculo.totales.comisiones)} €</td><td></td><td class="num">${fmtEur(comisionCalculo.totales.costeEmpresa)} €</td><td></td></tr></tfoot>
     </table>
-    <p style="font-size:9.5px;color:#736658;margin-top:7px;line-height:1.5">
+    <p style="font-size:9.5px;color:#6E6E73;margin-top:7px;line-height:1.5">
       Comisión sobre la base sin IVA (el IVA es de Hacienda, no del salón). El coste de empresa
       añade la cuota patronal del ${esc(CUOTA_PATRONAL_PCT)}%. ${esc(AVISO_LEGAL)}
     </p>
@@ -1912,12 +1912,12 @@ SIEMPRE debe llevar el texto del informe: nunca termines con una respuesta vacia
             style={{
               display: 'flex', alignItems: 'center', gap: 6, padding: isMobile ? '7px 12px' : '7px 16px',
               borderRadius: 10, border: 'none', cursor: 'pointer',
-              background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`, color: '#fff',
-              fontSize: 12, fontWeight: 600, boxShadow: '0 6px 18px rgba(244,80,30,0.40)',
+              background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`, color: '#fff',
+              fontSize: 12, fontWeight: 600, boxShadow: '0 6px 18px rgba(216,58,0,0.40)',
               transition: 'all 0.2s ease',
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 22px rgba(244,80,30,0.50)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 6px 18px rgba(244,80,30,0.40)'; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 22px rgba(216,58,0,0.50)'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 6px 18px rgba(216,58,0,0.40)'; }}
           >
             <Icon name="download" size={14} color="#fff" />
             {isMobile ? 'PDF' : 'Descargar PDF'}
@@ -2153,7 +2153,7 @@ SIEMPRE debe llevar el texto del informe: nunca termines con una respuesta vacia
 
                 <div style={{
                   marginTop: 18, padding: '10px 14px', borderRadius: 10,
-                  background: 'rgba(244,80,30,0.05)', border: `1px solid ${TOKENS.borderHi}`,
+                  background: 'rgba(216,58,0,0.05)', border: `1px solid ${TOKENS.borderHi}`,
                   fontSize: 11.5, color: TOKENS.textSec, lineHeight: 1.5
                 }}>
                   Cada gráfica lleva debajo su lectura. Si quieres el dato de un punto concreto,
@@ -2818,7 +2818,7 @@ SIEMPRE debe llevar el texto del informe: nunca termines con una respuesta vacia
                                     // La intensidad del fondo codifica el %: 0 transparente,
                                     // 100 naranja de marca. Se topa en 0.8 para que el numero
                                     // siga leyendose encima.
-                                    background: r === null ? 'transparent' : `rgba(244,80,30,${(r / 100) * 0.8})`,
+                                    background: r === null ? 'transparent' : `rgba(216,58,0,${(r / 100) * 0.8})`,
                                     color: r === null ? TOKENS.textTer : (r > 55 ? '#fff' : TOKENS.text),
                                     fontWeight: r === null ? 400 : 600,
                                     borderRadius: 4,
@@ -3237,7 +3237,7 @@ SIEMPRE debe llevar el texto del informe: nunca termines con una respuesta vacia
 
                 <div style={{
                   marginTop: 12, fontSize: 11.5, lineHeight: 1.55, color: TOKENS.textSec,
-                  padding: '10px 12px', borderRadius: 8, background: 'rgba(244,80,30,0.05)',
+                  padding: '10px 12px', borderRadius: 8, background: 'rgba(216,58,0,0.05)',
                   border: `1px solid ${TOKENS.borderHi}`,
                 }}>
                   Cuando tengas claro el escenario, la liquidación mensual se genera y se marca como

@@ -42,7 +42,7 @@ import { TimelineNowIndicator } from "../../TimelineNowIndicator.web";
 import { DayTimelineProfessionalColumn } from "./ProfessionalColumn.web";
 
 function hexToRgba(hex: string | undefined | null, alpha: number): string {
-  if (!hex) return `rgba(244, 80, 30, ${alpha})`;
+  if (!hex) return `rgba(216,58,0, ${alpha})`;
   let clean = String(hex).replace("#", "").trim();
   if (clean.length === 3) {
     clean = clean.split("").map((c) => c + c).join("");
@@ -1219,7 +1219,7 @@ function DayTimeline({
             position: "relative",
             borderRadius: 16,
             border: `1px solid ${TOKENS.border}`,
-            boxShadow: "0 6px 24px rgba(40,30,24,0.07)",
+            boxShadow: "0 6px 24px rgba(0,0,0,0.07)",
             background: "#ffffff",
             overflow: "hidden",
           }}
@@ -1455,7 +1455,7 @@ function DayTimeline({
                     key={`ia-bg-${p.id}`}
                     className="ia-prof-col-track"
                     style={{
-                      borderLeft: idx > 0 ? "1px solid rgba(40,30,24,0.04)" : "none",
+                      borderLeft: idx > 0 ? "1px solid rgba(0,0,0,0.04)" : "none",
                     }}
                   >
                     <div
@@ -1584,7 +1584,7 @@ function DayTimeline({
                       60000,
                   );
                   const cabe = overflowMin <= 0;
-                  const bandColor = cabe ? "#0f9d6b" : "#e08a00";
+                  const bandColor = cabe ? "#1E7F4F" : "#B25000";
                   hostBand = (
                     <div
                       style={{
@@ -1676,7 +1676,7 @@ function DayTimeline({
                 style={{
                   display: "grid",
                   gridTemplateColumns: `56px repeat(${profesionales.length || 1}, minmax(${MIN_COL_W}px, 1fr))`,
-                  borderBottom: `1px solid rgba(40,30,24,0.045)`,
+                  borderBottom: `1px solid rgba(0,0,0,0.045)`,
                   height: ROW_H,
                   boxSizing: "border-box",
                   background: "transparent",
@@ -1688,7 +1688,7 @@ function DayTimeline({
                     left: 0,
                     zIndex: 50,
                     background: idx % 2 === 0 ? "#ffffff" : "#fdfaf6",
-                    borderRight: `1px solid rgba(40,30,24,0.06)`,
+                    borderRight: `1px solid rgba(0,0,0,0.06)`,
                   }}
                 >
                   <div
@@ -1725,8 +1725,8 @@ function DayTimeline({
                           // eran siguen guiando el ojo sin pautar la hoja.
                           borderTop:
                             mm === 30
-                              ? `1px solid rgba(40,30,24,0.026)`
-                              : `1px solid rgba(40,30,24,0.013)`,
+                              ? `1px solid rgba(0,0,0,0.026)`
+                              : `1px solid rgba(0,0,0,0.013)`,
                           marginLeft: 24,
                         }}
                       />
@@ -1756,7 +1756,7 @@ function DayTimeline({
                       style={{
                         // La separacion entre profesionales ya la da la cabecera:
                         // aqui basta una linea de pelo.
-                        borderLeft: `1px solid rgba(40,30,24,0.07)`,
+                        borderLeft: `1px solid rgba(0,0,0,0.07)`,
                         display: "flex",
                         flexDirection: "column",
                       }}
@@ -1813,8 +1813,8 @@ function DayTimeline({
                               borderTop:
                                 minute !== 0
                                   ? minute === 30
-                                    ? `1.5px dashed rgba(40,30,24,0.14)`
-                                    : `1px dashed rgba(40,30,24,0.06)`
+                                    ? `1.5px dashed rgba(0,0,0,0.14)`
+                                    : `1px dashed rgba(0,0,0,0.06)`
                                   : "none",
                               cursor: onCreateSlot ? "pointer" : "default",
                               transition: "background-color 0.12s ease",
@@ -1979,13 +1979,13 @@ function DayTimeline({
             bottom: 32,
             left: "50%",
             transform: "translateX(-50%)",
-            background: "rgba(226,59,52,0.95)",
+            background: "rgba(215,0,21,0.95)",
             color: "#fff",
             padding: "10px 20px",
             borderRadius: 10,
             fontSize: 13,
             fontWeight: 600,
-            boxShadow: "0 8px 24px rgba(226,59,52,0.4)",
+            boxShadow: "0 8px 24px rgba(215,0,21,0.4)",
             pointerEvents: "none",
             zIndex: 9999,
           }}
@@ -2018,7 +2018,7 @@ function DayTimeline({
               border: `1px solid ${TOKENS.borderHi}`,
               borderRadius: 18,
               padding: 22,
-              boxShadow: "0 24px 60px rgba(40,30,24,0.22)",
+              boxShadow: "0 24px 60px rgba(0,0,0,0.22)",
             }}
           >
             <div
@@ -2172,7 +2172,7 @@ function DayTimeline({
               border: `1px solid ${TOKENS.borderHi}`,
               borderRadius: 18,
               padding: 22,
-              boxShadow: "0 24px 60px rgba(40,30,24,0.22)",
+              boxShadow: "0 24px 60px rgba(0,0,0,0.22)",
             }}
           >
             <div

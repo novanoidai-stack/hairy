@@ -87,7 +87,7 @@ export function GuardaSuscripcion() {
         <View style={s.readOnlyBanner}>
           <View style={s.trialBannerIn}>
             <View style={s.trialLeft}>
-              <View style={[s.trialPill, { backgroundColor: '#c0260a' }]}>
+              <View style={[s.trialPill, { backgroundColor: '#B53000' }]}>
                 <Text style={s.trialPillTx}>MODO LECTURA</Text>
               </View>
               <Text style={s.trialTx}>
@@ -96,7 +96,7 @@ export function GuardaSuscripcion() {
             </View>
 
             <TouchableOpacity
-              style={[s.trialBtn, { backgroundColor: '#f4501e', borderColor: '#f4501e' }]}
+              style={[s.trialBtn, { backgroundColor: '#D83A00', borderColor: '#D83A00' }]}
               onPress={() => setModoLectura(false)}
             >
               <Text style={s.trialBtnTx}>Ver planes & activar →</Text>
@@ -109,12 +109,12 @@ export function GuardaSuscripcion() {
       <View style={s.lockOverlay}>
         <View style={s.lockCard}>
           <View style={s.lockIconWrap}>
-            <Ionicons name="time" size={40} color="#f4501e" />
+            <Ionicons name="time" size={40} color="#D83A00" />
           </View>
 
           <Text style={s.lockTitle}>Tu periodo de prueba de 30 días ha finalizado</Text>
           <Text style={s.lockSubtitle}>
-            Esperamos que hayas disfrutado de Mecha OS con el <Text style={{ fontWeight: '800', color: '#f4501e' }}>Plan Estudio completo</Text>. Para continuar gestionando tu salón y desbloquear tus datos, elige tu plan:
+            Esperamos que hayas disfrutado de Mecha OS con el <Text style={{ fontWeight: '800', color: '#D83A00' }}>Plan Estudio completo</Text>. Para continuar gestionando tu salón y desbloquear tus datos, elige tu plan:
           </Text>
 
           {/* Comparativa rápida de planes */}
@@ -234,15 +234,15 @@ export function GuardaSuscripcion() {
 const s = StyleSheet.create({
   // Banner de días restantes de prueba
   trialBanner: {
-    backgroundColor: '#1c1814',
+    backgroundColor: '#1D1D1F',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(244,80,30,0.3)',
+    borderBottomColor: 'rgba(216,58,0,0.3)',
     zIndex: 99,
   },
   readOnlyBanner: {
     backgroundColor: '#2b1008',
     borderBottomWidth: 1,
-    borderBottomColor: '#f4501e',
+    borderBottomColor: '#D83A00',
     zIndex: 99,
   },
   trialBannerIn: {
@@ -269,7 +269,7 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
   },
   trialPill: {
-    backgroundColor: '#f4501e',
+    backgroundColor: '#D83A00',
     paddingVertical: 2,
     paddingHorizontal: 7,
     borderRadius: 6,
@@ -281,7 +281,7 @@ const s = StyleSheet.create({
     letterSpacing: 0.4,
   },
   trialTx: {
-    color: '#f6f1ea',
+    color: '#FFFFFF',
     fontSize: 12.5,
     lineHeight: 17,
     flex: 1,
@@ -333,7 +333,7 @@ const s = StyleSheet.create({
     shadowRadius: 28,
     elevation: 20,
     borderWidth: 1,
-    borderColor: 'rgba(244,80,30,0.25)',
+    borderColor: 'rgba(216,58,0,0.25)',
   },
   lockIconWrap: {
     width: 68,
@@ -349,7 +349,7 @@ const s = StyleSheet.create({
   lockTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#1c1814',
+    color: '#1D1D1F',
     textAlign: 'center',
     marginBottom: 10,
     letterSpacing: -0.5,
@@ -380,14 +380,14 @@ const s = StyleSheet.create({
   },
   planBoxFeatured: {
     backgroundColor: '#fff9f5',
-    borderColor: '#f4501e',
+    borderColor: '#D83A00',
     borderWidth: 1.5,
   },
   badgeEstudio: {
     position: 'absolute',
     top: -10,
     right: 12,
-    backgroundColor: '#f4501e',
+    backgroundColor: '#D83A00',
     paddingVertical: 2,
     paddingHorizontal: 8,
     borderRadius: 999,
@@ -401,19 +401,19 @@ const s = StyleSheet.create({
   planBoxName: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#1c1814',
+    color: '#1D1D1F',
     marginBottom: 4,
   },
   planBoxPrice: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#f4501e',
+    color: '#D83A00',
     marginBottom: 8,
   },
   planBoxSub: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#8a7d70',
+    color: '#86868B',
   },
   planBoxDesc: {
     fontSize: 12,
@@ -425,7 +425,7 @@ const s = StyleSheet.create({
     gap: 10,
   },
   btnPrimary: {
-    backgroundColor: '#f4501e',
+    backgroundColor: '#D83A00',
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
@@ -450,7 +450,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   btnSecondaryTx: {
-    color: '#1c1814',
+    color: '#1D1D1F',
     fontSize: 13.5,
     fontWeight: '600',
   },

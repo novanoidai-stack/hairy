@@ -114,8 +114,8 @@ export function ProfRow({
         alignItems: "center",
         gap: 10,
         padding: "8px 10px",
-        background: selected ? "rgba(244,80,30,0.10)" : "transparent",
-        border: `1px solid ${selected ? "rgba(244,80,30,0.25)" : "transparent"}`,
+        background: selected ? "rgba(216,58,0,0.10)" : "transparent",
+        border: `1px solid ${selected ? "rgba(216,58,0,0.25)" : "transparent"}`,
         borderRadius: 10,
         cursor: "pointer",
         textAlign: "left",
@@ -124,13 +124,13 @@ export function ProfRow({
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = selected
-          ? "rgba(244,80,30,0.15)"
-          : "rgba(244,80,30,0.05)";
+          ? "rgba(216,58,0,0.15)"
+          : "rgba(216,58,0,0.05)";
         e.currentTarget.style.transform = "translateY(-1px)";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background = selected
-          ? "rgba(244,80,30,0.10)"
+          ? "rgba(216,58,0,0.10)"
           : "transparent";
         e.currentTarget.style.transform = "translateX(0)";
       }}

@@ -35,8 +35,8 @@ const MOTION_CSS = `
     50% { opacity: 0.15; }
   }
   @keyframes pulseRed {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(226,59,52,0); }
-    50% { box-shadow: 0 0 0 4px rgba(226,59,52,0.10); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(215,0,21,0); }
+    50% { box-shadow: 0 0 0 4px rgba(215,0,21,0.10); }
   }
 
   /* Entradas estandar (animan al montar) */
@@ -83,7 +83,7 @@ const MOTION_CSS = `
   .m-btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
     filter: brightness(1.06);
-    box-shadow: 0 6px 18px rgba(40,30,24,0.14);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.14);
   }
   .m-btn-primary:active:not(:disabled) {
     transform: translateY(0) scale(0.97);
@@ -100,9 +100,9 @@ const MOTION_CSS = `
   }
   .m-btn-secondary:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: rgba(40,30,24,0.06) !important;
-    border-color: rgba(40,30,24,0.20) !important;
-    box-shadow: 0 4px 12px rgba(40,30,24,0.08);
+    background: rgba(0,0,0,0.06) !important;
+    border-color: rgba(0,0,0,0.20) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
   }
   .m-btn-secondary:active:not(:disabled) {
     transform: translateY(0) scale(0.97);
@@ -119,10 +119,10 @@ const MOTION_CSS = `
   }
   .m-btn-danger:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: rgba(226,59,52,0.14) !important;
-    border-color: rgba(226,59,52,0.55) !important;
-    color: #e23b34 !important;
-    box-shadow: 0 4px 12px rgba(226,59,52,0.16);
+    background: rgba(215,0,21,0.14) !important;
+    border-color: rgba(215,0,21,0.55) !important;
+    color: #D70015 !important;
+    box-shadow: 0 4px 12px rgba(215,0,21,0.16);
   }
   .m-btn-danger:active:not(:disabled) {
     transform: translateY(0) scale(0.97);
@@ -157,8 +157,8 @@ const MOTION_CSS = `
     transition: background 0.18s ease, border-color 0.18s ease;
   }
   .m-row-hover:hover:not(:disabled) {
-    background: rgba(244,80,30,0.06) !important;
-    border-color: rgba(244,80,30,0.35) !important;
+    background: rgba(216,58,0,0.06) !important;
+    border-color: rgba(216,58,0,0.35) !important;
   }
   .m-row-hover:disabled {
     opacity: 0.5;
@@ -172,7 +172,7 @@ const MOTION_CSS = `
   .m-btn-icon:hover:not(:disabled) {
     transform: scale(1.12);
     background: rgba(148,163,184,0.12) !important;
-    border-color: rgba(244,80,30,0.40) !important;
+    border-color: rgba(216,58,0,0.40) !important;
   }
   .m-btn-icon:active:not(:disabled) {
     transform: scale(0.95);
@@ -196,9 +196,9 @@ const MOTION_CSS = `
   }
   .m-card-hover:hover {
     transform: translateY(-2px);
-    border-color: rgba(244,80,30,0.30) !important;
-    background: rgba(244,80,30,0.04) !important;
-    box-shadow: 0 12px 28px rgba(40,30,24,0.10);
+    border-color: rgba(216,58,0,0.30) !important;
+    background: rgba(216,58,0,0.04) !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.10);
   }
 
   /* Chips / tags / pills clicables */
@@ -216,8 +216,8 @@ const MOTION_CSS = `
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
   }
   .m-seg:hover:not(.is-active):not(:disabled) {
-    background: rgba(40,30,24,0.06) !important;
-    border-color: rgba(40,30,24,0.20) !important;
+    background: rgba(0,0,0,0.06) !important;
+    border-color: rgba(0,0,0,0.20) !important;
   }
   .m-seg.is-active:hover:not(:disabled) {
     filter: brightness(0.96);
@@ -240,13 +240,13 @@ const MOTION_CSS = `
     transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .m-control:hover:not(:disabled):not(:focus) {
-    background: #fbf6f0 !important;
-    border-color: rgba(40,30,24,0.25) !important;
+    background: #F5F5F7 !important;
+    border-color: rgba(0,0,0,0.25) !important;
     box-shadow: 0 2px 10px rgba(28,24,20,0.10);
   }
   .m-control:focus, .m-control:focus-visible {
-    border-color: rgba(244,80,30,0.55) !important;
-    box-shadow: 0 0 0 3px rgba(244,80,30,0.12);
+    border-color: rgba(216,58,0,0.55) !important;
+    box-shadow: 0 0 0 3px rgba(216,58,0,0.12);
     outline: none;
   }
 
@@ -257,7 +257,7 @@ const MOTION_CSS = `
   .m-stat:hover {
     transform: translateY(-2px);
     border-color: rgba(148,163,184,0.22) !important;
-    box-shadow: 0 8px 20px rgba(40,30,24,0.08);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
   }
 
   /* Modales y overlays */
@@ -279,8 +279,8 @@ const MOTION_CSS = `
     transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
   }
   .m-input:focus {
-    border-color: rgba(244,80,30,0.55) !important;
-    box-shadow: 0 0 0 3px rgba(244,80,30,0.12);
+    border-color: rgba(216,58,0,0.55) !important;
+    box-shadow: 0 0 0 3px rgba(216,58,0,0.12);
   }
 
   /* ================================================================
@@ -335,7 +335,7 @@ const MOTION_CSS = `
     height: 3px;
     width: var(--p, 0%);
     max-width: 100%;
-    background: linear-gradient(90deg, #e0340e, #ffcf4a);
+    background: linear-gradient(90deg, #D83A00, #ffcf4a);
     border-radius: 0 2px 2px 0;
     z-index: 3;
     transition: width 0.9s linear;
@@ -354,7 +354,7 @@ const MOTION_CSS = `
     border-radius: inherit;
     pointer-events: none;
     z-index: 1;
-    box-shadow: inset 0 0 20px rgba(224,138,0,0.30);
+    box-shadow: inset 0 0 20px rgba(178,80,0,0.30);
     animation: mechaLatido 3.2s ease-in-out infinite;
   }
 
@@ -398,7 +398,7 @@ const MOTION_CSS = `
     right: 8px;
     top: 50%;
     height: 1.5px;
-    background: rgba(226,59,52,0.55);
+    background: rgba(215,0,21,0.55);
     transform-origin: left center;
     animation: mechaStrike 0.5s cubic-bezier(0.16,1,0.3,1) 0.2s both;
     z-index: 3;
@@ -465,8 +465,8 @@ const MOTION_CSS = `
     height: 13px;
     z-index: 6;
     transform: translate(-5.25px, -6.5px);
-    background: #fffdfb;
-    border: 2px solid #5c5249;
+    background: #FFFFFF;
+    border: 2px solid #6E6E73;
     border-radius: 50%;
     box-sizing: border-box;
     display: flex;
@@ -475,12 +475,12 @@ const MOTION_CSS = `
     box-shadow: 0 1px 3px rgba(28,24,20,0.18);
   }
   .mch-node-start {
-    background: #5c5249;
-    border-color: #5c5249;
+    background: #6E6E73;
+    border-color: #6E6E73;
   }
   .mch-node-start::after {
     content: '';
-    border-left: 4px solid #fffdfb;
+    border-left: 4px solid #FFFFFF;
     border-top: 3px solid transparent;
     border-bottom: 3px solid transparent;
     margin-left: 1.5px;
@@ -492,11 +492,11 @@ const MOTION_CSS = `
     content: '';
     width: 5px;
     height: 5px;
-    background: #5c5249;
+    background: #6E6E73;
   }
 
   .mch-cable {
-    stroke: #5c5249;
+    stroke: #6E6E73;
     stroke-width: 2.5;
     fill: none;
     stroke-linecap: round;
@@ -506,7 +506,7 @@ const MOTION_CSS = `
   }
   .mch-dot {
     fill: #ffcf4a;
-    stroke: #c0260a;
+    stroke: #B53000;
     stroke-width: 1;
   }
 
@@ -534,9 +534,9 @@ const MOTION_CSS = `
     z-index: 30;
     pointer-events: none;
     background: linear-gradient(135deg,
-      rgba(244,80,30,0.40) 0%,
+      rgba(216,58,0,0.40) 0%,
       rgba(255,207,74,0.30) 45%,
-      rgba(192,38,10,0.38) 100%);
+      rgba(181,48,0,0.38) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -557,10 +557,10 @@ const MOTION_CSS = `
     pointer-events: none;
     border-radius: 0 0 2px 2px;
     background: linear-gradient(90deg,
-      rgba(244,80,30,0) 0%,
+      rgba(216,58,0,0) 0%,
       rgba(255,207,74,0.95) 45%,
-      rgba(244,80,30,0.90) 62%,
-      rgba(244,80,30,0) 100%);
+      rgba(216,58,0,0.90) 62%,
+      rgba(216,58,0,0) 100%);
     animation: mechaAura 7s linear infinite;
   }
 

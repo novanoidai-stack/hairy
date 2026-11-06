@@ -18,26 +18,26 @@ import { es } from 'date-fns/locale';
 
 // Design tokens (locales para consistency con informes.web.tsx)
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.14)',
-  warning: '#e08a00',
-  warningSoft: 'rgba(224,138,0,0.16)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.14)',
-  amber: '#e08a00',
-  amberSoft: 'rgba(224,138,0,0.16)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.14)',
+  warning: '#B25000',
+  warningSoft: 'rgba(178,80,0,0.16)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.14)',
+  amber: '#B25000',
+  amberSoft: 'rgba(178,80,0,0.16)',
   cyan: '#0891b2',
   cyanSoft: 'rgba(8,145,178,0.14)',
 };
@@ -45,7 +45,7 @@ const TOKENS = {
 // ---------------------------------------------------------------------------
 // SVG Icons (minimal set)
 // ---------------------------------------------------------------------------
-const Icon = ({ name, size = 20, color = '#1c1814' }: { name: string; size?: number; color?: string }) => {
+const Icon = ({ name, size = 20, color = '#1D1D1F' }: { name: string; size?: number; color?: string }) => {
   const icons: Record<string, string> = {
     percent: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
     dollar: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,

@@ -5,7 +5,7 @@ import { View, Text } from 'react-native';
 export default function CampanasNative() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <Text style={{ fontSize: 15, color: '#5c5249', textAlign: 'center' }}>
+      <Text style={{ fontSize: 15, color: '#6E6E73', textAlign: 'center' }}>
         Las campañas están disponibles en la versión web de Mecha.
       </Text>
     </View>

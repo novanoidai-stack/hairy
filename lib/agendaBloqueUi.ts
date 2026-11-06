@@ -63,7 +63,7 @@ export interface BloqueUi {
 }
 
 const NEUTRO_FONDO = TOKENS.bgCard;
-const NEUTRO_BORDE = 'rgba(40,30,24,0.12)';
+const NEUTRO_BORDE = 'rgba(0,0,0,0.12)';
 const SOMBRA = '0 1px 3px rgba(28,24,20,0.07)';
 
 const SIN_CONFIRMAR: BloqueUi = {
@@ -71,9 +71,9 @@ const SIN_CONFIRMAR: BloqueUi = {
   label: 'Sin confirmar',
   acento: TOKENS.warning,
   acentoTexto: TOKENS.warningHi,
-  fondo: 'rgba(224,138,0,0.10)',
-  borde: 'rgba(224,138,0,0.32)',
-  chipBg: 'rgba(224,138,0,0.18)',
+  fondo: 'rgba(178,80,0,0.10)',
+  borde: 'rgba(178,80,0,0.32)',
+  chipBg: 'rgba(178,80,0,0.18)',
   loop: '',
   entrada: '',
   sombra: SOMBRA,
@@ -104,12 +104,12 @@ const EN_CURSO: BloqueUi = {
   // Sube a 0.14 a proposito: con el 0.10 de antes, el fuego al 10% y el rojo al
   // 7% caian los dos en el mismo rosa palido y una cita en curso y un no-show
   // eran indistinguibles de un vistazo. Comprobado en pantalla.
-  fondo: 'rgba(244,80,30,0.14)',
-  borde: 'rgba(244,80,30,0.42)',
-  chipBg: 'rgba(244,80,30,0.16)',
+  fondo: 'rgba(216,58,0,0.14)',
+  borde: 'rgba(216,58,0,0.42)',
+  chipBg: 'rgba(216,58,0,0.16)',
   loop: 'm-st-curso',
   entrada: '',
-  sombra: '0 4px 14px rgba(244,80,30,0.20)',
+  sombra: '0 4px 14px rgba(216,58,0,0.20)',
   atenuado: false,
   tachado: false,
 };
@@ -119,9 +119,9 @@ const SIN_COBRAR: BloqueUi = {
   label: 'Sin cobrar',
   acento: TOKENS.warning,
   acentoTexto: TOKENS.warningHi,
-  fondo: 'rgba(224,138,0,0.08)',
-  borde: 'rgba(224,138,0,0.30)',
-  chipBg: 'rgba(224,138,0,0.18)',
+  fondo: 'rgba(178,80,0,0.08)',
+  borde: 'rgba(178,80,0,0.30)',
+  chipBg: 'rgba(178,80,0,0.18)',
   loop: 'm-st-sincobrar',
   entrada: '',
   sombra: SOMBRA,
@@ -136,7 +136,7 @@ const COBRADA: BloqueUi = {
   acentoTexto: TOKENS.successHi,
   fondo: NEUTRO_FONDO,
   borde: NEUTRO_BORDE,
-  chipBg: 'rgba(15,157,107,0.14)',
+  chipBg: 'rgba(30,127,79,0.14)',
   loop: '',
   entrada: '',
   sombra: SOMBRA,
@@ -155,8 +155,8 @@ const NO_PRESENTADA: BloqueUi = {
   acento: TOKENS.danger,
   acentoTexto: TOKENS.dangerHi,
   fondo: NEUTRO_FONDO,
-  borde: 'rgba(226,59,52,0.28)',
-  chipBg: 'rgba(226,59,52,0.12)',
+  borde: 'rgba(215,0,21,0.28)',
+  chipBg: 'rgba(215,0,21,0.12)',
   loop: '',
   entrada: 'm-st-entra',
   sombra: SOMBRA,
@@ -171,8 +171,8 @@ const SIN_CERRAR: BloqueUi = {
   acentoTexto: TOKENS.dangerHi,
   fondo: NEUTRO_FONDO,
   // Esta si pide accion, y por eso se lleva el borde mas marcado de los dos.
-  borde: 'rgba(226,59,52,0.45)',
-  chipBg: 'rgba(226,59,52,0.12)',
+  borde: 'rgba(215,0,21,0.45)',
+  chipBg: 'rgba(215,0,21,0.12)',
   loop: '',
   entrada: 'm-st-sacude',
   sombra: SOMBRA,
@@ -185,8 +185,8 @@ const CANCELADA: BloqueUi = {
   label: 'Cancelada',
   acento: null,
   acentoTexto: TOKENS.textTertiary,
-  fondo: 'rgba(40,30,24,0.04)',
-  borde: 'rgba(40,30,24,0.10)',
+  fondo: 'rgba(0,0,0,0.04)',
+  borde: 'rgba(0,0,0,0.10)',
   chipBg: 'rgba(115,102,88,0.10)',
   loop: '',
   entrada: '',
@@ -257,11 +257,11 @@ export const BLOQUEO_COLORS: Record<string, string> = {
   // oscuro que fuera_jornada, porque es un bloqueo del NEGOCIO entero, no de
   // un profesional individual — no deben confundirse a simple vista.
   salon_cerrado: "#57534e",
-  vacaciones: "#0f9d6b",
+  vacaciones: "#1E7F4F",
   reunion: "#3b82f6",
-  baja: "#e23b34",
-  formacion: "#c0260a",
-  descanso: "#e08a00",
+  baja: "#D70015",
+  formacion: "#B53000",
+  descanso: "#B25000",
   // Reserva temporal: hueco retenido mientras una clienta decide si acepta un
   // cambio propuesto (citas_propuestas_cambio). Violeta, deliberadamente
   // distinto de cualquier bloqueo de persona, para que se vea que es un hueco

@@ -90,7 +90,7 @@ function Segmento<V extends string>({ value, onChange, options }: {
             fontSize: 12.5, fontWeight: 700,
             background: value === o.value ? T.bgCard : 'transparent',
             color: value === o.value ? T.text : T.textSec,
-            boxShadow: value === o.value ? '0 1px 3px rgba(40,30,24,0.12)' : 'none',
+            boxShadow: value === o.value ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
           }}
         >
           {o.label}

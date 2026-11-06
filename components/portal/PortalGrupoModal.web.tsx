@@ -265,7 +265,7 @@ export function PortalGrupoModal({ slug, info, onClose, onSuccess }: Props) {
         </label>
 
         {error && (
-          <div style={{ padding: '10px 12px', borderRadius: 9, background: 'rgba(226,59,52,0.14)', color: '#ff8a80', fontSize: 12.5, marginBottom: 12 }}>{error}</div>
+          <div style={{ padding: '10px 12px', borderRadius: 9, background: 'rgba(215,0,21,0.14)', color: '#ff8a80', fontSize: 12.5, marginBottom: 12 }}>{error}</div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

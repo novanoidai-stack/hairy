@@ -173,7 +173,7 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
         style={{
           background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 16,
           width: '100%', maxWidth: 760, maxHeight: '92vh', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 24px 70px rgba(40,30,24,0.35)', overflow: 'hidden',
+          boxShadow: '0 24px 70px rgba(0,0,0,0.35)', overflow: 'hidden',
         }}
       >
         <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>

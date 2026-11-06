@@ -21,25 +21,25 @@ import { TarjetaAyudaIA } from '@/components/chispa/TarjetaAyudaIA.web';
 import type { Bloque } from '@/lib/chispaBloques';
 
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
   star: '#f59e0b',
   gold: '#d97706',
   goldSoft: 'rgba(217,119,6,0.12)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.12)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.14)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.12)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.14)',
 };
 
 const ANIMATIONS = `
@@ -51,8 +51,8 @@ const ANIMATIONS = `
   /* El fondo de los chips va inline (naranja el activo, crema el resto), asi que el
      hover necesita !important y separar activo de inactivo. */
   .rs-chip:hover:not(.is-active) {
-    background: rgba(40,30,24,0.06) !important;
-    border-color: rgba(40,30,24,0.20) !important;
+    background: rgba(0,0,0,0.06) !important;
+    border-color: rgba(0,0,0,0.20) !important;
     color: #1c1810 !important;
   }
   .rs-chip.is-active:hover { filter: brightness(0.96); }
@@ -130,7 +130,7 @@ function FlameIcon({ filled = true, size = 20, color = TOKENS.primary }: { fille
       <svg width={size} height={size} viewBox="0 0 40 40" style={{ overflow: 'visible' }}>
         <defs>
           <linearGradient id="rsFireGrad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stopColor="#e0340e" />
+            <stop offset="0" stopColor="#D83A00" />
             <stop offset="0.5" stopColor="#ff7a2e" />
             <stop offset="1" stopColor="#ffcf4a" />
           </linearGradient>
@@ -146,7 +146,7 @@ function FlameIcon({ filled = true, size = 20, color = TOKENS.primary }: { fille
             <path d="M21.8 22.5c-.4 2.6-2.6 3.8-2.4 6.2.15 1.9 1.5 3.1 3.1 3.1 1.9 0 3.3-1.4 3.3-3.4 0-2.8-2-4.3-4-5.9Z" fill="#fff" opacity={0.9} />
           </>
         ) : (
-          <path d="M22.5 3.5c-1 5.5 2.5 8 3 12.5.4 3.4-1.8 5.6-4.2 5.6-2 0-3.3-1.4-3.3-3.3 0-1.6 1-2.8 1-4.4-3.2 2-6.5 5.6-6.5 11.2a9.5 9.5 0 0 0 19 .3c0-6.4-4.6-10.4-7-16.2-.6-1.5-1.2-3.4-2-5.7Z" fill="rgba(40,30,24,0.05)" stroke="rgba(40,30,24,0.18)" strokeWidth="2" />
+          <path d="M22.5 3.5c-1 5.5 2.5 8 3 12.5.4 3.4-1.8 5.6-4.2 5.6-2 0-3.3-1.4-3.3-3.3 0-1.6 1-2.8 1-4.4-3.2 2-6.5 5.6-6.5 11.2a9.5 9.5 0 0 0 19 .3c0-6.4-4.6-10.4-7-16.2-.6-1.5-1.2-3.4-2-5.7Z" fill="rgba(0,0,0,0.05)" stroke="rgba(0,0,0,0.18)" strokeWidth="2" />
         )}
       </svg>
     </span>
@@ -169,8 +169,8 @@ function FlamesRow({ value, size = 16, color }: { value: number; size?: number; 
 function BarMeter({ value, color = TOKENS.primary }: { value: number; color?: string }) {
   const pct = Math.max(0, Math.min(100, (value / 5) * 100));
   return (
-    <div style={{ height: 6, borderRadius: 4, background: 'rgba(40,30,24,0.07)', overflow: 'hidden', width: '100%' }}>
-      <div style={{ height: '100%', width: `${pct}%`, borderRadius: 4, background: color === TOKENS.gold ? 'linear-gradient(90deg,#b45309,#f59e0b,#fde047)' : 'linear-gradient(90deg,#e0340e,#ff7a2e,#ffcf4a)', transition: 'width 0.5s cubic-bezier(0.16,1,0.3,1)' }} />
+    <div style={{ height: 6, borderRadius: 4, background: 'rgba(0,0,0,0.07)', overflow: 'hidden', width: '100%' }}>
+      <div style={{ height: '100%', width: `${pct}%`, borderRadius: 4, background: color === TOKENS.gold ? 'linear-gradient(90deg,#b45309,#f59e0b,#fde047)' : 'linear-gradient(90deg,#D83A00,#ff7a2e,#ffcf4a)', transition: 'width 0.5s cubic-bezier(0.16,1,0.3,1)' }} />
     </div>
   );
 }
@@ -373,7 +373,7 @@ ${comentarios}`;
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, background: TOKENS.bgCard, padding: '16px 24px', borderRadius: 16, border: `1px solid ${TOKENS.border}`, boxShadow: '0 8px 30px rgba(40,30,24,0.04)', alignSelf: isMobile ? 'flex-start' : 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, background: TOKENS.bgCard, padding: '16px 24px', borderRadius: 16, border: `1px solid ${TOKENS.border}`, boxShadow: '0 8px 30px rgba(0,0,0,0.04)', alignSelf: isMobile ? 'flex-start' : 'auto' }}>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: TOKENS.textTer, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Puntuación media</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
@@ -635,7 +635,7 @@ ${comentarios}`;
                       <div onClick={() => toggleExpandida(r.id)} style={{ cursor: 'pointer' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                           <FlamesRow value={r.puntuacion} size={15} />
-                          {r.mecha_puntuacion ? <span style={{ fontSize: 10.5, fontWeight: 700, color: TOKENS.star, background: 'rgba(244,80,30,0.06)', borderRadius: 6, padding: '1px 6px' }}>+ Reservas</span> : null}
+                          {r.mecha_puntuacion ? <span style={{ fontSize: 10.5, fontWeight: 700, color: TOKENS.star, background: 'rgba(216,58,0,0.06)', borderRadius: 6, padding: '1px 6px' }}>+ Reservas</span> : null}
                         </div>
                         <div style={{ fontSize: 13, color: TOKENS.textSec, fontStyle: r.comentario ? 'italic' : 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {r.comentario ? `"${r.comentario}"` : (r.mecha_mejora_comentario ? `"${r.mecha_mejora_comentario}"` : 'Sin comentario')}
@@ -646,7 +646,7 @@ ${comentarios}`;
                     <>
                     {/* PROFESIONAL */}
                     {r.profesional_id && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, background: 'rgba(244,80,30,0.04)', padding: '4px 10px', borderRadius: 8, alignSelf: 'flex-start' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, background: 'rgba(216,58,0,0.04)', padding: '4px 10px', borderRadius: 8, alignSelf: 'flex-start' }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: TOKENS.textSec }}>
                           Atendido por {equipoMap[r.profesional_id] || 'Profesional'}
                         </span>
@@ -689,7 +689,7 @@ ${comentarios}`;
 
                     {/* VALORACIONES DE MECHA */}
                     {r.mecha_puntuacion ? (
-                      <div style={{ background: 'rgba(244,80,30,0.02)', border: `1px solid ${TOKENS.border}`, borderRadius: 10, padding: 12, marginTop: 12 }}>
+                      <div style={{ background: 'rgba(216,58,0,0.02)', border: `1px solid ${TOKENS.border}`, borderRadius: 10, padding: 12, marginTop: 12 }}>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginBottom: 6 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <span style={{ fontSize: 12, fontWeight: 700, color: TOKENS.gold }}>Reservas:</span>
@@ -715,7 +715,7 @@ ${comentarios}`;
                           ) : null}
                         </div>
                         {r.mecha_mejora_comentario ? (
-                          <div style={{ fontSize: 12.5, color: TOKENS.textSec, lineHeight: 1.4, marginTop: 6, background: '#fffdfb', padding: '6px 10px', borderRadius: 6, border: `1px solid ${TOKENS.border}` }}>
+                          <div style={{ fontSize: 12.5, color: TOKENS.textSec, lineHeight: 1.4, marginTop: 6, background: '#FFFFFF', padding: '6px 10px', borderRadius: 6, border: `1px solid ${TOKENS.border}` }}>
                             <strong style={{ fontSize: 10.5, color: TOKENS.textTer, display: 'block', marginBottom: 2 }}>Mejora sugerida:</strong>
                             "{r.mecha_mejora_comentario}"
                           </div>

@@ -286,7 +286,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
                           gridTemplateColumns: isMobile ? '1fr 70px' : '2fr 1.4fr 1fr 1fr 80px',
                           padding: '9px 12px', fontSize: 12, color: TOKENS.text,
                           gap: 8, alignItems: 'center', cursor: 'pointer',
-                          background: isExpanded ? 'rgba(244,80,30,0.03)' : 'transparent',
+                          background: isExpanded ? 'rgba(216,58,0,0.03)' : 'transparent',
                         }}>
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

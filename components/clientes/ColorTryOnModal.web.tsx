@@ -4,16 +4,16 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 
 // Minimal tokens
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  primary: '#f4501e',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.14)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  primary: '#D83A00',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.14)',
 };
 
 const Icon = ({ name, size = 24, color = 'currentColor' }: { name: string, size?: number, color?: string }) => {
@@ -160,7 +160,7 @@ export function ColorTryOnModal({ cliente, negocioId, onClose, onSaved }: { clie
         {/* Header */}
         <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${TOKENS.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(244,80,30,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: TOKENS.primary }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(216,58,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: TOKENS.primary }}>
               <Icon name="sparkle" size={18} />
             </div>
             <div>
@@ -282,7 +282,7 @@ export function ColorTryOnModal({ cliente, negocioId, onClose, onSaved }: { clie
              </button>
           )}
           {step === 'result' && (
-             <button onClick={handleSaveAndBook} disabled={loading} style={{ padding: '10px 16px', background: '#0f9d6b', color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+             <button onClick={handleSaveAndBook} disabled={loading} style={{ padding: '10px 16px', background: '#1E7F4F', color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
                <Icon name="check" size={16} />
                Guardar y Reservar Color
              </button>

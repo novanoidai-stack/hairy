@@ -86,7 +86,7 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(180deg, #fffdfb 0%, #f6f1ea 100%)',
+          background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
           padding: 32,
           textAlign: 'center',
@@ -98,27 +98,27 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
             width: 80,
             height: 80,
             borderRadius: 24,
-            background: 'linear-gradient(135deg, rgba(244,80,30,0.12) 0%, rgba(224,52,14,0.06) 100%)',
-            border: '1px solid rgba(244,80,30,0.22)',
+            background: 'linear-gradient(135deg, rgba(216,58,0,0.12) 0%, rgba(224,52,14,0.06) 100%)',
+            border: '1px solid rgba(216,58,0,0.22)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: 24,
-            boxShadow: '0 12px 40px rgba(244,80,30,0.15)',
+            boxShadow: '0 12px 40px rgba(216,58,0,0.15)',
           }}
         >
           <MechaMark size={48} />
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2, marginBottom: 8 }}>
-          <span style={{ fontSize: 18, fontWeight: 800, color: '#1c1814', letterSpacing: -0.4 }}>Mecha</span>
-          <span style={{ fontSize: 20, fontWeight: 800, color: '#f4501e' }}>.</span>
+          <span style={{ fontSize: 18, fontWeight: 800, color: '#1D1D1F', letterSpacing: -0.4 }}>Mecha</span>
+          <span style={{ fontSize: 20, fontWeight: 800, color: '#D83A00' }}>.</span>
         </div>
 
         <h1
           style={{
             fontSize: 28,
             fontWeight: 800,
-            color: '#1c1814',
+            color: '#1D1D1F',
             margin: '0 0 12px 0',
             letterSpacing: -0.5,
           }}
@@ -147,10 +147,10 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
               maxWidth: 500,
               width: '100%',
               textAlign: 'left',
-              background: 'rgba(244,80,30,0.06)',
+              background: 'rgba(216,58,0,0.06)',
               borderRadius: 12,
               padding: '12px 16px',
-              border: '1px solid rgba(244,80,30,0.15)',
+              border: '1px solid rgba(216,58,0,0.15)',
             }}
           >
             <summary
@@ -187,20 +187,20 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
               fontSize: 15,
               fontWeight: 700,
               color: '#fff',
-              background: 'linear-gradient(135deg, #f4501e 0%, #e0340e 100%)',
+              background: 'linear-gradient(135deg, #D83A00 0%, #D83A00 100%)',
               border: 'none',
               borderRadius: 12,
               cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(244,80,30,0.3)',
+              boxShadow: '0 4px 16px rgba(216,58,0,0.3)',
               transition: 'transform 0.2s, box-shadow 0.2s',
             }}
             onMouseOver={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(-2px)';
-              (e.target as HTMLElement).style.boxShadow = '0 8px 24px rgba(244,80,30,0.4)';
+              (e.target as HTMLElement).style.boxShadow = '0 8px 24px rgba(216,58,0,0.4)';
             }}
             onMouseOut={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(0)';
-              (e.target as HTMLElement).style.boxShadow = '0 4px 16px rgba(244,80,30,0.3)';
+              (e.target as HTMLElement).style.boxShadow = '0 4px 16px rgba(216,58,0,0.3)';
             }}
           >
             Recargar página
@@ -213,20 +213,20 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
               padding: '14px 32px',
               fontSize: 15,
               fontWeight: 700,
-              color: '#f4501e',
-              background: 'rgba(244,80,30,0.08)',
-              border: '2px solid rgba(244,80,30,0.2)',
+              color: '#D83A00',
+              background: 'rgba(216,58,0,0.08)',
+              border: '2px solid rgba(216,58,0,0.2)',
               borderRadius: 12,
               cursor: 'pointer',
               transition: 'transform 0.2s, background 0.2s',
             }}
             onMouseOver={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(-2px)';
-              (e.target as HTMLElement).style.background = 'rgba(244,80,30,0.14)';
+              (e.target as HTMLElement).style.background = 'rgba(216,58,0,0.14)';
             }}
             onMouseOut={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(0)';
-              (e.target as HTMLElement).style.background = 'rgba(244,80,30,0.08)';
+              (e.target as HTMLElement).style.background = 'rgba(216,58,0,0.08)';
             }}
             disabled={this.state.enviandoCorreo || this.state.correoEnviado}
           >

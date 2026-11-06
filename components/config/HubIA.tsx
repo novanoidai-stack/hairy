@@ -71,8 +71,8 @@ const ICONOS: Record<string, () => React.ReactNode> = {
 const CATEGORIAS: Record<string, { label: string; color: string }> = {
   panel: { label: 'Panel Chispa', color: T.primary },
   config: { label: 'Configuración', color: '#0891b2' },
-  agenda: { label: 'Agenda', color: '#e08a00' },
-  pagina: { label: 'Por página', color: '#0f9d6b' },
+  agenda: { label: 'Agenda', color: '#B25000' },
+  pagina: { label: 'Por página', color: '#1E7F4F' },
   migracion: { label: 'Migración', color: '#e11d6b' },
   voz: { label: 'Voz', color: '#8b5cf6' },
 };
@@ -200,7 +200,7 @@ export function HubIA({ negocioId, rolStr }: Props) {
         );
       })}
 
-      <div style={{ marginTop: 32, padding: '16px 18px', borderRadius: 10, background: 'rgba(244,80,30,0.08)', border: '1px solid rgba(244,80,30,0.25)' }}>
+      <div style={{ marginTop: 32, padding: '16px 18px', borderRadius: 10, background: 'rgba(216,58,0,0.08)', border: '1px solid rgba(216,58,0,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={T.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
             <circle cx="12" cy="12" r="10" />

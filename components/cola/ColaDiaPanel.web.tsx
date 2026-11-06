@@ -178,7 +178,7 @@ export function ColaDiaPanel({
                 fontSize: 11,
                 padding: "2px 8px",
                 borderRadius: 999,
-                background: "rgba(244,80,30,0.12)",
+                background: "rgba(216,58,0,0.12)",
                 color: T.primary,
                 fontWeight: 700,
               }}

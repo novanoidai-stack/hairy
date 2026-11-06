@@ -15,17 +15,17 @@ import { elegirIdentidad, pidePin, ROL_ACCESO_DESC, ROL_ACCESO_LABEL, type RolAc
 import type { FichaElegible } from '@/lib/hooks/useAccesoSalon';
 
 const T = {
-  bg: '#f6f1ea',
-  panel: '#fffdfb',
+  bg: '#FFFFFF',
+  panel: '#FFFFFF',
   card: '#ffffff',
-  border: 'rgba(40,30,24,0.10)',
-  borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#8a7d70',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  danger: '#e23b34',
+  border: 'rgba(0,0,0,0.10)',
+  borderHi: 'rgba(0,0,0,0.16)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#86868B',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  danger: '#D70015',
 };
 
 interface Props {
@@ -267,7 +267,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
                 textAlign: 'center',
                 borderRadius: 12,
                 border: `1px solid ${error ? T.danger : T.borderHi}`,
-                background: '#f6f1ea',
+                background: '#FFFFFF',
                 color: T.text,
                 marginBottom: 10,
               }}
@@ -281,7 +281,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
                 padding: '12px 16px',
                 borderRadius: 12,
                 border: 'none',
-                background: pin.length < 4 || comprobando ? 'rgba(244,80,30,0.35)' : `linear-gradient(180deg,#ff7a2e,#f4501e)`,
+                background: pin.length < 4 || comprobando ? 'rgba(216,58,0,0.35)' : `linear-gradient(180deg,#ff7a2e,#D83A00)`,
                 color: '#fff',
                 fontSize: 14.5,
                 fontWeight: 700,

@@ -14,12 +14,12 @@ import { paramDeEnlaceWhatsapp } from '@/lib/enlacesWhatsapp';
 // Checkout. Tras pagar, el webhook confirma la cita; Stripe devuelve a /app/pago/ok.
 // ---------------------------------------------------------------------------
 const T = {
-  card: '#ffffff', cardHi: '#fbf5ef', border: 'rgba(40,30,24,0.10)',
-  text: '#241a14', textSec: '#5c5249', textTer: '#736658',
-  primary: '#f4501e', primaryHi: '#c0260a', primarySoft: 'rgba(244,80,30,0.10)',
-  success: '#0f9d6b', danger: '#e23b34', dangerSoft: 'rgba(226,59,52,0.10)',
+  card: '#ffffff', cardHi: '#F5F5F7', border: 'rgba(0,0,0,0.10)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73',
+  primary: '#D83A00', primaryHi: '#B53000', primarySoft: 'rgba(216,58,0,0.10)',
+  success: '#1E7F4F', danger: '#D70015', dangerSoft: 'rgba(215,0,21,0.10)',
 };
-const FIRE = 'linear-gradient(135deg,#e0340e 0%,#ff7a2e 55%,#ffcf4a 100%)';
+const FIRE = 'linear-gradient(#D83A00,#D83A00)';
 const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 const ANIM = `
   @keyframes pgUp { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: translateY(0) } }
@@ -31,7 +31,7 @@ const ANIM = `
   .pg-step { animation: pgUp 0.45s cubic-bezier(0.16,1,0.3,1) both }
   .pg-flame { animation: pgFlicker 3.4s ease-in-out infinite; transform-origin: 50% 80% }
   .pg-cta { transition: transform 0.16s ease, filter 0.16s ease; cursor: pointer }
-  .pg-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 18px rgba(40,30,24,0.14) }
+  .pg-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 18px rgba(0,0,0,0.14) }
   .pg-cta:active { transform: translateY(1px) }
   @media (prefers-reduced-motion: reduce) { .pg-step,.pg-flame,.pg-blob1,.pg-blob2 { animation: none !important } }
 `;
@@ -172,7 +172,7 @@ function Exito({ titulo, sub }: { titulo: string; sub: string }) {
   return (
     <div className="pg-step" style={{ textAlign: 'center', padding: '6px 0 2px' }}>
       <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-        <span style={{ position: 'relative', display: 'inline-flex', width: 78, height: 78, borderRadius: '50%', background: '#fff', border: `1px solid ${T.border}`, alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(192,38,10,0.18)' }}>
+        <span style={{ position: 'relative', display: 'inline-flex', width: 78, height: 78, borderRadius: '50%', background: '#fff', border: `1px solid ${T.border}`, alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(181,48,0,0.18)' }}>
           <span className="pg-flame"><MechaMark size={40} /></span>
         </span>
       </div>
@@ -184,7 +184,7 @@ function Exito({ titulo, sub }: { titulo: string; sub: string }) {
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: 'rgba(255,253,251,0.88)', backdropFilter: 'blur(10px)', border: `1px solid ${T.border}`, borderRadius: 22, padding: 26, boxShadow: '0 18px 50px rgba(40,30,24,0.08)' }}>
+    <div style={{ background: 'rgba(255,253,251,0.88)', backdropFilter: 'blur(10px)', border: `1px solid ${T.border}`, borderRadius: 22, padding: 26, boxShadow: '0 18px 50px rgba(0,0,0,0.08)' }}>
       {children}
     </div>
   );
@@ -192,16 +192,16 @@ function Panel({ children }: { children: React.ReactNode }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', WebkitOverflowScrolling: 'touch', background: 'linear-gradient(180deg, #fdf6ee 0%, #f7ede1 60%, #f3e7d8 100%)', padding: '0 16px 32px', fontFamily: 'Inter, system-ui, sans-serif', position: 'relative' }}>
+    <div style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', WebkitOverflowScrolling: 'touch', background: 'linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 60%, #f3e7d8 100%)', padding: '0 16px 32px', fontFamily: 'Inter, system-ui, sans-serif', position: 'relative' }}>
       <style dangerouslySetInnerHTML={{ __html: ANIM }} />
-      <div aria-hidden style={{ position: 'absolute', top: -160, left: '50%', transform: 'translateX(-50%)', width: 560, height: 340, background: 'radial-gradient(closest-side, rgba(244,80,30,0.14), transparent)', pointerEvents: 'none', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'absolute', top: -160, left: '50%', transform: 'translateX(-50%)', width: 560, height: 340, background: 'radial-gradient(closest-side, rgba(216,58,0,0.14), transparent)', pointerEvents: 'none', zIndex: 0 }} />
       <div className="pg-blob1" aria-hidden style={{ position: 'absolute', top: '8%', left: '6%', width: 280, height: 280, borderRadius: '50%', background: 'rgba(255,196,150,0.5)', pointerEvents: 'none', zIndex: 0 }} />
       <div className="pg-blob2" aria-hidden style={{ position: 'absolute', bottom: '8%', right: '4%', width: 320, height: 320, borderRadius: '50%', background: 'rgba(255,222,170,0.45)', pointerEvents: 'none', zIndex: 0 }} />
       <div aria-hidden style={{ position: 'absolute', bottom: -70, right: -50, opacity: 0.05, pointerEvents: 'none', zIndex: 0 }}><MechaMark size={360} /></div>
       <div style={{ maxWidth: 440, margin: '0 auto', position: 'relative', zIndex: 1, paddingTop: 56 }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, marginBottom: 18 }}>
           <span className="pg-flame" style={{ display: 'inline-flex' }}><MechaMark size={18} /></span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#1c1814', letterSpacing: '-0.3px' }}>Mecha<span style={{ color: T.primary }}>.</span></span>
+          <span style={{ fontSize: 13, fontWeight: 800, color: '#1D1D1F', letterSpacing: '-0.3px' }}>Mecha<span style={{ color: T.primary }}>.</span></span>
         </header>
         {children}
       </div>

@@ -14,10 +14,10 @@ import {
 } from '@/lib/briefing';
 
 // Hex exactos del sistema de diseño para severidad
-const COLOR_SEV: Record<SeveridadSenal, string> = { alta: '#e23b34', media: '#e08a00', baja: '#736658' };
+const COLOR_SEV: Record<SeveridadSenal, string> = { alta: '#D70015', media: '#B25000', baja: '#6E6E73' };
 const BG_SEV_SOFT: Record<SeveridadSenal, string> = {
-  alta: 'rgba(226,59,52,0.06)',
-  media: 'rgba(224,138,0,0.06)',
+  alta: 'rgba(215,0,21,0.06)',
+  media: 'rgba(178,80,0,0.06)',
   baja: 'rgba(115,102,88,0.06)'
 };
 

@@ -12,9 +12,9 @@ const PANEL_ANIM = `
   @keyframes mpPop { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes mpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
   @keyframes pulseHighlight {
-    0% { border-color: rgba(244, 80, 30, 0.4); box-shadow: 0 0 0 0 rgba(244, 80, 30, 0.4); }
-    70% { border-color: rgba(244, 80, 30, 1); box-shadow: 0 0 0 6px rgba(244, 80, 30, 0.4); }
-    100% { border-color: rgba(244, 80, 30, 0.4); box-shadow: 0 0 0 0 rgba(244, 80, 30, 0); }
+    0% { border-color: rgba(216,58,0, 0.4); box-shadow: 0 0 0 0 rgba(216,58,0, 0.4); }
+    70% { border-color: rgba(216,58,0, 1); box-shadow: 0 0 0 6px rgba(216,58,0, 0.4); }
+    100% { border-color: rgba(216,58,0, 0.4); box-shadow: 0 0 0 0 rgba(216,58,0, 0); }
   }
   .pulse-highlight {
     animation: pulseHighlight 2s infinite;

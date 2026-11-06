@@ -91,7 +91,7 @@ export function GateFichaje() {
               fontSize: 12.5, fontWeight: 700,
               background: modalidad === m ? T.bgCard : 'transparent',
               color: modalidad === m ? T.text : T.textSec,
-              boxShadow: modalidad === m ? '0 1px 3px rgba(40,30,24,0.12)' : 'none',
+              boxShadow: modalidad === m ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
             }}
           >
             {m === 'presencial' ? 'Presencial' : 'Remoto'}
@@ -118,7 +118,7 @@ export function GateFichaje() {
       <div style={{
         position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 900,
         background: T.bgCard, border: `1px solid ${T.warning}55`, borderRadius: 12,
-        boxShadow: '0 10px 30px rgba(40,30,24,0.14)', padding: '12px 16px',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.14)', padding: '12px 16px',
         display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
         maxWidth: 'calc(100vw - 24px)',
       }}>

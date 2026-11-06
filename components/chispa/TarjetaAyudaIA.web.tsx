@@ -128,13 +128,13 @@ export function TarjetaAyudaIA({
             gap: 8,
             padding: '7px 16px',
             borderRadius: 20,
-            background: 'linear-gradient(135deg, rgba(244,80,30,0.08), rgba(244,80,30,0.16))',
+            background: 'linear-gradient(135deg, rgba(216,58,0,0.08), rgba(216,58,0,0.16))',
             border: `1px solid ${T.primarySoft}`,
             cursor: 'pointer',
             fontSize: 12.5,
             fontWeight: 700,
             color: T.primary,
-            boxShadow: '0 2px 8px rgba(244,80,30,0.1)',
+            boxShadow: '0 2px 8px rgba(216,58,0,0.1)',
             transition: 'all 0.2s ease',
           }}
         >
@@ -189,7 +189,7 @@ export function TarjetaAyudaIA({
               fontWeight: 700,
               cursor: cargando ? 'default' : 'pointer',
               flexShrink: 0,
-              boxShadow: cargando ? 'none' : '0 3px 10px rgba(244,80,30,0.2)',
+              boxShadow: cargando ? 'none' : '0 3px 10px rgba(216,58,0,0.2)',
             }}
           >
             {cargando ? 'Pensando...' : desplegado && estado.tipo === 'listo' ? 'Plegar IA' : botonLabel}

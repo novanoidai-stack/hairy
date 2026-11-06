@@ -122,8 +122,8 @@ function TimeNumBox({ value, label }: { value: string; label: string }) {
         gap: 2,
         padding: "5px 10px",
         borderRadius: 8,
-        background: "rgba(244,80,30,0.13)",
-        border: "1px solid rgba(244,80,30,0.22)",
+        background: "rgba(216,58,0,0.13)",
+        border: "1px solid rgba(216,58,0,0.22)",
         minWidth: label === "h" ? 46 : 52,
         justifyContent: "center",
       }}
@@ -392,7 +392,7 @@ function SeccionRailItem({
         padding: vertical ? "10px 14px" : "8px 14px",
         borderRadius: 10,
         border: "none",
-        background: active ? "rgba(244,80,30,0.10)" : "transparent",
+        background: active ? "rgba(216,58,0,0.10)" : "transparent",
         color: active ? TOKENS.primaryHi : TOKENS.textSec,
         fontSize: 13,
         fontWeight: active ? 700 : 500,
@@ -404,7 +404,7 @@ function SeccionRailItem({
           "background 0.15s ease, color 0.15s ease, transform 0.15s ease",
       }}
       onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = "rgba(244,80,30,0.06)";
+        if (!active) e.currentTarget.style.background = "rgba(216,58,0,0.06)";
         e.currentTarget.style.transform = vertical
           ? "translateX(3px)"
           : "translateY(-1px)";
@@ -3543,8 +3543,8 @@ export function DetalleCitaModal({
                                 style={{
                                   flex: 1,
                                   padding: "8px 12px",
-                                  background: "rgba(244,80,30,0.08)",
-                                  border: "1px solid rgba(244,80,30,0.35)",
+                                  background: "rgba(216,58,0,0.08)",
+                                  border: "1px solid rgba(216,58,0,0.35)",
                                   borderRadius: 9,
                                   color: TOKENS.primaryHi,
                                   fontSize: 12.5,
@@ -3554,11 +3554,11 @@ export function DetalleCitaModal({
                                 }}
                                 onMouseEnter={(e) => {
                                   e.currentTarget.style.background =
-                                    "rgba(244,80,30,0.14)";
+                                    "rgba(216,58,0,0.14)";
                                 }}
                                 onMouseLeave={(e) => {
                                   e.currentTarget.style.background =
-                                    "rgba(244,80,30,0.08)";
+                                    "rgba(216,58,0,0.08)";
                                 }}
                               >
                                 Ver más (
@@ -3606,9 +3606,9 @@ export function DetalleCitaModal({
                         borderRadius: 12,
                         background: confirmadaCliente
                           ? "linear-gradient(180deg, rgba(16,185,129,0.10), rgba(16,185,129,0.04))"
-                          : "linear-gradient(180deg, rgba(226,59,52,0.10), rgba(226,59,52,0.04))",
-                        border: `1.5px solid ${confirmadaCliente ? "rgba(16,185,129,0.45)" : "rgba(226,59,52,0.45)"}`,
-                        color: confirmadaCliente ? TOKENS.success : "#e23b34",
+                          : "linear-gradient(180deg, rgba(215,0,21,0.10), rgba(215,0,21,0.04))",
+                        border: `1.5px solid ${confirmadaCliente ? "rgba(16,185,129,0.45)" : "rgba(215,0,21,0.45)"}`,
+                        color: confirmadaCliente ? TOKENS.success : "#D70015",
                         cursor: togglingConfirma ? "wait" : "pointer",
                         fontFamily: "inherit",
                         textAlign: "left",
@@ -3616,21 +3616,21 @@ export function DetalleCitaModal({
                           "transform 0.15s cubic-bezier(0.16,1,0.3,1), box-shadow 0.15s ease, border-color 0.15s ease",
                         boxShadow: confirmadaCliente
                           ? "0 4px 14px rgba(16,185,129,0.18)"
-                          : "0 4px 14px rgba(226,59,52,0.18)",
+                          : "0 4px 14px rgba(215,0,21,0.18)",
                       }}
                       onMouseEnter={(e) => {
                         if (!togglingConfirma) {
                           e.currentTarget.style.transform = "translateY(-1px)";
                           e.currentTarget.style.boxShadow = confirmadaCliente
                             ? "0 8px 22px rgba(16,185,129,0.30)"
-                            : "0 8px 22px rgba(226,59,52,0.30)";
+                            : "0 8px 22px rgba(215,0,21,0.30)";
                         }
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = "translateY(0)";
                         e.currentTarget.style.boxShadow = confirmadaCliente
                           ? "0 4px 14px rgba(16,185,129,0.18)"
-                          : "0 4px 14px rgba(226,59,52,0.18)";
+                          : "0 4px 14px rgba(215,0,21,0.18)";
                       }}
                     >
                       <div
@@ -3643,7 +3643,7 @@ export function DetalleCitaModal({
                           justifyContent: "center",
                           background: confirmadaCliente
                             ? "rgba(16,185,129,0.20)"
-                            : "rgba(226,59,52,0.20)",
+                            : "rgba(215,0,21,0.20)",
                           flexShrink: 0,
                         }}
                       >
@@ -3692,7 +3692,7 @@ export function DetalleCitaModal({
                             fontSize: 11,
                             color: confirmadaCliente
                               ? "rgba(16,185,129,0.80)"
-                              : "rgba(226,59,52,0.80)",
+                              : "rgba(215,0,21,0.80)",
                             fontWeight: 500,
                           }}
                         >
@@ -3709,7 +3709,7 @@ export function DetalleCitaModal({
                           borderRadius: 8,
                           background: confirmadaCliente
                             ? "rgba(16,185,129,0.20)"
-                            : "rgba(226,59,52,0.20)",
+                            : "rgba(215,0,21,0.20)",
                           fontSize: 11,
                           fontWeight: 700,
                           letterSpacing: 0.5,
@@ -4000,15 +4000,15 @@ export function DetalleCitaModal({
                           style={{
                             padding: "12px 14px",
                             borderRadius: 12,
-                            border: "1px solid rgba(192,38,10,0.25)",
-                            background: "rgba(192,38,10,0.04)",
+                            border: "1px solid rgba(181,48,0,0.25)",
+                            background: "rgba(181,48,0,0.04)",
                           }}
                         >
                           <div
                             style={{
                               fontSize: 10,
                               fontWeight: 700,
-                              color: "#e0340e",
+                              color: "#D83A00",
                               textTransform: "uppercase",
                               letterSpacing: 1,
                               marginBottom: 8,
@@ -4049,9 +4049,9 @@ export function DetalleCitaModal({
                                     padding: "6px 10px",
                                     textAlign: "left",
                                     background: isCurrent
-                                      ? "rgba(192,38,10,0.15)"
+                                      ? "rgba(181,48,0,0.15)"
                                       : TOKENS.bgCard,
-                                    border: `1px solid ${isCurrent ? "#e0340e" : TOKENS.border}`,
+                                    border: `1px solid ${isCurrent ? "#D83A00" : TOKENS.border}`,
                                     borderRadius: 8,
                                     minWidth: 0,
                                     cursor: isCurrent ? "default" : "pointer",
@@ -4061,7 +4061,7 @@ export function DetalleCitaModal({
                                   onMouseEnter={(e) => {
                                     if (isCurrent) return;
                                     e.currentTarget.style.borderColor =
-                                      "#e0340e";
+                                      "#D83A00";
                                     e.currentTarget.style.transform =
                                       "translateY(-1px)";
                                   }}
@@ -4077,7 +4077,7 @@ export function DetalleCitaModal({
                                       fontSize: 11,
                                       fontWeight: 600,
                                       color: isCurrent
-                                        ? "#e0340e"
+                                        ? "#D83A00"
                                         : TOKENS.text,
                                     }}
                                   >
@@ -4119,15 +4119,15 @@ export function DetalleCitaModal({
                         style={{
                           padding: "12px 14px",
                           borderRadius: 12,
-                          border: "1px solid rgba(226,59,52,0.25)",
-                          background: "rgba(226,59,52,0.04)",
+                          border: "1px solid rgba(215,0,21,0.25)",
+                          background: "rgba(215,0,21,0.04)",
                         }}
                       >
                         <div
                           style={{
                             fontSize: 10,
                             fontWeight: 700,
-                            color: "#e23b34",
+                            color: "#D70015",
                             textTransform: "uppercase",
                             letterSpacing: 1,
                             marginBottom: 8,
@@ -4172,7 +4172,7 @@ export function DetalleCitaModal({
                                   style={{
                                     padding: "8px 10px",
                                     background: TOKENS.bgCard,
-                                    border: `1px solid #e23b34`,
+                                    border: `1px solid #D70015`,
                                     borderRadius: 6,
                                   }}
                                 >
@@ -4180,7 +4180,7 @@ export function DetalleCitaModal({
                                     style={{
                                       fontSize: 11,
                                       fontWeight: 600,
-                                      color: "#e23b34",
+                                      color: "#D70015",
                                     }}
                                   >
                                     Anterior finaliza tarde
@@ -4234,7 +4234,7 @@ export function DetalleCitaModal({
                                   style={{
                                     padding: "8px 10px",
                                     background: TOKENS.bgCard,
-                                    border: `1px solid #e23b34`,
+                                    border: `1px solid #D70015`,
                                     borderRadius: 6,
                                   }}
                                 >
@@ -4242,7 +4242,7 @@ export function DetalleCitaModal({
                                     style={{
                                       fontSize: 11,
                                       fontWeight: 600,
-                                      color: "#e23b34",
+                                      color: "#D70015",
                                     }}
                                   >
                                     Siguiente comienza temprano
@@ -4301,11 +4301,11 @@ export function DetalleCitaModal({
                             alignItems: "center",
                             gap: 8,
                             alignSelf: "flex-start",
-                            background: "rgba(244,80,30,0.08)",
-                            border: "1px solid rgba(244,80,30,0.35)",
+                            background: "rgba(216,58,0,0.08)",
+                            border: "1px solid rgba(216,58,0,0.35)",
                             borderRadius: 10,
                             padding: "10px 16px",
-                            color: "#e0340e",
+                            color: "#D83A00",
                             fontSize: 13,
                             fontWeight: 700,
                             cursor: "pointer",
@@ -4315,13 +4315,13 @@ export function DetalleCitaModal({
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.background =
-                              "rgba(244,80,30,0.14)";
+                              "rgba(216,58,0,0.14)";
                             e.currentTarget.style.transform =
                               "translateY(-1px)";
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.background =
-                              "rgba(244,80,30,0.08)";
+                              "rgba(216,58,0,0.08)";
                             e.currentTarget.style.transform = "none";
                           }}
                         >
@@ -4342,7 +4342,7 @@ export function DetalleCitaModal({
                       ) : (
                         <div
                           style={{
-                            borderLeft: "3px solid #e0340e",
+                            borderLeft: "3px solid #D83A00",
                             paddingLeft: 14,
                             display: "flex",
                             flexDirection: "column",
@@ -4360,7 +4360,7 @@ export function DetalleCitaModal({
                               style={{
                                 fontSize: 11,
                                 fontWeight: 700,
-                                color: "#e0340e",
+                                color: "#D83A00",
                                 textTransform: "uppercase",
                                 letterSpacing: 0.8,
                               }}
@@ -4422,9 +4422,9 @@ export function DetalleCitaModal({
                                   transition: "all 0.15s ease",
                                 }}
                                 onFocus={(e) => {
-                                  e.currentTarget.style.borderColor = "#e0340e";
+                                  e.currentTarget.style.borderColor = "#D83A00";
                                   e.currentTarget.style.boxShadow =
-                                    "0 0 0 2px rgba(244,80,30,0.15)";
+                                    "0 0 0 2px rgba(216,58,0,0.15)";
                                 }}
                                 onBlur={(e) => {
                                   e.currentTarget.style.borderColor =
@@ -4502,7 +4502,7 @@ export function DetalleCitaModal({
                                 gruposServicioEncadenar.map((grupo: any) => {
                                   const gColor = grupo.color
                                     ? categoryColorHex(grupo.color)
-                                    : "#e0340e";
+                                    : "#D83A00";
                                   return (
                                     <div key={grupo.key}>
                                       {!(
@@ -4572,17 +4572,17 @@ export function DetalleCitaModal({
                                                 flexDirection: "column",
                                                 gap: 2,
                                                 border: isSelected
-                                                  ? `1.5px solid ${gColor || "#e0340e"}`
+                                                  ? `1.5px solid ${gColor || "#D83A00"}`
                                                   : `1px solid ${TOKENS.border}`,
                                                 background: isSelected
-                                                  ? `${gColor || "#e0340e"}18`
+                                                  ? `${gColor || "#D83A00"}18`
                                                   : TOKENS.bgCard,
                                                 color: isSelected
-                                                  ? gColor || "#e0340e"
+                                                  ? gColor || "#D83A00"
                                                   : TOKENS.text,
                                                 borderLeft: `3px solid ${gColor || "#94a3b8"}`,
                                                 boxShadow: isSelected
-                                                  ? `0 2px 6px ${gColor || "#e0340e"}22`
+                                                  ? `0 2px 6px ${gColor || "#D83A00"}22`
                                                   : "none",
                                                 transition: "all 0.15s ease",
                                               }}
@@ -4608,7 +4608,7 @@ export function DetalleCitaModal({
                                                     "space-between",
                                                   fontSize: 9.5,
                                                   color: isSelected
-                                                    ? gColor || "#e0340e"
+                                                    ? gColor || "#D83A00"
                                                     : TOKENS.textTer,
                                                   fontWeight: 500,
                                                 }}
@@ -4673,15 +4673,15 @@ export function DetalleCitaModal({
                                       cursor: "pointer",
                                       border:
                                         chainProfId === p.id
-                                          ? `1px solid ${p.color || "#e0340e"}`
+                                          ? `1px solid ${p.color || "#D83A00"}`
                                           : `1px solid ${TOKENS.border}`,
                                       background:
                                         chainProfId === p.id
-                                          ? `${p.color || "#e0340e"}22`
+                                          ? `${p.color || "#D83A00"}22`
                                           : TOKENS.bgCard,
                                       color:
                                         chainProfId === p.id
-                                          ? p.color || "#e0340e"
+                                          ? p.color || "#D83A00"
                                           : TOKENS.text,
                                       transition: "all 0.15s",
                                     }}
@@ -4698,9 +4698,9 @@ export function DetalleCitaModal({
                             <div
                               style={{
                                 padding: "8px 10px",
-                                background: "rgba(192,38,10,0.06)",
+                                background: "rgba(181,48,0,0.06)",
                                 borderRadius: 6,
-                                border: `1px solid rgba(192,38,10,0.15)`,
+                                border: `1px solid rgba(181,48,0,0.15)`,
                               }}
                             >
                               <div
@@ -4780,8 +4780,8 @@ export function DetalleCitaModal({
                                   !chainServicioId ||
                                   !chainProfId ||
                                   chainGuardando
-                                    ? "rgba(192,38,10,0.3)"
-                                    : "linear-gradient(180deg,#9b8afb 0%,#c0260a 100%)",
+                                    ? "rgba(181,48,0,0.3)"
+                                    : "linear-gradient(180deg,#9b8afb 0%,#B53000 100%)",
                                 color: "#fff",
                                 border: "none",
                                 borderRadius: 6,
@@ -4886,15 +4886,15 @@ export function DetalleCitaModal({
                           alignItems: "flex-start",
                           gap: 8,
                           padding: 12,
-                          background: "rgba(226,59,52,0.10)",
-                          border: "1px solid rgba(226,59,52,0.40)",
+                          background: "rgba(215,0,21,0.10)",
+                          border: "1px solid rgba(215,0,21,0.40)",
                           borderRadius: 10,
                         }}
                       >
                         <span
                           style={{
                             display: "inline-flex",
-                            color: "#e23b34",
+                            color: "#D70015",
                             flexShrink: 0,
                             marginTop: 1,
                           }}
@@ -4917,7 +4917,7 @@ export function DetalleCitaModal({
                             style={{
                               fontSize: 11,
                               fontWeight: 700,
-                              color: "#e23b34",
+                              color: "#D70015",
                               letterSpacing: 0.4,
                               textTransform: "uppercase",
                               marginBottom: 2,
@@ -4928,7 +4928,7 @@ export function DetalleCitaModal({
                           <div
                             style={{
                               fontSize: 12,
-                              color: "#e23b34",
+                              color: "#D70015",
                               lineHeight: 1.4,
                               whiteSpace: "pre-wrap" as any,
                             }}
@@ -5095,7 +5095,7 @@ export function DetalleCitaModal({
                               onMouseEnter={(e) => {
                                 if (estado !== k) {
                                   e.currentTarget.style.background =
-                                    "rgba(244,80,30,0.06)";
+                                    "rgba(216,58,0,0.06)";
                                 }
                               }}
                               onMouseLeave={(e) => {
@@ -5507,9 +5507,9 @@ export function DetalleCitaModal({
                       padding: 12,
                       borderRadius: 12,
                       background: showFormula
-                        ? "rgba(192,38,10,0.06)"
+                        ? "rgba(181,48,0,0.06)"
                         : "rgba(148,163,184,0.04)",
-                      border: `1px solid ${showFormula ? "rgba(192,38,10,0.30)" : TOKENS.border}`,
+                      border: `1px solid ${showFormula ? "rgba(181,48,0,0.30)" : TOKENS.border}`,
                       transition: "all 0.2s ease",
                     }}
                   >
@@ -5535,8 +5535,8 @@ export function DetalleCitaModal({
                           width: 28,
                           height: 28,
                           borderRadius: 7,
-                          background: "rgba(192,38,10,0.14)",
-                          color: "#c0260a",
+                          background: "rgba(181,48,0,0.14)",
+                          color: "#B53000",
                           display: "grid",
                           placeItems: "center",
                           flexShrink: 0,
@@ -5632,9 +5632,9 @@ export function DetalleCitaModal({
                                 gap: 5,
                                 padding: "5px 11px",
                                 borderRadius: 8,
-                                background: "rgba(244,80,30,0.10)",
+                                background: "rgba(216,58,0,0.10)",
                                 color: TOKENS.primary,
-                                border: "1px solid rgba(244,80,30,0.25)",
+                                border: "1px solid rgba(216,58,0,0.25)",
                                 fontSize: 11,
                                 fontWeight: 700,
                                 cursor: "pointer",
@@ -5978,7 +5978,7 @@ export function DetalleCitaModal({
                           gap: 6,
                           padding: 10,
                           borderRadius: 12,
-                          background: "rgba(244,80,30,0.06)",
+                          background: "rgba(216,58,0,0.06)",
                           border: `1px solid ${TOKENS.primary}40`,
                         }}
                       >
@@ -6199,7 +6199,7 @@ export function DetalleCitaModal({
                                 e.currentTarget.style.transform =
                                   "translateY(-1px)";
                                 e.currentTarget.style.background =
-                                  "rgba(244,80,30,0.05)";
+                                  "rgba(216,58,0,0.05)";
                               }}
                               onMouseLeave={(e) => {
                                 e.currentTarget.style.borderColor = enCita
@@ -6250,7 +6250,7 @@ export function DetalleCitaModal({
                                     fontSize: 11,
                                     fontWeight: 800,
                                     color: TOKENS.primaryHi,
-                                    background: "rgba(244,80,30,0.12)",
+                                    background: "rgba(216,58,0,0.12)",
                                     borderRadius: 999,
                                     padding: "2px 8px",
                                   }}
@@ -6319,9 +6319,9 @@ export function DetalleCitaModal({
                             title="Cobrar la fianza retenida (penalizacion por no presentarse)."
                             style={{
                               padding: "9px 14px",
-                              background: "rgba(226,59,52,0.10)",
+                              background: "rgba(215,0,21,0.10)",
                               color: "#b91c1c",
-                              border: "1px solid rgba(226,59,52,0.5)",
+                              border: "1px solid rgba(215,0,21,0.5)",
                               borderRadius: 8,
                               cursor: guardando ? "not-allowed" : "pointer",
                               fontSize: 12,
@@ -6385,7 +6385,7 @@ export function DetalleCitaModal({
                             padding: "9px 14px",
                             background: TOKENS.bgCard,
                             color: "#b91c1c",
-                            border: "1px solid rgba(226,59,52,0.5)",
+                            border: "1px solid rgba(215,0,21,0.5)",
                             borderRadius: 8,
                             cursor: guardando ? "not-allowed" : "pointer",
                             fontSize: 12,
@@ -6457,8 +6457,8 @@ export function DetalleCitaModal({
                                 gap: 8,
                                 marginBottom: 12,
                                 padding: "10px 14px",
-                                background: "rgba(244,80,30,0.06)",
-                                border: "1px solid rgba(244,80,30,0.2)",
+                                background: "rgba(216,58,0,0.06)",
+                                border: "1px solid rgba(216,58,0,0.2)",
                                 borderRadius: 8,
                                 cursor: "pointer",
                                 fontSize: 13,
@@ -6623,7 +6623,7 @@ export function DetalleCitaModal({
                 disabled={guardando}
                 style={{
                   padding: "9px 14px",
-                  background: "rgba(226,59,52,0.08)",
+                  background: "rgba(215,0,21,0.08)",
                   color: TOKENS.danger,
                   border: `1px solid ${TOKENS.danger}88`,
                   borderRadius: 8,
@@ -6675,7 +6675,7 @@ export function DetalleCitaModal({
                         border: `1px solid ${TOKENS.border}`,
                         borderRadius: 10,
                         padding: 6,
-                        boxShadow: "0 10px 26px rgba(40,30,24,0.16)",
+                        boxShadow: "0 10px 26px rgba(0,0,0,0.16)",
                       }}
                     >
                       {[10, 15, 30].map((m) => (
@@ -6781,8 +6781,8 @@ export function DetalleCitaModal({
                   !selectedServicio ||
                   !selectedProf ||
                   guardando
-                    ? "rgba(244,80,30,0.5)"
-                    : `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`,
+                    ? "rgba(216,58,0,0.5)"
+                    : `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`,
                 color: "#fff",
                 border: "none",
                 borderRadius: 8,
@@ -6801,7 +6801,7 @@ export function DetalleCitaModal({
                   !selectedProf ||
                   guardando
                     ? "none"
-                    : `0 4px 12px rgba(244,80,30,0.4)`,
+                    : `0 4px 12px rgba(216,58,0,0.4)`,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
@@ -6873,8 +6873,8 @@ export function DetalleCitaModal({
                   gap: 8,
                   cursor: "pointer",
                   padding: "10px 12px",
-                  background: "rgba(244,80,30,0.06)",
-                  border: `1px solid ${cancelarSerie ? "rgba(244,80,30,0.45)" : TOKENS.border}`,
+                  background: "rgba(216,58,0,0.06)",
+                  border: `1px solid ${cancelarSerie ? "rgba(216,58,0,0.45)" : TOKENS.border}`,
                   borderRadius: 10,
                   fontSize: 12.5,
                   fontWeight: 600,
@@ -6885,7 +6885,7 @@ export function DetalleCitaModal({
                   type="checkbox"
                   checked={cancelarSerie}
                   onChange={(e) => setCancelarSerie(e.target.checked)}
-                  style={{ accentColor: "#f4501e", width: 15, height: 15 }}
+                  style={{ accentColor: "#D83A00", width: 15, height: 15 }}
                 />
                 Cancelar tambien las siguientes de la serie
               </label>
@@ -6920,9 +6920,9 @@ export function DetalleCitaModal({
                       cursor: "pointer",
                       background:
                         canceladoPor === op
-                          ? "rgba(244,80,30,0.12)"
+                          ? "rgba(216,58,0,0.12)"
                           : "transparent",
-                      border: `1px solid ${canceladoPor === op ? "rgba(244,80,30,0.5)" : TOKENS.border}`,
+                      border: `1px solid ${canceladoPor === op ? "rgba(216,58,0,0.5)" : TOKENS.border}`,
                       color: canceladoPor === op ? "#ff7a2e" : TOKENS.textSec,
                       transition: "all 0.15s",
                     }}

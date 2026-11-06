@@ -15,16 +15,17 @@ export function WebScrollbarStyles() {
          width:100% + padding se salia del marco en movil. */
       *, *::before, *::after { box-sizing: border-box; }
       html, body, #__next, #root, * {
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', Arial, sans-serif;
+        letter-spacing: -0.012em;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
       }
       ::-webkit-scrollbar { width: 5px; height: 5px; }
       ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: rgba(244,80,30,0.32); border-radius: 999px; }
-      ::-webkit-scrollbar-thumb:hover { background: rgba(244,80,30,0.55); }
-      * { scrollbar-width: thin; scrollbar-color: rgba(244,80,30,0.32) transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(216,58,0,0.32); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(216,58,0,0.55); }
+      * { scrollbar-width: thin; scrollbar-color: rgba(216,58,0,0.32) transparent; }
       input, textarea { background: transparent !important; outline: none; }
     `;
     document.head.appendChild(style);

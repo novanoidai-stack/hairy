@@ -360,7 +360,7 @@ const CLAVES_CONFIG: Partial<Record<BloqueId, string[]>> = {
 const DEFECTOS: Record<string, any> = {
   moneda: 'EUR',
   timezone: 'Europe/Madrid',
-  brandColor: '#f4501e',
+  brandColor: '#D83A00',
   slotInterval: 30,
   defaultView: 'day',
   startOfWeek: 'monday',

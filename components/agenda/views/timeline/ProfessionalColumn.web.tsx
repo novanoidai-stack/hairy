@@ -519,7 +519,7 @@ export const DayTimelineProfessionalColumn = memo(function DayTimelineProfession
           const tono = cambiaDeProfesional
             ? colorDe(p.zona.profesionalId)
             : p.tipo === "solape"
-              ? "#e23b34"
+              ? "#D70015"
               : p.tipo === "retraso"
                 ? "#f59e0b"
                 : "#10b981";

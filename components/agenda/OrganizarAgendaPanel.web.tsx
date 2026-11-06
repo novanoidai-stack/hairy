@@ -738,7 +738,7 @@ export default function OrganizarAgendaPanel({
         style={{
           width: '100%', maxWidth: 560, maxHeight: isMobile ? '86vh' : '85vh', overflowY: 'auto',
           background: T.panel, borderRadius: isMobile ? '20px 20px 0 0' : 20, border: `1px solid ${T.border}`,
-          boxShadow: '0 24px 60px rgba(40,30,24,0.22)', fontFamily: 'Inter, system-ui, sans-serif',
+          boxShadow: '0 24px 60px rgba(0,0,0,0.22)', fontFamily: 'Inter, system-ui, sans-serif',
         }}
       >
         {/* Cabecera */}
@@ -1231,7 +1231,7 @@ export default function OrganizarAgendaPanel({
             <button
               onClick={aplicarTodos}
               disabled={bloqueado}
-              style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: FIRE, color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.7 : 1, boxShadow: '0 10px 26px rgba(192,38,10,0.25)' }}
+              style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: FIRE, color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.7 : 1, boxShadow: '0 10px 26px rgba(181,48,0,0.25)' }}
             >
               {aplicandoTodo ? 'Aplicando todo...' : `Aplicar los ${aplicables.length}`}
             </button>

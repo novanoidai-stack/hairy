@@ -38,7 +38,7 @@ export interface RetrasoEstrategiasModalProps {
 }
 
 function Chip({ label, tone }: { label: string; tone: 'neutral' | 'amber' | 'good' }) {
-  const bg = tone === 'amber' ? T.amberSoft : tone === 'good' ? 'rgba(15,157,107,0.12)' : 'rgba(148,163,184,0.12)';
+  const bg = tone === 'amber' ? T.amberSoft : tone === 'good' ? 'rgba(30,127,79,0.12)' : 'rgba(148,163,184,0.12)';
   const fg = tone === 'amber' ? T.amber : tone === 'good' ? T.success : T.textSec;
   return (
     <span style={{ fontSize: 11, fontWeight: 700, color: fg, background: bg, borderRadius: 7, padding: '3px 8px', whiteSpace: 'nowrap' }}>
@@ -65,7 +65,7 @@ export default function RetrasoEstrategiasModal({
 
   return (
     <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(8,6,4,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', background: T.panel, borderRadius: 20, border: `1px solid ${T.border}`, boxShadow: '0 24px 60px rgba(40,30,24,0.22)', fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', background: T.panel, borderRadius: 20, border: `1px solid ${T.border}`, boxShadow: '0 24px 60px rgba(0,0,0,0.22)', fontFamily: 'Inter, system-ui, sans-serif' }}>
         {/* Cabecera */}
         <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
@@ -125,7 +125,7 @@ export default function RetrasoEstrategiasModal({
                           padding: '4px 10px',
                           borderRadius: 8,
                           border: `1px solid ${T.primary}`,
-                          background: 'rgba(244,80,30,0.12)',
+                          background: 'rgba(216,58,0,0.12)',
                           color: T.primary,
                           fontSize: 12,
                           fontWeight: 700,
@@ -165,7 +165,7 @@ export default function RetrasoEstrategiasModal({
           <button
             onClick={() => elegida && onConfirmar(elegida, avisar && puedeAvisar)}
             disabled={enviando || sinEstrategias}
-            style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: sinEstrategias ? '#cfc6bd' : FIRE, color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.7 : 1, boxShadow: sinEstrategias ? 'none' : '0 10px 26px rgba(192,38,10,0.25)' }}>
+            style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: sinEstrategias ? '#cfc6bd' : FIRE, color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.7 : 1, boxShadow: sinEstrategias ? 'none' : '0 10px 26px rgba(181,48,0,0.25)' }}>
             {enviando ? 'Aplicando…' : sinEstrategias ? 'Entendido' : 'Aplicar esta opcion'}
           </button>
         </div>

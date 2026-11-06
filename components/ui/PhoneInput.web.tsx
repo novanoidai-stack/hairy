@@ -81,25 +81,25 @@ export function PhoneInput({ value, onChange, defaultCountry = 'ES', placeholder
     <div ref={rootRef} style={{ position: 'relative', display: 'flex', gap: 8 }}>
       <button type="button" className="m-control" disabled={disabled} onClick={() => setOpen(o => !o)}
         style={{ display: 'flex', alignItems: 'center', gap: 6, padding: compact ? '0 10px' : '0 12px', height: H, borderRadius: R,
-          border: '1px solid rgba(28,24,20,0.14)', background: '#f6f1ea', cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap' }}>
-        <span style={{ fontSize: 14, color: '#1c1814' }}>+{cur?.code}</span>
+          border: '1px solid rgba(28,24,20,0.14)', background: '#FFFFFF', cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: 14, color: '#1D1D1F' }}>+{cur?.code}</span>
         <span style={{ fontSize: 11, opacity: 0.6 }}>▾</span>
       </button>
       <input value={national} disabled={disabled} autoFocus={autoFocus} inputMode="tel" placeholder={placeholder}
         onChange={e => onNationalChange(e.target.value)}
         style={{ flex: 1, minWidth: 0, height: H, padding: compact ? '0 12px' : '0 14px', borderRadius: R,
-          border: '1px solid rgba(28,24,20,0.14)', background: '#f6f1ea', fontSize: FS, color: '#1c1814', boxSizing: 'border-box' }} />
+          border: '1px solid rgba(28,24,20,0.14)', background: '#FFFFFF', fontSize: FS, color: '#1D1D1F', boxSizing: 'border-box' }} />
       {open && (
         <div style={{ position: 'absolute', top: H + 6, left: 0, zIndex: 50, width: 320, maxHeight: 320, overflow: 'auto',
-          background: '#fffdfb', border: '1px solid rgba(28,24,20,0.14)', borderRadius: 14, boxShadow: '0 12px 32px rgba(28,24,20,0.18)' }}>
+          background: '#FFFFFF', border: '1px solid rgba(28,24,20,0.14)', borderRadius: 14, boxShadow: '0 12px 32px rgba(28,24,20,0.18)' }}>
           <input autoFocus value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar país o prefijo…"
             style={{ width: '100%', height: 42, padding: '0 14px', border: 'none', borderBottom: '1px solid rgba(28,24,20,0.1)',
-              background: '#f6f1ea', fontSize: 14, boxSizing: 'border-box', outline: 'none' }} />
+              background: '#FFFFFF', fontSize: 14, boxSizing: 'border-box', outline: 'none' }} />
           {filtered.map(c => (
             <button key={c.iso} type="button" onClick={() => pickCountry(c.iso)}
               style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 14px', border: 'none',
                 background: c.iso === country ? '#f1e9dd' : 'transparent', cursor: 'pointer', textAlign: 'left', fontSize: 14 }}>
-              <span style={{ flex: 1, color: '#1c1814' }}>{c.name}</span>
+              <span style={{ flex: 1, color: '#1D1D1F' }}>{c.name}</span>
               <span style={{ opacity: 0.6 }}>+{c.code}</span>
             </button>
           ))}

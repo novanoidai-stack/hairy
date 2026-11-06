@@ -5,7 +5,7 @@ import { View, Text } from 'react-native';
 export default function PresupuestoPublicoScreen() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f7f0e8', padding: 24 }}>
-      <Text style={{ fontSize: 15, color: '#241a14', textAlign: 'center' }}>
+      <Text style={{ fontSize: 15, color: '#1D1D1F', textAlign: 'center' }}>
         Abre este presupuesto desde el enlace que te ha enviado tu salón.
       </Text>
     </View>

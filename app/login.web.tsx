@@ -11,5 +11,5 @@ export default function LoginWebRedirect() {
       window.location.replace('/acceso.html');
     }
   }, []);
-  return <View style={{ flex: 1, backgroundColor: '#f6f1ea' }} />;
+  return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
 }

@@ -19,12 +19,12 @@ import { withPlanGate, usePlan } from '@/components/PlanGateOverlay';
 import { HistorialMensajes } from '@/components/campanas/HistorialMensajes.web';
 
 const T = {
-  bg: '#f6f1ea', panel: '#fffdfb', card: '#ffffff', cardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.10)', borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814', textSec: '#5c5249', textTer: '#736658', textMuted: '#b3a89d',
-  primary: '#f4501e', primaryHi: '#c0260a', primarySoft: 'rgba(244,80,30,0.10)',
-  fire: 'linear-gradient(135deg,#e0340e 0%,#ff7a2e 55%,#ffcf4a 100%)',
-  success: '#0f9d6b', warning: '#e08a00', danger: '#e23b34',
+  bg: '#FFFFFF', panel: '#FFFFFF', card: '#ffffff', cardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.10)', borderHi: 'rgba(0,0,0,0.16)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73', textMuted: '#C7C7CC',
+  primary: '#D83A00', primaryHi: '#B53000', primarySoft: 'rgba(216,58,0,0.10)',
+  fire: 'linear-gradient(#D83A00,#D83A00)',
+  success: '#1E7F4F', warning: '#B25000', danger: '#D70015',
 };
 
 // Plantillas rapidas: rellenan segmento + un mensaje base (el usuario edita).
@@ -232,7 +232,7 @@ function CampanasScreen() {
           <div style={{
             alignSelf: 'flex-start', maxWidth: '92%',
             background: canal === 'email' ? T.panel : '#e7f6e4',
-            border: `1px solid ${canal === 'email' ? T.border : 'rgba(15,157,107,0.25)'}`,
+            border: `1px solid ${canal === 'email' ? T.border : 'rgba(30,127,79,0.25)'}`,
             borderRadius: '14px 14px 14px 4px', padding: '10px 12px',
             fontSize: 13.5, lineHeight: 1.5, color: mensaje.trim() ? T.text : T.textMuted,
             whiteSpace: 'pre-wrap', wordBreak: 'break-word',
@@ -276,7 +276,7 @@ function CampanasScreen() {
         {aviso && <div style={{ fontSize: 13, color: T.success, fontWeight: 600, marginBottom: 10 }}>{aviso}</div>}
 
         <button className="m-btn-primary" onClick={encolar} disabled={!puedeEncolar}
-          style={{ width: '100%', padding: '12px 0', borderRadius: 12, border: 'none', background: puedeEncolar ? T.fire : T.cardHi, color: puedeEncolar ? '#fff' : T.textMuted, fontSize: 14.5, fontWeight: 700, cursor: puedeEncolar ? 'pointer' : 'not-allowed', boxShadow: puedeEncolar ? '0 6px 18px rgba(192,38,10,0.22)' : 'none' }}>
+          style={{ width: '100%', padding: '12px 0', borderRadius: 12, border: 'none', background: puedeEncolar ? T.fire : T.cardHi, color: puedeEncolar ? '#fff' : T.textMuted, fontSize: 14.5, fontWeight: 700, cursor: puedeEncolar ? 'pointer' : 'not-allowed', boxShadow: puedeEncolar ? '0 6px 18px rgba(181,48,0,0.22)' : 'none' }}>
           {encolando ? 'Encolando…' : `Encolar campaña${conteo ? ` (${conteo})` : ''}`}
         </button>
 

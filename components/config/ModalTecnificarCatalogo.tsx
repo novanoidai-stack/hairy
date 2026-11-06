@@ -63,7 +63,7 @@ const FASES_OPTIONS = [
 ];
 
 const TIPOS_FASE_OPTIONS = [
-  { value: 'activa', label: 'Activa', color: '#c0260a', bg: 'rgba(244,80,30,0.10)' },
+  { value: 'activa', label: 'Activa', color: '#B53000', bg: 'rgba(216,58,0,0.10)' },
   { value: 'reposo', label: 'Reposo', color: '#2563eb', bg: 'rgba(37,99,235,0.10)' },
   { value: 'transicion', label: 'Transición', color: '#6b7280', bg: 'rgba(107,114,128,0.12)' },
 ];
@@ -295,7 +295,7 @@ export function ModalTecnificarCatalogo({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(180deg, rgba(244,80,30,0.04) 0%, transparent 100%)',
+            background: 'linear-gradient(180deg, rgba(216,58,0,0.04) 0%, transparent 100%)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -304,12 +304,12 @@ export function ModalTecnificarCatalogo({
                 width: 38,
                 height: 38,
                 borderRadius: 10,
-                background: 'linear-gradient(135deg, #f4501e 0%, #ff7043 100%)',
+                background: 'linear-gradient(135deg, #D83A00 0%, #ff7043 100%)',
                 color: '#fff',
                 display: 'grid',
                 placeItems: 'center',
                 fontSize: 18,
-                boxShadow: '0 4px 12px rgba(244, 80, 30, 0.25)',
+                boxShadow: '0 4px 12px rgba(216,58,0, 0.25)',
               }}
             >
               ⚡
@@ -353,8 +353,8 @@ export function ModalTecnificarCatalogo({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               <div
                 style={{
-                  background: 'rgba(244, 80, 30, 0.05)',
-                  border: '1px solid rgba(244, 80, 30, 0.15)',
+                  background: 'rgba(216,58,0, 0.05)',
+                  border: '1px solid rgba(216,58,0, 0.15)',
                   borderRadius: 14,
                   padding: 18,
                   fontSize: 13,
@@ -362,7 +362,7 @@ export function ModalTecnificarCatalogo({
                   color: T.text,
                 }}
               >
-                <div style={{ fontWeight: 700, marginBottom: 6, color: '#c0260a', fontSize: 14 }}>
+                <div style={{ fontWeight: 700, marginBottom: 6, color: '#B53000', fontSize: 14 }}>
                   ¿Por qué es crucial para la rentabilidad de tu salón?
                 </div>
                 <div>
@@ -452,8 +452,8 @@ export function ModalTecnificarCatalogo({
                   width: 50,
                   height: 50,
                   borderRadius: 25,
-                  border: '4px solid rgba(244, 80, 30, 0.15)',
-                  borderTopColor: '#f4501e',
+                  border: '4px solid rgba(216,58,0, 0.15)',
+                  borderTopColor: '#D83A00',
                   animation: 'spin 1s linear infinite',
                   margin: '0 auto 20px',
                 }}
@@ -479,7 +479,7 @@ export function ModalTecnificarCatalogo({
                   flexWrap: 'wrap',
                   gap: 10,
                   padding: '10px 14px',
-                  backgroundColor: 'rgba(244, 80, 30, 0.04)',
+                  backgroundColor: 'rgba(216,58,0, 0.04)',
                   borderRadius: 12,
                   border: `1px solid ${T.border}`,
                 }}
@@ -493,7 +493,7 @@ export function ModalTecnificarCatalogo({
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: '#f4501e',
+                      color: '#D83A00',
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -529,7 +529,7 @@ export function ModalTecnificarCatalogo({
                       style={{
                         padding: 14,
                         borderRadius: 14,
-                        border: `1px solid ${prop.seleccionada ? 'rgba(244,80,30,0.3)' : T.border}`,
+                        border: `1px solid ${prop.seleccionada ? 'rgba(216,58,0,0.3)' : T.border}`,
                         backgroundColor: prop.seleccionada ? 'rgba(255,255,255,1)' : 'rgba(250,250,250,0.6)',
                         transition: 'all 0.15s ease',
                       }}
@@ -569,7 +569,7 @@ export function ModalTecnificarCatalogo({
                               >
                                 Confianza {prop.confianza}
                               </span>
-                              <span style={{ fontSize: 12, fontWeight: 700, color: '#f4501e' }}>
+                              <span style={{ fontSize: 12, fontWeight: 700, color: '#D83A00' }}>
                                 Total: {durTotal} min
                               </span>
                             </div>
@@ -638,7 +638,7 @@ export function ModalTecnificarCatalogo({
                                   fontSize: 13,
                                   outline: 'none',
                                   fontWeight: prop.duracion_espera_min > 0 ? 700 : 400,
-                                  color: prop.duracion_espera_min > 0 ? '#c0260a' : T.text,
+                                  color: prop.duracion_espera_min > 0 ? '#B53000' : T.text,
                                 }}
                               />
                             </div>

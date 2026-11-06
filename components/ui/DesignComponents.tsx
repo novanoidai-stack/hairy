@@ -357,7 +357,7 @@ export function PageLoader({ message = 'Cargando...', showTip = true }: { messag
           <defs>
             <linearGradient id="spinnerGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor={tokens.primary} />
-              <stop offset="100%" stopColor="rgba(244,80,30,0.15)" />
+              <stop offset="100%" stopColor="rgba(216,58,0,0.15)" />
             </linearGradient>
           </defs>
           <style>{`
@@ -383,7 +383,7 @@ export function PageLoader({ message = 'Cargando...', showTip = true }: { messag
           {/* Anillo exterior */}
           <circle className="mecha-spinner-ring" cx="40" cy="40" r="32" stroke="url(#spinnerGrad)" strokeWidth="4" strokeLinecap="round" strokeDasharray="140 60" fill="none" />
           {/* Núcleo central pulsante */}
-          <circle className="mecha-spinner-core" cx="40" cy="40" r="16" fill={tokens.primary} style={{ filter: 'drop-shadow(0 0 10px rgba(244,80,30,0.4))' }} />
+          <circle className="mecha-spinner-core" cx="40" cy="40" r="16" fill={tokens.primary} style={{ filter: 'drop-shadow(0 0 10px rgba(216,58,0,0.4))' }} />
         </svg>
       </div>
       {message && (

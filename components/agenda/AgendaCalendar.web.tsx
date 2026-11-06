@@ -166,18 +166,18 @@ const ANIMATIONS = `
     100% { background-position: 1000px 0; }
   }
   @keyframes glow {
-    0%, 100% { box-shadow: 0 0 8px rgba(244,80,30,0.3); }
-    50% { box-shadow: 0 0 16px rgba(244,80,30,0.6); }
+    0%, 100% { box-shadow: 0 0 8px rgba(216,58,0,0.3); }
+    50% { box-shadow: 0 0 16px rgba(216,58,0,0.6); }
   }
   .mecha-pulse-focus {
     animation: mechaPulseGlow 1.5s ease-in-out infinite !important;
     z-index: 120 !important;
-    outline: 2.5px solid #f4501e !important;
+    outline: 2.5px solid #D83A00 !important;
     outline-offset: 2px !important;
-    box-shadow: 0 0 24px rgba(244,80,30,0.75) !important;
+    box-shadow: 0 0 24px rgba(216,58,0,0.75) !important;
   }
   @keyframes mechaPulseGlow {
-    0%, 100% { outline-color: #f4501e; box-shadow: 0 0 20px rgba(244,80,30,0.8); }
+    0%, 100% { outline-color: #D83A00; box-shadow: 0 0 20px rgba(216,58,0,0.8); }
     50% { outline-color: #ff8a3d; box-shadow: 0 0 36px rgba(255,138,61,0.95); }
   }
   @keyframes float {
@@ -492,15 +492,15 @@ export default function AgendaCalendar() {
       case "owner":
       default:
         return {
-          primary: "#f4501e",
-          primaryHi: "#c0260a",
-          primaryGlow: "rgba(244,80,30,0.3)",
-          primarySoft: "rgba(244,80,30,0.1)",
+          primary: "#D83A00",
+          primaryHi: "#B53000",
+          primaryGlow: "rgba(216,58,0,0.3)",
+          primarySoft: "rgba(216,58,0,0.1)",
           bgHeader: "linear-gradient(180deg, #fff5ef 0%, #fdede4 100%)",
           bgCard: "#ffffff",
-          borderHeader: "rgba(244,80,30,0.22)",
-          badgeColor: "#f4501e",
-          badgeBg: "rgba(244,80,30,0.12)",
+          borderHeader: "rgba(216,58,0,0.22)",
+          badgeColor: "#D83A00",
+          badgeBg: "rgba(216,58,0,0.12)",
         };
     }
   }, [userProfile?.role]);
@@ -2296,8 +2296,8 @@ export default function AgendaCalendar() {
         style={{
           position: "relative",
           padding: barraCompacta ? "6px 10px" : "8px 14px",
-          background: `linear-gradient(135deg, ${TOKENS.bgCard} 0%, rgba(244,80,30,0.1) 100%)`,
-          border: `1px solid rgba(244,80,30,0.3)`,
+          background: `linear-gradient(135deg, ${TOKENS.bgCard} 0%, rgba(216,58,0,0.1) 100%)`,
+          border: `1px solid rgba(216,58,0,0.3)`,
           color: TOKENS.text,
           borderRadius: 10,
           cursor: "pointer",
@@ -2371,8 +2371,8 @@ export default function AgendaCalendar() {
           alignItems: "center",
           gap: 6,
           padding: "7px 12px",
-          background: ensenar ? TOKENS.primary : "rgba(244,80,30,0.12)",
-          border: `1px solid ${ensenar ? TOKENS.primary : "rgba(244,80,30,0.45)"}`,
+          background: ensenar ? TOKENS.primary : "rgba(216,58,0,0.12)",
+          border: `1px solid ${ensenar ? TOKENS.primary : "rgba(216,58,0,0.45)"}`,
           borderRadius: 10,
           cursor: "pointer",
           fontSize: 12,
@@ -2380,8 +2380,8 @@ export default function AgendaCalendar() {
           color: ensenar ? "#fff" : TOKENS.primary,
           whiteSpace: "nowrap",
           boxShadow: ensenar
-            ? "0 2px 10px rgba(244,80,30,0.45)"
-            : "0 2px 6px rgba(244,80,30,0.15)",
+            ? "0 2px 10px rgba(216,58,0,0.45)"
+            : "0 2px 6px rgba(216,58,0,0.15)",
           transition: "all 0.15s ease",
         }}
       >
@@ -2427,9 +2427,9 @@ export default function AgendaCalendar() {
             padding: "7px 12px",
             background:
               filterServicio !== "todos"
-                ? "rgba(244,80,30,0.10)"
+                ? "rgba(216,58,0,0.10)"
                 : TOKENS.bgCard,
-            border: `1px solid ${dropServicioOpen ? TOKENS.primary : filterServicio !== "todos" ? "rgba(244,80,30,0.30)" : TOKENS.border}`,
+            border: `1px solid ${dropServicioOpen ? TOKENS.primary : filterServicio !== "todos" ? "rgba(216,58,0,0.30)" : TOKENS.border}`,
             borderRadius: 10,
             cursor: "pointer",
             fontSize: 12,
@@ -2447,7 +2447,7 @@ export default function AgendaCalendar() {
             if (!dropServicioOpen)
               e.currentTarget.style.borderColor =
                 filterServicio !== "todos"
-                  ? "rgba(244,80,30,0.30)"
+                  ? "rgba(216,58,0,0.30)"
                   : TOKENS.border;
           }}
         >
@@ -2531,7 +2531,7 @@ export default function AgendaCalendar() {
                 transition: "background 0.1s",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(244,80,30,0.08)";
+                e.currentTarget.style.background = "rgba(216,58,0,0.08)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "transparent";
@@ -2560,7 +2560,7 @@ export default function AgendaCalendar() {
                   alignItems: "center",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "rgba(244,80,30,0.08)";
+                  e.currentTarget.style.background = "rgba(216,58,0,0.08)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = "transparent";
@@ -2597,8 +2597,8 @@ export default function AgendaCalendar() {
             gap: 6,
             padding: "7px 12px",
             background:
-              filterEstado !== "todos" ? "rgba(244,80,30,0.10)" : TOKENS.bgCard,
-            border: `1px solid ${dropEstadoOpen ? TOKENS.primary : filterEstado !== "todos" ? "rgba(244,80,30,0.30)" : TOKENS.border}`,
+              filterEstado !== "todos" ? "rgba(216,58,0,0.10)" : TOKENS.bgCard,
+            border: `1px solid ${dropEstadoOpen ? TOKENS.primary : filterEstado !== "todos" ? "rgba(216,58,0,0.30)" : TOKENS.border}`,
             borderRadius: 10,
             cursor: "pointer",
             fontSize: 12,
@@ -2615,7 +2615,7 @@ export default function AgendaCalendar() {
             if (!dropEstadoOpen)
               e.currentTarget.style.borderColor =
                 filterEstado !== "todos"
-                  ? "rgba(244,80,30,0.30)"
+                  ? "rgba(216,58,0,0.30)"
                   : TOKENS.border;
           }}
         >
@@ -2685,22 +2685,22 @@ export default function AgendaCalendar() {
               {
                 value: CITA_STATUS.PENDIENTE,
                 label: "Pendiente",
-                dot: "#e08a00",
+                dot: "#B25000",
               },
               {
                 value: CITA_STATUS.COMPLETADA,
                 label: "Completada",
-                dot: "#0f9d6b",
+                dot: "#1E7F4F",
               },
               {
                 value: CITA_STATUS.CANCELADA,
                 label: "Cancelada",
-                dot: "#e23b34",
+                dot: "#D70015",
               },
               {
                 value: CITA_STATUS.NO_PRESENTADA,
                 label: "No presentada",
-                dot: "#e23b34",
+                dot: "#D70015",
               },
             ];
             return (
@@ -2741,7 +2741,7 @@ export default function AgendaCalendar() {
                     }}
                     onMouseEnter={(ev) => {
                       ev.currentTarget.style.background =
-                        "rgba(244,80,30,0.08)";
+                        "rgba(216,58,0,0.08)";
                     }}
                     onMouseLeave={(ev) => {
                       ev.currentTarget.style.background = "transparent";
@@ -2774,10 +2774,10 @@ export default function AgendaCalendar() {
             padding: "5px 10px",
             fontSize: 11,
             fontWeight: 600,
-            background: "rgba(226,59,52,0.08)",
-            border: "1px solid rgba(226,59,52,0.20)",
+            background: "rgba(215,0,21,0.08)",
+            border: "1px solid rgba(215,0,21,0.20)",
             borderRadius: 8,
-            color: "#e23b34",
+            color: "#D70015",
             cursor: "pointer",
             transition: "all 0.2s ease",
             display: "flex",
@@ -2786,10 +2786,10 @@ export default function AgendaCalendar() {
             animation: "fadeIn 0.2s ease",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "rgba(226,59,52,0.15)";
+            e.currentTarget.style.background = "rgba(215,0,21,0.15)";
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = "rgba(226,59,52,0.08)";
+            e.currentTarget.style.background = "rgba(215,0,21,0.08)";
           }}
         >
           <svg
@@ -2861,7 +2861,7 @@ export default function AgendaCalendar() {
                 transition: "all 0.25s ease",
                 width: searchOpen ? 280 : 36,
                 boxShadow: searchOpen
-                  ? `0 0 0 3px rgba(244,80,30,0.10)`
+                  ? `0 0 0 3px rgba(216,58,0,0.10)`
                   : "none",
               }}
             >
@@ -2998,7 +2998,7 @@ export default function AgendaCalendar() {
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.background =
-                          "rgba(244,80,30,0.08)";
+                          "rgba(216,58,0,0.08)";
                         e.currentTarget.style.transform = "none";
                       }}
                       onMouseLeave={(e) => {
@@ -3067,8 +3067,8 @@ export default function AgendaCalendar() {
                           padding: "4px 8px",
                           fontSize: 10,
                           fontWeight: 600,
-                          background: "rgba(244,80,30,0.10)",
-                          border: "1px solid rgba(244,80,30,0.25)",
+                          background: "rgba(216,58,0,0.10)",
+                          border: "1px solid rgba(216,58,0,0.25)",
                           borderRadius: 6,
                           color: TOKENS.primaryHi,
                           cursor: "pointer",
@@ -3077,11 +3077,11 @@ export default function AgendaCalendar() {
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.background =
-                            "rgba(244,80,30,0.20)";
+                            "rgba(216,58,0,0.20)";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.background =
-                            "rgba(244,80,30,0.10)";
+                            "rgba(216,58,0,0.10)";
                         }}
                       >
                         Historial
@@ -3125,7 +3125,7 @@ export default function AgendaCalendar() {
               transition: "all 0.15s ease",
               background:
                 selectedProf === "todos"
-                  ? "rgba(244,80,30,0.12)"
+                  ? "rgba(216,58,0,0.12)"
                   : TOKENS.bgCard,
               border: `1px solid ${selectedProf === "todos" ? TOKENS.primary : TOKENS.border}`,
               color:
@@ -3308,7 +3308,7 @@ export default function AgendaCalendar() {
           alignItems: "center",
           gap: 5,
           padding: "5px 9px",
-          background: numFiltrosActivos > 0 ? "rgba(244,80,30,0.12)" : TOKENS.bgCard,
+          background: numFiltrosActivos > 0 ? "rgba(216,58,0,0.12)" : TOKENS.bgCard,
           border: `1px solid ${numFiltrosActivos > 0 ? TOKENS.primary : TOKENS.border}`,
           color: numFiltrosActivos > 0 ? TOKENS.primaryHi : TOKENS.textSec,
           borderRadius: 9,
@@ -3351,8 +3351,8 @@ export default function AgendaCalendar() {
         style={{
           position: "relative",
           padding: "5px 8px",
-          background: `linear-gradient(135deg, ${TOKENS.bgCard} 0%, rgba(244,80,30,0.1) 100%)`,
-          border: "1px solid rgba(244,80,30,0.3)",
+          background: `linear-gradient(135deg, ${TOKENS.bgCard} 0%, rgba(216,58,0,0.1) 100%)`,
+          border: "1px solid rgba(216,58,0,0.3)",
           color: TOKENS.text,
           borderRadius: 9,
           cursor: "pointer",
@@ -3682,18 +3682,18 @@ export default function AgendaCalendar() {
               justifyContent: "space-between",
               padding: "10px 12px",
               borderRadius: 10,
-              background: "rgba(226,59,52,0.08)",
-              border: "1px solid rgba(226,59,52,0.25)",
+              background: "rgba(215,0,21,0.08)",
+              border: "1px solid rgba(215,0,21,0.25)",
               cursor: "pointer",
             }}
           >
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#e23b34" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#D70015" }}>
                 Cerrar el salón
               </div>
               <div style={{ fontSize: 11, color: TOKENS.textSec }}>Festivo, obras o cierre puntual</div>
             </div>
-            <Icon name="x" size={16} color="#e23b34" />
+            <Icon name="x" size={16} color="#D70015" />
           </div>
         </div>
 
@@ -3846,9 +3846,9 @@ export default function AgendaCalendar() {
                 gap: 6,
                 marginTop: 6,
                 padding: "4px 10px",
-                background: "rgba(226,59,52,0.10)",
-                border: "1px solid rgba(226,59,52,0.30)",
-                color: "#e23b34",
+                background: "rgba(215,0,21,0.10)",
+                border: "1px solid rgba(215,0,21,0.30)",
+                color: "#D70015",
                 borderRadius: 999,
                 fontSize: 11.5,
                 fontWeight: 700,
@@ -3859,7 +3859,7 @@ export default function AgendaCalendar() {
                   width: 6,
                   height: 6,
                   borderRadius: 999,
-                  background: "#e23b34",
+                  background: "#D70015",
                 }}
               />
               Salon cerrado{cierreHoy.motivo ? ` · ${cierreHoy.motivo}` : ""}
@@ -3914,7 +3914,7 @@ export default function AgendaCalendar() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 4,
-                color: sinConfirmar48h > 0 ? "#e23b34" : TOKENS.textTer,
+                color: sinConfirmar48h > 0 ? "#D70015" : TOKENS.textTer,
                 fontSize: 12,
                 fontWeight: 600,
               }}
@@ -3922,7 +3922,7 @@ export default function AgendaCalendar() {
               <Icon
                 name="alert"
                 size={16}
-                color={sinConfirmar48h > 0 ? "#e23b34" : TOKENS.textTer}
+                color={sinConfirmar48h > 0 ? "#D70015" : TOKENS.textTer}
               />
               {sinConfirmar48h} sin confirmar
             </div>
@@ -4109,9 +4109,9 @@ export default function AgendaCalendar() {
             aria-label="Cerrar salon"
             style={{
               padding: isMobile ? "7px 8px" : "7px 12px",
-              background: "rgba(226,59,52,0.10)",
-              border: "1px solid rgba(226,59,52,0.25)",
-              color: "#e23b34",
+              background: "rgba(215,0,21,0.10)",
+              border: "1px solid rgba(215,0,21,0.25)",
+              color: "#D70015",
               borderRadius: 9,
               cursor: "pointer",
               fontSize: 12.5,
@@ -4124,13 +4124,13 @@ export default function AgendaCalendar() {
               minHeight: 33,
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "rgba(226,59,52,0.20)";
+              e.currentTarget.style.background = "rgba(215,0,21,0.20)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "rgba(226,59,52,0.10)";
+              e.currentTarget.style.background = "rgba(215,0,21,0.10)";
             }}
           >
-            <Icon name="x" size={15} color="#e23b34" />
+            <Icon name="x" size={15} color="#D70015" />
             {!isMobile && "Cerrar salon"}
           </button>
           )}
@@ -4140,9 +4140,9 @@ export default function AgendaCalendar() {
             aria-label="Cola del día (turnos espontáneos sin cita)"
             style={{
               padding: isMobile ? "7px 10px" : "7px 12px",
-              background: "rgba(244,80,30,0.10)",
+              background: "rgba(216,58,0,0.10)",
               color: roleTheme.primary,
-              border: "1px solid rgba(244,80,30,0.25)",
+              border: "1px solid rgba(216,58,0,0.25)",
               borderRadius: 9,
               cursor: "pointer",
               fontSize: 12.5,
@@ -4191,7 +4191,7 @@ export default function AgendaCalendar() {
             }}
             style={{
               padding: isMobile ? "7px 10px" : "7px 13px",
-              background: `linear-gradient(180deg, ${roleTheme.primary === "#f4501e" ? "#ff7a2e" : roleTheme.primary} 0%, ${roleTheme.primaryHi} 100%)`,
+              background: `linear-gradient(180deg, ${roleTheme.primary === "#D83A00" ? "#ff7a2e" : roleTheme.primary} 0%, ${roleTheme.primaryHi} 100%)`,
               color: "#fff",
               border: "none",
               borderRadius: 9,
@@ -4250,8 +4250,8 @@ export default function AgendaCalendar() {
                   alignItems: "center",
                   gap: isMobile ? 4 : 6,
                   padding: isMobile ? "3px 8px" : "5px 10px",
-                  background: "rgba(226,59,52,0.12)",
-                  border: "1px solid rgba(226,59,52,0.25)",
+                  background: "rgba(215,0,21,0.12)",
+                  border: "1px solid rgba(215,0,21,0.25)",
                   borderRadius: 8,
                   cursor: "pointer",
                   fontSize: isMobile ? 10.5 : 11,
@@ -4262,10 +4262,10 @@ export default function AgendaCalendar() {
                   flexShrink: 0,
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "rgba(226,59,52,0.20)";
+                  e.currentTarget.style.background = "rgba(215,0,21,0.20)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "rgba(226,59,52,0.12)";
+                  e.currentTarget.style.background = "rgba(215,0,21,0.12)";
                 }}
               >
                 {prof && (
@@ -4279,7 +4279,7 @@ export default function AgendaCalendar() {
                   />
                 )}
                 <span>{cli?.nombre ?? "Cliente"}</span>
-                <span style={{ color: "#e23b34" }}>+{minutosRetraso}min</span>
+                <span style={{ color: "#D70015" }}>+{minutosRetraso}min</span>
               </button>
             );
           };
@@ -4290,8 +4290,8 @@ export default function AgendaCalendar() {
                 alignItems: "center",
                 gap: isMobile ? 6 : 12,
                 padding: isMobile ? "5px 8px" : "10px 32px",
-                background: "rgba(226,59,52,0.08)",
-                borderBottom: "1px solid rgba(226,59,52,0.20)",
+                background: "rgba(215,0,21,0.08)",
+                borderBottom: "1px solid rgba(215,0,21,0.20)",
                 animation: "fadeIn 0.3s ease",
                 // En movil la cinta es UNA sola fila fina: reloj + nombres que
                 // giran + cruz. Antes envolvia (el rotulo "N retrasos" y la cruz
@@ -4309,11 +4309,11 @@ export default function AgendaCalendar() {
                   gap: isMobile ? 3 : 6,
                   fontSize: isMobile ? 11.5 : 13,
                   fontWeight: 700,
-                  color: "#e23b34",
+                  color: "#D70015",
                   flexShrink: 0,
                 }}
               >
-                <Icon name="clock" size={isMobile ? 13 : 15} color="#e23b34" />
+                <Icon name="clock" size={isMobile ? 13 : 15} color="#D70015" />
                 {/* En movil solo la cifra: el rotulo "retrasos" no cabe sin
                     robarle el ancho a los nombres, que es lo util. */}
                 {isMobile
@@ -4361,7 +4361,7 @@ export default function AgendaCalendar() {
                   background: "none",
                   border: "none",
                   cursor: "pointer",
-                  color: "#e23b34",
+                  color: "#D70015",
                   opacity: 0.6,
                   padding: isMobile ? 2 : 4,
                   display: "flex",
@@ -4682,9 +4682,9 @@ export default function AgendaCalendar() {
                             height: 34,
                             borderRadius: 9,
                             background: isToday
-                              ? "linear-gradient(180deg,#ff7a2e,#f4501e)"
+                              ? "linear-gradient(180deg,#ff7a2e,#D83A00)"
                               : isSel
-                                ? "rgba(244,80,30,0.14)"
+                                ? "rgba(216,58,0,0.14)"
                                 : "transparent",
                             border:
                               isSel && !isToday
@@ -4711,7 +4711,7 @@ export default function AgendaCalendar() {
                           onMouseEnter={(e) => {
                             if (!isToday && !isSel)
                               e.currentTarget.style.background =
-                                "rgba(244,80,30,0.08)";
+                                "rgba(216,58,0,0.08)";
                           }}
                           onMouseLeave={(e) => {
                             if (!isToday && !isSel)
@@ -5210,7 +5210,7 @@ export default function AgendaCalendar() {
                       whiteSpace: "nowrap",
                       background:
                         selectedProf === "todos"
-                          ? "rgba(244,80,30,0.12)"
+                          ? "rgba(216,58,0,0.12)"
                           : TOKENS.bgCard,
                       border: `1px solid ${selectedProf === "todos" ? TOKENS.primary : TOKENS.border}`,
                       color:
@@ -5744,13 +5744,13 @@ export default function AgendaCalendar() {
             bottom: 32,
             left: "50%",
             transform: "translateX(-50%)",
-            background: "rgba(226,59,52,0.95)",
+            background: "rgba(215,0,21,0.95)",
             color: "#fff",
             padding: "10px 20px",
             borderRadius: 10,
             fontSize: 13,
             fontWeight: 600,
-            boxShadow: "0 8px 24px rgba(226,59,52,0.4)",
+            boxShadow: "0 8px 24px rgba(215,0,21,0.4)",
             pointerEvents: "none",
             zIndex: 9999,
           }}
@@ -5777,7 +5777,7 @@ export default function AgendaCalendar() {
             borderRadius: isMobile ? 14 : 999,
             background: TOKENS.bgPanel,
             border: `1px solid ${TOKENS.borderHi}`,
-            boxShadow: "0 10px 30px rgba(40,30,24,0.22)",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.22)",
             fontSize: 12.5,
             fontWeight: 600,
             color: TOKENS.textSec,
@@ -6104,7 +6104,7 @@ export default function AgendaCalendar() {
                   width: isMobile ? "90%" : 440,
                   maxWidth: 440,
                   background: TOKENS.bgPanel,
-                  border: `1px solid rgba(226,59,52,0.30)`,
+                  border: `1px solid rgba(215,0,21,0.30)`,
                   borderRadius: 16,
                   padding: isMobile ? 18 : 28,
                   animation: "scaleIn 0.25s cubic-bezier(0.16,1,0.3,1)",
@@ -6116,7 +6116,7 @@ export default function AgendaCalendar() {
                     marginBottom: 6,
                     fontSize: 18,
                     fontWeight: 700,
-                    color: "#e23b34",
+                    color: "#D70015",
                   }}
                 >
                   Cerrar salon hoy
@@ -6231,10 +6231,10 @@ export default function AgendaCalendar() {
                       padding: "10px 0",
                       background:
                         count === 0
-                          ? "rgba(226,59,52,0.08)"
-                          : "rgba(226,59,52,0.15)",
-                      color: count === 0 ? TOKENS.textTer : "#e23b34",
-                      border: "1px solid rgba(226,59,52,0.30)",
+                          ? "rgba(215,0,21,0.08)"
+                          : "rgba(215,0,21,0.15)",
+                      color: count === 0 ? TOKENS.textTer : "#D70015",
+                      border: "1px solid rgba(215,0,21,0.30)",
                       borderRadius: 10,
                       cursor: count === 0 ? "not-allowed" : "pointer",
                       fontSize: 13,
@@ -6244,12 +6244,12 @@ export default function AgendaCalendar() {
                     onMouseEnter={(e) => {
                       if (count > 0)
                         e.currentTarget.style.background =
-                          "rgba(226,59,52,0.25)";
+                          "rgba(215,0,21,0.25)";
                     }}
                     onMouseLeave={(e) => {
                       if (count > 0)
                         e.currentTarget.style.background =
-                          "rgba(226,59,52,0.15)";
+                          "rgba(215,0,21,0.15)";
                     }}
                   >
                     {cierreLoading
@@ -6579,9 +6579,9 @@ export default function AgendaCalendar() {
                     style={{
                       flex: 1,
                       padding: "10px 0",
-                      background: "rgba(226,59,52,0.12)",
-                      color: "#e23b34",
-                      border: "1px solid rgba(226,59,52,0.30)",
+                      background: "rgba(215,0,21,0.12)",
+                      color: "#D70015",
+                      border: "1px solid rgba(215,0,21,0.30)",
                       borderRadius: 10,
                       cursor: "pointer",
                       fontSize: 13,
@@ -6589,10 +6589,10 @@ export default function AgendaCalendar() {
                       transition: "background 0.15s ease",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(226,59,52,0.22)";
+                      e.currentTarget.style.background = "rgba(215,0,21,0.22)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(226,59,52,0.12)";
+                      e.currentTarget.style.background = "rgba(215,0,21,0.12)";
                     }}
                   >
                     Marcar no presentada
@@ -7059,9 +7059,9 @@ export default function AgendaCalendar() {
                         height: 34,
                         borderRadius: 9,
                         background: isToday
-                          ? "linear-gradient(180deg,#ff7a2e,#f4501e)"
+                          ? "linear-gradient(180deg,#ff7a2e,#D83A00)"
                           : isSel
-                            ? "rgba(244,80,30,0.14)"
+                            ? "rgba(216,58,0,0.14)"
                             : "transparent",
                         border:
                           isSel && !isToday
@@ -7131,8 +7131,8 @@ export default function AgendaCalendar() {
                   padding: "8px 16px",
                   fontSize: 12,
                   fontWeight: 600,
-                  background: "rgba(244,80,30,0.10)",
-                  border: "1px solid rgba(244,80,30,0.25)",
+                  background: "rgba(216,58,0,0.10)",
+                  border: "1px solid rgba(216,58,0,0.25)",
                   borderRadius: 8,
                   color: TOKENS.primaryHi,
                   cursor: "pointer",
@@ -7325,11 +7325,11 @@ export default function AgendaCalendar() {
             top: 24,
             right: 24,
             zIndex: 999999,
-            background: "#0f9d6b",
+            background: "#1E7F4F",
             color: "#ffffff",
             padding: "14px 22px",
             borderRadius: 12,
-            boxShadow: "0 12px 36px rgba(15,157,107,0.35)",
+            boxShadow: "0 12px 36px rgba(30,127,79,0.35)",
             fontSize: 14,
             fontWeight: 700,
             display: "flex",

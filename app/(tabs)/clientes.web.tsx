@@ -74,27 +74,27 @@ const Icon = ({ name, size = 24, color = '#f8fafc' }: any) => {
 
 // Design tokens
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  bgCardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
-  primaryGlow: 'rgba(244,80,30,0.30)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.14)',
-  warning: '#e08a00',
-  warningSoft: 'rgba(224,138,0,0.16)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.14)',
-  violet: '#c0260a',
-  violetSoft: 'rgba(192,38,10,0.14)',
+  bgCardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
+  primaryGlow: 'rgba(216,58,0,0.30)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.14)',
+  warning: '#B25000',
+  warningSoft: 'rgba(178,80,0,0.16)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.14)',
+  violet: '#B53000',
+  violetSoft: 'rgba(181,48,0,0.14)',
   cyan: '#0891b2',
   cyanSoft: 'rgba(8,145,178,0.14)',
 };
@@ -218,7 +218,7 @@ function computeAlerts(cl: Cliente): Alert[] {
       message: 'Sin alergias registradas.',
       color: TOKENS.success,
       bg: TOKENS.successSoft,
-      border: 'rgba(15,157,107,0.16)',
+      border: 'rgba(30,127,79,0.16)',
       icon: 'check',
     });
   }
@@ -230,7 +230,7 @@ function computeAlerts(cl: Cliente): Alert[] {
       message: 'Este cliente no tiene configurado número de teléfono en su ficha.',
       color: TOKENS.warning,
       bg: TOKENS.warningSoft,
-      border: 'rgba(224,138,0,0.25)',
+      border: 'rgba(178,80,0,0.25)',
       icon: 'alert',
     });
   }
@@ -891,7 +891,7 @@ function ClientesWeb() {
             className="m-btn-primary"
             onClick={() => { setEditingCliente(null); setShowClienteModal(true); }}
             title="Nuevo cliente"
-            style={{ padding: isMobile ? '9px 11px' : '9px 14px', background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 6px 20px ${TOKENS.primaryGlow}, inset 0 1px 0 rgba(255,255,255,0.18)`, display: 'flex', alignItems: 'center', gap: isMobile ? 0 : 6 }}
+            style={{ padding: isMobile ? '9px 11px' : '9px 14px', background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 6px 20px ${TOKENS.primaryGlow}, inset 0 1px 0 rgba(255,255,255,0.18)`, display: 'flex', alignItems: 'center', gap: isMobile ? 0 : 6 }}
           >
             <Icon name="plus" size={16} color="#fff" />
             {!isMobile && 'Nuevo cliente'}
@@ -959,7 +959,7 @@ function ClientesWeb() {
 
           {/* Table */}
           <div style={{ background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, borderRadius: 14, overflow: 'hidden' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 80px 32px' : '2fr 1fr 1fr 0.8fr 32px', padding: '10px 16px', fontSize: 10, letterSpacing: 1, color: TOKENS.textTer, textTransform: 'uppercase', fontWeight: 600, borderBottom: `1px solid ${TOKENS.border}`, background: 'rgba(244,80,30,0.04)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 80px 32px' : '2fr 1fr 1fr 0.8fr 32px', padding: '10px 16px', fontSize: 10, letterSpacing: 1, color: TOKENS.textTer, textTransform: 'uppercase', fontWeight: 600, borderBottom: `1px solid ${TOKENS.border}`, background: 'rgba(216,58,0,0.04)' }}>
               <div>Cliente</div>
               {!isMobile && <div>Ultima visita</div>}
               {!isMobile && <div>Total gastado</div>}
@@ -985,7 +985,7 @@ function ClientesWeb() {
                     borderBottom: i < visibleClientes.length - 1 ? `1px solid ${TOKENS.border}` : 'none',
                     alignItems: 'center',
                     cursor: 'pointer',
-                    background: isSel ? 'rgba(244,80,30,0.08)' : 'transparent',
+                    background: isSel ? 'rgba(216,58,0,0.08)' : 'transparent',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -1015,7 +1015,7 @@ function ClientesWeb() {
                           const alergiasTexto = (cl.alergias ?? '').trim();
                           if (alergiasTexto.length > 0) {
                             return (
-                              <Pill color={TOKENS.danger} style={{ background: TOKENS.dangerSoft, borderColor: 'rgba(226,59,52,0.2)' }} title={`Alergias: ${alergiasTexto}`}>
+                              <Pill color={TOKENS.danger} style={{ background: TOKENS.dangerSoft, borderColor: 'rgba(215,0,21,0.2)' }} title={`Alergias: ${alergiasTexto}`}>
                                 ⚠️ Alergias
                               </Pill>
                             );
@@ -1034,7 +1034,7 @@ function ClientesWeb() {
 
                         {/* Teléfono Pill */}
                         {!cl.telefono && (
-                          <Pill color={TOKENS.warning} style={{ background: TOKENS.warningSoft, borderColor: 'rgba(224,138,0,0.2)' }}>
+                          <Pill color={TOKENS.warning} style={{ background: TOKENS.warningSoft, borderColor: 'rgba(178,80,0,0.2)' }}>
                             📞 Sin tlf
                           </Pill>
                         )}
@@ -1078,7 +1078,7 @@ function ClientesWeb() {
 
         {/* Detail panel */}
         {c && (
-          <div key={c.id} className="m-slide-right" style={{ borderLeft: isMobile ? 'none' : `1px solid ${TOKENS.border}`, padding: isMobile ? (panelExpanded ? '24px 0 96px' : '12px 0 96px') : (panelExpanded ? '24px 0' : 24), overflowY: 'auto', background: 'linear-gradient(180deg, rgba(244,80,30,0.04), transparent 30%)', minWidth: 0 }}>
+          <div key={c.id} className="m-slide-right" style={{ borderLeft: isMobile ? 'none' : `1px solid ${TOKENS.border}`, padding: isMobile ? (panelExpanded ? '24px 0 96px' : '12px 0 96px') : (panelExpanded ? '24px 0' : 24), overflowY: 'auto', background: 'linear-gradient(180deg, rgba(216,58,0,0.04), transparent 30%)', minWidth: 0 }}>
           <DemoSpotlight
             targetRef={demoActiveRef}
             active={!!demoZone}
@@ -1089,7 +1089,7 @@ function ClientesWeb() {
           <div style={{ maxWidth: panelExpanded ? 1400 : 'none', margin: panelExpanded ? '0 auto' : 0, padding: panelExpanded ? '0 32px' : (isMobile ? '0 16px' : 0) }}>
             {/* Toggle expand / Back button. En movil la barra queda fija (sticky)
                 para que "Volver al listado" siga a mano aunque se baje por la ficha. */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, position: isMobile ? 'sticky' : undefined, top: 0, zIndex: 5, background: isMobile ? TOKENS.bg : undefined, paddingTop: isMobile ? 10 : 0, paddingBottom: isMobile ? 10 : 0, ...(isMobile ? { marginLeft: -16, marginRight: -16, paddingLeft: 16, paddingRight: 16, borderBottom: `1px solid ${TOKENS.border}`, boxShadow: '0 6px 12px -8px rgba(40,30,24,0.18)' } : {}) }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, position: isMobile ? 'sticky' : undefined, top: 0, zIndex: 5, background: isMobile ? TOKENS.bg : undefined, paddingTop: isMobile ? 10 : 0, paddingBottom: isMobile ? 10 : 0, ...(isMobile ? { marginLeft: -16, marginRight: -16, paddingLeft: 16, paddingRight: 16, borderBottom: `1px solid ${TOKENS.border}`, boxShadow: '0 6px 12px -8px rgba(0,0,0,0.18)' } : {}) }}>
               {isMobile ? (
                 <button
                   onClick={() => { setSelected(null); setPanelExpanded(false); }}
@@ -1139,8 +1139,8 @@ function ClientesWeb() {
               return (
                 // Cabecera de la ficha: nombre, etiquetas, ticket medio y ritmo.
                 // Es lo que enfoca el paso "la ficha" del recorrido guiado.
-                <div ref={cabeceraFichaRef} style={{ position: 'relative', overflow: 'hidden', background: panelExpanded ? 'linear-gradient(135deg,#ffffff 0%,#fff7f2 58%,#ffe9dc 100%)' : TOKENS.bgCard, border: `1px solid ${panelExpanded ? 'rgba(244,80,30,0.20)' : TOKENS.border}`, borderRadius: panelExpanded ? 20 : 16, padding: panelExpanded ? 28 : (isMobile ? 16 : 18), marginBottom: 14, boxShadow: panelExpanded ? '0 18px 48px rgba(244,80,30,0.10), 0 2px 10px rgba(40,30,24,0.06)' : '0 1px 3px rgba(40,30,24,0.05)' }}>
-                  {panelExpanded && <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'linear-gradient(90deg,#e0340e,#ff7a2e,#ffcf4a)' }} />}
+                <div ref={cabeceraFichaRef} style={{ position: 'relative', overflow: 'hidden', background: panelExpanded ? 'linear-gradient(135deg,#ffffff 0%,#fff7f2 58%,#ffe9dc 100%)' : TOKENS.bgCard, border: `1px solid ${panelExpanded ? 'rgba(216,58,0,0.20)' : TOKENS.border}`, borderRadius: panelExpanded ? 20 : 16, padding: panelExpanded ? 28 : (isMobile ? 16 : 18), marginBottom: 14, boxShadow: panelExpanded ? '0 18px 48px rgba(216,58,0,0.10), 0 2px 10px rgba(0,0,0,0.06)' : '0 1px 3px rgba(0,0,0,0.05)' }}>
+                  {panelExpanded && <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: 'linear-gradient(90deg,#D83A00,#ff7a2e,#ffcf4a)' }} />}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <Avatar name={c.nombre} size={panelExpanded ? 66 : 56} />
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -1171,7 +1171,7 @@ function ClientesWeb() {
                             title="Refuerza el aviso de confirmacion de su proxima cita (lo reenvia el motor real de WhatsApp)."
                             onClick={() => avisarRiesgoNoShowUnClic(c)}
                             disabled={estadoAvisar.tipo === 'cargando'}
-                            style={{ padding: '3px 10px', borderRadius: 999, border: `1px solid rgba(224,138,0,0.40)`, background: 'transparent', color: TOKENS.warning, fontSize: 11, fontWeight: 600, cursor: estadoAvisar.tipo === 'cargando' ? 'default' : 'pointer' }}
+                            style={{ padding: '3px 10px', borderRadius: 999, border: `1px solid rgba(178,80,0,0.40)`, background: 'transparent', color: TOKENS.warning, fontSize: 11, fontWeight: 600, cursor: estadoAvisar.tipo === 'cargando' ? 'default' : 'pointer' }}
                           >
                             {estadoAvisar.tipo === 'cargando' ? 'Avisando...' : 'Avisar'}
                           </button>
@@ -1208,7 +1208,7 @@ function ClientesWeb() {
                             const { error } = await supabase.from('clientes').update({ bloqueado: nuevo, bloqueo_motivo: motivo }).eq('id', c.id);
                             if (!error) setClientes((prev) => prev.map((x) => (x.id === c.id ? { ...x, bloqueado: nuevo, bloqueo_motivo: motivo } : x)));
                           }}
-                          style={{ marginLeft: 4, padding: '3px 10px', borderRadius: 999, border: `1px solid ${c.bloqueado ? TOKENS.border : 'rgba(226,59,52,0.40)'}`, background: 'transparent', color: c.bloqueado ? TOKENS.textSec : TOKENS.danger, fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s ease' }}
+                          style={{ marginLeft: 4, padding: '3px 10px', borderRadius: 999, border: `1px solid ${c.bloqueado ? TOKENS.border : 'rgba(215,0,21,0.40)'}`, background: 'transparent', color: c.bloqueado ? TOKENS.textSec : TOKENS.danger, fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s ease' }}
                         >
                           {c.bloqueado ? 'Desbloquear' : 'Bloquear'}
                         </button>
@@ -1371,14 +1371,14 @@ function ClientesWeb() {
                     alignItems: 'center',
                     gap: 6,
                     padding: '12px 8px',
-                    background: a.p ? 'linear-gradient(180deg,#ff7a2e,#f4501e)' : TOKENS.bgCard,
+                    background: a.p ? 'linear-gradient(180deg,#ff7a2e,#D83A00)' : TOKENS.bgCard,
                     border: a.p ? '1px solid rgba(255,255,255,0.12)' : `1px solid ${TOKENS.border}`,
                     borderRadius: 12,
                     color: a.p ? '#fff' : TOKENS.text,
                     fontSize: 11,
                     fontWeight: 600,
                     cursor: 'pointer',
-                    boxShadow: a.p ? '0 4px 14px rgba(244,80,30,0.4)' : 'none',
+                    boxShadow: a.p ? '0 4px 14px rgba(216,58,0,0.4)' : 'none',
                   }}
                 >
                   <Icon name={a.icon} size={18} color={a.p ? '#fff' : TOKENS.text} />
@@ -1639,7 +1639,7 @@ function FusionClienteModal({ maestro, clientes, isMobile, onClose, onDone }: {
           ) : candidatos.map((x) => {
             const sel = dup?.id === x.id;
             return (
-              <button key={x.id} onClick={() => setDup(x)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 12px', background: sel ? 'rgba(244,80,30,0.10)' : TOKENS.bgCard, border: `1px solid ${sel ? TOKENS.primary : TOKENS.border}`, borderRadius: 10, cursor: 'pointer', textAlign: 'left' }}>
+              <button key={x.id} onClick={() => setDup(x)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 12px', background: sel ? 'rgba(216,58,0,0.10)' : TOKENS.bgCard, border: `1px solid ${sel ? TOKENS.primary : TOKENS.border}`, borderRadius: 10, cursor: 'pointer', textAlign: 'left' }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, color: TOKENS.text }}>{x.nombre}</div>
                   <div style={{ fontSize: 11.5, color: TOKENS.textTer }}>{x.telefono || 'Sin telefono'}</div>
@@ -1654,7 +1654,7 @@ function FusionClienteModal({ maestro, clientes, isMobile, onClose, onDone }: {
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', paddingTop: 12, borderTop: `1px solid ${TOKENS.border}` }}>
           <button className="m-btn-secondary" onClick={onClose} disabled={loading} style={{ padding: '9px 14px', background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.text, borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Cancelar</button>
-          <button className="m-btn-primary" onClick={fusionar} disabled={loading || !dup} style={{ padding: '9px 14px', background: dup ? `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)` : TOKENS.bgCard, color: dup ? '#fff' : TOKENS.textTer, border: 'none', borderRadius: 10, cursor: loading || !dup ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}>
+          <button className="m-btn-primary" onClick={fusionar} disabled={loading || !dup} style={{ padding: '9px 14px', background: dup ? `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)` : TOKENS.bgCard, color: dup ? '#fff' : TOKENS.textTer, border: 'none', borderRadius: 10, cursor: loading || !dup ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600 }}>
             {loading ? 'Fusionando...' : 'Fusionar'}
           </button>
         </div>
@@ -1822,7 +1822,7 @@ function ResumenTab({ cliente, citas, servicios }: { cliente: Cliente; citas: Ci
           const price = srv?.precio ?? '-';
           const duration = Math.round((new Date(nextCita.fin).getTime() - new Date(nextCita.inicio).getTime()) / 60000);
           return (
-            <div style={{ background: 'linear-gradient(180deg, rgba(244,80,30,0.12), rgba(244,80,30,0.04))', border: `1px solid rgba(244,80,30,0.30)`, borderRadius: 12, padding: 14 }}>
+            <div style={{ background: 'linear-gradient(180deg, rgba(216,58,0,0.12), rgba(216,58,0,0.04))', border: `1px solid rgba(216,58,0,0.30)`, borderRadius: 12, padding: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: TOKENS.primaryHi, letterSpacing: 0.4 }}>{dateStr}</span>
                 <Pill color={TOKENS.primary}>Programada</Pill>
@@ -2238,7 +2238,7 @@ function ColorTab({ cliente, citas, servicios, profesionales, fichasTecnicas, ne
           <button
             className="m-btn-secondary"
             onClick={() => setShowDiagnostico(!showDiagnostico)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 10px', background: showDiagnostico ? 'rgba(192,38,10,0.1)' : TOKENS.bgCard, border: `1px solid ${showDiagnostico ? TOKENS.violet : TOKENS.border}`, color: showDiagnostico ? TOKENS.violet : TOKENS.text, borderRadius: 8, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 10px', background: showDiagnostico ? 'rgba(181,48,0,0.1)' : TOKENS.bgCard, border: `1px solid ${showDiagnostico ? TOKENS.violet : TOKENS.border}`, color: showDiagnostico ? TOKENS.violet : TOKENS.text, borderRadius: 8, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}
           >
             🔬 Diagnóstico Capilar
           </button>
@@ -2368,7 +2368,7 @@ function ColorTab({ cliente, citas, servicios, profesionales, fichasTecnicas, ne
 
       {totalFormulas === 0 ? (
         <div style={{ background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, borderRadius: 12, padding: 18, textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', padding: 10, background: 'rgba(192,38,10,0.10)', borderRadius: 999, color: TOKENS.violet, marginBottom: 8 }}>
+          <div style={{ display: 'inline-flex', padding: 10, background: 'rgba(181,48,0,0.10)', borderRadius: 999, color: TOKENS.violet, marginBottom: 8 }}>
             <Icon name="droplet" size={20} color={TOKENS.violet} />
           </div>
           <div style={{ fontSize: 12, color: TOKENS.textSec, marginBottom: 4 }}>Sin formulas registradas</div>
@@ -2388,7 +2388,7 @@ function ColorTab({ cliente, citas, servicios, profesionales, fichasTecnicas, ne
               <div
                 key={ficha.id}
                 onClick={() => setEditingFicha(ficha)}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(192,38,10,0.40)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(181,48,0,0.40)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = TOKENS.border; e.currentTarget.style.transform = 'translateY(0)'; }}
                 style={{ background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, borderRadius: 12, padding: 12, cursor: 'pointer', transition: 'transform 0.15s ease, border-color 0.15s ease' }}
               >
@@ -2458,7 +2458,7 @@ function ColorTab({ cliente, citas, servicios, profesionales, fichasTecnicas, ne
             return (
               <div
                 key={cit.id}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(192,38,10,0.40)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(181,48,0,0.40)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = TOKENS.border; e.currentTarget.style.transform = 'translateY(0)'; }}
                 style={{ background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, borderRadius: 12, padding: 12, transition: 'transform 0.15s ease, border-color 0.15s ease' }}
               >
@@ -2705,10 +2705,10 @@ export function FichaColorModal({ mode, ficha, clienteId, cliente, negocioId, ci
 
   return createPortal(
     <div className="m-overlay-enter" style={{ position: 'fixed', inset: 0, background: 'rgba(11,18,32,0.65)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: 24 }}>
-      <div className="m-modal-enter" style={{ width: 520, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(192,38,10,0.18)' }}>
+      <div className="m-modal-enter" style={{ width: 520, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(181,48,0,0.18)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(192,38,10,0.14)', color: TOKENS.violet, display: 'grid', placeItems: 'center' }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(181,48,0,0.14)', color: TOKENS.violet, display: 'grid', placeItems: 'center' }}>
               <Icon name="droplet" size={16} color={TOKENS.violet} />
             </div>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: TOKENS.text }}>{isLocked ? 'Ficha de color (cerrada)' : mode === 'edit' ? 'Editar ficha de color' : 'Nueva ficha de color'}</h3>
@@ -2724,7 +2724,7 @@ export function FichaColorModal({ mode, ficha, clienteId, cliente, negocioId, ci
         {mode === 'add' && (
           <button
             onClick={duplicarUltimaFormula}
-            style={{ width: '100%', padding: '10px 14px', background: 'rgba(244,80,30,0.08)', border: '1px solid rgba(244,80,30,0.25)', borderRadius: 10, color: TOKENS.primaryHi, fontSize: 12, fontWeight: 600, cursor: 'pointer', marginBottom: 14, textAlign: 'center' }}
+            style={{ width: '100%', padding: '10px 14px', background: 'rgba(216,58,0,0.08)', border: '1px solid rgba(216,58,0,0.25)', borderRadius: 10, color: TOKENS.primaryHi, fontSize: 12, fontWeight: 600, cursor: 'pointer', marginBottom: 14, textAlign: 'center' }}
           >
             Copiar ultima formula de este cliente
           </button>
@@ -2735,8 +2735,8 @@ export function FichaColorModal({ mode, ficha, clienteId, cliente, negocioId, ci
             marginBottom: 14,
             padding: '12px 14px',
             borderRadius: 12,
-            backgroundColor: diagnosticoSeguridad.requierePruebaAlergia ? 'rgba(226,59,52,0.08)' : 'rgba(224,138,0,0.08)',
-            border: `1px solid ${diagnosticoSeguridad.requierePruebaAlergia ? 'rgba(226,59,52,0.25)' : 'rgba(224,138,0,0.25)'}`,
+            backgroundColor: diagnosticoSeguridad.requierePruebaAlergia ? 'rgba(215,0,21,0.08)' : 'rgba(178,80,0,0.08)',
+            border: `1px solid ${diagnosticoSeguridad.requierePruebaAlergia ? 'rgba(215,0,21,0.25)' : 'rgba(178,80,0,0.25)'}`,
           }}>
             <div style={{
               fontSize: 12,
@@ -2830,7 +2830,7 @@ export function FichaColorModal({ mode, ficha, clienteId, cliente, negocioId, ci
                     onClick={() => setTecnicas(active ? tecnicas.filter((x) => x !== t) : [...tecnicas, t])}
                     style={{
                       padding: '5px 10px', borderRadius: 999, fontSize: 11, fontWeight: 600, cursor: 'pointer',
-                      background: active ? 'rgba(244,80,30,0.12)' : TOKENS.bgCard,
+                      background: active ? 'rgba(216,58,0,0.12)' : TOKENS.bgCard,
                       border: `1px solid ${active ? TOKENS.primary : TOKENS.border}`,
                       color: active ? TOKENS.primaryHi : TOKENS.textSec,
                     }}
@@ -2877,7 +2877,7 @@ export function FichaColorModal({ mode, ficha, clienteId, cliente, negocioId, ci
               <button className="m-btn-secondary" onClick={onClose} style={{ padding: '9px 14px', background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.text, borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
                 Cancelar
               </button>
-              <button className="m-btn-primary" onClick={handleSave} disabled={loading} style={{ padding: '9px 14px', background: 'linear-gradient(180deg,#e0340e 0%,#c0260a 100%)', color: '#fff', border: 'none', borderRadius: 10, cursor: loading ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 6px 20px rgba(192,38,10,0.40)' }}>
+              <button className="m-btn-primary" onClick={handleSave} disabled={loading} style={{ padding: '9px 14px', background: 'linear-gradient(180deg,#D83A00 0%,#B53000 100%)', color: '#fff', border: 'none', borderRadius: 10, cursor: loading ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 6px 20px rgba(181,48,0,0.40)' }}>
                 {loading ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
@@ -2934,10 +2934,10 @@ function HistorialTab({ cliente, citas, servicios, profesionales = [], fichasTec
   }
 
   const estadoStyle: Record<string, { bg: string; color: string; label: string }> = {
-    confirmada: { bg: 'rgba(244,80,30,0.12)', color: TOKENS.primaryHi, label: 'Confirmada' },
-    completada: { bg: 'rgba(15,157,107,0.12)', color: TOKENS.success, label: 'Completada' },
-    cancelada: { bg: 'rgba(226,59,52,0.12)', color: TOKENS.danger, label: 'Cancelada' },
-    no_presentada: { bg: 'rgba(224,138,0,0.12)', color: TOKENS.warning, label: 'No presentada' },
+    confirmada: { bg: 'rgba(216,58,0,0.12)', color: TOKENS.primaryHi, label: 'Confirmada' },
+    completada: { bg: 'rgba(30,127,79,0.12)', color: TOKENS.success, label: 'Completada' },
+    cancelada: { bg: 'rgba(215,0,21,0.12)', color: TOKENS.danger, label: 'Cancelada' },
+    no_presentada: { bg: 'rgba(178,80,0,0.12)', color: TOKENS.warning, label: 'No presentada' },
   };
 
   const completadas = clientCitas.filter(esCompletada).length;
@@ -2950,16 +2950,16 @@ function HistorialTab({ cliente, citas, servicios, profesionales = [], fichasTec
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {/* Stats resumen */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ padding: '5px 10px', background: 'rgba(244,80,30,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.primaryHi }}>
+        <div style={{ padding: '5px 10px', background: 'rgba(216,58,0,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.primaryHi }}>
           {clientCitas.length} citas totales
         </div>
         {completadas > 0 && (
-          <div style={{ padding: '5px 10px', background: 'rgba(15,157,107,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.success }}>
+          <div style={{ padding: '5px 10px', background: 'rgba(30,127,79,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.success }}>
             {completadas} completadas
           </div>
         )}
         {canceladas > 0 && (
-          <div style={{ padding: '5px 10px', background: 'rgba(226,59,52,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.danger }}>
+          <div style={{ padding: '5px 10px', background: 'rgba(215,0,21,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.danger }}>
             {canceladas} cancel./no-show
           </div>
         )}
@@ -3058,10 +3058,10 @@ function CitaDetalleModal({ cita, cliente, servicio, profesional, ficha, onClose
     bano_color: 'Bano de color', correccion_color: 'Correccion', color_fantasia: 'Color fantasia', otro: 'Otro',
   };
   const estadoStyle: Record<string, { bg: string; color: string; label: string }> = {
-    confirmada: { bg: 'rgba(244,80,30,0.12)', color: TOKENS.primaryHi, label: 'Confirmada' },
-    completada: { bg: 'rgba(15,157,107,0.14)', color: TOKENS.success, label: 'Completada' },
-    cancelada: { bg: 'rgba(226,59,52,0.12)', color: TOKENS.danger, label: 'Cancelada' },
-    no_presentada: { bg: 'rgba(224,138,0,0.14)', color: TOKENS.warning, label: 'No presentada' },
+    confirmada: { bg: 'rgba(216,58,0,0.12)', color: TOKENS.primaryHi, label: 'Confirmada' },
+    completada: { bg: 'rgba(30,127,79,0.14)', color: TOKENS.success, label: 'Completada' },
+    cancelada: { bg: 'rgba(215,0,21,0.12)', color: TOKENS.danger, label: 'Cancelada' },
+    no_presentada: { bg: 'rgba(178,80,0,0.14)', color: TOKENS.warning, label: 'No presentada' },
   };
 
   const fecha = new Date(cita.inicio);
@@ -3090,7 +3090,7 @@ function CitaDetalleModal({ cita, cliente, servicio, profesional, ficha, onClose
         style={{ width: '100%', maxWidth: 880, maxHeight: 'calc(92vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 20, boxShadow: '0 40px 90px rgba(28,24,20,0.35)' }}
       >
         {/* Cabecera */}
-        <div style={{ position: 'sticky', top: 0, zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '22px 26px', borderBottom: `1px solid ${TOKENS.border}`, background: 'linear-gradient(180deg, rgba(244,80,30,0.06), transparent)' }}>
+        <div style={{ position: 'sticky', top: 0, zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '22px 26px', borderBottom: `1px solid ${TOKENS.border}`, background: 'linear-gradient(180deg, rgba(216,58,0,0.06), transparent)' }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: -0.4, color: TOKENS.text }}>{servicio?.nombre || 'Servicio'}</h2>
@@ -3116,7 +3116,7 @@ function CitaDetalleModal({ cita, cliente, servicio, profesional, ficha, onClose
 
           {/* Alergias relevantes */}
           {alergiasTexto && (
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', background: 'rgba(226,59,52,0.07)', border: `1px solid rgba(226,59,52,0.30)`, borderRadius: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', background: 'rgba(215,0,21,0.07)', border: `1px solid rgba(215,0,21,0.30)`, borderRadius: 12 }}>
               <Icon name="alert" size={16} color={TOKENS.danger} />
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: TOKENS.danger, textTransform: 'uppercase', letterSpacing: 0.5 }}>Alergias del cliente</div>
@@ -3157,7 +3157,7 @@ function CitaDetalleModal({ cita, cliente, servicio, profesional, ficha, onClose
                     </div>
                   )}
                   {ficha.incidencias && (
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '9px 11px', background: TOKENS.dangerSoft, border: `1px solid rgba(226,59,52,0.30)`, borderRadius: 9, fontSize: 12, color: TOKENS.danger }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '9px 11px', background: TOKENS.dangerSoft, border: `1px solid rgba(215,0,21,0.30)`, borderRadius: 9, fontSize: 12, color: TOKENS.danger }}>
                       <Icon name="alert" size={13} color={TOKENS.danger} />
                       <span>{ficha.incidencias}</span>
                     </div>
@@ -3471,7 +3471,7 @@ function ImportModal({ negocioId, onClose, onSaved }: {
         {/* Body */}
         <div style={{ padding: 24, overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {error && (
-            <div style={{ background: TOKENS.dangerSoft, border: `1px solid rgba(226,59,52,0.2)`, borderRadius: 10, padding: '12px 16px', color: TOKENS.danger, fontSize: 13, display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div style={{ background: TOKENS.dangerSoft, border: `1px solid rgba(215,0,21,0.2)`, borderRadius: 10, padding: '12px 16px', color: TOKENS.danger, fontSize: 13, display: 'flex', gap: 8, alignItems: 'center' }}>
               <Icon name="alert" size={16} color={TOKENS.danger} />
               <span>{error}</span>
             </div>
@@ -3485,7 +3485,7 @@ function ImportModal({ negocioId, onClose, onSaved }: {
               onDrop={handleDrop}
               style={{
                 border: `2px dashed ${dragActive ? TOKENS.primary : TOKENS.borderHi}`,
-                background: dragActive ? TOKENS.primarySoft : 'rgba(40,30,24,0.02)',
+                background: dragActive ? TOKENS.primarySoft : 'rgba(0,0,0,0.02)',
                 borderRadius: 12,
                 padding: '40px 20px',
                 textAlign: 'center',
@@ -3518,7 +3518,7 @@ function ImportModal({ negocioId, onClose, onSaved }: {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* File Info */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(40,30,24,0.03)', border: `1px solid ${TOKENS.border}`, borderRadius: 10, padding: '12px 16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.03)', border: `1px solid ${TOKENS.border}`, borderRadius: 10, padding: '12px 16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <Icon name="check" size={18} color={TOKENS.success} />
                   <div>
@@ -3540,7 +3540,7 @@ function ImportModal({ negocioId, onClose, onSaved }: {
                   <div style={{ border: `1px solid ${TOKENS.border}`, borderRadius: 10, overflow: 'hidden', background: TOKENS.bgCard }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, textAlign: 'left' }}>
                       <thead>
-                        <tr style={{ background: 'rgba(40,30,24,0.03)', borderBottom: `1px solid ${TOKENS.border}` }}>
+                        <tr style={{ background: 'rgba(0,0,0,0.03)', borderBottom: `1px solid ${TOKENS.border}` }}>
                           <th style={{ padding: '8px 12px', fontWeight: 600, color: TOKENS.textSec }}>Nombre</th>
                           <th style={{ padding: '8px 12px', fontWeight: 600, color: TOKENS.textSec }}>Teléfono</th>
                           <th style={{ padding: '8px 12px', fontWeight: 600, color: TOKENS.textSec }}>Email</th>
@@ -3566,7 +3566,7 @@ function ImportModal({ negocioId, onClose, onSaved }: {
                       </tbody>
                     </table>
                     {preview.length > 5 && (
-                      <div style={{ padding: '8px 12px', background: 'rgba(40,30,24,0.01)', borderTop: `1px solid ${TOKENS.border}`, textAlign: 'center', fontSize: 11, color: TOKENS.textTer }}>
+                      <div style={{ padding: '8px 12px', background: 'rgba(0,0,0,0.01)', borderTop: `1px solid ${TOKENS.border}`, textAlign: 'center', fontSize: 11, color: TOKENS.textTer }}>
                         Y {preview.length - 5} clientes más...
                       </div>
                     )}
@@ -3582,15 +3582,15 @@ function ImportModal({ negocioId, onClose, onSaved }: {
                 <span>Importando clientes...</span>
                 <span>{progress.current} de {progress.total} ({Math.round((progress.current / progress.total) * 100)}%)</span>
               </div>
-              <div style={{ width: '100%', height: 6, background: 'rgba(40,30,24,0.08)', borderRadius: 3, overflow: 'hidden' }}>
-                <div style={{ width: `${(progress.current / progress.total) * 100}%`, height: '100%', background: `linear-gradient(90deg,#ff7a2e,#f4501e)`, transition: 'width 0.1s ease' }} />
+              <div style={{ width: '100%', height: 6, background: 'rgba(0,0,0,0.08)', borderRadius: 3, overflow: 'hidden' }}>
+                <div style={{ width: `${(progress.current / progress.total) * 100}%`, height: '100%', background: `linear-gradient(90deg,#ff7a2e,#D83A00)`, transition: 'width 0.1s ease' }} />
               </div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, padding: '16px 24px', borderTop: `1px solid ${TOKENS.border}`, background: 'rgba(40,30,24,0.01)' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, padding: '16px 24px', borderTop: `1px solid ${TOKENS.border}`, background: 'rgba(0,0,0,0.01)' }}>
           <button
             onClick={onClose}
             style={{ padding: '8px 16px', background: '#fff', border: `1px solid ${TOKENS.border}`, borderRadius: 8, color: TOKENS.textSec, cursor: 'pointer', fontSize: 13, fontWeight: 500 }}
@@ -3601,7 +3601,7 @@ function ImportModal({ negocioId, onClose, onSaved }: {
           {file && preview.length > 0 && (
             <button
               onClick={handleImport}
-              style={{ padding: '8px 16px', background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`, color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 4px 12px ${TOKENS.primaryGlow}` }}
+              style={{ padding: '8px 16px', background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`, color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 4px 12px ${TOKENS.primaryGlow}` }}
               disabled={loading}
             >
               {loading ? 'Importando...' : `Importar ${preview.length} clientes`}
@@ -3724,7 +3724,7 @@ function ClienteModal({ cliente, negocioId, onClose, onSaved, onDeleted }: {
 
   return (
     <div className="m-overlay-enter" style={{ position: 'fixed', inset: 0, background: 'rgba(11,18,32,0.65)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: isMobile ? 12 : 24 }}>
-      <div className="m-modal-enter" style={{ width: isMobile ? '100%' : 460, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: isMobile ? 16 : 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,80,30,0.15)' }}>
+      <div className="m-modal-enter" style={{ width: isMobile ? '100%' : 460, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: isMobile ? 16 : 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(216,58,0,0.15)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: TOKENS.text }}>{isEdit ? 'Editar cliente' : 'Nuevo cliente'}</h3>
           <button className="m-btn-icon m-btn-icon-close" onClick={onClose} style={{ width: 32, height: 32, borderRadius: 8, background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.textSec, display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
@@ -3797,7 +3797,7 @@ function ClienteModal({ cliente, negocioId, onClose, onSaved, onDeleted }: {
             <button className="m-btn-secondary" onClick={onClose} style={{ padding: '9px 14px', background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.text, borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
               Cancelar
             </button>
-            <button className="m-btn-primary" onClick={handleGuardar} disabled={loading} style={{ padding: '9px 14px', background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: loading ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 6px 20px ${TOKENS.primaryGlow}` }}>
+            <button className="m-btn-primary" onClick={handleGuardar} disabled={loading} style={{ padding: '9px 14px', background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: loading ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 6px 20px ${TOKENS.primaryGlow}` }}>
               {loading ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear cliente'}
             </button>
           </div>
@@ -3896,19 +3896,19 @@ function BirthdayPicker({ mm, dd, onChange }: { mm: number | null; dd: number | 
               onMouseEnter={(e) => {
                 if (!isSel) {
                   e.currentTarget.style.transform = 'scale(1.12)';
-                  e.currentTarget.style.background = 'rgba(244,80,30,0.12)';
+                  e.currentTarget.style.background = 'rgba(216,58,0,0.12)';
                   e.currentTarget.style.borderColor = TOKENS.primary;
                 }
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'scale(1)';
-                e.currentTarget.style.background = isSel ? 'rgba(244,80,30,0.18)' : 'transparent';
+                e.currentTarget.style.background = isSel ? 'rgba(216,58,0,0.18)' : 'transparent';
                 e.currentTarget.style.borderColor = isSel ? TOKENS.primary : 'transparent';
               }}
               style={{
                 height: 30,
                 borderRadius: 7,
-                background: isSel ? 'rgba(244,80,30,0.18)' : 'transparent',
+                background: isSel ? 'rgba(216,58,0,0.18)' : 'transparent',
                 border: `1px solid ${isSel ? TOKENS.primary : 'transparent'}`,
                 color: isSel ? TOKENS.primaryHi : TOKENS.textSec,
                 fontSize: 11,
@@ -4157,7 +4157,7 @@ function Panel({ title, accent, children }: { title: string; accent: string; chi
       padding: 20,
       position: 'relative',
       overflow: 'hidden',
-      boxShadow: '0 2px 12px rgba(40,30,24,0.05)',
+      boxShadow: '0 2px 12px rgba(0,0,0,0.05)',
     }}>
       {/* Accent bar superior */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${accent} 0%, ${accent}33 100%)` }} />
@@ -4526,13 +4526,13 @@ function ConsentimientosSection({ cliente, negocioId }: { cliente: Cliente; nego
         <button
           onClick={toggleIA}
           aria-label="Consentimiento del asistente de IA"
-          style={{ width: 42, height: 24, borderRadius: 12, border: 'none', background: consienteIA ? TOKENS.success : 'rgba(40,30,24,0.15)', cursor: 'pointer', position: 'relative', flexShrink: 0, transition: 'background 0.18s ease' }}
+          style={{ width: 42, height: 24, borderRadius: 12, border: 'none', background: consienteIA ? TOKENS.success : 'rgba(0,0,0,0.15)', cursor: 'pointer', position: 'relative', flexShrink: 0, transition: 'background 0.18s ease' }}
         >
           <span style={{ position: 'absolute', top: 3, left: consienteIA ? 21 : 3, width: 18, height: 18, borderRadius: 9, background: '#fff', transition: 'left 0.18s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
         </button>
       </div>
       {errorIA && (
-        <div style={{ padding: '8px 10px', marginBottom: 8, background: 'rgba(226,59,52,0.08)', border: '1px solid rgba(226,59,52,0.25)', borderRadius: 8, fontSize: 12, color: '#991b1b' }}>
+        <div style={{ padding: '8px 10px', marginBottom: 8, background: 'rgba(215,0,21,0.08)', border: '1px solid rgba(215,0,21,0.25)', borderRadius: 8, fontSize: 12, color: '#991b1b' }}>
           {errorIA}
         </div>
       )}
@@ -4543,7 +4543,7 @@ function ConsentimientosSection({ cliente, negocioId }: { cliente: Cliente; nego
             onClick={() => toggle(t.key)}
             disabled={loading}
             aria-label={t.label}
-            style={{ width: 42, height: 24, borderRadius: 12, border: 'none', background: estado[t.key] ? TOKENS.success : 'rgba(40,30,24,0.15)', cursor: loading ? 'default' : 'pointer', position: 'relative', flexShrink: 0, transition: 'background 0.18s ease' }}
+            style={{ width: 42, height: 24, borderRadius: 12, border: 'none', background: estado[t.key] ? TOKENS.success : 'rgba(0,0,0,0.15)', cursor: loading ? 'default' : 'pointer', position: 'relative', flexShrink: 0, transition: 'background 0.18s ease' }}
           >
             <span style={{ position: 'absolute', top: 3, left: estado[t.key] ? 21 : 3, width: 18, height: 18, borderRadius: 9, background: '#fff', transition: 'left 0.18s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
           </button>
@@ -4768,29 +4768,29 @@ async function exportFichaPDF(c: any, citas: Cita[], servicios: any[]) {
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ficha — ${esc(c.nombre)}</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:#1c1814; background:#fff; padding:30px 34px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .head { display:flex; align-items:flex-end; justify-content:space-between; border-bottom:3px solid #f4501e; padding-bottom:14px; margin-bottom:20px; }
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:#1D1D1F; background:#fff; padding:30px 34px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .head { display:flex; align-items:flex-end; justify-content:space-between; border-bottom:3px solid #D83A00; padding-bottom:14px; margin-bottom:20px; }
   .brand { font-size:25px; font-weight:800; letter-spacing:-0.6px; }
-  .brand .dot { color:#f4501e; }
-  .meta { text-align:right; font-size:12px; color:#5c5249; line-height:1.6; }
-  .meta strong { color:#1c1814; }
+  .brand .dot { color:#D83A00; }
+  .meta { text-align:right; font-size:12px; color:#6E6E73; line-height:1.6; }
+  .meta strong { color:#1D1D1F; }
   h1 { font-size:22px; font-weight:800; letter-spacing:-0.5px; margin-bottom:2px; }
-  .sub { font-size:12.5px; color:#736658; font-weight:600; }
-  h2 { font-size:13px; font-weight:700; margin:20px 0 9px; padding-left:9px; border-left:4px solid #f4501e; text-transform:uppercase; letter-spacing:0.4px; }
+  .sub { font-size:12.5px; color:#6E6E73; font-weight:600; }
+  h2 { font-size:13px; font-weight:700; margin:20px 0 9px; padding-left:9px; border-left:4px solid #D83A00; text-transform:uppercase; letter-spacing:0.4px; }
   .stats { display:flex; gap:10px; margin-top:14px; }
-  .stat { flex:1; border:1px solid rgba(40,30,24,0.12); border-radius:12px; padding:12px; text-align:center; }
+  .stat { flex:1; border:1px solid rgba(0,0,0,0.12); border-radius:12px; padding:12px; text-align:center; }
   .stat .v { font-size:20px; font-weight:800; }
-  .stat .k { font-size:10px; color:#736658; text-transform:uppercase; letter-spacing:0.6px; }
+  .stat .k { font-size:10px; color:#6E6E73; text-transform:uppercase; letter-spacing:0.6px; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
-  th,td { text-align:left; padding:7px 9px; border-bottom:1px solid rgba(40,30,24,0.08); }
-  th { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:#736658; }
-  .empty { color:#736658; font-style:italic; }
-  .muted { color:#5c5249; font-size:12.5px; line-height:1.5; }
+  th,td { text-align:left; padding:7px 9px; border-bottom:1px solid rgba(0,0,0,0.08); }
+  th { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:#6E6E73; }
+  .empty { color:#6E6E73; font-style:italic; }
+  .muted { color:#6E6E73; font-size:12.5px; line-height:1.5; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .chip { background:rgba(244,80,30,0.10); color:#c0260a; border:1px solid rgba(244,80,30,0.25); border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600; }
-  .alert { background:rgba(226,59,52,0.08); border:1px solid rgba(226,59,52,0.3); color:#b91c1c; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:600; }
+  .chip { background:rgba(216,58,0,0.10); color:#B53000; border:1px solid rgba(216,58,0,0.25); border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600; }
+  .alert { background:rgba(215,0,21,0.08); border:1px solid rgba(215,0,21,0.3); color:#b91c1c; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:600; }
   .photos { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .photos img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid rgba(40,30,24,0.1); }
+  .photos img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; border:1px solid rgba(0,0,0,0.1); }
   @media print { body { padding:0; } }
 </style></head><body>
   <div class="head">
@@ -4958,10 +4958,10 @@ function ProductosTab({ cliente, profesionales = [] }: { cliente: Cliente; profe
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Resumen */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ padding: '5px 10px', background: 'rgba(15,157,107,0.10)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.success }}>
+        <div style={{ padding: '5px 10px', background: 'rgba(30,127,79,0.10)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.success }}>
           {(resumen.gastadoCents / 100).toFixed(2)} € en productos
         </div>
-        <div style={{ padding: '5px 10px', background: 'rgba(244,80,30,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.primaryHi }}>
+        <div style={{ padding: '5px 10px', background: 'rgba(216,58,0,0.08)', borderRadius: 8, fontSize: 11, fontWeight: 600, color: TOKENS.primaryHi }}>
           {resumen.unidades} unidades
         </div>
         {resumen.ultimaFecha && (
@@ -4992,7 +4992,7 @@ function ProductosTab({ cliente, profesionales = [] }: { cliente: Cliente; profe
                 {fmtFecha(cobro.cobrado_at)}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 99, background: cobro.cita_id ? 'rgba(15,157,107,0.12)' : TOKENS.bgCardHi, color: cobro.cita_id ? TOKENS.success : TOKENS.textSec, fontWeight: 700 }}>
+                <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 99, background: cobro.cita_id ? 'rgba(30,127,79,0.12)' : TOKENS.bgCardHi, color: cobro.cita_id ? TOKENS.success : TOKENS.textSec, fontWeight: 700 }}>
                   {cobro.cita_id ? 'En cita' : 'Venta suelta'}
                 </span>
                 {profNombre(cobro.profesional_id) && (

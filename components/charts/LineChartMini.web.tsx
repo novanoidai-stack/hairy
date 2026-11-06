@@ -198,7 +198,7 @@ export function LineChartMini({
             fontWeight: 700,
             padding: '1px 5px',
             borderRadius: 4,
-            background: isUp ? 'rgba(15,157,107,0.2)' : 'rgba(226,59,52,0.2)',
+            background: isUp ? 'rgba(30,127,79,0.2)' : 'rgba(215,0,21,0.2)',
             color: isUp ? '#22c55e' : '#ef4444',
           }}>
             {pctVar}

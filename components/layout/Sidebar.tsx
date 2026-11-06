@@ -27,12 +27,12 @@ const WORDMARK_FONT = Platform.select({
 //
 // Dos, y la diferencia importa: ADORNO puede arrancar en el naranja vivo porque
 // nunca lleva texto encima; SOBRE_TEXTO se queda en la mitad profunda de la
-// gama porque el blanco sobre #f4501e solo da 3,5:1 y el AA de texto normal
-// pide 4,5:1. #e0340e da 4,5:1 y #c0260a 6,0:1, asi que el relleno del item
+// gama porque el blanco sobre #D83A00 solo da 3,5:1 y el AA de texto normal
+// pide 4,5:1. #D83A00 da 4,5:1 y #B53000 6,0:1, asi que el relleno del item
 // activo es legible en todo su recorrido.
-const FUEGO_ADORNO = 'linear-gradient(180deg,#f4501e 0%,#c0260a 100%)';
-const FUEGO_SOBRE_TEXTO = 'linear-gradient(135deg,#e0340e 0%,#c0260a 100%)';
-const FUEGO_VELO = 'linear-gradient(160deg,rgba(244,80,30,0.11) 0%,rgba(192,38,10,0.04) 100%)';
+const FUEGO_ADORNO = 'linear-gradient(#D83A00,#D83A00)';
+const FUEGO_SOBRE_TEXTO = 'linear-gradient(#D83A00,#D83A00)';
+const FUEGO_VELO = 'linear-gradient(160deg,rgba(216,58,0,0.11) 0%,rgba(181,48,0,0.04) 100%)';
 
 // react-native-web traduce `backgroundImage` a CSS tal cual; en nativo esa
 // propiedad no existe. El degradado es decoracion, no informacion: fuera de la
@@ -46,11 +46,11 @@ const degradado = (css: string) =>
 // y su item activo se rellena, para que se distinga sin leer las etiquetas —
 // tambien con el rail plegado, donde no hay etiquetas que leer.
 const GROUP_META: Record<string, { color: string; destacado?: boolean }> = {
-  'Operativa': { color: '#f4501e', destacado: true },
+  'Operativa': { color: '#D83A00', destacado: true },
   'CRM & Marketing': { color: '#e11d6b' },
   'Gestión': { color: '#0891b2' },
   'Análisis': { color: '#8b5cf6' },
-  'General': { color: '#f4501e' },
+  'General': { color: '#D83A00' },
 };
 
 // `plan`: funcion del plan que hace falta para ver la seccion. El `cap` es el
@@ -85,10 +85,10 @@ const getRoleTheme = (profile: UserProfile | null | undefined) => {
   switch (role) {
     case 'propietario':
       return {
-        accent: '#f4501e', // Naranja/Fuego de Propietario
-        accentGlow: 'rgba(244,80,30,0.08)',
-        badgeBg: 'rgba(244,80,30,0.12)',
-        badgeText: '#f4501e',
+        accent: '#D83A00', // Naranja/Fuego de Propietario
+        accentGlow: 'rgba(216,58,0,0.08)',
+        badgeBg: 'rgba(216,58,0,0.12)',
+        badgeText: '#D83A00',
         label: 'Propietario',
       };
     case 'direccion':
@@ -609,7 +609,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 8,
-    boxShadow: '0 6px 18px rgba(40,30,24,0.28)' as any,
+    boxShadow: '0 6px 18px rgba(0,0,0,0.28)' as any,
   },
   navTipText: {
     color: '#ffffff',
@@ -735,8 +735,8 @@ const s = StyleSheet.create({
     borderRadius: tokens.radius.full,
     // Color plano de respaldo: en nativo (y si el degradado no pinta) el rotulo
     // sigue siendo blanco sobre rojo profundo, que es lo que da el contraste.
-    backgroundColor: '#c0260a',
-    boxShadow: '0 3px 10px rgba(192,38,10,0.26)' as any,
+    backgroundColor: '#B53000',
+    boxShadow: '0 3px 10px rgba(181,48,0,0.26)' as any,
   },
   navSectionPillText: {
     fontSize: 10,
@@ -752,8 +752,8 @@ const s = StyleSheet.create({
     paddingRight: tokens.spacing.xs,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(244,80,30,0.20)',
-    backgroundColor: 'rgba(244,80,30,0.07)',
+    borderColor: 'rgba(216,58,0,0.20)',
+    backgroundColor: 'rgba(216,58,0,0.07)',
     marginBottom: tokens.spacing.sm,
   },
   navGroupDestacadoCollapsed: {
@@ -763,8 +763,8 @@ const s = StyleSheet.create({
     paddingHorizontal: tokens.spacing.xs,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(244,80,30,0.20)',
-    backgroundColor: 'rgba(244,80,30,0.07)',
+    borderColor: 'rgba(216,58,0,0.20)',
+    backgroundColor: 'rgba(216,58,0,0.07)',
     marginBottom: tokens.spacing.xs,
   },
   navGroupRail: {
@@ -775,17 +775,17 @@ const s = StyleSheet.create({
     width: 3,
     borderTopRightRadius: 3,
     borderBottomRightRadius: 3,
-    backgroundColor: '#f4501e',
+    backgroundColor: '#D83A00',
   },
   navItemHoveredDestacado: {
-    backgroundColor: 'rgba(244,80,30,0.12)',
-    borderColor: 'rgba(244,80,30,0.18)',
+    backgroundColor: 'rgba(216,58,0,0.12)',
+    borderColor: 'rgba(216,58,0,0.18)',
   },
   navItemRelleno: {
-    backgroundColor: '#c0260a',
+    backgroundColor: '#B53000',
     borderWidth: 1,
-    borderColor: 'rgba(192,38,10,0.55)',
-    shadowColor: '#c0260a',
+    borderColor: 'rgba(181,48,0,0.55)',
+    shadowColor: '#B53000',
     shadowOpacity: 0.42,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 4 },
@@ -803,11 +803,11 @@ const s = StyleSheet.create({
   navItemPrincipal: {
     backgroundColor: 'rgba(251, 246, 240, 0.4)',
     borderWidth: 1,
-    borderColor: 'rgba(40, 30, 24, 0.03)',
+    borderColor: 'rgba(0,0,0, 0.03)',
   },
   navItemPrincipalActive: {
     backgroundColor: tokens.primarySoft,
-    borderColor: 'rgba(244,80,30,0.3)',
+    borderColor: 'rgba(216,58,0,0.3)',
   },
   navLabelPrincipal: {
     fontWeight: '600',
@@ -831,10 +831,10 @@ const s = StyleSheet.create({
   navItemActive: {
     backgroundColor: tokens.primarySoft,
     borderWidth: 1,
-    borderColor: 'rgba(244,80,30,0.28)',
+    borderColor: 'rgba(216,58,0,0.28)',
   },
   navItemHovered: {
-    backgroundColor: 'rgba(40,30,24,0.05)',
+    backgroundColor: 'rgba(0,0,0,0.05)',
   },
   navItemBar: {
     position: 'absolute',
@@ -873,8 +873,8 @@ const s = StyleSheet.create({
     padding: tokens.spacing.sm,
   },
   accountCardHovered: {
-    borderColor: 'rgba(244,80,30,0.32)',
-    backgroundColor: 'rgba(244,80,30,0.06)',
+    borderColor: 'rgba(216,58,0,0.32)',
+    backgroundColor: 'rgba(216,58,0,0.06)',
   },
   accountAvatar: {
     width: 34,

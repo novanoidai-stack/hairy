@@ -71,7 +71,7 @@ export function AvisosBell({ collapsed, mode = 'sidebar', children }: Props) {
   const btnWidth = mode === 'header' ? 32 : (collapsed ? 32 : 26);
   const btnHeight = mode === 'header' ? 32 : (collapsed ? 32 : 26);
   const btnBackground = open ? T.primarySoft : (mode === 'header' ? T.bgCard : T.bgCardHi);
-  const btnBorder = `1px solid ${open ? 'rgba(244,80,30,0.30)' : T.border}`;
+  const btnBorder = `1px solid ${open ? 'rgba(216,58,0,0.30)' : T.border}`;
   const btnColor = open ? T.primaryHi : (mode === 'header' ? T.textSec : T.textTertiary);
 
   const dropdownStyle: React.CSSProperties = mode === 'header'
@@ -173,7 +173,7 @@ function Chip({ label, count, active, onClick }: { label: string; count: number;
         fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
         padding: '4px 9px', borderRadius: 999,
         background: active ? T.primarySoft : T.bgCard,
-        border: `1px solid ${active ? 'rgba(244,80,30,0.35)' : T.border}`,
+        border: `1px solid ${active ? 'rgba(216,58,0,0.35)' : T.border}`,
         color: active ? T.primaryHi : T.textSec,
       }}
     >

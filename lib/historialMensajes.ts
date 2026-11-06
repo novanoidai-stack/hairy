@@ -64,10 +64,10 @@ export const TIPO_MENSAJE_META: Record<TipoMensaje, { label: string; plural: str
 };
 
 export const ESTADO_MENSAJE_META: Record<EstadoMensaje, { label: string; color: string }> = {
-  enviado: { label: 'Enviado', color: '#736658' },
+  enviado: { label: 'Enviado', color: '#6E6E73' },
   entregado: { label: 'Entregado', color: '#0891b2' },
-  leido: { label: 'Leído', color: '#0f9d6b' },
-  fallido: { label: 'No llegó', color: '#e23b34' },
+  leido: { label: 'Leído', color: '#1E7F4F' },
+  fallido: { label: 'No llegó', color: '#D70015' },
 };
 
 // Codigos de error de la API de WhatsApp que se repiten, dichos para el salon.

@@ -53,7 +53,7 @@ function diasDePrueba(trialEndsAt: string | null): number | null {
 
 const NIVEL_META: Record<Nivel, { label: string; color: string; soft: string }> = {
   imprescindible: { label: 'Imprescindible', color: T.primaryHi, soft: T.primarySoft },
-  importante: { label: 'Recomendado', color: T.warning, soft: 'rgba(224,138,0,0.14)' },
+  importante: { label: 'Recomendado', color: T.warning, soft: 'rgba(178,80,0,0.14)' },
   opcional: { label: 'Opcional', color: T.textTer, soft: 'rgba(115,102,88,0.12)' },
 };
 
@@ -482,7 +482,7 @@ export default function AsistentePuestaEnMarcha({
           {escenas.map((e, i) => (
             <span key={e} style={{
               width: 26, height: 3, borderRadius: 999,
-              background: i <= idx ? T.primary : 'rgba(40,30,24,0.12)',
+              background: i <= idx ? T.primary : 'rgba(0,0,0,0.12)',
               transition: `background 0.4s ${CURVA}`,
             }} />
           ))}
@@ -506,7 +506,7 @@ function Aurora() {
     <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
       <div style={{
         position: 'absolute', top: '-28%', left: '-12%', width: '70vw', height: '70vw',
-        background: 'radial-gradient(circle at 50% 50%, rgba(244,80,30,0.16), rgba(244,80,30,0) 62%)',
+        background: 'radial-gradient(circle at 50% 50%, rgba(216,58,0,0.16), rgba(216,58,0,0) 62%)',
         animation: 'apAurora 22s ease-in-out infinite',
       }} />
       <div style={{
@@ -572,7 +572,7 @@ function MapaLateral({ bloques, actual, hechos, onIr }: {
           >
             <span style={{
               display: 'grid', placeItems: 'center', width: 24, height: 24, borderRadius: 7, flexShrink: 0,
-              background: hecho ? 'rgba(15,157,107,0.14)' : esActual ? T.primarySoft : 'rgba(40,30,24,0.06)',
+              background: hecho ? 'rgba(30,127,79,0.14)' : esActual ? T.primarySoft : 'rgba(0,0,0,0.06)',
             }}>
               <OIcon name={hecho ? 'check' : b.icono} size={13} color={hecho ? T.success : esActual ? T.primaryHi : T.textTer} />
             </span>
@@ -605,7 +605,7 @@ function Pie({ isMobile, guardando, cargando, error, onContinuar, onSaltar, ajus
       {error && (
         <div style={{
           marginBottom: 14, padding: '10px 13px', borderRadius: 10, fontSize: 13,
-          background: 'rgba(226,59,52,0.10)', color: T.danger, border: '1px solid rgba(226,59,52,0.25)',
+          background: 'rgba(215,0,21,0.10)', color: T.danger, border: '1px solid rgba(215,0,21,0.25)',
         }}>
           {error}
         </div>
@@ -650,7 +650,7 @@ function Cta({ children, onClick, disabled, isMobile }: {
         background: T.fireGradient, border: 'none', borderRadius: 12, color: '#fff',
         fontSize: 14.5, fontWeight: 700, letterSpacing: -0.1,
         cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.7 : 1,
-        boxShadow: '0 10px 24px rgba(244,80,30,0.26)',
+        boxShadow: '0 10px 24px rgba(216,58,0,0.26)',
       }}
     >
       {children}
@@ -671,7 +671,7 @@ function Opcion({ activa, onClick, icono, titulo, desc, etiqueta }: {
         textAlign: 'left', padding: 17, borderRadius: 15, cursor: 'pointer',
         background: activa ? T.bgCard : 'rgba(255,255,255,0.55)',
         border: `1px solid ${activa ? T.primary : T.border}`,
-        boxShadow: activa ? '0 12px 30px rgba(244,80,30,0.15)' : '0 2px 10px rgba(20,12,6,0.04)',
+        boxShadow: activa ? '0 12px 30px rgba(216,58,0,0.15)' : '0 2px 10px rgba(20,12,6,0.04)',
         display: 'flex', flexDirection: 'column', gap: 8, font: 'inherit',
       }}
     >
@@ -756,7 +756,7 @@ function ControlCampo({ campo, valor, onCambiar, isMobile }: {
         onClick={() => onCambiar(!activo)}
         style={{
           width: 46, height: 27, borderRadius: 999, flexShrink: 0, cursor: 'pointer', position: 'relative',
-          background: activo ? T.primary : 'rgba(40,30,24,0.16)', border: 'none',
+          background: activo ? T.primary : 'rgba(0,0,0,0.16)', border: 'none',
           transition: `background 0.25s ${CURVA}`,
         }}
       >
@@ -787,11 +787,11 @@ function ControlCampo({ campo, valor, onCambiar, isMobile }: {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <input
           type="color"
-          value={String(valor ?? '#f4501e')}
+          value={String(valor ?? '#D83A00')}
           onChange={(e) => onCambiar(e.target.value)}
           style={{ width: 46, height: 40, padding: 2, borderRadius: 10, border: `1px solid ${T.border}`, background: T.bgCard, cursor: 'pointer' }}
         />
-        <span style={{ fontSize: 13, color: T.textSec }}>{String(valor ?? '#f4501e')}</span>
+        <span style={{ fontSize: 13, color: T.textSec }}>{String(valor ?? '#D83A00')}</span>
       </div>
     );
   }
@@ -874,7 +874,7 @@ function BloqueHorario({ preset, onElegir }: { preset: number | null; onElegir: 
               textAlign: 'left', padding: 15, borderRadius: 14, cursor: 'pointer', font: 'inherit',
               background: activo ? T.bgCard : 'rgba(255,255,255,0.55)',
               border: `1px solid ${activo ? T.primary : T.border}`,
-              boxShadow: activo ? '0 12px 28px rgba(244,80,30,0.14)' : 'none',
+              boxShadow: activo ? '0 12px 28px rgba(216,58,0,0.14)' : 'none',
               display: 'flex', flexDirection: 'column', gap: 10,
             }}
           >
@@ -886,7 +886,7 @@ function BloqueHorario({ preset, onElegir }: { preset: number | null; onElegir: 
                   style={{
                     display: 'grid', placeItems: 'center', width: 26, height: 26, borderRadius: 8,
                     fontSize: 11, fontWeight: 700,
-                    background: d.abierto ? T.primarySoft : 'rgba(40,30,24,0.05)',
+                    background: d.abierto ? T.primarySoft : 'rgba(0,0,0,0.05)',
                     color: d.abierto ? T.primaryHi : T.textMuted,
                   }}
                 >

@@ -103,9 +103,9 @@ export async function listarCampanas(): Promise<Campana[]> {
 }
 
 export const CAMPANA_ESTADO_META: Record<CampanaEstado, { label: string; color: string }> = {
-  borrador: { label: 'Borrador', color: '#736658' },
-  encolada: { label: 'Encolada (envío pendiente)', color: '#e08a00' },
+  borrador: { label: 'Borrador', color: '#6E6E73' },
+  encolada: { label: 'Encolada (envío pendiente)', color: '#B25000' },
   enviando: { label: 'Enviando', color: '#0891b2' },
-  enviada: { label: 'Enviada', color: '#0f9d6b' },
-  cancelada: { label: 'Cancelada', color: '#b3a89d' },
+  enviada: { label: 'Enviada', color: '#1E7F4F' },
+  cancelada: { label: 'Cancelada', color: '#C7C7CC' },
 };

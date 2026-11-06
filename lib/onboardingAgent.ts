@@ -289,7 +289,7 @@ export async function ejecutarAccion(
           negocio_id: ctx.negocioId,
           nombre,
           categoria,
-          color: '#f4501e',
+          color: '#D83A00',
           activo: true,
         }).select('id').single();
         if (error) throw error;
@@ -316,7 +316,7 @@ export async function ejecutarAccion(
             negocio_id: ctx.negocioId,
             nombre,
             categoria,
-            color: '#f4501e',
+            color: '#D83A00',
             activo: true,
           }).select('id').single();
           if (error) throw error;

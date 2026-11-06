@@ -21,20 +21,20 @@ import { paramDeEnlaceWhatsapp } from '@/lib/enlacesWhatsapp';
 const T = {
   bg: '#f7f0e8',
   card: '#ffffff',
-  cardHi: '#fbf5ef',
-  border: 'rgba(40,30,24,0.10)',
-  text: '#241a14',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.10)',
-  success: '#0f9d6b',
-  successSoft: 'rgba(15,157,107,0.12)',
-  danger: '#e23b34',
-  dangerSoft: 'rgba(226,59,52,0.10)',
+  cardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.10)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.10)',
+  success: '#1E7F4F',
+  successSoft: 'rgba(30,127,79,0.12)',
+  danger: '#D70015',
+  dangerSoft: 'rgba(215,0,21,0.10)',
 };
-const FIRE = 'linear-gradient(135deg,#e0340e 0%,#ff7a2e 55%,#ffcf4a 100%)';
+const FIRE = 'linear-gradient(#D83A00,#D83A00)';
 const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 
 const ANIM = `
@@ -48,10 +48,10 @@ const ANIM = `
   .gc-step { animation: gcUp 0.45s cubic-bezier(0.16,1,0.3,1) both }
   .gc-flame { animation: gcFlicker 3.4s ease-in-out infinite; transform-origin: 50% 80% }
   .gc-cta { transition: transform 0.18s cubic-bezier(0.16,1,0.3,1), filter 0.18s ease, box-shadow 0.18s ease; cursor: pointer }
-  .gc-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 18px rgba(40,30,24,0.14) }
+  .gc-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 18px rgba(0,0,0,0.14) }
   .gc-cta:active:not(:disabled) { transform: translateY(0) scale(0.97) }
   .gc-ghost { transition: background 0.15s ease, border-color 0.15s ease; cursor: pointer }
-  .gc-ghost:hover:not(:disabled) { transform: translateY(-1px); background: rgba(40,30,24,0.06) !important; box-shadow: 0 4px 12px rgba(40,30,24,0.08) }
+  .gc-ghost:hover:not(:disabled) { transform: translateY(-1px); background: rgba(0,0,0,0.06) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.08) }
   .gc-field:focus { border-color: ${T.primary} !important; box-shadow: 0 0 0 3px ${T.primarySoft} }
   .gc-day { transition: transform 0.14s ease, border-color 0.14s ease; cursor: pointer }
   .gc-day:hover { transform: translateY(-2px) }
@@ -417,7 +417,7 @@ export default function GestionCitaWeb() {
             )}
             {err && <ErrBox msg={err} />}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
-              <button className="gc-cta" onClick={confirmarCancelar} disabled={busy} style={{ ...primaryBtn, background: T.danger, boxShadow: '0 12px 30px rgba(226,59,52,0.28)', opacity: busy ? 0.6 : 1 }}>
+              <button className="gc-cta" onClick={confirmarCancelar} disabled={busy} style={{ ...primaryBtn, background: T.danger, boxShadow: '0 12px 30px rgba(215,0,21,0.28)', opacity: busy ? 0.6 : 1 }}>
                 {busy ? 'Cancelando…' : 'Sí, cancelar mi cita'}
               </button>
               <button className="gc-link" onClick={() => setStep('view')} style={linkBtn}>Volver</button>
@@ -554,7 +554,7 @@ export default function GestionCitaWeb() {
 // ---------------------------------------------------------------------------
 const primaryBtn: React.CSSProperties = {
   width: '100%', marginTop: 18, padding: '15px 16px', borderRadius: 14, border: 'none',
-  background: FIRE, color: '#fff', fontSize: 15.5, fontWeight: 800, boxShadow: '0 12px 30px rgba(192,38,10,0.28)',
+  background: FIRE, color: '#fff', fontSize: 15.5, fontWeight: 800, boxShadow: '0 12px 30px rgba(181,48,0,0.28)',
 };
 function ghostBtn(color: string): React.CSSProperties {
   return { width: '100%', padding: '13px 16px', borderRadius: 14, border: `1.5px solid ${color}40`, background: T.card, color, fontSize: 14.5, fontWeight: 700 };
@@ -571,7 +571,7 @@ function estadoSub(c: CitaPublica): string {
 function CitaCard({ cita }: { cita: CitaPublica }) {
   const catColor = cita.categoria_color ? categoryColorHex(cita.categoria_color) : null;
   return (
-    <div style={{ border: `1px solid ${T.border}`, borderRadius: 16, overflow: 'hidden', boxShadow: '0 8px 26px rgba(40,30,24,0.05)', marginTop: 4 }}>
+    <div style={{ border: `1px solid ${T.border}`, borderRadius: 16, overflow: 'hidden', boxShadow: '0 8px 26px rgba(0,0,0,0.05)', marginTop: 4 }}>
       <Row icon="scissors" label="Servicio" value={cita.servicio || '—'} dotColor={catColor} />
       <Row icon="user" label="Profesional" value={cita.profesional || '—'} />
       <Row icon="calendar" label="Día" value={fmtFechaLarga(cita.inicio)} />
@@ -625,7 +625,7 @@ function Exito({ titulo, sub, children }: { titulo: string; sub: string; childre
     <div className="gc-step" style={{ textAlign: 'center', padding: '6px 0 2px' }}>
       <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
         <span style={{ position: 'absolute', width: 78, height: 78, borderRadius: '50%', background: T.primarySoft, animation: 'gcRing 1.8s ease-out infinite' }} />
-        <span style={{ position: 'relative', display: 'inline-flex', width: 78, height: 78, borderRadius: '50%', background: '#fff', border: `1px solid ${T.border}`, alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(192,38,10,0.18)' }}>
+        <span style={{ position: 'relative', display: 'inline-flex', width: 78, height: 78, borderRadius: '50%', background: '#fff', border: `1px solid ${T.border}`, alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(181,48,0,0.18)' }}>
           <span className="gc-flame"><MechaMark size={40} /></span>
         </span>
       </div>
@@ -638,7 +638,7 @@ function Exito({ titulo, sub, children }: { titulo: string; sub: string; childre
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: 'rgba(255,253,251,0.86)', backdropFilter: 'blur(10px)', border: `1px solid ${T.border}`, borderRadius: 22, padding: 22, boxShadow: '0 18px 50px rgba(40,30,24,0.08)' }}>
+    <div style={{ background: 'rgba(255,253,251,0.86)', backdropFilter: 'blur(10px)', border: `1px solid ${T.border}`, borderRadius: 22, padding: 22, boxShadow: '0 18px 50px rgba(0,0,0,0.08)' }}>
       {children}
     </div>
   );
@@ -646,9 +646,9 @@ function Panel({ children }: { children: React.ReactNode }) {
 
 function Shell({ children, salon, slug }: { children: React.ReactNode; salon?: string; slug?: string }) {
   return (
-    <div style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', WebkitOverflowScrolling: 'touch', background: 'linear-gradient(180deg, #fdf6ee 0%, #f7ede1 60%, #f3e7d8 100%)', padding: '0 16px 32px', fontFamily: 'Inter, system-ui, sans-serif', position: 'relative' }}>
+    <div style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', WebkitOverflowScrolling: 'touch', background: 'linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 60%, #f3e7d8 100%)', padding: '0 16px 32px', fontFamily: 'Inter, system-ui, sans-serif', position: 'relative' }}>
       <style dangerouslySetInnerHTML={{ __html: ANIM }} />
-      <div aria-hidden style={{ position: 'absolute', top: -160, left: '50%', transform: 'translateX(-50%)', width: 560, height: 340, background: 'radial-gradient(closest-side, rgba(244,80,30,0.14), transparent)', pointerEvents: 'none', zIndex: 0 }} />
+      <div aria-hidden style={{ position: 'absolute', top: -160, left: '50%', transform: 'translateX(-50%)', width: 560, height: 340, background: 'radial-gradient(closest-side, rgba(216,58,0,0.14), transparent)', pointerEvents: 'none', zIndex: 0 }} />
       <div className="gc-blob1" aria-hidden style={{ position: 'absolute', top: '6%', left: '6%', width: 300, height: 300, borderRadius: '50%', background: 'rgba(255,196,150,0.5)', pointerEvents: 'none', zIndex: 0 }} />
       <div className="gc-blob2" aria-hidden style={{ position: 'absolute', bottom: '8%', right: '4%', width: 340, height: 340, borderRadius: '50%', background: 'rgba(255,222,170,0.45)', pointerEvents: 'none', zIndex: 0 }} />
       <div aria-hidden style={{ position: 'absolute', bottom: -70, right: -50, opacity: 0.05, pointerEvents: 'none', zIndex: 0 }}><MechaMark size={360} /></div>
@@ -659,8 +659,8 @@ function Shell({ children, salon, slug }: { children: React.ReactNode; salon?: s
             <span className="gc-flame" style={{ display: 'inline-flex' }}><MechaMark size={22} /></span>
             <span style={{ fontFamily: SERIF, fontSize: 22, color: T.text }}>{salon || 'Mecha'}</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(10px)', border: '1px solid rgba(244,80,30,0.16)', padding: '5px 11px', borderRadius: 999 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, color: '#1c1814', letterSpacing: '-0.2px' }}>Mecha<span style={{ color: T.primary }}>.</span></span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.72)', backdropFilter: 'blur(10px)', border: '1px solid rgba(216,58,0,0.16)', padding: '5px 11px', borderRadius: 999 }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: '#1D1D1F', letterSpacing: '-0.2px' }}>Mecha<span style={{ color: T.primary }}>.</span></span>
           </div>
         </header>
         {children}

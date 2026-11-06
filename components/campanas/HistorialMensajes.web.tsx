@@ -10,11 +10,11 @@ import {
 
 // Mismos tonos que la pantalla de Campanas, que es donde vive esta pestana.
 const T = {
-  panel: '#fffdfb', card: '#ffffff', cardHi: '#fbf6f0',
-  border: 'rgba(40,30,24,0.10)',
-  text: '#1c1814', textSec: '#5c5249', textTer: '#736658',
-  primary: '#f4501e', primaryHi: '#c0260a', primarySoft: 'rgba(244,80,30,0.10)',
-  danger: '#e23b34',
+  panel: '#FFFFFF', card: '#ffffff', cardHi: '#F5F5F7',
+  border: 'rgba(0,0,0,0.10)',
+  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73',
+  primary: '#D83A00', primaryHi: '#B53000', primarySoft: 'rgba(216,58,0,0.10)',
+  danger: '#D70015',
 };
 
 const TIPOS_ORDEN: TipoMensaje[] = ['confirmacion', 'recordatorio', 'resena', 'senal', 'campana', 'lista_espera'];

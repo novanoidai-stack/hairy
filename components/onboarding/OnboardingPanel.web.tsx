@@ -80,7 +80,7 @@ export default function OnboardingPanel({
                   <span style={{ fontSize: 12, fontWeight: 700, color: T.text }}>Esenciales para operar</span>
                   <span style={{ fontSize: 12, fontWeight: 700, color: T.primaryHi }}>{coreCompletados}/{coreTotal}</span>
                 </div>
-                <div style={{ height: 7, borderRadius: 999, background: 'rgba(40,30,24,0.10)', overflow: 'hidden' }}>
+                <div style={{ height: 7, borderRadius: 999, background: 'rgba(0,0,0,0.10)', overflow: 'hidden' }}>
                   <div style={{ width: `${coreTotal > 0 ? (coreCompletados / coreTotal) * 100 : 0}%`, height: '100%', borderRadius: 999, background: T.primary, transition: 'width 0.4s cubic-bezier(0.16,1,0.3,1)' }} />
                 </div>
               </>
@@ -146,7 +146,7 @@ function StepRow({ step, done, skipped, isMobile, onNavigate, onSkip, onUnskip }
   if (skipped) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 11, padding: '11px 12px', background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 12, opacity: 0.7 }}>
-        <span style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: 9, background: 'rgba(40,30,24,0.06)', flexShrink: 0 }}>
+        <span style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: 9, background: 'rgba(0,0,0,0.06)', flexShrink: 0 }}>
           <OIcon name={step.icon} size={15} color={T.textMuted} />
         </span>
         <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600, color: T.textMuted }}>{step.titulo}</span>

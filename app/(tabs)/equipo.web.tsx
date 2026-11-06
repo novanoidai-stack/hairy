@@ -57,18 +57,18 @@ const ROLES_ACCESO_FICHA: { value: string; label: string; desc: string }[] = [
 ];
 
 const TOKENS = {
-  bg: '#f6f1ea',
-  bgPanel: '#fffdfb',
+  bg: '#FFFFFF',
+  bgPanel: '#FFFFFF',
   bgCard: '#ffffff',
-  border: 'rgba(40,30,24,0.08)',
-  borderHi: 'rgba(40,30,24,0.14)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#736658',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  primarySoft: 'rgba(244,80,30,0.12)',
-  success: '#0f9d6b',
+  border: 'rgba(0,0,0,0.08)',
+  borderHi: 'rgba(0,0,0,0.14)',
+  text: '#1D1D1F',
+  textSec: '#6E6E73',
+  textTer: '#6E6E73',
+  primary: '#D83A00',
+  primaryHi: '#B53000',
+  primarySoft: 'rgba(216,58,0,0.12)',
+  success: '#1E7F4F',
 };
 
 interface Profesional {
@@ -154,12 +154,12 @@ function buildMonthCells(year: number, month: number): Array<{ day: number | nul
 }
 
 const TIPO_CONFIG: Record<string, { label: string; color: string }> = {
-  vacaciones: { label: 'Vacaciones', color: '#e08a00' },
-  formacion:  { label: 'Formación',  color: '#c0260a' },
+  vacaciones: { label: 'Vacaciones', color: '#B25000' },
+  formacion:  { label: 'Formación',  color: '#B53000' },
   reunion:    { label: 'Reunión',    color: '#3b82f6' },
-  baja:       { label: 'Baja',       color: '#e23b34' },
-  descanso:   { label: 'Descanso',   color: '#0f9d6b' },
-  otro:       { label: 'Otro bloqueo', color: '#8a7d70' },
+  baja:       { label: 'Baja',       color: '#D70015' },
+  descanso:   { label: 'Descanso',   color: '#1E7F4F' },
+  otro:       { label: 'Otro bloqueo', color: '#86868B' },
 };
 
 const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -680,7 +680,7 @@ export default function EquipoWeb() {
                 if (cupoLleno) { avisarCupo(); return; }
                 setShowNewProf(true);
               }}
-              style={{ padding: isMobile ? '8px 14px' : '9px 16px', minHeight: isMobile ? 42 : 38, background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 6px 20px rgba(244,80,30,0.45)`, display: 'flex', alignItems: 'center', gap: 6, touchAction: 'manipulation' }}>
+              style={{ padding: isMobile ? '8px 14px' : '9px 16px', minHeight: isMobile ? 42 : 38, background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600, boxShadow: `0 6px 20px rgba(216,58,0,0.45)`, display: 'flex', alignItems: 'center', gap: 6, touchAction: 'manipulation' }}>
               <Icon name="plus" size={16} color="#fff" />
               {isMobile ? 'Añadir' : 'Añadir profesional'}
             </button>
@@ -845,7 +845,7 @@ export default function EquipoWeb() {
                           </span>
                         ) : cuentasPorFicha[p.id]?.estado === 'pendiente' ? (
                           <span title="Le enviamos la invitación pero todavía no ha elegido su contraseña, así que aún no puede entrar.">
-                            <Pill color="#e08a00">Invitación pendiente</Pill>
+                            <Pill color="#B25000">Invitación pendiente</Pill>
                           </span>
                         ) : null}
                       </div>
@@ -877,7 +877,7 @@ export default function EquipoWeb() {
                         <div style={{ position: 'absolute', right: 0, top: 32, background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 10, padding: 4, minWidth: 170, zIndex: 50, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', animation: 'scaleIn 0.15s ease' }}>
                           <button
                             onClick={(e) => { e.stopPropagation(); setEditingProf(p); setMenuCardId(null); }}
-                            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(244,80,30,0.12)'; }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(216,58,0,0.12)'; }}
                             onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                             style={{ width: '100%', padding: '8px 12px', background: 'transparent', border: 'none', borderRadius: 7, color: TOKENS.text, fontSize: 12, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}>
                             <Icon name="edit" size={14} color={TOKENS.textSec} /> Editar profesional
@@ -886,7 +886,7 @@ export default function EquipoWeb() {
                           {!p.profile_id && (
                             <button
                               onClick={(e) => { e.stopPropagation(); setEditingProf(p); setMenuCardId(null); }}
-                              onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(244,80,30,0.12)'; }}
+                              onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(216,58,0,0.12)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                               style={{ width: '100%', padding: '8px 12px', background: 'transparent', border: 'none', borderRadius: 7, color: TOKENS.text, fontSize: 12, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}>
                               <Icon name="mail" size={14} color={TOKENS.textSec} /> Darle acceso al software
@@ -900,7 +900,7 @@ export default function EquipoWeb() {
                                 const { ok, error } = await reenviarInvitacion(cuentasPorFicha[p.id].id);
                                 alert(ok ? 'Invitación reenviada. Que revise su correo (y el spam).' : (error ?? 'No se pudo reenviar.'));
                               }}
-                              onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(244,80,30,0.12)'; }}
+                              onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(216,58,0,0.12)'; }}
                               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                               style={{ width: '100%', padding: '8px 12px', background: 'transparent', border: 'none', borderRadius: 7, color: TOKENS.text, fontSize: 12, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}>
                               <Icon name="mail" size={14} color={TOKENS.textSec} /> Reenviar invitación
@@ -930,7 +930,7 @@ export default function EquipoWeb() {
                       </div>
                       {p.activo && (
                         <div style={{ height: 4, borderRadius: 4, background: 'rgba(148,163,184,0.15)', overflow: 'hidden', marginTop: 5 }}>
-                          <div style={{ height: '100%', width: `${Math.max(0, Math.min(100, p.ocupacion ?? 0))}%`, borderRadius: 4, background: (p.ocupacion ?? 0) >= 85 ? '#e08a00' : TOKENS.success, transition: 'width 0.5s cubic-bezier(0.16,1,0.3,1)' }} />
+                          <div style={{ height: '100%', width: `${Math.max(0, Math.min(100, p.ocupacion ?? 0))}%`, borderRadius: 4, background: (p.ocupacion ?? 0) >= 85 ? '#B25000' : TOKENS.success, transition: 'width 0.5s cubic-bezier(0.16,1,0.3,1)' }} />
                         </div>
                       )}
                     </div>
@@ -986,7 +986,7 @@ export default function EquipoWeb() {
                 if (cupoLleno) { avisarCupo(); return; }
                 setShowNewProf(true);
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = TOKENS.primarySoft; e.currentTarget.style.borderColor = `rgba(244,80,30,0.4)`; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = TOKENS.primarySoft; e.currentTarget.style.borderColor = `rgba(216,58,0,0.4)`; e.currentTarget.style.transform = 'translateY(-2px)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = TOKENS.borderHi; e.currentTarget.style.transform = 'translateY(0) scale(1)'; }}
               style={{
                 background: 'transparent',
@@ -1075,7 +1075,7 @@ export default function EquipoWeb() {
                     </button>
                     <button
                       onClick={() => toggleActivo(profSel)}
-                      style={{ flex: isMobile ? 1 : 'none', display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 7, padding: '9px 15px', background: profSel.activo ? 'rgba(226,59,52,0.08)' : 'rgba(15,157,107,0.10)', border: `1px solid ${profSel.activo ? 'rgba(226,59,52,0.22)' : 'rgba(15,157,107,0.25)'}`, borderRadius: 10, color: profSel.activo ? '#e23b34' : TOKENS.success, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                      style={{ flex: isMobile ? 1 : 'none', display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 7, padding: '9px 15px', background: profSel.activo ? 'rgba(215,0,21,0.08)' : 'rgba(30,127,79,0.10)', border: `1px solid ${profSel.activo ? 'rgba(215,0,21,0.22)' : 'rgba(30,127,79,0.25)'}`, borderRadius: 10, color: profSel.activo ? '#D70015' : TOKENS.success, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                       {profSel.activo ? 'Desactivar' : 'Activar'}
                     </button>
                   </>
@@ -1102,7 +1102,7 @@ export default function EquipoWeb() {
             {/* Info de contacto / contrato */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
               {profSel.comision_pct != null && profSel.comision_pct > 0 && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 9, background: 'rgba(15,157,107,0.08)', border: '1px solid rgba(15,157,107,0.18)', fontSize: 12, fontWeight: 600, color: TOKENS.success }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 9, background: 'rgba(30,127,79,0.08)', border: '1px solid rgba(30,127,79,0.18)', fontSize: 12, fontWeight: 600, color: TOKENS.success }}>
                   <Icon name="percent" size={13} color={TOKENS.success} />
                   Comisión {profSel.comision_pct}%
                 </div>
@@ -1169,7 +1169,7 @@ export default function EquipoWeb() {
                 <MetricCard label="Ingresos" value={`${profSel.ingresos ?? 0}€`} color={TOKENS.success} />
                 <MetricCard label="Ticket medio" value={`${profSel.ticketMedio ?? 0}€`} color="#06b6d4" />
                 <MetricCard label="Comisiones" value={`${profSel.comisionesDevengadas ?? 0}€`} color="#f59e0b" />
-                <MetricCard label="Ocupación" value={`${profSel.ocupacion ?? 0}%`} color="#c0260a" />
+                <MetricCard label="Ocupación" value={`${profSel.ocupacion ?? 0}%`} color="#B53000" />
                 <MetricCard label="Clientes" value={String(profSel.clientesUnicos ?? 0)} color="#ec4899" />
               </div>
             </Section>
@@ -1309,7 +1309,7 @@ export default function EquipoWeb() {
                       </button>
                     </div>
                     {avisos.length > 0 && (
-                      <div style={{ marginTop: 8, padding: '8px 11px', borderRadius: 9, background: 'rgba(224,138,0,0.14)', border: '1px solid rgba(224,138,0,0.4)', fontSize: 11.5, color: TOKENS.text }}>
+                      <div style={{ marginTop: 8, padding: '8px 11px', borderRadius: 9, background: 'rgba(178,80,0,0.14)', border: '1px solid rgba(178,80,0,0.4)', fontSize: 11.5, color: TOKENS.text }}>
                         <b>No cuadra con el horario del salón:</b> {avisos.join(' · ')}.
                         Revísalo aquí o cambia la apertura del salón.
                       </div>
@@ -1428,16 +1428,16 @@ export default function EquipoWeb() {
               </div>
               <button
                 onClick={() => setShowNewBloqueo(true)}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.background = 'rgba(244,80,30,0.18)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(244,80,30,0.35)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.background = 'rgba(244,80,30,0.10)'; e.currentTarget.style.boxShadow = 'none'; }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.background = 'rgba(216,58,0,0.18)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(216,58,0,0.35)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.background = 'rgba(216,58,0,0.10)'; e.currentTarget.style.boxShadow = 'none'; }}
                 onMouseDown={(e) => { e.currentTarget.style.transform = 'scale(0.96)'; }}
                 onMouseUp={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 style={{
                   fontSize: 11,
                   fontWeight: 600,
                   color: TOKENS.primaryHi,
-                  background: 'rgba(244,80,30,0.10)',
-                  border: `1px solid rgba(244,80,30,0.25)`,
+                  background: 'rgba(216,58,0,0.10)',
+                  border: `1px solid rgba(216,58,0,0.25)`,
                   padding: '5px 10px',
                   borderRadius: 8,
                   display: 'inline-flex',
@@ -1507,7 +1507,7 @@ export default function EquipoWeb() {
                       <div style={{ position: 'absolute', right: 0, top: 44, background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 10, padding: 4, minWidth: 160, zIndex: 50, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', animation: 'scaleIn 0.15s ease' }}>
                         <button
                           onClick={() => { setEditBloqueo(b); setMenuBloqueoId(null); }}
-                          onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(244,80,30,0.12)'; }}
+                          onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(216,58,0,0.12)'; }}
                           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                           style={{ width: '100%', padding: '8px 12px', background: 'transparent', border: 'none', borderRadius: 7, color: TOKENS.text, fontSize: 12, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}>
                           <Icon name="edit" size={14} color={TOKENS.textSec} /> Editar bloqueo
@@ -1541,7 +1541,7 @@ export default function EquipoWeb() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {[
                   { l: 'Vacaciones', c: '#f59e0b' },
-                  { l: 'Formación', c: '#c0260a' },
+                  { l: 'Formación', c: '#B53000' },
                   { l: 'Reunión', c: '#3b82f6' },
                   { l: 'Baja', c: '#ef4444' },
                   { l: 'Descanso', c: '#10b981' },
@@ -1562,7 +1562,7 @@ export default function EquipoWeb() {
                 const year = mesCalendario.getFullYear();
                 const month = mesCalendario.getMonth();
                 const numDays = new Date(year, month + 1, 0).getDate();
-                const TIPO_COL: Record<string, string> = { vacaciones: '#f59e0b', baja: '#ef4444', formacion: '#c0260a', descanso: '#10b981', ausencia: '#e08a00', reunion: '#3b82f6' };
+                const TIPO_COL: Record<string, string> = { vacaciones: '#f59e0b', baja: '#ef4444', formacion: '#B53000', descanso: '#10b981', ausencia: '#B25000', reunion: '#3b82f6' };
                 const dayLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
                 const cells = buildMonthCells(year, month);
 
@@ -1613,7 +1613,7 @@ export default function EquipoWeb() {
                         const blocked = blockDayList.get(c.day)?.[0]?.tipo || undefined;
                         const works = workDays.has(c.day) && !blocked;
                         const hasPausa = works && workDays.get(c.day);
-                        const bgColor = blocked ? (TIPO_COL[blocked] || '#94a3b8') : works ? 'rgba(244,80,30,0.12)' : TOKENS.bg;
+                        const bgColor = blocked ? (TIPO_COL[blocked] || '#94a3b8') : works ? 'rgba(216,58,0,0.12)' : TOKENS.bg;
                         const textColor = blocked ? '#fff' : works ? TOKENS.text : TOKENS.textTer;
                         const isSel = diaCalendarioSel === c.day;
                         return (
@@ -1646,7 +1646,7 @@ export default function EquipoWeb() {
                     </div>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: TOKENS.textSec }}>
-                        <span style={{ width: 8, height: 8, borderRadius: 2, background: 'rgba(244,80,30,0.12)' }} /> Trabaja
+                        <span style={{ width: 8, height: 8, borderRadius: 2, background: 'rgba(216,58,0,0.12)' }} /> Trabaja
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: TOKENS.textSec }}>
                         <span style={{ width: 8, height: 8, borderRadius: 2, background: TOKENS.bg, border: `1px solid ${TOKENS.border}` }} /> Libre
@@ -1658,7 +1658,7 @@ export default function EquipoWeb() {
                         </span>
                       ))}
                       <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: TOKENS.textSec }}>
-                        <span style={{ position: 'relative', width: 8, height: 8, borderRadius: 2, background: 'rgba(244,80,30,0.12)' }}>
+                        <span style={{ position: 'relative', width: 8, height: 8, borderRadius: 2, background: 'rgba(216,58,0,0.12)' }}>
                           <span style={{ position: 'absolute', bottom: 1, left: 2, width: 4, height: 4, borderRadius: 2, background: TOKENS.primary }} />
                         </span>
                         Pausa programada
@@ -1732,7 +1732,7 @@ const ESPECIALIDADES_CATALOGO = [
 function NewProfModal({ onClose, negocioId, onCreated }: any) {
   const { isMobile } = useResponsive();
   const [nombre, setNombre] = useState('');
-  const [color, setColor] = useState('#f4501e');
+  const [color, setColor] = useState('#D83A00');
   const [categoria, setCategoria] = useState('oficial');
   const [especialidades, setEspecialidades] = useState<string[]>([]);
   const [comisionPct, setComisionPct] = useState('');
@@ -1742,7 +1742,7 @@ function NewProfModal({ onClose, negocioId, onCreated }: any) {
   const [emailAcceso, setEmailAcceso] = useState('');
   const [avisoAcceso, setAvisoAcceso] = useState('');
 
-  const COLORS = ['#f4501e', '#c0260a', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#ef4444'];
+  const COLORS = ['#D83A00', '#B53000', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#ef4444'];
 
   function toggleEspecialidad(esp: string) {
     setEspecialidades(prev => prev.includes(esp) ? prev.filter(e => e !== esp) : [...prev, esp]);
@@ -1807,7 +1807,7 @@ function NewProfModal({ onClose, negocioId, onCreated }: any) {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(11,18,32,0.65)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: isMobile ? 12 : 24 }}>
-      <div style={{ width: isMobile ? '100%' : 420, maxWidth: '100%', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: isMobile ? 16 : 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,80,30,0.15)' }}>
+      <div style={{ width: isMobile ? '100%' : 420, maxWidth: '100%', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: isMobile ? 16 : 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(216,58,0,0.15)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: TOKENS.text }}>Nuevo profesional</h3>
           <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: 8, background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.textSec, display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 18 }}>
@@ -1857,7 +1857,7 @@ function NewProfModal({ onClose, negocioId, onCreated }: any) {
                 }}
               />
             )}
-            {avisoAcceso && <div style={{ fontSize: 11.5, marginTop: 6, color: '#e08a00' }}>{avisoAcceso}</div>}
+            {avisoAcceso && <div style={{ fontSize: 11.5, marginTop: 6, color: '#B25000' }}>{avisoAcceso}</div>}
           </div>
           <div>
             <div style={{ fontSize: 11, letterSpacing: 1, color: TOKENS.textTer, textTransform: 'uppercase', fontWeight: 600, marginBottom: 6 }}>Categoria*</div>
@@ -1869,8 +1869,8 @@ function NewProfModal({ onClose, negocioId, onCreated }: any) {
                   style={{
                     padding: '6px 12px',
                     borderRadius: 8,
-                    background: categoria === cat.value ? 'rgba(244,80,30,0.18)' : TOKENS.bgCard,
-                    border: `1px solid ${categoria === cat.value ? 'rgba(244,80,30,0.5)' : TOKENS.border}`,
+                    background: categoria === cat.value ? 'rgba(216,58,0,0.18)' : TOKENS.bgCard,
+                    border: `1px solid ${categoria === cat.value ? 'rgba(216,58,0,0.5)' : TOKENS.border}`,
                     color: categoria === cat.value ? '#ff7a2e' : TOKENS.textSec,
                     fontSize: 12,
                     fontWeight: 600,
@@ -1975,14 +1975,14 @@ function NewProfModal({ onClose, negocioId, onCreated }: any) {
             disabled={loading}
             style={{
               padding: '9px 14px',
-              background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`,
+              background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`,
               color: '#fff',
               border: 'none',
               borderRadius: 10,
               cursor: loading ? 'not-allowed' : 'pointer',
               fontSize: 13,
               fontWeight: 600,
-              boxShadow: `0 6px 20px rgba(244,80,30,0.45)`,
+              boxShadow: `0 6px 20px rgba(216,58,0,0.45)`,
               opacity: loading ? 0.6 : 1,
             }}
           >
@@ -2093,7 +2093,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
     setCuentaMsg({ ok, text: ok ? 'Correo enviado. Que revise su bandeja (y el spam).' : (error ?? '') });
   };
 
-  const COLORS = ['#f4501e', '#c0260a', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#ef4444'];
+  const COLORS = ['#D83A00', '#B53000', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#ef4444'];
   const TIPOS_REL = [
     { value: 'empleado', label: 'Empleado' },
     { value: 'autonomo', label: 'Autonomo' },
@@ -2189,7 +2189,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(11,18,32,0.65)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 100, padding: isMobile ? 12 : 24 }}>
-      <div style={{ width: isMobile ? '100%' : 480, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: isMobile ? 16 : 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,80,30,0.15)' }}>
+      <div style={{ width: isMobile ? '100%' : 480, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: TOKENS.bgPanel, border: `1px solid ${TOKENS.borderHi}`, borderRadius: 18, padding: isMobile ? 16 : 22, boxShadow: '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(216,58,0,0.15)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: TOKENS.text }}>Editar profesional</h3>
           <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: 8, background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.textSec, display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 18 }}>x</button>
@@ -2210,7 +2210,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
                 <input type="file" accept="image/*" onChange={handleUploadFoto} style={{ display: 'none' }} disabled={uploadingAvatar} />
               </label>
               {fotoPerfil && (
-                <button onClick={() => setFotoPerfil('')} style={{ marginLeft: 8, background: 'transparent', border: 'none', color: '#e0340e', fontSize: 13, cursor: 'pointer', fontWeight: 600 }}>Quitar</button>
+                <button onClick={() => setFotoPerfil('')} style={{ marginLeft: 8, background: 'transparent', border: 'none', color: '#D83A00', fontSize: 13, cursor: 'pointer', fontWeight: 600 }}>Quitar</button>
               )}
             </div>
           </div>
@@ -2222,7 +2222,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
             <div style={labelStyle}>Categoria*</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {CATEGORIAS_PROF.map((cat) => (
-                <button key={cat.value} onClick={() => setCategoria(cat.value)} style={{ padding: '6px 12px', borderRadius: 8, background: categoria === cat.value ? 'rgba(244,80,30,0.18)' : TOKENS.bgCard, border: `1px solid ${categoria === cat.value ? 'rgba(244,80,30,0.5)' : TOKENS.border}`, color: categoria === cat.value ? '#ff7a2e' : TOKENS.textSec, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{cat.label}</button>
+                <button key={cat.value} onClick={() => setCategoria(cat.value)} style={{ padding: '6px 12px', borderRadius: 8, background: categoria === cat.value ? 'rgba(216,58,0,0.18)' : TOKENS.bgCard, border: `1px solid ${categoria === cat.value ? 'rgba(216,58,0,0.5)' : TOKENS.border}`, color: categoria === cat.value ? '#ff7a2e' : TOKENS.textSec, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{cat.label}</button>
               ))}
             </div>
           </div>
@@ -2246,7 +2246,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
               <div style={labelStyle}>Tipo de relacion</div>
               <div style={{ display: 'flex', gap: 6 }}>
                 {TIPOS_REL.map((t) => (
-                  <button key={t.value} onClick={() => setTipoRelacion(t.value)} style={{ padding: '6px 10px', borderRadius: 8, background: tipoRelacion === t.value ? 'rgba(244,80,30,0.18)' : TOKENS.bgCard, border: `1px solid ${tipoRelacion === t.value ? 'rgba(244,80,30,0.5)' : TOKENS.border}`, color: tipoRelacion === t.value ? '#ff7a2e' : TOKENS.textSec, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{t.label}</button>
+                  <button key={t.value} onClick={() => setTipoRelacion(t.value)} style={{ padding: '6px 10px', borderRadius: 8, background: tipoRelacion === t.value ? 'rgba(216,58,0,0.18)' : TOKENS.bgCard, border: `1px solid ${tipoRelacion === t.value ? 'rgba(216,58,0,0.5)' : TOKENS.border}`, color: tipoRelacion === t.value ? '#ff7a2e' : TOKENS.textSec, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{t.label}</button>
                 ))}
               </div>
             </div>
@@ -2273,7 +2273,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
                     key={r.value}
                     onClick={() => setRolAcceso(r.value)}
                     title={r.desc}
-                    style={{ padding: '6px 10px', borderRadius: 8, background: rolAcceso === r.value ? 'rgba(244,80,30,0.18)' : TOKENS.bgCard, border: `1px solid ${rolAcceso === r.value ? 'rgba(244,80,30,0.5)' : TOKENS.border}`, color: rolAcceso === r.value ? '#ff7a2e' : TOKENS.textSec, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+                    style={{ padding: '6px 10px', borderRadius: 8, background: rolAcceso === r.value ? 'rgba(216,58,0,0.18)' : TOKENS.bgCard, border: `1px solid ${rolAcceso === r.value ? 'rgba(216,58,0,0.5)' : TOKENS.border}`, color: rolAcceso === r.value ? '#ff7a2e' : TOKENS.textSec, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
                   >
                     {r.label}
                   </button>
@@ -2294,7 +2294,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
             {cuentaVinculada ? (
               <div style={{ padding: '10px 12px', background: TOKENS.bg, border: `1px solid ${TOKENS.border}`, borderRadius: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <Pill color={cuentaVinculada.estado === 'activa' ? TOKENS.success : '#e08a00'}>
+                  <Pill color={cuentaVinculada.estado === 'activa' ? TOKENS.success : '#B25000'}>
                     {estadoLegible(cuentaVinculada).etiqueta}
                   </Pill>
                   <span style={{ fontSize: 12.5, color: TOKENS.text, fontWeight: 600 }}>{cuentaVinculada.email}</span>
@@ -2347,7 +2347,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
                 )}
               </div>
             )}
-            {cuentaMsg && <div style={{ fontSize: 11.5, marginTop: 6, color: cuentaMsg.ok ? TOKENS.success : '#e23b34' }}>{cuentaMsg.text}</div>}
+            {cuentaMsg && <div style={{ fontSize: 11.5, marginTop: 6, color: cuentaMsg.ok ? TOKENS.success : '#D70015' }}>{cuentaMsg.text}</div>}
           </div>
           <div>
             <div style={labelStyle}>Color*</div>
@@ -2379,7 +2379,7 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
           </button>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={onClose} style={{ padding: '9px 14px', background: TOKENS.bgCard, border: `1px solid ${TOKENS.border}`, color: TOKENS.text, borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Cancelar</button>
-            <button onClick={handleGuardar} disabled={loading || uploadingAvatar} style={{ padding: '9px 14px', background: 'linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)', color: '#fff', border: 'none', borderRadius: 10, cursor: (loading || uploadingAvatar) ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 6px 20px rgba(244,80,30,0.45)', opacity: (loading || uploadingAvatar) ? 0.6 : 1 }}>{loading ? 'Guardando...' : uploadingAvatar ? 'Subiendo foto...' : 'Guardar cambios'}</button>
+            <button onClick={handleGuardar} disabled={loading || uploadingAvatar} style={{ padding: '9px 14px', background: 'linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)', color: '#fff', border: 'none', borderRadius: 10, cursor: (loading || uploadingAvatar) ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 6px 20px rgba(216,58,0,0.45)', opacity: (loading || uploadingAvatar) ? 0.6 : 1 }}>{loading ? 'Guardando...' : uploadingAvatar ? 'Subiendo foto...' : 'Guardar cambios'}</button>
           </div>
         </div>
       </div>
@@ -2388,12 +2388,12 @@ function EditProfModal({ prof, negocioId, cuenta, onClose, onSaved }: { prof: Pr
 }
 
 const TIPOS_BLOQUEO = [
-  { value: 'vacaciones', label: 'Vacaciones', color: '#e08a00' },
-  { value: 'formacion',  label: 'Formacion',  color: '#c0260a' },
+  { value: 'vacaciones', label: 'Vacaciones', color: '#B25000' },
+  { value: 'formacion',  label: 'Formacion',  color: '#B53000' },
   { value: 'reunion',    label: 'Reunion',    color: '#3b82f6' },
-  { value: 'baja',       label: 'Baja',       color: '#e23b34' },
-  { value: 'descanso',   label: 'Descanso',   color: '#0f9d6b' },
-  { value: 'otro',       label: 'Otro',       color: '#8a7d70' },
+  { value: 'baja',       label: 'Baja',       color: '#D70015' },
+  { value: 'descanso',   label: 'Descanso',   color: '#1E7F4F' },
+  { value: 'otro',       label: 'Otro',       color: '#86868B' },
 ];
 
 const FRECUENCIAS = [
@@ -2863,7 +2863,7 @@ function NewBloqueoModal({ profesionales, selectedId, negocioId, onClose, onCrea
               const cancelar = Object.values(accionesConflicto).filter((a) => a === 'cancelar').length;
               const mantener = Object.values(accionesConflicto).filter((a) => a === 'mantener').length;
               return (
-                <div style={{ padding: 12, background: 'rgba(244,80,30,0.08)', borderRadius: 10, marginBottom: 18, fontSize: 12, color: TOKENS.textSec }}>
+                <div style={{ padding: 12, background: 'rgba(216,58,0,0.08)', borderRadius: 10, marginBottom: 18, fontSize: 12, color: TOKENS.textSec }}>
                   {cancelar > 0 && <span style={{ color: '#ef4444', fontWeight: 600 }}>{cancelar} se cancelar{cancelar > 1 ? 'an' : 'a'}</span>}
                   {cancelar > 0 && mantener > 0 && <span> · </span>}
                   {mantener > 0 && <span style={{ color: TOKENS.primaryHi, fontWeight: 600 }}>{mantener} se mantiene{mantener > 1 ? 'n' : ''}</span>}
@@ -2892,14 +2892,14 @@ function NewBloqueoModal({ profesionales, selectedId, negocioId, onClose, onCrea
                 disabled={loading}
                 style={{
                   padding: '9px 14px',
-                  background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`,
+                  background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`,
                   color: '#fff',
                   border: 'none',
                   borderRadius: 10,
                   cursor: loading ? 'not-allowed' : 'pointer',
                   fontSize: 13,
                   fontWeight: 600,
-                  boxShadow: `0 6px 20px rgba(244,80,30,0.45)`,
+                  boxShadow: `0 6px 20px rgba(216,58,0,0.45)`,
                   opacity: loading ? 0.6 : 1,
                 }}
               >
@@ -3255,7 +3255,7 @@ function NewBloqueoModal({ profesionales, selectedId, negocioId, onClose, onCrea
 
         {/* Botones */}
         {errorCreacion && (
-          <div style={{ marginBottom: 10, padding: '8px 12px', borderRadius: 8, background: 'rgba(226,59,52,0.1)', border: '1px solid rgba(226,59,52,0.35)', color: '#e23b34', fontSize: 13, fontWeight: 600 }}>
+          <div style={{ marginBottom: 10, padding: '8px 12px', borderRadius: 8, background: 'rgba(215,0,21,0.1)', border: '1px solid rgba(215,0,21,0.35)', color: '#D70015', fontSize: 13, fontWeight: 600 }}>
             {errorCreacion}
           </div>
         )}
@@ -3280,14 +3280,14 @@ function NewBloqueoModal({ profesionales, selectedId, negocioId, onClose, onCrea
             disabled={loading || profsSeleccionados.length === 0 || (!esRecurrente && diasSeleccionados.size === 0)}
             style={{
               padding: '9px 14px',
-              background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`,
+              background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`,
               color: '#fff',
               border: 'none',
               borderRadius: 10,
               cursor: loading ? 'not-allowed' : 'pointer',
               fontSize: 13,
               fontWeight: 600,
-              boxShadow: `0 6px 20px rgba(244,80,30,0.45)`,
+              boxShadow: `0 6px 20px rgba(216,58,0,0.45)`,
               opacity: loading || profsSeleccionados.length === 0 || (!esRecurrente && diasSeleccionados.size === 0) ? 0.6 : 1,
             }}
           >
@@ -3461,7 +3461,7 @@ function EditBloqueoModal({ bloqueo, negocioId, onClose, onSaved }: { bloqueo: a
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
           <button onClick={onClose} style={{ padding: '9px 14px', background: 'transparent', color: TOKENS.textSec, border: `1px solid ${TOKENS.border}`, borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Cancelar</button>
           {errorGuardar && <span role="alert" style={{ color: '#b42318', fontSize: 12 }}>{errorGuardar}</span>}
-          <button onClick={guardar} disabled={saving} style={{ padding: '9px 14px', background: `linear-gradient(180deg,#ff7a2e 0%,#f4501e 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: saving ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 6px 20px rgba(244,80,30,0.45)', opacity: saving ? 0.6 : 1 }}>
+          <button onClick={guardar} disabled={saving} style={{ padding: '9px 14px', background: `linear-gradient(180deg,#ff7a2e 0%,#D83A00 100%)`, color: '#fff', border: 'none', borderRadius: 10, cursor: saving ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, boxShadow: '0 6px 20px rgba(216,58,0,0.45)', opacity: saving ? 0.6 : 1 }}>
             {saving ? 'Guardando...' : 'Guardar cambios'}
           </button>
         </div>
@@ -3521,13 +3521,13 @@ function BotonInvitarAcceso({ prof, cuenta, negocioId }: { prof: Profesional; cu
   // But wait, the parent might already check this. We'll check anyway.
   if (cuenta) {
     return (
-      <div style={{ marginBottom: 16, padding: '10px 14px', background: 'rgba(15,157,107,0.06)', border: '1px solid rgba(15,157,107,0.2)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 999, background: 'rgba(15,157,107,0.15)', display: 'grid', placeItems: 'center' }}>
-          <Icon name="mail" size={16} color="#0f9d6b" />
+      <div style={{ marginBottom: 16, padding: '10px 14px', background: 'rgba(30,127,79,0.06)', border: '1px solid rgba(30,127,79,0.2)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ width: 32, height: 32, borderRadius: 999, background: 'rgba(30,127,79,0.15)', display: 'grid', placeItems: 'center' }}>
+          <Icon name="mail" size={16} color="#1E7F4F" />
         </div>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#0f9d6b' }}>Tiene acceso al software</div>
-          <div style={{ fontSize: 11.5, color: '#0f9d6b', opacity: 0.8 }}>Email: {cuenta.email}</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#1E7F4F' }}>Tiene acceso al software</div>
+          <div style={{ fontSize: 11.5, color: '#1E7F4F', opacity: 0.8 }}>Email: {cuenta.email}</div>
         </div>
       </div>
     );
@@ -3561,7 +3561,7 @@ function BotonInvitarAcceso({ prof, cuenta, negocioId }: { prof: Profesional; cu
 
   if (success) {
     return (
-      <div style={{ marginBottom: 16, padding: '10px 14px', background: 'rgba(15,157,107,0.1)', border: '1px solid rgba(15,157,107,0.3)', borderRadius: 10, fontSize: 12.5, color: '#0f9d6b', fontWeight: 500 }}>
+      <div style={{ marginBottom: 16, padding: '10px 14px', background: 'rgba(30,127,79,0.1)', border: '1px solid rgba(30,127,79,0.3)', borderRadius: 10, fontSize: 12.5, color: '#1E7F4F', fontWeight: 500 }}>
         Invitación enviada a {email}. Cuando acepte, tendrá acceso.
       </div>
     );
@@ -3571,50 +3571,50 @@ function BotonInvitarAcceso({ prof, cuenta, negocioId }: { prof: Profesional; cu
   // en vez de ofrecer un botón que va a devolver un error.
   if (alta && !alta.ok) {
     return (
-      <div style={{ marginBottom: 16, padding: 14, background: '#fff', border: '1px dashed rgba(40,30,24,0.15)', borderRadius: 10 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#1c1814', marginBottom: 3 }}>Acceso al software</div>
-        <div style={{ fontSize: 11.5, color: '#736658', lineHeight: 1.5 }}>{alta.detalle}</div>
+      <div style={{ marginBottom: 16, padding: 14, background: '#fff', border: '1px dashed rgba(0,0,0,0.15)', borderRadius: 10 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#1D1D1F', marginBottom: 3 }}>Acceso al software</div>
+        <div style={{ fontSize: 11.5, color: '#6E6E73', lineHeight: 1.5 }}>{alta.detalle}</div>
       </div>
     );
   }
 
   return (
-    <div style={{ marginBottom: 16, padding: 14, background: '#fff', border: '1px dashed rgba(40,30,24,0.15)', borderRadius: 10 }}>
+    <div style={{ marginBottom: 16, padding: 14, background: '#fff', border: '1px dashed rgba(0,0,0,0.15)', borderRadius: 10 }}>
       {!showForm ? (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#1c1814' }}>Acceso al software</div>
-            <div style={{ fontSize: 11.5, color: '#736658' }}>No tiene cuenta para iniciar sesión.</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#1D1D1F' }}>Acceso al software</div>
+            <div style={{ fontSize: 11.5, color: '#6E6E73' }}>No tiene cuenta para iniciar sesión.</div>
           </div>
           <button
             onClick={() => setShowForm(true)}
-            style={{ padding: '6px 12px', background: 'rgba(244,80,30,0.1)', color: '#f4501e', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            style={{ padding: '6px 12px', background: 'rgba(216,58,0,0.1)', color: '#D83A00', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
             Dar acceso (Invitar)
           </button>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#1c1814' }}>Invitar a {prof.nombre}</div>
-          <div style={{ fontSize: 11.5, color: '#736658', marginBottom: 4 }}>Le enviaremos un correo con un enlace para elegir su contraseña. Entrará con rol Profesional.</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#1D1D1F' }}>Invitar a {prof.nombre}</div>
+          <div style={{ fontSize: 11.5, color: '#6E6E73', marginBottom: 4 }}>Le enviaremos un correo con un enlace para elegir su contraseña. Entrará con rol Profesional.</div>
           <input 
             type="email" 
             placeholder="correo@ejemplo.com" 
             value={email} 
             onChange={(e) => setEmail(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(40,30,24,0.15)', fontSize: 13, outline: 'none' }}
+            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(0,0,0,0.15)', fontSize: 13, outline: 'none' }}
           />
-          {errorMsg && <div style={{ fontSize: 11, color: '#e23b34' }}>{errorMsg}</div>}
+          {errorMsg && <div style={{ fontSize: 11, color: '#D70015' }}>{errorMsg}</div>}
           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
             <button 
               disabled={loading}
               onClick={handleInvitar}
-              style={{ flex: 1, padding: '8px', background: '#f4501e', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              style={{ flex: 1, padding: '8px', background: '#D83A00', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
               {loading ? 'Enviando...' : 'Enviar invitación'}
             </button>
             <button 
               disabled={loading}
               onClick={() => setShowForm(false)}
-              style={{ padding: '8px 12px', background: 'transparent', color: '#736658', border: '1px solid rgba(40,30,24,0.15)', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>
+              style={{ padding: '8px 12px', background: 'transparent', color: '#6E6E73', border: '1px solid rgba(0,0,0,0.15)', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>
               Cancelar
             </button>
           </div>

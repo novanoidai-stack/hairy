@@ -200,8 +200,8 @@ export function WeekView({
                   padding: "8px 10px",
                   borderRadius: 11,
                   cursor: "pointer",
-                  background: isToday ? "rgba(244,80,30,0.10)" : TOKENS.bgCard,
-                  border: `1px solid ${isToday ? "rgba(244,80,30,0.40)" : TOKENS.border}`,
+                  background: isToday ? "rgba(216,58,0,0.10)" : TOKENS.bgCard,
+                  border: `1px solid ${isToday ? "rgba(216,58,0,0.40)" : TOKENS.border}`,
                   transition: "border-color 0.15s ease",
                 }}
                 onMouseEnter={(e) => {
@@ -209,7 +209,7 @@ export function WeekView({
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.borderColor = isToday
-                    ? "rgba(244,80,30,0.40)"
+                    ? "rgba(216,58,0,0.40)"
                     : TOKENS.border;
                 }}
               >
@@ -240,7 +240,7 @@ export function WeekView({
                     fontSize: 13,
                     fontWeight: 700,
                     background: isToday
-                      ? "linear-gradient(180deg,#ff7a2e,#f4501e)"
+                      ? "linear-gradient(180deg,#ff7a2e,#D83A00)"
                       : "transparent",
                     color: isToday ? "#fff" : TOKENS.text,
                     boxShadow: isToday
@@ -257,7 +257,7 @@ export function WeekView({
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
-                  e.currentTarget.style.background = "rgba(244,80,30,0.06)";
+                  e.currentTarget.style.background = "rgba(216,58,0,0.06)";
                 }}
                 onDragLeave={(e) => {
                   e.currentTarget.style.background = TOKENS.bgCard;
@@ -590,7 +590,7 @@ export function WeekView({
                                 : "underline",
                               textDecorationColor: cancel
                                 ? "inherit"
-                                : "rgba(244,80,30,0.4)",
+                                : "rgba(216,58,0,0.4)",
                               textUnderlineOffset: 2,
                               minWidth: 0,
                             }}
@@ -928,7 +928,7 @@ export function MonthView({
                 background: isClosed
                   ? "repeating-linear-gradient(45deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02) 10px, rgba(0,0,0,0.04) 10px, rgba(0,0,0,0.04) 20px)"
                   : isToday
-                    ? "rgba(244,80,30,0.07)"
+                    ? "rgba(216,58,0,0.07)"
                     : weekendCol
                       ? "rgba(148,163,184,0.045)"
                       : TOKENS.bgCard,
@@ -990,8 +990,8 @@ export function MonthView({
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          background: "linear-gradient(180deg,#ff7a2e,#f4501e)",
-                          boxShadow: "0 2px 8px rgba(244,80,30,0.4)",
+                          background: "linear-gradient(180deg,#ff7a2e,#D83A00)",
+                          boxShadow: "0 2px 8px rgba(216,58,0,0.4)",
                         }
                       : {
                           fontSize: isMobile ? 12.5 : 14,
@@ -1014,7 +1014,7 @@ export function MonthView({
                       color: TOKENS.danger,
                       fontWeight: 700,
                       padding: "2px 4px",
-                      background: "rgba(226,59,52,0.1)",
+                      background: "rgba(215,0,21,0.1)",
                       borderRadius: 6,
                       whiteSpace: "nowrap",
                       overflow: "hidden",
@@ -1258,7 +1258,7 @@ export function ClienteHistorialModal({
           <div
             style={{
               padding: "6px 12px",
-              background: "rgba(244,80,30,0.08)",
+              background: "rgba(216,58,0,0.08)",
               borderRadius: 8,
               fontSize: 11,
               color: TOKENS.primaryHi,
@@ -1271,10 +1271,10 @@ export function ClienteHistorialModal({
           <div
             style={{
               padding: "6px 12px",
-              background: "rgba(226,59,52,0.08)",
+              background: "rgba(215,0,21,0.08)",
               borderRadius: 8,
               fontSize: 11,
-              color: "#e23b34",
+              color: "#D70015",
               fontWeight: 600,
             }}
           >
