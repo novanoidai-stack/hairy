@@ -34,7 +34,7 @@ export function diferenciaDias(desde: string, hasta: string): number {
 }
 
 export function fmtHora(iso: string, loc: string, zona: string = ZONA_POR_DEFECTO): string {
-  return new Intl.DateTimeFormat(loc, { timeZone: zona, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+  return new Intl.DateTimeFormat(loc, { timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 }
 
 export function mayusculaInicial(s: string): string {
@@ -54,7 +54,7 @@ export function fmtDiaClave(clave: string, loc: string, opciones: Intl.DateTimeF
 
 // Hora dentro del dia en la zona del salon. Las franjas son las de siempre del portal.
 export function franjaDe(iso: string, zona: string = ZONA_POR_DEFECTO): Franja {
-  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: zona, hour: '2-digit', hour12: false }).format(new Date(iso)));
+  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: zona, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));
   if (h < 14) return 'manana';
   if (h < 20) return 'tarde';
   return 'noche';

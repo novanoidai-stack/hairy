@@ -1,5 +1,5 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/portal.test.ts
-import { assert, assertEquals } from 'jsr:@std/assert@1';
+import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { formatearTelefono, normalizarTelefonoE164 } from './telefono.ts';
 import { claveDia, diferenciaDias, fmtDuracion, fmtFechaLarga, fmtHora, franjaDe, hoyEnSalon, limiteCancelacion, sumarDias } from './tiempo.ts';
 import { agruparPorFranja, buscarHueco, horasCercanas, horasDeGrupo, horasUnicas, type Hueco } from './huecos.ts';

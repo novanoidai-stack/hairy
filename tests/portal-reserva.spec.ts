@@ -645,6 +645,27 @@ test.describe('Portal de reservas — Public Booking E2E Suite', () => {
     await expect(page.getByText(/no tiene activado el pago online/)).toBeVisible();
   });
 
+  test('28b. En ingles, todo el flujo va en ingles', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ingles = JSON.parse(JSON.stringify(mockPortalInfo));
+    ingles.negocio.idioma = 'en';
+    await json(page, '**/rest/v1/rpc/portal_info*', ingles);
+    await conHoras(page);
+    await json(page, '**/rest/v1/rpc/crear_cita_publica*', citaCreada());
+    await page.goto(RUTA);
+    await expect(page.getByRole('heading', { name: 'What can we do for you?' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    await page.locator('.fila').first().click();
+    await expect(page.getByRole('heading', { name: 'When?' })).toBeVisible();
+    await page.locator('.hora').first().click();
+    await page.getByLabel('Full name').fill('Jane Smith');
+    await page.getByLabel('Mobile').fill('+447911123456');
+    await page.locator('.rp-consent input').check({ force: true });
+    await page.getByRole('button', { name: 'Confirm appointment' }).click();
+    await expect(page.getByRole('heading', { name: 'Booking confirmed' })).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('body')).not.toContainText('Reserva');
+  });
+
   test('29. Grupo: cada persona con su profesional y una hora comun', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const dos = JSON.parse(JSON.stringify(mockPortalInfo));

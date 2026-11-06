@@ -164,8 +164,15 @@ export function Hoja({ abierta, alCerrar, titulo, children }: {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (abierta && !d.open) d.showModal();
-    if (!abierta && d.open) d.close();
+    // Algun webview antiguo no trae showModal: la hoja se abre igual, sin capa de fondo.
+    if (abierta && !d.open) {
+      if (typeof d.showModal === 'function') d.showModal();
+      else d.setAttribute('open', '');
+    }
+    if (!abierta && d.open) {
+      if (typeof d.close === 'function') d.close();
+      else d.removeAttribute('open');
+    }
   }, [abierta]);
   return (
     <dialog
