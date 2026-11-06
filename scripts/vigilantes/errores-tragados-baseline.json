@@ -1,7 +1,4 @@
 {
-  "app/(tabs)/bandeja.web.tsx": {
-    "supabase-sin-comprobar": 2
-  },
   "app/(tabs)/caja.web.tsx": {
     "handler-async-sin-catch": 1
   },
@@ -22,9 +19,8 @@
     "supabase-sin-comprobar": 1
   },
   "app/(tabs)/equipo.web.tsx": {
-    "fuego-y-olvido": 4,
     "handler-async-sin-catch": 1,
-    "supabase-sin-comprobar": 3
+    "supabase-sin-comprobar": 1
   },
   "app/(tabs)/lista-espera.web.tsx": {
     "fuego-y-olvido": 1,
