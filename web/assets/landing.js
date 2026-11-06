@@ -91,6 +91,7 @@
       var s3 = Math.min((vw - 2 * lat) / ancho, (vh - t - 22) / alto);
       F.final = { s: s3, x: (vw - ancho * s3) / 2, y: t + 8 };
     }
+    function pintaPrimera() { pin.classList.add('medida'); }
     // Se mezcla el punto de la agenda que queda en el centro, no la esquina: asi el zoom va recto.
     function entre(A, B, t) {
       var s = Math.exp(mezcla(Math.log(A.s), Math.log(B.s), t));
@@ -100,6 +101,7 @@
     }
     function pintar(p) {
       var c;
+      pintaPrimera();
       if (p < 0.13) c = entre(F.asoma, F.entera, suave(tramo(0, 0.09, p)));
       else if (p < 0.76) c = entre(F.entera, F.tinte, suave(tramo(0.13, 0.27, p)));
       else c = entre(F.tinte, F.final, suave(tramo(0.76, 0.9, p)));
