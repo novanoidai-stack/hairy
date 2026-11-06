@@ -298,3 +298,6 @@ button.n-fila:active { background: rgba(0, 0, 0, .05); }
 .n-buscador > :first-child:not(input) { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; }
 .n-buscador input.n-entrada { background: var(--m-superficie); padding-left: 34px; }
 .n-buscador input.n-entrada:focus { background: var(--m-fondo); }
+
+/* Sin esto el texto del aviso hereda el color de los span de la app y no se lee sobre el fondo oscuro. */
+.n-breve span { color: #fff; }

@@ -362,7 +362,7 @@ function InventarioScreen() {
               <div className="s-barra" style={{ marginTop: 8 }}>
                 <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Buscar por nombre, código o proveedor" />
                 <Boton
-                  icono="options-outline" aria-expanded={filtrosAbiertos} data-demo="inventario-categorias"
+                  icono="options-outline" aria-label="Filtros" aria-expanded={filtrosAbiertos} data-demo="inventario-categorias"
                   onClick={() => setFiltrosAbiertos((v) => !v)}
                 >
                   {isMobile ? (filtrosActivos ? String(filtrosActivos) : null) : `Filtros${filtrosActivos ? ` (${filtrosActivos})` : ''}`}

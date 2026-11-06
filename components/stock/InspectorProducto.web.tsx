@@ -69,7 +69,9 @@ export function InspectorProducto({ estado, negocioId, gestor, verDinero, catego
     coste: p.coste_envase_cents != null ? centimosATexto(p.coste_envase_cents) : '', unidad: (p.unidad_medida ?? 'unidades') as UnidadMedida,
   }), [p]);
   const [f, setF] = useState(inicial);
-  useEffect(() => { setF(inicial); }, [inicial]);
+  // Por contenido y no por objeto: sumar una unidad no debe borrar lo que se esta editando.
+  const claveInicial = JSON.stringify(inicial);
+  useEffect(() => { setF(inicial); }, [claveInicial]); // eslint-disable-line react-hooks/exhaustive-deps
   const poner = (campo: keyof typeof f) => (e: { target: { value: string } }) => setF((v) => ({ ...v, [campo]: e.target.value }));
   const cambiado = gestor && (Object.keys(f) as Array<keyof typeof f>).some((k) => f[k] !== inicial[k]);
 
