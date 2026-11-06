@@ -6,7 +6,7 @@
 <title>Calculadora de comisiones para peluquerías | Mecha OS</title>
 <meta name="description" content="Calcula en un minuto cuánto se lleva cada profesional a comisión y cuánto te queda a ti. Con el IVA bien quitado, la cuota patronal real y el aviso del salario mínimo SMI 2026. Gratis y sin registro." />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#15100b" />
+<meta name="theme-color" content="#1D1D1F" />
 <link rel="canonical" href="https://www.mechaa.es/calculadora-comisiones" />
 
 <meta property="og:type" content="website" />
@@ -20,11 +20,6 @@
 <meta name="twitter:image" content="https://www.mechaa.es/og-image.jpg" />
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
 
 <script type="application/ld+json">
 {
@@ -44,27 +39,27 @@
 
 <style>
 :root{
-  --paper:#fdf6f0;
+  --paper:#FFFFFF;
   --paper-2:#ffffff;
-  --ink:#15100b;
-  --ink-2:#4a423a;
-  --ink-3:#7d7268;
-  --line:rgba(21,16,11,.10);
-  --line-2:rgba(21,16,11,.18);
+  --ink:#1D1D1F;
+  --ink-2:#6E6E73;
+  --ink-3:#6E6E73;
+  --line:rgba(0,0,0,.10);
+  --line-2:rgba(0,0,0,.18);
   --card:#ffffff;
-  --accent:#f4501e;
-  --accent-hi:#ff8a3d;
-  --gold:#ffcf4a;
-  --accent-soft:rgba(244,80,30,.09);
-  --ok:#0f9b6c;
-  --ok-soft:rgba(15,155,108,.11);
-  --lav:#0f766e;
-  --lav-soft:rgba(15,118,110,.12);
-  --shadow:0 26px 60px -34px rgba(21,16,11,.32);
-  --shadow-s:0 6px 18px -10px rgba(21,16,11,.28);
-  --display:'Bricolage Grotesque',system-ui,sans-serif;
-  --serif:'Newsreader',Georgia,serif;
-  --body:'Inter',system-ui,-apple-system,sans-serif;
+  --accent:#D83A00;
+  --accent-hi:#B53000;
+  --gold:#D83A00;
+  --accent-soft:rgba(216,58,0,.09);
+  --ok:#1E7F4F;
+  --ok-soft:rgba(30,127,79,.11);
+  --lav:#1D1D1F;
+  --lav-soft:rgba(0,0,0,.12);
+  --shadow:none;
+  --shadow-s:none;
+  --display:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
+  --serif:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
+  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
 }
 body[data-theme="dark"]{
   --paper:#0c0a09;
@@ -75,14 +70,14 @@ body[data-theme="dark"]{
   --line:rgba(255,255,255,.14);
   --line-2:rgba(255,255,255,.26);
   --card:#181513;
-  --accent-soft:rgba(244,80,30,.22);
-  --ok-soft:rgba(15,155,108,.24);
-  --lav-soft:rgba(15,118,110,.24);
+  --accent-soft:rgba(216,58,0,.22);
+  --ok-soft:rgba(30,127,79,.24);
+  --lav-soft:rgba(0,0,0,.24);
   --shadow:0 30px 70px -30px rgba(0,0,0,.9);
   --shadow-s:0 8px 20px -12px rgba(0,0,0,.85);
 }
-.sec-dark{background:#0e0c0a!important;color:#fdfcfb!important}
-.sec-dark-footer{background:#080706!important;color:rgba(255,255,255,.75)!important;border-top:1px solid rgba(255,255,255,.12)!important}
+.sec-dark{background:#000000!important;color:#F5F5F7!important}
+.sec-dark-footer{background:#000000!important;color:rgba(255,255,255,.75)!important;border-top:1px solid rgba(255,255,255,.12)!important}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -96,40 +91,32 @@ body{
   overflow-x:hidden;
   transition:background .3s ease,color .3s ease;
 }
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
-  pointer-events:none;
-  z-index:998;
-  opacity:.6;
-}
+
 a{text-decoration:none;color:inherit}
 
 .btn-grad{
-  background:linear-gradient(135deg,#e0340e,#ff7a2e 55%,#ffcf4a);
+  background:#D83A00;
   color:#fff!important;border:none;cursor:pointer;
-  box-shadow:0 12px 28px -8px rgba(224,52,14,.55);
+  box-shadow:none;
   transition:all .25s cubic-bezier(.2,.8,.2,1);
   display:inline-flex;align-items:center;justify-content:center;
 }
-.btn-grad:hover{transform:translateY(-2px);box-shadow:0 18px 36px -8px rgba(224,52,14,.7)}
+.btn-grad:hover{transform:translateY(-2px);box-shadow:none;}
 
 .hov-card{transition:all .28s cubic-bezier(.2,.8,.2,1)}
 .hov-card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:var(--shadow)}
 
 .badge-free{
   display:inline-flex;align-items:center;gap:5px;
-  background:linear-gradient(120deg,var(--accent),var(--gold));
-  color:#fff!important;font-size:10.5px;font-weight:800;
-  padding:3px 9px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;
-  box-shadow:0 2px 10px rgba(244,80,30,.4);line-height:1.2;flex-shrink:0;
+  background:var(--accent);
+  color:#fff!important;font-size:10.5px;font-weight:600;
+  padding:3px 9px;border-radius:999px;
+  box-shadow:none;line-height:1.2;flex-shrink:0;
 }
 .banner-top-free{
-  background:linear-gradient(90deg,#15100b,#281d15 45%,#15100b);
-  border-bottom:1px solid rgba(244,80,30,.25);
-  color:#fdf6f0;font-size:13px;padding:9px 24px;position:relative;z-index:75;
+  background:#000;
+  border-bottom:1px solid rgba(216,58,0,.25);
+  color:#FFFFFF;font-size:13px;padding:9px 24px;position:relative;z-index:75;
 }
 
 /* Calculator specific styles */
@@ -143,14 +130,14 @@ a{text-decoration:none;color:inherit}
 }
 .step-num{
   width:36px;height:36px;border-radius:12px;background:var(--lav);color:#fff;
-  display:grid;place-items:center;font-family:var(--display);font-size:18px;font-weight:800;flex-shrink:0;box-shadow:0 6px 14px rgba(15,118,110,.35);
+  display:grid;place-items:center;font-family:var(--display);font-size:18px;font-weight:600;flex-shrink:0;box-shadow:0 6px 14px rgba(0,0,0,.35);
 }
 .calc-modes{
   display:inline-flex;background:var(--paper);border:1px solid var(--line-2);
   border-radius:999px;padding:4px;gap:6px;flex-wrap:wrap;
 }
 .calc-mode-btn{
-  font-family:var(--body);font-size:13px;font-weight:700;padding:8px 18px;
+  font-family:var(--body);font-size:13px;font-weight:600;padding:8px 18px;
   border-radius:999px;border:none;background:transparent;color:var(--ink-2);
   cursor:pointer;transition:all .2s ease;
 }
@@ -160,7 +147,7 @@ a{text-decoration:none;color:inherit}
 
 .calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .calc-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.calc-field label{font-size:13px;font-weight:700;color:var(--ink)}
+.calc-field label{font-size:13px;font-weight:600;color:var(--ink)}
 .calc-input,.calc-select{
   width:100%;min-width:0;box-sizing:border-box;font-family:var(--body);font-size:14.5px;font-weight:600;
   padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);
@@ -185,20 +172,20 @@ a{text-decoration:none;color:inherit}
 }
 .team-row-head{
   display:grid;grid-template-columns:minmax(140px,1.5fr) minmax(110px,1.2fr) minmax(100px,1fr) minmax(90px,.9fr) 36px;
-  gap:10px;padding:6px 14px;font-size:11.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;
+  gap:10px;padding:6px 14px;font-size:11.5px;font-weight:600;color:var(--ink-3);
 }
 .btn-del{
   width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);
   background:transparent;color:var(--ink-3);cursor:pointer;display:grid;
   place-items:center;font-size:18px;line-height:1;transition:all .2s ease;
 }
-.btn-del:hover{color:#e0340e;border-color:#e0340e;background:rgba(224,52,14,.08)}
+.btn-del:hover{color:#D83A00;border-color:#D83A00;background:rgba(216,58,0,.08)}
 .btn-add{
-  font-family:var(--body);font-size:13.5px;font-weight:700;color:var(--lav);
-  background:var(--lav-soft);border:1px solid rgba(15,118,110,.3);
+  font-family:var(--body);font-size:13.5px;font-weight:600;color:var(--lav);
+  background:var(--lav-soft);border:1px solid rgba(0,0,0,.3);
   padding:10px 18px;border-radius:12px;cursor:pointer;transition:all .2s ease;
 }
-.btn-add:hover{background:rgba(15,118,110,.22);transform:translateY(-1px)}
+.btn-add:hover{background:rgba(0,0,0,.22);transform:translateY(-1px)}
 
 /* Results */
 .result-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
@@ -207,30 +194,30 @@ a{text-decoration:none;color:inherit}
   display:flex;flex-direction:column;gap:6px;position:relative;
 }
 .res-card.hero{
-  background:linear-gradient(135deg,rgba(15,155,108,.16),var(--paper));border-color:var(--ok);
+  background:var(--paper);border-color:var(--ok);
 }
-.res-card .res-k{font-size:12.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
-.res-card .res-v{font-family:var(--display);font-size:32px;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.res-card .res-k{font-size:12.5px;font-weight:600;color:var(--ink-3);}
+.res-card .res-v{font-family:var(--display);font-size:32px;font-weight:600;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
 .res-card.hero .res-v{color:var(--ok)}
 .res-card .res-n{font-size:12px;color:var(--ink-2);margin-top:4px;line-height:1.4}
 
 .calc-table-wrap{overflow-x:auto;margin:18px 0;border-radius:14px;border:1px solid var(--line-2)}
 .calc-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
-.calc-table th{background:var(--paper);padding:12px 14px;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
+.calc-table th{background:var(--paper);padding:12px 14px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
 .calc-table th:first-child,.calc-table td:first-child{text-align:left}
 .calc-table td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
-.calc-table tfoot td{font-weight:800;background:var(--paper);border-top:2px solid var(--line-2)}
+.calc-table tfoot td{font-weight:600;background:var(--paper);border-top:2px solid var(--line-2)}
 
 .calc-aviso{
   display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:14px;
   font-size:13px;line-height:1.5;margin-top:12px;
 }
-.calc-aviso.info{background:var(--lav-soft);border:1px solid rgba(15,118,110,.3);color:var(--ink)}
-.calc-aviso.warn{background:rgba(224,52,14,.08);border:1px solid rgba(224,52,14,.3);color:var(--ink)}
+.calc-aviso.info{background:var(--lav-soft);border:1px solid rgba(0,0,0,.3);color:var(--ink)}
+.calc-aviso.warn{background:rgba(216,58,0,.08);border:1px solid rgba(216,58,0,.3);color:var(--ink)}
 
 /* FAQ */
 .cc-faq{border-top:1px solid var(--line);padding:14px 0}
-.cc-faq summary{font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.cc-faq summary{font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .cc-faq summary::-webkit-details-marker{display:none}
 .cc-faq-body{padding:10px 0 6px;font-size:14px;color:var(--ink-2);line-height:1.6}
 
@@ -265,7 +252,7 @@ a{text-decoration:none;color:inherit}
 }
 [data-navlinks] a.active{
   color:var(--accent)!important;
-  font-weight:700!important;
+  font-weight:600!important;
   background:var(--accent-soft);
 }
 
@@ -287,13 +274,13 @@ a{text-decoration:none;color:inherit}
 #navLogin:hover{
   color:var(--ink)!important;
   background:var(--accent-soft)!important;
-  border-color:rgba(244,80,30,.25)!important;
+  border-color:rgba(216,58,0,.25)!important;
 }
 #navDemo{
   padding:8px 16px!important;
   border-radius:11px!important;
   font-size:13px!important;
-  font-weight:700!important;
+  font-weight:600!important;
   display:inline-flex!important;
   align-items:center!important;
   gap:7px!important;
@@ -301,14 +288,14 @@ a{text-decoration:none;color:inherit}
   flex-shrink:0!important;
   text-decoration:none!important;
   cursor:pointer!important;
-  background:linear-gradient(120deg,var(--accent),var(--accent-hi))!important;
+  background:var(--accent)!important;
   color:#fff!important;
-  box-shadow:0 8px 20px -6px rgba(244,80,30,.55),0 0 0 1px rgba(255,255,255,.2) inset!important;
+  box-shadow:none;
   transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease!important;
 }
 #navDemo:hover{
   transform:translateY(-2px)!important;
-  box-shadow:0 14px 28px -6px rgba(244,80,30,.7),0 0 0 1px rgba(255,255,255,.3) inset!important;
+  box-shadow:none;
   color:#fff!important;
 }
 #navDemo .nav-badge-pill{
@@ -316,9 +303,9 @@ a{text-decoration:none;color:inherit}
   padding:2px 7px;
   border-radius:5px;
   font-size:10px;
-  font-weight:800;
-  letter-spacing:.04em;
-  text-transform:uppercase;
+  font-weight:600;
+  
+  
   color:#fff;
 }
 
@@ -374,7 +361,7 @@ body.mnav-open .mnav-toggle span{background:transparent}
 body.mnav-open .mnav-toggle span::before{transform:translateY(6px) rotate(45deg)}
 body.mnav-open .mnav-toggle span::after{transform:translateY(-6px) rotate(-45deg)}
 body.mnav-open{overflow:hidden}
-.mnav-scrim{position:fixed;inset:0;z-index:90;background:rgba(21,16,11,.45);opacity:0;pointer-events:none;
+.mnav-scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
   transition:opacity .35s cubic-bezier(.16,1,.3,1)}
 body[data-theme="dark"] .mnav-scrim{background:rgba(0,0,0,.6)}
 body.mnav-open .mnav-scrim{opacity:1;pointer-events:auto}
@@ -382,7 +369,7 @@ body.mnav-open .mnav-scrim{opacity:1;pointer-events:auto}
   position:fixed;top:0;right:0;z-index:95;height:100vh;height:100dvh;width:min(87vw,340px);
   display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 70px);
   background:var(--paper-2);border-left:1px solid var(--line);
-  box-shadow:-30px 0 64px -26px rgba(21,16,11,.35);
+  box-shadow:-30px 0 64px -26px rgba(0,0,0,.35);
   transform:translateX(100%);transition:transform .42s cubic-bezier(.16,1,.3,1);will-change:transform;overflow:hidden;
 }
 body.mnav-open .mnav-panel{transform:none}
@@ -392,7 +379,7 @@ body.mnav-open .mnav-panel{transform:none}
   color:var(--ink-2);border:1px solid transparent;text-decoration:none;opacity:0;transform:translateX(14px);
   transition:color .2s ease,background .2s ease,border-color .2s ease,opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);
 }
-.mnav-links a.active{color:var(--accent);background:var(--accent-soft);font-weight:700}
+.mnav-links a.active{color:var(--accent);background:var(--accent-soft);font-weight:600}
 .mnav-links a:hover,.mnav-links a:active{color:var(--ink);background:var(--accent-soft)}
 .mnav-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body.mnav-open .mnav-links a{opacity:1;transform:none}
@@ -410,9 +397,9 @@ body.mnav-open .mnav-links a:nth-child(7){transition-delay:.25s}
 }
 .mnav-foot .mnav-login:hover{color:var(--ink);border-color:var(--accent);background:var(--accent-soft)}
 .mnav-foot .mnav-cta{
-  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;text-align:center;font-size:15px;font-weight:700;
-  color:#fff;padding:13px;border-radius:11px;background:linear-gradient(120deg,var(--accent),var(--accent-hi));
-  box-shadow:0 8px 20px -6px rgba(244,80,30,.55);text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;text-align:center;font-size:15px;font-weight:600;
+  color:#fff;padding:13px;border-radius:11px;background:var(--accent);
+  box-shadow:none;text-decoration:none;
 }
 .mnav-theme{
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:13.5px;font-weight:600;
@@ -429,7 +416,7 @@ body.mnav-open .mnav-links a:nth-child(7){transition-delay:.25s}
 <div class="banner-top-free">
 <div class="banner-top-free-in" style="max-width:1220px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
 <span style="font-size:13px;color:rgba(255,255,255,.9)">¿Buscas cita en una barbería o salón?</span>
-<a href="/salones.html" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--accent-hi);text-decoration:none;font-size:13px">
+<a href="/salones.html" style="display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--accent-hi);text-decoration:none;font-size:13px">
 Explorar directorio de salones Mecha →
 </a>
 </div>
@@ -439,26 +426,16 @@ Explorar directorio de salones Mecha →
 <nav style="position:sticky;top:0;z-index:70;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);background:color-mix(in srgb,var(--paper) 84%,transparent);border-bottom:1px solid var(--line)">
 <div style="max-width:1220px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box">
 <a href="/index.html" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;flex-shrink:0">
-<svg viewBox="0 0 40 40" style="width:32px;height:32px;flex-shrink:0" aria-hidden="true">
-  <defs>
-    <linearGradient id="mGradNavCalc" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#e0340e"/>
-      <stop offset="0.5" stop-color="#ff7a2e"/>
-      <stop offset="1" stop-color="#ffcf4a"/>
-    </linearGradient>
-  </defs>
-  <path d="M22.5 3.5c-1 5.5 2.5 8 3 12.5.4 3.4-1.8 5.6-4.2 5.6-2 0-3.3-1.4-3.3-3.3 0-1.6 1-2.8 1-4.4-3.2 2-6.5 5.6-6.5 11.2a9.5 9.5 0 0 0 19 .3c0-6.4-4.6-10.4-7-16.2-.6-1.5-1.2-3.4-2-5.7Z" fill="url(#mGradNavCalc)"/>
-  <path d="M21.8 22.5c-.4 2.6-2.6 3.8-2.4 6.2.15 1.9 1.5 3.1 3.1 3.1 1.9 0 3.3-1.4 3.3-3.4 0-2.8-2-4.3-4-5.9Z" fill="#fff" opacity="0.95"/>
-</svg>
-<span style="font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.04em">Mecha<span style="color:var(--accent)">.</span></span>
-<span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line-2);padding:2px 5px;border-radius:5px;font-weight:700">OS</span>
+<svg viewBox="0 0 64 64" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 60V27C7 15 14 8 22 8c6 0 10 3 12 8 3-5 7-8 13-8 7 0 11 5 11 13 0 14-7 23-9 39-5-14-3-26 0-36 1-5 0-8-4-8-5 0-9 5-9 12v32H25V30c0-7-2-11-6-11-4 0-7 4-7 9v32Z"/></svg>
+<span style="font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.04em">Mecha</span>
+<span style="font-size:9px;letter-spacing:1.5px;color:var(--ink-2);border:1px solid var(--line-2);padding:2px 5px;border-radius:5px;font-weight:600">OS</span>
 </a>
 <div data-navlinks>
-<a href="/index.html#gestion">Gestión</a>
-<a href="/index.html#equipo">Equipo</a>
-<a href="/index.html#todo">Todo en uno</a>
-<a href="/demo.html"><span style="font-size:12px">▶</span>Demo</a>
-<a href="/calculadora-comisiones.html" class="active" aria-current="page"><span style="font-size:13px">🧮</span>Comisiones</a>
+<a href="/#agenda">Agenda</a>
+<a href="/#recepcionista">Recepcionista</a>
+<a href="/#todo">Todo lo demás</a>
+<a href="/demo.html"><span style="font-size:12px"></span>Demo</a>
+<a href="/calculadora-comisiones.html" class="active" aria-current="page"><span style="font-size:13px"></span>Comisiones</a>
 <a href="/especificaciones.html">Especificaciones</a>
 <a href="/index.html#precios">Precios</a>
 <a href="/index.html#contacto">Contacto</a>
@@ -483,11 +460,11 @@ Explorar directorio de salones Mecha →
 <div class="mnav-scrim" id="mnavScrim"></div>
 <div class="mnav-panel" id="mnavPanel" role="dialog" aria-modal="true" aria-label="Menú de navegación">
 <nav class="mnav-links" aria-label="Secciones">
-<a href="/index.html#gestion">Gestión</a>
-<a href="/index.html#equipo">Equipo</a>
-<a href="/index.html#todo">Todo en uno</a>
-<a href="/demo.html"><span style="font-size:13px">▶</span>Demo</a>
-<a href="/calculadora-comisiones.html" class="active" aria-current="page"><span style="font-size:14px">🧮</span>Comisiones</a>
+<a href="/#agenda">Agenda</a>
+<a href="/#recepcionista">Recepcionista</a>
+<a href="/#todo">Todo lo demás</a>
+<a href="/demo.html"><span style="font-size:13px"></span>Demo</a>
+<a href="/calculadora-comisiones.html" class="active" aria-current="page"><span style="font-size:14px"></span>Comisiones</a>
 <a href="/especificaciones.html">Especificaciones</a>
 <a href="/index.html#precios">Precios</a>
 <a href="/index.html#contacto">Contacto</a>
@@ -498,21 +475,21 @@ Explorar directorio de salones Mecha →
 Cambiar tema
 </button>
 <a href="/acceso.html" class="mnav-login">Iniciar sesión</a>
-<a href="/index.html#contacto" class="mnav-cta">🎁 1 Mes Gratis — Probar</a>
+<a href="/index.html#contacto" class="mnav-cta"> 1 Mes Gratis — Probar</a>
 </div>
 </div>
 
 <main id="top">
 
 <!-- HERO -->
-<section style="position:relative;overflow:hidden;padding:clamp(40px,5vw,70px) 26px clamp(24px,3vw,44px);background:radial-gradient(100% 70% at 50% 0%,var(--accent-soft),transparent 70%)">
+<section style="position:relative;overflow:hidden;padding:clamp(40px,5vw,70px) 26px clamp(24px,3vw,44px);background:#fff;">
 <div style="position:relative;max-width:1080px;margin:0 auto;text-align:center">
-<div style="display:inline-flex;align-items:center;gap:9px;background:var(--lav-soft);border:1px solid rgba(15,118,110,.3);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lav);margin-bottom:16px">
+<div style="display:inline-flex;align-items:center;gap:9px;background:var(--lav-soft);border:1px solid rgba(0,0,0,.3);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;color:var(--lav);margin-bottom:16px">
 <span style="width:7px;height:7px;border-radius:50%;background:var(--lav)"></span>
 Simulador Financiero Legal 2026 · 100% Gratuito
 </div>
-<h1 style="font-family:var(--display);font-weight:700;font-size:clamp(34px,4.8vw,60px);line-height:1.04;letter-spacing:-.035em;margin:0 0 16px">
-Calculadora de comisiones <br /><span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">para peluquerías y barberías</span>
+<h1 style="font-family:var(--display);font-weight:600;font-size:clamp(34px,4.8vw,60px);line-height:1.04;letter-spacing:-.035em;margin:0 0 16px">
+Calculadora de comisiones <br /><span class="fx-title-accent" style="font-family:var(--serif);font-style:normal;font-weight:400">para peluquerías y barberías</span>
 </h1>
 <p style="font-size:clamp(16.5px,1.5vw,21px);line-height:1.45;color:var(--ink-2);max-width:760px;margin:0 auto 24px">
 Pon lo que factura cada estilista o barbero y calcula al instante cuánto cobra, el coste real de empresa con la <b>cuota patronal de 2026 (32,15%)</b> y el <b>margen neto que le queda al salón</b>. Con el IVA bien quitado y aviso de salario mínimo legal.
@@ -547,7 +524,7 @@ Pon lo que factura cada estilista o barbero y calcula al instante cuánto cobra,
 <div class="calc-step-header">
 <span class="step-num">1</span>
 <div>
-<h2 style="font-family:var(--display);font-size:18px;font-weight:800;margin:0">Reglas de Retribución del Salón</h2>
+<h2 style="font-family:var(--display);font-size:18px;font-weight:600;margin:0">Reglas de Retribución del Salón</h2>
 <div style="font-size:12px;color:var(--ink-3)">Configura el porcentaje y gastos fijos</div>
 </div>
 </div>
@@ -583,7 +560,7 @@ Pon lo que factura cada estilista o barbero y calcula al instante cuánto cobra,
 
 <!-- Tramos -->
 <details style="margin-top:16px;border:1px solid var(--line-2);border-radius:14px;padding:14px;background:var(--paper)" id="advTramos" hidden>
-  <summary style="font-weight:700;font-size:13.5px;cursor:pointer;color:var(--lav)">⚡ Configurar tramos progresivos (estilo IRPF)</summary>
+  <summary style="font-weight:600;font-size:13.5px;cursor:pointer;color:var(--lav)">⚡ Configurar tramos progresivos (estilo IRPF)</summary>
   <div style="margin-top:12px">
     <p class="calc-hint" style="margin:0 0 10px">Cada porción factura a su tipo: ej. 25% hasta 2.000€ y 35% por el exceso. Deja el último vacío para "en adelante".</p>
     <div id="tramos" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -593,7 +570,7 @@ Pon lo que factura cada estilista o barbero y calcula al instante cuánto cobra,
 
 <!-- Ajustes legales -->
 <details style="margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:14px;background:var(--paper)">
-  <summary style="font-weight:700;font-size:13.5px;cursor:pointer;color:var(--ink-2)">⚙️ Parámetros legales Seguridad Social 2026</summary>
+  <summary style="font-weight:600;font-size:13.5px;cursor:pointer;color:var(--ink-2)">⚙️ Parámetros legales Seguridad Social 2026</summary>
   <div style="margin-top:12px;display:flex;flex-direction:column;gap:14px">
     <div class="calc-grid">
       <div class="calc-field">
@@ -633,7 +610,7 @@ Pon lo que factura cada estilista o barbero y calcula al instante cuánto cobra,
 <div class="calc-step-header">
 <span class="step-num">2</span>
 <div>
-<h2 style="font-family:var(--display);font-size:18px;font-weight:800;margin:0">Facturación de tu Equipo</h2>
+<h2 style="font-family:var(--display);font-size:18px;font-weight:600;margin:0">Facturación de tu Equipo</h2>
 <div style="font-size:12px;color:var(--ink-3)">Añade los profesionales de tu salón</div>
 </div>
 </div>
@@ -657,7 +634,7 @@ Pon lo que factura cada estilista o barbero y calcula al instante cuánto cobra,
 <div class="calc-step-header">
 <span class="step-num" style="background:var(--accent)">💺</span>
 <div>
-<h2 style="font-family:var(--display);font-size:18px;font-weight:800;margin:0">Alquiler de Sillón (Autónomo)</h2>
+<h2 style="font-family:var(--display);font-size:18px;font-weight:600;margin:0">Alquiler de Sillón (Autónomo)</h2>
 <div style="font-size:12px;color:var(--ink-3)">El profesional paga una cuota mensual fija por el puesto</div>
 </div>
 </div>
@@ -693,7 +670,7 @@ En este modelo no hay contrato laboral ni nómina: emites una factura de alquile
 <div class="calc-step-header">
 <span class="step-num" style="background:var(--ok)">3</span>
 <div>
-<h2 style="font-family:var(--display);font-size:18px;font-weight:800;margin:0">Desglose Financiero & Resultados</h2>
+<h2 style="font-family:var(--display);font-size:18px;font-weight:600;margin:0">Desglose Financiero & Resultados</h2>
 <div style="font-size:12px;color:var(--ink-3)">Impacto económico real en tu salón</div>
 </div>
 </div>
@@ -707,7 +684,7 @@ En este modelo no hay contrato laboral ni nómina: emites una factura de alquile
 <div id="avisos"></div>
 
 <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
-<h3 style="font-family:var(--display);font-size:15px;font-weight:800;margin:0 0 6px">¿Quieres este desglose en plantilla Excel / PDF?</h3>
+<h3 style="font-family:var(--display);font-size:15px;font-weight:600;margin:0 0 6px">¿Quieres este desglose en plantilla Excel / PDF?</h3>
 <p style="font-size:12.5px;color:var(--ink-3);margin:0 0 12px">Te enviamos el resumen y una plantilla lista para calcular las comisiones de cada mes en 1 clic.</p>
 <form id="leadForm" novalidate style="display:flex;flex-direction:column;gap:10px">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -715,7 +692,7 @@ En este modelo no hay contrato laboral ni nómina: emites una factura de alquile
     <input id="leadSalon" class="calc-input" type="text" placeholder="Nombre de tu salón" />
   </div>
   <input id="leadEmail" class="calc-input" type="email" placeholder="tu-email@ejemplo.com" required />
-  <button type="submit" class="btn-grad" id="leadBtn" style="padding:12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer">Enviar desglose a mi correo →</button>
+  <button type="submit" class="btn-grad" id="leadBtn" style="padding:12px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer">Enviar desglose a mi correo →</button>
   <div id="leadMsg" style="font-size:12px;text-align:center"></div>
 </form>
 </div>
@@ -733,8 +710,8 @@ En este modelo no hay contrato laboral ni nómina: emites una factura de alquile
 <section style="padding:40px 26px clamp(48px,6vw,88px);max-width:980px;margin:0 auto;border-top:1px solid var(--line)">
 <div style="margin-bottom:34px">
 <span class="badge-free" style="margin-bottom:12px">Guía Legal & Salarial</span>
-<h2 style="font-family:var(--display);font-size:clamp(26px,3.5vw,42px);font-weight:800;letter-spacing:-.03em;margin:0 0 14px">
-Cómo se calcula una comisión en peluquería, <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">paso a paso</span>
+<h2 style="font-family:var(--display);font-size:clamp(26px,3.5vw,42px);font-weight:600;letter-spacing:-.03em;margin:0 0 14px">
+Cómo se calcula una comisión en peluquería, <span class="fx-title-accent" style="font-family:var(--serif);font-style:normal;font-weight:400">paso a paso</span>
 </h2>
 <p style="font-size:16px;color:var(--ink-2);line-height:1.6">
 El error más común en salones de belleza es calcular porcentajes directamente sobre el importe del ticket. Repasamos los 3 pilares indispensables para proteger tu margen:
@@ -744,28 +721,28 @@ El error más común en salones de belleza es calcular porcentajes directamente 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:36px">
 <div class="calc-step" style="margin:0">
 <span style="font-size:24px;display:block;margin-bottom:8px">1️⃣</span>
-<h3 style="font-family:var(--display);font-size:16px;font-weight:800;margin:0 0 6px">1. Quita el 21% de IVA antes</h3>
+<h3 style="font-family:var(--display);font-size:16px;font-weight:600;margin:0 0 6px">1. Quita el 21% de IVA antes</h3>
 <p style="font-size:13.5px;color:var(--ink-2);line-height:1.5;margin:0">
 El IVA que cobras al cliente no es tuyo ni del profesional: se ingresa en la Agencia Tributaria. Si pagas el 30% sobre 24,20€ estás pagando 7,26€ en lugar de 6€ (la base real son 20€). En 8.000€ de facturación, ese error son <b>más de 420€ al mes tirados</b>.
 </p>
 </div>
 <div class="calc-step" style="margin:0">
 <span style="font-size:24px;display:block;margin-bottom:8px">2️⃣</span>
-<h3 style="font-family:var(--display);font-size:16px;font-weight:800;margin:0 0 6px">2. Las propinas van aparte</h3>
+<h3 style="font-family:var(--display);font-size:16px;font-weight:600;margin:0 0 6px">2. Las propinas van aparte</h3>
 <p style="font-size:13.5px;color:var(--ink-2);line-height:1.5;margin:0">
 La propina es gratificación del cliente a quien le atiende. No es facturación del salón y no debe engrosar la base comisionable, salvo que en el salón se acuerde por escrito un bote común.
 </p>
 </div>
 <div class="calc-step" style="margin:0">
 <span style="font-size:24px;display:block;margin-bottom:8px">3️⃣</span>
-<h3 style="font-family:var(--display);font-size:16px;font-weight:800;margin:0 0 6px">3. Cuota patronal (32,15%)</h3>
+<h3 style="font-family:var(--display);font-size:16px;font-weight:600;margin:0 0 6px">3. Cuota patronal (32,15%)</h3>
 <p style="font-size:13.5px;color:var(--ink-2);line-height:1.5;margin:0">
 Cada 1.000€ brutos le cuestan a la empresa <b>1.321,50€</b> sumando contingencias comunes (23,60%), desempleo (5,50%), accidentes de peluquería (1,50%), FOGASA, formación y MEI 2026.
 </p>
 </div>
 </div>
 
-<h3 style="font-family:var(--display);font-size:22px;font-weight:800;margin:30px 0 16px" id="faq">Preguntas Frecuentes</h3>
+<h3 style="font-family:var(--display);font-size:22px;font-weight:600;margin:30px 0 16px" id="faq">Preguntas Frecuentes</h3>
 <div style="border-bottom:1px solid var(--line)">
 <details class="cc-faq">
   <summary>¿Cuánto se suele pagar de comisión en una peluquería o barbería? <span style="color:var(--lav)">+</span></summary>
@@ -789,21 +766,21 @@ Cada 1.000€ brutos le cuestan a la empresa <b>1.321,50€</b> sumando continge
 
 <!-- CTA FINAL -->
 <section class="sec-dark" style="padding:clamp(48px,6vw,88px) 26px;position:relative;overflow:hidden">
-<div style="position:absolute;inset:-30%;pointer-events:none;opacity:.35;background:conic-gradient(from 90deg,transparent,rgba(244,80,30,.35),transparent 160deg,rgba(255,207,74,.25),transparent 300deg);filter:blur(70px);animation:mAurora 40s linear infinite"></div>
+
 <div style="position:relative;max-width:980px;margin:0 auto;text-align:center">
 <span class="badge-free" style="margin-bottom:14px">Todo en Automático</span>
-<h2 style="font-family:var(--display);font-size:clamp(30px,4vw,50px);font-weight:700;letter-spacing:-.03em;margin:0 0 14px;color:#fff">
-Deja de calcular comisiones <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">en hojas de Excel</span>
+<h2 style="font-family:var(--display);font-size:clamp(30px,4vw,50px);font-weight:600;letter-spacing:-.03em;margin:0 0 14px;color:#fff">
+Deja de calcular comisiones <span class="fx-title-accent" style="font-family:var(--serif);font-style:normal;font-weight:400">en hojas de Excel</span>
 </h2>
 <p style="font-size:17px;color:rgba(255,255,255,.85);max-width:640px;margin:0 auto 28px">
 Mecha lleva la agenda, el TPV, el control horario legal y calcula las comisiones de tu equipo al céntimo cada mes.
 </p>
 <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px">
-<a href="/index.html#contacto" class="btn-grad" style="padding:16px 30px;border-radius:13px;font-weight:700;font-size:16px">
-🎁 Empezar 1 mes gratis sin tarjeta
+<a href="/index.html#contacto" class="btn-grad" style="padding:16px 30px;border-radius:13px;font-weight:600;font-size:16px">
+ Empezar 1 mes gratis sin tarjeta
 </a>
 <a href="/demo.html" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:600;font-size:16px" onmouseover="this.style.background='rgba(255,255,255,.14)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">
-▶ Ver demo guiada
+ Ver demo guiada
 </a>
 </div>
 </div>
@@ -813,7 +790,7 @@ Mecha lleva la agenda, el TPV, el control horario legal y calcula las comisiones
 <footer class="sec-dark-footer" style="padding:44px 26px 36px">
 <div style="max-width:1080px;margin:0 auto">
 <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;font-size:13.5px">
-<span style="font-family:var(--display);font-weight:800;font-size:20px;color:#ffffff">Mecha<span style="color:var(--accent)">.</span></span>
+<span style="font-family:var(--display);font-weight:600;font-size:20px;color:#ffffff">Mecha</span>
 <div style="display:flex;flex-wrap:wrap;gap:18px">
 <a href="/index.html" style="color:rgba(255,255,255,.85)">Inicio</a>
 <a href="/demo.html" style="color:rgba(255,255,255,.85)">Probar software</a>
@@ -976,14 +953,14 @@ function calcularYPintar() {
 
   const filas = r.lineas.map((l) => `
     <tr>
-      <td style="font-weight:700">${esc(l.nombre)}</td>
+      <td style="font-weight:600">${esc(l.nombre)}</td>
       <td>${eur.format(l.facturacion)}</td>
       <td>${eur.format(l.baseSinIva)}</td>
       <td><b style="color:var(--ok)">${eur.format(l.comision)}</b></td>
       <td>${pct(l.porcentajeEfectivo)}</td>
       <td>${eur.format(l.fijo)}</td>
       <td><b>${eur.format(l.brutoTrabajador)}</b></td>
-      <td style="font-weight:700">${eur.format(l.costeEmpresa)}</td>
+      <td style="font-weight:600">${eur.format(l.costeEmpresa)}</td>
     </tr>`).join('');
 
   $('tablaWrap').innerHTML = r.lineas.length === 0 ? '' : `
@@ -1175,7 +1152,7 @@ $('leadForm').addEventListener('submit', async (e) => {
   const salon = $('leadSalon').value.trim();
 
   if (!nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    msg.style.color = '#e0340e';
+    msg.style.color = '#D83A00';
     msg.textContent = 'Indica tu nombre y un email válido.';
     return;
   }
@@ -1196,7 +1173,7 @@ $('leadForm').addEventListener('submit', async (e) => {
   btn.textContent = antes;
 
   if (res && res.error) {
-    msg.style.color = '#e0340e';
+    msg.style.color = '#D83A00';
     msg.textContent = 'No se ha podido enviar. Escríbenos a contacto@mechaa.es o por WhatsApp al +34 690 79 29 75.';
     return;
   }
@@ -1231,7 +1208,7 @@ function updateThemeIcons(){
   var isDark = document.body.getAttribute('data-theme') === 'dark';
   document.querySelectorAll('.theme-toggle-btn').forEach(function(btn){
     btn.innerHTML = isDark
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="#ffcf4a" stroke-width="2" style="width:17px;height:17px"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="#D83A00" stroke-width="2" style="width:17px;height:17px"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     btn.title = isDark ? 'Modo Oscuro activo (clic para modo Claro)' : 'Modo Claro activo (clic para modo Oscuro)';
   });
@@ -1301,7 +1278,7 @@ function syncLandingSession(session) {
     }
     if (navDemo) {
       navDemo.href = '/app';
-      navDemo.innerHTML = '<span style="background:rgba(255,255,255,.24);padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase">● Acceder</span>Entrar al software →';
+      navDemo.innerHTML = '<span style="background:rgba(255,255,255,.24);padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:600;">● Acceder</span>Entrar al software →';
     }
   }
 }
