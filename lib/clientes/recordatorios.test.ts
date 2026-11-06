@@ -1,6 +1,6 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { agregarCartera, enriquecer, type FilaCartera } from './cartera.ts';
-import { construirRecordatorios, resultadoContactos, totalRecordatorios } from './recordatorios.ts';
+import { construirRecordatorios, paraHoy, resultadoContactos, totalRecordatorios } from './recordatorios.ts';
 
 const HOY = new Date(2026, 10, 6, 11, 30);
 const vacia = agregarCartera([{
@@ -112,4 +112,11 @@ Deno.test('volvio quien vino o reservo despues de escribirle', () => {
     ],
   );
   assertEquals(r, { escritas: 4, volvieron: 2 });
+});
+
+Deno.test('para hoy solo cuenta lo que se puede hacer hoy', () => {
+  const muchas = Array.from({ length: 40 }, (_, i) => toca(`a${i}`, '2026-10-05'));
+  const cola = construirRecordatorios(muchas, HOY);
+  assertEquals(totalRecordatorios(cola), 40);
+  assertEquals(paraHoy(cola), 5);
 });

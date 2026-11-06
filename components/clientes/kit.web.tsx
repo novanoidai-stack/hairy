@@ -111,7 +111,9 @@ export function Hoja({ titulo, subtitulo, onCerrar, children, pie, ancha, bloque
   useEffect(() => {
     const previo = document.activeElement as HTMLElement | null;
     // El foco entra en la hoja para que el teclado y el lector de pantalla sigan el hilo.
-    const primero = caja.current?.querySelector<HTMLElement>('input, textarea, select');
+    // En el movil no: abriria el teclado y taparia media hoja.
+    const tactil = window.matchMedia?.('(pointer: coarse)').matches;
+    const primero = tactil ? null : caja.current?.querySelector<HTMLElement>('input:not([type="file"]), textarea');
     (primero ?? caja.current)?.focus();
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !bloqueo.current) { e.stopPropagation(); cerrar.current(); }

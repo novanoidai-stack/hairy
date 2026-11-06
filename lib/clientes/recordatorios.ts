@@ -108,6 +108,17 @@ export function totalRecordatorios(cola: Record<MotivoRecordatorio, Recordatorio
   return MOTIVOS.reduce((n, m) => n + cola[m.id].length, 0);
 }
 
+/** Cuantas se ensenan por motivo. */
+export const POR_MOTIVO = 5;
+
+/**
+ * Lo abarcable hoy. La demo tiene 228 clientas en cola: ese numero no invita a nada y no baja
+ * nunca, que es como se deja de mirar. Cinco de cada motivo se hacen en un rato.
+ */
+export function paraHoy(cola: Record<MotivoRecordatorio, Recordatorio[]>): number {
+  return MOTIVOS.reduce((n, m) => n + Math.min(cola[m.id].length, POR_MOTIVO), 0);
+}
+
 /**
  * Lo que dio de si escribir: cuantas de las contactadas han vuelto despues.
  * Es la cuenta que le dice al dueno si esto merece el rato que le dedica.

@@ -114,8 +114,8 @@ button.mc-fila:hover .mc-fila-valor small { color: var(--m-tinta-2); }
 
 /* Avisos */
 .mc-banda { padding: 12px 16px; border-radius: 12px; font-size: 15px; font-weight: 500; }
-.mc-banda small { display: block; font-size: 13px; font-weight: 400; margin-top: 1px; }
-.mc-banda-error { background: var(--mc-error); color: #fff; }
+.mc-banda small { display: block; font-size: 13px; font-weight: 400; margin-top: 1px; color: inherit; }
+.mc-banda-error, .mc-banda-error small { background: var(--mc-error); color: #fff; }
 .mc-banda-aviso { background: rgba(178,80,0,.1); color: var(--mc-aviso); }
 .mc-banda-bien { background: rgba(30,127,79,.1); color: var(--mc-bien); }
 .mc-banda-neutra { background: var(--m-superficie); color: var(--m-tinta); }
@@ -147,6 +147,8 @@ button.mc-fila:hover .mc-fila-valor small { color: var(--m-tinta-2); }
 .mc-campo > span, .mc-etiqueta { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
 .mc-campo > small { display: block; margin-top: 5px; font-size: 13px; color: var(--m-tinta-2); }
 .mc-entrada { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--m-superficie); outline: 0; font-size: 15px; }
+/* WebScrollbarStyles pone los input transparentes con !important. */
+input.mc-entrada, textarea.mc-entrada { background: var(--m-superficie) !important; }
 .mc-entrada:focus { box-shadow: 0 0 0 2px var(--m-acento); }
 .mc-entrada:focus-visible { outline: none; }
 .mc-entrada::placeholder { color: var(--m-tinta-3); }

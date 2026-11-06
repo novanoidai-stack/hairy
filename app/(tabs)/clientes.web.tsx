@@ -18,7 +18,7 @@ import { NavClientes } from '@/components/clientes/NavClientes.web';
 import { PanelHoy } from '@/components/clientes/PanelHoy.web';
 import { useCalendarRefresh } from '@/lib/calendarContext';
 import { contarFiltros, enriquecer, filtroDesdeUrl, type ClienteCartera, type FiltroId } from '@/lib/clientes/cartera';
-import { construirRecordatorios, totalRecordatorios } from '@/lib/clientes/recordatorios';
+import { construirRecordatorios, paraHoy } from '@/lib/clientes/recordatorios';
 import { useCartera } from '@/lib/datos/cartera';
 import { listarProfesionales, listarServicios } from '@/lib/datos/catalogo';
 import { useContactos } from '@/lib/datos/contactos';
@@ -78,7 +78,7 @@ function Pantalla() {
   const clientes = useMemo(() => (cartera.data?.filas ?? []).map((f) => enriquecer(f, hoy)), [cartera.data, hoy]);
   const conteos = useMemo(() => contarFiltros(clientes), [clientes]);
   const cola = useMemo(() => construirRecordatorios(clientes, hoy, contactos.data ?? []), [clientes, hoy, contactos.data]);
-  const totalCola = totalRecordatorios(cola);
+  const totalCola = paraHoy(cola);
 
   const nombres = useCallback((lista: { id: string; nombre: string }[] | undefined) => (id: string | null) => lista?.find((x) => x.id === id)?.nombre ?? null, []);
   const servicio = useMemo(() => nombres(servicios.data), [nombres, servicios.data]);

@@ -163,11 +163,11 @@ export function SeccionColor({ negocioId, clienteId, alergias, consienteIa, nomb
   const antiguas = reales.length === 0 ? formulasAntiguas((citas.data ?? []) as CitaFicha[]) : [];
   const { estado, prueba } = estadoPrueba(pruebas.data ?? []);
   const textoPrueba = {
-    sin_prueba: 'Sin prueba',
-    pendiente: `Pendiente desde el ${prueba ? fecha(prueba.solicitada_at) : ''}`,
-    negativa: `Negativa, ${prueba?.realizada_at ? fecha(prueba.realizada_at) : ''}`,
-    positiva: `Positiva, ${prueba?.realizada_at ? fecha(prueba.realizada_at) : ''}`,
-    no_concluyente: 'No concluyente',
+    sin_prueba: 'Sin prueba de alergia',
+    pendiente: `Alergia: pendiente desde el ${prueba ? fecha(prueba.solicitada_at) : ''}`,
+    negativa: `Alergia: negativa, ${prueba?.realizada_at ? fecha(prueba.realizada_at) : ''}`,
+    positiva: `Alergia: positiva, ${prueba?.realizada_at ? fecha(prueba.realizada_at) : ''}`,
+    no_concluyente: 'Alergia: no concluyente',
   }[estado];
 
   return (
@@ -216,7 +216,7 @@ export function SeccionColor({ negocioId, clienteId, alergias, consienteIa, nomb
         <Fila key={f.id} etiqueta={fecha(f.fecha)}>{formulaAntiguaEnUnaLinea(f) || 'Fórmula'}{f.resultado || f.notas ? <small>{[f.resultado, f.notas].filter(Boolean).join(' · ')}</small> : null}</Fila>
       ))}
 
-      <Fila etiqueta="Prueba de alergia" onClick={() => setHojaPrueba(true)}>
+      <Fila etiqueta="Prueba" onClick={() => setHojaPrueba(true)}>
         <span style={estado === 'positiva' ? { color: 'var(--mc-error)', fontWeight: 500 } : undefined}>{textoPrueba}</span>
       </Fila>
 

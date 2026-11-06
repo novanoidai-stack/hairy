@@ -4,14 +4,13 @@ import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { mensajeDeError } from '@/lib/errores';
 import { huecoTexto, type TipoMensaje } from '@/lib/clientes/mensajes';
-import { MOTIVOS, resultadoContactos, totalRecordatorios, type MotivoRecordatorio, type Recordatorio } from '@/lib/clientes/recordatorios';
+import { MOTIVOS, paraHoy, POR_MOTIVO, resultadoContactos, type MotivoRecordatorio, type Recordatorio } from '@/lib/clientes/recordatorios';
 import type { FiltroId } from '@/lib/clientes/cartera';
 import { borrarContacto, registrarContacto, type Contacto } from '@/lib/datos/contactos';
 import { useHueco } from '@/lib/datos/huecos';
 import type { PropuestaEscribir } from './hojas/EscribirHoja.web';
 import { Boton, Icono, Seccion, useTostada } from './kit.web';
 
-const POR_GRUPO = 5;
 const FILTRO: Partial<Record<MotivoRecordatorio, FiltroId>> = { le_toca: 'les_toca', se_va: 'se_van', cumple: 'cumple' };
 const TIPO: Record<MotivoRecordatorio, TipoMensaje> = { le_toca: 'le_toca', se_va: 'se_va', nueva: 'nueva', cumple: 'cumple' };
 
@@ -77,7 +76,7 @@ export function PanelHoy({ cola, contactos, cartera, negocioId, slug, servicio, 
   onFiltro: (f: FiltroId) => void;
   onVolver?: () => void;
 }) {
-  const total = totalRecordatorios(cola);
+  const total = paraHoy(cola);
   const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   const resultado = useMemo(() => resultadoContactos(contactos.filter((c) => c.canal !== 'ninguno'), cartera), [contactos, cartera]);
   return (
@@ -96,9 +95,9 @@ export function PanelHoy({ cola, contactos, cartera, negocioId, slug, servicio, 
             key={m.id}
             titulo={m.titulo}
             nota={lista.length}
-            acciones={filtro && lista.length > POR_GRUPO ? <button type="button" className="mc-enlace" onClick={() => onFiltro(filtro)}>Ver todas</button> : null}
+            acciones={filtro && lista.length > POR_MOTIVO ? <button type="button" className="mc-enlace" onClick={() => onFiltro(filtro)}>Ver todas</button> : null}
           >
-            {lista.slice(0, POR_GRUPO).map((r) => (
+            {lista.slice(0, POR_MOTIVO).map((r) => (
               <Fila key={r.cliente.id} r={r} negocioId={negocioId} slug={slug} servicio={servicio} profesional={profesional} onAbrir={onAbrir} onEscribir={onEscribir} />
             ))}
           </Seccion>
