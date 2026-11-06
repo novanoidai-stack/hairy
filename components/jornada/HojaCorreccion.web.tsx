@@ -1,6 +1,7 @@
 // Pedir una correccion del registro de jornada. Es la unica forma de cambiar un asiento: el
 // original no se borra, queda anulado y a la vista, y el nuevo apunta a el. Hace falta la
 // conformidad de las dos partes (art. 34.9 ET), y eso lo impone el servidor, no esta hoja.
+import './registro.css';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { Area, Boton, Campo, Entrada, Hoja, Segmento, Selector } from '@/components/numeros/kit.web';

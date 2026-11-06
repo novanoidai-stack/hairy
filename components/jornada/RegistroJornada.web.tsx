@@ -383,7 +383,8 @@ export function RegistroJornada({
           key={a.id}
           titulo={`${diaCorto(a.dia)} · ${a.hora.slice(0, 5)} · ${MARCA_LABEL[a.tipo] ?? a.tipo}`}
           detalle={conPersona ? `${a.profesional} · ${detalleAsiento(a)}` : detalleAsiento(a)}
-          valor={marcaAsiento(a)}
+          // Aqui no cabe una marca y Corregir a la vez, y una correccion ya lo dice en su origen.
+          valor={a.estado === 'anulado' ? marcaAsiento(a) : undefined}
           accion={a.estado !== 'anulado' && puedoPedir(a)
             ? <Boton tipo="quieto" compacto onClick={() => abrirCorreccion({ asiento: a })}>Corregir</Boton>
             : undefined}

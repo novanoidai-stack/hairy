@@ -2,6 +2,7 @@
    documento: quien, entrada, salida, pausas, total e incidencias, y lo raro salta a la vista. */
 .r-registro { display: flex; flex-direction: column; gap: 28px; font-family: var(--n-letra); color: var(--m-tinta); font-size: 15px; line-height: 1.45; letter-spacing: -.011em; }
 .r-registro * { box-sizing: border-box; }
+.r-registro > .n-seccion { margin-top: 8px; }
 .r-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
 .r-periodo { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
 .r-periodo-texto { min-width: 168px; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: -.014em; }
@@ -23,6 +24,11 @@
 .r-caso-acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .r-caso-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .r-pliegue-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+/* WebScrollbarStyles deja input y textarea transparentes con !important, y en una hoja blanca el
+   campo desaparece. Se repite aqui con la misma fuerza; lo suyo es llevarlo al kit. */
+.n-hoja .n-entrada, .n-hoja .n-area, .n-dialogo .n-entrada, .n-dialogo .n-area { background: var(--m-superficie) !important; }
+.n-hoja .n-entrada:focus, .n-hoja .n-area:focus, .n-dialogo .n-entrada:focus, .n-dialogo .n-area:focus { background: var(--m-fondo) !important; }
 
 @media (max-width: 767px) {
   .r-registro { gap: 24px; }
