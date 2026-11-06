@@ -1,0 +1,39 @@
+/* Mi jornada. El gesto de fichar manda: es lo primero que se ve y lo mas grande de la pantalla. */
+.j-gesto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px 40px; align-items: center; margin-bottom: 44px; padding-bottom: 32px; border-bottom: 1px solid var(--m-linea); }
+.j-datos { display: flex; gap: 40px; align-items: flex-end; min-width: 0; }
+.j-dato-etiqueta { font-size: 13px; color: var(--m-tinta-2); }
+.j-dato-valor { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.022em; font-variant-numeric: tabular-nums; color: var(--m-tinta); white-space: nowrap; }
+.j-estado { margin-top: 10px; font-size: 15px; color: var(--m-tinta-2); }
+.j-marcas { margin-top: 2px; font-size: 13px; color: var(--m-tinta-2); font-variant-numeric: tabular-nums; }
+.j-acciones { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.j-boton {
+  width: 100%; min-height: 76px; padding: 0 24px; border: 0; border-radius: 18px; background: var(--m-acento); color: #fff;
+  font: inherit; font-size: 21px; font-weight: 600; letter-spacing: -.018em; cursor: pointer;
+  transition: background .15s var(--m-curva), transform .15s var(--m-curva), opacity .15s var(--m-curva);
+}
+.j-boton:hover:not(:disabled) { background: var(--m-acento-encima); }
+.j-boton:active:not(:disabled) { transform: scale(.985); }
+.j-boton:disabled { opacity: .55; cursor: default; }
+.j-boton.calmo { background: var(--m-superficie); color: var(--m-tinta); }
+.j-boton.calmo:hover:not(:disabled) { background: #ececf0; }
+.j-modalidad { display: flex; justify-content: center; }
+.j-aviso { grid-column: 1 / -1; }
+
+.j-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; }
+.j-dos > .n-seccion { margin-top: 0; }
+.j-hora-cita { width: 46px; flex-shrink: 0; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
+.j-semana-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.j-nota { margin: 10px 0 0; font-size: 13px; color: var(--m-tinta-2); }
+.j-objetivo { padding: 12px 0; border-bottom: 1px solid var(--m-linea); }
+.j-objetivo-cabeza { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 15px; }
+.j-acciones-fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+@media (max-width: 767px) {
+  .j-gesto { grid-template-columns: minmax(0, 1fr); margin-bottom: 36px; padding-bottom: 26px; }
+  .j-datos { gap: 32px; }
+  .j-dos { grid-template-columns: minmax(0, 1fr); }
+  .j-dos > .n-seccion + .n-seccion { margin-top: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .j-boton { transition: none; }
+}
