@@ -48,7 +48,8 @@ import {
   type Reconocimiento,
 } from '@/lib/agenda/operacionesCita';
 import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
-import { Aviso, Boton, Forma, IconoAtras, IconoAviso, IconoCerrar, IconoMas, PanelLateral, Puerta } from '../controles.web';
+import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
+import { Aviso, Boton, Forma, IconoAtras, IconoAviso, IconoCerrar, IconoMas, PanelLateral } from '../controles.web';
 import { useCitaViva, type PropsInspector } from './useCitaViva';
 import {
   SeccionFicha,
@@ -438,7 +439,8 @@ export function Inspector(props: PropsInspector) {
 
   const alergia = alergiaQueImporta(cliente?.alergias);
   const inicio = new Date(cita.inicio);
-  const fechaTxt = inicio.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
+  const fechaLarga = inicio.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
+  const fechaTxt = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1);
   const total = totalMin(tiemposDeCita(cita));
   const precio = resumen && !cita.cobrada ? fmtEuros(resumen.totalCents + resumen.senalCents) : null;
   const detalles = [
@@ -460,7 +462,7 @@ export function Inspector(props: PropsInspector) {
   };
 
   const elementoPuerta = puerta && (
-    <Puerta rechazos={puerta.rechazos} avisos={puerta.avisos} etiquetaForzar={puerta.etiqueta} onVolver={() => setPuerta(null)} onForzar={puerta.seguir} />
+    <AvisosAgendaPanel rechazos={puerta.rechazos} avisos={puerta.avisos} etiquetaForzar={puerta.etiqueta} onCancelar={() => setPuerta(null)} onForzar={puerta.seguir} />
   );
 
   const cerrarPagina = () => {
@@ -650,7 +652,7 @@ export function Inspector(props: PropsInspector) {
               <h2 className="ci-titulo">{cliente?.nombre ?? 'Sin clienta'}</h2>
               <p className="ci-sub">{servicio?.nombre ?? 'Sin servicio'}</p>
               <p className="ci-meta" style={{ marginTop: 6 }}>
-                <span style={{ textTransform: 'capitalize' }}>{fechaTxt}</span> · {hhmm(cita.inicio)}–{hhmm(cita.fin)} · {textoDuracion(total)}
+                {fechaTxt} · {hhmm(cita.inicio)}–{hhmm(cita.fin)} · {textoDuracion(total)}
               </p>
               <p className="ci-meta">{[profesional?.nombre ?? 'Sin asignar', precio].filter(Boolean).join(' · ')}</p>
               {detalles.length > 0 && <p className="ci-nota" style={{ marginTop: 6 }}>{detalles.join(' · ')}</p>}

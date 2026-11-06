@@ -25,7 +25,7 @@ export interface EntradaHoras {
   intervaloMin?: number;
   /** La cita que se esta moviendo: no se estorba a si misma. */
   excluirId?: string;
-  /** Ajuste del salon. Sin el, el defecto: `reposo`. */
+  /** Ajuste del salon. Solo `nunca` cambia lo que se ofrece. */
   modo?: ModoSolapamiento;
 }
 

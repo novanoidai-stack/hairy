@@ -29,7 +29,7 @@ export const AJUSTES_POR_DEFECTO: AjustesAgenda = {
   mostrarFueraDeHorario: false,
   compactarVacias: false,
   pasoMin: 15,
-  solapamiento: 'reposo',
+  solapamiento: 'siempre',
   alertaReposo: false,
   alertaReposoUmbral: 3,
   retrasoGraceMin: 10,
@@ -75,8 +75,10 @@ function primerDia(v: unknown): PrimerDia {
   return v === 'dom' || v === 'domingo' || v === 0 ? 0 : 1;
 }
 
+// Sin clave, `siempre`: el salon pidio poder forzar un solape con un aviso fuerte y
+// quien nunca ha tocado el ajuste no puede perder esa opcion sin haberlo decidido.
 function solapamiento(v: unknown): Solapamiento {
-  return v === 'nunca' || v === 'siempre' ? v : 'reposo';
+  return v === 'nunca' || v === 'reposo' ? v : 'siempre';
 }
 
 export function leerAjustesAgenda(cfg: Record<string, unknown> | null | undefined): AjustesAgenda {

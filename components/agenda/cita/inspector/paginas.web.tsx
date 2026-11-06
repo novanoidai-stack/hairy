@@ -25,7 +25,8 @@ import {
   crearEslabon,
   type HuecoLiberado,
 } from '@/lib/agenda/operacionesCita';
-import { Aviso, Boton, Interruptor, Puerta } from '../controles.web';
+import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
+import { Aviso, Boton, Interruptor } from '../controles.web';
 import type { CitaViva, PropsInspector } from './useCitaViva';
 
 const dosCifras = (n: number) => String(n).padStart(2, '0');
@@ -495,7 +496,7 @@ export function PaginaEncadenar({ v, props, onVolver, onHecho }: Base) {
         ))}
       </div>
       {puerta && (
-        <Puerta rechazos={puerta.rechazos} avisos={puerta.avisos} etiquetaForzar="Añadir igualmente" onVolver={() => setPuerta(null)} onForzar={() => crear(true)} />
+        <AvisosAgendaPanel rechazos={puerta.rechazos} avisos={puerta.avisos} etiquetaForzar="Añadir igualmente" onCancelar={() => setPuerta(null)} onForzar={() => crear(true)} />
       )}
       {error && <Aviso tono="error">{error}</Aviso>}
       <div className="ci-puerta-botones" style={{ marginTop: 16 }}>

@@ -104,36 +104,6 @@ export function Pasos({
   );
 }
 
-// La puerta de la agenda: lo que el salon no permite y lo que se puede aceptar.
-// El boton grande es volver: pulsar sin leer no pisa nada.
-export function Puerta({
-  rechazos,
-  avisos,
-  etiquetaForzar,
-  onVolver,
-  onForzar,
-}: {
-  rechazos: string[];
-  avisos: string[];
-  etiquetaForzar: string;
-  onVolver: () => void;
-  onForzar: () => void;
-}) {
-  if (rechazos.length === 0 && avisos.length === 0) return null;
-  return (
-    <div className="ci-puerta" role="alert">
-      <ul>
-        {rechazos.map((m) => <li key={m} className="ci-aviso--error">{m}</li>)}
-        {avisos.map((m) => <li key={m} className="ci-aviso--aviso">{m}</li>)}
-      </ul>
-      <div className="ci-puerta-botones">
-        <Boton variante="secundario" onClick={onVolver} autoFocus>Volver</Boton>
-        {rechazos.length === 0 && <Boton variante="peligro" onClick={onForzar}>{etiquetaForzar}</Boton>}
-      </div>
-    </div>
-  );
-}
-
 const leerZoom = () => {
   if (typeof document === 'undefined') return 1;
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mecha-zoom')) || 1;

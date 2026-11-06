@@ -13,11 +13,12 @@
   color: var(--m-tinta);
   -webkit-font-smoothing: antialiased;
 }
-.ci *, .ci *::before, .ci *::after { box-sizing: border-box; }
-.ci button { background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; padding: 0; text-align: inherit; }
-.ci button:disabled { cursor: default; }
-.ci a { color: inherit; }
-.ci h2, .ci h3, .ci p { margin: 0; }
+/* :where deja la especificidad a cero: el reset no puede pisar a ninguna clase. */
+:where(.ci) *, :where(.ci) *::before, :where(.ci) *::after { box-sizing: border-box; }
+:where(.ci) :where(button) { background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; padding: 0; text-align: inherit; }
+:where(.ci) :where(button:disabled) { cursor: default; }
+:where(.ci) :where(a) { color: inherit; }
+:where(.ci) :where(h2, h3, p) { margin: 0; }
 
 /* --- Armazon ------------------------------------------------------------- */
 .ci-panel {
@@ -79,9 +80,12 @@
 .ci-aviso--error { color: var(--ci-error); }
 .ci-aviso--bien { color: var(--ci-bien); }
 .ci-aviso--info { color: var(--m-tinta-2); }
-.ci-puerta { padding: 12px; margin: 12px 0; border-radius: 12px; background: var(--m-superficie); }
-.ci-puerta ul { margin: 0 0 10px; padding: 0 0 0 16px; font-size: 13px; line-height: 1.4; }
+.ci-puerta { padding: 14px; margin: 12px 0; border-radius: 12px; background: rgba(215, 0, 21, .06); box-shadow: inset 0 0 0 1px rgba(215, 0, 21, .3); }
+.ci-puerta-titulo { font-size: 15px; font-weight: 600; color: var(--ci-error); }
+.ci-puerta ul { margin: 6px 0 12px; padding: 0 0 0 16px; font-size: 13px; line-height: 1.45; color: var(--m-tinta); }
 .ci-puerta li + li { margin-top: 4px; }
+.ci-forzar { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; font-size: 13px; font-weight: 500; text-align: center; color: var(--ci-error); box-shadow: inset 0 0 0 1px var(--ci-error); }
+.ci-forzar:hover { background: rgba(215, 0, 21, .06); }
 .ci-puerta-botones { display: flex; gap: 8px; }
 .ci-puerta-botones > * { flex: 1; }
 

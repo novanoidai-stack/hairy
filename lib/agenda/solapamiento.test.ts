@@ -19,11 +19,15 @@ const f = (x: CitaOcupante) => fasesDe(x as unknown as CitaRetraso);
 
 const TINTE = c('T', '10:00', '12:00', { fin_activa: iso('10:30'), fin_espera: iso('11:30') });
 
-Deno.test('el defecto es reposo, tambien con un valor raro', () => {
-  assertEquals(modoSolapamiento(null), 'reposo');
-  assertEquals(modoSolapamiento({}), 'reposo');
-  assertEquals(modoSolapamiento({ solapamiento: 'lo que sea' }), 'reposo');
+Deno.test('sin clave o con un valor raro, siempre: nadie pierde el poder forzar sin elegirlo', () => {
+  assertEquals(modoSolapamiento(null), 'siempre');
+  assertEquals(modoSolapamiento({}), 'siempre');
+  assertEquals(modoSolapamiento({ solapamiento: 'lo que sea' }), 'siempre');
+});
+
+Deno.test('lo que el salon elige expresamente manda', () => {
   assertEquals(modoSolapamiento({ solapamiento: 'nunca' }), 'nunca');
+  assertEquals(modoSolapamiento({ solapamiento: 'reposo' }), 'reposo');
   assertEquals(modoSolapamiento({ solapamiento: 'siempre' }), 'siempre');
 });
 

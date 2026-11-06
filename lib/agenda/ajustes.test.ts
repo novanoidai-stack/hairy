@@ -4,7 +4,7 @@ import { AJUSTES_POR_DEFECTO, leerAjustesAgenda, pasoDeSlot, vistaAlAbrir } from
 Deno.test('sin claves: los valores por defecto del inventario', () => {
   assertEquals(leerAjustesAgenda({}), AJUSTES_POR_DEFECTO);
   assertEquals(leerAjustesAgenda(null), AJUSTES_POR_DEFECTO);
-  assertEquals(AJUSTES_POR_DEFECTO.solapamiento, 'reposo');
+  assertEquals(AJUSTES_POR_DEFECTO.solapamiento, 'siempre');
   assertEquals(AJUSTES_POR_DEFECTO.pasoMin, 15);
   assertEquals(AJUSTES_POR_DEFECTO.compactarVacias, false);
   assertEquals(AJUSTES_POR_DEFECTO.mostrarFueraDeHorario, false);
@@ -54,7 +54,7 @@ Deno.test('los valores de la pantalla de ajustes se entienden', () => {
 
 Deno.test('un valor roto cae en el defecto, no revienta', () => {
   const a = leerAjustesAgenda({ solapamiento: 'quiza', retrasoGrace: 'mucho', noShowGrace: -3, defaultView: 42, alertaReposoUmbral: 0 });
-  assertEquals(a.solapamiento, 'reposo');
+  assertEquals(a.solapamiento, 'siempre');
   assertEquals(a.retrasoGraceMin, 10);
   assertEquals(a.noShowGraceMin, 15);
   assertEquals(a.vistaInicial, 'day');
