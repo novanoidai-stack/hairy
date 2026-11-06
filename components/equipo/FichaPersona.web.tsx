@@ -44,6 +44,8 @@ export function FichaPersona({ persona, datos, seccion, diaHorario, enLinea, vel
   mostrar: (texto: string, opciones?: { error?: boolean }) => void;
 }) {
   const [pantalla, setPantalla] = useState<Pantalla>({ p: 'ficha' });
+  // Al volver de crear o editar una ausencia hay que seguir viendo las ausencias, no el horario.
+  const [abierto, setAbierto] = useState<SeccionFicha>(seccion ?? 'horario');
   const [version, setVersion] = useState(0);
   const [baja, setBaja] = useState<null | { citas: number }>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -51,6 +53,7 @@ export function FichaPersona({ persona, datos, seccion, diaHorario, enLinea, vel
   const hoy = aFecha(new Date());
 
   useEffect(() => { setPantalla({ p: 'ficha' }); }, [persona.id]);
+  useEffect(() => { setAbierto(seccion ?? 'horario'); }, [persona.id, seccion]);
 
   const dia = useMemo(() => ({ horarios, cierres, salon }), [horarios, cierres, salon]);
   const estado = estadoDelDia(persona, hoy, { ...dia, bloqueos });
@@ -136,17 +139,18 @@ export function FichaPersona({ persona, datos, seccion, diaHorario, enLinea, vel
           <div className="eq-bloque"><Aviso tono="aviso" titulo="Sin horario" texto="Mientras no tenga horario, el portal no ofrece sus huecos." /></div>
         ) : null}
         <div data-demo="equipo-ficha">
-          <Pliegue titulo="Horario" abierto={seccion !== 'ausencias'}>
+          <Pliegue titulo="Horario" abierto={abierto !== 'ausencias'}>
             <HorarioPersona
               key={`${persona.id}-${version}-${diaHorario ?? ''}`} personaId={persona.id} horarios={horarios} salon={salon} diaInicial={diaHorario} puedeVerAjustes={puedeAjustes}
               onAjustes={() => onIr('/(tabs)/configuracion?tab=horarios')} onGuardado={hecho}
             />
           </Pliegue>
         </div>
-        <Pliegue titulo="Ausencias" abierto={seccion === 'ausencias'} nota={proxima ? `${etiquetaAusencia(proxima.tipo)} · ${textoRango(proxima.desde, proxima.hasta).toLowerCase()}` : undefined}>
+        <Pliegue titulo="Ausencias" abierto={abierto === 'ausencias'} nota={proxima ? `${etiquetaAusencia(proxima.tipo)} · ${textoRango(proxima.desde, proxima.hasta).toLowerCase()}` : undefined}>
           <AusenciasPersona
             persona={persona} negocioId={negocioId} dia={dia} version={version}
-            onNueva={(fecha) => setPantalla({ p: 'nueva', fecha })} onAbrir={(grupo) => setPantalla({ p: 'ausencia', grupo })}
+            onNueva={(fecha) => { setAbierto('ausencias'); setPantalla({ p: 'nueva', fecha }); }}
+            onAbrir={(grupo) => { setAbierto('ausencias'); setPantalla({ p: 'ausencia', grupo }); }}
           />
         </Pliegue>
         {verNumeros ? (

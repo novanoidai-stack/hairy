@@ -165,7 +165,7 @@ export default function EquipoWeb() {
       <Pagina ancho={vista === 'personas' ? undefined : 'ancho'}>
         <Cabecera
           titulo="Equipo" detalle={detalle} atras={atras}
-          acciones={<>{ayuda}{gestiona ? <Boton tipo="principal" icono="add" onClick={() => setAlta(true)}>Añadir profesional</Boton> : null}</>}
+          acciones={<>{ayuda}{gestiona ? <Boton tipo="principal" icono="add" onClick={() => { setAbierta(null); setAlta(true); }}>Añadir profesional</Boton> : null}</>}
         />
         <div data-demo="equipo-vistas">
           <Pestanas etiqueta="Secciones de Equipo" opciones={opciones} valor={vista} onCambio={(v) => { setVista(v); setAbierta(null); if (v !== 'horario') setHorarioInicial(null); }} />
