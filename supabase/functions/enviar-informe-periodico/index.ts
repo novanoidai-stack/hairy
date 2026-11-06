@@ -94,10 +94,10 @@ function madridHourAndDay(iso: string): { hour: number; day: number } {
 const PAGE_W = 595.28, PAGE_H = 841.89; // A4
 const L = 44, R = PAGE_W - 44;
 const BOTTOM = 46;
-const FUEGO = rgb(244 / 255, 80 / 255, 30 / 255);
-const INK = rgb(28 / 255, 24 / 255, 20 / 255);
-const GREY = rgb(115 / 255, 102 / 255, 88 / 255);
-const LINE = rgb(0.9, 0.87, 0.83);
+const FUEGO = rgb(216 / 255, 58 / 255, 0);
+const INK = rgb(29 / 255, 29 / 255, 31 / 255);
+const GREY = rgb(110 / 255, 110 / 255, 115 / 255);
+const LINE = rgb(0.9, 0.9, 0.91);
 
 type Ctx = { doc: PDFDocument; font: PDFFont; bold: PDFFont; page: PDFPage; y: number };
 
