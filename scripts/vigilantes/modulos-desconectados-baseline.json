@@ -40,7 +40,6 @@
     "lib/security/sanitizadorCliente.ts": "BORRAR, mismo motivo. Escapar HTML en el cliente no es un limite de seguridad; React ya escapa al pintar y el limite de verdad esta en el servidor. Si se quiere validar el telefono en E.164, eso es validacion de formulario y va donde esta el formulario.",
 
     "components/agenda/optimizacionTouchAgenda.ts": "TRIAR. Probable duplicado de useResponsive() (lib/hooks/useResponsive.ts), que es la via oficial segun el CLAUDE.md.",
-    "components/portal/optimizacionTouchPortal.ts": "TRIAR. La misma sospecha que su gemelo de agenda, pero el portal lo ve una clienta desde su movil y ahi el movil-primero SI importa de verdad: comprobar que useResponsive() cubre el caso tactil del portal antes de borrarlo.",
     "components/marketplace/tarjetaSalonResponsive.ts": "TRIAR. El marketplace funciona y tiene sus e2e; comprobar si esto duplica lo que ya pinta.",
     "lib/marketplace/rankingMarketplace.ts": "TRIAR. salones_externos tiene 2.388 filas y el marketplace esta al 95%: ver si el ranking real ya se calcula en otro sitio.",
     "lib/agenda/bonificacionReasignacion.ts": "TRIAR. Suena a incentivo por aceptar un hueco reasignado. Decidir si es producto antes de nada.",

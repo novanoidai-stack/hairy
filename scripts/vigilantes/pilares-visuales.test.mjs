@@ -5,6 +5,16 @@ import path from 'node:path';
 import { RAIZ } from './nucleo.mjs';
 import { TIPOS } from './errores-tragados.mjs';
 
+// El portal ya no pone sus estilos en linea: los objetivos tactiles se comprueban en su CSS.
+function alturaMinima(css, selector) {
+  const m = new RegExp(`(^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css);
+  assert.ok(m, `Falta la regla ${selector} en estilos.css`);
+  const alto = /(?:min-)?height:\s*(\d+)px/.exec(m[2]);
+  assert.ok(alto, `${selector} no declara altura`);
+  return Number(alto[1]);
+}
+const OBJETIVOS_TACTILES = ['.boton', '.boton-enlace', '.boton-icono', '.hora', '.fila', '.dia', '.pildora', '.estrella-boton', '.casilla', '.salon-info', '.enlace-espera'];
+
 // ---------------------------------------------------------------------------
 // PILAR 1: LANDING, SEO ESTRUCTURADO, CLAIMS LEGALES Y RESPONSIVE
 // ---------------------------------------------------------------------------
@@ -93,63 +103,34 @@ test('Pilar 1 — Responsividad y Viewports: tests/landing.spec.ts cubre la matr
   assert.ok(landingSpec.includes('modal-open'), 'Debe validar scroll-locking al abrir modales');
 });
 
-test('Pilar 1 — Accesibilidad: Paleta y tokens en lib/portalTokens.ts cumplen ratio de contraste AA', () => {
-  const portalTokens = readFileSync(path.join(RAIZ, 'lib/portalTokens.ts'), 'utf8');
-  assert.ok(portalTokens.includes("bg: '#f6f1ea'"));
-  assert.ok(portalTokens.includes("text: '#1c1814'"));
-  assert.ok(portalTokens.includes("primaryHi: '#c0260a'"));
-  assert.ok(portalTokens.includes("danger: '#e23b34'"));
-  assert.ok(portalTokens.includes("success: '#0f9d6b'"));
+test('Pilar 1 — Accesibilidad: Paleta y tokens del portal son los de LENGUAJE.md', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  assert.ok(css.includes('--fondo: #ffffff'));
+  assert.ok(css.includes('--tinta: #1d1d1f'));
+  assert.ok(css.includes('--tinta-2: #6e6e73'));
+  assert.ok(css.includes('--error: #d70015'));
+  assert.ok(css.includes('--bien: #1e7f4f'));
 });
 
 // ---------------------------------------------------------------------------
 // PILAR 2: PORTAL DE RESERVAS, CHECKOUT, TOUCH TARGETS Y CONCURRENCIA
 // ---------------------------------------------------------------------------
 
-test('Pilar 2 — Touch Targets: Botones interactivos en app/r/[slug].web.tsx >= 44px', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
-
-  // 1. Botón volverAtras
-  assert.match(
-    portalCode,
-    /button onClick=\{volverAtras\} style=\{\{[\s\S]*?(?:minWidth:\s*44|width:\s*44)[\s\S]*?(?:minHeight:\s*44|height:\s*44)/,
-    'El botón volverAtras debe tener dimensiones mínimas de 44x44px'
-  );
-
-  // 2. Botón borrarBusqueda
-  assert.match(
-    portalCode,
-    /aria-label="Borrar búsqueda" style=\{\{[\s\S]*?(?:minWidth:\s*44|width:\s*44)[\s\S]*?(?:minHeight:\s*44|height:\s*44)/,
-    'El botón borrar búsqueda debe tener touch target mínimo de 44x44px'
-  );
-
-  // 3. Botón Cambiar servicio
-  assert.match(
-    portalCode,
-    /onClick=\{\(\) => setServicio\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/,
-    'El botón Cambiar servicio debe tener minHeight de 44px'
-  );
-
-  // 4. Botones de Slots
-  assert.match(
-    portalCode,
-    /onClick=\{\(\) => setSlotSel\(s\)\}[\s\S]*?minHeight:\s*44/,
-    'Los botones de selección de hora deben tener minHeight de 44px'
-  );
-
-  // 5. Botón Hacer otra reserva
-  assert.match(
-    portalCode,
-    /onClick=\{reiniciar\} style=\{\{[\s\S]*?minHeight:\s*44/,
-    'El botón Hacer otra reserva debe tener minHeight de 44px'
-  );
+test('Pilar 2 — Touch Targets: los controles del portal miden al menos 44 px', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  for (const selector of OBJETIVOS_TACTILES) {
+    assert.ok(alturaMinima(css, selector) >= 44, `${selector} debe medir al menos 44 px de alto`);
+  }
 });
 
 test('Pilar 2 — Reposos Químicos: Soporte Hueco Express en slots y confirmación', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
-  assert.ok(portalCode.includes('en_reposo'), 'El portal debe evaluar la propiedad en_reposo del slot');
-  assert.ok(portalCode.includes('reposo_disponible_min'), 'El portal debe indicar los minutos de reposo disponibles');
-  assert.ok(portalCode.includes('Hueco Express'), 'Debe etiquetar visualmente el slot como Hueco Express');
+  const selector = readFileSync(path.join(RAIZ, 'components/portal/SelectorHora.tsx'), 'utf8');
+  const flujo = readFileSync(path.join(RAIZ, 'components/portal/reserva/Reserva.tsx'), 'utf8');
+  const textos = readFileSync(path.join(RAIZ, 'lib/portalI18n.ts'), 'utf8');
+  assert.ok(selector.includes('en_reposo'), 'El portal debe evaluar la propiedad en_reposo del slot');
+  assert.ok(selector.includes('reposo_disponible_min'), 'El portal debe indicar los minutos de reposo disponibles');
+  assert.ok(flujo.includes('express_recap'), 'La cita elegida debe explicar el hueco de reposo');
+  assert.ok(textos.includes('Hueco Express'), 'Debe etiquetar visualmente el slot como Hueco Express');
 
   const portalSpec = readFileSync(path.join(RAIZ, 'tests/portal-reserva.spec.ts'), 'utf8');
   assert.ok(portalSpec.includes('en_reposo: true'), 'La suite Playwright debe probar slots en reposo químico');

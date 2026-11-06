@@ -1,0 +1,113 @@
+// Las paginas publicas no cargan la app de gestion (H-8.2). Era el problema mas caro del portal:
+// 969 KB de JavaScript comprimido y 10,9 s hasta la primera pregunta en un movil normal. Se arreglo
+// sacandolas a web/portal, y este vigilante existe porque eso se puede deshacer en silencio: basta
+// un import descuidado o una reescritura perdida en vercel.json, y nada se rompe, solo se hace lento.
+//
+// Mira cuatro cosas:
+//   1. Toda ruta publica se reescribe a su pagina ANTES del comodin de la app.
+//   2. La plantilla no lleva scripts ni estilos en linea (LENGUAJE.md: para poder quitar
+//      `unsafe-inline` de la CSP).
+//   3. En los textos no se nombra a Mecha: en el portal manda el salon.
+//   4. Si hay build, el peso no pasa del presupuesto y no lleva claves heredadas.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import path from 'node:path';
+import { RAIZ, leer, hallazgo } from './nucleo.mjs';
+
+export const RUTAS_PUBLICAS = {
+  '/app/r/:slug': 'reserva',
+  '/app/cita/:id': 'cita',
+  '/app/pago/:ref': 'pago',
+  '/app/pagar/:token': 'pagar',
+  '/app/presupuesto/:token': 'presupuesto',
+  '/app/contacto/:slug': 'contacto',
+  '/app/resena/:slug': 'resena',
+};
+
+// Lo que descarga la pagina de reserva antes de pintar, comprimido. Hoy: 35 KB de JS y 5 KB de CSS.
+export const PRESUPUESTO_JS_KB = 45;
+export const PRESUPUESTO_CSS_KB = 8;
+
+const PLANTILLA = 'components/portal/plantilla.html';
+const TEXTOS = 'lib/portalI18n.ts';
+
+export function comprobarReescrituras(vercel) {
+  const fallos = [];
+  const fuentes = vercel.rewrites.map((r) => r.source);
+  const comodin = fuentes.indexOf('/app/:path*');
+  for (const [ruta, pagina] of Object.entries(RUTAS_PUBLICAS)) {
+    const i = fuentes.indexOf(ruta);
+    if (i === -1) fallos.push(`${ruta} no se reescribe`);
+    else if (comodin !== -1 && i > comodin) fallos.push(`${ruta} va detras del comodin de la app`);
+    else if (vercel.rewrites[i].destination !== `/portal/${pagina}.html`) fallos.push(`${ruta} apunta a ${vercel.rewrites[i].destination}`);
+  }
+  return fallos;
+}
+
+export function comprobarPlantilla(html) {
+  const fallos = [];
+  if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) fallos.push('script en linea');
+  if (/\sstyle=/i.test(html) || /<style/i.test(html)) fallos.push('estilos en linea');
+  if (/\bmecha\b/i.test(html)) fallos.push('nombra a Mecha');
+  return fallos;
+}
+
+// Lo que ve la clienta: claves del diccionario con el nombre de la marca dentro.
+export function textosConMarca(fuente) {
+  return fuente.split('\n').filter((l) => /^\s+\w+: ['"`].*\bmecha\b/i.test(l)).map((l) => l.trim());
+}
+
+export function pesoInicial(dir, html) {
+  const rutas = [...html.matchAll(/(?:src|href)="\/portal\/assets\/([^"]+\.(js|css))"/g)];
+  const kb = { js: 0, css: 0 };
+  for (const [, fichero, tipo] of rutas) {
+    const ruta = path.join(dir, fichero);
+    if (existsSync(ruta)) kb[tipo] += gzipSync(readFileSync(ruta)).length / 1024;
+  }
+  return kb;
+}
+
+async function ejecutar() {
+  const hallazgos = [];
+  const bloquear = (clave, titulo, detalle, fichero) =>
+    hallazgos.push(hallazgo({ clave: `portal-ligero/${clave}`, nivel: 'bloqueante', ambito: 'rendimiento', titulo, detalle, fichero }));
+
+  for (const fallo of comprobarReescrituras(JSON.parse(leer('vercel.json')))) {
+    bloquear(`reescritura:${fallo}`, `Ruta publica mal reescrita: ${fallo}`, 'Sin esta reescritura la clienta descarga la app de gestion entera. Revisa `rewrites` en vercel.json.', 'vercel.json');
+  }
+  for (const fallo of comprobarPlantilla(leer(PLANTILLA))) {
+    bloquear(`plantilla:${fallo}`, `La plantilla de las paginas publicas tiene ${fallo}`, 'LENGUAJE.md: nada en linea, para poder quitar unsafe-inline de la CSP. Y en el portal manda el salon.', PLANTILLA);
+  }
+  for (const linea of textosConMarca(leer(TEXTOS))) {
+    bloquear(`marca:${linea.slice(0, 40)}`, 'Un texto del portal nombra a Mecha', `«${linea}». En el portal manda el salon: Mecha desaparece.`, TEXTOS);
+  }
+
+  const dir = path.join(RAIZ, 'web/portal');
+  const pagina = path.join(dir, 'reserva.html');
+  if (!existsSync(pagina)) {
+    // Regla de la casa: quien afirma que hay build no puede salir en verde sin mirarlo.
+    if (process.env.VIGILAR_BUNDLE === '1') {
+      bloquear('sin-build', 'Se pidio mirar el build del portal y no existe', 'web/portal/reserva.html no esta. Ejecuta npm run build:web.', 'web/portal');
+    }
+    return hallazgos;
+  }
+  const kb = pesoInicial(path.join(dir, 'assets'), readFileSync(pagina, 'utf8'));
+  if (kb.js > PRESUPUESTO_JS_KB) bloquear('peso-js', `La reserva carga ${kb.js.toFixed(1)} KB de JS (tope ${PRESUPUESTO_JS_KB})`, 'Alguien ha metido algo pesado en el camino inicial. Cargalo bajo demanda o quitalo.', 'web/portal');
+  if (kb.css > PRESUPUESTO_CSS_KB) bloquear('peso-css', `La reserva carga ${kb.css.toFixed(1)} KB de CSS (tope ${PRESUPUESTO_CSS_KB})`, 'Revisa components/portal/estilos.css.', 'web/portal');
+  // Partida en dos para no ser ella misma un hallazgo del vigilante `claves`.
+  const cabeceraJwt = 'eyJhbGciOiJIUzI1NiIs' + 'InR5cCI6IkpXVCJ9';
+  for (const f of readdirSync(path.join(dir, 'assets'))) {
+    if (readFileSync(path.join(dir, 'assets', f), 'utf8').includes(cabeceraJwt)) {
+      bloquear(`clave:${f}`, `${f} lleva una clave heredada`, 'Las heredadas estan muertas: el portal daria 401. Revisa EXPO_PUBLIC_SUPABASE_ANON_KEY.', 'web/portal');
+    }
+  }
+  return hallazgos;
+}
+
+export default {
+  nombre: 'portal-ligero',
+  ambito: 'rendimiento',
+  descripcion: 'Las paginas publicas no cargan la app de gestion y siguen siendo del salon',
+  ejecutar,
+};

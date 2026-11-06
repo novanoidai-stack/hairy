@@ -164,6 +164,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .buscador .boton-icono { position: absolute; right: 3px; top: 3px; color: var(--tinta-2); }
 
 /* ------------------------------------------------------------- dia y hora */
+/* La tira llega hasta el borde de la pantalla: su contenedor tiene que abarcarla para no desbordar. */
+.selector-hora { margin-inline: calc(var(--lateral) * -1); padding-inline: var(--lateral); }
 .mes { font-size: 15px; color: var(--tinta-2); margin-top: 16px; }
 .tira-marco { position: relative; margin: 8px calc(var(--lateral) * -1) 0; }
 .tira {
@@ -356,6 +358,7 @@ details.plegable summary::-webkit-details-marker { display: none; }
   .fila:hover .fila-titulo { color: var(--acento-texto); }
   .hora:hover:not([aria-pressed="true"]) { background: #e8e8ed; }
   .dia:not(:disabled):not([aria-pressed="true"]):hover { background: #e8e8ed; }
+  .selector-hora { margin-inline: 0; padding-inline: 0; }
   .tira-marco { margin-left: 0; margin-right: 0; display: flex; align-items: center; gap: 4px; }
   .tira { flex: 1; padding: 0; min-width: 0; }
   .tira-flecha { display: inline-flex; flex: none; width: 44px; height: 72px; align-items: center; justify-content: center; color: var(--tinta-2); border-radius: 12px; }
