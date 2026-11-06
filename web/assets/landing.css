@@ -88,7 +88,7 @@
 .ag-horas .extra { display: none; }
 
 /* ================================================================== heroe y reposo: escena */
-.con-movimiento .ag-pin { position: relative; height: 620vh; height: 620svh; }
+.con-movimiento .ag-pin { position: relative; height: 520vh; height: 520svh; }
 .con-movimiento .ancla#agenda { position: absolute; top: 24%; }
 .con-movimiento .ag-escenario { position: sticky; top: var(--alto-barra); height: calc(100vh - var(--alto-barra)); height: calc(100svh - var(--alto-barra)); padding: 0; overflow: hidden; }
 .con-movimiento .ag-blanco { display: block; position: absolute; inset: 0; background: #fff; opacity: 0; }
@@ -175,7 +175,7 @@
 .tarifas b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tarifas .tarifas-nota { display: block; color: var(--tinta-2); font-size: 15px; }
 
-.con-movimiento .noche-pin { position: relative; height: 560vh; height: 560svh; }
+.con-movimiento .noche-pin { position: relative; height: 450vh; height: 450svh; }
 .con-movimiento .noche-escenario { position: sticky; top: var(--alto-barra); height: calc(100vh - var(--alto-barra)); height: calc(100svh - var(--alto-barra)); padding: 0; overflow: hidden; }
 .con-movimiento .noche-texto { transform-origin: 0 50%; will-change: transform; }
 .con-movimiento .reloj-min { height: .95em; overflow: hidden; }
@@ -230,7 +230,7 @@
 .pt-resumen b { display: block; font-weight: 600; font-size: 1.15em; }
 .pt-resumen span { color: #6E6E73; }
 
-.con-movimiento .portal-pin { position: relative; height: 480vh; height: 480svh; }
+.con-movimiento .portal-pin { position: relative; height: 400vh; height: 400svh; }
 .con-movimiento .portal-escenario { position: sticky; top: var(--alto-barra); height: calc(100vh - var(--alto-barra)); height: calc(100svh - var(--alto-barra)); padding: 0; overflow: hidden; }
 .con-movimiento .portal-preguntas { position: relative; height: 1.1em; }
 .con-movimiento .portal-preguntas li { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--tinta); opacity: 0; transform: translateY(.22em); transition: opacity var(--t-entrada) var(--curva), transform var(--t-entrada) var(--curva); }
@@ -262,7 +262,7 @@
 .senal-a .s-pend { display: none; }
 .senal-b { top: 124px; height: 112px; opacity: 0; }
 .senal-libre { position: absolute; left: 52px; right: 0; top: 124px; height: 112px; display: grid; place-items: center; color: var(--tinta-2); font-size: 15px; }
-.con-movimiento .senal-pin { position: relative; height: 340vh; height: 340svh; }
+.con-movimiento .senal-pin { position: relative; height: 290vh; height: 290svh; }
 .con-movimiento .senal-escenario { position: sticky; top: var(--alto-barra); height: calc(100vh - var(--alto-barra)); height: calc(100svh - var(--alto-barra)); padding: 0; align-content: center; }
 .con-movimiento .senal-frases .tramo { transition: opacity var(--t-entrada) var(--curva); opacity: .2; }
 .con-movimiento .senal-pin[data-paso="1"] .tramo:nth-child(1),
@@ -403,7 +403,7 @@
   /* En el movil no hay sitio para una linea mas: el cierre sustituye a la frase, en su mismo hueco. */
   .noche-texto { position: relative; width: 100%; }
   .con-movimiento .noche-cierre { position: absolute; left: 0; right: 0; bottom: 0; min-height: 2.5em; margin: 0; display: grid; place-items: center; background: #000; color: #F5F5F7; font-size: 21px; }
-  .con-movimiento .noche-pin { height: 520vh; height: 520svh; }
+  .con-movimiento .noche-pin { height: 430vh; height: 430svh; }
 
   .portal-escenario { grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: center; text-align: center; }
   .portal-texto { width: 100%; }
