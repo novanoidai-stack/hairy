@@ -107,7 +107,7 @@ function Preguntar({ id, nombre }: { id: string; nombre: string }) {
   );
 }
 
-export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesionales, cartera, migrada, contactos, onVolver, onEscribir, onAbrir, onBorrada, seccionFoco, refCabecera }: {
+export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesionales, cartera, migrada, contactos, onVolver, onEscribir, onAbrir, onBorrada, seccionFoco }: {
   cliente: ClienteCartera;
   negocioId: string;
   perfil: UserProfile | null | undefined;
@@ -121,7 +121,6 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
   onAbrir: (id: string) => void;
   onBorrada: () => void;
   seccionFoco?: string | null;
-  refCabecera?: (el: HTMLElement | null) => void;
 }) {
   const router = useRouter();
   const qc = useQueryClient();
@@ -167,6 +166,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
     clienteId: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email,
     tipo: c.cumpleEn === 0 ? 'cumple' : c.momento === 'se_va' || c.momento === 'dormida' ? 'se_va' : c.momento === 'le_toca' ? 'le_toca' : 'libre',
     servicio: servicioSuyo, profesional: profSuya,
+    servicioId: c.servicio_habitual_id ?? c.ultimo_servicio_id, profesionalId: c.profesional_habitual_id ?? c.ultimo_profesional_id,
   });
 
   async function reforzarAviso() {
@@ -215,7 +215,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
     <div className="mc-contenido" ref={raiz}>
       {onVolver ? <button type="button" className="mc-volver" onClick={onVolver}><Icono nombre="atras" /> Clientas</button> : null}
 
-      <div ref={refCabecera}>
+      <div id="ficha-cabecera">
         <div className="mc-ficha-cabeza">
           <Avatar nombre={c.nombre} tam={56} />
           <div className="mc-ficha-nombre">

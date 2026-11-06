@@ -2,7 +2,7 @@
 // abierta, a quien escribir hoy. En movil son dos paginas.
 //
 // La logica vive en lib/clientes/ (pura, con tests) y lib/datos/. Las piezas, en components/clientes/.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { withClientDataGate } from '@/components/PrivacyGateOverlay';
@@ -69,7 +69,15 @@ function Pantalla() {
   const [escribir, setEscribir] = useState<PropuestaEscribir | null>(null);
   const [manual, setManual] = useState(false);
   const [foco, setFoco] = useState<string | null>(null);
-  const [cabecera, setCabecera] = useState<HTMLElement | null>(null);
+  // El foco de la demo busca la seccion cada vez que mira: la ficha se monta despues de pedirlo.
+  const focoActual = useRef(foco);
+  focoActual.current = foco;
+  const objetivoDemo = useMemo(() => ({
+    get current() {
+      const f = focoActual.current;
+      return f ? document.getElementById(f === 'resumen' ? 'ficha-cabecera' : `ficha-${f}`) : null;
+    },
+  }), []);
 
   // Una cita hecha en la agenda cambia los numeros de la cartera.
   useEffect(() => { if (negocioId) void qc.invalidateQueries({ queryKey: ['clientes', negocioId, 'cartera'] }); }, [refreshTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -104,7 +112,7 @@ function Pantalla() {
     return () => window.removeEventListener('mecha-demo', alEvento);
   }, [clientes]);
 
-  useEffect(() => { if (foco === 'resumen' && cabecera) traerAlFoco(cabecera); }, [foco, cabecera]);
+  useEffect(() => { if (foco === 'resumen') traerAlFoco(document.getElementById('ficha-cabecera')); }, [foco, seleccionada]);
 
   // N nueva clienta. Esc cierra la ficha.
   useEffect(() => {
@@ -140,7 +148,6 @@ function Pantalla() {
       onAbrir={elegir}
       onBorrada={() => setSeleccionada(null)}
       seccionFoco={foco && foco !== 'resumen' ? foco : null}
-      refCabecera={setCabecera}
     />
   ) : negocioId && !cargando ? (
     <PanelHoy
@@ -213,7 +220,7 @@ function Pantalla() {
         {verDetalle ? <div className="mc-detalle">{detalle}</div> : null}
       </div>
 
-      <DemoSpotlight targetRef={{ current: foco === 'resumen' ? cabecera : (typeof document !== 'undefined' && foco ? document.getElementById(`ficha-${foco}`) : null) }} active={!!foco} label={foco ? ETIQUETA_DEMO[foco] ?? '' : ''} padding={12} radius={14} />
+      <DemoSpotlight targetRef={objetivoDemo} active={!!foco} label={foco ? ETIQUETA_DEMO[foco] ?? '' : ''} padding={12} radius={14} />
 
       {nueva && negocioId ? (
         <ClienteHoja cliente={null} negocioId={negocioId} cartera={clientes} migrada={migrada} onCerrar={() => setNueva(false)} onAbrir={(id) => { setNueva(false); elegir(id); }} onGuardada={(id) => { setNueva(false); elegir(id); avisar({ texto: 'Clienta creada' }); }} />

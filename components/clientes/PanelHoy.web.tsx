@@ -27,7 +27,7 @@ function Fila({ r, negocioId, slug, servicio, profesional, onAbrir, onEscribir }
   const qc = useQueryClient();
   const avisar = useTostada();
 
-  const base = { clienteId: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email, servicio: servicio(servicioId), profesional: profesional(profId) };
+  const base = { clienteId: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email, servicio: servicio(servicioId), profesional: profesional(profId), servicioId, profesionalId: profId };
 
   async function posponer() {
     const hasta = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);

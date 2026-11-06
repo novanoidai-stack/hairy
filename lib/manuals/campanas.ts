@@ -11,7 +11,7 @@ export const manualCampanas: ManualContent = {
     },
     {
       titulo: 'A quién',
-      texto: 'Filtra por días sin venir, visitas, ticket medio o etiqueta. El número de abajo se recalcula solo. Quien ha retirado su consentimiento para recibir ofertas no entra.',
+      texto: 'Filtra por días sin venir, visitas, ticket medio o etiqueta. El número de abajo se recalcula solo.',
     },
     {
       titulo: 'Poner en cola',

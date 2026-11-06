@@ -6,6 +6,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { enlaceWhatsapp, huecoTexto, textoMensaje, TIPOS_MENSAJE, type TipoMensaje } from '@/lib/clientes/mensajes';
 import { telefonoLegible } from '@/lib/clientes/telefono';
 import { registrarContacto, type Contacto } from '@/lib/datos/contactos';
+import { useHueco, useSlugPortal } from '@/lib/datos/huecos';
 import { useQueryClient } from '@tanstack/react-query';
 import { Boton, Campo, Hoja, useTostada } from '../kit.web';
 
@@ -17,6 +18,9 @@ export interface PropuestaEscribir {
   tipo: TipoMensaje;
   servicio?: string | null;
   profesional?: string | null;
+  /** Para buscarle un hueco si se elige ofrecerlo. */
+  servicioId?: string | null;
+  profesionalId?: string | null;
   hueco?: { inicio: string; profesional?: string | null } | null;
   recompensa?: string | null;
 }
@@ -25,14 +29,17 @@ export function EscribirHoja({ propuesta, salon, negocioId, onCerrar }: {
   propuesta: PropuestaEscribir; salon: string | null; negocioId: string; onCerrar: () => void;
 }) {
   const [tipo, setTipo] = useState<TipoMensaje>(propuesta.tipo);
+  const slug = useSlugPortal(negocioId);
+  const buscado = useHueco(tipo === 'hueco' && !propuesta.hueco ? slug.data : null, negocioId, propuesta.servicioId ?? null, propuesta.profesionalId ?? null);
+  const hueco = propuesta.hueco ?? (buscado.data ? { inicio: buscado.data.slot, profesional: buscado.data.profesional_nombre } : null);
   const datos = useMemo(() => ({
     nombre: propuesta.nombre,
     salon,
     servicio: propuesta.servicio,
-    profesional: propuesta.hueco?.profesional ?? propuesta.profesional,
-    hueco: propuesta.hueco ? huecoTexto(propuesta.hueco.inicio, new Date()) : null,
+    profesional: hueco?.profesional ?? propuesta.profesional,
+    hueco: hueco ? huecoTexto(hueco.inicio, new Date()) : null,
     recompensa: propuesta.recompensa,
-  }), [propuesta, salon]);
+  }), [propuesta, salon, hueco?.inicio, hueco?.profesional]);
   const [texto, setTexto] = useState(() => textoMensaje(propuesta.tipo, datos));
   const [error, setError] = useState('');
   const avisar = useTostada();
