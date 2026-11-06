@@ -1,4 +1,6 @@
 /* Mi jornada. El gesto de fichar manda: es lo primero que se ve y lo mas grande de la pantalla. */
+.j-cabeza .n-cabeza { flex-wrap: nowrap; align-items: flex-start; }
+.j-cabeza .n-cabeza-acciones { width: auto; flex-shrink: 0; }
 .j-gesto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px 40px; align-items: center; margin-bottom: 44px; padding-bottom: 32px; border-bottom: 1px solid var(--m-linea); }
 .j-datos { display: flex; gap: 40px; align-items: flex-end; min-width: 0; }
 .j-dato-etiqueta { font-size: 13px; color: var(--m-tinta-2); }

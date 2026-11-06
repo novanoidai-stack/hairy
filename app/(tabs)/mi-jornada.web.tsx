@@ -378,7 +378,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
 
   return (
     <Pagina>
-      <Cabecera
+      <div className="j-cabeza"><Cabecera
         atras={{ etiqueta: 'Salón', onPress: () => router.replace('/(tabs)/salon') }}
         titulo="Mi jornada"
         detalle={[resumen?.profesional.nombre, rolTexto].filter(Boolean).join(' · ') || undefined}
@@ -387,7 +387,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
             <Ionicons name="help-circle-outline" size={20} />
           </Boton>
         )}
-      />
+      /></div>
 
       {error ? <div style={{ marginBottom: 20 }}><Aviso tono="error" titulo="No se ha podido cargar" texto={error} acciones={<Enlace onClick={() => { void cargar(); }}>Reintentar</Enlace>} /></div> : null}
 
