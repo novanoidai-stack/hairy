@@ -24,7 +24,7 @@ function suelta(c: any, hora: string, otras: any[], extra: Partial<any> = {}) {
     franjas: extra.franjas ?? ([] as Franja[]),
     aperturaMs: ms('09:00'),
     cierreMs: ms('20:00'),
-    solapamiento: extra.solapamiento,
+    solapamiento: extra.solapamiento ?? 'reposo',
   });
 }
 

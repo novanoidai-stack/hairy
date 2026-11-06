@@ -17,10 +17,8 @@
 //   - Una cita con varios reposos se compara con todos sus tramos, no solo con el
 //     primero.
 //
-// El ajuste `solapamiento` decide hasta donde se puede pisar:
-//   nunca    una cita ocupa su bloque entero: ni encima de otra ni dentro de un reposo.
-//   reposo   dentro del reposo si, sobre el trabajo de otra no. Es lo normal.
-//   siempre  ademas se puede forzar, con aviso: el salon lo ha decidido asi.
+// Hasta donde se puede pisar lo decide el ajuste `solapamiento`, con la regla unica de
+// lib/agenda/solapamiento.ts: la misma al crear, mover y soltar.
 //
 // La comprobacion contra la BD justo antes de escribir sigue siendo del llamador
 // (pisaOtraCitaAlSoltar): esto decide con la foto local.
@@ -35,6 +33,7 @@ import {
   type Fases,
 } from '../retrasos.ts';
 import type { Solapamiento } from './ajustes.ts';
+import { ocupacionDe, veredictoSolape } from './solapamiento.ts';
 import { franjaEn, type Franja } from './franjas.ts';
 import { horaDe, minutosEnDia, MINUTO_MS } from './tiempo.ts';
 import { repososDeCita, type CitaConFases } from './reposos.ts';
@@ -106,20 +105,12 @@ function ocupantes<C extends CitaMovible>(citas: C[], profesionalId: string, cit
   );
 }
 
-// La ocupacion de una cita segun el ajuste: con `nunca` el reposo tambien cuenta.
-function ocupacionDe(c: CitaMovible, politica: Solapamiento): Fases {
-  const f = fasesDe(c as unknown as CitaRetraso);
-  return politica === 'nunca' ? { id: f.id, ini: f.ini, finA: f.fin, finE: f.fin, fin: f.fin } : f;
-}
-
-function chocaCon<C extends CitaMovible>(f: Fases, otras: C[], politica: Solapamiento): C | null {
-  return otras.find((o) => chocaActivaActiva(f, ocupacionDe(o, politica))) ?? null;
-}
+const fasesDeCita = (c: CitaMovible): Fases => fasesDe(c as unknown as CitaRetraso);
 
 // `reubicar` de lib/retrasos pierde las fases multiples: una cita con dos reposos
 // pasaria a compararse como si solo tuviera uno. Aqui se desplazan todas.
-function fasesEn(c: CitaMovible, inicioMs: number, politica: Solapamiento): Fases {
-  const f = ocupacionDe(c, politica);
+function fasesEn(c: CitaMovible, inicioMs: number): Fases {
+  const f = fasesDeCita(c);
   const d = inicioMs - f.ini;
   return {
     ...f,
@@ -129,6 +120,22 @@ function fasesEn(c: CitaMovible, inicioMs: number, politica: Solapamiento): Fase
     fin: f.fin + d,
     fasesMultiples: f.fasesMultiples?.map(([a, b]) => [a + d, b + d] as [number, number]),
   };
+}
+
+function cabeAhi(f: Fases, otras: CitaMovible[], politica: Solapamiento): boolean {
+  return veredictoSolape(politica, ocupacionDe(f, otras.map(fasesDeCita))).permitido;
+}
+
+/** La cita con la que choca: por el trabajo y, si no, por el tiempo (`nunca`). */
+function conQuienChoca<C extends CitaMovible>(f: Fases, otras: C[]): C | null {
+  return (
+    otras.find((o) => chocaActivaActiva(f, fasesDeCita(o))) ??
+    otras.find((o) => {
+      const x = fasesDeCita(o);
+      return f.ini < x.fin && x.ini < f.fin;
+    }) ??
+    null
+  );
 }
 
 /** Reposo de una cita del profesional destino que contiene ese instante. */
@@ -156,7 +163,7 @@ export function ajustarAlReposo<C extends CitaMovible>(
   instanteMs: number,
   citas: C[],
   profesionalId: string,
-  politica: Solapamiento = 'reposo',
+  politica: Solapamiento = 'siempre',
 ): number {
   if (politica === 'nunca') return instanteMs;
   const r = reposoEn(instanteMs, citas, profesionalId, cita.id);
@@ -203,42 +210,42 @@ export interface EntradaSuelta<C extends CitaMovible> {
 
 export function decidirSuelta<C extends CitaMovible>(e: EntradaSuelta<C>): DecisionSuelta {
   const { cita, profesionalId, dia, aperturaMs, cierreMs } = e;
-  const politica = e.solapamiento ?? 'reposo';
+  const politica = e.solapamiento ?? 'siempre';
   if (e.inicioMs === ms(cita.inicio) && profesionalId === cita.profesional_id) {
     return { tipo: 'sin_cambio' };
   }
 
   const otras = ocupantes(e.citas, profesionalId, cita.id);
   let col = colocarEn(cita, e.inicioMs);
-  let fases = fasesEn(cita, col.inicioMs, politica);
-  let choque = chocaCon(fases, otras, politica);
+  let fases = fasesEn(cita, col.inicioMs);
+  let cabe = cabeAhi(fases, otras, politica);
   let ajustada = false;
 
   // Choca, pero se ha soltado cerca del final de la cita anterior y justo despues
   // cabe entera: se pega ahi. Es lo que se queria y no merece un dialogo.
-  if (choque) {
+  if (!cabe) {
     const anterior = otras.find((c) => {
       const f = ms(c.fin);
       return f <= col.inicioMs + 25 * MINUTO_MS && f > col.inicioMs - 45 * MINUTO_MS;
     });
     if (anterior) {
       const pegada = colocarEn(cita, ms(anterior.fin));
-      const fasesPegada = fasesEn(cita, pegada.inicioMs, politica);
-      if (!chocaCon(fasesPegada, otras, politica) && pegada.finMs <= cierreMs) {
+      const fasesPegada = fasesEn(cita, pegada.inicioMs);
+      if (cabeAhi(fasesPegada, otras, politica) && pegada.finMs <= cierreMs) {
         col = pegada;
         fases = fasesPegada;
-        choque = null;
+        cabe = true;
         ajustada = true;
       }
     }
   }
 
-  if (choque) {
+  if (!cabe) {
     // Empieza dentro de un reposo y solo se pasa de el.
     const r = politica === 'nunca' ? null : reposoEn(col.inicioMs, e.citas, profesionalId, cita.id);
     const overflowMin = r ? Math.ceil((col.finActivaMs - r.finMs) / MINUTO_MS) : 0;
     const soloSePasa =
-      !!r && overflowMin > 0 && !chocaCon(fases, otras.filter((c) => c.id !== r.host.id), politica);
+      !!r && overflowMin > 0 && cabeAhi(fases, otras.filter((c) => c.id !== r.host.id), politica);
 
     if (politica === 'siempre' && soloSePasa) {
       return {
@@ -276,7 +283,7 @@ export function decidirSuelta<C extends CitaMovible>(e: EntradaSuelta<C>): Decis
     if (politica === 'siempre') {
       return {
         tipo: 'aviso_solape',
-        conId: choque.id,
+        conId: (conQuienChoca(fases, otras) as C).id,
         horaTxt: horaDe(col.inicioMs),
         payload: payloadDe(cita, col, profesionalId),
         col,
@@ -375,13 +382,13 @@ export function choqueDeCadena<C extends EslabonCadena>(
   eslabones: C[],
   deltaMs: number,
   citas: C[],
-  politica: Solapamiento = 'reposo',
+  politica: Solapamiento = 'siempre',
 ): C | null {
   const ids = new Set(eslabones.map((c) => c.id));
   for (const c of eslabones) {
     const otras = ocupantes(citas, c.profesional_id, c.id).filter((o) => !ids.has(o.id));
-    const choque = chocaCon(fasesEn(c, ms(c.inicio) + deltaMs, politica), otras, politica);
-    if (choque) return choque;
+    const f = fasesEn(c, ms(c.inicio) + deltaMs);
+    if (!cabeAhi(f, otras, politica)) return conQuienChoca(f, otras);
   }
   return null;
 }

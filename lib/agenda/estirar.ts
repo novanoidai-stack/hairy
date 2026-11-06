@@ -12,6 +12,7 @@
 import { bloqueaSolape } from '../constants.ts';
 import { chocaActivaActiva, fasesDe, type CitaRetraso, type Fases } from '../retrasos.ts';
 import type { Solapamiento } from './ajustes.ts';
+import { ocupacionDe, veredictoSolape } from './solapamiento.ts';
 import { franjaEn, type Franja } from './franjas.ts';
 import { horaDe, minutosEnDia, MINUTO_MS } from './tiempo.ts';
 import type { CitaMovible } from './soltar.ts';
@@ -69,24 +70,23 @@ export interface EntradaEstirar<C extends CitaMovible> {
 
 export function decidirEstirado<C extends CitaMovible>(e: EntradaEstirar<C>): DecisionEstirar {
   const { cita, dia } = e;
-  const politica = e.solapamiento ?? 'reposo';
-  // Con `nunca` el reposo tambien ocupa, en los dos lados.
-  const ocupacion = (c: unknown): Fases => {
-    const f = fasesDe(c as CitaRetraso);
-    return politica === 'nunca' ? { id: f.id, ini: f.ini, finA: f.fin, finE: f.fin, fin: f.fin } : f;
-  };
+  const politica = e.solapamiento ?? 'siempre';
   const finMs = Math.max(e.finMs, finMinimoMs(cita));
   if (finMs === ms(cita.fin)) return { tipo: 'sin_cambio' };
 
   const payload = payloadEstirar(cita, finMs);
-  const f = ocupacion({ ...cita, ...payload, cita_fases: null });
+  const f: Fases = fasesDe({ ...cita, ...payload, cita_fases: null } as unknown as CitaRetraso);
   const otras = e.citas.filter(
     (c) => c.id !== cita.id && c.profesional_id === cita.profesional_id && bloqueaSolape(c.estado),
   );
-  const choque = otras.find((o) => chocaActivaActiva(f, ocupacion(o)));
-  if (choque) {
-    const mensaje = `A las ${horaDe(choque.inicio)} empieza otra cita.`;
-    return politica === 'siempre'
+  const fasesOtras = otras.map((o) => fasesDe(o as unknown as CitaRetraso));
+  const veredicto = veredictoSolape(politica, ocupacionDe(f, fasesOtras));
+  if (!veredicto.permitido) {
+    const choque =
+      otras.find((o, i) => chocaActivaActiva(f, fasesOtras[i])) ??
+      otras.find((_, i) => f.ini < fasesOtras[i].fin && fasesOtras[i].ini < f.fin);
+    const mensaje = choque ? `A las ${horaDe(choque.inicio)} empieza otra cita.` : 'Choca con otra cita.';
+    return veredicto.forzable
       ? { tipo: 'aviso_solape', motivo: mensaje, payload, finMs }
       : { tipo: 'rechazo', mensaje: `No cabe. ${mensaje}` };
   }

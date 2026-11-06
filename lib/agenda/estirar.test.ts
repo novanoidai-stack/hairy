@@ -3,7 +3,7 @@ import { decidirEstirado, finMinimoMs, payloadEstirar } from './estirar.ts';
 import { cita, DIA, iso, tinte } from './fixturesAgenda.ts';
 
 const ms = (h: string) => new Date(iso(h)).getTime();
-const estirar = (c: any, fin: string, otras: any[] = [], solapamiento?: any) =>
+const estirar = (c: any, fin: string, otras: any[] = [], solapamiento: any = 'reposo') =>
   decidirEstirado({ cita: c, finMs: ms(fin), dia: DIA, citas: [c, ...otras], franjas: [], cierreMs: ms('20:00'), solapamiento });
 
 Deno.test('sin reposo: las tres marcas se mueven juntas', () => {

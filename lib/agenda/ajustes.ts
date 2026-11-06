@@ -29,7 +29,8 @@ export const AJUSTES_POR_DEFECTO: AjustesAgenda = {
   mostrarFueraDeHorario: false,
   compactarVacias: false,
   pasoMin: 15,
-  solapamiento: 'reposo',
+  // Un salon que no ha tocado el ajuste conserva la opcion de forzar con aviso.
+  solapamiento: 'siempre',
   alertaReposo: false,
   alertaReposoUmbral: 3,
   retrasoGraceMin: 10,
@@ -76,7 +77,7 @@ function primerDia(v: unknown): PrimerDia {
 }
 
 function solapamiento(v: unknown): Solapamiento {
-  return v === 'nunca' || v === 'siempre' ? v : 'reposo';
+  return v === 'nunca' || v === 'reposo' ? v : 'siempre';
 }
 
 export function leerAjustesAgenda(cfg: Record<string, unknown> | null | undefined): AjustesAgenda {
