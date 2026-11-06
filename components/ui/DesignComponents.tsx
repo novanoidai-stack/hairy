@@ -71,7 +71,7 @@ export function Btn({
 // ── Pill badge
 export function Pill({ children, color = tokens.primary }: { children: string; color?: string }) {
   return (
-    <View style={[s.pill, { backgroundColor: `${color}22`, borderColor: `${color}33` }]}>
+    <View style={s.pill}>
       <TText style={[s.pillText, { color }]}>{children}</TText>
     </View>
   );
@@ -142,10 +142,10 @@ export function EmptyState({ icon, title, subtitle }: { icon?: string; title: st
 }
 
 // ── Stats card (for dashboard)
-export function StatCard({ label, value, icon, color = tokens.primary }: { label: string; value: string | number; icon?: string; color?: string }) {
+export function StatCard({ label, value, icon }: { label: string; value: string | number; icon?: string; color?: string }) {
   return (
-    <Card style={[s.statCard, { borderColor: color }]}>
-      {icon && <Ionicons name={icon as any} size={20} color={color} />}
+    <Card style={s.statCard}>
+      {icon && <Ionicons name={icon as any} size={20} color={tokens.textSecondary} />}
       <TText style={s.statValue}>{value}</TText>
       <TText style={s.statLabel}>{label}</TText>
     </Card>
@@ -225,7 +225,7 @@ const s = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.xs,
     borderRadius: tokens.radius.full,
-    borderWidth: 1,
+    backgroundColor: tokens.bgCardHi,
   },
   pillText: {
     fontSize: tokens.fontSize.xs,
@@ -290,7 +290,6 @@ const s = StyleSheet.create({
   statCard: {
     flex: 1,
     gap: tokens.spacing.sm,
-    borderLeftWidth: 3,
     justifyContent: 'center',
   },
   statValue: {
@@ -324,8 +323,8 @@ const s = StyleSheet.create({
   },
 });
 
-// ── Loader web (Spinner premium minimalista - estilo Mecha)
-// Solo usar en archivos .web.tsx
+// ── Loader web. Solo usar en archivos .web.tsx
+// Una rueda fina y neutra, sin degradado ni resplandor: esperar no merece espectaculo.
 export function PageLoader({ message = 'Cargando...', showTip = true }: { message?: string; showTip?: boolean }) {
   const tip = useMemo(() => pickLoadingTip(), []);
   const [footer, setFooter] = useState(tip);
@@ -337,62 +336,39 @@ export function PageLoader({ message = 'Cargando...', showTip = true }: { messag
   }, [showTip, tip]);
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      height: 'calc(100vh / var(--mecha-zoom, 1))',
-      background: tokens.bg,
-      color: tokens.text,
-      fontFamily: 'Inter, sans-serif',
-    }}>
-      <div style={{ position: 'relative', display: 'grid', placeItems: 'center', marginBottom: 24 }}>
-        <svg
-          viewBox="0 0 80 80"
-          width="80"
-          height="80"
-          style={{ overflow: 'visible' }}
-        >
-          <defs>
-            <linearGradient id="spinnerGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={tokens.primary} />
-              <stop offset="100%" stopColor="rgba(216,58,0,0.15)" />
-            </linearGradient>
-          </defs>
-          <style>{`
-            @keyframes mechaSpinner {
-              0% { transform: rotate(0deg); }
-              100% { transform: rotate(360deg); }
-            }
-            @keyframes mechaPulse {
-              0%, 100% { transform: scale(0.88); opacity: 0.5; }
-              50% { transform: scale(1.05); opacity: 0.95; }
-            }
-            .mecha-spinner-ring {
-              transform-box: fill-box;
-              transform-origin: center;
-              animation: mechaSpinner 1s linear infinite;
-            }
-            .mecha-spinner-core {
-              transform-box: fill-box;
-              transform-origin: center;
-              animation: mechaPulse 2.2s ease-in-out infinite;
-            }
-          `}</style>
-          {/* Anillo exterior */}
-          <circle className="mecha-spinner-ring" cx="40" cy="40" r="32" stroke="url(#spinnerGrad)" strokeWidth="4" strokeLinecap="round" strokeDasharray="140 60" fill="none" />
-          {/* Núcleo central pulsante */}
-          <circle className="mecha-spinner-core" cx="40" cy="40" r="16" fill={tokens.primary} style={{ filter: 'drop-shadow(0 0 10px rgba(216,58,0,0.4))' }} />
-        </svg>
-      </div>
-      {message && (
-        <p style={{ margin: 0, fontSize: 14, color: tokens.textSecondary, textAlign: 'center' }}>
-          {message}
-        </p>
-      )}
+    <div
+      role="status"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        height: 'calc(100vh / var(--mecha-zoom, 1))',
+        padding: 24,
+        background: tokens.bg,
+      }}
+    >
+      <style>{`
+        @keyframes mechaRueda { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .mecha-rueda { animation-duration: 3s !important; } }
+      `}</style>
+      <span
+        className="mecha-rueda"
+        aria-hidden
+        style={{
+          width: 22,
+          height: 22,
+          marginBottom: 8,
+          borderRadius: '50%',
+          border: '2px solid rgba(0,0,0,.1)',
+          borderTopColor: tokens.text,
+          animation: 'mechaRueda .8s linear infinite',
+        }}
+      />
+      {message && <p style={{ margin: 0, fontSize: 15, color: tokens.textSecondary, textAlign: 'center' }}>{message}</p>}
       {showTip && (
-        <p style={{ margin: '8px 0 0', fontSize: 13, color: tokens.textTertiary, textAlign: 'center', maxWidth: 320, lineHeight: 1.4 }}>
+        <p style={{ margin: 0, maxWidth: 320, fontSize: 13, lineHeight: 1.4, color: tokens.textTertiary, textAlign: 'center' }}>
           {footer}
         </p>
       )}
