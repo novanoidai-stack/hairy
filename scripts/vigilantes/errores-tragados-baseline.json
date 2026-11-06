@@ -69,9 +69,6 @@
   "components/config/ModalImportarTarifasIA.tsx": {
     "fuego-y-olvido": 1
   },
-  "components/config/TabPresupuestoConceptos.tsx": {
-    "supabase-sin-comprobar": 2
-  },
   "components/config/TabRecompensas.web.tsx": {
     "supabase-sin-comprobar": 1
   },
