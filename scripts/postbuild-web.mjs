@@ -99,7 +99,7 @@ const splashHtml = `<div class="mecha-splash" id="mecha-splash" aria-hidden="tru
 
 html = html.replace('</head>', `${headInject}</head>`);
 html = html.replace('<div id="root"></div>', `<div id="root">${splashHtml}</div>`);
-html = html.replace('<title>Mecha</title>', '<title>Mecha — Software de gestion para salones</title>');
+html = html.replace('<title>Mecha</title>', '<title>Mecha — Software de gestión para salones</title>');
 
 writeFileSync(indexPath, html, 'utf8');
 console.log('[postbuild-web] Splash + preconnects inyectados en web/app/index.html');
