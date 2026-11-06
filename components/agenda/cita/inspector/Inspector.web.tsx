@@ -47,7 +47,7 @@ import {
   type HuecoLiberado,
   type Reconocimiento,
 } from '@/lib/agenda/operacionesCita';
-import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
+import { alergiaQueImporta, fraseAlergia } from '@/lib/agenda/presentacionCita';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { Aviso, Boton, Forma, IconoAtras, IconoAviso, IconoCerrar, IconoMas, PanelLateral } from '../controles.web';
 import { useCitaViva, type PropsInspector } from './useCitaViva';
@@ -647,7 +647,7 @@ export function Inspector(props: PropsInspector) {
           ) : (
             <>
               {alergia && (
-                <p className="ci-alergia" role="alert"><IconoAviso />Alergia: {alergia}</p>
+                <p className="ci-alergia" role="alert"><IconoAviso />{fraseAlergia(alergia)}</p>
               )}
               <h2 className="ci-titulo">{cliente?.nombre ?? 'Sin clienta'}</h2>
               <p className="ci-sub">{servicio?.nombre ?? 'Sin servicio'}</p>

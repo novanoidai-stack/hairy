@@ -2,6 +2,7 @@ import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
   alergiaQueImporta,
   colocarJuntoAlHueco,
+  fraseAlergia,
   etiquetaDeFase,
   fasesProvisionales,
   fraseHistorial,
@@ -188,4 +189,9 @@ Deno.test('una alergia de verdad se enseña; «ninguna» no', () => {
   assertEquals(alergiaQueImporta('  '), null);
   assertEquals(alergiaQueImporta(null), null);
   assertEquals(alergiaQueImporta('No tolera el amoniaco, usar sin'), 'No tolera el amoniaco, usar sin');
+});
+
+Deno.test('la frase de alergia no repite la palabra', () => {
+  assertEquals(fraseAlergia('PPD'), 'Alergia: PPD');
+  assertEquals(fraseAlergia('Alergia al niquel'), 'Alergia al niquel');
 });

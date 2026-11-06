@@ -659,7 +659,8 @@ export function SeccionPagos({ v, onRefrescar, onAnular }: Comun & { onAnular: (
           : '';
   const resumenFila = cita.cobrada
     ? cobro ? `Cobrada ${fmtEuros(cobro.total_cents)}` : 'Cobrada'
-    : textoSenal ? `Señal ${textoSenal.toLowerCase()}` : resumen ? `${fmtEuros(resumen.totalCents)} por cobrar` : '';
+    : textoSenal ? `Señal ${textoSenal.toLowerCase()}`
+    : resumen && fase !== 'cancelada' && fase !== 'no_vino' ? `${fmtEuros(resumen.totalCents)} por cobrar` : '';
 
   return (
     <Seccion id="pagos" titulo="Señal y pagos" resumen={resumenFila} abiertaAlInicio={senal.tipo === 'pendiente'}>

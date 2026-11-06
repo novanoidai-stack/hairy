@@ -6,7 +6,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { fmtEuros } from '@/lib/agenda/estadoCita';
 import { buscarClientas, buscarServicios, coincideExacto, datosDeNuevaClienta, normalizar } from '@/lib/agenda/buscadorCita';
 import { textoDuracion } from '@/lib/agenda/reglasCita';
-import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
+import { alergiaQueImporta, fraseAlergia } from '@/lib/agenda/presentacionCita';
 import type { DetalleClienta } from '@/lib/agenda/operacionesCompositor';
 import { Aviso, Boton, IconoAviso, IconoCerrar } from '../controles.web';
 
@@ -118,7 +118,7 @@ export function CampoClienta({
           </span>
           <button type="button" className="ci-quitar" aria-label="Cambiar clienta" onClick={onQuitar}><IconoCerrar /></button>
         </div>
-        {alergia && <p className="ci-alergia" style={{ margin: '8px 0 0' }}><IconoAviso />Alergia: {alergia}</p>}
+        {alergia && <p className="ci-alergia" style={{ margin: '8px 0 0' }}><IconoAviso />{fraseAlergia(alergia)}</p>}
         {detalle?.bloqueado && (
           <Aviso tono="aviso">Clienta bloqueada{detalle.bloqueo_motivo ? `: ${detalle.bloqueo_motivo}` : '.'}</Aviso>
         )}

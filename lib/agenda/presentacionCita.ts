@@ -234,6 +234,11 @@ export function alergiaQueImporta(texto?: string | null): string | null {
   return /^(ningun[ao]s?|no tiene|sin alergias?|no|n\/a|nada)\b[^,;]*\.?$/i.test(t) ? null : t;
 }
 
+/** La frase del aviso, sin repetir la palabra si la ficha ya la trae. */
+export function fraseAlergia(texto: string): string {
+  return /^alerg/i.test(texto) ? texto : `Alergia: ${texto}`;
+}
+
 // --- Resumen del estado ---------------------------------------------------
 
 /** Clase CSS de la forma: el mismo vocabulario que la cita en la rejilla. */

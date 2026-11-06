@@ -165,7 +165,7 @@ Deno.test('los tres motivos salen juntos, en una sola pregunta', () => {
   assertEquals(r.solapa, true);
   assertEquals(r.avisos, [
     'Laura tiene una ausencia a esa hora: Vacaciones.',
-    'Laura está fuera de su horario. Fuera del horario laboral (09:00-14:00).',
+    'Laura está fuera de su horario (09:00-14:00).',
     'Laura ya tiene otra clienta a esa hora.',
   ]);
 });

@@ -275,7 +275,9 @@ export function chequearCandidata(marcas: Marcas, ctx: ChequeoAgenda): Resultado
     avisos.push(`${ctx.nombreProf} tiene una ausencia a esa hora${sufijo}: ${que}.`);
   }
   if (ctx.errHorario) {
-    avisos.push(`${ctx.nombreProf}${sufijo} está fuera de su horario. ${ctx.errHorario}.`);
+    // `validarHorarioLaboral` ya empieza diciendo «Fuera del horario laboral».
+    const turnos = ctx.errHorario.replace(/^Fuera del horario laboral\s*/i, '');
+    avisos.push(`${ctx.nombreProf}${sufijo} está fuera de su horario${turnos ? ` ${turnos}` : ''}.`);
   }
   const ocupacion = ocupacionDe(
     fasesDe({

@@ -153,9 +153,10 @@
 .ci-fila--boton:hover .ci-fila-valor { color: var(--m-acento-encima); }
 .ci-campo {
   width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent;
-  background: var(--m-superficie); font: inherit; color: var(--m-tinta); outline: none;
+  background-color: var(--m-superficie); font: inherit; color: var(--m-tinta); outline: none;
 }
-.ci-campo:focus { background: var(--m-fondo); border-color: var(--m-tinta-3); }
+.ci .ci-campo { background-color: var(--m-superficie); }
+.ci .ci-campo:focus { background-color: var(--m-fondo); border-color: var(--m-tinta-3); }
 .ci-campo::placeholder { color: var(--m-tinta-3); }
 textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-rejilla-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
