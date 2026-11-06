@@ -10,11 +10,6 @@
     "handler-async-sin-catch": 8,
     "supabase-sin-comprobar": 6
   },
-  "app/(tabs)/configuracion.web.tsx": {
-    "fuego-y-olvido": 2,
-    "handler-async-sin-catch": 1,
-    "supabase-sin-comprobar": 7
-  },
   "app/(tabs)/equipo.tsx": {
     "supabase-sin-comprobar": 1
   },
@@ -65,9 +60,6 @@
   },
   "components/agenda/views/timeline/Timeline.web.tsx": {
     "handler-async-sin-catch": 3
-  },
-  "components/config/ModalImportarTarifasIA.tsx": {
-    "fuego-y-olvido": 1
   },
   "components/config/TabRecompensas.web.tsx": {
     "supabase-sin-comprobar": 1

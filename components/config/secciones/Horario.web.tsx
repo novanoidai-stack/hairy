@@ -243,7 +243,7 @@ function Cierres() {
               <span className="sa-fila-etiqueta">{legible(c.fecha)}</span>
               {c.motivo ? <p className="sa-fila-ayuda">{c.motivo}</p> : null}
             </div>
-            <div className="sa-fila-control"><IconBtn icon="trash" size={34} title="Quitar el cierre" onClick={() => quitar(c)} /></div>
+            <div className="sa-fila-control"><IconBtn icon="trash" size={34} title="Quitar el cierre" onClick={() => { quitar(c).catch((e) => setError(mensajeDeError(e, 'No se ha podido quitar.'))); }} /></div>
           </div>
         ))}
       </Section>

@@ -463,7 +463,7 @@ export function SeccionDirectorio() {
                     <img src={f.url} alt={f.alt || ''} style={{ display: 'block', width: 132, height: 96, borderRadius: 12, objectFit: 'cover' }} />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
                       {i === 0 ? <Badge>Principal</Badge> : <Btn variant="soft" size="sm" onClick={() => hacerPrincipal(f)}>Principal</Btn>}
-                      <Btn variant="danger" size="sm" onClick={() => quitarFoto(f)}>Quitar</Btn>
+                      <Btn variant="danger" size="sm" onClick={() => { quitarFoto(f).catch((e) => setErrorFotos(mensajeDeError(e, 'No se pudo quitar la foto.'))); }}>Quitar</Btn>
                     </div>
                   </div>
                 ))}

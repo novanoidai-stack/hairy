@@ -101,6 +101,23 @@ await marco().waitForSelector('.aj-panel', { timeout: 5000 }).catch(() => {});
 ok('un servicio abre el panel', (await marco().locator('.aj-panel').count()) === 1);
 await pagina.waitForTimeout(400);
 await foto('inspector');
+// Las barras de la app lo tapaban y en movil no habia forma de guardar: tsc y las capturas de
+// pantalla completa no lo ven. Se mira que lo que hay en ese punto sea de verdad el boton.
+const pulsable = await marco().evaluate(() => {
+  const b = [...document.querySelectorAll('.aj-panel-pie button')].at(-1);
+  if (!b) return false;
+  const r = b.getBoundingClientRect();
+  const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return b === e || b.contains(e);
+});
+ok('el boton de guardar del panel se puede pulsar', pulsable);
+const cabeza = await marco().evaluate(() => {
+  const c = document.querySelector('.aj-panel-cabeza button');
+  const r = c.getBoundingClientRect();
+  const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return c === e || c.contains(e);
+});
+ok('la X del panel se puede pulsar', cabeza);
 await pagina.keyboard.press('Escape');
 await pagina.waitForTimeout(300);
 ok('Esc cierra el panel', (await marco().locator('.aj-panel').count()) === 0);

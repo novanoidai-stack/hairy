@@ -392,15 +392,17 @@ export function InspectorServicio({
     const texto = (precios[cat] ?? '').trim();
     if ((texto || '') === (preciosBd[cat] != null ? String(preciosBd[cat]) : '')) return;
     if (!texto) {
-      await supabase.from('service_category_pricing').delete().eq('servicio_id', servicio.id!).eq('categoria', cat);
+      const { error: e } = await supabase.from('service_category_pricing').delete().eq('servicio_id', servicio.id!).eq('categoria', cat);
+      if (e) { setError(mensajeDeError(e, 'No se ha podido guardar el precio.')); return; }
       setPreciosBd((prev) => { const n = { ...prev }; delete n[cat]; return n; });
       return;
     }
     const valor = aNumero(texto);
-    await supabase.from('service_category_pricing').upsert(
+    const { error: e } = await supabase.from('service_category_pricing').upsert(
       { servicio_id: servicio.id, categoria: cat, precio: valor, negocio_id: negocioId },
       { onConflict: 'servicio_id,categoria' },
     );
+    if (e) { setError(mensajeDeError(e, 'No se ha podido guardar el precio.')); return; }
     setPreciosBd((prev) => ({ ...prev, [cat]: valor }));
   };
 
@@ -414,7 +416,7 @@ export function InspectorServicio({
             {override || duracionProf
               ? <Btn variant="soft" onClick={() => { if (servicio.id) void onRestablecer(servicio.id); }}>Volver al catálogo</Btn>
               : <span />}
-            <Btn variant="primary" disabled={guardando} onClick={() => { void guardar(); }}>
+            <Btn variant="primary" disabled={guardando} onClick={() => { guardar().catch((e) => setError(mensajeDeError(e, 'No se ha podido guardar.'))); }}>
               {guardando ? 'Guardando…' : `Guardar para ${persona.nombre}`}
             </Btn>
           </>
@@ -454,7 +456,7 @@ export function InspectorServicio({
           {nuevo
             ? <span />
             : <Btn variant="danger" onClick={() => { if (servicio.id) void onEliminar(servicio.id); }}>Eliminar</Btn>}
-          <Btn variant="primary" disabled={guardando} onClick={() => { void guardar(); }}>
+          <Btn variant="primary" disabled={guardando} onClick={() => { guardar().catch((e) => setError(mensajeDeError(e, 'No se ha podido guardar.'))); }}>
             {guardando ? 'Guardando…' : nuevo ? 'Crear servicio' : 'Guardar servicio'}
           </Btn>
         </>
@@ -485,7 +487,7 @@ export function InspectorServicio({
             <div style={{ margin: '12px 0' }}><SelectorColor valor={colorCategoria} onCambiar={setColorCategoria} /></div>
             <div style={{ display: 'flex', gap: 8 }}>
               <Btn variant="soft" size="sm" onClick={() => setCreandoCategoria(false)}>Cancelar</Btn>
-              <Btn variant="primary" size="sm" disabled={!nuevaCategoria.trim()} onClick={() => { void crearCategoria(); }}>Crear categoría</Btn>
+              <Btn variant="primary" size="sm" disabled={!nuevaCategoria.trim()} onClick={() => { crearCategoria().catch((e) => setError(mensajeDeError(e, 'No se ha podido crear la categoría.'))); }}>Crear categoría</Btn>
             </div>
           </div>
         ) : (
@@ -564,7 +566,7 @@ export function InspectorServicio({
               </button>
               {a.servicio_id === null ? <Badge>Todo el salón</Badge> : null}
               {!a.activo ? <Badge>Apagado</Badge> : null}
-              <IconBtn icon="trash" tone="danger" size={36} title={`Quitar ${a.nombre}`} onClick={() => { void borrarExtra(a); }} />
+              <IconBtn icon="trash" tone="danger" size={36} title={`Quitar ${a.nombre}`} onClick={() => { borrarExtra(a).catch((e) => setErrorExtra(mensajeDeError(e))); }} />
             </div>
           ))}
           {editandoExtra ? (

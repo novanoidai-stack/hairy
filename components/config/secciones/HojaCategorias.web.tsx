@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react';
 import { CATEGORY_COLOR_TOKENS, categoryColorHex, type CategoryColorToken } from '@/lib/categoryColors';
 import { Btn, IconBtn, STextInput } from '@/components/ui/SettingsAtoms';
 import { Mensaje, PanelLateral } from '@/components/config/piezas.web';
+import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { mensajeDeError } from '@/lib/errores';
 import type { CategoriaServicio, Servicio } from './InspectorServicio.web';
 
 if (typeof document !== 'undefined' && !document.getElementById('hoja-categorias-css')) {
@@ -64,6 +66,7 @@ export function HojaCategorias({ categorias, servicios, onCerrar, onGuardar, onE
   onEliminar: (id: string) => Promise<void>;
   onReordenar: (ids: string[]) => Promise<void>;
 }) {
+  const { avisar } = useAjustes();
   const [editando, setEditando] = useState<string | null>(null);
   const [creando, setCreando] = useState(false);
   const [nombre, setNombre] = useState('');
@@ -142,7 +145,7 @@ export function HojaCategorias({ categorias, servicios, onCerrar, onGuardar, onE
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
             <Btn variant="soft" onClick={cerrarFormulario}>Cancelar</Btn>
-            <Btn variant="primary" disabled={!nombre.trim()} onClick={() => { void guardar(); }}>
+            <Btn variant="primary" disabled={!nombre.trim()} onClick={() => { guardar().catch((e) => avisar(mensajeDeError(e, 'No se ha podido guardar.'))); }}>
               {editando ? 'Guardar categoría' : 'Crear categoría'}
             </Btn>
           </div>
