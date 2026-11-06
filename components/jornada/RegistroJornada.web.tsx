@@ -304,7 +304,13 @@ export function RegistroJornada({
   }
 
   const puedoPedir = (a: AsientoJornada) => esCentro || !miProfesionalId || a.profesional_id === miProfesionalId;
-  const asientosDe = (f: FilaRegistro) => asientos.filter((a) => a.dia === f.dia && a.profesional_id === f.profesionalId);
+  // Una jornada que cruza la medianoche acaba al dia siguiente, y esa salida es la que hay que poder
+  // corregir: en los turnos falsos de 23 horas es justo la marca equivocada.
+  const asientosDe = (f: FilaRegistro) => {
+    const salida = f.jornada?.salida ? new Date(f.jornada.salida).getTime() : null;
+    return asientos.filter((a) => a.profesional_id === f.profesionalId
+      && (a.dia === f.dia || (a.dia > f.dia && salida !== null && new Date(a.marcado_at).getTime() <= salida)));
+  };
 
   const abrirCorreccion = (c: NonNullable<typeof correccion>) => { setDiaAbierto(null); setCorreccion(c); };
 
@@ -622,7 +628,7 @@ export function RegistroJornada({
               {asientosDe(diaAbierto).map((a) => (
                 <Fila
                   key={a.id}
-                  titulo={`${a.hora.slice(0, 5)} · ${MARCA_LABEL[a.tipo] ?? a.tipo}`}
+                  titulo={`${a.dia === diaAbierto.dia ? '' : `${diaCorto(a.dia)} · `}${a.hora.slice(0, 5)} · ${MARCA_LABEL[a.tipo] ?? a.tipo}`}
                   detalle={detalleAsiento(a)}
                   valor={marcaAsiento(a)}
                   accion={a.estado !== 'anulado' && puedoPedir(a)
