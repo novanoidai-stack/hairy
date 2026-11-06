@@ -56,7 +56,7 @@ export function textoMensaje(tipo: TipoMensaje, d: DatosMensaje): string {
     case 'nueva':
       return `${hola}, ¿qué tal te fue${servicio ? ` el ${servicio}` : ''}? Si quieres repetir, te busco un hueco cuando te venga bien.${firma}`;
     case 'cumple':
-      return `${hola}, ¡feliz cumpleaños! Esperamos verte pronto.${firma}`;
+      return `${hola}, feliz cumpleaños. Esperamos verte pronto.${firma}`;
     case 'libre':
       return `${hola}, `;
   }
