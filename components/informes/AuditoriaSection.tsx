@@ -17,6 +17,7 @@ import { supabase } from '@/lib/supabase';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { mensajeDeError } from '@/lib/errores';
 import { metaEstadoCita } from '@/lib/citasEstadoUi';
+import { formatEUR } from '@/lib/dinero';
 import { RegistroCard, RegistroEstado, RegistroVerMas, RegistroBuscador, RegistroChip, IconosRegistro } from './RegistroCard';
 
 interface Props {
@@ -46,7 +47,7 @@ const ETIQUETA_EVENTO: Record<string, string> = {
   gasto_eliminado: 'Gasto eliminado',
 };
 
-const eur = (c: number | null | undefined) => ((c ?? 0) / 100).toFixed(2);
+const eur = (c: number | null | undefined) => formatEUR(c ?? 0);
 
 export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }: Props) {
   const [loading, setLoading] = useState(true);
@@ -121,7 +122,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
 
       if (a.tipo_evento === 'anulacion_cobro') {
         return {
-          titulo: `Cobro anulado · ${eur(d.total_cents)} EUR`,
+          titulo: `Cobro anulado · ${eur(d.total_cents)}`,
           detalle: [
             d.metodo ? `Pagado por ${d.metodo}` : null,
             d.cobrado_at ? format(parseISO(d.cobrado_at), "d MMM yyyy", { locale: es }) : null,
@@ -137,7 +138,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
         const desp = d.despues ?? {};
         const cambios: string[] = [];
         if (antes.importe_cents !== desp.importe_cents) {
-          cambios.push(`importe ${eur(antes.importe_cents)} -> ${eur(desp.importe_cents)} EUR`);
+          cambios.push(`importe ${eur(antes.importe_cents)} -> ${eur(desp.importe_cents)}`);
         }
         if (antes.concepto !== desp.concepto) cambios.push(`concepto "${antes.concepto}" -> "${desp.concepto}"`);
         if (antes.categoria !== desp.categoria) cambios.push(`categoria ${antes.categoria} -> ${desp.categoria}`);
@@ -149,7 +150,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
 
       if (a.tipo_evento === 'gasto_eliminado') {
         return {
-          titulo: `Gasto eliminado · ${eur(d.importe_cents)} EUR`,
+          titulo: `Gasto eliminado · ${eur(d.importe_cents)}`,
           detalle: [d.concepto, d.categoria].filter(Boolean).join(' · '),
         };
       }

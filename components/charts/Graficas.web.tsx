@@ -57,7 +57,7 @@ export function GraficaLinea({ puntos, formato, alto = 220, etiquetaValor, etiqu
   const { ref, ancho } = useAncho<HTMLDivElement>();
   const [activo, setActivo] = useState<number | null>(null);
 
-  const margen = { arriba: 12, derecha: 8, abajo: 26, izquierda: 8 };
+  const margen = { arriba: 22, derecha: 8, abajo: 26, izquierda: 8 };
   const valores = puntos.flatMap((p) => [p.valor ?? 0, p.referencia ?? 0]);
   const techo = techoBonito(Math.max(...valores, 0));
   const anchoUtil = Math.max(ancho - margen.izquierda - margen.derecha, 1);

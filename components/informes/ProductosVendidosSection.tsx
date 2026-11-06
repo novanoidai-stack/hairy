@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { formatEUR } from '@/lib/dinero';
 import { RegistroCard, RegistroEstado, RegistroVerMas, IconosRegistro } from './RegistroCard';
 import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
 
@@ -22,7 +23,7 @@ import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
 // ─────────────────────────────────────────────────────────────────────────────
 
 
-const fmtEur = (cents: number) => (cents / 100).toFixed(2);
+const fmtEur = (cents: number) => formatEUR(cents);
 const fmtFecha = (iso: string | null) => {
   if (!iso) return '—';
   try { return format(parseISO(iso), 'd MMM yyyy · HH:mm', { locale: es }); } catch { return iso; }
@@ -217,10 +218,10 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
               gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)',
               gap: 10, marginBottom: 16,
             }}>
-              <KPI label="Ingresos" value={`${fmtEur(stats.ingresosCents)} €`} color={TOKENS.success} />
+              <KPI label="Ingresos" value={fmtEur(stats.ingresosCents)} color={TOKENS.success} />
               <KPI label="Unidades" value={String(stats.unidades)} color={TOKENS.primary} />
               <KPI label="Tickets c/producto" value={String(stats.numCobrosConProducto)} color={TOKENS.text} />
-              <KPI label="Ticket medio" value={`${fmtEur(stats.ticketMedioCents)} €`} color={TOKENS.warning} />
+              <KPI label="Ticket medio" value={fmtEur(stats.ticketMedioCents)} color={TOKENS.warning} />
             </div>
 
             {/* Ranking de productos + por profesional (2 columnas en desktop) */}
@@ -234,7 +235,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
                 filas={stats.rankingProductos.slice(0, 8).map(p => ({
                   nombre: p.nombre,
                   detalle: `${p.unidades} u.`,
-                  valor: `${fmtEur(p.ingresosCents)} €`,
+                  valor: fmtEur(p.ingresosCents),
                 }))}
                 vacio="Sin productos."
               />
@@ -243,7 +244,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
                 filas={stats.rankingProfesionales.slice(0, 8).map(p => ({
                   nombre: p.nombre,
                   detalle: `${p.unidades} u.`,
-                  valor: `${fmtEur(p.ingresosCents)} €`,
+                  valor: fmtEur(p.ingresosCents),
                 }))}
                 vacio="Sin ventas asignadas."
               />
@@ -314,7 +315,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
                           {cobro.cobrado_at ? format(parseISO(cobro.cobrado_at), isMobile ? 'd MMM' : 'd MMM HH:mm', { locale: es }) : '—'}
                         </div>
                         <div style={{ textAlign: 'right', fontWeight: 700, color: TOKENS.success }}>
-                          {fmtEur(l.precio_cents * l.cantidad)} €
+                          {fmtEur(l.precio_cents * l.cantidad)}
                         </div>
                       </div>
                       
@@ -350,7 +351,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
                   filas={stats.rankingClientes.slice(0, 6).map(c => ({
                     nombre: c.nombre,
                     detalle: `${c.unidades} u.`,
-                    valor: `${fmtEur(c.ingresosCents)} €`,
+                    valor: fmtEur(c.ingresosCents),
                   }))}
                   vacio="Sin clientes."
                 />

@@ -17,6 +17,7 @@ import { supabase } from '@/lib/supabase';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { mensajeDeError } from '@/lib/errores';
 import { generarTicketPdf, descargarBlob } from '@/lib/caja/ticketPdf';
+import { formatEUR } from '@/lib/dinero';
 import { RegistroCard, RegistroEstado, RegistroVerMas, RegistroBuscador, IconosRegistro } from './RegistroCard';
 
 interface Props {
@@ -60,6 +61,7 @@ interface Emisor {
 const IVA_PCT = 21;
 const PAGINA = 50;
 const eur = (c: number) => (c / 100).toFixed(2);
+const eurTexto = (c: number) => formatEUR(c);
 
 export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
   const [loading, setLoading] = useState(true);
@@ -326,16 +328,16 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
           <RegistroEstado tipo="error">{error}</RegistroEstado>
         ) : filtradas.length === 0 ? (
           <RegistroEstado tipo="vacio">
-            {filas.length === 0 ? 'No hay cobros en este periodo.' : 'Ningun ticket coincide con la busqueda.'}
+            {filas.length === 0 ? 'No hay cobros en este periodo.' : 'Ningún ticket coincide con la búsqueda.'}
           </RegistroEstado>
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 600 }}>
             <thead style={{ position: 'sticky', top: 0, background: '#fff', zIndex: 10 }}>
               <tr style={{ borderBottom: `2px solid ${T.borderHi}` }}>
-                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Numero</th>
+                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Número</th>
                 <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Fecha</th>
                 <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Cliente</th>
-                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Metodo</th>
+                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Método</th>
                 <th style={{ textAlign: 'right', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Importe</th>
                 <th style={{ textAlign: 'right', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Ticket</th>
               </tr>
@@ -358,7 +360,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
                   </td>
                   <td style={{ padding: '12px 8px', color: T.text, textTransform: 'capitalize' }}>{f.metodo}</td>
                   <td style={{ padding: '12px 8px', color: T.text, textAlign: 'right', fontWeight: 600 }}>
-                    {eur(f.total_cents)} €
+                    {eurTexto(f.total_cents)}
                   </td>
                   <td style={{ padding: '12px 8px', textAlign: 'right' }}>
                     <button
@@ -448,7 +450,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
                     {(l.cantidad ?? 1) > 1 ? `${l.cantidad}x ` : ''}
                     {l.nombre}
                   </span>
-                  <span style={{ color: T.text }}>{eur((l.precio_cents ?? 0) * (l.cantidad ?? 1))} €</span>
+                  <span style={{ color: T.text }}>{eurTexto((l.precio_cents ?? 0) * (l.cantidad ?? 1))}</span>
                 </div>
               ))}
               {(lineasPorCobro[selected.cobro_id] ?? []).length === 0 && (
@@ -470,11 +472,11 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
                 <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 10, marginBottom: 14 }}>
                   {(lineasPorCobro[selected.cobro_id] ?? []).some((l: any) => /\(bono\)/i.test(l.nombre || '')) &&
                     fila('Servicio cubierto por bono', '0,00 €')}
-                  {selected.descuento_cents > 0 && fila('Descuento', `-${eur(selected.descuento_cents)} €`)}
-                  {selected.propina_cents > 0 && fila('Propina', `${eur(selected.propina_cents)} €`)}
-                  {fila('Base imponible (orient.)', `${eur(baseConIva - cuota)} €`)}
-                  {fila(`IVA ${IVA_PCT}% (orient.)`, `${eur(cuota)} €`)}
-                  {fila('TOTAL', `${eur(selected.total_cents)} €`, true)}
+                  {selected.descuento_cents > 0 && fila('Descuento', `−${eurTexto(selected.descuento_cents)}`)}
+                  {selected.propina_cents > 0 && fila('Propina', eurTexto(selected.propina_cents))}
+                  {fila('Base imponible (orient.)', eurTexto(baseConIva - cuota))}
+                  {fila(`IVA ${IVA_PCT}% (orient.)`, eurTexto(cuota))}
+                  {fila('TOTAL', eurTexto(selected.total_cents), true)}
                   {fila('Forma de pago', selected.metodo)}
                 </div>
               );

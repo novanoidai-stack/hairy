@@ -39,7 +39,7 @@ import {
 
 type Vista = 'hoy' | 'gastos' | 'cierres' | 'presupuestos';
 
-type Presupuesto = { id: string; numero: number | null; contacto_nombre: string | null; total_cents: number };
+type Presupuesto = { id: string; numero: number | null; contacto_nombre: string | null; total_cents: number; cita_id?: string | null };
 
 type CobroFila = CobroListado & ConCita & {
   online_cents?: number | null;
@@ -153,7 +153,7 @@ function CajaScreen() {
           .eq('negocio_id', negocio).eq('estado', 'completado')
           .gte('cobrado_at', semanaPasada.toISOString())
           .lte('cobrado_at', semanaPasadaAhora.toISOString()),
-        supabase.from('presupuestos').select('id, numero, contacto_nombre, total_cents')
+        supabase.from('presupuestos').select('id, numero, contacto_nombre, total_cents, cita_id')
           .eq('negocio_id', negocio).eq('estado', 'aceptado').is('cobro_id', null)
           .order('created_at', { ascending: true }),
         supabase.from('productos').select('id, nombre, precio_cents, categoria')
@@ -180,7 +180,14 @@ function CajaScreen() {
       })));
       const anteriores = (previa.data ?? []) as unknown as Array<CobroDia & ConCita>;
       setIngresosComparables(anteriores.length ? resumenDia(anteriores.map((c) => ({ ...c, senal_cents: senalDe(c) }))).cobradoHoyCents : null);
-      setPresupuestos((presup.data ?? []) as Presupuesto[]);
+      // Si la cita del presupuesto ya se cobro, ofrecerlo aqui seria cobrarlo dos veces.
+      const aceptados = (presup.data ?? []) as Presupuesto[];
+      const idsCitas = aceptados.map((p) => p.cita_id).filter(Boolean) as string[];
+      const cobradas = idsCitas.length
+        ? await supabase.from('citas').select('id').in('id', idsCitas).eq('cobrada', true)
+        : { data: [] as Array<{ id: string }> };
+      const yaCobradas = new Set((cobradas.data ?? []).map((c) => c.id));
+      setPresupuestos(aceptados.filter((p) => !p.cita_id || !yaCobradas.has(p.cita_id)));
       setProductos((prods.data ?? []) as ProductoUpsellCandidato[]);
       setErrorCarga('');
     } catch (err) {

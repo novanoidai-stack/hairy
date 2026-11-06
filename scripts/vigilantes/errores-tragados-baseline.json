@@ -1,7 +1,4 @@
 {
-  "app/(tabs)/caja.web.tsx": {
-    "handler-async-sin-catch": 1
-  },
   "app/(tabs)/clientes.tsx": {
     "fuego-y-olvido": 1
   },

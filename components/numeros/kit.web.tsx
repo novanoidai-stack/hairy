@@ -172,7 +172,7 @@ export function Boton({ tipo = 'secundario', ancho, compacto, grande, icono, chi
       {...resto}
       className={clases('n-btn', tipo, ancho && 'ancho', compacto && 'compacto', grande && 'grande', resto.className)}
     >
-      {icono ? <Ionicons name={icono} size={compacto ? 15 : 17} /> : null}
+      {icono ? <Ionicons name={icono} size={compacto ? 15 : 17} color="currentColor" /> : null}
       {children}
     </button>
   );

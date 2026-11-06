@@ -77,7 +77,8 @@ const tituloEje = (p: Periodos, d: Date) => {
 function puntosDe(p: Periodos, serie: PuntoAcumulado[]): PuntoLinea[] {
   const paso = serie.length > 16 ? Math.ceil(serie.length / 6) : serie.length > 8 ? 2 : 1;
   return serie.map((s, i) => ({
-    eje: i % paso === 0 || i === serie.length - 1
+    // Si la ultima marca cae pegada a la penultima se pisan: mejor una menos.
+    eje: (i % paso === 0 && serie.length - 1 - i >= paso / 2) || i === serie.length - 1
       ? (p.tipo === 'anio' ? format(s.desde, 'MMM', { locale: es }) : p.tipo === 'semana' ? format(s.desde, 'EEE', { locale: es }) : format(s.desde, 'd MMM', { locale: es }))
       : '',
     titulo: tituloEje(p, s.desde),
