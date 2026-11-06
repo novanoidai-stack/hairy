@@ -16,8 +16,9 @@ verdad y a quién afecta.
 |---|---|---|
 | VIVO | Alguien lo lee y cambia algo | Se queda |
 | MUERTO | Nadie lo lee | Se quita de la pantalla. El dato sigue en la BD |
-| DEBERÍA FUNCIONAR | Nadie lo lee, pero un salón lo necesita | Se queda, con la clave intacta y una línea que dice que aún no hace efecto |
-| GUÍA | Igual que el anterior, y la guía lo está cableando en las RPC públicas | Se queda, descrito por su efecto real |
+| DEBERÍA FUNCIONAR | Nadie lo lee todavía, pero un salón lo necesita | Se queda, con la clave intacta y una línea que dice que aún no hace efecto |
+| VIVO (BD) | Lo hace efectivo la migración `20261106202318` (`reglas_reserva`), ya aplicada | Se queda, descrito por su efecto real |
+| AGENDA | Lo cablea el frente Agenda | Se queda, sin la línea de «aún no hace efecto» |
 | DUPLICADO | Dos sitios para lo mismo | Se fusiona |
 | ANTICUADO | Texto o control que ya no es verdad | Se rehace o se quita |
 | PELIGROSO | Un toque puede hacer daño | Se protege con una confirmación que dice qué pasa |
@@ -27,7 +28,9 @@ verdad y a quién afecta.
 
 De las 82 claves de `ConfigState`:
 
-- **19 no hacen nada y un salón las necesita.** 7 las cablea la guía; 12 quedan marcadas «debería funcionar».
+- **Al empezar, 20 no hacían nada y un salón las necesita.** 7 ya hacen efecto en BD (`20261106202318`), 10 las cablea
+  el frente Agenda, `confirmacionTimeout` cambia de significado, `confirmacionNotificar` sale de la pantalla y
+  `plantillasFormula` sigue pendiente.
 - **8 no hacen nada y se quitan**: `moneda`, `theme`, `brandColor` (sustituida por la real), `comisionPeriodo`
   y las cuatro `bonus*`.
 - 2 tablas enteras del catálogo tampoco llegan a ningún sitio: `service_variants` y `service_category_pricing`.
@@ -83,11 +86,11 @@ Destino: grupo y sección de la pantalla nueva. Salvo que se indique, las claves
 | Horario por día y cierre de mediodía | `negocio_horarios` | Agenda, `disponibilidad_publica` | Agenda, portal | VIVO | Tu salón › Horario |
 | Plantilla rápida | Rellena lo anterior | — | — | VIVO | Tu salón › Horario |
 | Festivos y cierres | `cierres_negocio` | Agenda, `disponibilidad_publica`, `portal_dias_disponibles` | Agenda, portal | VIVO | Tu salón › Horario |
-| Intervalo de slots | `slotInterval` | Nadie. La rejilla usa `INTERVALO_MINUTOS` y las RPC `interval '15 minutes'` | Portal y agenda | GUÍA | Agenda y servicios › Agenda |
-| Vista por defecto | `defaultView` | Nadie | Agenda | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
-| Inicio de semana | `startOfWeek` | Nadie. Los `startOfWeek` del código son de date-fns | Agenda, informes | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
-| Horas no laborables | `showOutsideHours` | Nadie | Agenda | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
-| Compactar horas vacías | `compactEmpty` | Nadie | Agenda | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
+| Intervalo de slots | `slotInterval` | `reglas_reserva`. Solo el portal, y trata 60 como 30 | Portal | VIVO (BD). La pantalla ofrece 15 y 30; un 60 guardado se enseña como 30 | Reservas y pagos › Portal |
+| Vista por defecto | `defaultView` | Nadie | Agenda | AGENDA | Agenda y servicios › Agenda |
+| Inicio de semana | `startOfWeek` | Nadie. Los `startOfWeek` del código son de date-fns | Agenda, informes | AGENDA | Agenda y servicios › Agenda |
+| Horas no laborables | `showOutsideHours` | Nadie | Agenda | AGENDA | Agenda y servicios › Agenda |
+| Compactar horas vacías | `compactEmpty` | Nadie | Agenda | AGENDA | Agenda y servicios › Agenda |
 
 ### Servicios
 
@@ -121,21 +124,21 @@ Columnas de `servicios` salvo que se indique.
 
 | Ajuste | Escribe | Lo lee de verdad | Afecta a | Marca | Destino |
 |---|---|---|---|---|---|
-| Antelación mínima global | `antelacionGlobal` | Nadie. Solo cuenta la del servicio | Portal | GUÍA | Reservas y pagos › Portal |
-| Antelación máxima | `antelacionMax` | Nadie | Portal | GUÍA | Reservas y pagos › Portal |
-| Reservas el mismo día | `permitirMismoDia` | Nadie | Portal | GUÍA | Reservas y pagos › Portal |
-| Solapamiento | `solapamiento` | Nadie. La agenda avisa del solape forzado siempre | Agenda, portal | GUÍA | Agenda y servicios › Agenda |
-| Modo de confirmación | `confirmacionModo` | Nadie. `crear_cita_publica_cadena` fija `confirmada` salvo señal. 2 salones lo tienen en `auto` | Portal | DEBERÍA FUNCIONAR | Reservas y pagos › Portal |
-| Tiempo máximo sin confirmar | `confirmacionTimeout` | Nadie | Portal | DEBERÍA FUNCIONAR | Reservas y pagos › Portal |
-| Avisar al equipo | `confirmacionNotificar` | Nadie | Equipo | DEBERÍA FUNCIONAR | Reservas y pagos › Portal |
+| Antelación mínima global | `antelacionGlobal` | `reglas_reserva`. Defecto 0, no 60 | Portal | VIVO (BD) | Reservas y pagos › Portal |
+| Antelación máxima | `antelacionMax` | `reglas_reserva` | Portal | VIVO (BD) | Reservas y pagos › Portal |
+| Reservas el mismo día | `permitirMismoDia` | `reglas_reserva` | Portal | VIVO (BD) | Reservas y pagos › Portal |
+| Solapamiento | `solapamiento` | `reglas_reserva`: `nunca` impide usar el reposo. En la agenda, frente Agenda | Agenda, portal | VIVO (BD) y AGENDA. Defecto `siempre`, para conservar forzar con aviso | Agenda y servicios › Agenda |
+| Modo de confirmación | `confirmacionModo` | `reglas_reserva`, `crear_cita_publica_cadena`. Defecto `auto`. Ningún salón real lo tiene en `manual`: solo 2 internos | Portal | VIVO (BD) | Reservas y pagos › Portal |
+| Avisar de reservas sin confirmar | `confirmacionTimeout` | Cambia de significado: ya no cancela, solo avisa. Admite 0 para no avisar. Cancelar sin decírselo a la clienta es lo peor, y no hay plantilla de WhatsApp aprobada | Salón | VIVO | Reservas y pagos › Portal |
+| Avisar al equipo | `confirmacionNotificar` | Nadie | Equipo | Fuera de la pantalla: las reservas por confirmar siempre salen en Avisos (`por_confirmar` de `avisos_del_negocio()`) | Fuera |
 | Completar a mano | `completarManual` | `autocompletar_citas`, agenda | Agenda | VIVO | Agenda y servicios › Agenda |
-| Tiempo para no-show | `noShowGrace` | Nadie. Nada marca no-show solo | Agenda | DEBERÍA FUNCIONAR. Ojo al cablearlo: no-show puede capturar una fianza | Agenda y servicios › Agenda |
-| Gracia de retraso | `retrasoGrace` | Nadie | Agenda | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
-| Contador en la cita | `contadorRetraso` | Nadie | Agenda | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
+| Preguntar si no vino | `noShowGrace` | Frente Agenda. Nunca se marca solo: no-show puede capturar una fianza | Agenda | AGENDA | Agenda y servicios › Agenda |
+| La cita va tarde | `retrasoGrace` | Frente Agenda | Agenda | AGENDA | Agenda y servicios › Agenda |
+| Contador en la cita | `contadorRetraso` | Nadie | Agenda | AGENDA | Agenda y servicios › Agenda |
 | Recolocar por retraso | `recolocarRetraso` | `AgendaCalendar` | Agenda | VIVO | Agenda y servicios › Agenda |
-| Margen de reposo | `reposoMargen` | Nadie | Agenda, portal | GUÍA | Agenda y servicios › Agenda |
-| Aprovechar reposo | `aprovecharReposo` | Nadie | Agenda, portal | GUÍA | Agenda y servicios › Agenda |
-| Alerta de reposos simultáneos | `alertaReposo`, `alertaReposoUmbral` | Nadie | Agenda | DEBERÍA FUNCIONAR | Agenda y servicios › Agenda |
+| Margen de reposo | `reposoMargen` | Nadie | Agenda, portal | VIVO (BD) | Agenda y servicios › Agenda |
+| Aprovechar reposo | `aprovecharReposo` | Nadie | Agenda, portal | VIVO (BD) | Agenda y servicios › Agenda |
+| Alerta de reposos simultáneos | `alertaReposo`, `alertaReposoUmbral` | Nadie | Agenda | AGENDA | Agenda y servicios › Agenda |
 | Bloqueos y descansos | Solo un contador | — | — | DUPLICADO de Equipo, fuera | Se gestionan en Equipo |
 
 ### Puestos, Presupuestos, Plantillas, Recompensas
@@ -271,10 +274,8 @@ Claves huérfanas en un salón, sin lector ni escritor: `antelacion_minima_horas
 
 ## Para cablear
 
-Lista completa de «debería funcionar», sin contar lo que ya lleva la guía:
-
-`confirmacionModo`, `confirmacionTimeout`, `confirmacionNotificar`, `noShowGrace`, `retrasoGrace`,
-`contadorRetraso`, `alertaReposo`, `alertaReposoUmbral`, `defaultView`, `startOfWeek`, `showOutsideHours`,
-`compactEmpty`, `plantillasFormula`, `service_variants`, `service_category_pricing`.
+Sigue sin lector y lo dice en pantalla: `plantillasFormula` (frente Clientes, en la ficha de color),
+`service_variants` y `service_category_pricing` (reserva, agenda y caja).
 
 Al cablear uno, quita su `pendiente` en `lib/ajustes/registro.ts`: la línea «aún no hace efecto» desaparece sola.
+Un test de `lib/ajustes/buscar.test.ts` fija esa lista.

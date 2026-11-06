@@ -534,7 +534,7 @@ export default function ChispaPanel({
   const ultimaEntradaVozRef = useRef(false);
   // Palabra de activacion "Hola Mecha": se monta solo por su EFECTO (escucha
   // en segundo plano). El toggle que la activa/desactiva vive en Configuracion >
-  // Voz (TabVoz), asi que aqui no se usa el valor de retorno. Nunca en la demo
+  // Asistente, asi que aqui no se usa el valor de retorno. Nunca en la demo
   // ni cuando el panel esta montado solo para el onboarding.
   useChispaWakeWord(!soloOnboarding && !IS_DEMO_MODE);
   // Modo comparacion A/B (solo dev/decision, no para clientas): ?vozab=1 en la
