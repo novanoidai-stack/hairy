@@ -522,7 +522,7 @@ export function PaginaCobro({ v, onCobrada, onVolver }: { v: CitaViva; onCobrada
     ref_id: p.producto_id,
   }));
   return (
-    <div data-zona="cobrar">
+    <div data-zona="cobrar" className="ci-externo">
       {pendientesCadena > 1 && (
         <Interruptor
           etiqueta={esGrupo ? `Cobrar todo el grupo (${pendientesCadena})` : `Cobrar los ${pendientesCadena} servicios juntos`}

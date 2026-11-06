@@ -107,7 +107,7 @@ const ESCENARIOS = {
   // De punta a punta, de verdad, en la demo: crear, confirmar, llegar, cobrar.
   async ciclo() {
     await agenda();
-    await hueco('13:30');
+    await hueco('17:00');
     await foto('compositor-vacio');
     const f = marco();
     await f.locator('input[aria-label="Clienta"]').pressSequentially('elena', { delay: 15 });
@@ -146,7 +146,7 @@ const ESCENARIOS = {
     await abrir('completada');
     await foto('mover-antes');
     await cerrar();
-    await hueco('14:00');
+    await hueco('15:30');
     const f = marco();
     await f.locator('input[aria-label="Clienta"]').pressSequentially('lucia', { delay: 15 });
     await pagina.keyboard.press('Enter');
@@ -159,9 +159,9 @@ const ESCENARIOS = {
     await abrir('pendiente');
     await pulsar('Mover');
     await foto('pagina-mover');
-    await f.locator('input[type="time"]').fill('15:15');
+    await f.locator('input[type="time"]').fill('16:45');
     await pagina.waitForTimeout(300);
-    await pulsar('Mover a las 15:15');
+    await pulsar('Mover a las 16:45');
     await pagina.waitForTimeout(1500);
     await foto('movida');
     await pulsar('Cancelar');

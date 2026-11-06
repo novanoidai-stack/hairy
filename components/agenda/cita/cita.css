@@ -15,8 +15,8 @@
 }
 /* :where deja la especificidad a cero: el reset no puede pisar a ninguna clase. */
 :where(.ci) *, :where(.ci) *::before, :where(.ci) *::after { box-sizing: border-box; }
-:where(.ci) :where(button) { background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; padding: 0; text-align: inherit; }
-:where(.ci) :where(button:disabled) { cursor: default; }
+:where(.ci) :where(button:not(.ci-externo button)) { background: none; border: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; padding: 0; text-align: inherit; }
+:where(.ci) :where(button:disabled:not(.ci-externo button)) { cursor: default; }
 :where(.ci) :where(a) { color: inherit; }
 :where(.ci) :where(h2, h3, p) { margin: 0; }
 
