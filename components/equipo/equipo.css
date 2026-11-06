@@ -82,6 +82,9 @@
 .eq-turno.aviso { box-shadow: inset 0 0 0 1px var(--n-aviso); }
 .eq-turno.pendiente { background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
 .eq-turno:hover { box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
+/* Con el inspector abierto las columnas estrechan: que el texto no se salga de la casilla. */
+.eq-raiz.con-ficha .eq-turno { padding: 6px 5px; font-size: 12px; overflow: hidden; }
+.eq-raiz.con-ficha .eq-col-persona { width: 150px; }
 .eq-horas { text-align: right; color: var(--m-tinta-2); font-size: 13px; padding-right: 2px; }
 
 /* Movil: los dias en una tira y debajo quien hay ese dia. Siete columnas no caben con dignidad. */
