@@ -299,8 +299,13 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
 function AgendaSimulada({ vista, slug, b }: { vista: VistaPrevia; slug?: string | null; b?: Borrador }) {
   const [abierto, setAbierto] = useState(vista === 'listo' || !!slug);
   const [items, setItems] = useState<ItemFalta[]>(() => calcularFalta({
-    servicios: 12, personas: 3, personasSinHorario: 0, horarioSalon: true, nombre: true, direccion: true, telefono: true,
-    enlaceActivo: true, slug: 'salon-ana', citas: 0, clientas: 0, conAcceso: 0, modoCompartido: false, fiscal: false, enlaceCompartido: false,
+    servicios: b?.servicios.length ?? 12,
+    personas: b?.personas.length ?? 3,
+    personasSinHorario: 0, horarioSalon: true, nombre: true, direccion: true, telefono: true,
+    enlaceActivo: true, slug: 'salon-ana',
+    citas: b?.citas.length ?? 0,
+    clientas: b ? b.clientasGuardadas : 0,
+    conAcceso: 0, modoCompartido: false, fiscal: false, enlaceCompartido: false,
   }));
   const [borrador, setBorrador] = useState<Borrador | null>(b ?? null);
 

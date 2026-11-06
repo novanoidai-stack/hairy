@@ -11,11 +11,14 @@
   -webkit-font-smoothing: antialiased;
 }
 .i-raiz.sin-vista { grid-template-columns: minmax(0, 1fr); }
-.i-raiz button { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
-.i-raiz input, .i-raiz select { font: inherit; letter-spacing: inherit; background: transparent; border: 0; outline: 0; min-width: 0; }
+/* :where deja estos reseteos sin especificidad: cualquier clase de abajo les gana. */
+:where(.i-raiz, .i-panel) button { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:where(.i-raiz) input, :where(.i-raiz) select { font: inherit; letter-spacing: inherit; background: transparent; border: 0; outline: 0; min-width: 0; }
 .i-raiz input::placeholder { color: var(--m-tinta-3); }
 .i-raiz a { text-decoration: underline; text-underline-offset: 2px; }
 .i-raiz :focus-visible { outline: 2px solid var(--m-acento); outline-offset: 2px; border-radius: 4px; }
+.i-raiz .i-titulo:focus, .i-raiz .i-titulo:focus-visible { outline: 0; }
+.i-raiz .i-grande:focus-visible, .i-raiz .i-fila input:focus-visible, .i-raiz .i-persona input:focus-visible, .i-raiz .i-nueva:focus-visible, .i-raiz .i-srv input:focus-visible { outline: 0; box-shadow: 0 1px 0 var(--m-acento); }
 
 /* Columna de la pregunta */
 .i-lado { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -159,7 +162,8 @@
 
 /* La agenda que se va montando sola */
 .i-vista { min-height: 0; background: var(--m-superficie); display: flex; align-items: center; justify-content: center; padding: 40px; overflow: hidden; }
-.i-ma { width: 100%; max-width: 560px; height: min(680px, 100%); display: flex; flex-direction: column; background: var(--m-fondo); border-radius: 18px; overflow: hidden; }
+.i-ma, .i-ma * { color: inherit; box-sizing: border-box; }
+.i-ma { color: var(--m-tinta); width: 100%; max-width: 560px; height: min(680px, 100%); display: flex; flex-direction: column; background: var(--m-fondo); border-radius: 18px; overflow: hidden; }
 .i-ma-cabeza { flex-shrink: 0; padding: 18px 20px 14px; }
 .i-ma-cabeza strong { display: block; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
 .i-ma-cabeza small { display: block; font-size: 13px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -171,11 +175,11 @@
 .i-ma-hora { position: absolute; left: -36px; font-size: 12px; color: var(--m-tinta-3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .i-ma-linea { position: absolute; left: 0; right: 0; height: 1px; background: var(--m-linea); }
 .i-ma-pausa { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.08) 0 1px, transparent 1px 7px); }
-.i-ma-cita { position: absolute; padding: 5px 7px; border-radius: 8px; font-size: 12px; line-height: 1.25; overflow: hidden; background: var(--m-superficie); animation: iEntra .4s var(--m-curva) both; }
-.i-ma-cita strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.i-ma-cita span { display: block; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.i-ma-cita.tinta { background: var(--m-tinta); color: #fff !important; }
-.i-ma-cita.tinta span { color: rgba(255,255,255,.72) !important; }
+.i-ma-cita { position: absolute; padding: 0 7px; border-radius: 6px; font-size: 12px; line-height: 1.2; overflow: hidden; background: var(--m-superficie); display: flex; align-items: center; gap: 6px; white-space: nowrap; animation: iEntra .4s var(--m-curva) both; }
+.i-ma-cita strong { flex-shrink: 0; font-weight: 600; }
+.i-ma-cita span { color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; }
+.i-ma .i-ma-cita.tinta { background: var(--m-tinta); color: #fff; }
+.i-ma .i-ma-cita.tinta span { color: rgba(255,255,255,.72); }
 .i-ma-reposo { position: absolute; border-radius: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.18) 0 1px, transparent 1px 6px); box-shadow: inset 2px 0 0 var(--m-tinta), inset -2px 0 0 var(--m-tinta); animation: iEntra .4s var(--m-curva) both; }
 .i-ma-pie { flex-shrink: 0; padding: 10px 20px 12px; font-size: 12px; color: var(--m-tinta-3); border-top: 1px solid var(--m-linea); }
 
@@ -186,13 +190,12 @@
 /* Panel de despues: enlace y lista de lo que falta */
 .i-panel, .i-panel * { color: inherit; box-sizing: border-box; }
 .i-panel {
-  position: fixed; z-index: 45; right: 16px; top: 68px; bottom: 16px; width: 384px; max-width: calc(100vw - 32px); overflow-y: auto;
+  position: fixed; z-index: 45; right: 16px; top: 68px; width: 384px; max-width: calc(100vw - 32px); max-height: calc(100vh - 84px); overflow-y: auto;
   padding: 24px; border-radius: 18px; background: var(--m-fondo); color: var(--m-tinta); box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; font-size: 17px; line-height: 1.38; letter-spacing: -.022em;
   -webkit-font-smoothing: antialiased; animation: iPanel .24s var(--m-curva) both;
 }
 @keyframes iPanel { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
-.i-panel button { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .i-panel-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .i-panel h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 .i-panel-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); }
@@ -242,7 +245,7 @@
   .i-srv-reposo { justify-content: flex-start; }
   .i-srv .i-quitar { grid-column: 5; }
   .i-horario { --hora: 24px; }
-  .i-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: none; max-height: 72vh; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); animation-name: iHoja; }
+  .i-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; box-shadow: var(--m-flota); max-width: none; max-height: 72vh; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); animation-name: iHoja; }
   @keyframes iHoja { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   .i-pastilla { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
