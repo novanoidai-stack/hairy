@@ -111,6 +111,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   min-height: 52px; padding: 4px 8px; padding-top: max(4px, env(safe-area-inset-top));
   background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--linea);
 }
+.barra-final { padding-left: var(--lateral); gap: 10px; }
 .barra-nombre { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barra .logo { width: 28px; height: 28px; border-radius: 8px; }
 .progreso { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--acento); transition: width 240ms var(--curva); }
@@ -222,6 +223,8 @@ details.plegable { margin-top: 12px; }
 details.plegable summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; color: var(--acento-texto); cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 2px; }
 details.plegable summary::-webkit-details-marker { display: none; }
 .formulario .boton { margin-top: 16px; }
+.mensaje-libre { white-space: pre-wrap; }
+.cita-datos { margin-top: 8px; }
 .nota-final { font-size: 15px; color: var(--tinta-2); margin-top: 14px; text-align: center; }
 
 /* ------------------------------------------------------------- pantallas sueltas */

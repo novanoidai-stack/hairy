@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useAjustes } from '../base';
-import { Boton, BotonEnlace, Campo, CampoTelefono, Area, Casilla, Cargando, Dato, Enlace, Estrella, Icono, MensajeError } from '../ui';
+import { Boton, BotonEnlace, Campo, CampoTelefono, Area, Casilla, Cargando, Dato, Enlace, Estrella, Icono, Logo, MensajeError } from '../ui';
 import { SelectorHora } from '../SelectorHora';
 import { HojaSalon } from './HojaSalon';
 import { ListaEspera } from './ListaEspera';
@@ -370,7 +370,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
         {n.fondo_portal_url ? <img class="salon-portada" src={n.fondo_portal_url} alt="" /> : null}
         <div class="salon-datos">
           <div class="salon-identidad">
-            {n.logo_url ? <img class="logo" src={n.logo_url} alt="" /> : null}
+            <Logo src={n.logo_url} />
             <h1 class="salon-nombre" data-testid="nombre-salon">{nombreSalon}</h1>
           </div>
           <button type="button" class="salon-info" onClick={() => setVerSalon(true)} aria-label={t('salon_info')}>
@@ -397,10 +397,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
       </aside>
 
       <div class="columna">
-        {f.paso !== 'servicios' && f.paso !== 'listo' ? (
-          <header class="barra">
-            <button type="button" class="boton-icono" aria-label={t('atras')} onClick={() => history.back()}><Icono nombre="izquierda" /></button>
-            {n.logo_url ? <img class="logo" src={n.logo_url} alt="" /> : null}
+        {f.paso !== 'servicios' ? (
+          <header class={f.paso === 'listo' ? 'barra barra-final' : 'barra'}>
+            {f.paso !== 'listo' ? <button type="button" class="boton-icono" aria-label={t('atras')} onClick={() => history.back()}><Icono nombre="izquierda" /></button> : null}
+            <Logo src={n.logo_url} />
             <span class="barra-nombre">{nombreSalon}</span>
             {indice > 0 ? <i class="progreso" style={{ width: `${((indice + 1) / PASOS_PRINCIPALES.length) * 100}%` }} /> : null}
           </header>
@@ -510,7 +510,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
           ) : null}
 
           {f.paso === 'listo' && f.resultado && f.hueco ? (
-            <PasoListo info={info} slug={slug} cesta={f.cesta} hueco={f.hueco} resultado={f.resultado} nombre={f.nombre} refTitulo={titulo} alOtra={reiniciar} conResenas={conResenas} />
+            <PasoListo info={info} slug={slug} cesta={f.cesta} hueco={f.hueco} resultado={f.resultado} refTitulo={titulo} alOtra={reiniciar} conResenas={conResenas} />
           ) : null}
 
           {f.paso === 'espera' ? (

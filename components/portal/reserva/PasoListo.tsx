@@ -22,13 +22,12 @@ function descargarIcs(evento: EventoCita, salon: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function PasoListo({ info, slug, cesta, hueco, resultado, nombre, refTitulo, alOtra, conResenas }: {
+export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOtra, conResenas }: {
   info: PortalInfo;
   slug: string;
   cesta: ServicioCesta[];
   hueco: Hueco;
   resultado: CrearCitaResult;
-  nombre: string;
   refTitulo: { current: HTMLHeadingElement | null };
   alOtra: () => void;
   conResenas: boolean;
@@ -87,7 +86,6 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, nombre, refTitu
         <Boton variante="enlace" onClick={alOtra}>{t('otra')}</Boton>
         {conResenas ? <BotonEnlace variante="enlace" href={`/app/resena/${encodeURIComponent(slug)}`}>{t('opinion_invitar')}</BotonEnlace> : null}
       </div>
-      <span hidden>{nombre}</span>
     </>
   );
 }

@@ -60,12 +60,13 @@ export function franjaDe(iso: string, zona: string = ZONA_POR_DEFECTO): Franja {
   return 'noche';
 }
 
-// 45 -> «45 min», 60 -> «1 h», 90 -> «1 h 30 min».
+// 45 -> «45 min», 60 -> «1 h», 90 -> «1 h 30 min». Con espacios duros: un «2 h» partido en dos
+// lineas se lee mal justo en el dato que decide si a la clienta le cuadra la tarde.
 export function fmtDuracion(minutos: number): string {
   const h = Math.floor(minutos / 60);
   const m = minutos % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+  if (h === 0) return `${m}\u00a0min`;
+  return m === 0 ? `${h}\u00a0h` : `${h}\u00a0h\u00a0${m}\u00a0min`;
 }
 
 // Hasta cuando se puede cancelar sin salirse del plazo del servicio.

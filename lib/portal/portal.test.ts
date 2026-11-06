@@ -7,6 +7,7 @@ import { alternar, cabeOtro, duracionTotal, fmtCentimos, fmtPrecio, MAX_SERVICIO
 import { coloresDeAcento, contraste } from './acento.ts';
 import { contenidoIcs, enlaceGoogle, enlaceMapa } from './calendario.ts';
 import { clasificarErrorReserva } from './erroresReserva.ts';
+import { desenlaceReserva, estadoCita } from './desenlace.ts';
 
 const hueco = (slot: string, prof = 'a', reposo = false): Hueco => ({
   profesional_id: prof, profesional_nombre: prof, slot, en_reposo: reposo, reposo_disponible_min: reposo ? 30 : null,
@@ -67,9 +68,9 @@ Deno.test('tiempo: franjas y duraciones', () => {
   assertEquals(franjaDe('2026-11-07T12:59:00.000Z'), 'manana');
   assertEquals(franjaDe('2026-11-07T13:00:00.000Z'), 'tarde');
   assertEquals(franjaDe('2026-11-07T19:00:00.000Z'), 'noche');
-  assertEquals(fmtDuracion(45), '45 min');
-  assertEquals(fmtDuracion(60), '1 h');
-  assertEquals(fmtDuracion(90), '1 h 30 min');
+  assertEquals(fmtDuracion(45), '45\u00a0min');
+  assertEquals(fmtDuracion(60), '1\u00a0h');
+  assertEquals(fmtDuracion(90), '1\u00a0h\u00a030\u00a0min');
   assertEquals(fmtFechaLarga('2026-11-07T10:00:00.000Z', 'es-ES'), 'sábado 7 de noviembre');
 });
 
@@ -177,6 +178,24 @@ Deno.test('calendario: sin direccion no hay linea de lugar', () => {
   const ics = contenidoIcs({ titulo: 'Corte', salon: 'Ana', inicioISO: '2026-11-07T10:00:00.000Z', minutos: 30 }, 'x');
   assertEquals(ics.includes('LOCATION'), false);
   assert(enlaceMapa('Calle Mayor 1', 'Madrid').includes('Calle%20Mayor%201%2C%20Madrid'));
+});
+
+Deno.test('desenlace: pendiente no es confirmada', () => {
+  assertEquals(desenlaceReserva({ estado: 'confirmada', deposito_requerido: false }), 'confirmada');
+  assertEquals(desenlaceReserva({ estado: 'pendiente', deposito_requerido: true }), 'senal');
+  assertEquals(desenlaceReserva({ estado: 'pendiente', deposito_requerido: false }), 'solicitud');
+});
+
+Deno.test('desenlace: el estado de una cita abierta desde su enlace', () => {
+  const viva = { cancelable: true };
+  assertEquals(estadoCita({ ...viva, estado: 'confirmada' }), 'confirmada');
+  assertEquals(estadoCita({ ...viva, estado: 'pendiente', deposito_requerido: true, deposito_pagado: false }), 'senal');
+  assertEquals(estadoCita({ ...viva, estado: 'pendiente', deposito_requerido: true, deposito_pagado: true }), 'solicitud');
+  assertEquals(estadoCita({ ...viva, estado: 'pendiente' }), 'solicitud');
+  assertEquals(estadoCita({ estado: 'cancelada', cancelable: false }), 'cancelada');
+  assertEquals(estadoCita({ estado: 'completada', cancelable: false }), 'completada');
+  assertEquals(estadoCita({ estado: 'no_presentada', cancelable: false }), 'no_presentada');
+  assertEquals(estadoCita({ estado: 'confirmada', cancelable: false }), 'pasada');
 });
 
 Deno.test('errores: cada mensaje del servidor tiene su salida', () => {

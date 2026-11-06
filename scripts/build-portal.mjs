@@ -39,6 +39,19 @@ const existentes = PAGINAS.filter((p) => existsSync(path.join(RAIZ, 'components/
 const entradas = Object.fromEntries(existentes.map((p) => [p, path.join(RAIZ, 'components/portal/paginas', `${p}.tsx`)]));
 entradas.estilos = path.join(RAIZ, 'components/portal/estilos.css');
 
+// El peso de la app no entra aqui. Si algo intenta traerlo, el build falla: es lo que evita que un
+// import descuidado devuelva el portal a los 5 MB sin que nadie se entere.
+const sinApp = {
+  name: 'sin-app',
+  setup(b) {
+    b.onResolve({ filter: /^\.\/presupuestos$/ }, (a) =>
+      a.importer.endsWith('presupuestoPdf.web.ts') ? { path: path.join(RAIZ, 'lib/portal/eurPdf.ts') } : undefined);
+    b.onResolve({ filter: /^(react|react-dom|react-native|expo|expo-.*|@supabase\/.*)(\/.*)?$/ }, (a) => ({
+      errors: [{ text: `Las paginas publicas no pueden importar "${a.path}" (desde ${path.relative(RAIZ, a.importer)})` }],
+    }));
+  },
+};
+
 rmSync(SALIDA, { recursive: true, force: true });
 mkdirSync(ASSETS, { recursive: true });
 
@@ -60,6 +73,7 @@ const resultado = await build({
     'process.env.EXPO_PUBLIC_SUPABASE_URL': JSON.stringify(url),
     'process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY': JSON.stringify(clave),
   },
+  plugins: [sinApp],
   logLevel: 'warning',
 });
 

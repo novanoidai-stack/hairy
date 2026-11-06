@@ -2,7 +2,7 @@
 // Piezas de las paginas publicas. Sin cajas: tamano, aire y una linea fina (LENGUAJE.md).
 
 import type { ComponentChildren, HTMLAttributes, InputHTMLAttributes, LooseInputHTMLAttributes, TextareaHTMLAttributes } from 'preact';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { formatearTelefono } from '@/lib/portal/telefono';
 import { useAjustes } from './base';
 
@@ -215,13 +215,20 @@ export function MarcoSimple({ nombre, logo, children }: { nombre?: string | null
   return (
     <div class="simple">
       <header class="simple-cabecera">
-        {logo ? <img class="logo" src={logo} alt="" /> : null}
+        <Logo src={logo} />
         {nombre ? <span class="simple-nombre">{nombre}</span> : null}
       </header>
       <main class="simple-cuerpo">{children}</main>
       <footer class="simple-pie"><a href="/privacidad.html" target="_blank" rel="noopener noreferrer">{t('privacidad')}</a></footer>
     </div>
   );
+}
+
+// Si el logo no carga, mejor sin logo que con el icono de imagen rota.
+export function Logo({ src }: { src?: string | null }) {
+  const [roto, setRoto] = useState(false);
+  if (!src || roto) return null;
+  return <img class="logo" src={src} alt="" onError={() => setRoto(true)} />;
 }
 
 export function Cargando() {
