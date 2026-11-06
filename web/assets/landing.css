@@ -200,7 +200,7 @@
 .portal-escenario { width: min(var(--ancho-amplio), 100% - 2 * var(--lateral)); margin-inline: auto; padding: clamp(96px, 11vw, 160px) 0 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 6vw, 96px); }
 .portal-preguntas { font: 600 clamp(40px, 7.6vw, 112px)/1.02 var(--fuente-titular); letter-spacing: -.03em; color: var(--tinta-3); }
 .portal-preguntas li:last-child { color: var(--tinta); }
-.portal-pie { margin-top: 24px; color: var(--tinta-2); font: 400 clamp(19px, 1.9vw, 21px)/1.38 var(--fuente-titular); letter-spacing: -.012em; }
+.portal-pie { margin-top: 24px; color: var(--tinta-2); font: 400 clamp(19px, 1.9vw, 21px)/1.38 var(--fuente); letter-spacing: -.012em; }
 .pt-cabecera { display: flex; align-items: center; gap: .55em; padding: 2.5em 1.1em .7em; }
 .pt-logo { width: 2.1em; height: 2.1em; display: grid; place-items: center; border-radius: 50%; background: #1D1D1F; color: #fff; font-size: .72em; font-weight: 600; }
 .pt-pasos { position: relative; flex: 1; min-height: 0; }

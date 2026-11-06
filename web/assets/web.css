@@ -100,7 +100,7 @@ button { cursor: pointer; }
 .seccion { padding: clamp(96px, 11vw, 160px) 0; position: relative; }
 .titular { font-size: clamp(40px, 6.2vw, 80px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 .titular-medio { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.07; letter-spacing: -.018em; text-wrap: balance; }
-.entradilla { color: var(--tinta-2); font: 400 clamp(19px, 1.9vw, 21px)/1.38 var(--fuente-titular); letter-spacing: -.012em; text-wrap: pretty; }
+.entradilla { color: var(--tinta-2); font: 400 clamp(19px, 1.9vw, 21px)/1.38 var(--fuente); letter-spacing: -.012em; text-wrap: pretty; }
 .nota { color: var(--tinta-2); font-size: 13px; line-height: 1.45; letter-spacing: -.01em; }
 
 /* ------------------------------------------------------------------ botones */
