@@ -85,9 +85,41 @@ Deno.test('la accion cambia con el estado: Confirmar, Ha llegado, Cobrar', () =>
   assertEquals(accionPrincipal(cita({ estado: 'cancelada' }), ctx)?.tipo, 'restaurar');
 });
 
-Deno.test('sin confirmar a su hora: si esta delante, confirmar sobra', () => {
+Deno.test('una pendiente sin señal espera al salon: Confirmar, tambien a su hora', () => {
   const ya = cita({ estado: 'pendiente', inicio: '2026-11-06T10:50:00', fin: '2026-11-06T11:50:00' });
-  assertEquals(accionPrincipal(ya, { ahoraMs: AHORA, totalCents: 0 })?.tipo, 'llegada');
+  assertEquals(accionPrincipal(ya, { ahoraMs: AHORA, totalCents: 0 })?.etiqueta, 'Confirmar');
+  assert(gestosDeCita(ya, { ahoraMs: AHORA }).includes('llegada'));
+});
+
+Deno.test('con señal sin pagar lo util es el enlace, y confirmar queda a un gesto', () => {
+  const p = cita({ estado: 'pendiente' });
+  assertEquals(accionPrincipal(p, { ahoraMs: AHORA, totalCents: 0, senalPendiente: true })?.tipo, 'enlace_senal');
+  assert(gestosDeCita(p, { ahoraMs: AHORA, senalPendiente: true }).includes('confirmar'));
+});
+
+Deno.test('una reserva que entra sola se puede rechazar', () => {
+  const p = cita({ estado: 'pendiente' });
+  const gestos = gestosDeCita(p, { ahoraMs: AHORA, reservaEntrante: true });
+  assert(gestos.includes('rechazar'));
+  assertEquals(gestos.includes('cancelar'), false);
+});
+
+Deno.test('lo apuntado en el salon se cancela, no se rechaza', () => {
+  const gestos = gestosDeCita(cita({ estado: 'pendiente' }), { ahoraMs: AHORA });
+  assert(gestos.includes('cancelar'));
+  assertEquals(gestos.includes('rechazar'), false);
+});
+
+Deno.test('no vino nunca es la accion principal: puede capturar una fianza', () => {
+  const pasada = cita({ inicio: '2026-11-06T09:00:00', fin: '2026-11-06T10:00:00' });
+  for (const estado of ['pendiente', 'confirmada', 'completada']) {
+    const c = { ...pasada, estado };
+    for (const totalCents of [0, 4500, null]) {
+      const accion = accionPrincipal(c, { ahoraMs: AHORA, totalCents });
+      assertEquals(accion?.tipo === ('no_vino' as string), false);
+    }
+    assert(gestosDeCita(c, { ahoraMs: AHORA }).includes('no_vino'));
+  }
 });
 
 Deno.test('una confirmada de otro dia no empuja nada', () => {

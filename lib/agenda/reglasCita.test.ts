@@ -145,16 +145,18 @@ const marcasDe = (ini: string, fin: string) => marcasDesde(new Date(iso(ini)), {
 Deno.test('sin nada que decir, no se dice nada', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'reposo',
     profesionalId: 'P1',
     bloqueos: [],
     citas: [],
   });
-  assertEquals(r, { avisos: [], solapa: false });
+  assertEquals(r, { avisos: [], rechazos: [], solapa: false, ocupacion: 'libre' });
 });
 
 Deno.test('los tres motivos salen juntos, en una sola pregunta', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'siempre',
     profesionalId: 'P1',
     bloqueos: [{ profesional_id: 'P1', inicio: iso('09:00'), fin: iso('11:00'), tipo: 'vacaciones' }],
     citas: [cita('X', '10:15', '10:45')],
@@ -171,6 +173,7 @@ Deno.test('los tres motivos salen juntos, en una sola pregunta', () => {
 Deno.test('el motivo escrito gana a la etiqueta del tipo', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'reposo',
     profesionalId: 'P1',
     bloqueos: [{ inicio: iso('10:00'), fin: iso('11:00'), tipo: 'otro', motivo: 'Dentista' }],
     citas: [],
@@ -181,6 +184,7 @@ Deno.test('el motivo escrito gana a la etiqueta del tipo', () => {
 Deno.test('el bloqueo de otro profesional no cuenta', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'reposo',
     profesionalId: 'P1',
     bloqueos: [{ profesional_id: 'P2', inicio: iso('10:00'), fin: iso('11:00'), tipo: 'baja' }],
     citas: [],
@@ -191,6 +195,7 @@ Deno.test('el bloqueo de otro profesional no cuenta', () => {
 Deno.test('un bloqueo que toca justo el borde no pisa', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'reposo',
     profesionalId: 'P1',
     bloqueos: [{ inicio: iso('10:30'), fin: iso('11:00'), tipo: 'baja' }],
     citas: [],
@@ -201,6 +206,7 @@ Deno.test('un bloqueo que toca justo el borde no pisa', () => {
 Deno.test('al mover, la propia cita no choca consigo misma', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'nunca',
     profesionalId: 'P1',
     bloqueos: [],
     citas: [cita('yo', '10:15', '10:45')],
@@ -213,16 +219,73 @@ Deno.test('caer dentro del reposo de otra no es solape', () => {
   const host = cita('H', '10:00', '12:00', { fin_activa: iso('10:30'), fin_espera: iso('11:30') });
   const r = chequearCandidata(marcasDe('10:40', '11:10'), {
     nombreProf: 'Laura',
+    modo: 'reposo',
     profesionalId: 'P1',
     bloqueos: [],
     citas: [host],
   });
   assertEquals(r.solapa, false);
+  assertEquals(r.rechazos, []);
+  assertEquals(r.ocupacion, 'reposo');
+});
+
+Deno.test('con solapamiento nunca, dentro de un reposo tampoco', () => {
+  const host = cita('H', '10:00', '12:00', { fin_activa: iso('10:30'), fin_espera: iso('11:30') });
+  const r = chequearCandidata(marcasDe('10:40', '11:10'), {
+    nombreProf: 'Laura',
+    modo: 'nunca',
+    profesionalId: 'P1',
+    bloqueos: [],
+    citas: [host],
+  });
+  assertEquals(r.rechazos, ['Esa hora cae en un reposo de Laura y tu salón no permite citas dentro de un reposo.']);
+  assertEquals(r.avisos, []);
+  assertEquals(r.solapa, false);
+});
+
+Deno.test('con solapamiento reposo, encima no se puede forzar', () => {
+  const r = chequearCandidata(marcasDe('10:00', '10:30'), {
+    nombreProf: 'Laura',
+    modo: 'reposo',
+    profesionalId: 'P1',
+    bloqueos: [],
+    citas: [cita('X', '10:00', '10:30')],
+  });
+  assertEquals(r.solapa, false);
+  assertEquals(r.avisos, []);
+  assertEquals(r.rechazos.length, 1);
+});
+
+Deno.test('con solapamiento siempre, encima es un aviso que se puede forzar', () => {
+  const r = chequearCandidata(marcasDe('10:00', '10:30'), {
+    nombreProf: 'Laura',
+    modo: 'siempre',
+    profesionalId: 'P1',
+    bloqueos: [],
+    citas: [cita('X', '10:00', '10:30')],
+  });
+  assertEquals(r.solapa, true);
+  assertEquals(r.rechazos, []);
+  assertEquals(r.avisos, ['Laura ya tiene otra clienta a esa hora.']);
+});
+
+Deno.test('un rechazo no se come los avisos: se ven los dos', () => {
+  const r = chequearCandidata(marcasDe('10:00', '10:30'), {
+    nombreProf: 'Laura',
+    modo: 'nunca',
+    profesionalId: 'P1',
+    bloqueos: [],
+    citas: [cita('X', '10:00', '10:30')],
+    errHorario: 'Fuera del horario laboral (16:00-20:00)',
+  });
+  assertEquals(r.rechazos.length, 1);
+  assertEquals(r.avisos.length, 1);
 });
 
 Deno.test('con varias citas el aviso dice cual', () => {
   const r = chequearCandidata(marcasDe('10:00', '10:30'), {
     nombreProf: 'Laura',
+    modo: 'siempre',
     sufijo: ' (servicio 2)',
     profesionalId: 'P1',
     bloqueos: [],

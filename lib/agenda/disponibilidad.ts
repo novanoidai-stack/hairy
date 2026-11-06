@@ -9,6 +9,7 @@ import { isTimeSlotOccupied, type Cita as CitaOcupa } from '../utils/appointment
 import { cabeEnAlgunaFranja, slotsQueCaben, type Franja } from '../horariosFranjas.ts';
 import { sigueViva } from '../constants.ts';
 import { fechaConHora, hhmm, totalMin, type BloqueoAgenda, type CitaDia, type Tiempos, MIN } from './reglasCita.ts';
+import type { ModoSolapamiento } from './solapamiento.ts';
 
 export interface EntradaHoras {
   dia: Date;
@@ -24,6 +25,8 @@ export interface EntradaHoras {
   intervaloMin?: number;
   /** La cita que se esta moviendo: no se estorba a si misma. */
   excluirId?: string;
+  /** Ajuste del salon. Sin el, el defecto: `reposo`. */
+  modo?: ModoSolapamiento;
 }
 
 export interface HoraOfrecida {
@@ -60,8 +63,20 @@ function pisa(
   return isTimeSlotOccupied(inicioFase2, fin, lista, profesionalId, excluirId);
 }
 
+function coincide(inicio: Date, fin: Date, citas: CitaDia[], profesionalId: string): boolean {
+  return citas.some(
+    (c) =>
+      c.profesional_id === profesionalId &&
+      new Date(c.inicio) < fin &&
+      new Date(c.fin) > inicio,
+  );
+}
+
 export function horasDisponibles(e: EntradaHoras): ResultadoHoras {
   const { dia, profesionalId, tiempos, citas, bloqueos, excluirId } = e;
+  // Con `nunca` un reposo no es un hueco: la cita no puede coincidir con otra en
+  // ningun momento, ni en el reposo de la otra ni en el suyo.
+  const sinReposos = e.modo === 'nunca';
   const sinTurno = e.franjas.length === 0;
   const franjas = sinTurno ? [e.ventanaSalon] : e.franjas;
   const total = totalMin(tiempos);
@@ -78,7 +93,7 @@ export function horasDisponibles(e: EntradaHoras): ResultadoHoras {
   // El final exacto del tiempo activo, aunque no caiga en multiplo de 15.
   const conjunto = new Set(base);
   const extra: string[] = [];
-  for (const c of delProfesional) {
+  for (const c of sinReposos ? [] : delProfesional) {
     const finActiva = new Date(c.fin_activa as string);
     const finEspera = new Date(c.fin_espera as string);
     if (finActiva.getTime() + tiempos.activo * MIN > finEspera.getTime()) continue;
@@ -97,6 +112,7 @@ export function horasDisponibles(e: EntradaHoras): ResultadoHoras {
     const inicio = fechaConHora(dia, hora);
     const fin = new Date(inicio.getTime() + total * MIN);
     if (pisa(inicio, tiempos, vivas, profesionalId)) continue;
+    if (sinReposos && coincide(inicio, fin, vivas, profesionalId)) continue;
     const ausente = bloqueos.some(
       (b) =>
         (!b.profesional_id || b.profesional_id === profesionalId) &&

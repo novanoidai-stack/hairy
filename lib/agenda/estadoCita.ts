@@ -86,6 +86,7 @@ export const ETIQUETA_FASE: Record<FaseCita, string> = {
 
 export type AccionPrincipal =
   | { tipo: 'confirmar'; etiqueta: string }
+  | { tipo: 'enlace_senal'; etiqueta: string }
   | { tipo: 'llegada'; etiqueta: string }
   | { tipo: 'cobrar'; etiqueta: string }
   | { tipo: 'terminar'; etiqueta: string }
@@ -99,6 +100,8 @@ export interface ContextoAccion {
   totalCents: number | null;
   /** Eslabon 2 o posterior de una cadena: la clienta ya esta dentro. */
   eslabonPosterior?: boolean;
+  /** Pedida una señal que no se ha pagado: la pelota esta en el tejado de la clienta. */
+  senalPendiente?: boolean;
 }
 
 function mismoDia(a: number, b: number): boolean {
@@ -139,8 +142,13 @@ export function accionPrincipal(
 
   switch (fase) {
     case 'sin_confirmar':
-      // Ya es la hora y sigue sin confirmar: si esta delante, confirmar sobra.
-      return esHoy && ctx.ahoraMs >= inicioMs ? llegada : { tipo: 'confirmar', etiqueta: 'Confirmar' };
+      // Una pendiente sin señal es una reserva que espera al salon (confirmacionModo
+      // 'manual'): lo que toca es confirmarla, aunque ya sea la hora. Si esta delante,
+      // «Ha llegado» queda a un gesto y confirma de paso. Con señal sin pagar la que
+      // tiene que moverse es la clienta, y lo util es tener su enlace a mano.
+      return ctx.senalPendiente
+        ? { tipo: 'enlace_senal', etiqueta: 'Copiar enlace de señal' }
+        : { tipo: 'confirmar', etiqueta: 'Confirmar' };
     case 'confirmada':
       return esHoy ? llegada : null;
     case 'en_salon':
@@ -161,6 +169,9 @@ export type Gesto =
   | 'mover'
   | 'repetir'
   | 'cancelar'
+  | 'rechazar'
+  | 'confirmar'
+  | 'llegada'
   | 'no_vino'
   | 'retraso'
   | 'encadenar'
@@ -170,12 +181,19 @@ export interface ContextoGestos {
   ahoraMs: number;
   /** El salon tiene activada la recolocacion por retraso. */
   retrasosActivo?: boolean;
+  /** Entro por el portal, WhatsApp o una IA: no la apunto nadie del salon. */
+  reservaEntrante?: boolean;
+  senalPendiente?: boolean;
 }
 
 /**
  * Lo que queda a un gesto de la acción principal. No se enseña lo que no se
  * puede hacer: una cita futura no puede «no venir», y el servidor lo rechazaria
  * (`marcar_cita_no_show` devuelve `cita_futura`).
+ *
+ * «No vino» es siempre un gesto y nunca algo automatico: puede capturar una
+ * fianza, asi que hace falta que una persona lo pida. Por eso tampoco es nunca la
+ * accion principal, que responde a Intro.
  */
 export function gestosDeCita(cita: CitaParaEstado, ctx: ContextoGestos): Gesto[] {
   const fase = faseDeCita(cita, ctx.ahoraMs);
@@ -184,6 +202,14 @@ export function gestosDeCita(cita: CitaParaEstado, ctx: ContextoGestos): Gesto[]
   const out: Gesto[] = [];
   switch (fase) {
     case 'sin_confirmar':
+      if (yaEmpezo) out.push('llegada');
+      if (ctx.senalPendiente) out.push('confirmar');
+      out.push('mover', 'repetir');
+      if (ctx.retrasosActivo && !yaEmpezo) out.push('retraso');
+      if (yaEmpezo) out.push('no_vino');
+      // Una reserva que entra sola se rechaza; lo apuntado en el salon, se cancela.
+      out.push(ctx.reservaEntrante ? 'rechazar' : 'cancelar');
+      break;
     case 'confirmada':
       out.push('mover', 'repetir');
       if (ctx.retrasosActivo && !yaEmpezo) out.push('retraso');

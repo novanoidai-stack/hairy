@@ -108,6 +108,24 @@ Deno.test('el reposo de una cita terminada no es un hueco', () => {
   assertEquals(r.huecosReposo, 0);
 });
 
+Deno.test('con solapamiento nunca un reposo no es un hueco', () => {
+  const host = cita('H', '09:00', '10:30', { fin_activa: iso('09:15'), fin_espera: iso('10:15') });
+  const r = horasDisponibles(entrada({ citas: [host], modo: 'nunca' }));
+  assertEquals(r.huecosReposo, 0);
+  assertEquals(r.horas.map((h) => h.hora), ['10:30']);
+});
+
+Deno.test('con solapamiento nunca el reposo propio tampoco tapa a otra', () => {
+  const t = { activo: 15, espera: 30, activo2: 15 };
+  const r = horasDisponibles(entrada({ tiempos: t, citas: [cita('X', '09:30', '09:45')], modo: 'nunca' }));
+  // A las 09:15 X caeria dentro del reposo de la nueva: con `reposo` valdria.
+  assertEquals(r.horas.some((h) => h.hora === '09:15'), false);
+  assertEquals(
+    horasDisponibles(entrada({ tiempos: t, citas: [cita('X', '09:30', '09:45')] })).horas.some((h) => h.hora === '09:15'),
+    true,
+  );
+});
+
 Deno.test('la segunda fase activa tambien tiene que caber', () => {
   const t = { activo: 15, espera: 30, activo2: 15 };
   const horas = soloHoras(entrada({ tiempos: t, citas: [cita('X', '09:45', '10:00')] }));

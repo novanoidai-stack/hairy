@@ -7,8 +7,16 @@
 // version, pura y con tests. La ocupacion real sigue delegando en
 // `citaSolapaOcupacion` (regla unica de la casa, lib/utils/appointment.ts).
 import { calcularCascada, construirUpdatesRetraso, type CitaTiempos } from '../retrasos.ts';
-import { citaSolapaOcupacion, type Cita as CitaOcupa } from '../utils/appointment.ts';
+import { fasesDe, type CitaRetraso } from '../retrasos.ts';
 import { sigueViva } from '../constants.ts';
+import {
+  fasesDeOtras,
+  mensajeSolape,
+  ocupacionDe,
+  veredictoSolape,
+  type ModoSolapamiento,
+  type Ocupacion,
+} from './solapamiento.ts';
 
 export const MIN = 60_000;
 
@@ -216,6 +224,8 @@ export interface BloqueoAgenda {
 
 export interface ChequeoAgenda {
   nombreProf: string;
+  /** Ajuste `solapamiento` del salon. */
+  modo: ModoSolapamiento;
   /** « (servicio 2)» cuando se guardan varias a la vez. */
   sufijo?: string;
   /** Bloqueos del profesional. */
@@ -230,15 +240,23 @@ export interface ChequeoAgenda {
 }
 
 export interface ResultadoChequeo {
+  /** Lo que una persona puede aceptar y seguir. */
   avisos: string[];
+  /** Lo que el salon no permite: no hay «guardar igualmente». */
+  rechazos: string[];
   /** La cita pisaria a otra: hay que guardarla con solape_forzado. */
   solapa: boolean;
+  ocupacion: Ocupacion;
 }
 
 /**
- * Lo que hay que preguntar antes de guardar en esa hora. AVISAR, NO BLOQUEAR
- * (peticiones 1 y 7 de Jose): el salon decide. Se juntan todos los motivos en una
- * sola pregunta porque cuatro dialogos seguidos se aceptan sin leer.
+ * Lo que hay que decir antes de guardar en esa hora.
+ *
+ * Fuera de horario, una ausencia o el cierre son AVISOS (peticiones 1 y 7 de
+ * Jose): el salon decide en el momento. Lo de montar una cita sobre otra ya lo
+ * decidio el salon en su ajuste `solapamiento`, y aqui solo se aplica. Se juntan
+ * todos los motivos en una sola pregunta porque cuatro dialogos seguidos se
+ * aceptan sin leer.
  */
 export function chequearCandidata(marcas: Marcas, ctx: ChequeoAgenda): ResultadoChequeo {
   const avisos: string[] = [];
@@ -259,14 +277,21 @@ export function chequearCandidata(marcas: Marcas, ctx: ChequeoAgenda): Resultado
   if (ctx.errHorario) {
     avisos.push(`${ctx.nombreProf}${sufijo} está fuera de su horario. ${ctx.errHorario}.`);
   }
-  const solapa = citaSolapaOcupacion(
-    marcas,
-    ctx.citas as unknown as CitaOcupa[],
-    ctx.profesionalId,
-    ctx.excluirId,
+  const ocupacion = ocupacionDe(
+    fasesDe({
+      id: '__candidata__',
+      inicio: marcas.inicio.toISOString(),
+      fin: marcas.fin.toISOString(),
+      fin_activa: marcas.finActiva.toISOString(),
+      fin_espera: marcas.finEspera.toISOString(),
+    } as CitaRetraso),
+    fasesDeOtras(ctx.citas, ctx.profesionalId, ctx.excluirId),
   );
-  if (solapa) avisos.push(`${ctx.nombreProf}${sufijo} ya tiene otra clienta a esa hora.`);
-  return { avisos, solapa };
+  const veredicto = veredictoSolape(ctx.modo, ocupacion);
+  const mensaje = mensajeSolape(ctx.modo, ocupacion, ctx.nombreProf, sufijo);
+  const rechazos: string[] = [];
+  if (!veredicto.permitido && mensaje) (veredicto.forzable ? avisos : rechazos).push(mensaje);
+  return { avisos, rechazos, solapa: veredicto.forzable, ocupacion };
 }
 
 export function avisoDeCierre(cierre?: { motivo?: string | null } | null): string | null {
