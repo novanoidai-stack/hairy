@@ -53,6 +53,8 @@ if (typeof document !== 'undefined') {
       .sa-caja.apagada { opacity: .5; }
       .sa-caja input { flex: 1; min-width: 0; width: 100%; height: 40px; padding: 0; border: 0; color: var(--m-tinta); font: inherit; font-size: 15px; letter-spacing: -.012em; }
       .sa-caja input::placeholder { color: var(--m-tinta-3); }
+      /* El marco ya ensena el foco: sin esto, :focus-visible anade un segundo anillo al input. */
+      .sa-caja input:focus-visible, .aj-buscador input:focus-visible, .aj-area:focus-visible { outline: none; }
       .sa-campo { padding: 0 12px; gap: 8px; }
       .sa-mono input { font-variant-numeric: tabular-nums; }
       .sa-num { justify-content: space-between; padding: 0 2px; }

@@ -6,6 +6,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { Flotante } from '@/components/config/piezas.web';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { mensajeDeError } from '@/lib/errores';
 import {
@@ -629,30 +630,30 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
       {/* Modales */}
       {editRecompensa && (
-        <ModalRecompensa
+        <Flotante><ModalRecompensa
           recompensa={editRecompensa}
           onClose={() => setEditRecompensa(null)}
           onSave={handleSaveRecompensa}
           saving={saving}
-        />
+        /></Flotante>
       )}
 
       {editNivel && (
-        <ModalNivel
+        <Flotante><ModalNivel
           nivel={editNivel}
           onClose={() => setEditNivel(null)}
           onSave={handleSaveNivel}
           saving={saving}
-        />
+        /></Flotante>
       )}
 
       {editLogro && (
-        <ModalLogro
+        <Flotante><ModalLogro
           logro={editLogro}
           onClose={() => setEditLogro(null)}
           onSave={handleSaveLogro}
           saving={saving}
-        />
+        /></Flotante>
       )}
     </>
   );

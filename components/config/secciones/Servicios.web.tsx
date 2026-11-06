@@ -9,7 +9,7 @@ import { Btn, ScopeChip, STextInput } from '@/components/ui/SettingsAtoms';
 import { ModalTecnificarCatalogo } from '@/components/config/ModalTecnificarCatalogo';
 import { SugerenciasServicios } from '@/components/config/SugerenciasServicios.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
-import { FilaIr, Mensaje } from '@/components/config/piezas.web';
+import { FilaIr, Mensaje, Flotante } from '@/components/config/piezas.web';
 import { HojaCategorias } from './HojaCategorias.web';
 import {
   InspectorServicio, efectivoDe, type CategoriaServicio, type DuracionProf, type Override, type Servicio,
@@ -374,13 +374,15 @@ export function SeccionServicios() {
         />
       ) : null}
 
-      <ModalTecnificarCatalogo
-        isOpen={verTecnificar}
-        negocioId={negocioId}
-        servicios={servicios as never}
-        onClose={() => setVerTecnificar(false)}
-        onApplied={cargar}
-      />
+      <Flotante>
+        <ModalTecnificarCatalogo
+          isOpen={verTecnificar}
+          negocioId={negocioId}
+          servicios={servicios as never}
+          onClose={() => setVerTecnificar(false)}
+          onApplied={cargar}
+        />
+      </Flotante>
     </>
   );
 }

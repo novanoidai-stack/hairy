@@ -1,5 +1,6 @@
 // Piezas propias de Ajustes, encima de los atomos de components/ui/SettingsAtoms.tsx.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { FieldRow, SettingsIcon } from '@/components/ui/SettingsAtoms';
 import { ajusteDe } from '@/lib/ajustes/registro';
 
@@ -72,7 +73,7 @@ if (typeof document !== 'undefined') {
       .aj-area { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--m-superficie) !important; color: var(--m-tinta); font: inherit; font-size: 15px; line-height: 1.45; resize: vertical; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms var(--m-curva); }
       .aj-area:focus { box-shadow: inset 0 0 0 2px var(--m-acento); }
 
-      .aj-estado { position: fixed; left: 50%; bottom: 24px; z-index: 300; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--m-tinta); color: #fff; font-size: 15px; box-shadow: var(--m-flota); transform: translateX(-50%); animation: ajEntra 150ms var(--m-curva); }
+      .aj-estado { position: fixed; left: 50%; bottom: 24px; z-index: 600; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--m-tinta); color: #fff; font-size: 15px; box-shadow: var(--m-flota); transform: translateX(-50%); animation: ajEntra 150ms var(--m-curva); }
       .aj-estado button { padding: 0; border: 0; background: none; color: #fff; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
       @keyframes ajEntra { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
@@ -80,6 +81,7 @@ if (typeof document !== 'undefined') {
       @keyframes ajVelo { from { opacity: 0; } to { opacity: 1; } }
       .aj-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 401; display: flex; flex-direction: column; width: 480px; max-width: 100vw; background: var(--m-fondo); box-shadow: var(--m-flota); animation: ajPanel 240ms var(--m-curva); }
       @keyframes ajPanel { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .aj-panel .aj-plegable { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--m-linea); }
       .aj-panel-cabeza { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; }
       .aj-panel-cabeza h2 { margin: 0; min-width: 0; font-size: 21px; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
       .aj-panel-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 24px; }
@@ -112,6 +114,12 @@ if (typeof document !== 'undefined') {
     `;
     document.head.appendChild(style);
   }
+}
+
+// Lo que flota va directo al <body>. El contenedor de la pantalla crea su propio contexto de apilado:
+// sin esto, ningun z-index gana a las barras, y en movil la barra inferior tapaba el boton de guardar.
+export function Flotante({ children }: { children: ReactNode }) {
+  return typeof document === 'undefined' ? null : createPortal(children, document.body);
 }
 
 // Fila de un ajuste. Etiqueta y ayuda salen del registro: aqui solo se pone el control.
@@ -262,7 +270,7 @@ export function PanelLateral({ titulo, onCerrar, pie, children }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <>
+    <Flotante>
       <div className="aj-velo" onClick={onCerrar} />
       <div ref={ref} className="aj-panel" role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} style={{ outline: 'none' }}>
         <div className="aj-panel-cabeza">
@@ -274,7 +282,7 @@ export function PanelLateral({ titulo, onCerrar, pie, children }: {
         <div className="aj-panel-cuerpo">{children}</div>
         {pie ? <div className="aj-panel-pie">{pie}</div> : null}
       </div>
-    </>
+    </Flotante>
   );
 }
 

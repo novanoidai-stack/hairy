@@ -11,6 +11,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react';
 import { Btn, STextInput } from '@/components/ui/SettingsAtoms';
+import { Flotante } from '@/components/config/piezas.web';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
@@ -259,6 +260,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
       {children}
 
       {/* Una sola linea flotante para todo lo que pasa sin que se haya pedido ver. */}
+      <Flotante>
       <div aria-live="polite">
         {estado === 'error' ? (
           <div className="aj-estado" role="alert">
@@ -294,6 +296,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
           </div>
         </>
       ) : null}
+      </Flotante>
     </AjustesContext.Provider>
   );
 }
