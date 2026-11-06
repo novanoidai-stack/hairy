@@ -111,16 +111,26 @@ export function SeccionServicios({ v, props, borrador, cambiar, editable, onRefr
   const elegirServicio = async (s: any) => {
     setEligiendo(null);
     setQ('');
-    const tiempos = await cargarTiemposEfectivos(borrador.profesionalId, s.id, s);
-    cambiar({ servicioId: s.id, tiempos });
+    setError('');
+    try {
+      const tiempos = await cargarTiemposEfectivos(borrador.profesionalId, s.id, s);
+      cambiar({ servicioId: s.id, tiempos });
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo cambiar el servicio.'));
+    }
   };
 
   const elegirProfesional = async (id: string) => {
     setEligiendo(null);
-    const tiempos = borrador.servicioId
-      ? await cargarTiemposEfectivos(id, borrador.servicioId, servicio)
-      : borrador.tiempos;
-    cambiar({ profesionalId: id, tiempos });
+    setError('');
+    try {
+      const tiempos = borrador.servicioId
+        ? await cargarTiemposEfectivos(id, borrador.servicioId, servicio)
+        : borrador.tiempos;
+      cambiar({ profesionalId: id, tiempos });
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo cambiar el profesional.'));
+    }
   };
 
   const encajadas = useMemo(() => citasEnReposo(cita, delDia), [cita, delDia]);

@@ -80,11 +80,11 @@ const manana = async () => {
   await pagina.waitForTimeout(800);
 };
 
-const hueco = async (hora) => {
+const hueco = async (hora, columna = 0) => {
   const f = marco();
-  const l = f.locator(`[title="Crear cita o bloqueo a las ${hora}"]`);
-  await l.first().scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
-  await l.first().click({ timeout: 5000, force: true });
+  const l = f.locator(`[title="Crear cita o bloqueo a las ${hora}"]`).nth(columna);
+  await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
+  await l.click({ timeout: 5000, force: true });
   await pagina.waitForTimeout(900);
 };
 const pulsar = async (texto) => {
@@ -98,9 +98,9 @@ const resumen = async (nombre) => {
 };
 
 /** El cron cierra las citas ya pasadas: la pendiente se crea justo antes de usarla. */
-const crearPendiente = async (hora, clienta = 'elena', servicio = 'corte') => {
+const crearPendiente = async (hora, clienta = 'elena', servicio = 'corte', columna = 0) => {
   const f = marco();
-  await hueco(hora);
+  await hueco(hora, columna);
   await f.locator('input[aria-label="Clienta"]').pressSequentially(clienta, { delay: 15 });
   await pagina.keyboard.press('Enter');
   await pagina.waitForTimeout(500);
@@ -223,7 +223,7 @@ const ESCENARIOS = {
   async grupo() {
     await agenda();
     await crearPendiente('16:30', 'hugo');
-    await crearPendiente('16:45', 'marcos');
+    await crearPendiente('16:30', 'marcos', 'corte', 1);
     await pagina.context().route(/rest\/v1\/citas\?.*cita_fases/, async (route) => {
       if (/deposito_requerido/.test(route.request().url())) return route.continue();
       const r = await route.fetch();

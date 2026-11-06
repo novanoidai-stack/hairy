@@ -854,7 +854,7 @@ export function Compositor(p: any) {
           onClick={() => guardar()}
         >
           {guardando ? 'Creando…' : faltante ?? etiquetaCrear}
-          {!faltante && !guardando && !isMobile && <kbd>↵</kbd>}
+          {!faltante && !guardando && !isMobile && (chequeo?.rechazos.length ?? 0) === 0 && <kbd>↵</kbd>}
         </button>
       </div>
     </>
