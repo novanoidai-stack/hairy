@@ -6,7 +6,7 @@
 // `?tab=` sigue siendo la direccion: los enlaces de Equipo, el onboarding y la demo apuntan a los
 // mismos id de siempre. `?ajuste=` lleva ademas a una fila concreta, que es lo que usa el buscador.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent as KeyboardEventReact } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Btn, SettingsIcon } from '@/components/ui/SettingsAtoms';
 import { PageLoader } from '@/components/ui/DesignComponents';
 import { DemoSpotlight } from '@/components/ui/DemoSpotlight';
@@ -85,6 +85,16 @@ const CONTENIDO: Record<string, ComponentType> = {
 // El recorrido de la demo habla del plan cuando dice «cuenta».
 const ALIAS_DEMO: Record<string, string> = { cuenta: 'plan' };
 
+interface Ruta {
+  tab: string | null;
+  ajuste: string | null;
+}
+
+function rutaDeLaUrl(): Ruta {
+  const q = new URLSearchParams(window.location.search);
+  return { tab: q.get('tab') ?? (q.get('stripe') ? 'pagos' : null), ajuste: q.get('ajuste') };
+}
+
 interface Resumen {
   horario: string | null;
   servicios: number | null;
@@ -94,12 +104,26 @@ interface Resumen {
 }
 
 export default function ConfiguracionWeb() {
-  const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string; ajuste?: string; stripe?: string }>();
   const tabParam = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const ajusteParam = Array.isArray(params.ajuste) ? params.ajuste[0] : params.ajuste;
   // Stripe vuelve de conectar la cuenta sin `tab`: su resultado se ensena en Cobros.
-  const tab = tabParam ?? (params.stripe ? 'pagos' : null);
+  const tabInicial = tabParam ?? (params.stripe ? 'pagos' : null);
+  const [ruta, setRuta] = useState<Ruta>({ tab: tabInicial, ajuste: ajusteParam ?? null });
+
+  // Lo que llega de fuera (el menu, un enlace de Equipo) manda sobre donde estuviera.
+  useEffect(() => { setRuta({ tab: tabInicial, ajuste: ajusteParam ?? null }); }, [tabInicial, ajusteParam]);
+
+  // Entre paginas de Ajustes el atras lo llevamos nosotros. Ver `ir`.
+  useEffect(() => {
+    const alVolver = (e: PopStateEvent) => {
+      if (!window.location.pathname.endsWith('/configuracion')) return;
+      e.stopImmediatePropagation();
+      setRuta(rutaDeLaUrl());
+    };
+    window.addEventListener('popstate', alVolver, true);
+    return () => window.removeEventListener('popstate', alVolver, true);
+  }, []);
 
   const [estado, setEstado] = useState<'cargando' | 'profesional' | 'denegado' | 'listo' | 'sin_negocio'>('cargando');
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
@@ -131,12 +155,19 @@ export default function ConfiguracionWeb() {
     return () => { vivo = false; };
   }, []);
 
+  // No va por el router a proposito. En un navegador de pestanas, cambiar solo los parametros
+  // reemplaza la entrada del historial: el atras del navegador, o deslizar atras en el movil,
+  // te sacaba de Ajustes en vez de subir un nivel. Se conserva `history.state` para que el router
+  // siga reconociendo la entrada, y al salir de Ajustes el atras vuelve a ser suyo.
   const ir = useCallback((destino: string | null, ajuste?: string) => {
-    const nuevos: Record<string, string> = {};
-    if (destino) nuevos.tab = destino;
-    if (ajuste) nuevos.ajuste = ajuste;
-    router.push({ pathname: '/(tabs)/configuracion', params: nuevos } as never);
-  }, [router]);
+    const q = new URLSearchParams(window.location.search);
+    for (const clave of ['tab', 'ajuste', 'stripe']) q.delete(clave);
+    if (destino) q.set('tab', destino);
+    if (ajuste) q.set('ajuste', ajuste);
+    const texto = q.toString();
+    window.history.pushState(window.history.state, '', `${window.location.pathname}${texto ? `?${texto}` : ''}`);
+    setRuta({ tab: destino, ajuste: ajuste ?? null });
+  }, []);
 
   if (estado === 'cargando') return <PageLoader message="" showTip={false} />;
   if (estado === 'profesional' && perfil) return <MiPerfilProfesional userId={perfil.id} />;
@@ -158,9 +189,9 @@ export default function ConfiguracionWeb() {
       portalInicial={portal}
       profesionalesIniciales={profesionales}
       ir={ir}
-      foco={ajusteParam ?? null}
+      foco={ruta.ajuste}
     >
-      <Pantalla tab={tab} ajuste={ajusteParam ?? null} />
+      <Pantalla tab={ruta.tab} ajuste={ruta.ajuste} />
     </AjustesProvider>
   );
 }
