@@ -34,7 +34,8 @@ export const DEFECTOS = {
   startOfWeek: 'lun',
   showOutsideHours: false,
   compactEmpty: true,
-  solapamiento: 'reposo',
+  // 'siempre': quien nunca lo ha tocado conserva poder forzar la cita, con aviso antes de guardar.
+  solapamiento: 'siempre',
   noShowGrace: 15,
   retrasoGrace: 10,
   contadorRetraso: true,

@@ -10,7 +10,7 @@ import {
 
 Deno.test('una reserva entra confirmada salvo que el salon pida revisarla', () => {
   assertEquals(DEFECTOS.confirmacionModo, 'auto');
-  assertEquals(DEFECTOS.solapamiento, 'reposo');
+  assertEquals(DEFECTOS.solapamiento, 'siempre');
 });
 
 Deno.test('los defectos dicen lo mismo que el servidor', () => {

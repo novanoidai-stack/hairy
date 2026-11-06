@@ -42,6 +42,28 @@ if (typeof document !== 'undefined') {
       .aj-plegable-boton span:last-child { display: inline-flex; color: var(--m-tinta-3); transition: transform 150ms var(--m-curva); }
       .aj-plegable-boton[aria-expanded="true"] span:last-child { transform: rotate(90deg); }
 
+      .aj-opciones { width: 100%; }
+      .aj-opcion { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--m-tinta); font: inherit; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; }
+
+      .aj-dia { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--m-linea); }
+      .aj-dia:last-child { border-bottom: 0; }
+      .aj-dia-nombre { display: flex; align-items: center; gap: 12px; width: 150px; font-size: 15px; }
+      .aj-dia-horas { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; font-size: 13px; color: var(--m-tinta-2); }
+      .aj-enlace { padding: 0; border: 0; background: none; color: var(--m-acento-encima); font: inherit; font-size: 13px; cursor: pointer; }
+      .aj-enlace:hover { text-decoration: underline; }
+      .aj-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; }
+      .aj-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 6px 0 14px; border-radius: 980px; background: var(--m-superficie); font-size: 13px; }
+
+      .aj-buscador { display: flex; align-items: center; gap: 10px; height: 44px; margin-bottom: 20px; padding: 0 14px; border-radius: 12px; background: var(--m-superficie); color: var(--m-tinta-2); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms var(--m-curva); }
+      .aj-buscador:focus-within { box-shadow: inset 0 0 0 2px var(--m-acento); }
+      .aj-buscador input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; color: var(--m-tinta); font: inherit; font-size: 15px; }
+      .aj-buscador input::placeholder { color: var(--m-tinta-2); }
+      .aj-activa .aj-fila-titulo { color: var(--m-acento-encima); }
+      .aj-muestra { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 980px; color: #fff; font-size: 13px; font-weight: 500; }
+      .aj-colores { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .aj-color { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+      .aj-color[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--m-fondo), 0 0 0 4px var(--m-tinta); }
+
       .aj-mensaje { margin: 0 0 16px; font-size: 15px; line-height: 1.45; }
       .aj-area { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--m-superficie) !important; color: var(--m-tinta); font: inherit; font-size: 15px; line-height: 1.45; resize: vertical; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms var(--m-curva); }
       .aj-area:focus { box-shadow: inset 0 0 0 2px var(--m-acento); }
@@ -194,6 +216,25 @@ export function BotonArchivo({ children, onArchivos, multiple, disabled }: {
         onChange={(e) => { onArchivos(e.target.files); e.target.value = ''; }}
       />
     </>
+  );
+}
+
+// Para opciones que necesitan una frase entera: en un selector segmentado no caben.
+export function ListaOpciones<T extends string>({ value, onChange, opciones, etiqueta }: {
+  value: T;
+  onChange: (v: T) => void;
+  opciones: { value: T; label: string }[];
+  etiqueta: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={etiqueta} className="aj-opciones">
+      {opciones.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} className="aj-opcion" onClick={() => onChange(o.value)}>
+          <span>{o.label}</span>
+          {o.value === value ? <SettingsIcon name="check" size={18} color="var(--m-acento)" /> : null}
+        </button>
+      ))}
+    </div>
   );
 }
 
