@@ -1,0 +1,59 @@
+/* Mecha · la demo. Una barra fina y el software entero: la landing ya explica el producto. */
+html, body { height: 100%; }
+body.demo { height: 100dvh; overflow: hidden; }
+.dm-barra { flex: none; display: flex; align-items: center; gap: 10px; height: var(--alto-barra); padding: 0 16px; background: #fff; color: #1D1D1F; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.dm-rotulo { color: #6E6E73; font-size: 13px; }
+.dm-acciones { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.dm-accion { min-height: 44px; padding: 0 10px; border: 0; background: none; color: #1D1D1F; font-size: 13px; display: inline-flex; align-items: center; cursor: pointer; opacity: .8; }
+.dm-accion:hover { opacity: 1; }
+.dm-escenario { position: relative; flex: 1; min-height: 0; background: #fff; }
+.dm-marco { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.dm-carga { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #1D1D1F; }
+.dm-carga p { color: #6E6E73; font-size: 15px; max-width: 340px; }
+.dm-anillo { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .16); border-top-color: #1D1D1F; animation: gira .8s linear infinite; }
+.dm-capa { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 16px; background: rgba(0, 0, 0, .48); overflow-y: auto; }
+.dm-capa.show { display: grid; }
+.dm-gate { position: fixed; inset: var(--alto-barra) 0 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: #fff; overflow-y: auto; }
+.dm-gate.hide { display: none; }
+.dm-hoja { position: relative; width: min(460px, 100%); padding: 28px 28px 26px; border-radius: 18px; background: #fff; color: #1D1D1F; box-shadow: var(--sombra); --tinta: #1D1D1F; --tinta-2: #6E6E73; --linea: rgba(0, 0, 0, .08); --superficie: #F5F5F7; --linea-fuerte: rgba(0, 0, 0, .16); --relleno: rgba(0, 0, 0, .04); }
+.dm-gate .dm-hoja { box-shadow: none; text-align: center; }
+.dm-hoja h1, .dm-hoja h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.08; letter-spacing: -.02em; padding-right: 28px; text-wrap: balance; }
+.dm-gate .dm-hoja h1, .dm-gate .dm-hoja h2 { padding-right: 0; }
+.dm-hoja p { margin-top: 10px; color: #6E6E73; font-size: 17px; line-height: 1.42; text-wrap: pretty; }
+.dm-hoja .acciones { margin-top: 22px; }
+.dm-hoja a:not(.boton):not(.enlace-mas) { text-decoration: underline; text-underline-offset: .18em; }
+.dm-cerrar { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #6E6E73; display: grid; place-items: center; cursor: pointer; }
+.dm-cerrar svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.dm-wa { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin-top: 18px; border-top: 1px solid rgba(0, 0, 0, .08); border-bottom: 1px solid rgba(0, 0, 0, .08); font-size: 17px; text-decoration: none !important; }
+.dm-wa small { display: block; color: #6E6E73; font-size: 13px; }
+.dm-dudas-form { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.dm-dudas-form textarea, .dm-dudas-form input { width: 100%; padding: 12px 14px; border: 1px solid rgba(0, 0, 0, .16); border-radius: 12px; background: #F5F5F7; color: #1D1D1F; font-size: 16px; line-height: 1.4; }
+.dm-dudas-form textarea { min-height: 96px; resize: vertical; }
+.dm-dudas-form textarea:focus, .dm-dudas-form input:focus { outline: none; border-color: #1D1D1F; }
+.dm-dudas-err, .dm-dudas-reply { display: none; margin-top: 12px; font-size: 15px; line-height: 1.42; }
+.dm-dudas-err { color: #D70015; }
+.dm-dudas-err.show, .dm-dudas-reply.show { display: block; }
+.dm-dudas-reply { padding: 12px 14px; border-radius: 12px; background: #F5F5F7; }
+.dm-dudas-reply .quien { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: #6E6E73; font-size: 13px; }
+.dm-dudas-reply .aviso { margin-top: 8px; color: #B25000; font-size: 13px; }
+.rw-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.rw-cifras > div { padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, .16); }
+.rw-amt { font: 600 40px/1 var(--fuente-titular); letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.rw-amt span { margin-left: 6px; color: #6E6E73; font: 400 13px/1 var(--fuente); letter-spacing: -.01em; }
+.rw-sub { margin-top: 6px; color: #6E6E73; font-size: 13px; line-height: 1.4; }
+.dm-enlace { display: flex; gap: 8px; margin-top: 8px; }
+.dm-enlace input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid rgba(0, 0, 0, .16); border-radius: 12px; background: #F5F5F7; color: #1D1D1F; font-size: 15px; }
+.dm-enlace-titulo { margin-top: 20px; font-size: 15px; font-weight: 500; }
+.dm-red { margin-top: 18px; }
+.dm-red-cifra { font: 600 40px/1 var(--fuente-titular); letter-spacing: -.025em; }
+.dm-red-sub { margin-top: 6px; color: #6E6E73; font-size: 13px; }
+.dm-red-fila { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(0, 0, 0, .08); font-size: 13px; }
+.dm-red-fila small { display: block; color: #6E6E73; }
+.dm-red-lista { margin-top: 10px; max-height: 150px; overflow-y: auto; }
+.dm-share-modal { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; }
+@media (max-width: 734px) {
+  .dm-llamada, #shareBtn { display: none; }
+  .dm-barra { padding: 0 12px; }
+  .dm-capa { padding: 0; place-items: end stretch; }
+  .dm-capa .dm-hoja { width: 100%; border-radius: 18px 18px 0 0; }
+}
