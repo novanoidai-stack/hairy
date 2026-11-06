@@ -75,6 +75,12 @@ export function contraQue(periodo: Periodo, ahora: Date = new Date()): string {
   return periodo === 'semana' ? 'que la semana pasada a estas alturas' : 'que el mes pasado a estas alturas';
 }
 
+/** La nota corta de la lista: tiene que caber al lado del titulo en un movil. */
+export function notaComparacion(periodo: Periodo, ahora: Date = new Date()): string {
+  if (periodo === 'hoy') return `Contra el ${DIA_SEMANA.format(ahora)} pasado`;
+  return periodo === 'semana' ? 'Contra la semana pasada' : 'Contra el mes pasado';
+}
+
 export const NOMBRE_PERIODO: Record<Periodo, string> = { hoy: 'Hoy', semana: 'Esta semana', mes: 'Este mes' };
 const PERIODO_MINUSCULA: Record<Periodo, string> = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' };
 

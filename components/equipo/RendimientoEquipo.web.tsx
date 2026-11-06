@@ -14,8 +14,8 @@ import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { aCentimos, formatEUR, formatEuros, formatNumero, formatPct } from '@/lib/dinero';
 import {
-  contraQue, cruzarPeriodos, detalleFila, fmtHoras, fmtMetrica, leerEquipo, leerObjetivo, METRICA_NOMBRE, METRICA_UNIDAD,
-  NOMBRE_PERIODO, ordenar, progresoObjetivo, rangosComparables, serieAcumulada, sinActividadTexto, textoOrden, valorOrden,
+  cruzarPeriodos, detalleFila, fmtHoras, fmtMetrica, leerEquipo, leerObjetivo, METRICA_NOMBRE, METRICA_UNIDAD,
+  NOMBRE_PERIODO, notaComparacion, ordenar, progresoObjetivo, rangosComparables, serieAcumulada, sinActividadTexto, textoOrden, valorOrden,
   variacionPct, type CobroSerie, type FilaRanking, type Metrica, type Orden, type Periodo, type Persona, type Rango, type Rangos,
 } from '@/lib/equipo/rendimiento';
 import { BarrasLista, GraficaLinea } from '@/components/charts/Graficas.web';
@@ -314,7 +314,7 @@ export function RendimientoEquipo({ isMobile = false }: { isMobile?: boolean }) 
             )}
           </div>
 
-          <Seccion titulo="Quién rinde" nota={`Comparado ${contraQue(vista).replace(/^que /, 'con ')}`}>
+          <Seccion titulo="Quién rinde" nota={notaComparacion(vista)}>
             <Lista>
               {lista.map((p) => (
                 <Fila
@@ -352,8 +352,7 @@ export function RendimientoEquipo({ isMobile = false }: { isMobile?: boolean }) 
       ) : null}
 
       <Seccion
-        titulo="Objetivos"
-        nota="Este mes"
+        titulo="Objetivos del mes"
         accion={<Boton compacto icono="add" onClick={abrirFormulario} disabled={activos.length === 0}>Nuevo objetivo</Boton>}
       >
         {errorObjetivos ? (

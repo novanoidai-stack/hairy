@@ -1,7 +1,7 @@
 // Ejecutar: deno test --allow-read --allow-net --sloppy-imports --no-check lib/equipo/rendimiento.test.ts
 import { assert, assertAlmostEquals, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
-  contraQue, cruzarPeriodos, cuentaDe, detalleFila, fmtHoras, fmtMetrica, leerEquipo, leerObjetivo, motivoCambio, ordenar,
+  contraQue, cruzarPeriodos, cuentaDe, detalleFila, fmtHoras, fmtMetrica, leerEquipo, leerObjetivo, motivoCambio, notaComparacion, ordenar,
   progresoObjetivo, rangosComparables, serieAcumulada, textoOrden, variacionPct, type FilaRanking,
 } from './rendimiento.ts';
 
@@ -67,6 +67,8 @@ Deno.test('el cambio de hora no descoloca la semana anterior', () => {
 Deno.test('la frase de comparacion nombra el dia', () => {
   assertEquals(contraQue('hoy', new Date(2026, 10, 6)), 'que el viernes pasado a esta hora');
   assertEquals(contraQue('mes'), 'que el mes pasado a estas alturas');
+  assertEquals(notaComparacion('hoy', new Date(2026, 10, 6)), 'Contra el viernes pasado');
+  assertEquals(notaComparacion('semana'), 'Contra la semana pasada');
 });
 
 // --- Cuentas -----------------------------------------------------------------
