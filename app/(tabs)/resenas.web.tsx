@@ -1,3 +1,4 @@
+import { withPlanGate } from '@/components/PlanGateOverlay';
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
@@ -784,4 +785,4 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-export default withClientDataGate(ResenasScreen, 'Reseñas');
+export default withPlanGate(withClientDataGate(ResenasScreen, 'Reseñas'), 'resenas');

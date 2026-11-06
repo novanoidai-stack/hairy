@@ -1,3 +1,4 @@
+import { withPlanGate } from '@/components/PlanGateOverlay';
 import { View, Text } from 'react-native';
 import { withClientDataGate } from '@/components/PrivacyGateOverlay';
 
@@ -14,4 +15,4 @@ function PresupuestosScreen() {
   );
 }
 
-export default withClientDataGate(PresupuestosScreen, 'Presupuestos');
+export default withPlanGate(withClientDataGate(PresupuestosScreen, 'Presupuestos'), 'presupuestos');

@@ -1,3 +1,4 @@
+import { withPlanGate } from '@/components/PlanGateOverlay';
 import { useEffect, useMemo, useState } from 'react';
 // @ts-ignore
 import { createPortal } from 'react-dom';
@@ -118,7 +119,7 @@ interface Movimiento {
   created_at: string;
 }
 
-export default function InventarioScreen() {
+function InventarioScreen() {
   const { isMobile } = useResponsive();
   const router = useRouter();
   const { t } = useAppLang();
@@ -2437,3 +2438,5 @@ const styles: { [key: string]: React.CSSProperties } = {
     color: TOKENS.warning,
   },
 };
+
+export default withPlanGate(InventarioScreen, 'inventario');

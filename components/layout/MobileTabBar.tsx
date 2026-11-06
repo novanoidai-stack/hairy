@@ -8,6 +8,7 @@ import { AvisosSheet } from '@/components/avisos/AvisosSheet';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { getUserProfile, can, roleOf, roleLabel, type UserProfile, type Capability } from '@/lib/auth';
 import { IS_DEMO_MODE } from '@/lib/supabase';
+import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { useAppLang } from '@/lib/hooks/useAppLang';
 
 const tokens = DESIGN_TOKENS;
@@ -20,13 +21,14 @@ type NavItem = {
   route: string;       // ruta expo-router para router.navigate
   cap?: Capability;    // capacidad requerida (gating por rol)
   managerOnly?: boolean;
+  plan?: FuncionPlan;   // funcion del plan que hace falta (gating por plan contratado)
 };
 
 // Destinos PRIMARIOS (siempre visibles en la barra). Maximo 4 + el boton "Mas".
 const PRIMARY: NavItem[] = [
   { name: 'index', label: 'Agenda', labelKey: 'nav_agenda', icon: 'calendar', route: '/(tabs)' },
   { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true },
-  { name: 'lista-espera', label: 'Espera', labelKey: 'nav_lista_espera_corta', icon: 'time', route: '/(tabs)/lista-espera' },
+  { name: 'lista-espera', label: 'Espera', labelKey: 'nav_lista_espera_corta', icon: 'time', route: '/(tabs)/lista-espera', plan: 'lista_espera' },
   { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver' },
 ];
 
@@ -34,12 +36,12 @@ const PRIMARY: NavItem[] = [
 const MORE: NavItem[] = [
   { name: 'mi-jornada', label: 'Mi jornada', labelKey: 'nav_mi_jornada', icon: 'person-circle', route: '/(tabs)/mi-jornada' },
   { name: 'ayuda', label: 'Ayuda', labelKey: 'nav_ayuda', icon: 'help-buoy', route: '/(tabs)/ayuda' },
-  { name: 'presupuestos', label: 'Presupuestos', labelKey: 'nav_presupuestos', icon: 'document-text', route: '/(tabs)/presupuestos' },
+  { name: 'presupuestos', label: 'Presupuestos', labelKey: 'nav_presupuestos', icon: 'document-text', route: '/(tabs)/presupuestos', plan: 'presupuestos' },
   { name: 'bandeja', label: 'Bandeja', labelKey: 'nav_bandeja', icon: 'mail', route: '/(tabs)/bandeja' },
-  { name: 'resenas', label: 'Reseñas', labelKey: 'nav_resenas', icon: 'star', route: '/(tabs)/resenas' },
-  { name: 'campanas', label: 'Campañas', labelKey: 'nav_campanas', icon: 'megaphone', route: '/(tabs)/campanas', cap: 'informes.ver' },
+  { name: 'resenas', label: 'Reseñas', labelKey: 'nav_resenas', icon: 'star', route: '/(tabs)/resenas', plan: 'resenas' },
+  { name: 'campanas', label: 'Campañas', labelKey: 'nav_campanas', icon: 'megaphone', route: '/(tabs)/campanas', cap: 'informes.ver', plan: 'campanas' },
   { name: 'equipo', label: 'Equipo', labelKey: 'nav_equipo', icon: 'person', route: '/(tabs)/equipo', cap: 'equipo.ver' },
-  { name: 'inventario', label: 'Inventario', labelKey: 'nav_inventario', icon: 'cube', route: '/(tabs)/inventario' },
+  { name: 'inventario', label: 'Inventario', labelKey: 'nav_inventario', icon: 'cube', route: '/(tabs)/inventario', plan: 'inventario' },
   { name: 'informes', label: 'Informes y Registros', labelKey: 'nav_informes', icon: 'bar-chart', route: '/(tabs)/informes', cap: 'informes.ver' },
   { name: 'configuracion', label: 'Ajustes', labelKey: 'nav_configuracion', icon: 'settings', route: '/(tabs)/configuracion', cap: 'config.ver' },
 ];
@@ -71,6 +73,8 @@ export function MobileTabBar({ state }: TabBarProps) {
     getUserProfile().then(setProfile).catch(() => setProfile(null));
   }, []);
   const allows = (item: NavItem) => {
+    // Plan contratado: mismo criterio que el Sidebar. La demo lo ensena todo.
+    if (item.plan && !IS_DEMO_MODE && profile && !incluyePlan(profile, item.plan)) return false;
     if (item.managerOnly) {
       return profile === undefined || profile === null
         || profile.role === 'owner' || profile.role === 'admin';

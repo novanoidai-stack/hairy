@@ -76,6 +76,7 @@ const CODIGOS: Record<string, string> = {
   cita_futura: 'La cita aún no ha pasado.',
   estado_no_valido: 'La cita no está en un estado válido para esto.',
   no_autorizado: 'No tienes permiso para hacer esto.',
+  plan_insuficiente: 'Esto es del plan Estudio. Puedes cambiar de plan en Ajustes > Suscripción.',
   limite_profesionales: 'Ya tienes 15 profesionales activos en la agenda. Desactiva a alguien que ya no trabaje contigo para hacer sitio: su historial de citas no se pierde.',
   cross_tenant: 'No tienes permiso para hacer esto.',
   sin_perfil: 'Tu usuario no tiene un negocio asignado.',

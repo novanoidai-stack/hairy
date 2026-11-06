@@ -1,3 +1,4 @@
+import { withPlanGate } from '@/components/PlanGateOverlay';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
@@ -975,4 +976,4 @@ function PresupuestosScreen() {
   );
 }
 
-export default withClientDataGate(PresupuestosScreen, 'Presupuestos');
+export default withPlanGate(withClientDataGate(PresupuestosScreen, 'Presupuestos'), 'presupuestos');
