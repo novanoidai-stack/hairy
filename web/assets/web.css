@@ -209,6 +209,14 @@ body.menu-abierto { overflow: hidden; }
 .campo input[aria-invalid="true"] { border-color: var(--error); }
 .campo .error-campo { display: block; margin: 6px 4px 0; color: var(--error); font-size: 13px; line-height: 1.33; }
 .campo .ayuda-campo { display: block; margin: 6px 4px 0; color: var(--tinta-2); font-size: 13px; }
+/* Prefijo de pais (phone-e164.js). En cerrado solo se lee "+34". */
+.campo.con-prefijo .cc-select { position: absolute; left: 1px; top: 1px; width: 48px; height: 54px; padding: 0 0 0 15px; border: 0; border-radius: 11px 0 0 11px; background: none; font-size: 17px; box-shadow: none; cursor: pointer; }
+.campo.con-prefijo .cc-select:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
+.campo.con-prefijo input { padding-left: 58px; }
+.campo.con-prefijo label { left: 59px; }
+.cc-wrap { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; }
+.cc-wrap > input { flex: 1 1 auto; min-width: 0; }
+.cc-select { flex: 0 0 auto; width: 66px; border: 1px solid var(--linea-fuerte); border-radius: 8px; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; padding: 6px 2px; cursor: pointer; }
 .casilla-legal { display: flex; align-items: flex-start; gap: 12px; margin-top: 4px; color: var(--tinta-2); font-size: 13px; line-height: 1.43; cursor: pointer; }
 .casilla-legal input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--acento); cursor: pointer; }
 .casilla-legal a { text-decoration: underline; text-underline-offset: .18em; }
