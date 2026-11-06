@@ -307,3 +307,12 @@ button.n-fila:active { background: rgba(0, 0, 0, .05); }
 .n-franja-texto { flex: 1; min-width: 200px; }
 .n-franja-accion { padding: 4px 2px; border: 0; background: none; color: var(--m-acento); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .n-franja-accion.quieta { color: var(--m-tinta-2); font-weight: 400; }
+
+/* WebScrollbarStyles pone transparentes todas las entradas de la app. Aqui el fondo es la forma del
+   campo: sin el, una entrada en blanco sobre blanco no se ve. */
+.n-pagina .n-entrada, .n-pagina .n-selector, .n-pagina .n-area,
+.n-hoja .n-entrada, .n-hoja .n-selector, .n-hoja .n-area,
+.n-dialogo .n-entrada, .n-dialogo .n-selector, .n-dialogo .n-area { background-color: var(--m-superficie) !important; }
+.n-pagina .n-entrada:focus, .n-pagina .n-selector:focus, .n-pagina .n-area:focus,
+.n-hoja .n-entrada:focus, .n-hoja .n-selector:focus, .n-hoja .n-area:focus,
+.n-dialogo .n-entrada:focus, .n-dialogo .n-selector:focus, .n-dialogo .n-area:focus { background-color: var(--m-fondo) !important; }
