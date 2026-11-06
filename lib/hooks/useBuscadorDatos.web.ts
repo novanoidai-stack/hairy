@@ -16,15 +16,17 @@ const DIAS_ATRAS = 30;
 const DIAS_ADELANTE = 120;
 const CINCO_MINUTOS = 5 * 60 * 1000;
 
-type Pagina<T> = (desde: number, hasta: number) => PromiseLike<{ data: unknown; error: unknown }> & { then: unknown } | Promise<{ data: T[] | null; error: unknown }>;
+// El constructor de supabase-js solo se puede esperar: por eso aqui basta con PromiseLike.
+type Pagina = (desde: number, hasta: number) => PromiseLike<{ data: unknown; error: unknown }>;
 
-async function todasLasFilas<T>(pedir: Pagina<T>): Promise<T[]> {
+async function todasLasFilas<T>(pedir: Pagina): Promise<T[]> {
   const filas: T[] = [];
   for (let desde = 0; desde < TOPE_FILAS; desde += PAGINA) {
-    const { data, error } = (await pedir(desde, desde + PAGINA - 1)) as { data: T[] | null; error: unknown };
+    const { data, error } = await pedir(desde, desde + PAGINA - 1);
     if (error) throw error;
-    filas.push(...(data ?? []));
-    if (!data || data.length < PAGINA) break;
+    const pagina = (data ?? []) as T[];
+    filas.push(...pagina);
+    if (pagina.length < PAGINA) break;
   }
   return filas;
 }
