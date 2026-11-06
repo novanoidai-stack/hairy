@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Avatar, Aviso, Boton, Cargando, Enlace, Fila, Lista, Vacio } from '@/components/numeros/kit.web';
 import { formatNumero } from '@/lib/dinero';
 import { mensajeDeError } from '@/lib/errores';
-import { aFecha, diaProfesional, lunesDe, mayuscula, NOMBRES_DIA, numeroDia, semanaDe, sumarDias, textoLargo, textoRango, type Fecha } from '@/lib/equipo/fechas';
+import { aFecha, diaProfesional, lunesDe, NOMBRES_DIA, numeroDia, semanaDe, sumarDias, textoLargo, textoRango, type Fecha } from '@/lib/equipo/fechas';
 import { etiquetaAusencia, type FilaBloqueo } from '@/lib/equipo/ausencias';
 import { horaCorta, semanaDelEquipo, textoEstado, textoParciales, tramoCorto, type ColumnaSemana, type EstadoDia } from '@/lib/equipo/turnos';
 import { leerBloqueos, type DatosEquipo } from './datosEquipo';
@@ -158,7 +158,7 @@ export function TurnosSemana({ datos, isMobile, puedeAjustes, onAjustes, onAbrir
           <table className="eq-turnos">
             <thead>
               <tr>
-                <th className="eq-col-persona" scope="col"><span className="n-t13">{mayuscula(textoLargo(hoy))}</span></th>
+                <th className="eq-col-persona" scope="col" aria-label="Persona" />
                 {semana.columnas.map((c) => (
                   <th key={c.fecha} scope="col" className={c.fecha === hoy ? 'hoy' : undefined}>
                     <strong>{DIA_CORTO[diaProfesional(c.fecha)]} {numeroDia(c.fecha)}</strong>
