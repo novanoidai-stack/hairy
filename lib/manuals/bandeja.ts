@@ -2,34 +2,24 @@ import type { ManualContent } from './types';
 
 export const manualBandeja: ManualContent = {
   pageKey: 'bandeja',
-  tituloPagina: 'Bandeja',
-  avisoTexto: 'Aquí llegan los mensajes de clientes y las peticiones de ausencia de tu equipo.',
+  tituloPagina: 'Mensajes',
+  avisoTexto: 'Aquí llegan los mensajes de tu página de contacto y las respuestas a tus presupuestos.',
   secciones: [
     {
-      titulo: 'Abrir una conversación',
-      texto: 'En la pestaña "Mensajes", haz clic en cualquier fila para ver el hilo completo. Un punto de color marca los mensajes que aún no has leído.',
-      captura: '/manuals/bandeja/lista.png',
-      highlight: { top: '29%', left: '17%', width: '81%', height: '32%' },
+      titulo: 'Leer y contestar',
+      texto: 'Pulsa un mensaje para abrir el hilo. Un punto marca lo que aún no has leído. Contesta por correo o, si tienes su teléfono, por WhatsApp. Lo que escribes se guarda solo en este navegador hasta que lo envías.',
     },
     {
-      titulo: 'Responder',
-      texto: 'Escribe la respuesta y pulsa "Responder por correo": se envía directamente al email del contacto. "Guardar borrador" la deja escrita sin enviarla.',
+      titulo: 'Ayuda para contestar',
+      texto: '«Sugerir respuesta» te escribe un borrador a partir del hilo. «Preparar cita» y «Preparar presupuesto» convierten la conversación en una cita o un presupuesto, que confirmas tú.',
     },
     {
-      titulo: 'Ayuda para responder',
-      texto: '"Sugerir borrador" redacta una respuesta con Chispa a partir del hilo. "Cita (IA)" y "Presupuesto (IA)" convierten la conversación en una cita o en un presupuesto sin salir de aquí.',
+      titulo: 'Resolver',
+      texto: 'Cuando ya no haya nada que hacer, pulsa «Resolver» y saldrá de «Abiertas». El mismo botón pasa a ser «Reabrir».',
     },
     {
-      titulo: 'Marcar como resuelta',
-      texto: 'Cuando ya no necesitas seguir la conversación, pulsa "Marcar resuelta" para que salga del filtro "Abiertas". El mismo botón pasa a ser "Reabrir" por si vuelve a hacer falta.',
-    },
-    {
-      titulo: 'Presupuestos vinculados',
-      texto: 'Si el mensaje viene de un presupuesto (rechazo o petición de cambio), verás su número y total arriba; el botón "Abrir" te lleva a la página de Presupuestos para localizarlo.',
-    },
-    {
-      titulo: 'Peticiones de ausencia',
-      texto: 'En la pestaña "Solicitudes de ausencia" revisas las peticiones del equipo. La solicitud ya reserva esas fechas en la Agenda mientras está pendiente; "Aprobar" mantiene el bloqueo y "Rechazar" lo elimina.',
+      titulo: 'Ausencias del equipo',
+      texto: 'Las peticiones de días libres de tu equipo se aprueban o rechazan en «Ausencias del equipo».',
     },
   ],
 };

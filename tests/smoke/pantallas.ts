@@ -44,7 +44,7 @@ export const PANTALLAS: Pantalla[] = [
   { nombre: 'citas', ruta: '/app/citas', ancla: /cita/i, tipo: 'software' },
 
   // --- CRM y marketing ---
-  { nombre: 'clientes', ruta: '/app/clientes', ancla: /clientes activos|Nuevo cliente/i, tipo: 'software' },
+  { nombre: 'clientes', ruta: '/app/clientes', ancla: /Clientas|Nueva clienta/i, tipo: 'software' },
   { nombre: 'bandeja', ruta: '/app/bandeja', ancla: /bandeja|mensaje|conversac/i, tipo: 'software' },
   { nombre: 'campanas', ruta: '/app/campanas', ancla: /campañ|campan/i, tipo: 'software' },
 
