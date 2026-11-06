@@ -23,6 +23,22 @@ Deno.test('Bizum: nuevo en bizum_cents, antiguo en online_cents, igual que cerra
   assertEquals(r.onlineCents, 700);
 });
 
+Deno.test('la senal es parte de la venta pero no entra hoy, y no se resta dos veces', () => {
+  // Servicio de 45 con 15 de senal pagada ayer y 30 en efectivo hoy.
+  const r = resumenDia([{ total_cents: 4500, efectivo_cents: 3000, online_cents: 1500, senal_cents: 1500, metodo: 'efectivo' }]);
+  assertEquals(r.ingresosCents, 4500);
+  assertEquals(r.senalesCents, 1500);
+  assertEquals(r.cobradoHoyCents, 3000);
+  assertEquals(r.onlineCents, 0);
+  assertEquals(r.efectivoCents, 3000);
+});
+
+Deno.test('pago online del resto con senal: solo se aparta la senal', () => {
+  const r = resumenDia([{ total_cents: 4500, online_cents: 4500, senal_cents: 1500, metodo: 'online' }]);
+  assertEquals(r.cobradoHoyCents, 3000);
+  assertEquals(r.onlineCents, 3000);
+});
+
 Deno.test('variacionPct no compara contra cero', () => {
   assertEquals(variacionPct(100, 0), null);
   assertEquals(variacionPct(150, 100), 50);

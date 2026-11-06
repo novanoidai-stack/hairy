@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
+import { formatEUR } from '@/lib/dinero';
 
 // Selector unico del catalogo para cobrar (peticiones 3, 5, 10 y 11 de Jose).
 //
@@ -163,7 +164,7 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
     <div
       onClick={onCerrar}
       // Por encima del overlay de CobroSheet (zIndex 210): este se abre desde el.
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 260, display: 'grid', placeItems: 'center', padding: 16 }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.28)', zIndex: 325, display: 'grid', placeItems: 'center', padding: 16 }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -171,15 +172,15 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
         role="dialog"
         aria-label="Añadir al ticket"
         style={{
-          background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 16,
+          background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 18,
           width: '100%', maxWidth: 760, maxHeight: '92vh', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 24px 70px rgba(0,0,0,0.35)', overflow: 'hidden',
+          boxShadow: '0 8px 30px rgba(0,0,0,.12)', overflow: 'hidden',
         }}
       >
         <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
             <div>
-              <h4 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: T.text }}>Añadir al ticket</h4>
+              <h4 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: T.text }}>Añadir al ticket</h4>
               <div style={{ fontSize: 12, color: T.textTer, marginTop: 2 }}>
                 Servicios, productos y extras del catálogo del salón.
               </div>
@@ -267,7 +268,7 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
                   >
                     <span style={{
                       flexShrink: 0, padding: '2px 7px', borderRadius: 5, fontSize: 10, fontWeight: 800,
-                      background: meta.fondo, color: meta.color, textTransform: 'uppercase', letterSpacing: 0.3,
+                      background: T.bgCardHi, color: T.textSec,
                     }}>
                       {meta.etiqueta}
                     </span>
@@ -278,7 +279,7 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
                       <span style={{ flexShrink: 0, fontSize: 11, color: T.textTer }}>{it.duracionMin} min</span>
                     ) : null}
                     <span style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, color: T.text, minWidth: 62, textAlign: 'right' }}>
-                      {(it.precioCents / 100).toFixed(2)} &euro;
+                      {formatEUR(it.precioCents)}
                     </span>
                   </button>
                 );

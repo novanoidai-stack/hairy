@@ -1,0 +1,149 @@
+// Un cobro del dia: que se cobro, como, y deshacerlo si hace falta. Antes solo se podia reembolsar
+// lo online, y anular un cobro en efectivo obligaba a ir a la cita en la agenda.
+import { useEffect, useState } from 'react';
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { supabase } from '@/lib/supabase';
+import { mensajeDeError } from '@/lib/errores';
+import { formatEUR } from '@/lib/dinero';
+import { METODO_LABEL } from '@/lib/caja/resumenDia';
+import { Boton, Campo, Dialogo, Entrada, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
+
+export type CobroListado = {
+  id: string;
+  cobrado_at: string;
+  total_cents: number;
+  propina_cents?: number | null;
+  descuento_cents?: number | null;
+  metodo?: string | null;
+  cita_id?: string | null;
+  idempotency_key?: string | null;
+  clienteNombre?: string | null;
+  profesionalNombre?: string | null;
+  efectivo_cents?: number | null;
+  datafono_cents?: number | null;
+};
+
+type Linea = { nombre: string; precio_cents: number; cantidad: number };
+
+const ERRORES_ANULAR: Record<string, string> = {
+  no_autorizado: 'Solo dirección puede anular cobros.',
+  motivo_requerido: 'Escribe por qué se anula.',
+  cobro_no_encontrado: 'Ese cobro ya no está.',
+  usa_reembolso: 'Este cobro se pagó online: se devuelve con Reembolsar.',
+};
+
+export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
+  cobro: CobroListado;
+  onCerrar: () => void;
+  onCambio: (texto: string) => void;
+  onVerLibro: () => void;
+}) {
+  const [lineas, setLineas] = useState<Linea[] | null>(null);
+  const [anulando, setAnulando] = useState(false);
+  const [reembolsando, setReembolsando] = useState(false);
+  const [motivo, setMotivo] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const { data, error: err } = await supabase
+        .from('cobro_lineas').select('nombre, precio_cents, cantidad').eq('cobro_id', cobro.id);
+      if (!vivo) return;
+      if (err) setError(mensajeDeError(err));
+      setLineas((data ?? []) as Linea[]);
+    })();
+    return () => { vivo = false; };
+  }, [cobro.id]);
+
+  // Lo cobrado por pasarela se devuelve por la pasarela; lo demas se anula en el libro.
+  const porPasarela = (cobro.idempotency_key ?? '').startsWith('pago:');
+
+  const anular = async () => {
+    setOcupado(true);
+    setError('');
+    const { data, error: err } = await supabase.rpc('anular_cobro', { p_cita_id: cobro.cita_id, p_motivo: motivo.trim() });
+    setOcupado(false);
+    if (err) { setError(mensajeDeError(err, 'No se ha podido anular.')); return; }
+    if (!data?.ok) { setError(ERRORES_ANULAR[data?.error] ?? 'No se ha podido anular.'); return; }
+    setAnulando(false);
+    onCambio('Cobro anulado. La cita vuelve a estar por cobrar.');
+  };
+
+  const reembolsar = async () => {
+    setOcupado(true);
+    setError('');
+    const { data, error: err } = await supabase.functions.invoke('reembolsar-cobro', { body: { cobro_id: cobro.id } });
+    setOcupado(false);
+    if (err || !(data as { ok?: boolean })?.ok) {
+      setError(mensajeDeError(err ?? new Error((data as { error?: string })?.error), 'No se ha podido reembolsar.'));
+      setReembolsando(false);
+      return;
+    }
+    setReembolsando(false);
+    onCambio('Reembolso hecho.');
+  };
+
+  return (
+    <>
+      <Hoja
+        titulo={formatEUR(cobro.total_cents)}
+        detalle={[format(parseISO(cobro.cobrado_at), "EEEE d 'a las' H:mm", { locale: es }), cobro.clienteNombre].filter(Boolean).join(' · ')}
+        onCerrar={onCerrar}
+        pie={(
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+            <Boton tipo="quieto" onClick={onVerLibro}>Ver en el libro de tickets</Boton>
+            {porPasarela
+              ? <Boton tipo="peligro" onClick={() => setReembolsando(true)}>Reembolsar</Boton>
+              : cobro.cita_id ? <Boton tipo="peligro" onClick={() => setAnulando(true)}>Anular</Boton> : null}
+          </div>
+        )}
+      >
+        {lineas === null ? null : lineas.length === 0 ? <Vacio>Este cobro no tiene líneas guardadas.</Vacio> : (
+          <Lista>
+            {lineas.map((l, i) => (
+              <Fila key={i} titulo={l.nombre} detalle={l.cantidad > 1 ? `${l.cantidad} unidades` : undefined} valor={formatEUR(l.precio_cents * (l.cantidad || 1))} />
+            ))}
+          </Lista>
+        )}
+        <div style={{ marginTop: 16 }}>
+          <Lista sinLinea>
+            <Fila titulo="Método" valor={METODO_LABEL[cobro.metodo ?? ''] ?? cobro.metodo ?? '—'} />
+            {cobro.profesionalNombre ? <Fila titulo="Profesional" valor={cobro.profesionalNombre} /> : null}
+            {cobro.descuento_cents ? <Fila titulo="Descuento" valor={`−${formatEUR(cobro.descuento_cents)}`} /> : null}
+            {cobro.propina_cents ? <Fila titulo="Propina" valor={formatEUR(cobro.propina_cents)} /> : null}
+          </Lista>
+        </div>
+        {error ? <p className="n-error-texto" role="alert" style={{ marginTop: 12 }}>{error}</p> : null}
+      </Hoja>
+
+      {anulando ? (
+        <Dialogo
+          titulo="Anular este cobro"
+          texto="Queda anotado con tu nombre y el motivo. La cita vuelve a estar por cobrar."
+          confirmar={ocupado ? 'Anulando…' : 'Anular cobro'}
+          peligro ocupado={ocupado || motivo.trim().length < 3}
+          onConfirmar={anular}
+          onCancelar={() => setAnulando(false)}
+        >
+          <Campo etiqueta="Motivo" error={error || undefined}>
+            <Entrada autoFocus value={motivo} placeholder="Se cobró con el método equivocado" onChange={(e) => setMotivo(e.target.value)} />
+          </Campo>
+        </Dialogo>
+      ) : null}
+
+      {reembolsando ? (
+        <Dialogo
+          titulo={`Devolver ${formatEUR(cobro.total_cents)}`}
+          texto="El dinero vuelve a la clienta por la pasarela y la cita queda por cobrar."
+          confirmar={ocupado ? 'Reembolsando…' : 'Reembolsar'}
+          peligro ocupado={ocupado}
+          onConfirmar={reembolsar}
+          onCancelar={() => setReembolsando(false)}
+        />
+      ) : null}
+    </>
+  );
+}

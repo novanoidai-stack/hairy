@@ -57,6 +57,7 @@ export type ResumenCierre = {
   teoricoDatafonoCents?: number;
   teoricoOnlineCents?: number;
   teoricoBizumCents?: number;
+  gastosEfectivoCents?: number;
   gravedad: Gravedad;
   texto: string;
 };
@@ -71,6 +72,7 @@ export function resumenDeCierre(respuesta: {
   teorico_datafono_cents?: number;
   teorico_online_cents?: number;
   teorico_bizum_cents?: number;
+  gastos_efectivo_cents?: number;
 }): ResumenCierre {
   return {
     numeroZ: respuesta.numero_z,
@@ -81,9 +83,19 @@ export function resumenDeCierre(respuesta: {
     teoricoDatafonoCents: respuesta.teorico_datafono_cents,
     teoricoOnlineCents: respuesta.teorico_online_cents,
     teoricoBizumCents: respuesta.teorico_bizum_cents,
+    gastosEfectivoCents: respuesta.gastos_efectivo_cents,
     gravedad: gravedadDescuadre(respuesta.descuadre_cents),
     texto: textoDescuadre(respuesta.descuadre_cents),
   };
+}
+
+/** Lo que deberia haber en el cajon: cambio, mas lo cobrado en efectivo, menos lo gastado de ahi. */
+export function efectivoEsperado(s: {
+  fondo_inicial_cents?: number | null;
+  efectivo_cents?: number | null;
+  gastos_efectivo_cents?: number | null;
+}): number {
+  return (s.fondo_inicial_cents ?? 0) + (s.efectivo_cents ?? 0) - (s.gastos_efectivo_cents ?? 0);
 }
 
 /** "12,50 €" a partir de centimos. */

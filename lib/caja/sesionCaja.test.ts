@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import {
+import { efectivoEsperado,
   DENOMINACIONES_EUR,
   etiquetaDenominacion,
   euros,
@@ -76,4 +76,9 @@ Deno.test('las denominaciones se llaman como en el cajon', () => {
   assertEquals(etiquetaDenominacion(5000), '50 €');
   assertEquals(etiquetaDenominacion(100), '1 €');
   assertEquals(etiquetaDenominacion(20), '20 cent');
+});
+
+Deno.test('efectivoEsperado resta lo gastado del cajon', () => {
+  assertEquals(efectivoEsperado({ fondo_inicial_cents: 15000, efectivo_cents: 7600, gastos_efectivo_cents: 1200 }), 21400);
+  assertEquals(efectivoEsperado({ fondo_inicial_cents: 15000 }), 15000);
 });
