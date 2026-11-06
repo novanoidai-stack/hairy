@@ -344,9 +344,6 @@ export function ModalTecnificarCatalogo({
               >
                 Un tinte tiene una fase de reposo en la que quedas libre. Con los minutos de cada fase, en ese
                 hueco cabe otra cita.
-                <div style={{ marginTop: 10, fontSize: 12, color: T.textSecondary }}>
-                  💡 <i>Un salón medio desbloquea hasta <b>334 €/mes</b> de margen adicional aprovechando solo el 25% de sus reposos.</i>
-                </div>
               </div>
 
               {/* Status card */}
