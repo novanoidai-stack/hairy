@@ -266,12 +266,12 @@ function MiJornadaScreen() {
   // Fichar solo recarga lo del fichaje: el resto de la pantalla no cambia y no tiene que parpadear.
   const trasFichar = useCallback(async () => {
     try {
-      const base = await cargarJornada();
-      if (base) await cargarSemana(resumen?.profesional?.id ?? null);
+      setEstado(await cargarEstadoJornada(identidadProfesionalId));
+      await cargarSemana(resumen?.profesional?.id ?? null);
     } catch (err) {
       setError(mensajeDeError(err));
     }
-  }, [cargarJornada, cargarSemana, resumen?.profesional?.id]);
+  }, [identidadProfesionalId, cargarSemana, resumen?.profesional?.id]);
 
   const abrirFicha = async (cita: { citaId?: string; clienteId?: string | null; inicio: string }) => {
     try {
@@ -472,7 +472,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
                     <Fila titulo="Ticket medio" detalle="Por cobro" valor={formatEUR(numCobros > 0 ? Math.round(cobradoCents / numCobros) : 0)} />
                   </>
                 ) : null}
-                <Fila titulo="Citas completadas" detalle="Con su fórmula de color" flecha onPress={() => setVerCitasPeriodo(true)} valor={formatNumero(resumen?.citas_lista?.length ?? 0)} />
+                <Fila titulo="Ver mis citas completadas" detalle="Con su fórmula de color" flecha onPress={() => setVerCitasPeriodo(true)} />
               </Lista>
             </div>
           </Seccion>
