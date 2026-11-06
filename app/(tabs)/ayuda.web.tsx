@@ -104,7 +104,7 @@ export default function AyudaScreen() {
   return (
     <main className="a-raiz">
       <div className="a-dentro">
-        <h1>¿En qué te ayudo?</h1>
+        <h1>Ayuda</h1>
         <div className="a-busca" data-demo="ayuda-manuales">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="8.5" cy="8.5" r="6" stroke="currentColor" strokeWidth="1.6" />

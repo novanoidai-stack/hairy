@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert';
-import { citasResolubles, prepararSalon, tareasDe, type EscrituraInicio, type TareaId } from './guardar';
+import { citasResolubles, limpiarBorrador, prepararSalon, tareasDe, type EscrituraInicio, type TareaId } from './guardar';
 import { borradorVacio } from './borrador';
 import { clientaNueva, personaNueva, servicioNuevo } from './lectura';
 import type { Borrador, CitaBorrador } from './tipos';
@@ -144,6 +144,30 @@ Deno.test('una cita desmarcada o ya guardada no se toca', () => {
     citas: [cita({ elegida: false }), cita({ id: 'c2', dbId: 'x' })],
   };
   assertEquals(citasResolubles(b), { listas: [], sinResolver: 0 });
+});
+
+Deno.test('una fila a medio escribir no llega a ninguna tabla', async () => {
+  let clientas = -1;
+  let servicios = -1;
+  const e = escritura({
+    guardarClientas: async (c) => { clientas = c.length; return {}; },
+    guardarServicios: async (f) => { servicios = f.length; return {}; },
+  });
+  await prepararSalon({
+    ...lleno(),
+    clientas: [clientaNueva({ nombre: 'Eva' }), clientaNueva({ nombre: '   ' })],
+    servicios: [servicioNuevo({ nombre: 'Corte', precio: 15 }), servicioNuevo({ nombre: '' })],
+  }, e);
+  assertEquals([clientas, servicios], [1, 1]);
+});
+
+Deno.test('dos servicios con el mismo nombre no rompen el guardado', () => {
+  const b = limpiarBorrador({ ...lleno(), servicios: [servicioNuevo({ nombre: 'Corte', precio: 15 }), servicioNuevo({ nombre: 'Corte ', precio: 20 })] });
+  assertEquals(b.servicios.map((s) => s.precio), [15]);
+});
+
+Deno.test('una duracion a cero no se guarda', () => {
+  assertEquals(limpiarBorrador({ ...lleno(), servicios: [servicioNuevo({ nombre: 'Corte', minutos: 0 })] }).servicios[0].minutos, 30);
 });
 
 Deno.test('las tareas que se ensenan son las que se van a hacer', () => {

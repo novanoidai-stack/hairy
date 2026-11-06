@@ -202,10 +202,13 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
   }, [cambiar, puerto, soloPaso]);
 
   const seguir = useCallback(() => {
-    if (soloPaso) { void preparar(); return; }
+    // Quien llama acaba de cambiar el borrador: preparar tiene que leerlo ya pintado, no
+    // el de hace un instante. Por eso va despues de que React termine este evento.
+    const prepararYa = () => { setTimeout(() => { void preparar(); }, 0); };
+    if (soloPaso) { prepararYa(); return; }
     const siguiente = pasoSiguiente(ultimo.current.paso);
     if (siguiente) irA(siguiente);
-    else void preparar();
+    else prepararYa();
   }, [irA, preparar, soloPaso]);
 
   const atras = () => {

@@ -99,12 +99,34 @@ export function citasResolubles(b: Borrador): { listas: CitaParaGuardar[]; sinRe
   return { listas, sinResolver };
 }
 
+// Lo que nunca debe llegar a una tabla, venga de donde venga: filas a medio escribir, una
+// duracion a cero y dos servicios con el mismo nombre, que en un solo upsert rompen con
+// «cannot affect row a second time». Se limpia aqui porque es la unica puerta de escritura.
+export function limpiarBorrador(b: Borrador): Borrador {
+  const vistos = new Set<string>();
+  const servicios = b.servicios
+    .filter((s) => s.nombre.trim())
+    .filter((s) => {
+      const k = s.nombre.trim();
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    })
+    .map((s) => (s.minutos > 0 ? s : { ...s, minutos: 30 }));
+  return {
+    ...b,
+    servicios,
+    personas: b.personas.filter((p) => p.nombre.trim()),
+    clientas: b.clientas.filter((c) => c.nombre.trim()),
+  };
+}
+
 export async function prepararSalon(
   inicial: Borrador,
   e: EscrituraInicio,
   avisar: (t: TareaId, estado: EstadoTarea) => void = () => {},
 ): Promise<ResultadoPreparacion> {
-  let b = inicial;
+  let b = limpiarBorrador(inicial);
   let slug: string | null = null;
   let citasDescartadas = 0;
 

@@ -1,6 +1,6 @@
 // Lo que queda al terminar: el enlace para compartir y lo que falta. Este panel solo
 // pinta. Lo montan la lista real (ListaInicio) y la vista previa con los mismos datos.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { enlaceLegible } from '@/lib/inicio/salon';
 import type { ItemFalta } from '@/lib/inicio/falta';
@@ -31,6 +31,14 @@ export function PanelLista(p: PropsPanel) {
   const [copiado, setCopiado] = useState(false);
   const [verQr, setVerQr] = useState(false);
   const qr = useMemo(() => (verQr && p.enlace ? svgDeQr(p.enlace) : ''), [verQr, p.enlace]);
+  const { abierto, onCerrar } = p;
+
+  useEffect(() => {
+    if (!abierto) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [abierto, onCerrar]);
 
   if (!p.abierto) {
     if (p.items.length === 0) return null;
