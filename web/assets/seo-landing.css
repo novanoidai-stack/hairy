@@ -30,3 +30,4 @@
 .seo-cta p{margin:6px 0 0;font-size:14.5px;opacity:.95}
 .seo-cta a{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:var(--d-r-md);background:#fff;color:#b8360a;font-weight:600;text-decoration:none}
 @media(max-width:680px){.seo-cta{flex-direction:column;align-items:flex-start}.seo-cmp{font-size:13px}.seo-cmp th,.seo-cmp td{padding:10px}}
+.seo-h1 .em { color: inherit; font-style: normal; }

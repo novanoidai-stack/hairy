@@ -21,3 +21,4 @@
 .seo-crumb{font-size:13px;color:var(--d-text-ter);margin:0 0 18px}
 .seo-crumb a{color:var(--d-text-sec)}
 @media(max-width:680px){.seo-cta{flex-direction:column;align-items:flex-start}}
+.seo-h1 .em { color: inherit; font-style: normal; }

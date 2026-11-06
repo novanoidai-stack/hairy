@@ -257,7 +257,7 @@
         if (est.tipo === 'prueba' && typeof est.dias === 'number') {
           var d = est.dias;
           if (sub) sub.innerHTML = (d === 1 ? 'Te queda ' : 'Te quedan ')
-            + '<b style="color:var(--accent-hi)">' + d + ' ' + (d === 1 ? 'día' : 'días')
+            + '<b>' + d + ' ' + (d === 1 ? 'día' : 'días')
             + '</b> de tus 30 días gratis.';
           if (appSub) appSub.textContent = d + (d === 1 ? ' día restante' : ' días restantes') + ' de prueba · sin tarjeta';
         } else if (est.tipo === 'agotado') {

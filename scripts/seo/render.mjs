@@ -45,7 +45,7 @@ export function footerHtml() {
           ${LOGO_SVG}
           <span class="nm">Mecha</span>
         </div>
-        <p class="desc">Software de gestion para peluquerias y barberias con IA. El directorio lo forman los salones que lo usan.</p>
+        <p class="desc">Software de gestión para peluquerías y barberías con IA. El directorio lo forman los salones que lo usan.</p>
       </div>
       <div>
         <h4>Directorio</h4>
@@ -62,7 +62,7 @@ export function footerHtml() {
       <div>
         <h4>Legal</h4>
         <a href="/privacidad.html">Privacidad</a>
-        <a href="/terminos.html">Terminos</a>
+        <a href="/terminos.html">Términos</a>
         <a href="/cookies.html">Cookies</a>
       </div>
     </div>

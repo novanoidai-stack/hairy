@@ -60,3 +60,4 @@
   .seo-stats-bar{grid-template-columns:1fr 1fr}
   .seo-cta{flex-direction:column;align-items:flex-start}
 }
+.seo-h1 .em { color: inherit; font-style: normal; }

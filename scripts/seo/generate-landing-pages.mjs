@@ -36,7 +36,7 @@ function softwareAppJsonLd(page, path) {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     '@id': `${BASE_URL}${path}#software`,
-    name: 'Mecha OS',
+    name: 'Mecha',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, iOS, Android, Windows, macOS',
     url: `${BASE_URL}${path}`,
@@ -118,7 +118,7 @@ function landingPageHtml(page) {
       name: page.title,
       description: page.description,
       inLanguage: 'es',
-      isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'Mecha OS', url: `${BASE_URL}/` },
+      isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'Mecha', url: `${BASE_URL}/` },
       about: softwareAppJsonLd(page, path)
     });
   } else {

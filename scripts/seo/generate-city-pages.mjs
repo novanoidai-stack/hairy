@@ -24,7 +24,7 @@ function salonCard(s) {
     <h3>${esc(s.nombre)}</h3>
     <div class="meta">${starRow(s)}</div>
     ${addr ? `<div class="addr">${esc(addr)}</div>` : ''}
-    <span class="go">Ver salon y reservar &rarr;</span>
+    <span class="go">Ver salón y reservar &rarr;</span>
   </a>`;
 }
 
@@ -49,7 +49,7 @@ function cityPageHtml(grupo) {
     const itemList = {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: `Peluquerias en ${ciudad}`,
+      name: `Peluquerías en ${ciudad}`,
       numberOfItems: salones.length,
       itemListElement: salones.map((s, i) => ({
         '@type': 'ListItem',
@@ -66,7 +66,7 @@ function cityPageHtml(grupo) {
       url: `${BASE_URL}${path}`,
       name: titulo,
       description: descripcion,
-      isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'Mecha OS', url: `${BASE_URL}/` },
+      isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'Mecha', url: `${BASE_URL}/` },
       about: itemList,
       inLanguage: 'es'
     };
@@ -75,17 +75,17 @@ function cityPageHtml(grupo) {
 
     bodyContent = `
 <nav class="seo-crumb" aria-label="Migas de pan"><a href="/">Inicio</a> &rsaquo; <a href="/salones">Directorio</a> &rsaquo; ${esc(ciudad)}</nav>
-<h1 class="seo-h1">Peluquerias y barberias en ${esc(ciudad)} <span class="em">con reserva online</span></h1>
-<p class="seo-intro">${n} ${n === 1 ? 'salon trabaja con Mecha en' : 'salones trabajan con Mecha en'} ${esc(ciudad)}: mira sus servicios, precios y valoraciones y pide cita online a la hora que te venga bien. Reservas directamente en la agenda del salon, sin llamadas ni intermediarios.</p>
+<h1 class="seo-h1">Peluquerías y barberías en ${esc(ciudad)} <span class="em">con reserva online</span></h1>
+<p class="seo-intro">${n} ${n === 1 ? 'salón trabaja con Mecha en' : 'salones trabajan con Mecha en'} ${esc(ciudad)}: mira sus servicios, precios y valoraciones y pide cita online a la hora que te venga bien. Reservas directamente en la agenda del salón, sin llamadas ni intermediarios.</p>
 <div class="seo-grid">
 ${salones.map(salonCard).join('\n')}
 </div>
 <section class="seo-cta">
   <div>
-    <h2>Tienes un salon en ${esc(ciudad)}?</h2>
+    <h2>¿Tienes un salón en ${esc(ciudad)}?</h2>
     <p>Mecha es el software con el que estos salones llevan su agenda, su caja y sus clientas sin comisiones por cita. Aparecer en este directorio va incluido.</p>
   </div>
-  <a href="/#precios">Activar mi salon</a>
+  <a href="/#precios">Activar mi salón</a>
 </section>`;
   } else {
     // Ciudad en expansion nacional GEO 150%
@@ -96,7 +96,7 @@ ${salones.map(salonCard).join('\n')}
       url: `${BASE_URL}${path}`,
       name: titulo,
       description: descripcion,
-      isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'Mecha OS', url: `${BASE_URL}/` },
+      isPartOf: { '@type': 'WebSite', '@id': `${BASE_URL}/#website`, name: 'Mecha', url: `${BASE_URL}/` },
       inLanguage: 'es'
     };
 
@@ -104,33 +104,33 @@ ${salones.map(salonCard).join('\n')}
 
     bodyContent = `
 <nav class="seo-crumb" aria-label="Migas de pan"><a href="/">Inicio</a> &rsaquo; <a href="/salones">Directorio</a> &rsaquo; ${esc(ciudad)}</nav>
-<h1 class="seo-h1">Peluquerias y barberias en ${esc(ciudad)} <span class="em">con cita online</span></h1>
+<h1 class="seo-h1">Peluquerías y barberías en ${esc(ciudad)} <span class="em">con cita online</span></h1>
 <p class="seo-intro">Todavía no hay salones de ${esc(ciudad)}${provincia ? ` (${esc(provincia)})` : ''} en Mecha. Mira los que ya reservan online en <a href="/salones">el directorio</a>.</p>
 
 <div class="seo-city-hub">
-  <h2>Servicios populares de peluqueria y belleza en ${esc(ciudad)}</h2>
+  <h2>Servicios populares de peluquería y belleza en ${esc(ciudad)}</h2>
   <p>Guías de precio, duración y cuidados de los servicios más pedidos:</p>
   <div class="seo-services-pills">
     <span class="seo-pill">Corte caballero y arreglo de barba</span>
     <span class="seo-pill">Corte y peinado de mujer</span>
-    <span class="seo-pill">Coloracion, Mechas y Balayage</span>
+    <span class="seo-pill">Coloración, Mechas y Balayage</span>
     <span class="seo-pill">Tratamientos de keratina y brillo</span>
     <span class="seo-pill">Manicura y pedicura semipermanente</span>
-    <span class="seo-pill">Depilacion y tratamientos faciales</span>
+    <span class="seo-pill">Depilación y tratamientos faciales</span>
   </div>
 </div>
 
 <div class="seo-city-hub">
   <h2>Por que reservar en salones Mecha en ${esc(ciudad)}</h2>
-  <p><strong>Cero esperas:</strong> Reservas directamente en los huecos reales de la agenda del salon, incluso de noche o festivos gracias a la IA de WhatsApp.</p>
-  <p><strong>Precios transparentes:</strong> Consulta el precio cerrado y la duracion exacta de cada servicio antes de confirmar.</p>
-  <p><strong>Tus datos protegidos:</strong> Mecha no comparte tus datos con plataformas de terceros ni te enviara publicidad no deseada de otros negocios.</p>
+  <p><strong>Cero esperas:</strong> Reservas directamente en los huecos reales de la agenda del salón, incluso de noche o festivos gracias a la IA de WhatsApp.</p>
+  <p><strong>Precios transparentes:</strong> Consulta el precio cerrado y la duración exacta de cada servicio antes de confirmar.</p>
+  <p><strong>Tus datos protegidos:</strong> Mecha no comparte tus datos con plataformas de terceros ni te enviará publicidad no deseada de otros negocios.</p>
 </div>
 
 <section class="seo-cta">
   <div>
-    <h2>Diriges una peluqueria o barberia en ${esc(ciudad)}?</h2>
-    <p>Mecha es el sistema operativo con IA que te da agenda con tiempos de reposo, recepcionista de WhatsApp 24/7, VeriFactu y 0% comisiones. Se el salon de referencia en ${esc(ciudad)}.</p>
+    <h2>¿Diriges una peluquería o barbería en ${esc(ciudad)}?</h2>
+    <p>Mecha te da agenda con tiempos de reposo, reservas online sin comisiones, caja y libro de tickets encadenado. Se el salón de referencia en ${esc(ciudad)}.</p>
   </div>
   <a href="/#contacto">Probar Mecha 1 mes gratis</a>
 </section>`;
