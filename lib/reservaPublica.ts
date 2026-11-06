@@ -1,9 +1,14 @@
-// Cliente del portal de reserva publica (C1).
-// Envuelve las 3 RPC security definer creadas en migrations/portal-reserva-publica.sql.
-// El portal es anonimo: usa la anon key; no se accede a tablas privadas directamente.
+// Cliente de las paginas publicas: portal de reservas, gestion de la cita, pagos, presupuesto,
+// contacto y resenas. Todo pasa por RPC security definer y edge functions; no se toca ninguna tabla.
+//
+// Este fichero entra en el bundle del portal (scripts/build-portal.mjs), no en el de la app. Por
+// eso no importa supabase-js ni nada de React Native: las paginas publicas no cargan el peso de la
+// app de gestion (H-8.2). Lo vigila scripts/vigilantes/portal-ligero.mjs.
 
-import { supabase } from './supabase';
-import { reportarError } from './reportarError';
+import { escribir, leer, llamarEdge } from './portal/red';
+import type { Hueco } from './portal/huecos';
+
+export { normalizarTelefonoE164 } from './portal/telefono';
 
 export interface PortalServicio {
   id: string;
@@ -39,6 +44,14 @@ export interface PortalNegocio {
   color_acento: string;
   fondo_portal_url: string | null;
   analytics_config?: { enabled: boolean; measurementId: string; consentGiven: boolean };
+  captcha_site_key?: string | null;
+  // false: el salon no tiene acceso (prueba caducada o baja). `servicios` llega vacio.
+  suscripcion_activa?: boolean;
+  // Lo que anade la migracion portal_info_para_la_clienta. Mientras no este aplicada no llega y
+  // el portal se comporta como antes: zona de la Peninsula y todas las funciones a la vista.
+  zona?: string | null;
+  funciones?: { lista_espera?: boolean; resenas?: boolean; senales?: boolean } | null;
+  link_resena_google?: string | null;
 }
 
 export interface PortalInfo {
@@ -47,13 +60,7 @@ export interface PortalInfo {
   profesionales: PortalProfesional[];
 }
 
-export interface SlotDisponible {
-  profesional_id: string;
-  profesional_nombre: string;
-  slot: string; // ISO timestamptz
-  en_reposo: boolean;
-  reposo_disponible_min: number | null;
-}
+export type SlotDisponible = Hueco;
 
 export interface CrearCitaResult {
   cita_id: string;
@@ -61,6 +68,9 @@ export interface CrearCitaResult {
   estado: 'pendiente' | 'confirmada';
   deposito_requerido: boolean;
   deposito_importe: number;
+  // Token del enlace de pago. Lo devuelve la migracion reserva_publica_blindada; sin ella, el
+  // enlace solo llega por WhatsApp.
+  pago_token?: string | null;
   inicio: string;
   fin: string;
 }
@@ -80,14 +90,13 @@ export interface CrearCitaArgs {
   canal?: string;
 }
 
+// Hasta donde se pregunta por dias libres. Es un tope: lo que de verdad se puede reservar lo decide
+// cada salon con su antelacion maxima, y eso lo aplica la BD.
+export const HORIZONTE_DIAS = 120;
+
 // Cabecera + servicios reservables + profesionales del salon. null si el portal no existe / esta apagado.
 export async function getPortalInfo(slug: string): Promise<PortalInfo | null> {
-  const { data, error } = await supabase.rpc('portal_info', { p_slug: slug });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return (data as PortalInfo | null) ?? null;
+  return (await leer<PortalInfo | null>('portal_info', { p_slug: slug })) ?? null;
 }
 
 // Huecos libres para un servicio en una fecha ('YYYY-MM-DD'), opcionalmente filtrando por profesional.
@@ -97,17 +106,13 @@ export async function getDisponibilidad(
   fecha: string,
   profesionalId?: string | null,
 ): Promise<SlotDisponible[]> {
-  const { data, error } = await supabase.rpc('disponibilidad_publica', {
+  const datos = await leer<SlotDisponible[] | null>('disponibilidad_publica', {
     p_slug: slug,
     p_servicio_id: servicioId,
     p_fecha: fecha,
     p_profesional_id: profesionalId ?? null,
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return (data as SlotDisponible[] | null) ?? [];
+  return datos ?? [];
 }
 
 // ---------------------------------------------------------------------------
@@ -143,16 +148,16 @@ export async function getSugerenciasPortal(
   servicioIds: string[],
 ): Promise<ServicioSugerido[]> {
   if (servicioIds.length === 0) return [];
-  const { data, error } = await supabase.rpc('sugerencias_portal', {
-    p_slug: slug,
-    p_servicio_ids: servicioIds,
-  });
-  if (error) {
+  try {
+    const datos = await leer<ServicioSugerido[] | null>('sugerencias_portal', {
+      p_slug: slug,
+      p_servicio_ids: servicioIds,
+    });
+    return datos ?? [];
+  } catch {
     // Que no se caiga la reserva por no poder sugerir: es un extra, no el flujo.
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
     return [];
   }
-  return (data as ServicioSugerido[] | null) ?? [];
 }
 
 export async function getDisponibilidadCadena(
@@ -161,36 +166,28 @@ export async function getDisponibilidadCadena(
   fecha: string,
   profesionalId?: string | null,
 ): Promise<SlotDisponible[]> {
-  const { data, error } = await supabase.rpc('disponibilidad_publica_cadena', {
+  const datos = await leer<SlotDisponible[] | null>('disponibilidad_publica_cadena', {
     p_slug: slug,
     p_servicio_ids: servicioIds,
     p_fecha: fecha,
     p_profesional_id: profesionalId ?? null,
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return (data as SlotDisponible[] | null) ?? [];
+  return datos ?? [];
 }
 
 export async function getDiasDisponiblesCadena(
   slug: string,
   servicioIds: string[],
   profesionalId?: string | null,
-  dias = 21,
+  dias = HORIZONTE_DIAS,
 ): Promise<string[]> {
-  const { data, error } = await supabase.rpc('portal_dias_disponibles_cadena', {
+  const datos = await leer<{ dia: string }[] | null>('portal_dias_disponibles_cadena', {
     p_slug: slug,
     p_servicio_ids: servicioIds,
     p_profesional_id: profesionalId ?? null,
     p_dias: dias,
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return ((data as { dia: string }[] | null) ?? []).map((r) => r.dia);
+  return (datos ?? []).map((r) => r.dia);
 }
 
 export interface CrearCitaCadenaResult extends CrearCitaResult {
@@ -201,10 +198,10 @@ export interface CrearCitaCadenaResult extends CrearCitaResult {
 
 // Crea la visita entera: una cita por servicio, encadenadas y con `grupo_id`
 // comun. Todo o nada: si el ultimo tramo no cabe, no se reserva ninguno.
-export async function crearCitaPublicaCadena(
+export function crearCitaPublicaCadena(
   args: Omit<CrearCitaArgs, 'servicioId'> & { servicioIds: string[] },
 ): Promise<CrearCitaCadenaResult> {
-  const { data, error } = await supabase.rpc('crear_cita_publica_cadena', {
+  return escribir<CrearCitaCadenaResult>('crear_cita_publica_cadena', {
     p_slug: args.slug,
     p_servicio_ids: args.servicioIds,
     p_profesional_id: args.profesionalId,
@@ -217,11 +214,6 @@ export async function crearCitaPublicaCadena(
     p_captcha_token: args.captchaToken ?? null,
     p_canal: args.canal ?? 'web',
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return data as CrearCitaCadenaResult;
 }
 
 // Dias (YYYY-MM-DD, zona del salon) con AL MENOS un hueco reservable en el horizonte.
@@ -230,24 +222,20 @@ export async function getDiasDisponibles(
   slug: string,
   servicioId: string,
   profesionalId?: string | null,
-  dias = 21,
+  dias = HORIZONTE_DIAS,
 ): Promise<string[]> {
-  const { data, error } = await supabase.rpc('portal_dias_disponibles', {
+  const datos = await leer<{ dia: string }[] | null>('portal_dias_disponibles', {
     p_slug: slug,
     p_servicio_id: servicioId,
     p_profesional_id: profesionalId ?? null,
     p_dias: dias,
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return ((data as { dia: string }[] | null) ?? []).map(r => r.dia);
+  return (datos ?? []).map((r) => r.dia);
 }
 
 // Crea la cita (canal='web'). El servidor revalida disponibilidad y antelacion.
-export async function crearCitaPublica(args: CrearCitaArgs): Promise<CrearCitaResult> {
-  const { data, error } = await supabase.rpc('crear_cita_publica', {
+export function crearCitaPublica(args: CrearCitaArgs): Promise<CrearCitaResult> {
+  return escribir<CrearCitaResult>('crear_cita_publica', {
     p_slug: args.slug,
     p_servicio_id: args.servicioId,
     p_profesional_id: args.profesionalId,
@@ -260,11 +248,6 @@ export async function crearCitaPublica(args: CrearCitaArgs): Promise<CrearCitaRe
     p_captcha_token: args.captchaToken ?? null,
     p_canal: args.canal ?? 'web',
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return data as CrearCitaResult;
 }
 
 // Reserva de grupo: cada asistente su servicio + profesional, todos misma hora de inicio.
@@ -292,8 +275,8 @@ export interface CrearGrupoResult {
   citas: { cita_id: string; orden: number; nombre: string }[];
   inicio: string;
 }
-export async function crearGrupoPublico(args: CrearGrupoArgs): Promise<CrearGrupoResult> {
-  const { data, error } = await supabase.rpc('crear_cita_publica_grupo', {
+export function crearGrupoPublico(args: CrearGrupoArgs): Promise<CrearGrupoResult> {
+  return escribir<CrearGrupoResult>('crear_cita_publica_grupo', {
     p_slug: args.slug,
     p_inicio: args.inicioISO,
     p_reservante_nombre: args.reservanteNombre,
@@ -308,16 +291,11 @@ export async function crearGrupoPublico(args: CrearGrupoArgs): Promise<CrearGrup
     p_consentimiento_datos: args.consentimientoDatos ?? true,
     p_captcha_token: args.captchaToken ?? null,
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return data as CrearGrupoResult;
 }
 
 // Apunta al cliente a la lista de espera. Abierto a cualquiera (crea el cliente si no
 // existe); la prioridad la calcula el servidor a partir de su nivel de fidelidad.
-export async function unirseListaEsperaPublica(args: {
+export function unirseListaEsperaPublica(args: {
   slug: string;
   telefono: string;
   nombre: string;
@@ -328,7 +306,7 @@ export async function unirseListaEsperaPublica(args: {
   hasta?: string | null;
   consentimientoDatos?: boolean;
 }): Promise<{ ok: boolean; error?: string }> {
-  const { data, error } = await supabase.rpc('lista_espera_unirse_publica', {
+  return escribir<{ ok: boolean; error?: string }>('lista_espera_unirse_publica', {
     p_slug: args.slug,
     p_telefono: args.telefono,
     p_cliente_nombre: args.nombre,
@@ -339,19 +317,6 @@ export async function unirseListaEsperaPublica(args: {
     p_hasta: args.hasta ?? null,
     p_consentimiento_datos: args.consentimientoDatos ?? true,
   });
-  if (error) {
-    reportarError(error, { origen: 'portal', tipo: 'operativo' });
-    throw error;
-  }
-  return data as { ok: boolean; error?: string };
-}
-
-// Agrupa slots por dia local (YYYY-MM-DD en zona del navegador) para pintar el calendario.
-export function fechaISOaClave(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
 }
 
 // --- Resenas (C3) ---
@@ -380,34 +345,18 @@ export interface ResenaResumen {
 
 // Media, total y ultimas resenas visibles del negocio (por slug). null si el portal no existe.
 export async function getResenasPublicas(slug: string): Promise<ResenaResumen | null> {
-  const { data, error } = await supabase.rpc('resenas_publicas', { p_slug: slug });
-  if (error) throw error;
-  return (data as ResenaResumen | null) ?? null;
+  return (await leer<ResenaResumen | null>('resenas_publicas', { p_slug: slug })) ?? null;
 }
 
-export interface ResenaProfesional {
-  profesional_id: string;
-  profesional_nombre: string;
-  media: number;
-  total: number;
-}
-
-// Media y total de valoraciones por profesional (solo los que tienen alguna).
-export async function getResenasPorProfesional(slug: string): Promise<ResenaProfesional[]> {
-  const { data, error } = await supabase.rpc('resenas_por_profesional', { p_slug: slug });
-  if (error) throw error;
-  return (data as ResenaProfesional[] | null) ?? [];
-}
-
-// Crea una resena (anon) para el negocio del slug.
-export async function crearResenaPublica(args: {
+// Crea una resena (anon) para el negocio del slug. La RPC no pide captcha: se defiende con su
+// propio tope por IP y por salon. El portal antiguo resolvia uno y lo tiraba sin usarlo.
+export function crearResenaPublica(args: {
   slug: string;
   puntuacion: number;
   comentario?: string;
   autorNombre?: string;
   profesionalId?: string | null;
   servicioId?: string | null;
-  captchaToken?: string; // Token de reCAPTCHA v3
   mechaPuntuacion?: number | null;
   mechaComentario?: string | null;
   salonTrato?: number | null;
@@ -418,36 +367,25 @@ export async function crearResenaPublica(args: {
   mechaMejora?: string | null;
   profesionalPuntuacion?: number | null;
   profesionalComentario?: string | null;
-}): Promise<{ resena_id: string; ok: boolean }> {
-  try {
-    const { data, error } = await supabase.rpc('crear_resena_publica', {
-      p_slug: args.slug,
-      p_puntuacion: args.puntuacion,
-      p_comentario: args.comentario ?? null,
-      p_autor_nombre: args.autorNombre ?? null,
-      p_profesional_id: args.profesionalId ?? null,
-      p_servicio_id: args.servicioId ?? null,
-      p_mecha_puntuacion: args.mechaPuntuacion ?? null,
-      p_mecha_comentario: args.mechaComentario ?? null,
-      p_salon_trato_puntuacion: args.salonTrato ?? null,
-      p_salon_productos_puntuacion: args.salonProductos ?? null,
-      p_mecha_facilidad_puntuacion: args.mechaFacilidad ?? null,
-      p_mecha_disponibilidad_puntuacion: args.mechaDisponibilidad ?? null,
-      p_mecha_pagos_puntuacion: args.mechaPagos ?? null,
-      p_mecha_mejora_comentario: args.mechaMejora ?? null,
-      p_profesional_puntuacion: args.profesionalPuntuacion ?? null,
-      p_profesional_comentario: args.profesionalComentario ?? null,
-    });
-    if (error) throw error;
-    return data as { resena_id: string; ok: boolean };
-  } catch (e: any) {
-    // Aqui habia un plan B que reintentaba con una version de 6 parametros por
-    // si la migracion no estaba aplicada. Esa version ya no existe (se solto en
-    // migrations/limpiar-sobrecargas-rpc.sql: tres funciones con el mismo nombre
-    // y acceso anonimo son tres cosas que auditar y una fuente de 42725). Si
-    // esto falla, falla de verdad y hay que verlo.
-    throw e;
-  }
+}): Promise<{ id: string }> {
+  return escribir<{ id: string }>('crear_resena_publica', {
+    p_slug: args.slug,
+    p_puntuacion: args.puntuacion,
+    p_comentario: args.comentario ?? null,
+    p_autor_nombre: args.autorNombre ?? null,
+    p_profesional_id: args.profesionalId ?? null,
+    p_servicio_id: args.servicioId ?? null,
+    p_mecha_puntuacion: args.mechaPuntuacion ?? null,
+    p_mecha_comentario: args.mechaComentario ?? null,
+    p_salon_trato_puntuacion: args.salonTrato ?? null,
+    p_salon_productos_puntuacion: args.salonProductos ?? null,
+    p_mecha_facilidad_puntuacion: args.mechaFacilidad ?? null,
+    p_mecha_disponibilidad_puntuacion: args.mechaDisponibilidad ?? null,
+    p_mecha_pagos_puntuacion: args.mechaPagos ?? null,
+    p_mecha_mejora_comentario: args.mechaMejora ?? null,
+    p_profesional_puntuacion: args.profesionalPuntuacion ?? null,
+    p_profesional_comentario: args.profesionalComentario ?? null,
+  });
 }
 
 // --- Gestion de la cita por el cliente (ver / cancelar / modificar) ---
@@ -478,17 +416,15 @@ export interface CitaPublica {
   cancelable: boolean;
   cancelacion_horas: number;
   fuera_de_plazo: boolean;
+  // La visita entera, si es una cadena de servicios. Lo anade la migracion gestion_de_citas_encadenadas.
+  tramos?: { cita_id: string; servicio_id: string; servicio: string; inicio: string; fin: string }[] | null;
+  // Token del enlace de pago, si la senal sigue pendiente. Lo anade esa misma migracion.
+  pago_token?: string | null;
 }
 
 // Datos de una cita gated por (cita_id + telefono). ok=false si el par no casa.
-export async function getCitaPublica(slug: string, citaId: string, telefono: string): Promise<CitaPublica> {
-  const { data, error } = await supabase.rpc('cita_publica', {
-    p_slug: slug,
-    p_cita_id: citaId,
-    p_telefono: telefono,
-  });
-  if (error) throw error;
-  return data as CitaPublica;
+export function getCitaPublica(slug: string, citaId: string, telefono: string): Promise<CitaPublica> {
+  return leer<CitaPublica>('cita_publica', { p_slug: slug, p_cita_id: citaId, p_telefono: telefono });
 }
 
 export interface ConfirmarOfertaResult {
@@ -501,13 +437,8 @@ export interface ConfirmarOfertaResult {
 
 // Confirma una cita ofrecida por la lista de espera (gated por par cita+telefono).
 // Si pide senal, devuelve needs_payment=true (la pagina redirige a la pasarela).
-export async function confirmarCitaOferta(citaId: string, telefono: string): Promise<ConfirmarOfertaResult> {
-  const { data, error } = await supabase.rpc('confirmar_cita_oferta', {
-    p_cita_id: citaId,
-    p_telefono: telefono,
-  });
-  if (error) throw error;
-  return data as ConfirmarOfertaResult;
+export function confirmarCitaOferta(citaId: string, telefono: string): Promise<ConfirmarOfertaResult> {
+  return escribir<ConfirmarOfertaResult>('confirmar_cita_oferta', { p_cita_id: citaId, p_telefono: telefono });
 }
 
 export interface ResponderPropuestaResult {
@@ -534,14 +465,13 @@ export async function responderPropuestaCambio(args: {
   telefono: string;
   acepta: boolean;
 }): Promise<ResponderPropuestaResult> {
-  const { data, error } = await supabase.rpc('responder_propuesta_cambio', {
+  const datos = await escribir<ResponderPropuestaResult | null>('responder_propuesta_cambio', {
     p_slug: args.slug,
     p_propuesta_id: args.propuestaId,
     p_telefono: args.telefono,
     p_acepta: args.acepta,
   });
-  if (error) throw error;
-  return (data ?? {}) as ResponderPropuestaResult;
+  return datos ?? { ok: false };
 }
 
 export interface CancelarCitaResult {
@@ -553,21 +483,19 @@ export interface CancelarCitaResult {
 }
 
 // Cancela la cita del titular. Lanza si el (cita_id, telefono) no casan o ya paso / no es cancelable.
-export async function cancelarCitaPublica(args: {
+export function cancelarCitaPublica(args: {
   slug: string;
   citaId: string;
   telefono: string;
   motivo?: string;
 }): Promise<CancelarCitaResult> {
-  const { data, error } = await supabase.rpc('cancelar_cita_publica', {
+  return escribir<CancelarCitaResult>('cancelar_cita_publica', {
     p_slug: args.slug,
     p_cita_id: args.citaId,
     p_telefono: args.telefono,
     p_motivo: args.motivo ?? null,
     p_canal: 'web',
   });
-  if (error) throw error;
-  return data as CancelarCitaResult;
 }
 
 export interface ModificarCitaResult {
@@ -579,14 +507,14 @@ export interface ModificarCitaResult {
 }
 
 // Reagenda la cita del titular. El servidor revalida antelacion / horario / solape / bloqueo.
-export async function modificarCitaPublica(args: {
+export function modificarCitaPublica(args: {
   slug: string;
   citaId: string;
   telefono: string;
   nuevoInicioISO: string;
   nuevoProfesionalId?: string | null;
 }): Promise<ModificarCitaResult> {
-  const { data, error } = await supabase.rpc('modificar_cita_publica', {
+  return escribir<ModificarCitaResult>('modificar_cita_publica', {
     p_slug: args.slug,
     p_cita_id: args.citaId,
     p_telefono: args.telefono,
@@ -594,8 +522,6 @@ export async function modificarCitaPublica(args: {
     p_nuevo_profesional_id: args.nuevoProfesionalId ?? null,
     p_canal: 'web',
   });
-  if (error) throw error;
-  return data as ModificarCitaResult;
 }
 
 // Actualiza el consentimiento de IA de un cliente.
@@ -608,45 +534,149 @@ export async function actualizarConsentimientoIa(args: {
   origen: 'portal' | 'autogestion' | 'staff';
   telefono?: string;
 }): Promise<void> {
-  const { error } = await supabase.rpc('actualizar_consentimiento_ia', {
+  await escribir<null>('actualizar_consentimiento_ia', {
     p_cliente_id: args.clienteId,
     p_consentimiento: args.consentimiento,
     p_origen: args.origen,
     p_telefono: args.telefono ?? null,
   });
-  if (error) throw error;
 }
 
-/**
- * Normaliza y valida teléfonos para reservas y notificaciones por WhatsApp.
- * Valida formato E.164 (+34...) y asegura números móviles válidos (6XX / 7XX en España).
- */
-export function normalizarTelefonoE164(tel: string): { e164: string; esValido: boolean; esMovilEspana: boolean } {
-  const clean = (tel || '').trim();
-  if (!clean) return { e164: '', esValido: false, esMovilEspana: false };
-  const digitsOnly = clean.replace(/\D/g, '');
-
-  // Móvil España con prefijo 34 o 0034 (11 dígitos)
-  if (/^34[67]\d{8}$/.test(digitsOnly)) {
-    return { e164: `+${digitsOnly}`, esValido: true, esMovilEspana: true };
-  }
-  // Móvil España directo 9 dígitos (6XX o 7XX)
-  if (/^[67]\d{8}$/.test(digitsOnly)) {
-    return { e164: `+34${digitsOnly}`, esValido: true, esMovilEspana: true };
-  }
-
-  // Internacional con signo +
-  if (clean.startsWith('+') && digitsOnly.length >= 8 && digitsOnly.length <= 15) {
-    const esEs = /^34[67]\d{8}$/.test(digitsOnly);
-    return { e164: `+${digitsOnly}`, esValido: true, esMovilEspana: esEs };
-  }
-
-  // Si tiene longitud suficiente pero sin prefijo internacional
-  if (digitsOnly.length >= 8 && digitsOnly.length <= 15) {
-    const esMovil = digitsOnly.length === 9 && (digitsOnly.startsWith('6') || digitsOnly.startsWith('7'));
-    return { e164: esMovil ? `+34${digitsOnly}` : `+${digitsOnly}`, esValido: true, esMovilEspana: esMovil };
-  }
-
-  return { e164: clean, esValido: false, esMovilEspana: false };
+// --- Pagos -------------------------------------------------------------------------------------
+export interface PagoInfo {
+  ok: boolean;
+  motivo?: string;
+  tipo?: 'senal' | 'total' | string;
+  salon?: string;
+  logo_url?: string | null;
+  servicio?: string;
+  inicio?: string;
+  importe_cents?: number;
+  estado?: string;
+  cobrada?: boolean;
+  senal_pagada?: boolean;
+  fianza?: boolean;
+  cancelacion_horas?: number;
+  requiere_datos?: boolean;
+  propinas_activo?: boolean;
+  propinas_sugeridas?: number[];
 }
 
+export function getPagoInfo(token: string): Promise<PagoInfo> {
+  return leer<PagoInfo>('pago_info_publica', { p_token: token });
+}
+
+export function completarDatosPago(args: {
+  token: string;
+  nombre: string;
+  telefono: string;
+  email?: string;
+  acepto: boolean;
+}): Promise<{ ok: boolean; motivo?: string }> {
+  return escribir<{ ok: boolean; motivo?: string }>('completar_datos_pago_publico', {
+    p_token: args.token,
+    p_nombre: args.nombre,
+    p_telefono: args.telefono,
+    p_email: args.email || null,
+    p_acepto: args.acepto,
+  });
+}
+
+export interface RespuestaCheckout {
+  checkout_url?: string;
+  ya_pagado?: boolean;
+  redsys?: { url: string; params: Record<string, string> };
+  error?: string;
+}
+
+// Las dos abren el pago en la pasarela del salon. Nunca en otra: sin pasarela contestan
+// `pasarela_no_configurada` y hay que decirselo a quien iba a pagar.
+export function crearCheckoutSenal(cuerpo: { token: string; success_url: string; cancel_url: string }) {
+  return llamarEdge<RespuestaCheckout>('crear-checkout-senal', cuerpo);
+}
+
+export function crearCheckoutCobro(cuerpo: { token: string; success_url: string; cancel_url: string; propina_cents?: number }) {
+  return llamarEdge<RespuestaCheckout>('crear-checkout-cobro', cuerpo);
+}
+
+// --- Presupuestos -------------------------------------------------------------------------------
+export type TipoMensaje = 'mensaje' | 'rechazo' | 'cambio';
+
+export interface PresupuestoLinea {
+  nombre: string;
+  precio_cents: number;
+  cantidad: number;
+}
+
+export interface PresupuestoMensaje {
+  autor: 'cliente' | 'salon';
+  tipo: TipoMensaje;
+  cuerpo: string;
+  created_at: string;
+}
+
+export interface PresupuestoPublico {
+  ok: boolean;
+  motivo?: string;
+  numero: number | null;
+  estado: string;
+  titulo: string | null;
+  notas: string | null;
+  contacto_nombre: string | null;
+  total_cents: number;
+  valido_hasta: string | null;
+  created_at: string;
+  lineas: PresupuestoLinea[];
+  mensajes: PresupuestoMensaje[];
+  salon: { nombre: string; logo_url: string | null; color: string; slug: string | null; direccion: string | null; telefono: string | null };
+  aceptable: boolean;
+  aceptado: boolean;
+  cobrado: boolean;
+  caducado: boolean;
+}
+
+export function getPresupuesto(token: string): Promise<PresupuestoPublico> {
+  return leer<PresupuestoPublico>('presupuesto_publico', { p_token: token });
+}
+
+export function aceptarPresupuesto(token: string): Promise<{ ok: boolean; motivo?: string }> {
+  return escribir<{ ok: boolean; motivo?: string }>('aceptar_presupuesto_publico', { p_token: token });
+}
+
+export function enviarMensajePresupuesto(token: string, tipo: TipoMensaje, cuerpo: string) {
+  return escribir<{ ok: boolean; motivo?: string; mensaje_id?: string }>('presupuesto_enviar_mensaje_publico', {
+    p_token: token,
+    p_tipo: tipo,
+    p_cuerpo: cuerpo,
+  });
+}
+
+// --- Contacto -----------------------------------------------------------------------------------
+export interface NegocioContacto {
+  ok: boolean;
+  nombre?: string;
+  logo_url?: string | null;
+  color?: string;
+  slug?: string;
+  direccion?: string | null;
+  telefono?: string | null;
+}
+
+export function getNegocioContacto(slug: string): Promise<NegocioContacto> {
+  return leer<NegocioContacto>('negocio_contacto_publico', { p_slug: slug });
+}
+
+export function enviarMensajeContacto(args: { slug: string; nombre: string; telefono?: string; email?: string; cuerpo: string }) {
+  return escribir<{ ok: boolean; motivo?: string; mensaje_id?: string }>('enviar_mensaje_contacto_publico', {
+    p_slug: args.slug,
+    p_nombre: args.nombre,
+    p_telefono: args.telefono ?? '',
+    p_email: args.email ?? '',
+    p_cuerpo: args.cuerpo,
+  });
+}
+
+// Avisar al salon de que tiene un mensaje en la Bandeja. Si falla, el mensaje ya esta guardado.
+export async function notificarBandeja(mensajeId: string): Promise<void> {
+  await llamarEdge('notificar-bandeja', { mensaje_id: mensajeId }).catch(() => undefined);
+}
