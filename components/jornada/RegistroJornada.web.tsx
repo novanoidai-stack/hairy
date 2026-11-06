@@ -1,30 +1,40 @@
 /**
- * Registro de jornada — panel reutilizable.
+ * Registro de jornada: panel reutilizable.
  *
- * Se usa en dos sitios con el mismo codigo:
+ * Se usa en tres sitios con el mismo codigo:
  *   · "Mi jornada" (alcance="propio"): la persona trabajadora consulta y
  *     descarga SU registro. El art. 34.9 ET obliga a que pueda hacerlo de forma
  *     inmediata, sin pedirselo a nadie.
- *   · "Informes > Control horario" (alcance="centro"): la empresa saca el
+ *   · Equipo > Control horario e Informes (alcance="centro"): la empresa saca el
  *     registro de todo el equipo para la nomina o para la Inspeccion.
  *
  * El alcance real lo impone el servidor (jornada_totales / jornada_registro):
- * si un empleado pide "centro", la RPC le devuelve igualmente solo lo suyo.
+ * si un empleado pide "centro", la RPC le devuelve igualmente solo lo suyo. Aqui
+ * no se edita ni se borra nada: los asientos se corrigen con una solicitud que
+ * necesita a las dos partes.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import './registro.css';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Area, Aviso, Avatar, Boton, Campo, Cargando, Cifra, Cifras, Dialogo, Enlace, Fila, Hoja, Lista, Marca, Pliegue,
+  Seccion, Selector, Vacio, useBreve,
+} from '@/components/numeros/kit.web';
+import { HojaCorreccion } from '@/components/jornada/HojaCorreccion.web';
+import { getUserProfile } from '@/lib/auth';
+import { contar } from '@/lib/dinero';
 import { mensajeDeError } from '@/lib/errores';
-import { reportarError } from '@/lib/reportarError';
 import { descargarCSV } from '@/lib/exportadorUniversal';
 import {
-  cargarTotales, cargarRegistro, listarCorrecciones, solicitarCorreccion,
-  resolverCorreccion, verificarIntegridad,
-  asientosACSV, diasACSV, fmtMinutos, minutosADecimal, fmtHoraCorta, fmtDiaLargo,
-  rangoMes, nombreMes, MARCA_LABEL, ORIGEN_LABEL,
+  cargarTotales, cargarRegistro, listarCorrecciones, resolverCorreccion, verificarIntegridad,
+  asientosACSV, diasACSV, fmtMinutos, minutosADecimal, fmtHoraCorta, rangoMes, nombreMes, MARCA_LABEL, ORIGEN_LABEL,
   type JornadaTotales, type AsientoJornada, type CorreccionJornada, type TipoMarca,
 } from '@/lib/jornada';
-
-const T = DESIGN_TOKENS;
+import {
+  diasSinFichar, fechaEnZona, filasDelRegistro,
+  type AusenciaPersona, type DiaNegocio, type FilaRegistro, type HorarioPersona,
+} from '@/lib/jornadaDias';
+import { reportarError } from '@/lib/reportarError';
+import { supabase } from '@/lib/supabase';
 
 export interface RegistroJornadaProps {
   alcance: 'propio' | 'centro';
@@ -47,120 +57,184 @@ export interface RegistroJornadaProps {
   customHasta?: string;
 }
 
-const card: React.CSSProperties = {
-  background: T.bgCard,
-  border: `1px solid ${T.border}`,
-  borderRadius: 12,
+/** Lo que hace falta para saber que dias tocaba trabajar. Es una capa: sin ella, el registro sigue. */
+type Previstos = {
+  horarios: HorarioPersona[];
+  ausencias: AusenciaPersona[];
+  cierres: string[];
+  negocioHorarios: DiaNegocio[];
 };
 
-function Boton({ children, onClick, disabled, tono = 'neutro' }: {
-  children: React.ReactNode; onClick: () => void; disabled?: boolean;
-  tono?: 'neutro' | 'primario' | 'peligro' | 'exito';
-}) {
-  const estilos: Record<string, React.CSSProperties> = {
-    neutro: { background: T.bgCard, border: `1px solid ${T.borderHi}`, color: T.text },
-    primario: { background: T.primary, border: 'none', color: '#fff' },
-    peligro: { background: T.dangerSoft, border: `1px solid ${T.danger}55`, color: T.danger },
-    exito: { background: T.success, border: 'none', color: '#fff' },
-  };
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className="btn-interactive"
-      style={{
-        ...estilos[tono],
-        padding: '8px 13px',
-        borderRadius: 9,
-        fontSize: 13,
-        fontWeight: 600,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.55 : 1,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {children}
-    </button>
-  );
-}
+const DIA_CORTO = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const DIA_LARGO = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const FECHA = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
-function Stat({ label, valor, sub, color = T.text }: {
-  label: string; valor: string; sub?: string; color?: string;
-}) {
+const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// A mediodia en UTC y formateado en UTC: el dia del registro no se mueve con el navegador.
+const diaDe = (dia: string) => new Date(`${dia}T12:00:00Z`);
+const diaCorto = (dia: string) => conMayuscula(DIA_CORTO.format(diaDe(dia)).replace(',', ''));
+const diaLargo = (dia: string) => conMayuscula(DIA_LARGO.format(diaDe(dia)));
+const fechaCorta = (iso: string) => FECHA.format(new Date(iso));
+
+const QUE_PIDE = { anadir: 'Añadir marca', anular: 'Anular marca', corregir: 'Corregir marca' } as const;
+const ESTADO_CORRECCION = {
+  aprobada: { texto: 'Aprobada', tono: 'bien' },
+  rechazada: { texto: 'Rechazada', tono: 'error' },
+  pendiente: { texto: 'Pendiente', tono: 'aviso' },
+} as const;
+
+const quePide = (c: CorreccionJornada, zona: string) => {
+  const marca = c.propuesta?.tipo ? ` · ${MARCA_LABEL[c.propuesta.tipo]} ${fmtHoraCorta(c.propuesta.marcado_at, zona)}` : '';
+  return `${QUE_PIDE[c.tipo_solicitud]}${marca}`;
+};
+const quienPide = (c: CorreccionJornada) =>
+  c.solicitada_por_nombre || (c.solicitada_por_rol === 'empresa' ? 'la empresa' : 'la persona trabajadora');
+
+function MarcasDelDia({ fila }: { fila: FilaRegistro }) {
+  const j = fila.jornada;
+  if (!j) return <Marca tono="aviso">Sin fichar</Marca>;
+  if (!j.incidencia && !j.en_curso && !fila.sospechosa) return null;
   return (
-    <div style={{ ...card, padding: '12px 14px', flex: '1 1 150px', minWidth: 140 }}>
-      <div style={{ fontSize: 10.5, fontWeight: 600, color: T.textTer, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-        {label}
-      </div>
-      <div style={{ fontSize: 21, fontWeight: 700, color, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
-        {valor}
-      </div>
-      {sub && <div style={{ fontSize: 11.5, color: T.textSec, marginTop: 2 }}>{sub}</div>}
-    </div>
+    <span className="r-incidencias">
+      {j.incidencia ? <Marca tono="error">Falta la salida</Marca> : null}
+      {j.en_curso ? <Marca tono="acento">En curso</Marca> : null}
+      {fila.sospechosa ? <Marca tono="aviso">Revisa la salida</Marca> : null}
+    </span>
   );
 }
 
 export function RegistroJornada({
-  alcance, salon, profesionales, profesionalInicial, miProfesionalId, recargarToken, isMobile = false, customDesde, customHasta
+  alcance, salon, profesionales, profesionalInicial, miProfesionalId, recargarToken, isMobile = false, customDesde, customHasta,
 }: RegistroJornadaProps) {
   const [mesRef, setMesRef] = useState(() => new Date());
   const [profFiltro, setProfFiltro] = useState<string>(profesionalInicial ?? '');
   const [totales, setTotales] = useState<JornadaTotales | null>(null);
   const [asientos, setAsientos] = useState<AsientoJornada[]>([]);
   const [correcciones, setCorrecciones] = useState<CorreccionJornada[]>([]);
-  const [verAsientos, setVerAsientos] = useState(false);
+  const [previstos, setPrevistos] = useState<Previstos | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
   const [descargando, setDescargando] = useState(false);
-  const [integridad, setIntegridad] = useState<string | null>(null);
-  const [modal, setModal] = useState<null | { asiento?: AsientoJornada }>(null);
+  const [resolviendo, setResolviendo] = useState(false);
+  const [integridad, setIntegridad] = useState<{ integra: boolean; texto: string } | null>(null);
+  const [diaAbierto, setDiaAbierto] = useState<FilaRegistro | null>(null);
+  const [rechazando, setRechazando] = useState<CorreccionJornada | null>(null);
+  const [notaRechazo, setNotaRechazo] = useState('');
+  const [correccion, setCorreccion] = useState<null | {
+    asiento?: AsientoJornada;
+    profesionalId?: string | null;
+    inicial?: { tipo?: TipoMarca; fecha?: string };
+  }>(null);
+  const breve = useBreve();
 
-  const { desde, hasta } = useMemo(() => {
-    if (customDesde && customHasta) {
-      return { desde: customDesde, hasta: customHasta };
-    }
-    return rangoMes(mesRef);
-  }, [mesRef, customDesde, customHasta]);
+  const conRango = !!(customDesde && customHasta);
+  const { desde, hasta } = useMemo(
+    () => (customDesde && customHasta ? { desde: customDesde, hasta: customHasta } : rangoMes(mesRef)),
+    [mesRef, customDesde, customHasta],
+  );
   const esCentro = alcance === 'centro';
   const profArg = esCentro ? (profFiltro || null) : (miProfesionalId ?? null);
+  // Sin ficha, alcance propio no pide nada: el servidor le devolveria todo el salon a un gestor.
+  const sinFicha = !esCentro && !miProfesionalId;
+
+  // Cambiar de mes dos veces seguidas lanza dos cargas: solo vale la ultima que se pidio.
+  const secuencia = useRef(0);
 
   const cargar = useCallback(async () => {
+    if (sinFicha) { setLoading(false); return; }
+    const mia = ++secuencia.current;
     setLoading(true);
     setError(null);
     try {
       const [tot, asi, corr] = await Promise.all([
         cargarTotales(desde, hasta, profArg),
         cargarRegistro(desde, hasta, profArg),
-        listarCorrecciones(undefined, esCentro ? (profFiltro || null) : (miProfesionalId ?? null)),
+        listarCorrecciones(undefined, profArg),
       ]);
+      if (mia !== secuencia.current) return;
       setTotales(tot);
       setAsientos(asi);
       setCorrecciones(corr);
     } catch (err) {
+      if (mia !== secuencia.current) return;
       reportarError(err, { origen: 'app', tipo: 'operativo' });
       setError(mensajeDeError(err));
     } finally {
-      setLoading(false);
+      if (mia === secuencia.current) setLoading(false);
     }
-  }, [desde, hasta, profArg, recargarToken]);
+  }, [desde, hasta, profArg, recargarToken, sinFicha]);
 
   useEffect(() => { cargar(); }, [cargar]);
+
+  const idsPersonas = useMemo(
+    () => (esCentro ? (profFiltro ? [profFiltro] : (profesionales ?? []).map((p) => p.id)) : (miProfesionalId ? [miProfesionalId] : [])),
+    [esCentro, profFiltro, profesionales, miProfesionalId],
+  );
+  const claveIds = idsPersonas.join(',');
+
+  useEffect(() => {
+    if (idsPersonas.length === 0) { setPrevistos(null); return; }
+    let vigente = true;
+    (async () => {
+      try {
+        const perfil = await getUserProfile();
+        const negocio = perfil?.negocio_id;
+        if (!negocio) return;
+        const [horarios, ausencias, cierres, negocioHorarios] = await Promise.all([
+          supabase.from('horarios_profesional').select('profesional_id, dia_semana, hora_inicio').in('profesional_id', idsPersonas),
+          supabase.from('bloqueos_profesional').select('profesional_id, inicio, fin, tipo')
+            .eq('negocio_id', negocio).in('profesional_id', idsPersonas).neq('tipo', 'reserva_temporal')
+            .lte('inicio', `${hasta}T23:59:59`).gte('fin', `${desde}T00:00:00`),
+          supabase.from('cierres_negocio').select('fecha').eq('negocio_id', negocio).gte('fecha', desde).lte('fecha', hasta),
+          supabase.from('negocio_horarios').select('dia_semana, abierto').eq('negocio_id', negocio),
+        ]);
+        const fallo = horarios.error ?? ausencias.error ?? cierres.error ?? negocioHorarios.error;
+        if (fallo) throw fallo;
+        if (!vigente) return;
+        setPrevistos({
+          horarios: (horarios.data ?? []) as HorarioPersona[],
+          ausencias: (ausencias.data ?? []) as AusenciaPersona[],
+          cierres: (cierres.data ?? []).map((c: { fecha: string }) => c.fecha),
+          negocioHorarios: (negocioHorarios.data ?? []) as DiaNegocio[],
+        });
+      } catch (err) {
+        // Sin esta capa el registro sigue siendo el registro: solo deja de marcar los dias sin fichar.
+        reportarError(err, { origen: 'app', tipo: 'operativo' });
+        if (vigente) setPrevistos(null);
+      }
+    })();
+    return () => { vigente = false; };
+    // claveIds resume idsPersonas: el array se rehace en cada render de quien lo pasa.
+  }, [claveIds, desde, hasta]);
 
   const zona = totales?.zona ?? 'Europe/Madrid';
   const dias = totales?.dias ?? [];
   const personas = totales?.personas ?? [];
-  const pendientes = correcciones.filter((c) => c.estado === 'pendiente');
-  const meTocan = pendientes.filter((c) => c.me_toca);
+  const meTocan = correcciones.filter((c) => c.estado === 'pendiente' && c.me_toca);
 
-  const nombrePeriodo = nombreMes(mesRef);
+  const sinFichar = useMemo(() => {
+    if (!previstos) return new Map<string, string[]>();
+    return diasSinFichar({ ...previstos, dias, desde, hasta, hoy: fechaEnZona(new Date(), zona), zona, personas: idsPersonas });
+    // dias sale de totales, y idsPersonas de claveIds.
+  }, [previstos, totales, desde, hasta, zona, claveIds]);
+
+  const nombres = useMemo(() => {
+    const m = new Map<string, string>((profesionales ?? []).map((p) => [p.id, p.nombre]));
+    for (const p of personas) if (p.profesional_id) m.set(p.profesional_id, p.profesional);
+    return m;
+  }, [profesionales, totales]);
+
+  const filas = useMemo(() => filasDelRegistro(dias, sinFichar, nombres), [totales, sinFichar, nombres]);
+  const totalSinFichar = useMemo(() => [...sinFichar.values()].reduce((s, l) => s + l.length, 0), [sinFichar]);
+
+  const nombrePeriodo = conRango ? `${fechaCorta(`${desde}T12:00:00`)} – ${fechaCorta(`${hasta}T12:00:00`)}` : nombreMes(mesRef);
   const nombreProf = esCentro
     ? (profFiltro ? (profesionales?.find((p) => p.id === profFiltro)?.nombre ?? 'Profesional') : 'Todo el equipo')
     : (personas[0]?.profesional ?? 'Mi registro');
+  const conPersona = esCentro && !profFiltro;
 
   const descargarPdf = async () => {
     setDescargando(true);
-    setError(null);
     try {
       const { generarJornadaPdf, descargarBlob } = await import('@/lib/jornadaPdf.web');
       const blob = await generarJornadaPdf({
@@ -177,7 +251,7 @@ export function RegistroJornada({
       });
       descargarBlob(blob, `registro-jornada-${desde}-${hasta}.pdf`);
     } catch (err) {
-      setError(mensajeDeError(err));
+      breve.mostrar(mensajeDeError(err), { error: true });
     } finally {
       setDescargando(false);
     }
@@ -187,31 +261,27 @@ export function RegistroJornada({
     setIntegridad(null);
     try {
       const r = await verificarIntegridad();
-      if (r.ok === false) { setError(r.error || 'No se ha podido verificar.'); return; }
-      setIntegridad(
-        r.integra
-          ? `Cadena integra: ${r.asientos} asientos verificados, ninguno alterado.`
-          : `ATENCION: la cadena se rompe en el asiento nº ${r.primer_asiento_alterado}. Alguien ha modificado el registro por fuera de la aplicacion.`
-      );
+      if (r.ok === false) { breve.mostrar(r.error || 'No se ha podido verificar.', { error: true }); return; }
+      setIntegridad(r.integra
+        ? { integra: true, texto: `Cadena íntegra: ${contar(r.asientos ?? 0, 'asiento')} verificados, ninguno alterado.` }
+        : { integra: false, texto: `La cadena se rompe en el asiento nº ${r.primer_asiento_alterado}: alguien ha modificado el registro por fuera de la aplicación.` });
     } catch (err) {
-      setError(mensajeDeError(err));
+      breve.mostrar(mensajeDeError(err), { error: true });
     }
   };
 
-  const resolver = async (id: string, aprobar: boolean) => {
-    setError(null);
+  const resolver = async (id: string, aprobar: boolean, nota?: string) => {
+    setResolviendo(true);
     try {
-      const nota = aprobar
-        ? undefined
-        : (typeof window !== 'undefined'
-            ? window.prompt('Motivo del rechazo (queda registrado como discrepancia):') ?? undefined
-            : undefined);
       const r = await resolverCorreccion(id, aprobar, nota, miProfesionalId ?? null);
-      if (r.ok === false) { setError(r.error || 'No se ha podido resolver.'); return; }
-      setAviso(aprobar ? 'Correccion autorizada y aplicada al registro.' : 'Correccion rechazada. La discrepancia queda registrada.');
+      if (r.ok === false) { breve.mostrar(r.error || 'No se ha podido resolver.', { error: true }); return; }
+      breve.mostrar(aprobar ? 'Corrección autorizada y aplicada al registro.' : 'Corrección rechazada. La discrepancia queda registrada.');
+      setRechazando(null);
       await cargar();
     } catch (err) {
-      setError(mensajeDeError(err));
+      breve.mostrar(mensajeDeError(err), { error: true });
+    } finally {
+      setResolviendo(false);
     }
   };
 
@@ -225,490 +295,374 @@ export function RegistroJornada({
   // Sin ficha de profesional no hay jornada propia que enseñar. Sin este corte,
   // una cuenta de gestor sin ficha veria aqui el registro de TODO el salon, que
   // no es lo que promete "Mi jornada".
-  if (!esCentro && !miProfesionalId) {
+  if (sinFicha) {
     return (
-      <div style={{ ...card, padding: 20, textAlign: 'center', color: T.textSec, fontSize: 13.5, lineHeight: 1.55 }}>
-        Tu cuenta no está vinculada a ninguna ficha de profesional, así que todavía no tienes
-        registro de jornada propio. Pídele al responsable que te vincule desde <b>Equipo</b>.
-      </div>
+      <Vacio titulo="Aún no tienes registro de jornada">
+        Tu cuenta no está vinculada a ninguna ficha de profesional. Pídele al responsable que te vincule desde Equipo.
+      </Vacio>
     );
   }
 
+  const puedoPedir = (a: AsientoJornada) => esCentro || !miProfesionalId || a.profesional_id === miProfesionalId;
+  const asientosDe = (f: FilaRegistro) => asientos.filter((a) => a.dia === f.dia && a.profesional_id === f.profesionalId);
+
+  const abrirCorreccion = (c: NonNullable<typeof correccion>) => { setDiaAbierto(null); setCorreccion(c); };
+
+  const horasDe = (f: FilaRegistro) => {
+    const j = f.jornada;
+    if (!j) return { entrada: '—', salida: '—', pausas: '—', total: '—' };
+    return {
+      entrada: fmtHoraCorta(j.entrada, zona),
+      salida: j.en_curso ? '—' : fmtHoraCorta(j.salida, zona),
+      pausas: j.minutos_pausa > 0 ? fmtMinutos(j.minutos_pausa) : '—',
+      total: fmtMinutos(j.minutos),
+    };
+  };
+
+  const listaDias = isMobile ? (
+    <Lista>
+      {filas.map((f) => {
+        const h = horasDe(f);
+        return (
+          <Fila
+            key={f.clave}
+            titulo={conPersona ? `${diaCorto(f.dia)} · ${f.profesional}` : diaCorto(f.dia)}
+            detalle={f.jornada ? `${h.entrada} a ${h.salida}${f.jornada.minutos_pausa > 0 ? ` · Pausas ${h.pausas}` : ''}` : 'Tocaba trabajar y no hay ninguna marca'}
+            valor={<>{h.total}<small><MarcasDelDia fila={f} /></small></>}
+            onPress={() => setDiaAbierto(f)}
+            flecha
+          />
+        );
+      })}
+    </Lista>
+  ) : (
+    <div className="n-tabla-marco">
+      <table className="n-tabla r-tabla">
+        <thead>
+          <tr>
+            <th>Día</th>
+            {conPersona ? <th>Persona</th> : null}
+            <th>Entrada</th>
+            <th>Salida</th>
+            <th className="n-derecha">Pausas</th>
+            <th className="n-derecha">Total</th>
+            <th style={{ paddingLeft: 20 }}>Incidencias</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => {
+            const h = horasDe(f);
+            return (
+              <tr key={f.clave} className={f.jornada ? undefined : 'r-falta'} onClick={() => setDiaAbierto(f)}>
+                <td><Enlace onClick={(e) => { e.stopPropagation(); setDiaAbierto(f); }}>{diaCorto(f.dia)}</Enlace></td>
+                {conPersona ? <td>{f.profesional}</td> : null}
+                <td>{h.entrada}</td>
+                <td>{h.salida}</td>
+                <td className="n-derecha n-suave">{h.pausas}</td>
+                <td className="n-derecha n-fuerte">{h.total}</td>
+                <td style={{ paddingLeft: 20 }}><MarcasDelDia fila={f} /></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  const detalleAsiento = (a: AsientoJornada) => (
+    `Nº ${a.secuencia} · ${a.modalidad === 'remoto' ? 'Remoto' : 'Presencial'} · ${ORIGEN_LABEL[a.origen] ?? a.origen}`
+  );
+  const marcaAsiento = (a: AsientoJornada) => (
+    a.estado === 'anulado' ? <Marca tono="error">Anulado</Marca> : a.corrige_a ? <Marca tono="aviso">Corrección</Marca> : null
+  );
+
+  const listaAsientos = isMobile ? (
+    <Lista>
+      {asientos.map((a) => (
+        <Fila
+          key={a.id}
+          titulo={`${diaCorto(a.dia)} · ${a.hora.slice(0, 5)} · ${MARCA_LABEL[a.tipo] ?? a.tipo}`}
+          detalle={conPersona ? `${a.profesional} · ${detalleAsiento(a)}` : detalleAsiento(a)}
+          valor={marcaAsiento(a)}
+          accion={a.estado !== 'anulado' && puedoPedir(a)
+            ? <Boton tipo="quieto" compacto onClick={() => abrirCorreccion({ asiento: a })}>Corregir</Boton>
+            : undefined}
+        />
+      ))}
+    </Lista>
+  ) : (
+    <div className="n-tabla-marco">
+      <table className="n-tabla">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            {conPersona ? <th>Persona</th> : null}
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Marca</th>
+            <th>Modalidad</th>
+            <th>Origen</th>
+            <th aria-label="Acciones" />
+          </tr>
+        </thead>
+        <tbody>
+          {asientos.map((a) => {
+            const anulado = a.estado === 'anulado';
+            return (
+              <tr key={a.id} className={anulado ? 'n-suave' : undefined}>
+                <td className="n-suave">{a.secuencia}</td>
+                {conPersona ? <td>{a.profesional}</td> : null}
+                <td>{diaCorto(a.dia)}</td>
+                <td>{a.hora.slice(0, 5)}</td>
+                <td>
+                  <span className={anulado ? 'r-tachado' : undefined}>{MARCA_LABEL[a.tipo] ?? a.tipo}</span>
+                  {' '}{marcaAsiento(a)}
+                </td>
+                <td className="n-suave">{a.modalidad === 'remoto' ? 'Remoto' : 'Presencial'}</td>
+                <td className="n-suave">{ORIGEN_LABEL[a.origen] ?? a.origen}</td>
+                <td className="n-derecha">
+                  {!anulado && puedoPedir(a) ? <Enlace onClick={() => abrirCorreccion({ asiento: a })}>Corregir</Enlace> : null}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-      {/* Barra de periodo + filtro + descargas */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {!(customDesde && customHasta) && (
-            <>
-              <Boton onClick={mesAnterior}>‹</Boton>
-              <div style={{ fontSize: 15, fontWeight: 700, color: T.text, minWidth: 150, textAlign: 'center' }}>
-                {nombrePeriodo}
-              </div>
-              <Boton onClick={mesSiguiente} disabled={esMesActual}>›</Boton>
-            </>
-          )}
-          {(customDesde && customHasta) && (
-            <div style={{ fontSize: 15, fontWeight: 700, color: T.text, minWidth: 150, textAlign: 'center' }}>
-              Rango personalizado
-            </div>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {esCentro && profesionales && profesionales.length > 0 && (
-            <select
-              value={profFiltro}
-              onChange={(e) => setProfFiltro(e.target.value)}
-              style={{
-                padding: '8px 10px', borderRadius: 9, border: `1px solid ${T.borderHi}`,
-                background: T.bgCard, color: T.text, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-              }}
-            >
+    <div className="r-registro">
+      <div className="r-barra">
+        {conRango ? (
+          <div className="r-periodo"><span className="r-periodo-texto">{nombrePeriodo}</span></div>
+        ) : (
+          <div className="r-periodo">
+            <Boton tipo="quieto" icono="chevron-back" className="r-flecha" aria-label="Mes anterior" onClick={mesAnterior} />
+            <span className="r-periodo-texto">{nombrePeriodo}</span>
+            <Boton tipo="quieto" icono="chevron-forward" className="r-flecha" aria-label="Mes siguiente" disabled={esMesActual} onClick={mesSiguiente} />
+          </div>
+        )}
+        <div className="r-barra-acciones">
+          {esCentro && profesionales && profesionales.length > 0 ? (
+            <Selector aria-label="Persona" value={profFiltro} onChange={(e) => setProfFiltro(e.target.value)}>
               <option value="">Todo el equipo</option>
               {profesionales.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-            </select>
-          )}
-          <Boton onClick={() => descargarCSV(`jornada-totales-${desde}-${hasta}`, diasACSV(dias))} disabled={dias.length === 0}>
-            CSV totales
-          </Boton>
-          <Boton onClick={() => descargarCSV(`jornada-asientos-${desde}-${hasta}`, asientosACSV(asientos))} disabled={asientos.length === 0}>
-            CSV asientos
-          </Boton>
-          <Boton onClick={descargarPdf} disabled={descargando || loading} tono="primario">
-            {descargando ? 'Generando…' : 'Descargar informe PDF'}
+            </Selector>
+          ) : null}
+          <Boton tipo={esCentro ? 'principal' : 'secundario'} icono="download-outline" disabled={descargando || loading} onClick={descargarPdf}>
+            {descargando ? 'Generando…' : esCentro ? 'Descargar para la inspección' : 'Descargar mi registro'}
           </Boton>
         </div>
       </div>
 
-      {error && (
-        <div style={{ ...card, borderColor: `${T.danger}55`, background: T.dangerSoft, padding: '10px 14px', fontSize: 13, color: T.text }}>
-          {error}
-        </div>
-      )}
-      {aviso && (
-        <div style={{ ...card, borderColor: `${T.success}55`, background: T.successSoft, padding: '10px 14px', fontSize: 13, color: T.text, display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-          <span>{aviso}</span>
-          <button onClick={() => setAviso(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.textTer }}>×</button>
-        </div>
-      )}
+      {error ? <Aviso tono="error" titulo="No se ha podido cargar el registro" texto={error} acciones={<Boton tipo="quieto" compacto onClick={cargar}>Reintentar</Boton>} /> : null}
 
-      {/* Totales del periodo */}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <Stat
-          label="Tiempo efectivo"
-          valor={fmtMinutos(totales?.total_minutos ?? 0)}
-          sub={`${minutosADecimal(totales?.total_minutos ?? 0)} h decimales`}
-        />
-        <Stat
-          label="Pausas"
-          valor={fmtMinutos(totales?.total_pausa_minutos ?? 0)}
-          sub="No computan como trabajo"
-        />
-        <Stat
-          label="Dias con registro"
-          valor={String(new Set(dias.map((d) => d.dia)).size)}
-        />
-        <Stat
-          label="Incidencias"
-          valor={String(totales?.incidencias ?? 0)}
-          sub={(totales?.incidencias ?? 0) > 0 ? 'Falta fichar la salida' : 'Todo cuadrado'}
-          color={(totales?.incidencias ?? 0) > 0 ? T.danger : T.success}
-        />
-      </div>
-
-      {/* Correcciones que esperan a quien mira */}
-      {meTocan.length > 0 && (
-        <div style={{ ...card, borderColor: `${T.warning}55`, background: T.warningSoft, padding: 14 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: T.text, marginBottom: 8 }}>
-            {meTocan.length === 1 ? 'Hay 1 correccion esperando tu autorizacion' : `Hay ${meTocan.length} correcciones esperando tu autorizacion`}
-          </div>
-          <div style={{ fontSize: 12, color: T.textSec, marginBottom: 10 }}>
-            Un asiento de jornada solo puede cambiarse con la conformidad de la empresa y de la persona trabajadora.
-            Tu decision queda registrada de forma indeleble.
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {meTocan.map((c) => (
-              <div key={c.id} style={{ ...card, padding: '10px 12px', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ minWidth: 200, flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>
-                    {c.profesional} · {c.tipo_solicitud === 'anadir' ? 'Anadir marca' : c.tipo_solicitud === 'anular' ? 'Anular marca' : 'Corregir marca'}
-                    {c.propuesta?.tipo && ` · ${MARCA_LABEL[c.propuesta.tipo]} ${fmtHoraCorta(c.propuesta.marcado_at, zona)}`}
-                  </div>
-                  <div style={{ fontSize: 12, color: T.textSec }}>«{c.motivo}» — pedida por {c.solicitada_por_nombre || (c.solicitada_por_rol === 'empresa' ? 'la empresa' : 'la persona trabajadora')}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Boton onClick={() => resolver(c.id, true)} tono="exito">Autorizar</Boton>
-                  <Boton onClick={() => resolver(c.id, false)} tono="peligro">Rechazar</Boton>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Totalizacion diaria */}
-      <div style={{ ...card, overflow: 'hidden' }}>
-        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${T.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: T.text }}>Totalizacion diaria</div>
-            <div style={{ fontSize: 11.5, color: T.textSec }}>Horario del centro ({zona}). Las pausas no cuentan como tiempo de trabajo.</div>
-          </div>
-          <Boton onClick={() => setVerAsientos((v) => !v)}>
-            {verAsientos ? 'Ocultar asientos' : 'Ver asientos'}
-          </Boton>
-        </div>
-
-        {loading ? (
-          <div style={{ padding: 24, textAlign: 'center', color: T.textSec, fontSize: 13 }}>Cargando registro…</div>
-        ) : dias.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: T.textSec, fontSize: 13 }}>
-            No hay fichajes registrados en {nombrePeriodo}.
-          </div>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-              <thead>
-                <tr style={{ background: T.bgCardHi }}>
-                  <th style={th}>Dia</th>
-                  {esCentro && !profFiltro && <th style={th}>Persona</th>}
-                  <th style={th}>Entrada</th>
-                  <th style={th}>Salida</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Trabajado</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Pausas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dias.map((d, i) => (
-                  <tr key={`${d.dia}-${d.profesional_id}-${i}`} style={{ borderTop: `1px solid ${T.border}` }}>
-                    <td style={td}>
-                      <span style={{ textTransform: 'capitalize' }}>{fmtDiaLargo(d.dia)}</span>
-                      {d.incidencia && (
-                        <span style={{ marginLeft: 8, fontSize: 11, color: T.danger, fontWeight: 700 }}>
-                          falta la salida
-                        </span>
-                      )}
-                      {d.en_curso && (
-                        <span style={{ marginLeft: 8, fontSize: 11, color: T.success, fontWeight: 700 }}>en curso</span>
-                      )}
-                    </td>
-                    {esCentro && !profFiltro && <td style={td}>{d.profesional}</td>}
-                    <td style={td}>{fmtHoraCorta(d.entrada, zona)}</td>
-                    <td style={td}>{d.en_curso ? '—' : fmtHoraCorta(d.salida, zona)}</td>
-                    <td style={{ ...td, textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-                      {fmtMinutos(d.minutos)}
-                    </td>
-                    <td style={{ ...td, textAlign: 'right', color: T.textSec, fontVariantNumeric: 'tabular-nums' }}>
-                      {d.minutos_pausa > 0 ? fmtMinutos(d.minutos_pausa) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Resumen por persona: es lo que se adjunta al recibo de salarios */}
-        {personas.length > 1 && (
-          <div style={{ borderTop: `1px solid ${T.borderHi}`, padding: '12px 16px' }}>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: T.text, marginBottom: 8 }}>Resumen mensual por persona</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {personas.map((p) => (
-                <div key={p.profesional_id ?? p.profesional} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}>
-                  <span style={{ color: T.text }}>{p.profesional}</span>
-                  <span style={{ color: T.textSec, fontVariantNumeric: 'tabular-nums' }}>
-                    {p.dias_trabajados} dias · <b style={{ color: T.text }}>{fmtMinutos(p.minutos)}</b>
-                    {p.incidencias > 0 && <span style={{ color: T.danger }}> · {p.incidencias} incidencia(s)</span>}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Asientos en crudo */}
-      {verAsientos && (
-        <div style={{ ...card, overflow: 'hidden' }}>
-          <div style={{ padding: '12px 16px', borderBottom: `1px solid ${T.border}`, display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: T.text }}>Asientos del registro</div>
-              <div style={{ fontSize: 11.5, color: T.textSec }}>
-                Inalterables. Para cambiar algo se pide una correccion, que necesita el visto bueno de las dos partes.
+      {meTocan.length > 0 ? (
+        <div>
+          <Aviso
+            tono="aviso"
+            titulo={meTocan.length === 1 ? 'Hay 1 corrección esperando tu autorización' : `Hay ${meTocan.length} correcciones esperando tu autorización`}
+            texto="Un asiento solo puede cambiarse con la conformidad de la empresa y de la persona trabajadora. Tu decisión queda registrada y no se puede borrar."
+          />
+          {meTocan.map((c) => (
+            <div key={c.id} className="r-caso">
+              <div className="r-caso-titulo">{c.profesional} · {quePide(c, zona)}</div>
+              <div className="r-caso-texto">«{c.motivo}», pedida por {quienPide(c)}</div>
+              <div className="r-caso-acciones">
+                <Boton tipo="tinta" compacto disabled={resolviendo} onClick={() => resolver(c.id, true)}>Autorizar</Boton>
+                <Boton tipo="quieto" compacto disabled={resolviendo} onClick={() => { setNotaRechazo(''); setRechazando(c); }}>Rechazar</Boton>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Boton onClick={() => setModal({})}>Falta un fichaje</Boton>
-              {esCentro && <Boton onClick={comprobarIntegridad}>Verificar integridad</Boton>}
-            </div>
-          </div>
+          ))}
+        </div>
+      ) : null}
 
-          {integridad && (
-            <div style={{
-              padding: '10px 16px', fontSize: 12.5,
-              background: integridad.startsWith('ATENCION') ? T.dangerSoft : T.successSoft,
-              color: T.text, borderBottom: `1px solid ${T.border}`,
-            }}>
-              {integridad}
-            </div>
-          )}
+      {loading && !totales ? <Cargando lineas={6} /> : (
+        <>
+          <Cifras>
+            <Cifra grande etiqueta="Tiempo efectivo" valor={fmtMinutos(totales?.total_minutos ?? 0)} nota={`${minutosADecimal(totales?.total_minutos ?? 0)} h en decimal`} />
+            <Cifra
+              etiqueta="Días con registro"
+              valor={new Set(dias.map((d) => d.dia)).size}
+              nota={totalSinFichar > 0 ? contar(totalSinFichar, 'día sin fichar', 'días sin fichar') : undefined}
+            />
+            <Cifra etiqueta="Pausas" valor={fmtMinutos(totales?.total_pausa_minutos ?? 0)} nota="No cuentan como trabajo" />
+            <Cifra
+              etiqueta="Incidencias"
+              valor={totales?.incidencias ?? 0}
+              nota={(totales?.incidencias ?? 0) > 0 ? 'Falta fichar la salida' : 'Todo cuadrado'}
+            />
+          </Cifras>
 
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
-              <thead>
-                <tr style={{ background: T.bgCardHi }}>
-                  <th style={th}>Nº</th>
-                  {esCentro && !profFiltro && <th style={th}>Persona</th>}
-                  <th style={th}>Fecha</th>
-                  <th style={th}>Hora</th>
-                  <th style={th}>Marca</th>
-                  <th style={th}>Modalidad</th>
-                  <th style={th}>Origen</th>
-                  <th style={th}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {asientos.map((a) => {
-                  const anulado = a.estado === 'anulado';
-                  const puedoPedir = esCentro || !miProfesionalId || a.profesional_id === miProfesionalId;
+          <Seccion titulo="Día a día" nota={`Hora del centro (${zona})`}>
+            {filas.length === 0
+              ? <Vacio titulo="Sin fichajes">No hay fichajes registrados en {nombrePeriodo}.</Vacio>
+              : listaDias}
+          </Seccion>
+
+          {/* Es lo que se adjunta al recibo de salarios. */}
+          {personas.length > 1 ? (
+            <Seccion titulo="Por persona">
+              <Lista>
+                {personas.map((p) => {
+                  const faltan = p.profesional_id ? (sinFichar.get(p.profesional_id)?.length ?? 0) : 0;
+                  const detalle = [
+                    contar(p.dias_trabajados, 'día'),
+                    p.incidencias > 0 ? contar(p.incidencias, 'incidencia') : null,
+                    faltan > 0 ? contar(faltan, 'día sin fichar', 'días sin fichar') : null,
+                  ].filter(Boolean).join(' · ');
+                  const filtrable = esCentro && !!p.profesional_id && !!profesionales?.some((x) => x.id === p.profesional_id);
                   return (
-                    <tr key={a.id} style={{ borderTop: `1px solid ${T.border}`, opacity: anulado ? 0.55 : 1 }}>
-                      <td style={{ ...td, color: T.textTer, fontVariantNumeric: 'tabular-nums' }}>{a.secuencia}</td>
-                      {esCentro && !profFiltro && <td style={td}>{a.profesional}</td>}
-                      <td style={td}>{a.dia}</td>
-                      <td style={{ ...td, fontVariantNumeric: 'tabular-nums' }}>{a.hora}</td>
-                      <td style={{ ...td, textDecoration: anulado ? 'line-through' : 'none' }}>
-                        {MARCA_LABEL[a.tipo] ?? a.tipo}
-                        {anulado && <span style={{ marginLeft: 6, fontSize: 11, color: T.danger, fontWeight: 700 }}>anulado</span>}
-                        {a.corrige_a && <span style={{ marginLeft: 6, fontSize: 11, color: T.warning, fontWeight: 700 }}>correccion</span>}
-                      </td>
-                      <td style={{ ...td, color: T.textSec }}>{a.modalidad === 'remoto' ? 'Remoto' : 'Presencial'}</td>
-                      <td style={{ ...td, color: T.textSec }}>{ORIGEN_LABEL[a.origen] ?? a.origen}</td>
-                      <td style={{ ...td, textAlign: 'right' }}>
-                        {!anulado && puedoPedir && (
-                          <button
-                            onClick={() => setModal({ asiento: a })}
-                            className="btn-interactive"
-                            style={{ background: 'none', border: 'none', color: T.primary, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
-                          >
-                            Corregir
-                          </button>
-                        )}
-                      </td>
-                    </tr>
+                    <Fila
+                      key={p.profesional_id ?? p.profesional}
+                      inicio={<Avatar nombre={p.profesional} />}
+                      titulo={p.profesional}
+                      detalle={detalle}
+                      valor={fmtMinutos(p.minutos)}
+                      onPress={filtrable ? () => setProfFiltro(p.profesional_id ?? '') : undefined}
+                      flecha={filtrable}
+                    />
                   );
                 })}
-                {asientos.length === 0 && (
-                  <tr><td colSpan={8} style={{ ...td, textAlign: 'center', color: T.textSec }}>Sin asientos en el periodo.</td></tr>
-                )}
-              </tbody>
-            </table>
+              </Lista>
+            </Seccion>
+          ) : null}
+
+          <div>
+            <Pliegue titulo="Asientos y descargas" nota={contar(asientos.length, 'asiento')}>
+              <p className="n-parrafo" style={{ marginBottom: 14 }}>
+                Los asientos no se pueden cambiar. Para arreglar algo se pide una corrección, que necesita el visto bueno de las dos partes.
+              </p>
+              <div className="r-pliegue-acciones">
+                <Boton compacto onClick={() => abrirCorreccion({ profesionalId: profArg })}>Falta un fichaje</Boton>
+                <Boton compacto icono="download-outline" disabled={dias.length === 0} onClick={() => descargarCSV(`jornada-totales-${desde}-${hasta}`, diasACSV(dias))}>
+                  Totales en CSV
+                </Boton>
+                <Boton compacto icono="download-outline" disabled={asientos.length === 0} onClick={() => descargarCSV(`jornada-asientos-${desde}-${hasta}`, asientosACSV(asientos))}>
+                  Asientos en CSV
+                </Boton>
+                {esCentro ? <Boton compacto onClick={comprobarIntegridad}>Verificar integridad</Boton> : null}
+              </div>
+              {integridad ? (
+                <div style={{ marginBottom: 14 }}><Aviso tono={integridad.integra ? 'bien' : 'error'} texto={integridad.texto} /></div>
+              ) : null}
+              {asientos.length > 0 ? listaAsientos : <Vacio>Sin asientos en el periodo.</Vacio>}
+            </Pliegue>
+
+            {correcciones.length > 0 ? (
+              <Pliegue titulo="Correcciones" nota={contar(correcciones.length, 'solicitud', 'solicitudes')}>
+                <p className="n-parrafo" style={{ marginBottom: 6 }}>
+                  Constancia de quién pidió cada cambio, cuándo, por qué y quién lo autorizó o lo rechazó. No se puede borrar.
+                </p>
+                {correcciones.map((c) => {
+                  const estado = ESTADO_CORRECCION[c.estado];
+                  return (
+                    <div key={c.id} className="r-caso">
+                      <div className="r-caso-cabeza">
+                        <span className="r-caso-titulo">{c.profesional} · {quePide(c, zona)}</span>
+                        <Marca tono={estado.tono}>{estado.texto}</Marca>
+                      </div>
+                      <div className="r-caso-texto">
+                        «{c.motivo}», pedida por {quienPide(c)} el {fechaCorta(c.created_at)}
+                        {c.resuelta_at ? `. Resuelta por ${c.resuelta_por_nombre || 'quien corresponde'} el ${fechaCorta(c.resuelta_at)}` : ''}
+                      </div>
+                      {c.discrepancia ? <div className="r-caso-texto n-error-texto">Discrepancia: {c.discrepancia}</div> : null}
+                    </div>
+                  );
+                })}
+              </Pliegue>
+            ) : null}
           </div>
-        </div>
+        </>
       )}
 
-      {/* Historial de correcciones */}
-      {correcciones.length > 0 && (
-        <div style={{ ...card, padding: 14 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: T.text, marginBottom: 4 }}>Historial de correcciones</div>
-          <div style={{ fontSize: 11.5, color: T.textSec, marginBottom: 10 }}>
-            Constancia indeleble de quien pidio cada cambio, cuando, por que y quien lo autorizo o lo rechazo.
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {correcciones.map((c) => {
-              const color = c.estado === 'aprobada' ? T.success : c.estado === 'rechazada' ? T.danger : T.warning;
-              return (
-                <div key={c.id} style={{ borderLeft: `3px solid ${color}`, paddingLeft: 10 }}>
-                  <div style={{ fontSize: 12.5, color: T.text }}>
-                    <b>{c.profesional}</b> · {c.tipo_solicitud === 'anadir' ? 'anadir' : c.tipo_solicitud === 'anular' ? 'anular' : 'corregir'}
-                    {c.propuesta?.tipo && ` ${MARCA_LABEL[c.propuesta.tipo]} ${fmtHoraCorta(c.propuesta.marcado_at, zona)}`}
-                    {' — '}
-                    <span style={{ color, fontWeight: 700 }}>{c.estado}</span>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: T.textSec }}>
-                    «{c.motivo}» · pedida por {c.solicitada_por_nombre || c.solicitada_por_rol} el {new Date(c.created_at).toLocaleDateString('es-ES')}
-                    {c.resuelta_at && ` · resuelta por ${c.resuelta_por_nombre || '—'} el ${new Date(c.resuelta_at).toLocaleDateString('es-ES')}`}
-                  </div>
-                  {c.discrepancia && (
-                    <div style={{ fontSize: 11.5, color: T.danger }}>Discrepancia: {c.discrepancia}</div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {modal && (
-        <ModalCorreccion
-          asiento={modal.asiento}
-          profesionales={esCentro ? profesionales : undefined}
-          profesionalPorDefecto={modal.asiento?.profesional_id ?? miProfesionalId ?? (esCentro ? (profFiltro || null) : null)}
-          zona={zona}
-          onClose={() => setModal(null)}
-          onHecho={async (msg) => { setModal(null); setAviso(msg); await cargar(); }}
-        />
-      )}
-    </div>
-  );
-}
-
-const th: React.CSSProperties = {
-  textAlign: 'left', padding: '9px 14px', fontSize: 11, fontWeight: 700,
-  color: T.textTer, textTransform: 'uppercase', letterSpacing: 0.4, whiteSpace: 'nowrap',
-};
-const td: React.CSSProperties = { padding: '9px 14px', color: T.text, whiteSpace: 'nowrap' };
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-function ModalCorreccion({
-  asiento, profesionales, profesionalPorDefecto, zona, onClose, onHecho,
-}: {
-  asiento?: AsientoJornada;
-  profesionales?: Array<{ id: string; nombre: string }>;
-  profesionalPorDefecto?: string | null;
-  zona: string;
-  onClose: () => void;
-  onHecho: (mensaje: string) => void;
-}) {
-  const editando = !!asiento;
-  const [accion, setAccion] = useState<'corregir' | 'anular'>('corregir');
-  const [tipo, setTipo] = useState<TipoMarca>(asiento?.tipo ?? 'entrada');
-  const [fecha, setFecha] = useState(() => asiento?.dia ?? new Date().toISOString().slice(0, 10));
-  const [hora, setHora] = useState(() => (asiento?.hora ?? '09:00:00').slice(0, 5));
-  const [profId, setProfId] = useState<string>(profesionalPorDefecto ?? '');
-  const [motivo, setMotivo] = useState('');
-  const [guardando, setGuardando] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  const enviar = async () => {
-    setErr(null);
-    if (motivo.trim().length < 5) { setErr('Explica el motivo (minimo 5 caracteres).'); return; }
-    setGuardando(true);
-    try {
-      const tipoSolicitud = editando ? accion : 'anadir';
-      // La hora se manda como instante local del navegador: el usuario la teclea
-      // en la hora del centro, que es la misma en la que trabaja.
-      const marcadoAt = tipoSolicitud === 'anular' ? null : new Date(`${fecha}T${hora}:00`).toISOString();
-      const r = await solicitarCorreccion({
-        tipoSolicitud,
-        motivo: motivo.trim(),
-        fichajeId: asiento?.id ?? null,
-        profesionalId: asiento?.profesional_id ?? (profId || null),
-        tipo: tipoSolicitud === 'anular' ? null : tipo,
-        marcadoAt,
-      });
-      if (r.ok === false) { setErr(r.error || 'No se ha podido enviar la solicitud.'); return; }
-      onHecho(r.mensaje || 'Solicitud enviada.');
-    } catch (e) {
-      setErr(mensajeDeError(e));
-    } finally {
-      setGuardando(false);
-    }
-  };
-
-  const input: React.CSSProperties = {
-    width: '100%', padding: '9px 11px', borderRadius: 9,
-    border: `1px solid ${T.borderHi}`, background: T.bgCard, color: T.text, fontSize: 14,
-  };
-
-  return (
-    <div
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, background: 'rgba(8,6,4,0.42)', display: 'grid',
-        placeItems: 'center', zIndex: 1000, padding: 16,
-      }}
-    >
-      <div onClick={(e) => e.stopPropagation()} style={{ ...card, padding: 20, width: 'min(460px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 17, color: T.text }}>
-          {editando ? 'Corregir un fichaje' : 'Falta un fichaje'}
-        </h2>
-        <p style={{ margin: '0 0 16px', fontSize: 12.5, color: T.textSec, lineHeight: 1.5 }}>
-          El asiento original no se borra: queda anulado y a la vista, y el nuevo apunta a el.
-          El cambio necesita la conformidad de las dos partes y se guarda con tu nombre y el motivo.
-        </p>
-
-        {editando && (
-          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-            {(['corregir', 'anular'] as const).map((a) => (
-              <button
-                key={a}
-                onClick={() => setAccion(a)}
-                style={{
-                  flex: 1, padding: '8px 10px', borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-                  border: `1px solid ${accion === a ? T.primary : T.borderHi}`,
-                  background: accion === a ? T.primarySoft : T.bgCard,
-                  color: accion === a ? T.primaryHi : T.text,
-                }}
-              >
-                {a === 'corregir' ? 'Cambiar la hora' : 'Anular la marca'}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {!editando && profesionales && profesionales.length > 0 && (
-          <label style={{ display: 'block', marginBottom: 12 }}>
-            <span style={lbl}>Persona trabajadora</span>
-            <select value={profId} onChange={(e) => setProfId(e.target.value)} style={input}>
-              <option value="">— Selecciona —</option>
-              {profesionales.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-            </select>
-          </label>
-        )}
-
-        {(!editando || accion === 'corregir') && (
-          <>
-            <label style={{ display: 'block', marginBottom: 12 }}>
-              <span style={lbl}>Tipo de marca</span>
-              <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoMarca)} style={input}>
-                {(Object.keys(MARCA_LABEL) as TipoMarca[]).map((t) => (
-                  <option key={t} value={t}>{MARCA_LABEL[t]}</option>
-                ))}
-              </select>
-            </label>
-            <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
-              <label style={{ flex: 1 }}>
-                <span style={lbl}>Fecha</span>
-                <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} style={input} />
-              </label>
-              <label style={{ flex: 1 }}>
-                <span style={lbl}>Hora real ({zona})</span>
-                <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} style={input} />
-              </label>
+      {diaAbierto ? (
+        <Hoja
+          titulo={diaLargo(diaAbierto.dia)}
+          detalle={esCentro ? diaAbierto.profesional : undefined}
+          onCerrar={() => setDiaAbierto(null)}
+          pie={(
+            <Boton
+              tipo="secundario" ancho
+              onClick={() => abrirCorreccion({
+                profesionalId: diaAbierto.profesionalId,
+                // Lo que suele faltar ese dia: la salida si la jornada se quedo abierta, y si no hay
+                // nada, la entrada.
+                inicial: { tipo: diaAbierto.jornada?.incidencia ? 'salida' : 'entrada', fecha: diaAbierto.dia },
+              })}
+            >
+              Falta un fichaje
+            </Boton>
+          )}
+        >
+          {diaAbierto.jornada ? (
+            <div style={{ marginBottom: 18 }}>
+              <Cifras>
+                <Cifra etiqueta="Trabajado" valor={fmtMinutos(diaAbierto.jornada.minutos)} />
+                <Cifra etiqueta="Pausas" valor={diaAbierto.jornada.minutos_pausa > 0 ? fmtMinutos(diaAbierto.jornada.minutos_pausa) : '—'} />
+              </Cifras>
             </div>
-          </>
-        )}
+          ) : null}
+          {diaAbierto.sospechosa ? (
+            <div style={{ marginBottom: 14 }}>
+              <Aviso tono="aviso" titulo="Esta jornada no parece real" texto="Suele ser una salida que se olvidó y se fichó al día siguiente. Corrige la salida con la hora de verdad." />
+            </div>
+          ) : null}
+          {diaAbierto.jornada?.incidencia ? (
+            <div style={{ marginBottom: 14 }}>
+              <Aviso tono="error" titulo="Falta la salida" texto="Mientras no se corrija, este tramo no suma horas." />
+            </div>
+          ) : null}
+          {asientosDe(diaAbierto).length === 0 ? (
+            <Vacio titulo="Sin marcas este día">Si trabajaste y no fichaste, pide una corrección.</Vacio>
+          ) : (
+            <Lista>
+              {asientosDe(diaAbierto).map((a) => (
+                <Fila
+                  key={a.id}
+                  titulo={`${a.hora.slice(0, 5)} · ${MARCA_LABEL[a.tipo] ?? a.tipo}`}
+                  detalle={detalleAsiento(a)}
+                  valor={marcaAsiento(a)}
+                  accion={a.estado !== 'anulado' && puedoPedir(a)
+                    ? <Boton tipo="quieto" compacto onClick={() => abrirCorreccion({ asiento: a })}>Corregir</Boton>
+                    : undefined}
+                />
+              ))}
+            </Lista>
+          )}
+        </Hoja>
+      ) : null}
 
-        <label style={{ display: 'block', marginBottom: 14 }}>
-          <span style={lbl}>Motivo (obligatorio)</span>
-          <textarea
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
-            rows={3}
-            placeholder="Ej.: me fui a las 20:00 pero olvide fichar la salida."
-            style={{ ...input, resize: 'vertical', fontFamily: 'inherit' }}
-          />
-        </label>
+      {rechazando ? (
+        <Dialogo
+          titulo="Rechazar la corrección"
+          texto="El motivo queda registrado como discrepancia."
+          confirmar="Rechazar"
+          peligro
+          ocupado={resolviendo}
+          onConfirmar={() => resolver(rechazando.id, false, notaRechazo.trim() || undefined)}
+          onCancelar={() => setRechazando(null)}
+        >
+          <Campo etiqueta="Motivo del rechazo">
+            <Area value={notaRechazo} rows={3} onChange={(e) => setNotaRechazo(e.target.value)} />
+          </Campo>
+        </Dialogo>
+      ) : null}
 
-        {err && (
-          <div style={{ fontSize: 12.5, color: T.danger, marginBottom: 12 }}>{err}</div>
-        )}
+      {correccion ? (
+        <HojaCorreccion
+          asiento={correccion.asiento}
+          profesionales={esCentro ? profesionales : undefined}
+          profesionalPorDefecto={correccion.asiento?.profesional_id ?? correccion.profesionalId ?? miProfesionalId ?? (esCentro ? (profFiltro || null) : null)}
+          zona={zona}
+          inicial={correccion.inicial}
+          onCerrar={() => setCorreccion(null)}
+          onHecho={async (mensaje) => { setCorreccion(null); breve.mostrar(mensaje); await cargar(); }}
+        />
+      ) : null}
 
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <Boton onClick={onClose}>Cancelar</Boton>
-          <Boton onClick={enviar} disabled={guardando} tono="primario">
-            {guardando ? 'Enviando…' : 'Enviar solicitud'}
-          </Boton>
-        </div>
-      </div>
+      {breve.nodo}
     </div>
   );
 }
-
-const lbl: React.CSSProperties = {
-  display: 'block', fontSize: 11, fontWeight: 600, color: T.textTer,
-  textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 5,
-};
