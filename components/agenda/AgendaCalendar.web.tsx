@@ -806,7 +806,9 @@ export default function AgendaCalendar() {
   const cambiarOrden = (id: string, dir: -1 | 1) => guardarOrden(moverColumna(profesionales.map((p: any) => p.id), id, dir));
 
   return (
-    <div className="ag-raiz" ref={raizRef}>
+    // data-inspector reserva el sitio del inspector del frente Cita, que es un panel fijo:
+    // abrir una cita encoge la rejilla en vez de taparle las columnas de la derecha.
+    <div className="ag-raiz" ref={raizRef} data-inspector={showEditCita && !isMobile ? 'si' : 'no'}>
       <BarraAgenda
         esMovil={isMobile}
         compacta={compacta}

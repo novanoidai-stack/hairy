@@ -341,6 +341,8 @@ export const TarjetaCita = memo(function TarjetaCita({
       }}
       onContextMenu={(e) => {
         e.preventDefault();
+        // En Android la pulsacion larga que levanta la cita dispara tambien este evento.
+        if (e.currentTarget.closest('.ag-arrastrando')) return;
         acciones.onMenu(cita, { x: e.clientX, y: e.clientY });
       }}
       onMouseEnter={() => {

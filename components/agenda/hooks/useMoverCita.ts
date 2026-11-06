@@ -340,7 +340,6 @@ export function useMoverCita(op: Opciones) {
   // Mover a otro dia desde la semana: misma hora, otro dia. Es la misma decision.
   const moverADia = useCallback(
     async (cita: any, dia: Date) => {
-      const o = ref.current;
       const ini = new Date(cita.inicio);
       const destino = new Date(dia);
       destino.setHours(ini.getHours(), ini.getMinutes(), 0, 0);
@@ -357,7 +356,6 @@ export function useMoverCita(op: Opciones) {
         motivo: 'Movida a otro dia desde la semana',
         aviso: `Movida al ${destino.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`,
       });
-      void o;
     },
     [escribir],
   );

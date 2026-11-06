@@ -102,6 +102,8 @@ const estado = {
   ],
   config: {},
   parches: [],
+  cierres: [],
+  extra: [],
 };
 const horarios = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ dia_semana: d, abierto: d !== 6, apertura: '09:00:00', cierre: '20:00:00' }));
 const horariosProf = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ profesional_id: 'p4', dia_semana: d, hora_inicio: '09:00:00', hora_fin: '14:00:00', turno: 1 }));
@@ -159,19 +161,18 @@ async function montarRutas(contexto) {
     if (tabla === 'cita_fases' && metodo === 'PATCH') return route.fulfill({ status: 204, body: '' });
     if (tabla === 'citas_historial') return route.fulfill({ status: 201, body: '' });
     if (metodo !== 'GET') return route.fulfill({ status: 204, body: '' });
-    if (tabla === 'profesionales') return respuesta(route, profesionales);
+    if (tabla === 'profesionales') return respuesta(route, [...profesionales, ...estado.extra]);
     if (tabla === 'servicios') return respuesta(route, servicios);
     if (tabla === 'clientes') return respuesta(route, clientes);
     if (tabla === 'bloqueos_profesional') return respuesta(route, estado.bloqueos);
     if (tabla === 'horarios_profesional') return respuesta(route, horariosProf);
     if (tabla === 'negocio_horarios') return respuesta(route, horarios);
-    if (tabla === 'cierres_negocio') return respuesta(route, []);
+    if (tabla === 'cierres_negocio') return respuesta(route, estado.cierres);
     if (tabla === 'categorias_servicio') return respuesta(route, []);
     if (tabla === 'citas_propuestas_cambio') return respuesta(route, []);
     if (tabla === 'lista_espera') return respuesta(route, espera);
     if (tabla === 'cola_dia') return respuesta(route, cola);
     if (tabla === 'negocio_config') {
-      console.log('negocio_config', req.headers()['accept'], JSON.stringify(estado.config).slice(0, 60));
       return respuesta(route, [{ config: estado.config }]);
     }
     return route.continue();
@@ -346,6 +347,13 @@ if (pedir('cola')) {
   await foto(pagina, 'cola-1440');
   if (errores.length) informe.push(`cola: ${errores.join(' | ')}`);
   await contexto.close();
+  const m = await abrir(navegador, { movil: true });
+  await marco(m.pagina).getByRole('button', { name: 'Más', exact: true }).click();
+  await m.pagina.waitForTimeout(300);
+  await marco(m.pagina).getByRole('button', { name: /^Cola del día/ }).click();
+  await m.pagina.waitForTimeout(500);
+  await foto(m.pagina, 'cola-390');
+  await m.contexto.close();
 }
 
 if (pedir('densidades')) {
@@ -402,6 +410,79 @@ if (pedir('toque')) {
   informe.push(`toque: ${estado.parches.length - antes} escrituras ${JSON.stringify(estado.parches.slice(antes))}`);
   if (errores.length) informe.push(`toque: ${errores.join(' | ')}`);
   await contexto.close();
+}
+
+if (escenas.includes('casos')) {
+  // 12 profesionales: scroll horizontal con la columna de horas fija.
+  estado.extra = Array.from({ length: 7 }, (_, i) => ({ id: `x${i}`, nombre: ['Ana Vidal', 'Rocío Sanz', 'Eva Molina', 'Clara Nieto', 'Marta Ríos', 'Lola Pardo', 'Vera Soto'][i], color: '#888', activo: true, negocio_id: 'demo_salon_001' }));
+  let v = await abrir(navegador);
+  await marco(v.pagina).evaluate(() => { const l = document.querySelector('.ag-lienzo'); l.scrollLeft = 700; l.scrollTop = 170; });
+  await v.pagina.waitForTimeout(250);
+  await foto(v.pagina, 'caso-12-profesionales');
+  informe.push(`12 profesionales: columnas ${await marco(v.pagina).locator('.ag-col').count()}`);
+  await v.contexto.close();
+  estado.extra = [];
+
+  // Festivo con el dia entero cerrado.
+  estado.cierres = [{ fecha: `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`, motivo: 'Fiesta local' }];
+  const guardadas = estado.citas;
+  // Una sola cita ese dia: tambien se comprueba que una cita en dia cerrado no desaparece.
+  estado.citas = [cita('z1', 'p1', 'c0', 's2', '11:00', '12:00')];
+  v = await abrir(navegador);
+  await foto(v.pagina, 'caso-dia-cerrado');
+  await v.contexto.close();
+  estado.citas = guardadas;
+  estado.cierres = [];
+
+  // Horas comprimidas, nunca, alerta de reposo y paso de 30.
+  estado.config = { compactEmpty: true, solapamiento: 'nunca', alertaReposo: true, alertaReposoUmbral: 1, slotInterval: 30, startOfWeek: 'dom' };
+  estado.citas = [...guardadas, ...[['t1', '10:50', '11:00', '12:00', '12:10'], ['t2', '10:55', '11:05', '12:05', '12:15']].map(([id, a, b, c, d], i) => tinte(id, 'p1', `c${i + 5}`, 's1', a, b, c, d))];
+  v = await abrir(navegador);
+  await v.pagina.waitForTimeout(1200);
+  const m = await marco(v.pagina).evaluate(() => ({
+    alto: document.querySelector('.ag-cuerpo')?.style.height,
+    huecos: document.querySelectorAll('.ag-hueco[data-ag-sin-arrastre]').length,
+    alerta: document.querySelector('.ag-alerta-reposo')?.textContent,
+  }));
+  informe.push(`ajustes: ${JSON.stringify(m)}`);
+  await marco(v.pagina).evaluate(() => { const l = document.querySelector('.ag-lienzo'); l.scrollTop = 99999; });
+  await v.pagina.waitForTimeout(250);
+  await foto(v.pagina, 'caso-compactada');
+  await v.contexto.close();
+  estado.config = {};
+  estado.citas = guardadas;
+
+  // Canceladas a la vista y teclado.
+  v = await abrir(navegador);
+  const mk = marco(v.pagina);
+  await mk.getByRole('button', { name: /^Filtros/ }).click();
+  await v.pagina.waitForTimeout(250);
+  await foto(v.pagina, 'caso-filtros');
+  await mk.getByRole('switch', { name: 'Ver canceladas' }).click();
+  await v.pagina.waitForTimeout(800);
+  await v.pagina.keyboard.press('Escape');
+  await v.pagina.waitForTimeout(200);
+  await foto(v.pagina, 'caso-canceladas');
+  await mk.locator('.ag-barra').click({ position: { x: 760, y: 8 } });
+  const pulsada = async () => mk.locator('.ag-vistas [aria-pressed="true"]').textContent();
+  const res = [];
+  for (const t of ['s', 'm', 'd']) {
+    await v.pagina.keyboard.press(t);
+    await v.pagina.waitForTimeout(250);
+    res.push(`${t}=${await pulsada()}`);
+  }
+  const antesF = await mk.locator('.ag-fecha').textContent();
+  await v.pagina.keyboard.press('ArrowRight');
+  await v.pagina.waitForTimeout(250);
+  const despuesF = await mk.locator('.ag-fecha').textContent();
+  await v.pagina.keyboard.press('t');
+  await v.pagina.waitForTimeout(250);
+  const hoyF = await mk.locator('.ag-fecha').textContent();
+  await v.pagina.keyboard.press('n');
+  await v.pagina.waitForTimeout(500);
+  const abierto = await mk.locator('text=Nueva cita').count();
+  informe.push(`teclado: ${res.join(' ')} | ${antesF} -> ${despuesF} -> ${hoyF} | N abre: ${abierto}`);
+  await v.contexto.close();
 }
 
 console.log(informe.join('\n'));

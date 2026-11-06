@@ -59,6 +59,7 @@
 .ag-primario-mas { width: 32px; display: grid; place-items: center; border-left: 1px solid rgba(255, 255, 255, .28) !important; }
 
 /* --- Lienzo ------------------------------------------------------------------ */
+.ag-raiz[data-inspector="si"] .ag-cuerpo-vista { margin-right: 420px; }
 .ag-cuerpo-vista { flex: 1; min-height: 0; display: flex; position: relative; }
 .ag-lienzo { flex: 1; min-width: 0; min-height: 0; overflow: auto; position: relative; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, .18) transparent; }
 .ag-ancho { min-width: calc(var(--ag-gutter) + var(--ag-cols) * var(--ag-col-min)); width: 100%; }
