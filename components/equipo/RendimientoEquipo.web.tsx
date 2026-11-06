@@ -1,37 +1,28 @@
 /**
- * Rendimiento del equipo — ranking + objetivos.
+ * Rendimiento del equipo: quien rinde, por que y como va contra el periodo anterior, mas los
+ * objetivos. Vive en Equipo, que es donde se gestiona a las personas, y aqui solo entra quien puede
+ * gestionarlas: la RPC lo vuelve a comprobar.
  *
- * Vivia dentro de "Mi jornada" detras de un conmutador Mi jornada / Equipo, lo
- * que mezclaba dos cosas distintas: lo MIO y lo de TODOS. Se ha movido a la
- * pagina de Equipo, que es donde se gestiona a las personas, y "Mi jornada"
- * vuelve a ser literalmente eso. Aqui solo entra quien puede gestionar equipo.
+ * Las comisiones no estan aqui. Tienen su pestana, y sale de la base de datos: lo que este ranking
+ * trae como comision no se ensena para que no haya dos cifras de lo mismo.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import './rendimiento.css';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/errores';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
-import { startOfDay, addDays, startOfWeek, addWeeks, startOfMonth, addMonths } from 'date-fns';
-
-const T = DESIGN_TOKENS;
-
-type Periodo = 'hoy' | 'semana' | 'mes';
-type Orden = 'ingresos' | 'servicios' | 'horas' | 'productivo';
-type Metrica = 'ingresos' | 'servicios' | 'horas' | 'productivo';
-
-interface ProfesionalRanking {
-  id: string;
-  nombre: string;
-  horas: number;
-  citas_completadas: number;
-  ingresos_cents: number;
-  // Propinas del profesional en el periodo (van siempre aparte del ingreso real).
-  propinas_cents?: number;
-  comision_cents: number;
-  reposo_total_min: number;
-  reposo_usado_min: number;
-  servicios_top: Array<{ nombre: string; count: number }>;
-}
+import { reportarError } from '@/lib/reportarError';
+import { aCentimos, formatEUR, formatEuros, formatNumero, formatPct } from '@/lib/dinero';
+import {
+  contraQue, cruzarPeriodos, detalleFila, fmtHoras, fmtMetrica, leerEquipo, leerObjetivo, METRICA_NOMBRE, METRICA_UNIDAD,
+  NOMBRE_PERIODO, ordenar, progresoObjetivo, rangosComparables, serieAcumulada, sinActividadTexto, textoOrden, valorOrden,
+  variacionPct, type CobroSerie, type FilaRanking, type Metrica, type Orden, type Periodo, type Persona, type Rango, type Rangos,
+} from '@/lib/equipo/rendimiento';
+import { BarrasLista, GraficaLinea } from '@/components/charts/Graficas.web';
+import {
+  Aviso, Avatar, Barra, Boton, Campo, Cargando, Cifra, Cifras, Delta, Dialogo, Entrada, Fila, Hoja, Lista, Marca, Seccion,
+  Segmento, Selector, Vacio, useBreve,
+} from '@/components/numeros/kit.web';
 
 interface ObjetivoEquipo {
   id: string;
@@ -43,369 +34,407 @@ interface ObjetivoEquipo {
   bonus_cents: number | null;
 }
 
-const PERIODO_LABEL: Record<Periodo, string> = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' };
-const METRICA_LABEL: Record<Metrica, string> = {
-  ingresos: 'Dinero generado (€)',
-  servicios: 'Servicios completados',
-  horas: 'Horas trabajadas',
-  productivo: 'Reposo aprovechado (%)',
-};
-const METRICA_SUFIJO: Record<Metrica, string> = { ingresos: '€', servicios: '', horas: 'h', productivo: '%' };
+type Formulario = { profesional_id: string; metrica: Metrica; valor: string; bonus: string };
 
-function rangoDe(periodo: Periodo): [Date, Date] {
-  const now = new Date();
-  if (periodo === 'hoy') { const d = startOfDay(now); return [d, addDays(d, 1)]; }
-  if (periodo === 'semana') { const d = startOfWeek(now, { weekStartsOn: 1 }); return [d, addWeeks(d, 1)]; }
-  const d = startOfMonth(now); return [d, addMonths(d, 1)];
+const PERIODOS: Array<{ valor: Periodo; etiqueta: string }> = [
+  { valor: 'hoy', etiqueta: 'Hoy' },
+  { valor: 'semana', etiqueta: 'Semana' },
+  { valor: 'mes', etiqueta: 'Mes' },
+];
+
+const ORDENES: Array<{ valor: Orden; etiqueta: string }> = [
+  { valor: 'ingresos', etiqueta: 'Dinero' },
+  { valor: 'servicios', etiqueta: 'Servicios' },
+  { valor: 'horas', etiqueta: 'Horas' },
+  { valor: 'productivo', etiqueta: 'Reposo' },
+];
+
+const EJEMPLO: Record<Metrica, string> = { ingresos: '3000', servicios: '80', horas: '160', productivo: '70' };
+
+const TOPE_FILAS = 1000;
+
+async function ranking(rango: Rango): Promise<FilaRanking[]> {
+  const { data, error } = await supabase.rpc('equipo_jornada_ranking', {
+    p_desde: rango.desde.toISOString(),
+    p_hasta: rango.hasta.toISOString(),
+  });
+  if (error) throw error;
+  return (data as { profesionales?: FilaRanking[] } | null)?.profesionales ?? [];
 }
 
-const eur = (cents?: number) => `${((cents || 0) / 100).toFixed(2)}€`;
-const fmtPct = (n: number) => `${Math.round(n)}%`;
-function fmtHoras(h: number): string {
-  if (!Number.isFinite(h) || h <= 0) return '0h';
-  const horas = Math.floor(h);
-  const mins = Math.round((h - horas) * 60);
-  if (mins === 60) return `${horas + 1}h`;
-  if (horas <= 0) return `${mins}m`;
-  return mins > 0 ? `${horas}h ${mins}m` : `${horas}h`;
-}
-function fmtMetrica(m: Metrica, v: number): string {
-  if (m === 'ingresos') return `${v.toFixed(0)}€`;
-  if (m === 'horas') return `${v.toFixed(1)}h`;
-  if (m === 'productivo') return `${Math.round(v)}%`;
-  return String(Math.round(v));
+/** PostgREST corta en 1.000 filas: un mes de un salon con movimiento las pasa. */
+async function cobrosEntre(negocioId: string, rango: Rango): Promise<CobroSerie[]> {
+  const filas: CobroSerie[] = [];
+  for (let desde = 0; ; desde += TOPE_FILAS) {
+    const { data, error } = await supabase
+      .from('cobros')
+      .select('cobrado_at, total_cents, propina_cents')
+      .eq('negocio_id', negocioId)
+      .eq('estado', 'completado')
+      .gte('cobrado_at', rango.desde.toISOString())
+      .lt('cobrado_at', rango.hasta.toISOString())
+      .order('cobrado_at')
+      .order('id')
+      .range(desde, desde + TOPE_FILAS - 1);
+    if (error) throw error;
+    filas.push(...((data ?? []) as CobroSerie[]));
+    if ((data ?? []).length < TOPE_FILAS) return filas;
+  }
 }
 
-function Segmento<V extends string>({ value, onChange, options }: {
-  value: V; onChange: (v: V) => void; options: Array<{ value: V; label: string }>;
-}) {
+/** Sube o baja contra el mismo trozo del periodo anterior. Sin referencia no se dice nada. */
+function DeltaOrden({ persona, orden }: { persona: Persona; orden: Orden }) {
+  if (!persona.anterior) return null;
+  const actual = valorOrden(persona, orden);
+  const anterior = valorOrden(persona.anterior, orden);
+  if (actual === null || anterior === null) return null;
+  return orden === 'productivo' ? <Delta puntos={actual - anterior} /> : <Delta pct={variacionPct(actual, anterior)} />;
+}
+
+function DetallePersona({ persona, periodo, onCerrar }: { persona: Persona; periodo: Periodo; onCerrar: () => void }) {
   return (
-    <div style={{ display: 'flex', background: T.bg, borderRadius: 10, padding: 3, border: `1px solid ${T.border}`, flexWrap: 'wrap' }}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          style={{
-            padding: '6px 12px', borderRadius: 7, border: 'none', cursor: 'pointer',
-            fontSize: 12.5, fontWeight: 700,
-            background: value === o.value ? T.bgCard : 'transparent',
-            color: value === o.value ? T.text : T.textSec,
-            boxShadow: value === o.value ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
-          }}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <Hoja titulo={persona.nombre} detalle={NOMBRE_PERIODO[periodo]} onCerrar={onCerrar}>
+      <Cifras>
+        <Cifra
+          grande
+          etiqueta="Generado"
+          valor={formatEUR(persona.ingresosCents, { decimales: 'auto' })}
+          nota={<DeltaOrden persona={persona} orden="ingresos" />}
+        />
+      </Cifras>
+      {persona.motivo ? <p className="r-motivo">{persona.motivo}</p> : null}
+
+      <h3 className="r-apartado">Lo que hay detrás</h3>
+      <Lista>
+        <Fila titulo="Citas completadas" valor={formatNumero(persona.citas)} />
+        {persona.ticketCents !== null ? <Fila titulo="Ticket medio" valor={formatEUR(persona.ticketCents, { decimales: 'auto' })} /> : null}
+        {persona.horas > 0 ? <Fila titulo="Horas fichadas" valor={fmtHoras(persona.horas)} /> : null}
+        {persona.euroHoraCents !== null ? <Fila titulo="Por hora fichada" valor={formatEUR(persona.euroHoraCents, { decimales: 'auto' })} /> : null}
+        {persona.propinasCents > 0 ? (
+          <Fila titulo="Propinas" detalle="Aparte de lo generado" valor={formatEUR(persona.propinasCents, { decimales: 'auto' })} />
+        ) : null}
+      </Lista>
+
+      {persona.servicios.length > 0 ? (
+        <>
+          <h3 className="r-apartado">Servicios más hechos</h3>
+          <BarrasLista
+            filas={persona.servicios.map((s) => ({ id: s.nombre, etiqueta: s.nombre, valor: s.count }))}
+            formato={(v) => formatNumero(v)}
+          />
+        </>
+      ) : null}
+
+      {persona.reposoPct !== null ? (
+        <>
+          <h3 className="r-apartado">Reposo aprovechado</h3>
+          <div className="r-reposo">
+            <Barra pct={persona.reposoPct} />
+            <span>
+              {formatPct(persona.reposoPct)} · {formatNumero(persona.reposoUsadoMin)} de {formatNumero(persona.reposoTotalMin)} min con otra clienta
+            </span>
+          </div>
+        </>
+      ) : null}
+    </Hoja>
   );
 }
 
 export function RendimientoEquipo({ isMobile = false }: { isMobile?: boolean }) {
   const [periodo, setPeriodo] = useState<Periodo>('mes');
   const [orden, setOrden] = useState<Orden>('ingresos');
-  const [ranking, setRanking] = useState<ProfesionalRanking[] | null>(null);
-  const [objetivos, setObjetivos] = useState<ObjetivoEquipo[]>([]);
-  const [activos, setActivos] = useState<Array<{ id: string; nombre: string }>>([]);
-  const [loading, setLoading] = useState(true);
+  // Lo cargado recuerda de que periodo es: al cambiar el selector, lo de antes sigue en pantalla
+  // hasta que llega lo nuevo, y no puede leerse con el nombre del periodo nuevo.
+  const [datos, setDatos] = useState<{ periodo: Periodo; rangos: Rangos; actual: FilaRanking[]; anterior: FilaRanking[] } | null>(null);
+  const [cobros, setCobros] = useState<{ periodo: Periodo; lista: CobroSerie[] } | null>(null);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [modal, setModal] = useState<null | { profesional_id: string; metrica: Metrica; objetivo_valor: string; bonus_euros: string }>(null);
+  const [abierta, setAbierta] = useState<string | null>(null);
+
+  const [objetivos, setObjetivos] = useState<ObjetivoEquipo[]>([]);
+  const [errorObjetivos, setErrorObjetivos] = useState<string | null>(null);
+  const [activos, setActivos] = useState<Array<{ id: string; nombre: string }>>([]);
+  const [formulario, setFormulario] = useState<Formulario | null>(null);
+  const [errorValor, setErrorValor] = useState<string | null>(null);
+  const [errorBonus, setErrorBonus] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [aEliminar, setAEliminar] = useState<ObjetivoEquipo | null>(null);
+  const [eliminando, setEliminando] = useState(false);
+
+  const breve = useBreve();
+  // Cambiar de periodo deprisa lanza varias cargas: solo vale la ultima.
+  const ultimaCarga = useRef(0);
 
   const cargar = useCallback(async () => {
-    setLoading(true);
+    const carga = ++ultimaCarga.current;
+    const rangos = rangosComparables(periodo);
+    setCargando(true);
     setError(null);
     try {
-      const [d, h] = rangoDe(periodo);
-      const { data, error: rpcErr } = await supabase.rpc('equipo_jornada_ranking', {
-        p_desde: d.toISOString(), p_hasta: h.toISOString(),
-      });
-      if (rpcErr) throw rpcErr;
-      setRanking(((data as any)?.profesionales as ProfesionalRanking[]) || []);
+      const [actual, anterior] = await Promise.all([ranking(rangos.actual), ranking(rangos.anterior)]);
+      if (carga !== ultimaCarga.current) return;
+      setDatos({ periodo, rangos, actual, anterior });
     } catch (err) {
-      setError(mensajeDeError(err));
+      if (carga === ultimaCarga.current) setError(mensajeDeError(err));
     } finally {
-      setLoading(false);
+      if (carga === ultimaCarga.current) setCargando(false);
+    }
+
+    if (periodo === 'hoy') { setCobros(null); return; }
+    // La grafica es un extra: si falla se queda sin grafica, no sin ranking.
+    try {
+      const perfil = await getUserProfile();
+      if (!perfil?.negocio_id) return;
+      const lista = await cobrosEntre(perfil.negocio_id, { desde: rangos.anteriorCompleto.desde, hasta: rangos.actual.hasta });
+      if (carga === ultimaCarga.current) setCobros({ periodo, lista });
+    } catch (err) {
+      reportarError(err, { origen: 'app', tipo: 'operativo' });
+      if (carga === ultimaCarga.current) setCobros(null);
     }
   }, [periodo]);
 
   const cargarObjetivos = useCallback(async () => {
+    setErrorObjetivos(null);
     try {
-      const profile = await getUserProfile();
-      if (!profile?.negocio_id) return;
-      const [{ data: objRes }, { data: profs }] = await Promise.all([
+      const perfil = await getUserProfile();
+      if (!perfil?.negocio_id) return;
+      const [resultado, equipo] = await Promise.all([
         supabase.rpc('objetivos_negocio_progreso'),
         supabase.from('profesionales').select('id, nombre')
-          .eq('negocio_id', profile.negocio_id).eq('activo', true).order('nombre'),
+          .eq('negocio_id', perfil.negocio_id).eq('activo', true).order('nombre'),
       ]);
-      setObjetivos(((objRes as any)?.objetivos as ObjetivoEquipo[]) || []);
-      setActivos((profs as Array<{ id: string; nombre: string }>) || []);
+      if (resultado.error) throw resultado.error;
+      if (equipo.error) throw equipo.error;
+      setObjetivos((resultado.data as { objetivos?: ObjetivoEquipo[] } | null)?.objetivos ?? []);
+      setActivos((equipo.data as Array<{ id: string; nombre: string }>) ?? []);
     } catch (err) {
-      console.error('Error cargando objetivos del equipo:', err);
+      setErrorObjetivos(mensajeDeError(err));
     }
   }, []);
 
   useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => { cargarObjetivos(); }, [cargarObjetivos]);
 
-  const ordenado = useMemo(() => {
-    if (!ranking) return [];
-    const arr = [...ranking];
-    // Ordenar por ingreso REAL (sin propina), misma definicion que Mi Jornada/Caja.
-    if (orden === 'ingresos') arr.sort((a, b) => (b.ingresos_cents - (b.propinas_cents ?? 0)) - (a.ingresos_cents - (a.propinas_cents ?? 0)));
-    else if (orden === 'servicios') arr.sort((a, b) => b.citas_completadas - a.citas_completadas);
-    else if (orden === 'horas') arr.sort((a, b) => b.horas - a.horas);
-    else arr.sort((a, b) => {
-      const pa = a.reposo_total_min > 0 ? a.reposo_usado_min / a.reposo_total_min : -1;
-      const pb = b.reposo_total_min > 0 ? b.reposo_usado_min / b.reposo_total_min : -1;
-      return pb - pa;
-    });
-    return arr;
-  }, [ranking, orden]);
+  const vista = datos?.periodo ?? periodo;
+  const { personas, sinActividad } = useMemo(
+    () => (datos ? cruzarPeriodos(datos.actual, datos.anterior) : { personas: [] as Persona[], sinActividad: 0 }),
+    [datos],
+  );
+  const lista = useMemo(() => ordenar(personas, orden), [personas, orden]);
+  const lectura = useMemo(() => leerEquipo(personas, vista), [personas, vista]);
+  const serie = useMemo(
+    () => (datos && cobros?.periodo === datos.periodo && cobros.lista.length
+      ? serieAcumulada(cobros.lista, datos.rangos, datos.periodo)
+      : []),
+    [cobros, datos],
+  );
+  const persona = lista.find((p) => p.id === abierta) ?? null;
+
+  const abrirFormulario = () => {
+    setErrorValor(null);
+    setErrorBonus(null);
+    setFormulario({ profesional_id: activos[0]?.id ?? '', metrica: 'ingresos', valor: '', bonus: '' });
+  };
 
   const guardarObjetivo = async () => {
-    if (!modal) return;
-    const valor = parseFloat(modal.objetivo_valor);
-    if (!modal.profesional_id || !valor || valor <= 0) return;
-    const bonusEuros = parseFloat(modal.bonus_euros);
-    const bonusCents = !isNaN(bonusEuros) && bonusEuros > 0 ? Math.round(bonusEuros * 100) : null;
+    if (!formulario) return;
+    const valor = leerObjetivo(formulario.valor);
+    const bonusCents = formulario.bonus.trim() ? aCentimos(formulario.bonus) : null;
+    const bonusMal = !!formulario.bonus.trim() && (bonusCents === null || bonusCents < 0);
+    setErrorValor(valor === null ? 'Escribe un número mayor que cero.' : null);
+    setErrorBonus(bonusMal ? 'Escribe un importe, por ejemplo 100.' : null);
+    if (valor === null || bonusMal) return;
+    setGuardando(true);
     try {
-      const { error: rpcErr } = await supabase.rpc('guardar_objetivo_profesional', {
-        p_profesional_id: modal.profesional_id,
-        p_metrica: modal.metrica,
+      const { error: errorRpc } = await supabase.rpc('guardar_objetivo_profesional', {
+        p_profesional_id: formulario.profesional_id,
+        p_metrica: formulario.metrica,
         p_objetivo_valor: valor,
-        p_bonus_cents: bonusCents,
+        p_bonus_cents: bonusCents && bonusCents > 0 ? bonusCents : null,
       });
-      if (rpcErr) throw rpcErr;
-      setModal(null);
+      if (errorRpc) throw errorRpc;
+      setFormulario(null);
+      breve.mostrar('Objetivo guardado');
       await cargarObjetivos();
     } catch (err) {
-      setError(mensajeDeError(err));
+      breve.mostrar(mensajeDeError(err), { error: true });
+    } finally {
+      setGuardando(false);
     }
   };
 
-  const eliminarObjetivo = async (id: string) => {
-    if (!window.confirm('¿Eliminar este objetivo?')) return;
+  const eliminarObjetivo = async () => {
+    if (!aEliminar) return;
+    setEliminando(true);
     try {
-      const { error: rpcErr } = await supabase.rpc('eliminar_objetivo_profesional', { p_id: id });
-      if (rpcErr) throw rpcErr;
+      const { error: errorRpc } = await supabase.rpc('eliminar_objetivo_profesional', { p_id: aEliminar.id });
+      if (errorRpc) throw errorRpc;
+      setAEliminar(null);
+      breve.mostrar('Objetivo eliminado');
       await cargarObjetivos();
     } catch (err) {
-      setError(mensajeDeError(err));
+      breve.mostrar(mensajeDeError(err), { error: true });
+    } finally {
+      setEliminando(false);
     }
   };
 
-  const pLabel = PERIODO_LABEL[periodo];
+  const yaTieneObjetivo = !!formulario
+    && objetivos.some((o) => o.profesional_id === formulario.profesional_id && o.metrica === formulario.metrica);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {error && (
-        <div style={{ padding: '12px 16px', borderRadius: 10, background: T.dangerSoft, color: T.danger, fontSize: 13.5 }}>
-          {error}
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-        <div style={{ fontSize: 11, color: T.textTer, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-          Ranking del equipo · {pLabel}
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Segmento
-            value={periodo}
-            onChange={setPeriodo}
-            options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }, { value: 'mes', label: 'Mes' }]}
-          />
-          <Segmento
-            value={orden}
-            onChange={setOrden}
-            options={[
-              { value: 'ingresos', label: 'Dinero' },
-              { value: 'servicios', label: 'Servicios' },
-              { value: 'horas', label: 'Horas' },
-              { value: 'productivo', label: 'Productivo' },
-            ]}
-          />
-        </div>
+    <div className="r-raiz">
+      <div className="r-mandos">
+        <Segmento opciones={PERIODOS} valor={periodo} onCambio={setPeriodo} ancho={isMobile} etiqueta="Periodo" />
+        <Segmento opciones={ORDENES} valor={orden} onCambio={setOrden} ancho={isMobile} etiqueta="Ordenar por" />
       </div>
 
-      {loading && !ranking ? (
-        <div style={{ padding: 40, textAlign: 'center', color: T.textSec, fontSize: 13.5 }}>Cargando el equipo…</div>
-      ) : ordenado.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '36px 20px', background: T.bgCard, borderRadius: 14, border: `1px solid ${T.border}`, color: T.textSec, fontSize: 14 }}>
-          No hay profesionales con actividad {pLabel}.
-        </div>
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(420px, 1fr))', gap: 12 }}>
-          {ordenado.map((p, idx) => {
-            const pct = p.reposo_total_min > 0 ? (p.reposo_usado_min / p.reposo_total_min) * 100 : null;
-            const inic = p.nombre.split(/\s+/).map((w) => w[0]).join('').toUpperCase().slice(0, 2);
-            return (
-              <div key={p.id} style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, padding: isMobile ? 14 : 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                  <div style={{ width: 20, textAlign: 'center', fontSize: 13, fontWeight: 700, color: T.textTer }}>{idx + 1}</div>
-                  <div style={{ width: 36, height: 36, borderRadius: 999, background: T.primary, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
-                    {inic}
-                  </div>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.nombre}</div>
-                    <div style={{ fontSize: 12, color: T.textSec }}>
-                      {fmtHoras(p.horas)} trabajadas · {p.citas_completadas} servicio{p.citas_completadas === 1 ? '' : 's'}
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontSize: 16, fontWeight: 700, color: T.text }}>{eur(p.ingresos_cents - (p.propinas_cents ?? 0))}</div>
-                    {(p.propinas_cents ?? 0) > 0 && <div style={{ fontSize: 11, color: '#d97706' }}>{eur(p.propinas_cents)} propinas</div>}
-                    {p.comision_cents > 0 && <div style={{ fontSize: 11, color: T.primaryHi }}>{eur(p.comision_cents)} comisión</div>}
-                  </div>
-                </div>
+      {error ? (
+        <Aviso tono="error" texto={error} acciones={<Boton compacto onClick={cargar}>Reintentar</Boton>} />
+      ) : null}
 
-                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.4fr 1fr', gap: 12 }}>
-                  <div>
-                    <div style={{ fontSize: 10.5, color: T.textTer, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 6 }}>Servicios más realizados</div>
-                    {p.servicios_top.length === 0 ? (
-                      <div style={{ fontSize: 12, color: T.textTer }}>Sin servicios en este periodo</div>
-                    ) : (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {p.servicios_top.map((s, i) => (
-                          <span key={i} style={{ fontSize: 11.5, color: T.text, padding: '4px 9px', borderRadius: 999, background: T.bg, border: `1px solid ${T.border}` }}>
-                            {s.nombre} <b style={{ color: T.textSec }}>×{s.count}</b>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 10.5, color: T.textTer, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 6 }}>
-                      Tiempo de reposo (tintes/mechas)
-                    </div>
-                    {pct === null ? (
-                      <div style={{ fontSize: 12, color: T.textTer }}>Sin tiempos de reposo</div>
-                    ) : (
-                      <>
-                        <div style={{ height: 6, borderRadius: 999, background: T.bg, overflow: 'hidden', marginBottom: 4 }}>
-                          <div style={{ height: '100%', width: `${Math.min(100, pct)}%`, background: pct >= 50 ? T.success : T.warning, borderRadius: 999 }} />
-                        </div>
-                        <div style={{ fontSize: 11.5, color: T.textSec }}>
-                          <b style={{ color: T.text }}>{fmtPct(pct)}</b> productivo · {Math.round(p.reposo_usado_min)} de {Math.round(p.reposo_total_min)} min aprovechados
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {cargando && !datos ? <Cargando lineas={6} /> : null}
 
-      {/* Objetivos */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 8 }}>
-        <div style={{ fontSize: 11, color: T.textTer, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-          Objetivos del equipo · este mes
-        </div>
-        <button
-          onClick={() => setModal({ profesional_id: activos[0]?.id || '', metrica: 'ingresos', objetivo_valor: '', bonus_euros: '' })}
-          disabled={activos.length === 0}
-          className="btn-interactive"
-          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.primary}`, background: T.primary, color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: activos.length === 0 ? 'not-allowed' : 'pointer' }}
-        >
-          + Nuevo objetivo
-        </button>
-      </div>
+      {datos && personas.length === 0 ? (
+        <Vacio titulo={`Sin actividad ${NOMBRE_PERIODO[vista].toLowerCase()}`}>
+          Cuando haya citas, cobros o fichajes, verás aquí quién rinde y por qué.
+        </Vacio>
+      ) : null}
 
-      {objetivos.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '24px 20px', background: T.bgCard, borderRadius: 12, border: `1px dashed ${T.border}`, color: T.textSec, fontSize: 13 }}>
-          Aún no hay objetivos. Fija uno por profesional (dinero, servicios, horas o % de reposo aprovechado)
-          y verán su progreso en su «Mi jornada».
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {objetivos.map((o) => {
-            const pct = Math.min(100, (o.actual / o.objetivo_valor) * 100);
-            const done = pct >= 100;
-            return (
-              <div key={o.id} style={{ background: T.bgCard, border: `1px solid ${done ? T.success : T.border}`, borderRadius: 12, padding: '12px 14px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: T.text, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {o.profesional_nombre} · {METRICA_LABEL[o.metrica]}
-                  </div>
-                  <div style={{ fontSize: 12, color: done ? T.success : T.textSec, fontWeight: 700 }}>
-                    {fmtMetrica(o.metrica, o.actual)} / {fmtMetrica(o.metrica, o.objetivo_valor)}
-                  </div>
-                  <button onClick={() => eliminarObjetivo(o.id)} className="btn-interactive" title="Eliminar objetivo" style={{ background: 'transparent', border: 'none', color: T.textTer, fontSize: 18, cursor: 'pointer', padding: '0 6px' }}>×</button>
-                </div>
-                <div style={{ height: 6, borderRadius: 999, background: T.bg, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${pct}%`, background: done ? T.success : T.primary, borderRadius: 999, transition: 'width 0.4s ease' }} />
-                </div>
-                {o.bonus_cents != null && o.bonus_cents > 0 && (
-                  <div style={{ fontSize: 11.5, color: done ? T.success : T.textSec, marginTop: 6 }}>
-                    Bonus: <b>{eur(o.bonus_cents)}</b>{done ? ' · conseguido' : ''}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {modal && (
-        <div onClick={() => setModal(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,4,0.45)', zIndex: 200, display: 'grid', placeItems: 'center', padding: 16 }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: T.bgCard, borderRadius: 14, border: `1px solid ${T.border}`, padding: 20, width: '100%', maxWidth: 420, boxShadow: '0 20px 60px rgba(0,0,0,0.35)' }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: T.text, marginBottom: 12 }}>Nuevo objetivo</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <label style={{ fontSize: 12, color: T.textSec, fontWeight: 600 }}>
-                Profesional
-                <select
-                  value={modal.profesional_id}
-                  onChange={(e) => setModal({ ...modal, profesional_id: e.target.value })}
-                  style={{ marginTop: 6, width: '100%', padding: '9px 10px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontSize: 13 }}
-                >
-                  {activos.map((p) => (<option key={p.id} value={p.id}>{p.nombre}</option>))}
-                </select>
-              </label>
-              <label style={{ fontSize: 12, color: T.textSec, fontWeight: 600 }}>
-                Métrica
-                <select
-                  value={modal.metrica}
-                  onChange={(e) => setModal({ ...modal, metrica: e.target.value as Metrica })}
-                  style={{ marginTop: 6, width: '100%', padding: '9px 10px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontSize: 13 }}
-                >
-                  <option value="ingresos">Dinero generado (€)</option>
-                  <option value="servicios">Servicios completados</option>
-                  <option value="horas">Horas trabajadas</option>
-                  <option value="productivo">% de reposo aprovechado</option>
-                </select>
-              </label>
-              <label style={{ fontSize: 12, color: T.textSec, fontWeight: 600 }}>
-                Objetivo del mes ({METRICA_SUFIJO[modal.metrica] || 'unidades'})
-                <input
-                  type="number" min="1" step="1"
-                  value={modal.objetivo_valor}
-                  onChange={(e) => setModal({ ...modal, objetivo_valor: e.target.value })}
-                  placeholder={modal.metrica === 'ingresos' ? '3000' : modal.metrica === 'servicios' ? '80' : modal.metrica === 'horas' ? '160' : '70'}
-                  style={{ marginTop: 6, width: '100%', padding: '9px 10px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontSize: 13 }}
-                />
-              </label>
-              <label style={{ fontSize: 12, color: T.textSec, fontWeight: 600 }}>
-                Bonus al alcanzarlo (€, opcional)
-                <input
-                  type="number" min="0" step="1"
-                  value={modal.bonus_euros}
-                  onChange={(e) => setModal({ ...modal, bonus_euros: e.target.value })}
-                  placeholder="100"
-                  style={{ marginTop: 6, width: '100%', padding: '9px 10px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontSize: 13 }}
-                />
-              </label>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-              <button onClick={() => setModal(null)} className="btn-interactive" style={{ padding: '9px 16px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.bg, color: T.text, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                Cancelar
-              </button>
-              <button onClick={guardarObjetivo} className="btn-interactive" style={{ padding: '9px 16px', borderRadius: 9, border: 'none', background: T.primary, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                Guardar
-              </button>
-            </div>
+      {personas.length > 0 ? (
+        <>
+          <div className="r-lectura" aria-live="polite">
+            {lectura ? (
+              <>
+                <p className="n-t21">{lectura.titular}</p>
+                {lectura.detalle ? <p>{lectura.detalle}</p> : null}
+              </>
+            ) : (
+              <p className="n-t21">{NOMBRE_PERIODO[vista]} aún no hay cobros.</p>
+            )}
           </div>
-        </div>
-      )}
+
+          <Seccion titulo="Quién rinde" nota={`Comparado ${contraQue(vista).replace(/^que /, 'con ')}`}>
+            <Lista>
+              {lista.map((p) => (
+                <Fila
+                  key={p.id}
+                  inicio={<Avatar nombre={p.nombre} tamano={36} />}
+                  titulo={p.nombre}
+                  detalle={detalleFila(p)}
+                  valor={(
+                    <>
+                      {textoOrden(p, orden)}
+                      <small><DeltaOrden persona={p} orden={orden} /></small>
+                    </>
+                  )}
+                  onPress={() => setAbierta(p.id)}
+                  flecha
+                />
+              ))}
+            </Lista>
+            {sinActividad > 0 ? <p className="r-sin-actividad">{sinActividadTexto(sinActividad, vista)}</p> : null}
+          </Seccion>
+
+          {serie.length > 0 ? (
+            <Seccion titulo="Lo que llevas" nota="Acumulado, sin propinas">
+              <GraficaLinea
+                puntos={serie}
+                formato={(v) => formatEuros(v, { decimales: 'nunca' })}
+                alto={isMobile ? 180 : 220}
+                etiquetaValor={vista === 'semana' ? 'Esta semana' : 'Este mes'}
+                etiquetaReferencia={vista === 'semana' ? 'La pasada' : 'El pasado'}
+                resumen={lectura?.titular}
+              />
+            </Seccion>
+          ) : null}
+        </>
+      ) : null}
+
+      <Seccion
+        titulo="Objetivos"
+        nota="Este mes"
+        accion={<Boton compacto icono="add" onClick={abrirFormulario} disabled={activos.length === 0}>Nuevo objetivo</Boton>}
+      >
+        {errorObjetivos ? (
+          <Aviso tono="error" texto={errorObjetivos} acciones={<Boton compacto onClick={cargarObjetivos}>Reintentar</Boton>} />
+        ) : objetivos.length === 0 ? (
+          <Vacio>Fija uno por persona: dinero, servicios, horas o reposo aprovechado. Verá su progreso en Mi jornada.</Vacio>
+        ) : (
+          <Lista>
+            {objetivos.map((o) => {
+              const pct = progresoObjetivo(o.actual, o.objetivo_valor);
+              const hecho = pct >= 100;
+              const bonus = o.bonus_cents ? `Bonus de ${formatEUR(o.bonus_cents, { decimales: 'auto' })}` : null;
+              return (
+                <div key={o.id} className="r-objetivo">
+                  <Fila
+                    titulo={`${o.profesional_nombre} · ${METRICA_NOMBRE[o.metrica]}`}
+                    detalle={hecho ? <Marca tono="bien">{bonus ? `Conseguido. ${bonus}` : 'Conseguido'}</Marca> : bonus}
+                    valor={`${fmtMetrica(o.metrica, o.actual)} de ${fmtMetrica(o.metrica, o.objetivo_valor)}`}
+                    accion={(
+                      <Boton
+                        tipo="quieto" compacto icono="trash-outline"
+                        aria-label={`Eliminar el objetivo de ${o.profesional_nombre}`}
+                        onClick={() => setAEliminar(o)}
+                      />
+                    )}
+                  />
+                  <Barra pct={pct} />
+                </div>
+              );
+            })}
+          </Lista>
+        )}
+      </Seccion>
+
+      {persona ? <DetallePersona persona={persona} periodo={vista} onCerrar={() => setAbierta(null)} /> : null}
+
+      {formulario ? (
+        <Hoja
+          titulo="Nuevo objetivo"
+          detalle="Lo verá en su Mi jornada"
+          onCerrar={() => setFormulario(null)}
+          pie={<Boton tipo="principal" ancho disabled={guardando} onClick={guardarObjetivo}>{guardando ? 'Guardando' : 'Guardar objetivo'}</Boton>}
+        >
+          <Campo etiqueta="Persona" ayuda={yaTieneObjetivo ? 'Ya tiene uno de esto: se sustituye.' : undefined}>
+            <Selector value={formulario.profesional_id} onChange={(e) => setFormulario({ ...formulario, profesional_id: e.target.value })}>
+              {activos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+            </Selector>
+          </Campo>
+          <Campo etiqueta="Qué se mide">
+            <Selector value={formulario.metrica} onChange={(e) => setFormulario({ ...formulario, metrica: e.target.value as Metrica })}>
+              {(Object.keys(METRICA_NOMBRE) as Metrica[]).map((m) => <option key={m} value={m}>{METRICA_NOMBRE[m]}</option>)}
+            </Selector>
+          </Campo>
+          <Campo etiqueta={`Objetivo del mes (${METRICA_UNIDAD[formulario.metrica]})`} error={errorValor}>
+            <Entrada
+              inputMode="decimal" value={formulario.valor} placeholder={EJEMPLO[formulario.metrica]}
+              onChange={(e) => setFormulario({ ...formulario, valor: e.target.value })}
+            />
+          </Campo>
+          <Campo etiqueta="Bonus al alcanzarlo (€, opcional)" error={errorBonus}>
+            <Entrada
+              inputMode="decimal" value={formulario.bonus} placeholder="100"
+              onChange={(e) => setFormulario({ ...formulario, bonus: e.target.value })}
+            />
+          </Campo>
+        </Hoja>
+      ) : null}
+
+      {aEliminar ? (
+        <Dialogo
+          titulo="¿Eliminar este objetivo?"
+          texto={`${aEliminar.profesional_nombre} dejará de verlo en su Mi jornada.`}
+          confirmar="Eliminar objetivo"
+          peligro
+          ocupado={eliminando}
+          onConfirmar={eliminarObjetivo}
+          onCancelar={() => setAEliminar(null)}
+        />
+      ) : null}
+
+      {breve.nodo}
     </div>
   );
 }
