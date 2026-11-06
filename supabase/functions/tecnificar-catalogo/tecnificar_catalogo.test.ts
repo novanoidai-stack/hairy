@@ -10,7 +10,7 @@
 import { assertEquals, assert } from 'jsr:@std/assert@1';
 // Del modulo del saneador, NO de index.ts: index.ts llama a Deno.serve() en el
 // nivel superior y importarlo desde aqui levantaba un servidor y tumbaba la CI.
-import { sanear, sanearFases } from './sanear.ts';
+import { sanear, sanearFases, serviciosDeEntrada } from './sanear.ts';
 
 const SERVICIO = {
   id: 'aaaaaaaa-0000-0000-0000-000000000001',
@@ -211,4 +211,30 @@ Deno.test('sanearFases directo: null y basura no revientan', () => {
   assertEquals(sanearFases('texto'), null);
   assertEquals(sanearFases([]), null);
   assertEquals(sanearFases({}), null);
+});
+
+Deno.test('la lista de la puesta en marcha se acota y se limpia', () => {
+  const r = serviciosDeEntrada([
+    { id: 'a', nombre: ' Tinte ', categoria: 'Color', duracion_activa_min: 90 },
+    { id: '', nombre: 'sin id' },
+    { id: 'b', nombre: '' },
+    null,
+    { id: 'c', nombre: 'x'.repeat(500), duracion_activa_min: 9999 },
+  ]);
+  assertEquals(r?.map((s) => s.id), ['a', 'c']);
+  assertEquals(r?.[0].nombre, 'Tinte');
+  assertEquals(r?.[1].nombre.length, 120);
+  assertEquals(r?.[1].duracion_activa_min, null);
+});
+
+Deno.test('sin lista valida se usa el catalogo guardado', () => {
+  assertEquals(serviciosDeEntrada(undefined), null);
+  assertEquals(serviciosDeEntrada([]), null);
+  assertEquals(serviciosDeEntrada('hola'), null);
+  assertEquals(serviciosDeEntrada([{ nombre: 'sin id' }]), null);
+});
+
+Deno.test('una lista enorme no entra entera en el prompt', () => {
+  const muchos = Array.from({ length: 500 }, (_, i) => ({ id: `s${i}`, nombre: `Servicio ${i}` }));
+  assertEquals(serviciosDeEntrada(muchos)?.length, 50);
 });

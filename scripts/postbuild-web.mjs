@@ -70,31 +70,29 @@ const headInject = `
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" /></noscript>
     <style id="mecha-splash-css">
-      #root { background: #f6f1ea; }
+      #root { background: #fff; }
       .mecha-splash {
         position: fixed; inset: 0; display: flex; flex-direction: column;
         align-items: center; justify-content: center; gap: 18px;
-        background: #f6f1ea; z-index: 0;
+        background: #fff; z-index: 0;
       }
       .mecha-splash-mark {
-        font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-        font-size: 34px; font-weight: 800; letter-spacing: -1.2px; color: #1c1814;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 28px; font-weight: 600; letter-spacing: -.015em; color: #1d1d1f;
       }
-      .mecha-splash-mark span { color: #f4501e; }
       .mecha-splash-spinner {
-        width: 26px; height: 26px; border-radius: 999px;
-        border: 3px solid rgba(244,80,30,0.18); border-top-color: #f4501e;
+        width: 20px; height: 20px; border-radius: 999px;
+        border: 2px solid rgba(0,0,0,.08); border-top-color: #1d1d1f;
         animation: mecha-spin 0.8s linear infinite;
       }
-      .mecha-splash-hint { font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; color: #736658; }
       @keyframes mecha-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .mecha-splash-spinner { animation: none; } }
     </style>
 `;
 
 const splashHtml = `<div class="mecha-splash" id="mecha-splash" aria-hidden="true">
-      <div class="mecha-splash-mark">Mecha<span>.</span></div>
+      <div class="mecha-splash-mark">Mecha</div>
       <div class="mecha-splash-spinner"></div>
-      <div class="mecha-splash-hint">Cargando tu salon…</div>
     </div>`;
 
 html = html.replace('</head>', `${headInject}</head>`);

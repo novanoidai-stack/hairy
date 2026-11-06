@@ -29,7 +29,6 @@
 .i-cabeza-izq { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .i-progreso { position: absolute; left: 0; top: 0; height: 2px; background: var(--m-acento); transition: width .4s var(--m-curva); }
 .i-enlace { min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; color: var(--m-tinta-2); transition: color .15s var(--m-curva); }
-.i-enlace:hover { color: var(--m-tinta); }
 .i-cuenta { font-size: 13px; color: var(--m-tinta-3); }
 .i-cuerpo { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; padding: 8vh 40px 28px; display: flex; flex-direction: column; }
 .i-paso { display: flex; flex-direction: column; flex: 1 0 auto; animation: iEntra .4s var(--m-curva) both; }
@@ -57,7 +56,6 @@
 .i-sugerencia { width: 100%; min-height: 60px; padding: 10px 0; border-bottom: 1px solid var(--m-linea); display: block; transition: color .15s var(--m-curva); }
 .i-sugerencia strong { display: block; font-size: 17px; font-weight: 500; }
 .i-sugerencia small { display: block; font-size: 13px; color: var(--m-tinta-2); margin-top: 1px; }
-.i-sugerencia:hover strong { color: var(--m-acento); }
 
 /* Una opcion: fila grande que contesta la pregunta */
 .i-opciones { display: flex; flex-direction: column; border-top: 1px solid var(--m-linea); }
@@ -67,7 +65,6 @@
 }
 .i-opcion strong { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
 .i-opcion small { display: block; font-size: 15px; color: var(--m-tinta-2); margin-top: 2px; }
-.i-opcion:hover strong { color: var(--m-acento); }
 .i-opcion.arrastrando { background: var(--m-superficie); }
 .i-opcion svg { flex-shrink: 0; color: var(--m-tinta-3); }
 .i-seccion { margin: 28px 0 12px; font-size: 15px; color: var(--m-tinta-2); }
@@ -75,7 +72,6 @@
 /* Pildoras de plantilla */
 .i-pildoras { display: flex; flex-wrap: wrap; gap: 8px; }
 .i-pildora { height: 44px; padding: 0 18px !important; border-radius: 980px; background: var(--m-superficie) !important; font-size: 15px; font-weight: 500; transition: background .15s var(--m-curva); }
-.i-pildora:hover { background: #e8e8ed !important; }
 
 /* Equipo */
 .i-lista { list-style: none; margin: 0; padding: 0; }
@@ -84,7 +80,6 @@
 .i-persona small { font-size: 13px; color: var(--m-tinta-3); }
 .i-iniciales { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--m-tinta); color: #fff !important; display: grid; place-items: center; font-size: 12px; font-weight: 600; letter-spacing: 0; }
 .i-quitar { width: 44px; height: 44px; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); border-radius: 8px; transition: color .15s var(--m-curva); }
-.i-quitar:hover { color: var(--m-tinta); }
 .i-nueva { width: 100%; height: 52px; font-size: 17px; border-bottom: 1px solid var(--m-linea) !important; }
 
 /* Servicios */
@@ -97,7 +92,6 @@
 .i-srv-num input { width: 38px; height: 34px; text-align: right; font-size: 15px; color: var(--m-tinta) !important; font-variant-numeric: tabular-nums; }
 .i-srv-num.falta input { border-bottom: 1px solid #b25000 !important; }
 .i-srv-reposo { height: 44px; display: flex !important; align-items: center; justify-content: center; font-size: 13px; color: var(--m-tinta-3); border-radius: 8px; }
-.i-srv-reposo:hover { color: var(--m-tinta); }
 .i-srv-reposo.on { color: var(--m-tinta); font-weight: 500; }
 .i-srv .i-quitar { width: 36px; }
 .i-tramos { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 0 0 12px; font-size: 13px; color: var(--m-tinta-2); }
@@ -148,7 +142,6 @@
   min-width: 148px; height: 50px; padding: 0 28px !important; border-radius: 12px; background: var(--m-acento) !important; color: #fff !important;
   display: inline-flex !important; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; transition: background .15s var(--m-curva), opacity .15s var(--m-curva);
 }
-.i-boton:hover { background: var(--m-acento-encima) !important; }
 .i-boton[disabled] { opacity: .4; cursor: default; }
 .i-legal { margin: 14px 0 0; font-size: 13px; color: var(--m-tinta-3); }
 
@@ -199,19 +192,15 @@
 .i-panel-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .i-panel h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
 .i-panel-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); }
-.i-panel-cerrar:hover { color: var(--m-tinta); }
 .i-panel-titulo { margin: 0 0 6px; font-size: 15px; color: var(--m-tinta-2); }
 .i-url { margin: 0 0 12px; font-size: 17px; font-weight: 500; word-break: break-all; }
 .i-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
 .i-accion { height: 44px; padding: 0 16px !important; border-radius: 12px; background: var(--m-superficie) !important; font-size: 15px; font-weight: 500; }
-.i-accion:hover { background: #e8e8ed !important; }
 .i-accion.principal { background: var(--m-acento) !important; color: #fff !important; }
-.i-accion.principal:hover { background: var(--m-acento-encima) !important; }
 .i-qr { margin: -14px 0 24px; width: 148px; }
 .i-qr svg { display: block; width: 100%; height: auto; }
 .i-falta { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--m-linea); }
 .i-falta-item { width: 100%; min-height: 52px; display: flex !important; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--m-linea) !important; font-size: 17px; transition: color .15s var(--m-curva); }
-.i-falta-item:hover { color: var(--m-acento); }
 .i-falta-item svg { flex-shrink: 0; color: var(--m-tinta-3); }
 .i-falta-item.primero { font-weight: 600; }
 .i-panel-pie { font-size: 13px !important; color: var(--m-tinta-3); min-height: 44px; }
@@ -221,6 +210,18 @@
   letter-spacing: -.022em; box-shadow: var(--m-flota); animation: iPanel .24s var(--m-curva) both;
 }
 .i-pastilla span { color: #fff; }
+
+/* En tactil el hover se queda pegado tras el toque: solo con raton. */
+@media (hover: hover) {
+  .i-enlace:hover { color: var(--m-tinta); }
+  .i-sugerencia:hover strong, .i-opcion:hover strong { color: var(--m-acento); }
+  .i-pildora:hover { background: #e8e8ed !important; }
+  .i-quitar:hover, .i-srv-reposo:hover, .i-panel-cerrar:hover { color: var(--m-tinta); }
+  .i-boton:hover { background: var(--m-acento-encima) !important; }
+  .i-falta-item:hover { color: var(--m-acento); }
+  .i-accion:hover { background: #e8e8ed !important; }
+  .i-accion.principal:hover { background: var(--m-acento-encima) !important; }
+}
 
 /* Cubre la agenda mientras se decide. Sin esto se veria un instante antes de saltar. */
 .i-cubierta { position: fixed; inset: 0; z-index: 70; background: var(--m-fondo); }

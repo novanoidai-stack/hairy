@@ -107,7 +107,9 @@ async function completo(sufijo, ancho, alto, movil) {
 async function caso(vista, sufijo, ancho, alto, movil, accion) {
   const p = await pagina(`${vista}-${sufijo}`, ancho, alto, movil);
   await p.goto(`${BASE}?vista=${vista}`, { waitUntil: 'domcontentloaded' });
-  await p.waitForTimeout(1400);
+  // Se espera a la pantalla, no a un reloj: con la maquina cargada saldria el splash.
+  await p.locator('.i-raiz, .i-agenda-falsa').first().waitFor({ timeout: 20000 });
+  await p.waitForTimeout(500);
   if (accion) await accion(p);
   await foto2(p, sufijo, `caso-${vista}`);
   await p.context().close();

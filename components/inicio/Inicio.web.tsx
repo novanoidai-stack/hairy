@@ -127,8 +127,8 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
   puerto: PuertoInicio;
   vista: VistaPrevia | null;
   soloPaso: PasoId | null;
-  alTerminar: (b: Borrador, slug: string | null, descartadas: number) => void;
-  alSalir: (b: Borrador) => void;
+  alTerminar: (b: Borrador, slug: string | null, descartadas: number) => Promise<void>;
+  alSalir: (b: Borrador) => Promise<void>;
 }) {
   const [b, setB] = useState<Borrador>(carga.borrador);
   const [fase, setFase] = useState<'preguntas' | 'preparando'>('preguntas');
@@ -169,15 +169,20 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
     setSinRed(false);
     setLista(tareasDe(actual));
     setTareas({});
-    const r = await prepararSalon(actual, puerto, (t, e) => setTareas((x) => ({ ...x, [t]: e })));
-    setB(r.borrador);
-    if (r.fallo) {
-      const desconectado = !navigator.onLine || /fetch|network/i.test(String((r.fallo.error as Error)?.message));
-      setSinRed(desconectado);
-      setFallo(desconectado ? 'Sin conexión. Lo tienes todo guardado aquí: seguimos en cuanto vuelva.' : mensajeDeError(r.fallo.error, 'No se ha podido guardar. Vuelve a intentarlo.'));
-      return;
+    try {
+      const r = await prepararSalon(actual, puerto, (t, e) => setTareas((x) => ({ ...x, [t]: e })));
+      setB(r.borrador);
+      if (r.fallo) {
+        const desconectado = !navigator.onLine || /fetch|network/i.test(String((r.fallo.error as Error)?.message));
+        setSinRed(desconectado);
+        setFallo(desconectado ? 'Sin conexión. Lo tienes todo guardado aquí: seguimos en cuanto vuelva.' : mensajeDeError(r.fallo.error, 'No se ha podido guardar. Vuelve a intentarlo.'));
+        return;
+      }
+      await alTerminar(r.borrador, r.slug, r.citasDescartadas);
+    } catch (e) {
+      // Pase lo que pase al cerrar, nadie se queda mirando una lista que no avanza.
+      setFallo(mensajeDeError(e, 'No se ha podido terminar. Vuelve a intentarlo.'));
     }
-    alTerminar(r.borrador, r.slug, r.citasDescartadas);
   }, [puerto, alTerminar]);
 
   // Si se fue la red, se sigue solo en cuanto vuelve.
