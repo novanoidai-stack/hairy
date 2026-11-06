@@ -255,7 +255,7 @@ async function ejecutar() {
   }
 
   // Y que las dos pantallas que ofrecen el boton pregunten lo mismo.
-  for (const rel of ['app/(tabs)/configuracion.web.tsx', 'app/(tabs)/equipo.web.tsx']) {
+  for (const rel of ['components/config/secciones/Accesos.web.tsx', 'app/(tabs)/equipo.web.tsx']) {
     if (/consultarAltaDeAcceso/.test(leer(rel))) continue;
     hallazgos.push(
       hallazgo({
