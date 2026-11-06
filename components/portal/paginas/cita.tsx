@@ -79,10 +79,7 @@ function Cita() {
     if (guardado && enlaceValido) void cargar(guardado);
   }, []);
 
-  const ids = useMemo(() => {
-    if (cita?.tramos && cita.tramos.length > 1) return cita.tramos.map((x) => x.servicio_id);
-    return cita?.servicio_id ? [cita.servicio_id] : [];
-  }, [cita]);
+  const ids = useMemo(() => (cita?.servicio_id ? [cita.servicio_id] : []), [cita]);
 
   useEffect(() => {
     if (vista !== 'cambiar' || ids.length === 0) return;
@@ -311,7 +308,10 @@ function Cita() {
       {cita.cancelable ? (
         <div class="acciones">
           {estado === 'senal' && cita.pago_token ? <BotonEnlace variante="principal" href={`/app/pago/${cita.pago_token}`}>{t('ok_pagar_sin_importe')}</BotonEnlace> : null}
-          <Boton variante={estado === 'senal' && cita.pago_token ? 'secundario' : 'principal'} onClick={() => { setFallo(''); setElegido(null); setVista('cambiar'); }}>{t('c_cambiar')}</Boton>
+          {/* Mover solo un tramo romperia la visita: hasta que el servidor sepa mover la cadena entera, no se ofrece. */}
+          {(cita.tramos?.length ?? 0) > 1 ? <p class="nota">{t('c_cadena_cambio')}</p> : (
+            <Boton variante={estado === 'senal' && cita.pago_token ? 'secundario' : 'principal'} onClick={() => { setFallo(''); setElegido(null); setVista('cambiar'); }}>{t('c_cambiar')}</Boton>
+          )}
           <Boton variante="secundario" onClick={() => { setFallo(''); setVista('cancelar'); }}>{t('c_cancelar')}</Boton>
         </div>
       ) : ['cancelada', 'completada', 'no_presentada', 'pasada'].includes(estado) ? (

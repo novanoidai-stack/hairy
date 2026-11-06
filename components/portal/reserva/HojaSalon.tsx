@@ -62,8 +62,8 @@ export function HojaSalon({ abierta, alCerrar, info, resenas, slug, conResenas }
         </div>
       ) : null}
       {telefono ? <div class="linea-info"><span>{n.telefono}</span><a href={`tel:${telefono}`}>{t('llamar')}</a></div> : null}
-      {n.web ? <div class="linea-info"><span>{n.web.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</span><Enlace href={/^https?:/i.test(n.web) ? n.web : `https://${n.web}`}>{t('continuar')}</Enlace></div> : null}
-      <div class="linea-info"><span>{t('contactar')}</span><a href={`/app/contacto/${encodeURIComponent(slug)}`}>{t('continuar')}</a></div>
+      {n.web ? <div class="linea-info"><span>{n.web.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</span><Enlace href={/^https?:/i.test(n.web) ? n.web : `https://${n.web}`}>{t('abrir_web')}</Enlace></div> : null}
+      <div class="linea-info"><span>{t('contactar')}</span><a href={`/app/contacto/${encodeURIComponent(slug)}`}>{t('escribir')}</a></div>
 
       {resenas && resenas.total > 0 ? (
         <div class="hoja-bloque">
