@@ -2501,8 +2501,9 @@ function TabCuenta({ account, userId, profCount }: { account: AccountInfo | null
     } catch { /* clipboard no disponible */ }
   };
 
-  // Portabilidad RGPD (art. 20): descarga un JSON con clientas y citas del
-  // negocio. La RPC exportar_datos_negocio valida en servidor el rol owner/admin.
+  // Portabilidad RGPD (art. 20): descarga un JSON con los datos del negocio. Que
+  // entra lo decide baja_salon_clasificacion() en BD; la RPC exportar_datos_negocio
+  // valida en servidor el rol owner/admin.
   const [exportando, setExportando] = useState(false);
   const [exportErr, setExportErr] = useState('');
   const exportarDatos = async () => {
@@ -2684,7 +2685,7 @@ function TabCuenta({ account, userId, profCount }: { account: AccountInfo | null
         </div>
       </Section>
 
-      <Section title="Exportar tus datos (RGPD)" desc="Portabilidad de datos (art. 20 RGPD): descarga un archivo JSON con todas las clientas y citas de tu salon. Tus datos salen contigo cuando quieras. Solo disponible para gestores.">
+      <Section title="Exportar tus datos (RGPD)" desc="Portabilidad de datos (art. 20 RGPD): descarga un archivo JSON con los datos de tu salón: clientas, citas, cobros, presupuestos, fichas técnicas y equipo. Tus datos salen contigo cuando quieras. Solo disponible para gestores.">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-end', marginTop: 4, flexWrap: 'wrap' }}>
           {exportErr ? <span style={{ fontSize: 12, color: T.danger, fontWeight: 600 }}>{exportErr}</span> : null}
           <Btn variant="ghost" size="sm" onClick={exportarDatos} disabled={demo || exportando}>
@@ -2715,9 +2716,28 @@ function TabCuenta({ account, userId, profCount }: { account: AccountInfo | null
               setSavingProfile(true);
               const { error } = await supabase.rpc('eliminar_propia_cuenta');
               setSavingProfile(false);
-              
-              if (error) {
-                alert('No se pudo eliminar la cuenta: ' + error.message);
+
+              // Un salon con datos no se cierra borrando una cuenta: hay que devolverle sus
+              // datos, parar la suscripcion y conservar lo fiscal. Eso lo tramita el equipo.
+              if (error?.message?.includes('baja_salon_requerida')) {
+                if (!window.confirm('Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Para cerrarlo te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientas, conservando solo lo que la ley obliga. ¿Quieres solicitar la baja del salón?')) return;
+                const asunto = 'Solicitud de baja del salón';
+                const mensaje = `El titular solicita la baja del salón ${a?.nombreNegocio || ''}.`;
+                const { error: errorSolicitud } = await supabase.rpc('crear_mensaje_soporte', {
+                  p_asunto: asunto,
+                  p_mensaje: mensaje,
+                  p_origen: 'ajustes',
+                });
+                if (errorSolicitud) {
+                  alert(mensajeDeError(errorSolicitud, 'No se pudo enviar la solicitud de baja.'));
+                  return;
+                }
+                void supabase.functions.invoke('notificar-soporte', {
+                  body: { asunto, mensaje, negocio: a?.nombreNegocio, autor_email: a?.email },
+                }).then(() => {}, () => {});
+                alert('Solicitud enviada. Te escribiremos para entregarte la copia y cerrar el salón en un máximo de 30 días.');
+              } else if (error) {
+                alert(mensajeDeError(error, 'No se pudo eliminar la cuenta.'));
               } else {
                 alert('Tu cuenta ha sido eliminada correctamente conforme al RGPD.');
                 await supabase.auth.signOut();

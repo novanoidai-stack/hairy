@@ -190,12 +190,11 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 3]: Silent Error Sensor Anchors in tests/smo
   const erroresCode = readFileSync(path.join(RAIZ, 'lib/errores.ts'), 'utf8');
 
   const requiredAnchors = [
-    '(Detalles:',
     'No tienes permis',
-    'Sin conexion.',
+    'Sin conexión.',
     'Ya existe un registro con',
     'Demasiados intentos.',
-    'este dato esta vinculado a otros',
+    'este dato está vinculado a otros',
   ];
 
   for (const anchor of requiredAnchors) {

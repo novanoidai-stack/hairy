@@ -46,21 +46,15 @@ const ERRORES_TS = path.join(process.cwd(), 'lib/errores.ts');
  * … no es valido"): manosear una pantalla a ciegas dispara validaciones
  * legitimas todo el rato, y meterlas aqui convertiria esto en ruido de fondo.
  * Lo que queda es fallo de sistema: permiso denegado, red caida, choque de
- * datos, o un error que llego crudo a la cara del usuario.
+ * datos. Un error sin traducir ya no llega crudo: resolverMensaje() cae al mensaje
+ * de contexto y mensajeDeError() lo reporta a errores_cliente.
  */
 export const ERRORES_DE_SISTEMA: { aguja: string; que: string }[] = [
-  {
-    // El fallback de resolverMensaje() cuando no reconoce el error. Que esto
-    // salga en pantalla ya es un defecto por si solo: el propio codigo lo llama
-    // "PARCHE TEMPORAL".
-    aguja: '(Detalles:',
-    que: 'un error crudo ha llegado a la pantalla sin traducir',
-  },
   { aguja: 'No tienes permis', que: 'permiso denegado (RLS o rol)' },
-  { aguja: 'Sin conexion.', que: 'la app se ha quedado sin red' },
+  { aguja: 'Sin conexión.', que: 'la app se ha quedado sin red' },
   { aguja: 'Ya existe un registro con', que: 'choque de datos (clave duplicada)' },
   { aguja: 'Demasiados intentos.', que: 'limite de intentos alcanzado' },
-  { aguja: 'este dato esta vinculado a otros', que: 'borrado bloqueado por dependencias' },
+  { aguja: 'este dato está vinculado a otros', que: 'borrado bloqueado por dependencias' },
 ];
 
 /**

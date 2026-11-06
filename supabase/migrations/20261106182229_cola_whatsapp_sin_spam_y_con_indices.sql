@@ -96,8 +96,7 @@ CREATE OR REPLACE FUNCTION "public"."notificaciones_pendientes"("p_limit" intege
            coalesce(
              nullif(btrim(np.nombre_publico), ''),
              (select nullif(btrim(p.nombre_negocio), '') from public.profiles p
-               where p.negocio_id = b.negocio_id and p.role = 'owner'
-               order by p.created_at nulls last limit 1),
+               where p.id = public.titular_del_negocio(b.negocio_id)),
              'tu salón'
            ) as salon,
            coalesce(nullif(btrim(s.nombre), ''), 'tu cita') as servicio,

@@ -4706,8 +4706,9 @@ function FotosClienteSection({ cliente, negocioId, bare = false, gridRef }: { cl
 }
 
 // Portabilidad RGPD (art. 20) de UNA clienta: descarga un JSON con todos sus datos
-// (ficha, citas, cobros, presupuestos, fichas tecnicas, consentimientos, resenas,
-// lista de espera). El RPC exportar_datos_cliente valida el rol owner/admin en
+// (ficha, citas, cobros, presupuestos, fichas tecnicas, pruebas de alergia, notas,
+// consentimientos, resenas, lista de espera, fotos, conversaciones, campanas, bonos y
+// recompensas). El RPC exportar_datos_cliente valida el rol owner/admin en
 // servidor; para no-gestores devuelve un error que mostramos por alerta.
 async function exportDatosClienteJSON(clienteId: string, nombre?: string | null) {
   type ExportResp = { ok: boolean; error?: string } & Record<string, unknown>;

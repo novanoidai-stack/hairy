@@ -75,6 +75,15 @@ create policy profiles_select_all on public.profiles
 - `set search_path to 'public'` y `security definer` cuando toque.
 - **`drop function if exists public.mi_funcion(<firma exacta>);` antes del `create or
   replace`** cuando cambies la firma: dos firmas vivas a la vez = PGRST203 y la RPC cae.
+- **Una RPC pública nueva se añade a la lista blanca** de `vigilancia_bd_superficie_anon()`, en
+  una migración, para que se vea en el diff. Fuera de la lista, abrirla a `anon` bloquea
+  (`bd-rpc-anon`). Una función con guard `exige_mi_negocio` nunca va a `anon`: deja pasar el uid
+  nulo a propósito.
+- **Una tabla nueva con `negocio_id` se añade a `baja_salon_clasificacion()`** con su tratamiento
+  (`borrar`, `limpiar`, `legal`, `sin_datos`). Si guarda datos de una clienta, también a
+  `anonimizar_cliente_datos()`. Sin eso bloquea `bd-baja-salon`: es el derecho de supresión.
+- **Funciones internas con `p_negocio_id`**: `revoke` explícito por función en el propio fichero.
+  Dentro de un bucle `do` el vigilante `migraciones` no lo ve.
 - **Grants explícitos, nunca por defecto**: `revoke all on function ... from public, anon;`
   y luego `grant execute ... to authenticated` (o `to anon, authenticated` SOLO si es del
   portal público). Desde el round 4 las funciones nuevas NO nacen ejecutables por `anon`.

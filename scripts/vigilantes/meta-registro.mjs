@@ -163,6 +163,7 @@ async function ejecutar() {
     'bd-escritura-critica.mjs': 'vigilancia_bd_escritura_critica',
     'bd-invariantes.mjs': 'vigilancia_bd_invariantes',
     'bd-rpc-anon.mjs': 'vigilancia_bd_superficie_anon',
+    'bd-baja-salon.mjs': 'vigilancia_bd_baja_salon',
   };
   for (const f of deRed) {
     if (!estaRegistrado(f)) continue; // ya lo caza el chequeo de arriba

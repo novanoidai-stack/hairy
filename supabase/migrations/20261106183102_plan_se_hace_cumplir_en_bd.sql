@@ -26,8 +26,8 @@ as $$
   end;
 $$;
 
-revoke all on function public.plan_incluye(text, text) from public, anon;
-grant execute on function public.plan_incluye(text, text) to authenticated, service_role;
+revoke all on function public.plan_incluye(text, text) from public, anon, authenticated;
+grant execute on function public.plan_incluye(text, text) to service_role;
 
 comment on function public.plan_incluye(text, text) is
   'Espejo en BD de PLAN_FUNCIONES (lib/planes.ts). Fuente unica del gating de plan en servidor.';

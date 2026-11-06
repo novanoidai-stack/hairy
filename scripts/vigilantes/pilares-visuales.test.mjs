@@ -210,12 +210,11 @@ test('Pilar 3 — Sensores de Fallo Silencioso en tests/smoke/silencios.ts', () 
 
   // Verificar frases críticas de ERRORES_DE_SISTEMA contra lib/errores.ts
   const frases = [
-    '(Detalles:',
     'No tienes permis',
-    'Sin conexion.',
+    'Sin conexión.',
     'Ya existe un registro con',
     'Demasiados intentos.',
-    'este dato esta vinculado a otros',
+    'este dato está vinculado a otros',
   ];
 
   for (const frase of frases) {
