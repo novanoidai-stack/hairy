@@ -302,7 +302,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
         const lista = valor === '*' ? r.profesionales : r.profesionales.filter((p) => p.id === valor);
         const nuevo = nuevoId();
         setTurnos((prev) => [...prev, { id: nuevo, pregunta: '', pensando: true, bloques: [], accionEstado: null }]);
-        void pintar(nuevo, proponerBloqueo(orden, lista, orden.resto ? null : null, contexto()), orden);
+        void pintar(nuevo, proponerBloqueo(orden, lista, r.motivo, contexto()), orden);
       };
       return;
     }

@@ -156,6 +156,10 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
   useEffect(() => {
     try { setManosLibresEstado(localStorage.getItem(MANOS_LIBRES_CLAVE) === '1'); } catch { /* no critico */ }
   }, []);
+
+  // En un mostrador compartido, la conversacion de una persona no la hereda la siguiente.
+  const { reiniciar } = asistente;
+  useEffect(() => { reiniciar(); setCharlando(false); }, [reiniciar, usuarioLocal]);
   const alternarManosLibres = () => {
     setManosLibresEstado((v) => {
       try { localStorage.setItem(MANOS_LIBRES_CLAVE, v ? '0' : '1'); } catch { /* no critico */ }
@@ -203,23 +207,27 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
         e.preventDefault();
         if (abierto) cerrar(); else abrir();
       } else if (e.key === 'Escape' && abierto) {
+        // Se corta aqui: si hay una cita abierta debajo, su Esc no debe saltar a la vez.
         e.preventDefault();
+        e.stopPropagation();
         cerrar();
       }
     };
-    document.addEventListener('keydown', tecla);
-    return () => document.removeEventListener('keydown', tecla);
+    document.addEventListener('keydown', tecla, true);
+    return () => document.removeEventListener('keydown', tecla, true);
   }, [abierto, abrir, cerrar]);
 
   // --- Pedir ---------------------------------------------------------------------------------------
   const pedir = useCallback(async (frase: string, conImagen?: string | null) => {
+    // Una pregunta cada vez: dos a la vez se mezclarian en el historial.
+    if (asistente.ocupado) return;
     setTexto('');
     setImagen(null);
     setCharlando(true);
     const r = await asistente.enviar(frase, { imagen: conImagen ?? null });
     if (r === 'cerrar') cerrar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asistente.enviar, cerrar]);
+  }, [asistente.enviar, asistente.ocupado, cerrar]);
 
   const iniciarTurnoVoz = useCallback(() => {
     if (voz.estado !== 'inactivo') return;
@@ -467,8 +475,9 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
       ejecutar: () => { void pedir(texto, imagen); },
     };
     const pedirSeccion: Seccion = { id: 'pedir', filas: [filaPedir] };
-    // En conversacion o con una frase, Enter sigue hablando. Con un nombre, abre el primer resultado.
-    if (charlando || clasificacion.tipo === 'frase') return [pedirSeccion, ...encontrados.map((s) => ({ ...s, filas: s.filas.slice(0, 3) }))];
+    // En conversacion o con una frase, Enter sigue hablando; "nueva cita" sigue siendo una accion
+    // aunque se escriba a mitad de conversacion. Con un nombre, abre el primer resultado.
+    if ((charlando && clasificacion.tipo !== 'accion') || clasificacion.tipo === 'frase') return [pedirSeccion, ...encontrados.map((s) => ({ ...s, filas: s.filas.slice(0, 3) }))];
     return [...encontrados, pedirSeccion];
   }, [asistenteActivo, charlando, clasificacion.tipo, filaResultado, imagen, indice, ordenLocal, pedir, seccionesAhora, sugerencias, texto]);
 

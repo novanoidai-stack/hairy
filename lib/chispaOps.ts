@@ -471,7 +471,7 @@ export async function ejecutarAccion(
         if (data?.id) {
           await registrarHistorialIA(a.negocio_id, data.id as string, [
             { campo: 'estado', anterior: null, nuevo: CITA_STATUS.CONFIRMADA },
-          ], 'Creada por Chispa (IA)');
+          ], 'Creada desde Mecha');
           // Registrar accion reversible (crear → borrar)
           const accionId = await registrarAccionChispa(
             a.negocio_id,
@@ -544,7 +544,7 @@ export async function ejecutarAccion(
         // negocio_id no viaja en la propuesta de reagendar; se resuelve del propio registro.
         const { data: nid } = await supabase.from('citas').select('negocio_id').eq('id', a.cita_id).maybeSingle();
         const nidStr = nid?.negocio_id as string | undefined;
-        if (nidStr) await registrarHistorialIA(nidStr, a.cita_id, cambios, 'Reagendada por Chispa (IA)');
+        if (nidStr) await registrarHistorialIA(nidStr, a.cita_id, cambios, 'Reagendada desde Mecha');
 
         // Registrar accion reversible (reagendar → volver a marcas previas)
         const accionId = await registrarAccionChispa(
@@ -579,7 +579,7 @@ export async function ejecutarAccion(
         if (prev?.negocio_id) {
           await registrarHistorialIA(prev.negocio_id as string, a.cita_id, [
             { campo: 'estado', anterior: (prev.estado as string) ?? null, nuevo: CITA_STATUS.CANCELADA },
-          ], 'Cancelada por Chispa (IA)');
+          ], 'Cancelada desde Mecha');
           // Registrar accion reversible (cancelar → volver a estado previo)
           const accionId = await registrarAccionChispa(
             prev.negocio_id as string,
@@ -650,7 +650,7 @@ export async function ejecutarAccion(
         for (const row of (actualizadas ?? []) as { id: string }[]) {
           await registrarHistorialIA(a.negocio_id, row.id, [
             { campo: 'estado', anterior: 'pendiente', nuevo: CITA_STATUS.CONFIRMADA },
-          ], 'Confirmada por Chispa (IA)');
+          ], 'Confirmada desde Mecha');
         }
         if (n === 0) return { ok: true, mensaje: 'No habia citas pendientes por confirmar (ya estaban confirmadas).' };
         return { ok: true, mensaje: `${n} cita${n === 1 ? '' : 's'} confirmada${n === 1 ? '' : 's'}.` };
@@ -676,7 +676,7 @@ export async function ejecutarAccion(
         for (const row of (actualizadas ?? []) as { id: string }[]) {
           await registrarHistorialIA(a.negocio_id, row.id, [
             { campo: 'recordatorio', anterior: 'enviado', nuevo: 'reenviar' },
-          ], 'Recordatorio de confirmacion reenviado por Chispa (IA)');
+          ], 'Recordatorio de confirmacion reenviado desde Mecha');
         }
         if (n === 0) return { ok: true, mensaje: 'Ninguna seguia pendiente de confirmar por el cliente.' };
         return { ok: true, mensaje: `Se reenviara el recordatorio a ${n} cliente${n === 1 ? '' : 's'} (lo envia el motor del salon).` };
@@ -915,7 +915,7 @@ export async function ejecutarAccion(
             if (mov.nuevo_profesional_id) {
               cambios.push({ campo: 'profesional_id', anterior: (prev?.profesional_id as string) ?? null, nuevo: mov.nuevo_profesional_id });
             }
-            await registrarHistorialIA(a.negocio_id, mov.cita_id, cambios, 'Reorganizada por Chispa');
+            await registrarHistorialIA(a.negocio_id, mov.cita_id, cambios, 'Reorganizada desde Mecha');
             // Fase 3 — ofrecer el hueco que deja la cita en su posicion vieja a
             // la lista de espera (RPC revisar_hueco_lista_espera, aplicada en
             // remoto 2026-08-12). Best-effort: si el matching esta inactivo o no
@@ -1150,7 +1150,7 @@ export async function deshacerAccion(accionId: string, userId: string): Promise<
         // Registrar en citas_historial
         await registrarHistorialIA(negocioId, targetId, [
           { campo: 'estado', anterior: CITA_STATUS.CONFIRMADA, nuevo: null },
-        ], 'Deshacer: cita borrada por Chispa');
+        ], 'Deshacer: cita borrada desde Mecha');
         break;
       }
 
@@ -1175,7 +1175,7 @@ export async function deshacerAccion(accionId: string, userId: string): Promise<
         if (eUpd) return { ok: false, error: eUpd.message };
         await registrarHistorialIA(negocioId, targetId, [
           { campo: 'inicio', anterior: (previo.inicio as string), nuevo: previo.inicio as string }, // truco: marcamos que se volvio al estado anterior
-        ], 'Deshacer: cita reagendada restaurada por Chispa');
+        ], 'Deshacer: cita reagendada restaurada desde Mecha');
         break;
       }
 
@@ -1194,7 +1194,7 @@ export async function deshacerAccion(accionId: string, userId: string): Promise<
         if (eUpd) return { ok: false, error: eUpd.message };
         await registrarHistorialIA(negocioId, targetId, [
           { campo: 'estado', anterior: CITA_STATUS.CANCELADA, nuevo: previo.estado as string },
-        ], 'Deshacer: cancelacion revertida por Chispa');
+        ], 'Deshacer: cancelacion revertida desde Mecha');
         break;
       }
 
@@ -1360,7 +1360,7 @@ export async function deshacerAccion(accionId: string, userId: string): Promise<
           await supabase.from('citas').update(patch).eq('id', cita.id);
           await registrarHistorialIA(negocioId, cita.id, [
             { campo: 'inicio', anterior: cita.inicio, nuevo: cita.inicio },
-          ], 'Deshacer: optimizacion revertida por Chispa');
+          ], 'Deshacer: optimizacion revertida desde Mecha');
         }
         break;
       }

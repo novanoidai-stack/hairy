@@ -231,7 +231,7 @@ export interface PropuestaBloquear {
 export type Resolucion =
   | { estado: 'mensaje'; texto: string; citaId?: string; clienteId?: string }
   | { estado: 'elegir-cita'; titulo: string; citas: CitaBusqueda[] }
-  | { estado: 'elegir-profesional'; titulo: string; profesionales: ProfesionalBusqueda[] }
+  | { estado: 'elegir-profesional'; titulo: string; profesionales: ProfesionalBusqueda[]; motivo: string | null }
   | { estado: 'faltan-horas'; fecha: Date | null; profesional: ProfesionalBusqueda | null; motivo: string | null }
   | { estado: 'mover'; propuesta: PropuestaMover; cita: CitaBusqueda; profesionalId: string; detalle: string }
   | { estado: 'bloquear'; propuestas: PropuestaBloquear[]; detalle: string; aviso: string | null };
@@ -376,7 +376,7 @@ export function resolverBloquear(o: Extract<Orden, { tipo: 'bloquear' }>, c: Con
     return { estado: 'faltan-horas', fecha: o.fecha, profesional: elegidos.length === 1 ? elegidos[0] : null, motivo };
   }
   if (elegidos.length !== 1) {
-    return { estado: 'elegir-profesional', titulo: '¿A quién se lo bloqueo?', profesionales: elegidos.length > 1 ? elegidos : activos };
+    return { estado: 'elegir-profesional', titulo: '¿A quién se lo bloqueo?', profesionales: elegidos.length > 1 ? elegidos : activos, motivo };
   }
   return proponerBloqueo(o, elegidos, motivo, c);
 }

@@ -125,7 +125,7 @@ export const BIBLIOTECA_PROMPTS: PromptBiblioteca[] = [
     id: 'rendimiento-equipo',
     icono: '👥',
     label: 'Rendimiento de profesionales',
-    prompt: 'Compara la ocupación and facturación de los miembros del equipo en lo que va de mes.',
+    prompt: 'Compara la ocupación y facturación de los miembros del equipo en lo que va de mes.',
     descripcion: 'Verifica quién tiene mayor ocupación y ventas.',
     categoria: 'gestion',
     paginas: ['/equipo', '/informes'],
