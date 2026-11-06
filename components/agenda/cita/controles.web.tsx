@@ -1,0 +1,268 @@
+// Piezas comunes del inspector y del compositor. Una sola forma de cada cosa.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+// @ts-ignore
+import { createPortal } from 'react-dom';
+import { useResponsive } from '@/lib/hooks/useResponsive';
+import { claseForma, etiquetaForma } from '@/lib/agenda/presentacionCita';
+import type { FaseCita } from '@/lib/agenda/estadoCita';
+import './cita.css';
+
+const SVG = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+export const IconoCerrar = () => <svg {...SVG}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+export const IconoAtras = () => <svg {...SVG}><path d="M15 5l-7 7 7 7" /></svg>;
+export const IconoMas = () => <svg {...SVG}><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></svg>;
+export const IconoFlecha = () => <svg {...SVG} width={14} height={14}><path d="M9 5l7 7-7 7" /></svg>;
+export const IconoAviso = () => <svg {...SVG}><path d="M12 4l9 16H3L12 4z" /><path d="M12 10v4M12 17.5v.01" /></svg>;
+
+export function Forma({ fase }: { fase: FaseCita }) {
+  return <span className={claseForma(fase)}>{etiquetaForma(fase)}</span>;
+}
+
+export function Boton({
+  variante = 'secundario',
+  cargando,
+  children,
+  ...resto
+}: {
+  variante?: 'principal' | 'secundario' | 'peligro';
+  cargando?: boolean;
+  children: ReactNode;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" {...resto} className={`ci-boton ci-boton--${variante}`} disabled={resto.disabled || cargando}>
+      {children}
+    </button>
+  );
+}
+
+export function Aviso({ tono = 'aviso', children }: { tono?: 'aviso' | 'error' | 'bien' | 'info'; children: ReactNode }) {
+  return <p className={`ci-aviso ci-aviso--${tono}`} role={tono === 'error' ? 'alert' : undefined}>{children}</p>;
+}
+
+export function Fila({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  return (
+    <div className="ci-fila">
+      <span className="ci-fila-et">{etiqueta}</span>
+      <span className="ci-fila-valor">{children}</span>
+    </div>
+  );
+}
+
+export function FilaBoton({ etiqueta, valor, onClick }: { etiqueta: string; valor: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" className="ci-fila ci-fila--boton" onClick={onClick}>
+      <span className="ci-fila-et">{etiqueta}</span>
+      <span className="ci-fila-valor">{valor}</span>
+    </button>
+  );
+}
+
+export function Interruptor({
+  etiqueta,
+  activo,
+  onChange,
+  disabled,
+}: {
+  etiqueta: ReactNode;
+  activo: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="ci-interruptor">
+      <span>{etiqueta}</span>
+      <input type="checkbox" checked={activo} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span className="ci-interruptor-pista" />
+    </label>
+  );
+}
+
+export function Pasos({
+  valor,
+  texto,
+  onCambio,
+  paso = 5,
+  min = 0,
+  max = 480,
+  etiqueta,
+}: {
+  valor: number;
+  texto: string;
+  onCambio: (v: number) => void;
+  paso?: number;
+  min?: number;
+  max?: number;
+  etiqueta: string;
+}) {
+  return (
+    <span className="ci-pasos">
+      <button type="button" aria-label={`Quitar ${paso} minutos a ${etiqueta}`} disabled={valor <= min} onClick={() => onCambio(Math.max(min, valor - paso))}>−</button>
+      <span>{texto}</span>
+      <button type="button" aria-label={`Añadir ${paso} minutos a ${etiqueta}`} disabled={valor >= max} onClick={() => onCambio(Math.min(max, valor + paso))}>+</button>
+    </span>
+  );
+}
+
+// La puerta de la agenda: lo que el salon no permite y lo que se puede aceptar.
+// El boton grande es volver: pulsar sin leer no pisa nada.
+export function Puerta({
+  rechazos,
+  avisos,
+  etiquetaForzar,
+  onVolver,
+  onForzar,
+}: {
+  rechazos: string[];
+  avisos: string[];
+  etiquetaForzar: string;
+  onVolver: () => void;
+  onForzar: () => void;
+}) {
+  if (rechazos.length === 0 && avisos.length === 0) return null;
+  return (
+    <div className="ci-puerta" role="alert">
+      <ul>
+        {rechazos.map((m) => <li key={m} className="ci-aviso--error">{m}</li>)}
+        {avisos.map((m) => <li key={m} className="ci-aviso--aviso">{m}</li>)}
+      </ul>
+      <div className="ci-puerta-botones">
+        <Boton variante="secundario" onClick={onVolver} autoFocus>Volver</Boton>
+        {rechazos.length === 0 && <Boton variante="peligro" onClick={onForzar}>{etiquetaForzar}</Boton>}
+      </div>
+    </div>
+  );
+}
+
+const leerZoom = () => {
+  if (typeof document === 'undefined') return 1;
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mecha-zoom')) || 1;
+};
+
+/** Alto de la barra superior, para no meterse debajo. */
+export function altoBarra(): number {
+  if (typeof document === 'undefined') return 52;
+  const b = document.querySelector('.m-barra')?.getBoundingClientRect().bottom ?? 0;
+  return Math.max(0, Math.round(b / leerZoom()));
+}
+
+// Cambiar de cita con el inspector abierto lo vuelve a montar (la agenda le pone
+// `key`). Sin esto, cada clic en otra cita repetiria la entrada del panel.
+let ultimoCierre = 0;
+
+export const ANCHO_INSPECTOR = 420;
+
+/**
+ * El marco del inspector: fijo a la derecha y sin velo, para que la agenda siga
+ * viva detras. En movil, una hoja desde abajo que se cierra arrastrando.
+ *
+ * Publica su ancho en `--m-inspector-ancho`: la agenda puede reservar ese hueco
+ * para que el panel no le tape la ultima columna.
+ */
+export function PanelLateral({
+  children,
+  etiqueta,
+  ancho = ANCHO_INSPECTOR,
+  onCerrar,
+}: {
+  children: ReactNode;
+  etiqueta: string;
+  ancho?: number;
+  onCerrar: () => void;
+}) {
+  const { isMobile } = useResponsive();
+  const [quieto] = useState(() => Date.now() - ultimoCierre < 120);
+  const [arriba] = useState(altoBarra);
+  const [arrastre, setArrastre] = useState<number | null>(null);
+  const inicioToque = useRef(0);
+
+  useEffect(() => {
+    const raiz = document.documentElement;
+    raiz.style.setProperty('--m-inspector-ancho', isMobile ? '0px' : `${ancho}px`);
+    return () => {
+      ultimoCierre = Date.now();
+      raiz.style.removeProperty('--m-inspector-ancho');
+    };
+  }, [ancho, isMobile]);
+
+  const contenido = isMobile ? (
+    <>
+      <div className="ci-velo" onClick={onCerrar} />
+      <div
+        className={`ci ci-hoja${arrastre !== null ? ' ci-hoja--arrastrando' : ''}`}
+        role="dialog"
+        aria-label={etiqueta}
+        style={arrastre ? { transform: `translateY(${arrastre}px)` } : undefined}
+      >
+        <div
+          className="ci-asa"
+          onTouchStart={(e) => {
+            inicioToque.current = e.touches[0].clientY;
+            setArrastre(0);
+          }}
+          onTouchMove={(e) => setArrastre(Math.max(0, e.touches[0].clientY - inicioToque.current))}
+          onTouchEnd={() => {
+            if ((arrastre ?? 0) > 96) onCerrar();
+            setArrastre(null);
+          }}
+        />
+        {children}
+      </div>
+    </>
+  ) : (
+    <aside
+      className={`ci ci-panel${quieto ? ' ci-panel--quieto' : ''}`}
+      role="dialog"
+      aria-label={etiqueta}
+      style={{ width: ancho, top: arriba }}
+    >
+      {children}
+    </aside>
+  );
+  return typeof document !== 'undefined' ? createPortal(contenido, document.body) : contenido;
+}
+
+/** Abierta o plegada, se recuerda mientras dura la sesion: quien mira la formula en una cita la quiere ver en la siguiente. */
+const seccionesAbiertas = new Set<string>();
+
+export function Seccion({
+  id,
+  titulo,
+  resumen,
+  abiertaAlInicio,
+  forzarAbierta,
+  children,
+}: {
+  id: string;
+  titulo: string;
+  resumen?: ReactNode;
+  abiertaAlInicio?: boolean;
+  /** Cambia a true para abrirla desde fuera. */
+  forzarAbierta?: boolean;
+  children: ReactNode;
+}) {
+  const [abierta, setAbierta] = useState(() => !!abiertaAlInicio || seccionesAbiertas.has(id));
+  useEffect(() => {
+    if (forzarAbierta) setAbierta(true);
+  }, [forzarAbierta]);
+  return (
+    <section className={`ci-seccion${abierta ? ' ci-seccion--abierta' : ''}`} data-seccion={id}>
+      <button
+        type="button"
+        className="ci-seccion-boton"
+        aria-expanded={abierta}
+        onClick={() => {
+          const v = !abierta;
+          if (v) seccionesAbiertas.add(id);
+          else seccionesAbiertas.delete(id);
+          setAbierta(v);
+        }}
+      >
+        <span className="ci-seccion-titulo">{titulo}</span>
+        <span className="ci-seccion-resumen">{resumen}</span>
+        <span className="ci-seccion-flecha"><IconoFlecha /></span>
+      </button>
+      {abierta && <div className="ci-seccion-cuerpo">{children}</div>}
+    </section>
+  );
+}

@@ -1,5 +1,6 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
+  alergiaQueImporta,
   colocarJuntoAlHueco,
   etiquetaDeFase,
   fasesProvisionales,
@@ -176,4 +177,15 @@ Deno.test('etiqueta de fase con tilde aunque la BD no la traiga', () => {
   assertEquals(etiquetaDeFase(fase({ etiqueta: 'Corte' })), 'Corte');
   assertEquals(etiquetaDeFase(fase({ etiqueta: null, tipo: 'reposo' })), 'Reposo');
   assertEquals(etiquetaDeFase(fase({ etiqueta: null, tipo: 'activa' })), 'Trabajo');
+});
+
+Deno.test('una alergia de verdad se enseña; «ninguna» no', () => {
+  assertEquals(alergiaQueImporta('PPD. No aplicar decolorante.'), 'PPD. No aplicar decolorante.');
+  assertEquals(alergiaQueImporta('Ninguna conocida.'), null);
+  assertEquals(alergiaQueImporta('ninguna'), null);
+  assertEquals(alergiaQueImporta('Sin alergias'), null);
+  assertEquals(alergiaQueImporta('No'), null);
+  assertEquals(alergiaQueImporta('  '), null);
+  assertEquals(alergiaQueImporta(null), null);
+  assertEquals(alergiaQueImporta('No tolera el amoniaco, usar sin'), 'No tolera el amoniaco, usar sin');
 });

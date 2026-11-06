@@ -27,6 +27,7 @@ import {
   type Marcas,
 } from './reglasCita';
 import type { ModoSolapamiento } from './solapamiento';
+import { tiemposEfectivos, type ServicioTiempos, type Tiempos } from './reglasCita';
 
 const anotar = (e: unknown) => reportarError(e, { origen: 'app', tipo: 'operativo' });
 
@@ -834,4 +835,64 @@ export async function cargarHistorial(citaId: string): Promise<FilaHistorial[]> 
     .limit(20);
   exigir(error);
   return (data ?? []) as FilaHistorial[];
+}
+
+// --- Duracion y dia ----------------------------------------------------------------
+
+/** Lo que tarda este profesional en este servicio. Al cambiar uno de los dos se recalcula. */
+export async function cargarTiemposEfectivos(
+  profesionalId: string,
+  servicioId: string,
+  servicio: ServicioTiempos | null | undefined,
+): Promise<Tiempos> {
+  const [override, ajuste] = await Promise.all([
+    supabase
+      .from('professional_service_overrides')
+      .select('duracion, duracion_espera_min, duracion_activa_extra_min')
+      .eq('professional_id', profesionalId)
+      .eq('service_id', servicioId)
+      .maybeSingle(),
+    supabase
+      .from('duraciones_profesional')
+      .select('duracion_activa_min, duracion_espera_min, duracion_activa_extra_min')
+      .eq('profesional_id', profesionalId)
+      .eq('servicio_id', servicioId)
+      .maybeSingle(),
+  ]);
+  if (override.error) anotar(override.error);
+  if (ajuste.error) anotar(ajuste.error);
+  return tiemposEfectivos(servicio, override.data, ajuste.data);
+}
+
+export interface DiaProfesional {
+  citas: CitaDia[];
+  bloqueos: BloqueoAgenda[];
+}
+
+/** Lo que hay un dia para un profesional, o para todo el salon si no se dice. */
+export async function cargarDia(negocioId: string, dia: Date, profesionalId?: string): Promise<DiaProfesional> {
+  const desde = new Date(dia);
+  desde.setHours(0, 0, 0, 0);
+  const hasta = new Date(desde.getTime() + 86400000);
+  let citas = supabase
+    .from('citas')
+    .select('id, inicio, fin, fin_activa, fin_espera, profesional_id, cliente_id, servicio_id, grupo_id, orden_en_grupo, estado')
+    .eq('negocio_id', negocioId)
+    .gte('inicio', desde.toISOString())
+    .lt('inicio', hasta.toISOString())
+    .in('estado', CITA_STATUS_BLOQUEAN_SOLAPE);
+  let bloqueos = supabase
+    .from('bloqueos_profesional')
+    .select('profesional_id, inicio, fin, tipo, motivo')
+    .eq('negocio_id', negocioId)
+    .lt('inicio', hasta.toISOString())
+    .gt('fin', desde.toISOString());
+  if (profesionalId) {
+    citas = citas.eq('profesional_id', profesionalId);
+    bloqueos = bloqueos.eq('profesional_id', profesionalId);
+  }
+  const [c, b] = await Promise.all([citas, bloqueos]);
+  exigir(c.error);
+  exigir(b.error);
+  return { citas: (c.data ?? []) as CitaDia[], bloqueos: (b.data ?? []) as BloqueoAgenda[] };
 }

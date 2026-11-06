@@ -221,6 +221,19 @@ export function etiquetaDeFase(fase: CitaFase): string {
   return 'Trabajo';
 }
 
+// --- Alergias -------------------------------------------------------------
+
+/**
+ * El texto de alergias, si dice algo. En las fichas hay «Ninguna conocida.» y
+ * variantes: enseñar eso en el aviso de arriba del todo lo convierte en ruido, y un
+ * aviso que siempre esta deja de leerse justo el dia que importa.
+ */
+export function alergiaQueImporta(texto?: string | null): string | null {
+  const t = (texto ?? '').trim();
+  if (!t) return null;
+  return /^(ningun[ao]s?|no tiene|sin alergias?|no|n\/a|nada)\b[^,;]*\.?$/i.test(t) ? null : t;
+}
+
 // --- Resumen del estado ---------------------------------------------------
 
 /** Clase CSS de la forma: el mismo vocabulario que la cita en la rejilla. */
