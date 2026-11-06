@@ -30,7 +30,7 @@ export const HUELLA = {
                where s.nspname = 'public'
                  and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')`,
   // Sin el prefijo de esquema: el texto de la politica depende del search_path de cada sesion.
-  politicas: `select count(*)::text as n, md5(coalesce(string_agg(tablename || '.' || policyname || ':' || cmd || ':' || regexp_replace(coalesce(qual, '') || ':' || coalesce(with_check, ''), '(public|extensions)\\.', '', 'g'), ',' order by tablename, policyname), '')) as h
+  politicas: `select count(*)::text as n, md5(coalesce(string_agg(tablename || '.' || policyname || ':' || cmd || ':' || regexp_replace(coalesce(qual, '') || ':' || coalesce(with_check, ''), '(public|extensions|auth)\\.', '', 'g'), ',' order by tablename, policyname), '')) as h
                 from pg_policies where schemaname = 'public'`,
   politicas_storage: `select count(*)::text as n, md5(coalesce(string_agg(tablename || '.' || policyname || ':' || cmd, ',' order by tablename, policyname), '')) as h
                 from pg_policies where schemaname = 'storage'`,
