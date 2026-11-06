@@ -119,6 +119,7 @@ ${JSON.stringify(salonBreadcrumb(s), null, 2)}
 <meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="stylesheet" href="/assets/directorio.css" />
+<link rel="stylesheet" href="/assets/salon-directorio.css" />
 ${styleBlock}
 ${ldBlocks}`;
 

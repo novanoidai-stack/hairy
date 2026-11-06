@@ -869,8 +869,8 @@ body.directorio {
 .d-foot .marca .mark { width: 20px; height: 20px; fill: #F5F5F7; }
 .d-top-pro { background: var(--d-fuego); border-color: var(--d-fuego); color: #fff; }
 .d-top-pro:hover { background: var(--d-fuego-hi); border-color: var(--d-fuego-hi); color: #fff; }
-.d-search button { background: var(--d-fuego); }
-.d-search button + button, .d-search .d-cerca { background: var(--d-card); color: var(--d-text); box-shadow: inset 1px 0 0 var(--d-border); }
+.d-search button[type="submit"] { background: var(--d-fuego); color: #fff; }
+.d-search .d-btn-geo { background: var(--d-card); color: var(--d-text); box-shadow: inset 1px 0 0 var(--d-border); }
 .d-btn-ghost { color: var(--d-text); }
 .d-sec-seo { padding-top: 28px; }
 .seo-h1 { font-family: var(--d-titular); font-size: clamp(26px, 4vw, 38px); font-weight: 600; letter-spacing: -.02em; margin: 0 0 4px; }
@@ -880,3 +880,5 @@ body.directorio {
 .seo-oferta { font-size: 13px; color: var(--d-text-ter); }
 .seo-guia-aire { margin-top: 38px; }
 .seo-apagado { color: var(--d-text-mut); }
+/* Los filtros se entienden por su palabra: los iconos solo eran adorno. */
+.d-macro-cats svg, .d-tech-chips .ic { display: none; }
