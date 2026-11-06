@@ -33,9 +33,11 @@ export interface CitaParaGuardar {
 // Supabase; la simulada, con memoria. Los tests usan una tercera.
 export interface EscrituraInicio {
   guardarSalon(s: SalonBorrador): Promise<void>;
-  guardarServicios(filas: FilaServicio[]): Promise<Record<string, string>>;
-  guardarEquipo(personas: PersonaBorrador[]): Promise<Record<string, string>>;
-  guardarHorario(semana: SemanaHorario, profesionalIds: string[]): Promise<void>;
+  // Devuelve el id de cada servicio por su nombre, que es la clave de la tabla.
+  guardarServicios(filas: FilaServicio[], quitados: string[]): Promise<Record<string, string>>;
+  // Devuelve el id de cada persona por su id local, y cuales son altas nuevas.
+  guardarEquipo(personas: PersonaBorrador[], quitados: string[]): Promise<{ ids: Record<string, string>; nuevas: string[] }>;
+  guardarHorario(semana: SemanaHorario, profesionales: { id: string; reemplazar: boolean }[]): Promise<void>;
   guardarClientas(clientas: ClientaBorrador[]): Promise<Record<string, string>>;
   guardarCitas(citas: CitaParaGuardar[]): Promise<{ creadas: Record<string, string>; descartadas: number }>;
   activarEnlace(s: SalonBorrador): Promise<{ slug: string }>;
@@ -51,8 +53,8 @@ export interface ResultadoPreparacion {
 // Lo que se ensena mientras se guarda. Sin nada que hacer, la tarea no aparece.
 export function tareasDe(b: Borrador): TareaId[] {
   const out: TareaId[] = ['salon'];
-  if (b.servicios.length) out.push('servicios');
-  if (b.personas.length) out.push('equipo');
+  if (b.servicios.length || b.quitados.servicios.length) out.push('servicios');
+  if (b.personas.length || b.quitados.personas.length) out.push('equipo');
   if (b.horarioTocado || b.personas.some((p) => !p.dbId)) out.push('horario');
   if (b.clientas.length) out.push('clientas');
   if (b.citas.some((c) => c.elegida)) out.push('citas');
@@ -116,25 +118,39 @@ export async function prepararSalon(
   try {
     await correr('salon', () => e.guardarSalon(b.salon));
 
-    if (b.servicios.length) {
+    if (b.servicios.length || b.quitados.servicios.length) {
       enCurso = 'servicios';
       await correr('servicios', async () => {
-        const ids = await e.guardarServicios(b.servicios.map(filaDe));
+        const ids = await e.guardarServicios(b.servicios.map(filaDe), b.quitados.servicios);
         // La escritura contesta por nombre: es la unica clave que comparten las dos partes.
-        b = { ...b, servicios: b.servicios.map((s) => (ids[s.nombre.trim()] ? { ...s, dbId: ids[s.nombre.trim()] } : s)) };
+        b = {
+          ...b,
+          servicios: b.servicios.map((s) => (ids[s.nombre.trim()] ? { ...s, dbId: ids[s.nombre.trim()] } : s)),
+          quitados: { ...b.quitados, servicios: [] },
+        };
       });
     }
 
-    if (b.personas.length) {
+    if (b.personas.length || b.quitados.personas.length) {
       enCurso = 'equipo';
-      const nuevas = b.personas.some((p) => !p.dbId);
+      let hayNuevas = false;
       await correr('equipo', async () => {
-        b = { ...b, personas: conIds(b.personas, await e.guardarEquipo(b.personas)) };
+        const r = await e.guardarEquipo(b.personas, b.quitados.personas);
+        const nuevas = new Set(r.nuevas);
+        hayNuevas = nuevas.size > 0;
+        b = {
+          ...b,
+          personas: conIds(b.personas, r.ids).map((p) => (nuevas.has(p.id) ? { ...p, creadaAqui: true } : p)),
+          quitados: { ...b.quitados, personas: [] },
+        };
       });
       // Una persona sin franjas no genera huecos: es el fallo que mas deja la agenda vacia.
-      if (b.horarioTocado || nuevas) {
+      if (b.horarioTocado || hayNuevas) {
         enCurso = 'horario';
-        await correr('horario', () => e.guardarHorario(b.horario, b.personas.map((p) => p.dbId as string)));
+        await correr('horario', () => e.guardarHorario(
+          b.horario,
+          b.personas.map((p) => ({ id: p.dbId as string, reemplazar: !!p.creadaAqui })),
+        ));
       }
     } else if (b.horarioTocado) {
       enCurso = 'horario';
@@ -158,6 +174,14 @@ export async function prepararSalon(
         b = { ...b, citas: conIds(b.citas, r.creadas) };
       });
     }
+
+    // Lo ya guardado sale del borrador: una vuelta mas no tiene por que repetirlo.
+    b = {
+      ...b,
+      clientasGuardadas: b.clientasGuardadas + b.clientas.filter((c) => c.dbId).length,
+      clientas: b.clientas.filter((c) => !c.dbId),
+      citas: b.citas.filter((c) => !c.dbId),
+    };
 
     enCurso = 'enlace';
     await correr('enlace', async () => {

@@ -11,7 +11,10 @@ function escritura(sobre: Partial<EscrituraInicio> = {}): EscrituraInicio & { ll
     llamadas,
     guardarSalon: async () => { nota('salon'); },
     guardarServicios: async (f) => { nota('servicios'); return Object.fromEntries(f.map((s) => [s.nombre, `db-${s.nombre}`])); },
-    guardarEquipo: async (p) => { nota('equipo'); return Object.fromEntries(p.map((x) => [x.id, x.dbId ?? `db-${x.nombre}`])); },
+    guardarEquipo: async (p) => {
+      nota('equipo');
+      return { ids: Object.fromEntries(p.map((x) => [x.id, x.dbId ?? `db-${x.nombre}`])), nuevas: p.filter((x) => !x.dbId).map((x) => x.id) };
+    },
     guardarHorario: async () => { nota('horario'); },
     guardarClientas: async (c) => { nota('clientas'); return Object.fromEntries(c.map((x) => [x.id, `db-${x.nombre}`])); },
     guardarCitas: async (c) => { nota('citas'); return { creadas: Object.fromEntries(c.map((x) => [x.cita.id, `db-${x.cita.id}`])), descartadas: 0 }; },
@@ -87,6 +90,28 @@ Deno.test('volver a guardar sin tocar nada no pisa el horario de quien ya lo ten
   const b = { ...lleno(), horarioTocado: false, personas: [{ ...personaNueva('Ana', true), dbId: 'db-Ana' }] };
   await prepararSalon(b, e);
   assertEquals(e.llamadas.includes('horario'), false);
+});
+
+Deno.test('al cambiar el horario solo se reemplaza el de quien dio de alta Inicio', async () => {
+  let recibido: { id: string; reemplazar: boolean }[] = [];
+  const e = escritura({ guardarHorario: async (_s, p) => { recibido = p; } });
+  const b = { ...lleno(), personas: [{ ...personaNueva('Vieja'), dbId: 'db-Vieja' }, personaNueva('Nueva')] };
+  await prepararSalon(b, e);
+  assertEquals(recibido, [{ id: 'db-Vieja', reemplazar: false }, { id: 'db-Nueva', reemplazar: true }]);
+});
+
+Deno.test('lo quitado despues de guardar se avisa una vez y no se repite', async () => {
+  let quitados: string[] = [];
+  const e = escritura({ guardarServicios: async (_f, q) => { quitados = q; return {}; } });
+  const r = await prepararSalon({ ...lleno(), quitados: { servicios: ['s9'], personas: [] } }, e);
+  assertEquals(quitados, ['s9']);
+  assertEquals(r.borrador.quitados.servicios, []);
+});
+
+Deno.test('las clientas guardadas salen del borrador y se quedan en un numero', async () => {
+  const r = await prepararSalon({ ...lleno(), clientas: [clientaNueva({ nombre: 'Ana' })] }, escritura());
+  assertEquals(r.borrador.clientas, []);
+  assertEquals(r.borrador.clientasGuardadas, 1);
 });
 
 Deno.test('con una sola persona y un solo servicio la cita no tiene duda', () => {

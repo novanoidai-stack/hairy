@@ -23,6 +23,8 @@ export function borradorVacio(): Borrador {
     clientasModo: null,
     clientas: [],
     citas: [],
+    clientasGuardadas: 0,
+    quitados: { servicios: [], personas: [] },
     privacidadAceptada: false,
     actualizado: 0,
   };
@@ -51,6 +53,7 @@ export function sanearBorrador(valor: unknown): Borrador | null {
     servicios: Array.isArray(v.servicios) ? v.servicios : [],
     clientas: Array.isArray(v.clientas) ? v.clientas : [],
     citas: Array.isArray(v.citas) ? v.citas : [],
+    quitados: { ...base.quitados, ...(v.quitados ?? {}) },
     horario: Array.isArray(v.horario) && v.horario.length === 7 ? v.horario : base.horario,
   };
 }

@@ -29,6 +29,8 @@ export interface PersonaBorrador {
   esTitular: boolean;
   // Fila real, si ya existe. Sin esto, volver a guardar duplicaria la persona.
   dbId?: string;
+  // La ha dado de alta Inicio. A quien ya tenia su horario a mano no se le pisa nunca.
+  creadaAqui?: boolean;
 }
 
 // Un servicio se escribe en los tres tramos de siempre (activa, reposo, activa). Es lo
@@ -99,6 +101,11 @@ export interface Borrador {
   clientasModo: 'importar' | 'sin' | null;
   clientas: ClientaBorrador[];
   citas: CitaBorrador[];
+  // Ya estan en la tabla: se cuentan y salen del borrador, que no tiene por que seguir
+  // llevando datos personales de un sitio a otro.
+  clientasGuardadas: number;
+  // Filas de verdad que se han quitado de la lista despues de haberse guardado.
+  quitados: { servicios: string[]; personas: string[] };
   privacidadAceptada: boolean;
   actualizado: number;
 }
