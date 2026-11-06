@@ -984,9 +984,11 @@ export function CobroSheet(props: CobroSheetProps) {
     </>
   );
 
+  const sinNada = isWalkin && lineas.length === 0;
   const textoBoton = enviando
     ? 'Registrando…'
-    : totalCents > 0 ? `Cobrar ${formatEUR(totalCents, { decimales: 'auto' })} ${TEXTO_METODO[metodo]}` : 'Registrar';
+    : sinNada ? 'Elige qué vas a cobrar'
+      : totalCents > 0 ? `Cobrar ${formatEUR(totalCents, { decimales: 'auto' })} ${TEXTO_METODO[metodo]}` : 'Registrar';
 
   const pie = qrEnlace ? (
     <div style={{ textAlign: 'center' }}>
@@ -1026,7 +1028,7 @@ export function CobroSheet(props: CobroSheetProps) {
       {metodo === 'bizum' ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>Pide {formatEUR(totalCents)} al Bizum del salón.</div> : null}
       {error ? <div className="n-error-texto" role="alert" style={{ marginTop: 8 }}>{error}</div> : null}
       <div style={{ marginTop: 10 }}>
-        <Boton tipo="principal" grande ancho onClick={confirmar} disabled={enviando}>{textoBoton}</Boton>
+        <Boton tipo="principal" grande ancho onClick={confirmar} disabled={enviando || sinNada}>{textoBoton}</Boton>
       </div>
       {props.mode === 'cita' && props.citaIds.length === 1 ? (
         <div style={{ marginTop: 6, textAlign: 'center' }}>

@@ -10,16 +10,15 @@
 // ninguna vuelva a volcar mil filas de golpe.
 
 import type { ReactNode } from 'react';
+import '@/components/numeros/numeros.css';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
-import { useResponsive } from '@/lib/hooks/useResponsive';
 
 interface RegistroCardProps {
   titulo: string;
   descripcion?: string;
-  /** Icono en linea (SVG). Sin emojis: convencion del repo. */
-  icono: ReactNode;
-  /** Color de acento del icono. */
-  acento: string;
+  /** Ya no se pintan: la seccion no lleva icono. Se aceptan para no tocar a quien los pasa. */
+  icono?: ReactNode;
+  acento?: string;
   /** Accion a la derecha de la cabecera (exportar, anadir...). */
   accion?: ReactNode;
   /** Fila de filtros/busqueda bajo la cabecera. */
@@ -30,81 +29,25 @@ interface RegistroCardProps {
 export function RegistroCard({
   titulo,
   descripcion,
-  icono,
-  acento,
   accion,
   toolbar,
   children,
 }: RegistroCardProps) {
-  const { isMobile } = useResponsive();
+  // Una seccion mas de la pagina: sin caja ni icono en un cuadrado de color. El aire y la linea
+  // bastan, y el mismo aspecto vale para gastos, tickets, productos y auditoria.
   return (
-    <div>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: isMobile ? 10 : 12,
-          padding: isMobile ? '11px 13px' : '14px 18px',
-          borderRadius: '14px 14px 0 0',
-          background: T.bgCard,
-          border: `1px solid ${T.border}`,
-        }}
-      >
-        <div
-          style={{
-            width: isMobile ? 30 : 36,
-            height: isMobile ? 30 : 36,
-            borderRadius: 10,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: `${acento}18`,
-            color: acento,
-            flexShrink: 0,
-          }}
-        >
-          {icono}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: isMobile ? 13.5 : 14, fontWeight: 700, color: T.text }}>{titulo}</div>
-          {descripcion && (
-            <div style={{ fontSize: isMobile ? 10.5 : 11, color: T.textTer, marginTop: 1, lineHeight: 1.45 }}>
-              {descripcion}
-            </div>
-          )}
-        </div>
-        {accion && <div style={{ flexShrink: 0 }}>{accion}</div>}
+    <section className="n-seccion" style={{ width: '100%' }}>
+      <div className="n-seccion-cabeza">
+        <h2>{titulo}</h2>
+        {accion ? <span className="n-seccion-accion">{accion}</span> : null}
       </div>
-
-      <div
-        style={{
-          padding: isMobile ? 13 : 18,
-          borderRadius: '0 0 14px 14px',
-          background: T.bgCard,
-          border: `1px solid ${T.border}`,
-          borderTop: 'none',
-        }}
-      >
-        {toolbar && (
-          <div
-            style={{
-              display: 'flex',
-              gap: 8,
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              marginBottom: 14,
-            }}
-          >
-            {toolbar}
-          </div>
-        )}
-        {children}
-      </div>
-    </div>
+      {descripcion ? <p className="n-seccion-texto">{descripcion}</p> : null}
+      {toolbar ? <div style={{ marginBottom: 12 }}>{toolbar}</div> : null}
+      {children}
+    </section>
   );
 }
 
-/** Cargando / error / vacio: los tres estados que repetian las cinco secciones. */
 export function RegistroEstado({
   tipo,
   children,
