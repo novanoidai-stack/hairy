@@ -68,7 +68,7 @@ export const CSS_CLIENTES = `
 .mc-busca input:focus-visible { outline: none; }
 .mc-busca input::placeholder { color: var(--m-tinta-3); }
 .mc-busca kbd { font: inherit; font-size: 12px; color: var(--m-tinta-3); }
-.mc-filtros { flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 6px 16px 8px; overflow-x: auto; scrollbar-width: none; }
+.mc-filtros { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 6px 16px 8px; overflow-x: auto; scrollbar-width: none; }
 .mc-filtros::-webkit-scrollbar { display: none; }
 .mc-filtro { flex-shrink: 0; min-height: 32px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); white-space: nowrap; }
 .mc-filtro:hover { color: var(--m-tinta); }
@@ -197,6 +197,10 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-entrada-hoy { flex-shrink: 0; margin: 2px 16px 6px; padding: 10px 12px; width: calc(100% - 32px); display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 12px; background: var(--m-superficie); font-size: 15px; font-weight: 500; text-align: left; }
 .mc-entrada-hoy span { color: var(--m-acento); }
 @media (max-width: 767px) {
+  .mc-recordar { flex-wrap: wrap; padding: 10px 0; gap: 4px 12px; }
+  .mc-recordar-texto { flex-basis: 100%; }
+  .mc-recordar-texto span { white-space: normal; }
+  .mc-recordar-acciones { margin-left: auto; }
   .mc-contenido { padding: 16px 16px 112px; }
   .mc-hoy-titulo { font-size: 21px; }
   .mc-fila-etiqueta { flex-basis: 84px; }
@@ -210,7 +214,12 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-ficha-acciones { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .mc-ficha-rejilla { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 48px; align-items: start; }
 .mc-ficha-col { min-width: 0; }
-@media (max-width: 1279px) { .mc-ficha-rejilla { grid-template-columns: minmax(0, 1fr); } }
+/* En una columna las secciones se reordenan: las notas pesan mas que los mensajes. */
+@media (max-width: 1279px) {
+  .mc-ficha-rejilla { display: flex; flex-direction: column; }
+  .mc-ficha-col { display: contents; }
+  .mc-orden-1 { order: 1; } .mc-orden-2 { order: 2; } .mc-orden-3 { order: 3; } .mc-orden-4 { order: 4; } .mc-orden-5 { order: 5; }
+}
 .mc-volver { min-height: 44px; display: inline-flex; align-items: center; gap: 2px; color: var(--m-tinta-2); font-size: 15px; margin: -6px 0 6px -6px; }
 .mc-etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .mc-etiqueta-item { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 980px; background: var(--m-superficie); font-size: 13px; }

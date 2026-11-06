@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { withClientDataGate } from '@/components/PrivacyGateOverlay';
-import { Boton, Estilos, ProveedorTostadas, useTostada } from '@/components/clientes/kit.web';
+import { Boton, Estilos, Menu, ProveedorTostadas, useTostada } from '@/components/clientes/kit.web';
 import { DemoSpotlight } from '@/components/ui/DemoSpotlight';
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import { FichaCliente } from '@/components/clientes/ficha/FichaCliente.web';
@@ -75,7 +75,8 @@ function Pantalla() {
   useEffect(() => { if (negocioId) void qc.invalidateQueries({ queryKey: ['clientes', negocioId, 'cartera'] }); }, [refreshTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hoy = useMemo(() => new Date(), [cartera.dataUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
-  const clientes = useMemo(() => (cartera.data?.filas ?? []).map((f) => enriquecer(f, hoy)), [cartera.data, hoy]);
+  // Una ficha anonimizada ya no es nadie: sus citas y cobros siguen, pero aqui no hay nada que hacer.
+  const clientes = useMemo(() => (cartera.data?.filas ?? []).filter((f) => f.nombre !== 'Cliente anonimizado').map((f) => enriquecer(f, hoy)), [cartera.data, hoy]);
   const conteos = useMemo(() => contarFiltros(clientes), [clientes]);
   const cola = useMemo(() => construirRecordatorios(clientes, hoy, contactos.data ?? []), [clientes, hoy, contactos.data]);
   const totalCola = paraHoy(cola);
@@ -173,6 +174,16 @@ function Pantalla() {
               {!isMobile ? <Boton tipo="texto" onClick={() => setManual(true)}>Ayuda</Boton> : null}
               {!isMobile ? <Boton tipo="texto" onClick={() => setImportar(true)}>Traer clientas</Boton> : null}
               <Boton tipo={cliente ? 'secundario' : 'primario'} onClick={() => setNueva(true)}>{isMobile ? 'Nueva' : 'Nueva clienta'}</Boton>
+              {isMobile ? (
+                <Menu etiqueta="Más opciones">
+                  {(cerrar) => (
+                    <>
+                      <button type="button" role="menuitem" onClick={() => { cerrar(); setImportar(true); }}>Traer clientas</button>
+                      <button type="button" role="menuitem" onClick={() => { cerrar(); setManual(true); }}>Ayuda</button>
+                    </>
+                  )}
+                </Menu>
+              ) : null}
             </>
           )}
         />

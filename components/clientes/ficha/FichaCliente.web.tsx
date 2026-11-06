@@ -298,17 +298,17 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
 
           <SeccionColor negocioId={negocioId} clienteId={c.id} alergias={alergias} consienteIa={completo.data?.consiente_ia !== false} nombreProf={nombreProf} servicios={servicios} profesionales={profesionales} />
           <SeccionVisitas negocioId={negocioId} clienteId={c.id} servicios={servicios} profesionales={profesionales} />
+          <div className="mc-orden-3"><SeccionMensajes negocioId={negocioId} clienteId={c.id} telefono={c.telefono} puedeVerEnvios={puedeVerEnvios} contactos={contactos} /></div>
         </div>
 
         <div className="mc-ficha-col">
-          <SeccionNotas negocioId={negocioId} clienteId={c.id} notas={completo.data?.notas ?? ''} plantillas={config.data?.plantillasNota ?? []} verInternas={can(perfil, 'clientes.notas_internas')} />
-          <SeccionBonos negocioId={negocioId} clienteId={c.id} citasCompletadas={citasCompletadas} />
-          <SeccionFotos negocioId={negocioId} clienteId={c.id} publicarPermitido={fotoPermitida} />
-          <SeccionMensajes negocioId={negocioId} clienteId={c.id} telefono={c.telefono} puedeVerEnvios={puedeVerEnvios} contactos={contactos} />
+          <div className="mc-orden-1"><SeccionNotas negocioId={negocioId} clienteId={c.id} notas={completo.data?.notas ?? ''} plantillas={config.data?.plantillasNota ?? []} verInternas={can(perfil, 'clientes.notas_internas')} /></div>
+          <div className="mc-orden-2"><SeccionBonos negocioId={negocioId} clienteId={c.id} citasCompletadas={citasCompletadas} /></div>
+          <div className="mc-orden-2"><SeccionFotos negocioId={negocioId} clienteId={c.id} publicarPermitido={fotoPermitida} /></div>
           {completo.data ? (
             <>
-              <SeccionDatos negocioId={negocioId} cliente={completo.data} etiquetasSalon={[...new Set(cartera.flatMap((x) => x.etiquetas))]} profHabitual={profSuya} migrada={migrada} onEditar={() => setHoja('editar')} />
-              <SeccionPrivacidad negocioId={negocioId} cliente={completo.data} puedeExportar={puedeExportar} puedeSuprimir={puedeSuprimir} onSuprimir={() => setHoja('suprimir')} />
+              <div className="mc-orden-4"><SeccionDatos negocioId={negocioId} cliente={completo.data} etiquetasSalon={[...new Set(cartera.flatMap((x) => x.etiquetas))]} profHabitual={profSuya} migrada={migrada} onEditar={() => setHoja('editar')} /></div>
+              <div className="mc-orden-5"><SeccionPrivacidad negocioId={negocioId} cliente={completo.data} puedeExportar={puedeExportar} puedeSuprimir={puedeSuprimir} onSuprimir={() => setHoja('suprimir')} /></div>
             </>
           ) : null}
         </div>
