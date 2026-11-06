@@ -7,7 +7,12 @@ import {
 } from '@/lib/inicio/horario';
 import type { DiaHorario, SemanaHorario } from '@/lib/inicio/tipos';
 
-const ALTO_FILA = 15;
+// Toda la semana tiene que caber sin desplazar: sobre la rejilla el dedo pinta, no mueve la
+// pagina. En una pantalla baja las filas encogen.
+function altoDeFila(filas: number): number {
+  const alto = typeof window === 'undefined' ? 900 : window.innerHeight;
+  return Math.max(9, Math.min(15, Math.floor((alto - 340) / filas)));
+}
 
 function tramosDe(d: DiaHorario): [number, number][] {
   if (!d.abierto) return [];
@@ -22,6 +27,7 @@ function tramosDe(d: DiaHorario): [number, number][] {
 export function RejillaHorario({ semana, onCambio }: { semana: SemanaHorario; onCambio: (s: SemanaHorario) => void }) {
   const rango: Rango = useMemo(() => rangoDe(semana), [semana]);
   const filas = filasDe(rango);
+  const ALTO_FILA = useMemo(() => altoDeFila(filas), [filas]);
   const lienzo = useRef<HTMLDivElement>(null);
   const arrastre = useRef<{ desde: Celda; valor: boolean; base: SemanaHorario; ultima: string } | null>(null);
   const [previa, setPrevia] = useState<SemanaHorario | null>(null);

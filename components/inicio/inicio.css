@@ -77,6 +77,7 @@
 .i-lista { list-style: none; margin: 0; padding: 0; }
 .i-persona { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--m-linea); }
 .i-persona input { flex: 1; height: 48px; font-size: 17px; }
+.i-persona .i-telefono { flex: 0 0 132px; font-size: 15px; }
 .i-persona small { font-size: 13px; color: var(--m-tinta-3); }
 .i-iniciales { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--m-tinta); color: #fff !important; display: grid; place-items: center; font-size: 12px; font-weight: 600; letter-spacing: 0; }
 .i-quitar { width: 44px; height: 44px; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); border-radius: 8px; transition: color .15s var(--m-curva); }
@@ -247,6 +248,9 @@
   .i-srv .i-quitar { grid-column: 5; }
   .i-horario { --hora: 24px; }
   .i-tramos label { min-height: 44px; }
+  /* Por debajo de 16 px, iOS acerca la pagina al enfocar y se pierde el contexto. */
+  .i-srv-num input, .i-tramos input, .i-cita select, .i-persona .i-telefono { font-size: 16px; }
+  .i-srv-num input { width: 40px; }
   .i-panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; box-shadow: var(--m-flota); max-width: none; max-height: 72vh; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); animation-name: iHoja; }
   @keyframes iHoja { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   .i-pastilla { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }

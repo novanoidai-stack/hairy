@@ -34,6 +34,8 @@ export function ListaInicio() {
   const [abierto, setAbierto] = useState(false);
   const [recien, setRecien] = useState(false);
   const [compartidoAqui, setCompartidoAqui] = useState(false);
+  // Pedida a proposito desde Ayuda o Ajustes: sale aunque el salon sea anterior a Inicio.
+  const [pedida, setPedida] = useState(false);
   const ultimaLectura = useRef(0);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export function ListaInicio() {
       if (TABLAS.has(t)) setTimeout(() => { void leer(); }, 900);
     });
     const alVolver = () => { if (document.visibilityState === 'visible') void leer(); };
-    const abrir = () => { void leer(true); setAbierto(true); };
+    const abrir = () => { void leer(true); setPedida(true); setAbierto(true); };
     document.addEventListener('visibilitychange', alVolver);
     window.addEventListener(ABRIR_LISTA_EVENT, abrir);
     return () => {
@@ -94,11 +96,14 @@ export function ListaInicio() {
   }, [perfil, leer]);
 
   // Enlace antiguo de Ajustes para reabrir la lista.
-  useEffect(() => { if (onboarding === '1') setAbierto(true); }, [onboarding]);
+  useEffect(() => {
+    if (onboarding === '1') { setPedida(true); setAbierto(true); }
+  }, [onboarding]);
 
-  if (!perfil || !hechos || hechos.inicio.listaCerrada) return null;
+  if (!perfil || !hechos) return null;
+  if (hechos.inicio.listaCerrada && !pedida) return null;
   // Un salon que ya trabajaba antes de Inicio no se encuentra de golpe una lista nueva.
-  if (!hechos.inicio.estado && nucleoListo(hechos)) return null;
+  if (!hechos.inicio.estado && nucleoListo(hechos) && !pedida) return null;
   if (pathname !== '/') return null;
 
   const puerto = () => crearPuertoReal({ cliente: supabaseTipado, negocioId: perfil.negocioId, usuarioId: perfil.id });

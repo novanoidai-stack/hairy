@@ -12,8 +12,6 @@ export const manualInformes: ManualContent = {
     {
       titulo: 'Elegir el periodo',
       texto: 'Los botones de arriba a la derecha ("Hoy", "Semana", "Mes", "3 Meses" y "Anual") cambian el rango: los KPIs y las gráficas se recalculan sobre él. El eje de tiempo de las gráficas se ajusta solo. Liquidaciones trabaja por meses con su propio selector, y fidelización usa 13 meses de historial para cubrir el ciclo de visitas.',
-      captura: '/manuals/informes/kpis.png',
-      highlight: { top: '11%', left: '57%', width: '40%', height: '5%' },
     },
     {
       titulo: 'Ingresos estimados y cobrado real',

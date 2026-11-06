@@ -82,6 +82,7 @@ function useArranque(soloPaso: PasoId | null): Arranque {
         cliente: supabaseTipado,
         negocioId: p.negocio_id,
         usuarioId: p.id,
+        rol: p.role,
         nombreSalonActual: p.nombre_negocio,
         alCambiarPerfil: invalidateAuthCache,
         zonaNavegador: Intl.DateTimeFormat().resolvedOptions().timeZone,

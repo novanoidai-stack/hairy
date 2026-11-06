@@ -8,7 +8,6 @@ export const manualResenas: ManualContent = {
     {
       titulo: 'De dónde salen',
       texto: 'Las reseñas las deja el cliente desde el portal público tras su cita (o desde el enlace que le llega por WhatsApp). Aparecen aquí automáticamente, sin nada que hacer.',
-      captura: '/manuals/resenas/lista.png',
     },
     {
       titulo: 'Qué valora cada reseña',
@@ -17,8 +16,6 @@ export const manualResenas: ManualContent = {
     {
       titulo: 'Filtrar y buscar',
       texto: 'Acota por "Fueguitos" (de 5 a 1), por "Periodo" (Todo, 7, 30 o 90 días) y por "Tipo" ("Con Mecha" o "Con comentario"). Arriba del todo hay un buscador por comentario, sugerencia o nombre.',
-      captura: '/manuals/resenas/filtros.png',
-      highlight: { top: '28%', left: '23%', width: '68%', height: '8%' },
     },
     {
       titulo: 'Qué mejorar',

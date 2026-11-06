@@ -8,20 +8,14 @@ export const manualEquipo: ManualContent = {
     {
       titulo: 'Añadir un profesional',
       texto: 'El botón "Añadir profesional", arriba a la derecha, abre "Nuevo profesional": nombre, categoría (Auxiliar, Oficial, Oficial Mayor, Estilista Senior o Dirección), especialidades, porcentaje de comisión y color de agenda. El teléfono y el email se rellenan después editando su ficha. Cada profesional activo aparece luego en la Agenda con su propia columna.',
-      captura: '/manuals/equipo/tarjetas.png',
-      highlight: { top: '11%', left: '84%', width: '15%', height: '7%' },
     },
     {
       titulo: 'Tres vistas: Fichas, Rendimiento y Control horario',
       texto: 'Arriba hay tres pestañas. "Fichas" es el listado de personas y su configuración. "Rendimiento" es el ranking del equipo del periodo (dinero, servicios, horas o reposo aprovechado) y los objetivos con bonus. "Control horario" es el registro de jornada de todo el salón. Antes las dos últimas estaban escondidas dentro de "Mi jornada"; ahora esa página es solo la tuya y todo lo del equipo vive aquí. Solo las ve quien puede gestionar el equipo.',
-      captura: '/manuals/equipo/horarios.png',
-      highlight: { top: '27%', left: '33%', width: '64%', height: '70%' },
     },
     {
       titulo: 'Dos horarios que no son lo mismo',
       texto: 'El horario de APERTURA del salón se cambia en Configuración › Horarios. El horario de TRABAJO de cada persona se cambia en Equipo: abre su nombre y entra en la pestaña "Horario semanal". Cada día muestra sus turnos en una fila; al pulsarlo puedes editar entrada, salida y pausa. Si se sale de la apertura del salón, Mecha te avisa.',
-      captura: '/manuals/equipo/horarios.png',
-      highlight: { top: '27%', left: '33%', width: '64%', height: '70%' },
     },
     {
       titulo: 'Bloqueos y ausencias',

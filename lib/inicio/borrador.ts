@@ -7,7 +7,7 @@
 
 import { semanaPorDefecto } from './horario';
 import { salonVacio } from './salon';
-import type { Borrador, PasoId } from './tipos';
+import type { Borrador } from './tipos';
 
 export function borradorVacio(): Borrador {
   return {
@@ -99,8 +99,4 @@ export function elegirBorrador(local: Borrador | null, remoto: Borrador | null):
     return { ...remoto, clientas: local.clientas, citas: local.citas };
   }
   return local;
-}
-
-export function conPaso(b: Borrador, paso: PasoId): Borrador {
-  return { ...b, paso };
 }

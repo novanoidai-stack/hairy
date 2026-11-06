@@ -7,6 +7,7 @@ import { cartaDe } from './plantillas';
 import { clientaNueva, personaNueva, servicioNuevo } from './lectura';
 import { semanaPorDefecto } from './horario';
 import { leerHechos, leerConfigInicio } from './hechos';
+import { borradorDelSalon, elegirInicial, nombreDePila } from './cargar';
 import { calcularFalta, nucleoListo } from './falta';
 import type { Borrador } from './tipos';
 
@@ -307,4 +308,49 @@ Deno.test('si las tablas no contestan no se concluye que el salon esta vacio', a
     return { select: () => ({ eq: () => Promise.resolve({ data: null, error: { message: 'caida' } }) }) };
   } };
   await assertRejects(() => leerHechos(roto, N, U));
+});
+
+Deno.test('un salon a medias ve lo que ya tiene y guardarlo no lo duplica', async () => {
+  const bd = crearBdFalsa({ rpc: { acceso_salon_estado: () => ({ modo: 'individual' }) } });
+  bd.sembrar('negocio_config', { negocio_id: N, config: { nombre: 'Salón Viejo', direccion: 'Sol 1' } });
+  bd.sembrar('categorias_servicio', { negocio_id: N, nombre: 'Color', color: 'primary' });
+  const categoria = bd.filas('categorias_servicio')[0].id;
+  bd.sembrar('servicios', { negocio_id: N, nombre: 'Tinte', precio: 30, duracion_activa_min: 25, duracion_espera_min: 35, duracion_activa_extra_min: 15, categoria: 'Color', categoria_id: categoria, activo: true });
+  bd.sembrar('profesionales', { negocio_id: N, nombre: 'Ana', profile_id: U, activo: true });
+  bd.sembrar('negocio_horarios', { negocio_id: N, dia_semana: 0, abierto: true, apertura: '10:00', cierre: '19:00' });
+  const h = await leerHechos(bd.cliente, N, U);
+  const b = await borradorDelSalon(bd.cliente, N, { id: U, nombre: 'Ana', phone: '600111222' }, h);
+
+  assertEquals(b.salon.nombre, 'Salón Viejo');
+  assertEquals(b.salon.telefono, '+34600111222');
+  assertEquals(b.origenServicios, 'existente');
+  assertEquals([b.servicios[0].minutos, b.servicios[0].reposo], [75, 35]);
+  assertEquals(b.personas[0].esTitular, true);
+  assertEquals(b.horario[0].apertura, '10:00');
+
+  const r = await prepararSalon(b, puerto(bd));
+  assertEquals(r.fallo, null);
+  assertEquals(bd.filas('servicios').length, 1);
+  assertEquals(bd.filas('profesionales').length, 1);
+  assertEquals(bd.peticiones.some((x) => x.tabla === 'servicios' && x.op !== 'select'), false, 'lo que no cambia no se escribe');
+});
+
+Deno.test('un paso suelto parte de lo guardado, no de un borrador viejo', () => {
+  const desdeSalon = { ...borradorVacio(), salon: salon('De verdad') };
+  const viejo = { ...borradorVacio(), salon: salon('Viejo'), actualizado: 9 };
+  assertEquals(elegirInicial(N, desdeSalon, viejo, null, 'clientas').borrador.salon.nombre, 'De verdad');
+  assertEquals(elegirInicial(N, desdeSalon, viejo, null, 'clientas').borrador.paso, 'clientas');
+  assertEquals(elegirInicial(N, desdeSalon, viejo, null, null).borrador.salon.nombre, 'Viejo');
+  assertEquals(elegirInicial(N, desdeSalon, null, null, null).vuelve, false);
+});
+
+Deno.test('el saludo usa el nombre de pila', () => {
+  assertEquals(nombreDePila('Ana María López'), 'Ana');
+  assertEquals(nombreDePila(null), '');
+});
+
+Deno.test('quien da de alta siendo admin no queda como propietario', async () => {
+  const bd = crearBdFalsa();
+  await puerto(bd, { rol: 'admin' }).guardarEquipo([personaNueva('Sara', true)], []);
+  assertEquals(bd.filas('profesionales')[0].rol_acceso, 'admin');
 });

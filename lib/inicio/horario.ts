@@ -205,9 +205,6 @@ export function resumenSemana(semana: SemanaHorario): string {
     .join(' · ');
 }
 
-export const hayAlgunDiaAbierto = (semana: SemanaHorario) =>
-  semana.some((d) => d.abierto && d.apertura && d.cierre);
-
 // --- Las dos tablas ---------------------------------------------------------
 
 export interface FilaNegocioHorario {

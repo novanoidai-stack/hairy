@@ -468,7 +468,7 @@ function FilaClienta({ c, onCambio, onQuitar }: { c: ClientaBorrador; onCambio: 
         type="tel"
         aria-label={`Teléfono de ${c.nombre}`}
         placeholder="Sin teléfono"
-        style={{ flex: '0 0 124px', fontSize: 15 }}
+        className="i-telefono"
         value={telefonoLegible(c.telefono)}
         onChange={(e) => onCambio({ ...c, telefono: e.target.value })}
       />

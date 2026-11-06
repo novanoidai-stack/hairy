@@ -23,6 +23,8 @@ export interface OpcionesPuerto {
   cliente: Cliente;
   negocioId: string;
   usuarioId: string;
+  // Quien da de alta el salon puede ser un admin: su ficha no debe decir propietario.
+  rol?: string;
   nombreSalonActual?: string;
   alCambiarPerfil?: () => void;
   // Zona del navegador. Se inyecta para que el modulo no dependa de Intl en los tests.
@@ -317,7 +319,7 @@ export function crearPuertoReal(o: OpcionesPuerto): PuertoInicio {
         // La ficha del dueno se une a su cuenta: sin esto no se reconoce en su propia
         // agenda y en el modo compartido aparece como una persona mas del equipo.
         ...(p.esTitular
-          ? { profile_id: o.usuarioId, rol_acceso: 'owner', categoria: 'direccion' }
+          ? { profile_id: o.usuarioId, rol_acceso: o.rol === 'admin' ? 'admin' : 'owner', categoria: 'direccion' }
           : { categoria: 'oficial' }),
       }))).select('id, nombre');
       if (error) throw error;
