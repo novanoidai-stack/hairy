@@ -1,0 +1,19 @@
+/* Comisiones del equipo. Lo que se debe arriba, y lo demas a un gesto. */
+.c-periodo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.c-pasos { display: inline-flex; align-items: center; gap: 2px; }
+.c-pasos-texto { min-width: 170px; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: -.014em; }
+.c-fechas { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px; }
+.c-fechas .n-campo { margin-bottom: 0; }
+.c-importe { display: block; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.c-tramo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 44px; gap: 8px; align-items: end; margin-bottom: 8px; }
+.c-tramo .n-campo { margin-bottom: 0; }
+.c-frase { margin: 16px 0; font-size: 17px; line-height: 1.4; letter-spacing: -.014em; }
+.c-cuota { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 12px; font-size: 13px; color: var(--m-tinta-2); }
+.c-legal { margin: 0 0 10px; max-width: 70ch; font-size: 13px; color: var(--m-tinta-2); }
+.c-pie { display: flex; gap: 8px; flex-wrap: wrap; }
+.c-aviso { margin-bottom: 18px; }
+@media (max-width: 767px) {
+  .c-pasos { width: 100%; justify-content: space-between; }
+  .c-pasos-texto { min-width: 0; }
+  .c-tramo { grid-template-columns: repeat(2, minmax(0, 1fr)) 44px; }
+}
