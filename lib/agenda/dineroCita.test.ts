@@ -99,7 +99,7 @@ Deno.test('si no hay agenda cargada se cobra la que hay', () => {
 Deno.test('resumen de una cita con todo', () => {
   assertEquals(
     resumenCobro([{ servicioCents: 4500, extrasCents: 500, productosCents: 1000, senalCents: 1000 }]),
-    { pendienteCents: 3500, senalCents: 1000, extrasCents: 500, productosCents: 1000, totalCents: 5000 },
+    { pendienteCents: 3500, senalCents: 1000, extrasCents: 500, productosCents: 1000, totalCents: 5000, brutoCents: 6000 },
   );
 });
 
@@ -107,6 +107,7 @@ Deno.test('una senal mayor que el servicio no deja negativo', () => {
   const r = resumenCobro([{ servicioCents: 2000, senalCents: 3000 }]);
   assertEquals(r.pendienteCents, 0);
   assertEquals(r.totalCents, 0);
+  assertEquals(r.brutoCents, 2000);
 });
 
 Deno.test('la senal que sobra en una cita no rebaja la siguiente', () => {

@@ -442,7 +442,7 @@ export function Inspector(props: PropsInspector) {
   const fechaLarga = inicio.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
   const fechaTxt = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1);
   const total = totalMin(tiemposDeCita(cita));
-  const precio = resumen && !cita.cobrada ? fmtEuros(resumen.totalCents + resumen.senalCents) : null;
+  const precio = resumen && !cita.cobrada ? fmtEuros(resumen.brutoCents) : null;
   const detalles = [
     reconocimiento?.nivel ? `${reconocimiento.nivel.nombre}${reconocimiento.nivel.visitas ? ` · ${reconocimiento.nivel.visitas} visitas` : ''}` : null,
     reconocimiento?.riesgo?.nivel === 'alto' ? 'Riesgo alto de no venir' : reconocimiento?.riesgo?.nivel === 'medio' ? 'Riesgo medio de no venir' : null,

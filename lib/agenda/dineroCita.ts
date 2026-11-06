@@ -100,8 +100,10 @@ export interface ResumenCobro {
   senalCents: number;
   extrasCents: number;
   productosCents: number;
-  /** Lo que se le dice a la clienta. */
+  /** Lo que queda por pagar. */
   totalCents: number;
+  /** Lo que vale todo, sin descontar la señal. */
+  brutoCents: number;
 }
 
 /**
@@ -114,6 +116,7 @@ export function resumenCobro(lineas: LineaResumen[]): ResumenCobro {
   let extrasCents = 0;
   let productosCents = 0;
   let totalCents = 0;
+  let brutoCents = 0;
   for (const l of lineas) {
     const extras = l.extrasCents ?? 0;
     const productos = l.productosCents ?? 0;
@@ -123,8 +126,9 @@ export function resumenCobro(lineas: LineaResumen[]): ResumenCobro {
     extrasCents += extras;
     productosCents += productos;
     totalCents += Math.max(0, l.servicioCents + extras + productos - senal);
+    brutoCents += l.servicioCents + extras + productos;
   }
-  return { pendienteCents, senalCents, extrasCents, productosCents, totalCents };
+  return { pendienteCents, senalCents, extrasCents, productosCents, totalCents, brutoCents };
 }
 
 export const aCents = (euros: number | string | null | undefined): number =>
