@@ -279,9 +279,8 @@ export function ModalTecnificarCatalogo({
           maxWidth: paso === 'revision' ? 860 : 540,
           maxHeight: '90vh',
           backgroundColor: T.bgCard,
-          borderRadius: 20,
-          border: `1px solid ${T.borderHi}`,
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+          borderRadius: 18,
+          boxShadow: '0 8px 30px rgba(0,0,0,.12)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -295,32 +294,14 @@ export function ModalTecnificarCatalogo({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'linear-gradient(180deg, rgba(216,58,0,0.04) 0%, transparent 100%)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: 'linear-gradient(135deg, #D83A00 0%, #ff7043 100%)',
-                color: '#fff',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: 18,
-                boxShadow: '0 4px 12px rgba(216,58,0, 0.25)',
-              }}
-            >
-              ⚡
-            </div>
-            <div>
-              <h2 style={{ margin: 0, fontSize: isMobile ? 16 : 18, fontWeight: 700, color: T.text }}>
-                Técnificador de Catálogo con IA
-              </h2>
-              <div style={{ fontSize: 12, color: T.textSecondary, marginTop: 2 }}>
-                Fases activas, tiempos de reposo químico y recursos físicos
-              </div>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600, letterSpacing: '-.015em', color: T.text }}>
+              Completar tiempos de reposo
+            </h2>
+            <div style={{ fontSize: 13, color: T.textSecondary, marginTop: 2 }}>
+              Propone las fases, el reposo y el puesto de cada servicio. Tú decides qué se aplica.
             </div>
           </div>
           <IconBtn icon="x" size={32} onClick={onClose} title="Cerrar" />
@@ -353,8 +334,7 @@ export function ModalTecnificarCatalogo({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               <div
                 style={{
-                  background: 'rgba(216,58,0, 0.05)',
-                  border: '1px solid rgba(216,58,0, 0.15)',
+                  background: T.bgCardHi,
                   borderRadius: 14,
                   padding: 18,
                   fontSize: 13,
@@ -362,14 +342,8 @@ export function ModalTecnificarCatalogo({
                   color: T.text,
                 }}
               >
-                <div style={{ fontWeight: 700, marginBottom: 6, color: '#B53000', fontSize: 14 }}>
-                  ¿Por qué es crucial para la rentabilidad de tu salón?
-                </div>
-                <div>
-                  En peluquería, un servicio de color (tinte, mechas, balayage) tiene una fase de <b>reposo químico</b>{' '}
-                  en la que el estilista queda libre. Al declarar los minutos exactos de aplicación vs. reposo, Mecha
-                  puede <b>doblar citas</b> y encajar cortes express en los huecos muertos sin solapes.
-                </div>
+                Un tinte tiene una fase de reposo en la que quedas libre. Con los minutos de cada fase, en ese
+                hueco cabe otra cita.
                 <div style={{ marginTop: 10, fontSize: 12, color: T.textSecondary }}>
                   💡 <i>Un salón medio desbloquea hasta <b>334 €/mes</b> de margen adicional aprovechando solo el 25% de sus reposos.</i>
                 </div>
@@ -391,10 +365,10 @@ export function ModalTecnificarCatalogo({
                     background: T.bgCard,
                   }}
                 >
-                  <div style={{ fontSize: 11, color: T.textSecondary, textTransform: 'uppercase', fontWeight: 600 }}>
+                  <div style={{ fontSize: 11, color: T.textSecondary, fontWeight: 600 }}>
                     Servicios en catálogo
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: T.text, marginTop: 4 }}>
+                  <div style={{ fontSize: 24, fontWeight: 600, color: T.text, marginTop: 4 }}>
                     {servicios.length}
                   </div>
                 </div>
@@ -407,10 +381,10 @@ export function ModalTecnificarCatalogo({
                     background: sinReposoCount > 0 ? 'rgba(245, 158, 11, 0.05)' : T.bgCard,
                   }}
                 >
-                  <div style={{ fontSize: 11, color: sinReposoCount > 0 ? '#d97706' : T.textSecondary, textTransform: 'uppercase', fontWeight: 600 }}>
+                  <div style={{ fontSize: 11, color: sinReposoCount > 0 ? T.warning : T.textSecondary, fontWeight: 600 }}>
                     Sin reposo configurado
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: sinReposoCount > 0 ? '#b45309' : '#16a34a', marginTop: 4 }}>
+                  <div style={{ fontSize: 24, fontWeight: 600, color: sinReposoCount > 0 ? T.warning : T.success, marginTop: 4 }}>
                     {sinReposoCount}
                   </div>
                 </div>
@@ -438,7 +412,7 @@ export function ModalTecnificarCatalogo({
                   onClick={() => handleIniciarAnalisis()}
                   disabled={loading || servicios.length === 0}
                 >
-                  ✨ Analizar Catálogo ({incluirTodos ? servicios.length : sinReposoCount} servicios)
+                  Revisar {incluirTodos ? servicios.length : sinReposoCount} servicios
                 </Btn>
               </div>
             </div>
@@ -449,21 +423,21 @@ export function ModalTecnificarCatalogo({
             <div style={{ textAlign: 'center', padding: '40px 20px' }}>
               <div
                 style={{
-                  width: 50,
-                  height: 50,
-                  borderRadius: 25,
-                  border: '4px solid rgba(216,58,0, 0.15)',
-                  borderTopColor: '#D83A00',
+                  width: 22,
+                  height: 22,
+                  borderRadius: '50%',
+                  border: '2px solid rgba(0,0,0,.1)',
+                  borderTopColor: T.text,
                   animation: 'spin 1s linear infinite',
                   margin: '0 auto 20px',
                 }}
               />
               <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
               <div style={{ fontSize: 16, fontWeight: 700, color: T.text, marginBottom: 8 }}>
-                Analizando servicios y química de color...
+                Revisando tus servicios…
               </div>
               <div style={{ fontSize: 13, color: T.textSecondary, maxWidth: 400, margin: '0 auto' }}>
-                La IA está deduciendo la duración de aplicación, tiempo de reposo y lavacabezas según las fórmulas y prácticas estándar de peluquería.
+                Buscando la aplicación, el reposo y el lavacabezas de cada uno.
               </div>
             </div>
           )}
@@ -479,7 +453,7 @@ export function ModalTecnificarCatalogo({
                   flexWrap: 'wrap',
                   gap: 10,
                   padding: '10px 14px',
-                  backgroundColor: 'rgba(216,58,0, 0.04)',
+                  backgroundColor: T.bgCardHi,
                   borderRadius: 12,
                   border: `1px solid ${T.border}`,
                 }}
@@ -493,7 +467,7 @@ export function ModalTecnificarCatalogo({
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: '#D83A00',
+                      color: T.primaryHi,
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -529,7 +503,7 @@ export function ModalTecnificarCatalogo({
                       style={{
                         padding: 14,
                         borderRadius: 14,
-                        border: `1px solid ${prop.seleccionada ? 'rgba(216,58,0,0.3)' : T.border}`,
+                        border: `1px solid ${prop.seleccionada ? T.primary : T.border}`,
                         backgroundColor: prop.seleccionada ? 'rgba(255,255,255,1)' : 'rgba(250,250,250,0.6)',
                         transition: 'all 0.15s ease',
                       }}
@@ -561,15 +535,15 @@ export function ModalTecnificarCatalogo({
                                       : 'rgba(156, 163, 175, 0.15)',
                                   color:
                                     prop.confianza === 'alta'
-                                      ? '#059669'
+                                      ? T.success
                                       : prop.confianza === 'media'
-                                      ? '#d97706'
+                                      ? T.warning
                                       : '#4b5563',
                                 }}
                               >
                                 Confianza {prop.confianza}
                               </span>
-                              <span style={{ fontSize: 12, fontWeight: 700, color: '#D83A00' }}>
+                              <span style={{ fontSize: 12, fontWeight: 700, color: T.primaryHi }}>
                                 Total: {durTotal} min
                               </span>
                             </div>
@@ -592,7 +566,7 @@ export function ModalTecnificarCatalogo({
                             }}
                           >
                             <div>
-                              <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3, textTransform: 'uppercase' }}>
+                              <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3 }}>
                                 ACTIVA (MIN)
                               </div>
                               <input
@@ -617,7 +591,7 @@ export function ModalTecnificarCatalogo({
                             </div>
 
                             <div>
-                              <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3, textTransform: 'uppercase' }}>
+                              <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3 }}>
                                 REPOSO (MIN)
                               </div>
                               <input
@@ -644,7 +618,7 @@ export function ModalTecnificarCatalogo({
                             </div>
 
                             <div>
-                              <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3, textTransform: 'uppercase' }}>
+                              <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3 }}>
                                 RECURSO FÍSICO
                               </div>
                               <select
@@ -674,7 +648,7 @@ export function ModalTecnificarCatalogo({
 
                             {prop.recurso_tipo && (
                               <div>
-                                <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3, textTransform: 'uppercase' }}>
+                                <div style={{ fontSize: 10, fontWeight: 600, color: T.textTertiary, marginBottom: 3 }}>
                                   FASE RECURSO
                                 </div>
                                 <select
@@ -871,26 +845,11 @@ export function ModalTecnificarCatalogo({
           {/* PASO 4: EXITO */}
           {paso === 'exito' && (
             <div style={{ textAlign: 'center', padding: '30px 10px' }}>
-              <div
-                style={{
-                  width: 54,
-                  height: 54,
-                  borderRadius: 27,
-                  backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                  color: '#059669',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 26,
-                  margin: '0 auto 16px',
-                }}
-              >
-                ✓
-              </div>
               <h3 style={{ fontSize: 18, fontWeight: 700, color: T.text, margin: '0 0 8px' }}>
-                ¡Catálogo técnificado con éxito!
+                Tiempos guardados
               </h3>
               <p style={{ fontSize: 13, color: T.textSecondary, maxWidth: 420, margin: '0 auto 24px', lineHeight: 1.5 }}>
-                Se han actualizado <b>{aplicadosCount} servicios</b> con sus fases activas, tiempos de reposo químico y recursos asignados. La agenda ya puede doblar citas durante los reposos.
+                Se han actualizado <b>{aplicadosCount} servicios</b> con sus fases activas, tiempos de reposo y recursos asignados. La agenda ya puede doblar citas durante los reposos.
               </p>
               <Btn variant="primary" onClick={onClose}>
                 Volver a Servicios
