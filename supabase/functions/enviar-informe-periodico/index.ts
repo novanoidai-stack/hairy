@@ -39,7 +39,7 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
 
 const ESTADOS_ACTIVOS = new Set(['pendiente', 'confirmada', 'completada']);
-const COMISION_PCT_POR_DEFECTO = 30;
+const COMISION_PCT_POR_DEFECTO = 15;
 const MESES_HISTORICO = 13;
 const TOPE_HISTORICO = 20000;
 const DIAS_SEMANA = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
@@ -392,7 +392,7 @@ Deno.serve(async (req) => {
   let enviados = 0; let fallidos = 0;
   for (const dest of pendientes) {
     try {
-      const [citasRes, cobrosRes, gastosRes, srvRes, profRes, cltRes, histRes] = await Promise.all([
+      const [citasRes, cobrosRes, gastosRes, srvRes, profRes, cltRes, histRes, cfgRes, fiscalRes] = await Promise.all([
         admin.from('citas').select('id, inicio, fin, fin_activa, fin_espera, estado, profesional_id, servicio_id, cliente_id')
           .eq('negocio_id', dest.negocio_id).gte('inicio', rango.desde).lte('inicio', rango.hasta),
         admin.from('cobros').select('total_cents, propina_cents, profesional_id')
@@ -406,6 +406,8 @@ Deno.serve(async (req) => {
         admin.from('citas').select('cliente_id, inicio, servicio_id')
           .eq('negocio_id', dest.negocio_id).eq('estado', 'completada').not('cliente_id', 'is', null)
           .gte('inicio', trecemesesAtras.toISOString()).order('inicio', { ascending: true }).limit(TOPE_HISTORICO),
+        admin.from('negocio_config').select('config').eq('negocio_id', dest.negocio_id).maybeSingle(),
+        admin.from('config_fiscal').select('tipo_iva_defecto').eq('negocio_id', dest.negocio_id).maybeSingle(),
       ]);
 
       const citas = (citasRes.data ?? []) as CitaRow[];
@@ -428,7 +430,12 @@ Deno.serve(async (req) => {
 
       // -- Ingresos --
       const totalIngresos = activas.reduce((s, c) => s + (srvMap.get(c.servicio_id ?? '')?.precio || 0), 0);
-      const totalCobrado = cobros.reduce((s: number, c: { total_cents: number | null }) => s + (c.total_cents || 0), 0) / 100;
+      // Misma cuenta que Informes: lo vendido, sin propinas.
+      const totalCobrado = cobros.reduce(
+        (s: number, c: { total_cents: number | null; propina_cents: number | null }) =>
+          s + (c.total_cents || 0) - (c.propina_cents || 0),
+        0,
+      ) / 100;
       const hayCobros = cobros.length > 0;
       const totalGastos = gastos.reduce((s: number, g: { importe_cents: number | null }) => s + (g.importe_cents || 0), 0) / 100;
       const ingresosReal = hayCobros ? totalCobrado : totalIngresos;
@@ -568,6 +575,8 @@ Deno.serve(async (req) => {
 
       // -- Comisiones: mismo motor que la app (modelo "configurado": % de ficha, con
       // COMISION_PCT_POR_DEFECTO como respaldo si el profesional no tiene el suyo). --
+      const cfgSalon = (cfgRes.data?.config ?? {}) as { comisionBase?: number; comisionBaseImporte?: string };
+      const pctSalon = Number(cfgSalon.comisionBase ?? COMISION_PCT_POR_DEFECTO);
       const facturacionPorProf = [...profsActivos].map((p: { id: string; nombre: string; comision_pct: number | null }) => {
         const profCobros = cobros.filter((c: { profesional_id: string | null }) => c.profesional_id === p.id);
         const real = profCobros.length > 0;
@@ -584,10 +593,13 @@ Deno.serve(async (req) => {
       }).sort((a, b) => b.ingresos - a.ingresos);
 
       const lineasComision = facturacionPorProf.map(p => ({
-        nombre: p.nombre, facturacion: p.ingresos, porcentaje: p.pctConfigurado ?? COMISION_PCT_POR_DEFECTO,
+        nombre: p.nombre, facturacion: p.ingresos, porcentaje: p.pctConfigurado ?? pctSalon,
       }));
       const comisionCalculo = calcularComisiones(lineasComision, {
-        modelo: 'plano', ivaIncluido: true, propinasComisionables: false,
+        modelo: 'plano',
+        ivaIncluido: (cfgSalon.comisionBaseImporte ?? 'neto') === 'neto',
+        ivaPct: Number(fiscalRes.data?.tipo_iva_defecto ?? 21),
+        propinasComisionables: false,
         calcularCosteEmpresa: true, gastosFijosSalon: totalGastos,
       });
 
