@@ -98,6 +98,8 @@ export interface EntradaRango {
   turnos?: { hora_inicio?: string | null; hora_fin?: string | null }[];
   citas?: { inicio: string; fin: string }[];
   respaldo?: RangoDia;
+  /** `showOutsideHours`: las 24 horas, para poder crear citas excepcionales. */
+  mostrarFueraDeHorario?: boolean;
 }
 
 /**
@@ -109,6 +111,7 @@ export interface EntradaRango {
  * turnos del equipo y, por encima de todo, las citas, que nunca se quedan fuera.
  */
 export function rangoDelDia(e: EntradaRango): RangoDia {
+  if (e.mostrarFueraDeHorario) return { iniMin: 0, finMin: DIA_MIN };
   const respaldo = e.respaldo ?? RANGO_RESPALDO;
   let ini: number | null = null;
   let fin: number | null = null;
@@ -157,28 +160,32 @@ export function moverPeriodo(fecha: Date, vista: VistaPeriodo, dir: -1 | 1): Dat
   return d;
 }
 
-/** Lunes de la semana de esa fecha, a las 00:00. */
-export function inicioSemana(fecha: Date): Date {
+/** Primer dia de la semana de esa fecha, a las 00:00. 1 = lunes, 0 = domingo. */
+export function inicioSemana(fecha: Date, primerDia: 0 | 1 = 1): Date {
   const d = new Date(fecha);
-  const dia = d.getDay();
-  d.setDate(d.getDate() + (dia === 0 ? -6 : 1 - dia));
+  d.setDate(d.getDate() - ((d.getDay() - primerDia + 7) % 7));
   d.setHours(0, 0, 0, 0);
   return d;
 }
 
-export function diasDeSemana(fecha: Date): Date[] {
-  const lunes = inicioSemana(fecha);
+export function diasDeSemana(fecha: Date, primerDia: 0 | 1 = 1): Date[] {
+  const primero = inicioSemana(fecha, primerDia);
   return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(lunes);
+    const d = new Date(primero);
     d.setDate(d.getDate() + i);
     return d;
   });
 }
 
-/** Celdas de un mes con la semana empezando en lunes. Null = hueco de relleno. */
-export function celdasDeMes(anio: number, mes: number): (number | null)[] {
-  const primero = new Date(anio, mes, 1).getDay();
-  const desplazamiento = primero === 0 ? 6 : primero - 1;
+/** Iniciales de los dias en el orden de la semana del salon. */
+export function letrasDeSemana(primerDia: 0 | 1 = 1): string[] {
+  const lunesPrimero = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  return primerDia === 1 ? lunesPrimero : ['D', ...lunesPrimero.slice(0, 6)];
+}
+
+/** Celdas de un mes. Null = hueco de relleno antes del dia 1 y despues del ultimo. */
+export function celdasDeMes(anio: number, mes: number, primerDia: 0 | 1 = 1): (number | null)[] {
+  const desplazamiento = (new Date(anio, mes, 1).getDay() - primerDia + 7) % 7;
   const dias = new Date(anio, mes + 1, 0).getDate();
   const celdas: (number | null)[] = [];
   for (let i = 0; i < desplazamiento; i++) celdas.push(null);

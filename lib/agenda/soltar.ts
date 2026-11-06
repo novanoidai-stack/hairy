@@ -17,6 +17,11 @@
 //   - Una cita con varios reposos se compara con todos sus tramos, no solo con el
 //     primero.
 //
+// El ajuste `solapamiento` decide hasta donde se puede pisar:
+//   nunca    una cita ocupa su bloque entero: ni encima de otra ni dentro de un reposo.
+//   reposo   dentro del reposo si, sobre el trabajo de otra no. Es lo normal.
+//   siempre  ademas se puede forzar, con aviso: el salon lo ha decidido asi.
+//
 // La comprobacion contra la BD justo antes de escribir sigue siendo del llamador
 // (pisaOtraCitaAlSoltar): esto decide con la foto local.
 
@@ -29,6 +34,7 @@ import {
   type CitaRetraso,
   type Fases,
 } from '../retrasos.ts';
+import type { Solapamiento } from './ajustes.ts';
 import { franjaEn, type Franja } from './franjas.ts';
 import { horaDe, minutosEnDia, MINUTO_MS } from './tiempo.ts';
 import { repososDeCita, type CitaConFases } from './reposos.ts';
@@ -100,14 +106,20 @@ function ocupantes<C extends CitaMovible>(citas: C[], profesionalId: string, cit
   );
 }
 
-function chocaCon<C extends CitaMovible>(f: Fases, otras: C[]): C | null {
-  return otras.find((o) => chocaActivaActiva(f, fasesDe(o as unknown as CitaRetraso))) ?? null;
+// La ocupacion de una cita segun el ajuste: con `nunca` el reposo tambien cuenta.
+function ocupacionDe(c: CitaMovible, politica: Solapamiento): Fases {
+  const f = fasesDe(c as unknown as CitaRetraso);
+  return politica === 'nunca' ? { id: f.id, ini: f.ini, finA: f.fin, finE: f.fin, fin: f.fin } : f;
+}
+
+function chocaCon<C extends CitaMovible>(f: Fases, otras: C[], politica: Solapamiento): C | null {
+  return otras.find((o) => chocaActivaActiva(f, ocupacionDe(o, politica))) ?? null;
 }
 
 // `reubicar` de lib/retrasos pierde las fases multiples: una cita con dos reposos
 // pasaria a compararse como si solo tuviera uno. Aqui se desplazan todas.
-function fasesEn(c: CitaMovible, inicioMs: number): Fases {
-  const f = fasesDe(c as unknown as CitaRetraso);
+function fasesEn(c: CitaMovible, inicioMs: number, politica: Solapamiento): Fases {
+  const f = ocupacionDe(c, politica);
   const d = inicioMs - f.ini;
   return {
     ...f,
@@ -144,7 +156,9 @@ export function ajustarAlReposo<C extends CitaMovible>(
   instanteMs: number,
   citas: C[],
   profesionalId: string,
+  politica: Solapamiento = 'reposo',
 ): number {
+  if (politica === 'nunca') return instanteMs;
   const r = reposoEn(instanteMs, citas, profesionalId, cita.id);
   if (!r) return instanteMs;
   const activaMs = (cita.fin_activa ? ms(cita.fin_activa) : ms(cita.fin)) - ms(cita.inicio);
@@ -159,11 +173,19 @@ export type DecisionSuelta =
   | { tipo: 'ok'; payload: PayloadMover; col: Colocacion; ajustada: boolean; enReposo: boolean }
   /** Cabe en el hueco pero pisa un bloqueo o se pasa del cierre: se avisa y se deja. */
   | { tipo: 'aviso_franja'; motivo: string; horaTxt: string; payload: PayloadMover; col: Colocacion }
-  /** Empieza en un reposo y se pasa un poco: se avisa y se deja asumir el riesgo. */
+  /** Solo con `siempre`. Empieza en un reposo y se pasa: se deja asumir el riesgo. */
   | { tipo: 'aviso_reposo'; overflowMin: number; hostId: string; horaTxt: string; payload: PayloadMover; col: Colocacion }
-  /** No cabe, pero hay un hueco valido cerca. */
-  | { tipo: 'alternativa'; horaTxt: string; payload: PayloadMover; col: Colocacion }
+  /** Solo con `siempre`. Cae encima de otra: se puede forzar, y si hay hueco cerca se ofrece. */
+  | { tipo: 'aviso_solape'; conId: string; horaTxt: string; payload: PayloadMover; col: Colocacion; alternativa: Alternativa | null }
+  /** No cabe, pero hay un hueco valido cerca. `overflowMin` si es por pasarse de un reposo. */
+  | ({ tipo: 'alternativa'; overflowMin: number | null } & Alternativa)
   | { tipo: 'rechazo'; mensaje: string };
+
+export interface Alternativa {
+  horaTxt: string;
+  payload: PayloadMover;
+  col: Colocacion;
+}
 
 export interface EntradaSuelta<C extends CitaMovible> {
   cita: C;
@@ -176,18 +198,20 @@ export interface EntradaSuelta<C extends CitaMovible> {
   franjas: Franja[];
   aperturaMs: number;
   cierreMs: number;
+  solapamiento?: Solapamiento;
 }
 
 export function decidirSuelta<C extends CitaMovible>(e: EntradaSuelta<C>): DecisionSuelta {
   const { cita, profesionalId, dia, aperturaMs, cierreMs } = e;
+  const politica = e.solapamiento ?? 'reposo';
   if (e.inicioMs === ms(cita.inicio) && profesionalId === cita.profesional_id) {
     return { tipo: 'sin_cambio' };
   }
 
   const otras = ocupantes(e.citas, profesionalId, cita.id);
   let col = colocarEn(cita, e.inicioMs);
-  let fases = fasesEn(cita, col.inicioMs);
-  let choque = chocaCon(fases, otras);
+  let fases = fasesEn(cita, col.inicioMs, politica);
+  let choque = chocaCon(fases, otras, politica);
   let ajustada = false;
 
   // Choca, pero se ha soltado cerca del final de la cita anterior y justo despues
@@ -199,8 +223,8 @@ export function decidirSuelta<C extends CitaMovible>(e: EntradaSuelta<C>): Decis
     });
     if (anterior) {
       const pegada = colocarEn(cita, ms(anterior.fin));
-      const fasesPegada = fasesEn(cita, pegada.inicioMs);
-      if (!chocaCon(fasesPegada, otras) && pegada.finMs <= cierreMs) {
+      const fasesPegada = fasesEn(cita, pegada.inicioMs, politica);
+      if (!chocaCon(fasesPegada, otras, politica) && pegada.finMs <= cierreMs) {
         col = pegada;
         fases = fasesPegada;
         choque = null;
@@ -210,44 +234,62 @@ export function decidirSuelta<C extends CitaMovible>(e: EntradaSuelta<C>): Decis
   }
 
   if (choque) {
-    // Empieza dentro de un reposo y solo se pasa de el: el salon puede asumirlo.
-    const r = reposoEn(col.inicioMs, e.citas, profesionalId, cita.id);
-    if (r) {
-      const overflowMin = Math.ceil((col.finActivaMs - r.finMs) / MINUTO_MS);
-      if (overflowMin > 0 && !chocaCon(fases, otras.filter((c) => c.id !== r.host.id))) {
-        return {
-          tipo: 'aviso_reposo',
-          overflowMin,
-          hostId: r.host.id,
-          horaTxt: horaDe(col.inicioMs),
-          payload: payloadDe(cita, col, profesionalId),
-          col,
-        };
-      }
-    }
+    // Empieza dentro de un reposo y solo se pasa de el.
+    const r = politica === 'nunca' ? null : reposoEn(col.inicioMs, e.citas, profesionalId, cita.id);
+    const overflowMin = r ? Math.ceil((col.finActivaMs - r.finMs) / MINUTO_MS) : 0;
+    const soloSePasa =
+      !!r && overflowMin > 0 && !chocaCon(fases, otras.filter((c) => c.id !== r.host.id), politica);
 
-    const alternativa = mejorAlternativaSlot(
-      {
-        id: cita.id,
-        inicio: new Date(col.inicioMs).toISOString(),
-        fin: new Date(col.finMs).toISOString(),
-        fin_activa: cita.fin_activa ? new Date(col.finActivaMs).toISOString() : null,
-        fin_espera: cita.fin_espera ? new Date(col.finEsperaMs).toISOString() : null,
-      },
-      col.inicioMs,
-      otras as unknown as CitaRetraso[],
-      { aperturaMs, cierreMs },
-    );
-    if (alternativa) {
-      const colAlt = colocarEn(cita, ms(alternativa));
+    if (politica === 'siempre' && soloSePasa) {
       return {
-        tipo: 'alternativa',
-        horaTxt: horaDe(colAlt.inicioMs),
-        payload: payloadDe(cita, colAlt, profesionalId),
-        col: colAlt,
+        tipo: 'aviso_reposo',
+        overflowMin,
+        hostId: (r as { host: C }).host.id,
+        horaTxt: horaDe(col.inicioMs),
+        payload: payloadDe(cita, col, profesionalId),
+        col,
       };
     }
-    return { tipo: 'rechazo', mensaje: 'Ahí no cabe: esa hora choca con otra cita.' };
+
+    const iso = (v: number) => new Date(v).toISOString();
+    const sinMarcas = politica === 'nunca';
+    const alternativaIso = mejorAlternativaSlot(
+      {
+        id: cita.id,
+        inicio: iso(col.inicioMs),
+        fin: iso(col.finMs),
+        fin_activa: cita.fin_activa && !sinMarcas ? iso(col.finActivaMs) : null,
+        fin_espera: cita.fin_espera && !sinMarcas ? iso(col.finEsperaMs) : null,
+      },
+      col.inicioMs,
+      (sinMarcas
+        ? otras.map((c) => ({ ...c, fin_activa: null, fin_espera: null, cita_fases: null }))
+        : otras) as unknown as CitaRetraso[],
+      { aperturaMs, cierreMs },
+    );
+    let alternativa: Alternativa | null = null;
+    if (alternativaIso) {
+      const colAlt = colocarEn(cita, ms(alternativaIso));
+      alternativa = { horaTxt: horaDe(colAlt.inicioMs), payload: payloadDe(cita, colAlt, profesionalId), col: colAlt };
+    }
+
+    if (politica === 'siempre') {
+      return {
+        tipo: 'aviso_solape',
+        conId: choque.id,
+        horaTxt: horaDe(col.inicioMs),
+        payload: payloadDe(cita, col, profesionalId),
+        col,
+        alternativa,
+      };
+    }
+    if (alternativa) return { tipo: 'alternativa', overflowMin: soloSePasa ? overflowMin : null, ...alternativa };
+    return {
+      tipo: 'rechazo',
+      mensaje: soloSePasa
+        ? `Ahí no cabe: se pasa ${overflowMin} min del reposo.`
+        : 'Ahí no cabe: esa hora choca con otra cita.',
+    };
   }
 
   const payload = payloadDe(cita, col, profesionalId);
@@ -283,7 +325,7 @@ export function decidirSuelta<C extends CitaMovible>(e: EntradaSuelta<C>): Decis
     payload,
     col,
     ajustada,
-    enReposo: !!reposoEn(col.inicioMs, e.citas, profesionalId, cita.id),
+    enReposo: politica !== 'nunca' && !!reposoEn(col.inicioMs, e.citas, profesionalId, cita.id),
   };
 }
 
@@ -333,11 +375,12 @@ export function choqueDeCadena<C extends EslabonCadena>(
   eslabones: C[],
   deltaMs: number,
   citas: C[],
+  politica: Solapamiento = 'reposo',
 ): C | null {
   const ids = new Set(eslabones.map((c) => c.id));
   for (const c of eslabones) {
     const otras = ocupantes(citas, c.profesional_id, c.id).filter((o) => !ids.has(o.id));
-    const choque = chocaCon(fasesEn(c, ms(c.inicio) + deltaMs), otras);
+    const choque = chocaCon(fasesEn(c, ms(c.inicio) + deltaMs, politica), otras, politica);
     if (choque) return choque;
   }
   return null;

@@ -2,18 +2,16 @@ import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.t
 import {
   ALTO_MIN_PX,
   ANCHO_MUERTA_PX,
-  altoRejilla,
   cssMedida,
   disenarColumna,
-  minutoDeTop,
   pxMedida,
-  topDeMinuto,
 } from './disenoColumna.ts';
+import { escalaDelDia, escalaLineal } from './escala.ts';
 import { cita, DIA, tinte } from './fixturesAgenda.ts';
 import type { RangoDia } from './tiempo.ts';
 
 const rango: RangoDia = { iniMin: 540, finMin: 1200 };
-const geo = { dia: DIA, rango, pxHora: 96 };
+const geo = { dia: DIA, escala: escalaLineal(rango, 96) };
 
 Deno.test('una hora de cita mide lo que mide una hora de rejilla', () => {
   const [b] = disenarColumna([cita('a', '10:00', '11:00')], geo);
@@ -22,27 +20,30 @@ Deno.test('una hora de cita mide lo que mide una hora de rejilla', () => {
 });
 
 Deno.test('la densidad escala todo', () => {
-  const [b] = disenarColumna([cita('a', '10:00', '11:00')], { ...geo, pxHora: 64 });
+  const [b] = disenarColumna([cita('a', '10:00', '11:00')], { dia: DIA, escala: escalaLineal(rango, 64) });
   assertEquals(b.topPx, 64);
   assertEquals(b.altoPx, 64);
 });
 
-Deno.test('topDeMinuto y minutoDeTop son inversas', () => {
-  assertEquals(minutoDeTop(topDeMinuto(615, rango, 96), rango, 96), 615);
-  assertEquals(altoRejilla(rango, 96), 11 * 96);
+Deno.test('con horas comprimidas la cita sigue cayendo a su hora', () => {
+  const escala = escalaDelDia({ rango, pxHora: 96, compactar: true, ocupados: [[840, 900]] });
+  const [b] = disenarColumna([cita('a', '14:00', '15:00')], { dia: DIA, escala });
+  // De 9 a 14 son cinco horas vacias a 24 px.
+  assertEquals(b.topPx, 5 * 24);
+  assertEquals(b.altoPx, 96);
 });
 
 Deno.test('duracion cero y 5 minutos: alto minimo para poder pulsarlas', () => {
   const [cero] = disenarColumna([cita('a', '10:00', '10:00')], geo);
   assertEquals(cero.altoPx, ALTO_MIN_PX);
-  const [cinco] = disenarColumna([cita('b', '10:00', '10:05')], { ...geo, pxHora: 64 });
+  const [cinco] = disenarColumna([cita('b', '10:00', '10:05')], { dia: DIA, escala: escalaLineal(rango, 64) });
   assertEquals(cinco.altoPx, ALTO_MIN_PX);
 });
 
 Deno.test('cita que cruza el cierre: se pinta entera si el rango la contiene', () => {
   const [b] = disenarColumna([cita('a', '19:30', '21:00')], {
-    ...geo,
-    rango: { iniMin: 540, finMin: 1260 },
+    dia: DIA,
+    escala: escalaLineal({ iniMin: 540, finMin: 1260 }, 96),
   });
   assertEquals(b.altoPx, 144);
 });
@@ -52,7 +53,7 @@ Deno.test('cita que cruza la medianoche: se corta en el borde del dia', () => {
   siguiente.setDate(siguiente.getDate() + 1);
   siguiente.setHours(1, 0, 0, 0);
   const c = cita('a', '23:00', '23:30', { fin: siguiente.toISOString() });
-  const [b] = disenarColumna([c], { ...geo, rango: { iniMin: 540, finMin: 1440 } });
+  const [b] = disenarColumna([c], { dia: DIA, escala: escalaLineal({ iniMin: 540, finMin: 1440 }, 96) });
   assertEquals(b.altoPx, 96);
 });
 

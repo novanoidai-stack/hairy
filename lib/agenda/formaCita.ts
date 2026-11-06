@@ -1,19 +1,16 @@
 // La cita, por forma (docs/fase-b/LENGUAJE.md).
 //
 // El estado se ve por la forma para no depender del color. QUE estado tiene una
-// cita lo sigue decidiendo `bloqueDeCita`, que es tambien lo que usa el nativo:
-// aqui solo se traduce a la forma y a lo que debe poner dentro segun el sitio.
+// cita lo decide `faseDeCita` (estadoCita.ts), la misma regla que usa el inspector:
+// si la agenda y el inspector contaran cosas distintas de una misma cita, una de las
+// dos estaria mintiendo. Aqui solo se traduce a lo que pone dentro.
+//
+// «En el salón» quiere decir que alguien ha marcado que la clienta ha llegado, no que
+// el reloj diga que deberia estar. Asi la tarjeta negra significa lo que dice.
 
-import { bloqueDeCita } from '../agendaBloqueUi.ts';
+import { ETIQUETA_FASE, faseDeCita, type CitaParaEstado, type FaseCita } from './estadoCita.ts';
 
-export type FormaCita =
-  | 'sin_confirmar'
-  | 'confirmada'
-  | 'en_salon'
-  | 'terminada'
-  | 'cobrada'
-  | 'no_vino'
-  | 'cancelada';
+export type FormaCita = FaseCita;
 
 export interface VistaForma {
   forma: FormaCita;
@@ -23,28 +20,14 @@ export interface VistaForma {
   pendienteCobro: boolean;
 }
 
-export function formaDeCita(
-  cita: { estado?: string | null; cobrada?: boolean | null; inicio: string; fin: string },
-  nowMs: number,
-): VistaForma {
-  switch (bloqueDeCita(cita, nowMs).clave) {
-    case 'sin_confirmar':
-      return { forma: 'sin_confirmar', etiqueta: 'Sin confirmar', pendienteCobro: false };
-    case 'curso':
-      return { forma: 'en_salon', etiqueta: 'En el salón', pendienteCobro: false };
-    case 'sin_cobrar':
-      return { forma: 'terminada', etiqueta: 'Sin cobrar', pendienteCobro: true };
-    case 'sin_cerrar':
-      return { forma: 'terminada', etiqueta: 'Sin cerrar', pendienteCobro: true };
-    case 'cobrada':
-      return { forma: 'cobrada', etiqueta: 'Cobrada', pendienteCobro: false };
-    case 'no_presentada':
-      return { forma: 'no_vino', etiqueta: 'No vino', pendienteCobro: false };
-    case 'cancelada':
-      return { forma: 'cancelada', etiqueta: 'Cancelada', pendienteCobro: false };
-    default:
-      return { forma: 'confirmada', etiqueta: '', pendienteCobro: false };
-  }
+export function formaDeCita(cita: CitaParaEstado, nowMs: number): VistaForma {
+  const forma = faseDeCita(cita, nowMs);
+  return {
+    forma,
+    // Lo normal no se dice: una cita confirmada no lleva etiqueta.
+    etiqueta: forma === 'confirmada' ? '' : ETIQUETA_FASE[forma],
+    pendienteCobro: forma === 'terminada',
+  };
 }
 
 export type NivelContenido = 'nombre' | 'nombre_hora' | 'dos_lineas' | 'completo';

@@ -10,9 +10,12 @@ Deno.test('forma: sin confirmar, confirmada', () => {
   assertEquals(forma(cita('a', '10:00', '11:00')), 'confirmada');
 });
 
-Deno.test('forma: en el salon mientras dura, tambien si no se confirmo', () => {
-  assertEquals(forma(cita('a', '10:00', '11:00'), '10:30'), 'en_salon');
-  assertEquals(forma(cita('a', '10:00', '11:00', { estado: 'pendiente' }), '10:30'), 'en_salon');
+Deno.test('forma: en el salon solo si alguien marco que ha llegado, no por el reloj', () => {
+  assertEquals(forma(cita('a', '10:00', '11:00'), '10:30'), 'confirmada');
+  const dentro = cita('a', '10:00', '11:00', {
+    cita_fases: [{ id: 'f', orden: 1, tipo: 'activa', inicio: iso('10:00'), fin: iso('11:00'), iniciada_at: iso('10:02') }],
+  });
+  assertEquals(forma(dentro, '10:30'), 'en_salon');
 });
 
 Deno.test('forma: terminada sin cobrar lleva la marca, cobrada no', () => {
@@ -22,9 +25,13 @@ Deno.test('forma: terminada sin cobrar lleva la marca, cobrada no', () => {
   assertEquals([con.forma, con.pendienteCobro], ['cobrada', false]);
 });
 
-Deno.test('forma: cita viva pasada de hora se queda sin cerrar', () => {
+Deno.test('forma: cita viva pasada de hora queda por cobrar', () => {
   const v = formaDeCita(cita('a', '10:00', '11:00'), hora('12:00'));
-  assertEquals([v.forma, v.etiqueta], ['terminada', 'Sin cerrar']);
+  assertEquals([v.forma, v.pendienteCobro], ['terminada', true]);
+});
+
+Deno.test('forma: lo normal no se dice', () => {
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00'), hora('09:00')).etiqueta, '');
 });
 
 Deno.test('forma: no vino y cancelada', () => {

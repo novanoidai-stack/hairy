@@ -7,6 +7,7 @@ import {
   enDia,
   horaAMinutos,
   inicioSemana,
+  letrasDeSemana,
   minutosAHora,
   minutosDelDia,
   minutosEnDia,
@@ -110,6 +111,19 @@ Deno.test('la semana empieza en lunes, tambien si hoy es domingo', () => {
   assertEquals(claveDia(inicioSemana(new Date(2026, 10, 8))), '2026-11-02');
   assertEquals(claveDia(inicioSemana(new Date(2026, 10, 2))), '2026-11-02');
   assertEquals(diasDeSemana(new Date(2026, 10, 6)).length, 7);
+});
+
+Deno.test('showOutsideHours: las 24 horas', () => {
+  const r = rangoDelDia({ dia: DIA, horarioSalon: { apertura: '09:00', cierre: '20:00' }, mostrarFueraDeHorario: true });
+  assertEquals(r, { iniMin: 0, finMin: 1440 });
+});
+
+Deno.test('startOfWeek domingo: la semana y el mes empiezan en domingo', () => {
+  assertEquals(claveDia(inicioSemana(new Date(2026, 10, 6), 0)), '2026-11-01');
+  assertEquals(claveDia(inicioSemana(new Date(2026, 10, 1), 0)), '2026-11-01');
+  assertEquals(celdasDeMes(2026, 10, 0)[0], 1); // 1 nov 2026 es domingo
+  assertEquals(letrasDeSemana(0)[0], 'D');
+  assertEquals(letrasDeSemana(1)[0], 'L');
 });
 
 Deno.test('celdasDeMes rellena hasta completar semanas', () => {

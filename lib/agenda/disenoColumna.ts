@@ -8,7 +8,8 @@
 // ancho real no se conoce aqui y CSS lo resuelve con calc(). Todo es lineal, asi
 // que una cita dentro de un reposo se coloca sumando y escalando sin medir nada.
 
-import { minutosEnDia, MINUTO_MS, type RangoDia } from './tiempo.ts';
+import { minutosEnDia, MINUTO_MS } from './tiempo.ts';
+import { pxDeMinuto, type EscalaDia } from './escala.ts';
 import { repartirCarriles, type CitaCarril, type PosicionCarril } from './carriles.ts';
 import { tramosDeCita, type TramoCita } from './reposos.ts';
 
@@ -54,31 +55,12 @@ export interface BloqueCita<C> {
 
 export interface GeometriaColumna {
   dia: Date;
-  rango: RangoDia;
-  pxHora: number;
+  escala: EscalaDia;
   /** Alto minimo de una tarjeta, para que siempre se pueda pulsar. */
   altoMinPx?: number;
 }
 
 export const ALTO_MIN_PX = 14;
-
-export function pxDeMinutos(min: number, pxHora: number): number {
-  return (min / 60) * pxHora;
-}
-
-export function topDeMinuto(min: number, rango: RangoDia, pxHora: number): number {
-  return pxDeMinutos(min - rango.iniMin, pxHora);
-}
-
-/** Minuto de reloj de una altura de la rejilla. */
-export function minutoDeTop(topPx: number, rango: RangoDia, pxHora: number): number {
-  return rango.iniMin + (topPx / pxHora) * 60;
-}
-
-/** Alto total de la rejilla en pixeles. */
-export function altoRejilla(rango: RangoDia, pxHora: number): number {
-  return pxDeMinutos(rango.finMin - rango.iniMin, pxHora);
-}
 
 function rectDeCarril(p: PosicionCarril): { izq: MedidaX; ancho: MedidaX } {
   const frac = 1 / p.carriles;
@@ -98,10 +80,10 @@ export function disenarColumna<C extends CitaCarril>(
   citas: C[],
   geo: GeometriaColumna,
 ): BloqueCita<C>[] {
-  const { dia, rango, pxHora } = geo;
+  const { dia, escala } = geo;
   const altoMin = geo.altoMinPx ?? ALTO_MIN_PX;
   const posiciones = repartirCarriles(citas, {
-    minVisualMs: (altoMin / pxHora) * 60 * MINUTO_MS,
+    minVisualMs: (altoMin / escala.pxHora) * 60 * MINUTO_MS,
   });
   const porId = new Map(citas.map((c) => [c.id, c]));
 
@@ -143,14 +125,13 @@ export function disenarColumna<C extends CitaCarril>(
     const p = posiciones.get(c.id) as PosicionCarril;
     const iniMin = minutosEnDia(c.inicio, dia);
     const finMin = Math.max(iniMin, minutosEnDia(c.fin, dia));
-    const topPx = topDeMinuto(iniMin, rango, pxHora);
-    const altoReal = pxDeMinutos(finMin - iniMin, pxHora);
-    const altoPx = Math.max(altoMin, altoReal);
+    const topPx = pxDeMinuto(escala, iniMin);
+    const altoPx = Math.max(altoMin, pxDeMinuto(escala, finMin) - topPx);
 
     const tramos: TramoDibujo[] = tramosDeCita(c).map((t) => {
-      const a = minutosEnDia(t.iniMs, dia);
-      const b = minutosEnDia(t.finMs, dia);
-      return { ...t, topPx: pxDeMinutos(a - iniMin, pxHora), altoPx: pxDeMinutos(b - a, pxHora) };
+      const a = pxDeMinuto(escala, minutosEnDia(t.iniMs, dia));
+      const b = pxDeMinuto(escala, minutosEnDia(t.finMs, dia));
+      return { ...t, topPx: a - topPx, altoPx: b - a };
     });
     // Un reposo de un par de pixeles no se puede pintar ni pulsar: se ignora.
     const hayReposo = !p.muerta && tramos.some((t) => t.tipo === 'reposo' && t.altoPx > 2);

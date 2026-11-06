@@ -24,6 +24,7 @@ function suelta(c: any, hora: string, otras: any[], extra: Partial<any> = {}) {
     franjas: extra.franjas ?? ([] as Franja[]),
     aperturaMs: ms('09:00'),
     cierreMs: ms('20:00'),
+    solapamiento: extra.solapamiento,
   });
 }
 
@@ -87,9 +88,16 @@ Deno.test('dos citas en el mismo reposo: la segunda cabe si no pisa a la primera
   assertEquals(suelta(cita('a', '14:00', '14:20'), '10:50', [host, dentro]).tipo, 'ok');
 });
 
-Deno.test('se pasa del reposo: avisa cuanto y deja asumirlo', () => {
+Deno.test('reposo: pasarse del reposo no se deja, y se dice cuanto', () => {
   const host = tinte('h', '10:00', '10:30', '11:00', '11:30');
   const d = suelta(cita('a', '14:00', '14:40'), '10:40', [host]);
+  assertEquals(d.tipo, 'alternativa');
+  if (d.tipo === 'alternativa') assertEquals(d.overflowMin, 20);
+});
+
+Deno.test('siempre: pasarse del reposo avisa cuanto y deja asumirlo', () => {
+  const host = tinte('h', '10:00', '10:30', '11:00', '11:30');
+  const d = suelta(cita('a', '14:00', '14:40'), '10:40', [host], { solapamiento: 'siempre' });
   assertEquals(d.tipo, 'aviso_reposo');
   if (d.tipo === 'aviso_reposo') {
     assertEquals(d.overflowMin, 20);
@@ -97,11 +105,53 @@ Deno.test('se pasa del reposo: avisa cuanto y deja asumirlo', () => {
   }
 });
 
-Deno.test('se pasa del reposo Y pisa a otra: ya no es un aviso', () => {
+Deno.test('siempre: pasarse del reposo Y pisar a otra ya es un solape', () => {
   const host = tinte('h', '10:00', '10:30', '11:00', '11:30');
   const otra = cita('z', '11:00', '12:00', { profesional_id: 'p1' });
-  const d = suelta(cita('a', '14:00', '14:40'), '10:40', [host, otra]);
-  assert(d.tipo !== 'aviso_reposo');
+  const d = suelta(cita('a', '14:00', '14:40'), '10:40', [host, otra], { solapamiento: 'siempre' });
+  assertEquals(d.tipo, 'aviso_solape');
+});
+
+Deno.test('siempre: encima de otra se puede forzar, y ofrece el hueco cercano', () => {
+  const d = suelta(cita('a', '09:00', '09:30'), '12:15', [cita('b', '12:00', '13:00')], { solapamiento: 'siempre' });
+  assertEquals(d.tipo, 'aviso_solape');
+  if (d.tipo === 'aviso_solape') {
+    assertEquals(d.conId, 'b');
+    assert(d.alternativa !== null);
+    assertEquals(d.payload.inicio, iso('12:15'));
+  }
+});
+
+Deno.test('reposo: encima de otra no se puede forzar', () => {
+  const d = suelta(cita('a', '09:00', '09:30'), '12:15', [cita('b', '12:00', '13:00')]);
+  assert(d.tipo !== 'aviso_solape');
+});
+
+Deno.test('nunca: dentro de un reposo no se puede', () => {
+  const host = tinte('h', '10:00', '10:30', '11:30', '12:00');
+  const d = suelta(cita('a', '14:00', '14:30'), '10:35', [host], { solapamiento: 'nunca' });
+  assert(d.tipo === 'alternativa' || d.tipo === 'rechazo');
+});
+
+Deno.test('nunca: la alternativa tampoco cae dentro de un reposo', () => {
+  const host = tinte('h', '10:00', '10:30', '11:30', '12:00');
+  const d = suelta(cita('a', '14:00', '14:30'), '10:35', [host], { solapamiento: 'nunca' });
+  if (d.tipo !== 'alternativa') throw new Error(d.tipo);
+  const inicio = d.col.inicioMs;
+  assert(inicio >= ms('12:00') || d.col.finMs <= ms('10:00'));
+});
+
+Deno.test('nunca: una cita con reposo tampoco admite a nadie en el suyo al moverse', () => {
+  const movida = tinte('t', '09:00', '09:30', '10:30', '11:00');
+  const d = suelta(movida, '14:00', [cita('o', '14:40', '15:00')], { solapamiento: 'nunca' });
+  assert(d.tipo === 'alternativa' || d.tipo === 'rechazo');
+  assertEquals(suelta(movida, '14:00', [cita('o', '14:40', '15:00')]).tipo, 'ok');
+});
+
+Deno.test('nunca: el ajuste de reposo no recoloca nada', () => {
+  const host = tinte('h', '10:00', '10:30', '11:00', '11:30');
+  const a = cita('a', '14:00', '14:20');
+  assertEquals(ajustarAlReposo(a, ms('10:50'), [a, host], 'p1', 'nunca'), ms('10:50'));
 });
 
 Deno.test('una cancelada o un no-show no ocupan hueco', () => {

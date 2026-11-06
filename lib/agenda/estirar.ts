@@ -10,7 +10,8 @@
 //   - con reposo al final, el reposo: la cita acaba cuando acaba el reposo.
 
 import { bloqueaSolape } from '../constants.ts';
-import { chocaActivaActiva, fasesDe, type CitaRetraso } from '../retrasos.ts';
+import { chocaActivaActiva, fasesDe, type CitaRetraso, type Fases } from '../retrasos.ts';
+import type { Solapamiento } from './ajustes.ts';
 import { franjaEn, type Franja } from './franjas.ts';
 import { horaDe, minutosEnDia, MINUTO_MS } from './tiempo.ts';
 import type { CitaMovible } from './soltar.ts';
@@ -52,6 +53,8 @@ export type DecisionEstirar =
   | { tipo: 'sin_cambio' }
   | { tipo: 'ok'; payload: PayloadEstirar; finMs: number }
   | { tipo: 'aviso_franja'; motivo: string; payload: PayloadEstirar; finMs: number }
+  /** Solo con `solapamiento: siempre`. Pisa a otra: se puede forzar con aviso. */
+  | { tipo: 'aviso_solape'; motivo: string; payload: PayloadEstirar; finMs: number }
   | { tipo: 'rechazo'; mensaje: string };
 
 export interface EntradaEstirar<C extends CitaMovible> {
@@ -61,22 +64,31 @@ export interface EntradaEstirar<C extends CitaMovible> {
   citas: C[];
   franjas: Franja[];
   cierreMs: number;
+  solapamiento?: Solapamiento;
 }
 
 export function decidirEstirado<C extends CitaMovible>(e: EntradaEstirar<C>): DecisionEstirar {
   const { cita, dia } = e;
+  const politica = e.solapamiento ?? 'reposo';
+  // Con `nunca` el reposo tambien ocupa, en los dos lados.
+  const ocupacion = (c: unknown): Fases => {
+    const f = fasesDe(c as CitaRetraso);
+    return politica === 'nunca' ? { id: f.id, ini: f.ini, finA: f.fin, finE: f.fin, fin: f.fin } : f;
+  };
   const finMs = Math.max(e.finMs, finMinimoMs(cita));
   if (finMs === ms(cita.fin)) return { tipo: 'sin_cambio' };
 
   const payload = payloadEstirar(cita, finMs);
-  const nueva = { ...cita, ...payload, cita_fases: null } as unknown as CitaRetraso;
-  const f = fasesDe(nueva);
+  const f = ocupacion({ ...cita, ...payload, cita_fases: null });
   const otras = e.citas.filter(
     (c) => c.id !== cita.id && c.profesional_id === cita.profesional_id && bloqueaSolape(c.estado),
   );
-  const choque = otras.find((o) => chocaActivaActiva(f, fasesDe(o as unknown as CitaRetraso)));
+  const choque = otras.find((o) => chocaActivaActiva(f, ocupacion(o)));
   if (choque) {
-    return { tipo: 'rechazo', mensaje: `No cabe: a las ${horaDe(choque.inicio)} empieza otra cita.` };
+    const mensaje = `A las ${horaDe(choque.inicio)} empieza otra cita.`;
+    return politica === 'siempre'
+      ? { tipo: 'aviso_solape', motivo: mensaje, payload, finMs }
+      : { tipo: 'rechazo', mensaje: `No cabe. ${mensaje}` };
   }
 
   if (finMs > e.cierreMs) {

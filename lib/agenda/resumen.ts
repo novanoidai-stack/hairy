@@ -1,7 +1,7 @@
 // Cifras del dia. Antes vivian sueltas en el componente; las usa el resumen que sale
 // al pulsar la fecha.
 
-import { CITA_STATUS } from '../constants.ts';
+import { CITA_STATUS, bloqueaSolape } from '../constants.ts';
 import { MINUTO_MS } from './tiempo.ts';
 import { repososDeCita, type CitaConFases } from './reposos.ts';
 
@@ -64,4 +64,52 @@ export function usoGlobalDeReposos(uso: Record<string, UsoReposo>): (UsoReposo &
     usadoMin += v.usadoMin;
   }
   return totalMin > 0 ? { totalMin, usadoMin, pct: Math.round((usadoMin / totalMin) * 100) } : null;
+}
+
+export interface PicoReposos {
+  clientas: number;
+  inicioMs: number;
+}
+
+/**
+ * El momento con mas clientas en reposo a la vez de una persona. Cada tinte reposando
+ * es alguien a quien hay que volver a tiempo: a partir de cierto numero no se llega.
+ */
+export function picoDeReposos(citas: CitaResumen[]): PicoReposos {
+  const marcas: { ms: number; delta: number }[] = [];
+  for (const c of citas) {
+    if (!bloqueaSolape(c.estado)) continue;
+    for (const r of repososDeCita(c)) {
+      marcas.push({ ms: r.iniMs, delta: 1 }, { ms: r.finMs, delta: -1 });
+    }
+  }
+  // A igual instante se cierra antes de abrir: dos reposos seguidos no coinciden.
+  marcas.sort((a, b) => a.ms - b.ms || a.delta - b.delta);
+  let actual = 0;
+  let pico: PicoReposos = { clientas: 0, inicioMs: 0 };
+  for (const m of marcas) {
+    actual += m.delta;
+    if (actual > pico.clientas) pico = { clientas: actual, inicioMs: m.ms };
+  }
+  return pico;
+}
+
+/** Quien pasa del umbral de `alertaReposoUmbral`. "Mas de N", no "N o mas". */
+export function alertasDeReposo(
+  citas: CitaResumen[],
+  umbral: number,
+): Map<string, PicoReposos> {
+  const porProf = new Map<string, CitaResumen[]>();
+  for (const c of citas) {
+    if (!c.profesional_id) continue;
+    const lista = porProf.get(c.profesional_id) ?? [];
+    lista.push(c);
+    porProf.set(c.profesional_id, lista);
+  }
+  const res = new Map<string, PicoReposos>();
+  for (const [prof, lista] of porProf) {
+    const pico = picoDeReposos(lista);
+    if (pico.clientas > umbral) res.set(prof, pico);
+  }
+  return res;
 }

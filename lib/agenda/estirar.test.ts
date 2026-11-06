@@ -3,8 +3,8 @@ import { decidirEstirado, finMinimoMs, payloadEstirar } from './estirar.ts';
 import { cita, DIA, iso, tinte } from './fixturesAgenda.ts';
 
 const ms = (h: string) => new Date(iso(h)).getTime();
-const estirar = (c: any, fin: string, otras: any[] = []) =>
-  decidirEstirado({ cita: c, finMs: ms(fin), dia: DIA, citas: [c, ...otras], franjas: [], cierreMs: ms('20:00') });
+const estirar = (c: any, fin: string, otras: any[] = [], solapamiento?: any) =>
+  decidirEstirado({ cita: c, finMs: ms(fin), dia: DIA, citas: [c, ...otras], franjas: [], cierreMs: ms('20:00'), solapamiento });
 
 Deno.test('sin reposo: las tres marcas se mueven juntas', () => {
   const c = cita('a', '10:00', '11:00', { fin_activa: iso('11:00'), fin_espera: iso('11:00') });
@@ -47,11 +47,21 @@ Deno.test('chocar con la siguiente: rechazo que dice con que', () => {
   if (d.tipo === 'rechazo') assertEquals(d.mensaje.includes('11:15'), true);
 });
 
-Deno.test('estirar hasta dentro del reposo de otra si se puede', () => {
+Deno.test('estirar hasta el trabajo de otra cita: rechazo', () => {
   const host = tinte('h', '10:30', '11:00', '12:00', '12:30');
-  const c = cita('a', '10:00', '10:20');
-  // No choca: la parte alargada cae en el reposo... pero la cita ya pisa la activa del host.
-  assertEquals(estirar(c, '10:45', [host]).tipo, 'rechazo');
+  assertEquals(estirar(cita('a', '10:00', '10:20'), '10:45', [host]).tipo, 'rechazo');
+});
+
+Deno.test('estirar dentro del reposo de otra cabe, salvo con nunca', () => {
+  const host = tinte('h', '10:00', '10:30', '12:00', '12:30');
+  const dentro = cita('a', '10:30', '10:50');
+  assertEquals(estirar(dentro, '11:30', [host]).tipo, 'ok');
+  assertEquals(estirar(dentro, '11:30', [host], 'nunca').tipo, 'rechazo');
+});
+
+Deno.test('siempre: chocar se puede forzar con aviso', () => {
+  const d = estirar(cita('a', '10:00', '11:00'), '11:30', [cita('b', '11:15', '12:00')], 'siempre');
+  assertEquals(d.tipo, 'aviso_solape');
 });
 
 Deno.test('cruzar el cierre: aviso', () => {
