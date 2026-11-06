@@ -124,6 +124,7 @@ export function useBuscadorDatos({ negocioId, verClientes, soloPropias, usuarioI
   useEffect(() => alEscribirEnTabla((tabla) => {
     if (!negocioId) return;
     if (tabla === 'clientes') void qc.invalidateQueries({ queryKey: clave.clientes(negocioId) });
+    if (tabla === 'citas') void qc.invalidateQueries({ queryKey: ['buscador', 'citas', negocioId] });
     if (tabla === 'servicios') void qc.invalidateQueries({ queryKey: clave.servicios(negocioId) });
     if (tabla === 'profesionales') void qc.invalidateQueries({ queryKey: clave.profesionales(negocioId) });
   }), [negocioId, qc]);

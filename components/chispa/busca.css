@@ -129,8 +129,9 @@
 .m-bloque-form.amplio { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .m-bloque-form label { display: block; font-size: 13px; color: var(--m-tinta-2); min-width: 0; }
 .m-bloque-form input, .m-bloque-form select { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--m-linea); border-radius: 12px; font: inherit; font-size: 15px; background: var(--m-fondo); color: var(--m-tinta) !important; }
-.m-bloque-opcion { display: block; width: 100%; min-height: 44px; padding: 8px 12px !important; border: 0; border-bottom: 1px solid var(--m-linea); background: none; text-align: left; font: inherit; font-size: 15px; cursor: pointer; color: var(--m-tinta); }
-.m-bloque-opcion:hover { background: var(--m-superficie); }
+.m-bloque-opcion, .m-bp .m-bloque-opcion { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--m-linea); background: none; text-align: left; font: inherit; font-size: 15px; cursor: pointer; color: var(--m-tinta); }
+.m-bloque-opcion:hover:not(:disabled) { color: var(--m-acento); }
+.m-bloque-opcion:disabled { cursor: default; color: var(--m-tinta-2); }
 .m-bloque-opcion[aria-pressed="true"] { color: var(--m-acento); font-weight: 500; }
 .m-bloque-opcion small { display: block; font-size: 13px; color: var(--m-tinta-2); }
 .m-bloque-progreso { font-size: 13px; color: var(--m-tinta-2); }
@@ -155,7 +156,7 @@
   .m-bp-entrada { padding: env(safe-area-inset-top, 0px) 6px 0 16px; }
   .m-bp-cancelar { display: block; }
   .m-bp-fila { min-height: 52px; }
-  .m-bp-pie.teclas { display: none; }
+  .m-bp-pie.teclas, .m-bp-pie .solo-teclado { display: none; }
   .m-bp-pista { display: none; }
   .m-bp-charla { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
 }

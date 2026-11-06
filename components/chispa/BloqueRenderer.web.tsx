@@ -58,7 +58,8 @@ export function TextoRico({ texto }: { texto: string }) {
 }
 
 function fmtUnidad(unidad: ChispaUnidad): (n: number) => string {
-  if (unidad === 'eur') return (n) => `${n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  // 'always': en espanol, sin esto, 3250 se queda sin punto y cuesta leerlo junto a 12.500.
+  if (unidad === 'eur') return (n) => `${n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' as unknown as boolean })} €`;
   if (unidad === 'pct') return (n) => `${Math.round(n)} %`;
   return (n) => `${n}`;
 }

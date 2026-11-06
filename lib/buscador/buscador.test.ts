@@ -160,4 +160,5 @@ Deno.test('el boton dice lo que pasa', async () => {
   assertEquals(sinMarca('Chispa no ha encontrado nada'), 'Mecha no ha encontrado nada');
   assertEquals(sinMarca('Resumir temas (IA)'), 'Resumir temas');
   assertEquals(sinMarca('Analizar con IA'), 'Analizar');
+  assertEquals(sinMarca('Confirmar 3 citas del 2026-11-07'), 'Confirmar 3 citas del 7 de noviembre');
 });

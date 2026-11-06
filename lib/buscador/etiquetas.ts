@@ -68,10 +68,17 @@ export function lineasDeAccion(accion: unknown): string[] {
 
 // El asistente lleva un nombre propio en sus respuestas y en algunas pantallas. En la interfaz no
 // aparece: lo que resuelve se llama Mecha, y si no hace falta decir nada, no se dice.
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
 export function sinMarca(texto: string): string {
   return (texto ?? '')
     .replace(/✨\s*/g, '')
     .replace(/\s*\(IA\)/g, '')
     .replace(/\s+con IA\b/g, '')
-    .replace(/\bChispa\b/g, 'Mecha');
+    .replace(/\bChispa\b/g, 'Mecha')
+    // Los resumenes del servidor traen la fecha como se guarda: "del 2026-11-07".
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, _a, mes, dia) => {
+      const nombre = MESES[Number(mes) - 1];
+      return nombre ? `${Number(dia)} de ${nombre}` : m;
+    });
 }

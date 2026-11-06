@@ -660,7 +660,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
                           ))}
                         </div>
                       )}
-                      {t.resultado || t.deshacer || (!t.pensando && textoDeTurno(t) && asistenteActivo) ? (
+                      {t.resultado || t.deshacer || (t.accionEstado === null && !t.pensando && textoDeTurno(t) && asistenteActivo) ? (
                         <div className="m-bp-tras">
                           {t.resultado ? <span>{t.resultado}</span> : null}
                           {t.deshacer ? (
@@ -668,7 +668,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
                               {t.deshaciendo ? 'Deshaciendo…' : 'Deshacer'}
                             </button>
                           ) : null}
-                          {!t.pensando && textoDeTurno(t) && asistenteActivo ? (
+                          {t.accionEstado === null && !t.pensando && textoDeTurno(t) && asistenteActivo ? (
                             <button type="button" className="quieto" onClick={() => (leyendo === t.id ? pararLectura() : leer(t.id, textoDeTurno(t)))}>
                               {leyendo === t.id ? 'Parar' : 'Escuchar'}
                             </button>
@@ -686,7 +686,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
                 <button type="button" onClick={() => { asistente.reiniciar(); setCharlando(false); entrada.current?.focus(); }}>Empezar de nuevo</button>
                 {asistenteActivo ? <button type="button" aria-pressed={manosLibres} onClick={alternarManosLibres}>Manos libres</button> : null}
                 <span className="m-bp-pie-hueco" />
-                <span aria-hidden="true"><kbd>esc</kbd> cerrar</span>
+                <span className="solo-teclado" aria-hidden="true"><kbd>esc</kbd> cerrar</span>
               </div>
             ) : (
               <div className="m-bp-pie teclas" aria-hidden="true">

@@ -269,6 +269,9 @@ export function resolverMover(o: Extract<Orden, { tipo: 'mover' }>, c: ContextoO
     .filter((x) => x.estado === 'pendiente' || x.estado === 'confirmada')
     .filter((x) => new Date(x.inicio).getTime() >= hoy0)
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
+  // Lo que ya ha pasado solo cuenta si no queda otra: la que importa es la que esta por venir.
+  const porVenir = citas.filter((x) => new Date(x.fin).getTime() >= c.ahora.getTime());
+  if (porVenir.length > 0) citas = porVenir;
   if (o.desde) {
     const de = hora24(o.desde);
     const exactas = citas.filter((x) => { const d = new Date(x.inicio); return d.getHours() === de.h && d.getMinutes() === de.m; });
