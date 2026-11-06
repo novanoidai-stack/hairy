@@ -10,6 +10,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { llamarIA, type MensajeIA } from '../shared/openrouterClient.ts';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { apuntarGastoPublico, ipDelVisitante, quedaCupoIA, sanearHistorial } from '../shared/limiteIA.ts';
 
 const ALLOWED_ORIGINS = [
   'https://www.mechaa.es',
@@ -67,7 +68,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, req);
 
-  const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
+  const ip = ipDelVisitante(req);
 
   const raw = await req.text();
   if (raw.length > 3000) return json({ error: 'payload_too_large' }, 400, req);
@@ -79,12 +80,14 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'bad_json' }, 400, req);
   }
 
-  const { message, history = [] } = payload;
+  const { message } = payload;
+  const turnos = Array.isArray(payload.history) ? payload.history.length : 0;
+  const history = sanearHistorial(payload.history, 16);
   if (!message || typeof message !== 'string') return json({ error: 'missing_message' }, 400, req);
   // Tope duro de turnos: ademas del rate-limit por IP/hora, esta demo puntual
   // no debe alargarse indefinidamente (coste + funnel: hay que empujar a la
   // demo real en algun momento).
-  if (Array.isArray(history) && history.length > 16) {
+  if (turnos > 16) {
     return json({ reply: 'Hemos llegado al final de esta simulacion. Esto es justo lo que Chispa hace en un salon real -- [ve la demo completa](demo.html).' }, 200, req);
   }
 
@@ -94,15 +97,9 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Mismo contador que chispa-landing (15/hora por IP): comparten presupuesto
-  // de coste de IA de la landing, no hace falta una tabla nueva.
-  if (ip !== 'unknown') {
-    const { data: isAllowed, error: rlErr } = await adminClient.rpc('check_landing_rate_limit', { p_ip: ip });
-    if (rlErr) {
-      console.error('Error in rate limit:', rlErr);
-    } else if (!isAllowed) {
-      return json({ error: 'rate_limit_exceeded', message: 'Se ha alcanzado el limite de mensajes de la demo por ahora. [Ve la demo completa](demo.html) para seguir explorando.' }, 429, req);
-    }
+  // Mismo contador que chispa-landing: comparten el presupuesto de IA publica.
+  if (!(await quedaCupoIA(adminClient, ip))) {
+    return json({ error: 'rate_limit_exceeded', message: 'Se ha alcanzado el limite de mensajes de la demo por ahora. [Ve la demo completa](demo.html) para seguir explorando.' }, 429, req);
   }
 
   const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
@@ -130,6 +127,7 @@ Deno.serve(async (req: Request) => {
         timeoutMs: 25_000,
       });
       reply = resultado.texto.trim();
+      await apuntarGastoPublico(adminClient, 'chispa-recepcionista', resultado);
     } catch (e) {
       console.error('[chispa-recepcionista] sin respuesta de IA:', e instanceof Error ? e.message : e);
     }

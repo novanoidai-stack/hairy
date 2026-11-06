@@ -19,6 +19,7 @@
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicioOpcional } from '../shared/claveServicio.ts';
+import { ipDelVisitante } from '../shared/limiteIA.ts';
 
 const ORIGENES = [
   'https://www.mechaa.es',
@@ -154,7 +155,7 @@ Deno.serve(async (req: Request) => {
 
   // 6 contactos por hora desde la misma IP y 3 por hora al mismo buzon. Un
   // interesado de verdad no manda mas; un abusador se queda aqui.
-  const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim();
+  const ip = ipDelVisitante(req);
   const okIp = await dentroDelLimite('solicitud_ip', ip, 6, 60);
   const okEmail = d.email ? await dentroDelLimite('solicitud_email', d.email.toLowerCase(), 3, 60) : true;
   if (!okIp || !okEmail) {

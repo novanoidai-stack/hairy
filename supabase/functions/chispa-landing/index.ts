@@ -5,6 +5,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { llamarIA, type MensajeIA } from '../shared/openrouterClient.ts';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { apuntarGastoPublico, ipDelVisitante, quedaCupoIA, sanearHistorial } from '../shared/limiteIA.ts';
 
 const ALLOWED_ORIGINS = [
   'https://www.mechaa.es',
@@ -94,7 +95,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, req);
 
   // Extraer IP para el rate-limit
-  const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
+  const ip = ipDelVisitante(req);
 
   const raw = await req.text();
   if (raw.length > 5000) return json({ error: 'payload_too_large' }, 400, req);
@@ -106,7 +107,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'bad_json' }, 400, req);
   }
 
-  const { message, history = [] } = payload;
+  const { message } = payload;
+  const history = sanearHistorial(payload.history);
   if (!message || typeof message !== 'string') return json({ error: 'missing_message' }, 400, req);
 
   // Inicializar cliente Supabase para comprobar rate limit (como service_role para evitar RLS)
@@ -116,14 +118,9 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Check rate limit: 15 mensajes por hora
-  if (ip !== 'unknown') {
-    const { data: isAllowed, error: rlErr } = await adminClient.rpc('check_landing_rate_limit', { p_ip: ip });
-    if (rlErr) {
-      console.error('Error in rate limit:', rlErr);
-    } else if (!isAllowed) {
-      return json({ error: 'rate_limit_exceeded', message: 'Has alcanzado el límite de preguntas. Por favor, [Reserva una llamada](reservar.html) para continuar.' }, 429, req);
-    }
+  // 15 mensajes por hora y tope global diario. Falla cerrado: ver shared/limiteIA.ts.
+  if (!(await quedaCupoIA(adminClient, ip))) {
+    return json({ error: 'rate_limit_exceeded', message: 'Has alcanzado el límite de preguntas. Por favor, [Reserva una llamada](reservar.html) para continuar.' }, 429, req);
   }
 
   const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
@@ -153,6 +150,7 @@ Deno.serve(async (req: Request) => {
         timeoutMs: 25_000,
       });
       reply = resultado.texto.trim();
+      await apuntarGastoPublico(adminClient, 'chispa-landing', resultado);
     } catch (e) {
       console.error('[chispa-landing] sin respuesta de IA:', e instanceof Error ? e.message : e);
     }

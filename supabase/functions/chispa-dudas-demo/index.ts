@@ -24,6 +24,7 @@ import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { KB } from './kb.ts';
 import { llamarIA, type MensajeIA } from '../shared/openrouterClient.ts';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { apuntarGastoPublico, ipDelVisitante, quedaCupoIA, sanearHistorial } from '../shared/limiteIA.ts';
 
 const ALLOWED_ORIGINS = [
   'https://www.mechaa.es',
@@ -311,8 +312,7 @@ export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, req);
 
-  const rawIp = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
-  const ip = rawIp.split(',')[0].trim();
+  const ip = ipDelVisitante(req);
 
   const raw = await req.text();
   if (raw.length > 5000) return json({ error: 'payload_too_large' }, 400, req);
@@ -342,14 +342,11 @@ export async function handler(req: Request): Promise<Response> {
   });
 
   // Rate limit: comparte límite con el widget de la landing (15/hora por IP).
-  if (ip !== 'unknown') {
-    const { data: ok, error: rlErr } = await admin.rpc('check_landing_rate_limit', { p_ip: ip });
-    if (!rlErr && ok === false) {
-      return json({
-        error: 'rate_limit_exceeded',
-        message: 'Has alcanzado el límite de preguntas. Escríbenos por WhatsApp (+34 690 79 29 75) y te respondemos.',
-      }, 429, req);
-    }
+  if (!(await quedaCupoIA(admin, ip))) {
+    return json({
+      error: 'rate_limit_exceeded',
+      message: 'Has alcanzado el límite de preguntas. Escríbenos por WhatsApp (+34 690 79 29 75) y te respondemos.',
+    }, 429, req);
   }
 
   const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
@@ -360,11 +357,7 @@ export async function handler(req: Request): Promise<Response> {
   // - Modo 'duda' = Asistente técnico de la demo (email + respuesta detallada).
   const landing = body.modo === 'landing';
   const system = landing ? SYSTEM_PROMPT_LANDING : SYSTEM_PROMPT;
-  const history = landing && Array.isArray(body.history)
-    ? body.history
-        .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-        .slice(-8)
-    : [];
+  const history = landing ? sanearHistorial(body.history) : [];
 
   let reply = '';
   // CHISPA_MODEL sigue siendo un escape para fijar un modelo concreto sin
@@ -386,6 +379,7 @@ export async function handler(req: Request): Promise<Response> {
       timeoutMs: 30_000,
     });
     reply = resultado.texto.trim();
+    await apuntarGastoPublico(admin, 'chispa-dudas-demo', resultado);
   } catch (e) {
     console.error('[chispa-dudas] sin respuesta de IA:', e instanceof Error ? e.message : e);
     return json({ error: 'llm_error' }, 500, req);
