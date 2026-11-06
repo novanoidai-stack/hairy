@@ -19,14 +19,19 @@
 <meta property="og:description" content="Software de gestión con IA para peluquerías, estética y barberías. Tráete tu agenda desde Booksy o Fresha en 10 minutos y centraliza la operativa, sin comisiones." />
 <meta property="og:url" content="https://www.mechaa.es/" />
 <meta property="og:image" content="https://www.mechaa.es/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:alt" content="Mecha OS — Software para peluquerías y barberías" />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Mecha OS — La agenda que cobra la señal por WhatsApp y elimina los no-shows" />
 <meta name="twitter:description" content="Agenda con IA que reserva por WhatsApp, cobra la señal por Stripe y te ahorra los plantones. Sin comisiones, desde 39 €/mes." />
 <meta name="twitter:image" content="https://www.mechaa.es/og-image.jpg" />
+<meta name="twitter:image:alt" content="Mecha OS — Software para peluquerías y barberías" />
 
-<meta name="theme-color" content="#070a14" />
+<meta name="theme-color" content="#fbf9f5" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="apple-touch-icon" href="favicon.svg" />
 <link rel="mask-icon" href="favicon.svg" color="#f4501e" />
@@ -458,69 +463,80 @@
 <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700&display=swap" />
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
 <style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary{list-style:none;outline:none}
+.faq-item[open] .faq-icon{transform:rotate(45deg)}
 :root{
-  --paper:#fdf6f0;
-  --paper-2:#fff;
-  --ink:#15100b;
-  --ink-2:#4d4339;
-  --ink-3:#7a6e62;
-  --line:rgba(21,16,11,.10);
-  --line-2:rgba(21,16,11,.20);
-  --card:#fff;
-  --accent:#f4501e;
-  --accent-hi:#ff8a3d;
-  --gold:#ffcf4a;
-  --accent-soft:rgba(244,80,30,.09);
-  --ok:#0f9b6c;
+  --bg:#fbf9f5;
+  --surface:#ffffff;
+  --ink:#121110;
+  --ink-muted:#605a54;
+  --accent:#e63900;
+  --paper:var(--bg);
+  --paper-2:var(--surface);
+  --ink-2:var(--ink-muted);
+  --ink-3:var(--ink-muted);
+  --card:var(--surface);
+  --accent-hi:var(--accent);
+  --gold:var(--accent);
+  --accent-soft:rgba(230,57,0,.08);
+  --line:rgba(18,17,16,.08);
+  --line-2:rgba(18,17,16,.16);
+  --ok:rgb(15,155,108);
   --ok-soft:rgba(15,155,108,.11);
-  --lav:#0f766e;
+  --lav:rgb(15,118,110);
   --lav-soft:rgba(15,118,110,.10);
-  --peach:rgba(255,176,90,.18);
-  --mint:rgba(15,155,108,.13);
-  --shadow:0 26px 60px -34px rgba(21,16,11,.32);
-  --shadow-s:0 6px 18px -10px rgba(21,16,11,.28);
+  --peach:rgba(230,57,0,.08);
+  --mint:rgba(15,155,108,.10);
+  --shadow:0 16px 36px -16px rgba(18,17,16,.14);
+  --shadow-s:0 4px 12px -6px rgba(18,17,16,.10);
   --display:'Bricolage Grotesque',system-ui,sans-serif;
   --serif:'Newsreader',Georgia,serif;
   --body:'Inter',system-ui,-apple-system,sans-serif;
 }
 body[data-theme="dark"]{
-  --paper:#0c0a09;
-  --paper-2:#161311;
+  --bg:#1a1816;
+  --surface:#262320;
   --ink:#ffffff;
-  --ink-2:#e2dcda;
-  --ink-3:#b2a69d;
+  --ink-muted:#fbf9f5;
+  --accent:#e63900;
+  --paper:#1a1816;
+  --paper-2:#262320;
+  --card:#262320;
+  --ink-2:#fbf9f5;
+  --ink-3:#605a54;
+  --accent-hi:#e63900;
+  --gold:#e63900;
+  --accent-soft:rgba(230,57,0,.18);
+  --ok:rgb(15,155,108);
+  --ok-soft:rgba(15,155,108,.15);
+  --lav:rgb(15,118,110);
+  --lav-soft:rgba(15,118,110,.15);
+  --peach:rgba(230,57,0,.15);
+  --mint:rgba(15,155,108,.15);
   --line:rgba(255,255,255,.14);
   --line-2:rgba(255,255,255,.26);
-  --card:#181513;
-  --accent:#f4501e;
-  --accent-hi:#ff7a2e;
-  --accent-soft:rgba(244,80,30,.18);
-  --ok:#10b981;
-  --ok-soft:rgba(16,185,129,.20);
-  --lav:#14b8a6;
-  --lav-soft:rgba(20,184,166,.18);
-  --peach:rgba(255,176,90,.18);
-  --mint:rgba(16,185,129,.18);
-  --shadow:0 30px 70px -30px rgba(0,0,0,.85);
-  --shadow-s:0 8px 20px -12px rgba(0,0,0,.8);
+  --shadow:0 20px 50px -20px rgba(0,0,0,.85);
+  --shadow-s:0 6px 16px -8px rgba(0,0,0,.8);
 }
 .sec-dark{
-  background:#0e0c0a;
-  color:#fdfcfb;
+  background:var(--bg);
+  color:var(--ink);
 }
 body[data-theme="dark"] .sec-dark{
-  background:#080706;
-  color:#fdfcfb;
+  background:#1a1816;
+  color:#ffffff;
   border-top:1px solid rgba(255,255,255,.08);
 }
 .sec-dark-footer{
-  background:#080706;
-  color:rgba(255,255,255,.65);
-  border-top:1px solid rgba(255,255,255,.1);
+  background:var(--bg);
+  color:var(--ink-muted);
+  border-top:1px solid rgba(18,17,16,.08);
 }
 body[data-theme="dark"] .sec-dark-footer{
-  background:#040404;
-  color:rgba(255,255,255,.65);
+  background:#1a1816;
+  color:#605a54;
   border-top:1px solid rgba(255,255,255,.08);
 }
 *{box-sizing:border-box}
@@ -594,43 +610,29 @@ button,input{font-family:inherit}
   left:0;
   height:3px;
   width:0;
-  background:linear-gradient(90deg,var(--accent),var(--accent-hi),var(--gold));
+  background:var(--accent);
   z-index:1000;
-  box-shadow:0 0 14px rgba(244,80,30,.85),0 0 4px #ffcf4a;
+  box-shadow:var(--shadow-s);
   transition:width .08s linear;
 }
 
-/* Botones Premium con barrido de luz y respuesta táctil */
+/* Botones Premium con respuesta táctil sobria */
 .btn-grad{
   position:relative;
-  background:linear-gradient(120deg,var(--accent),var(--accent-hi));
+  background:var(--accent);
   color:#fff!important;
   transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s cubic-bezier(.16,1,.3,1),background .2s ease;
-  box-shadow:0 16px 36px -12px rgba(244,80,30,.62),0 0 0 1px rgba(255,255,255,.18) inset;
+  box-shadow:var(--shadow-s);
   overflow:hidden;
   isolation:isolate;
 }
-.btn-grad::after{
-  content:"";
-  position:absolute;
-  top:0;
-  left:-100%;
-  width:45%;
-  height:100%;
-  background:linear-gradient(105deg,transparent,rgba(255,255,255,.4),transparent);
-  transform:skewX(-22deg);
-  pointer-events:none;
-}
 .btn-grad:hover{
-  transform:translateY(-2.5px);
-  box-shadow:0 22px 46px -12px rgba(244,80,30,.8),0 0 0 1px rgba(255,255,255,.28) inset;
+  transform:translateY(-1.5px);
+  box-shadow:var(--shadow);
   color:#fff!important;
 }
-.btn-grad:hover::after{
-  animation:btnShine .85s cubic-bezier(.16,1,.3,1);
-}
 .btn-grad:active{
-  transform:scale(.97) translateY(0);
+  transform:scale(.98) translateY(0);
 }
 
 /* Tarjetas elevadas con borde luminoso y spotlight */
@@ -641,26 +643,15 @@ button,input{font-family:inherit}
   overflow:hidden;
 }
 .hov-card::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(244,80,30,.10), transparent 70%);
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .3s ease;
-  z-index:1;
-}
-.hov-card:hover::before{
-  opacity:1;
+  display:none;
 }
 .hov-card:hover{
-  transform:translateY(-4px);
-  border-color:rgba(244,80,30,.45)!important;
-  box-shadow:0 20px 42px -20px rgba(244,80,30,.25),var(--shadow)!important;
+  transform:translateY(-2px);
+  border-color:var(--line-2)!important;
+  box-shadow:var(--shadow)!important;
 }
 .hov-card:active{
-  transform:scale(.985) translateY(-2px);
+  transform:scale(.985) translateY(-1px);
 }
 
 /* Selector de plan dentro de la calculadora (#cuentas) */
@@ -694,37 +685,34 @@ input[type="range"]::-webkit-slider-thumb{
   width:22px;
   height:22px;
   border-radius:50%;
-  background:linear-gradient(135deg,var(--accent),var(--gold));
+  background:var(--accent);
   border:2.5px solid var(--paper-2);
-  box-shadow:0 4px 14px rgba(244,80,30,.5),0 0 0 1px rgba(21,16,11,.1);
+  box-shadow:var(--shadow-s);
   cursor:pointer;
-  transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .18s ease;
+  transition:transform .18s cubic-bezier(.16,1,.3,1);
 }
 input[type="range"]::-webkit-slider-thumb:hover{
-  transform:scale(1.18);
-  box-shadow:0 6px 18px rgba(244,80,30,.65),0 0 0 4px rgba(244,80,30,.18);
+  transform:scale(1.1);
 }
 input[type="range"]::-webkit-slider-thumb:active{
   transform:scale(1.05);
-  box-shadow:0 2px 8px rgba(244,80,30,.75),0 0 0 6px rgba(244,80,30,.24);
 }
 input[type="range"]::-moz-range-thumb{
   width:20px;
   height:20px;
   border-radius:50%;
-  background:linear-gradient(135deg,var(--accent),var(--gold));
+  background:var(--accent);
   border:2.5px solid var(--paper-2);
-  box-shadow:0 4px 14px rgba(244,80,30,.5);
+  box-shadow:var(--shadow-s);
   cursor:pointer;
-  transition:transform .18s ease;
 }
 
 /* WhatsApp Phone Demo Styles */
 .wapp-u{
   align-self:flex-end;
   max-width:82%;
-  background:#005c4b;
-  color:#e9edef;
+  background:#1a1816;
+  color:#ffffff;
   padding:8px 12px;
   border-radius:14px 4px 14px 14px;
   box-shadow:0 2px 5px rgba(0,0,0,.3);
@@ -736,8 +724,8 @@ input[type="range"]::-moz-range-thumb{
 .wapp-b{
   align-self:flex-start;
   max-width:86%;
-  background:#1f2c33;
-  color:#e9edef;
+  background:#262320;
+  color:#ffffff;
   padding:8px 12px;
   border-radius:4px 14px 14px 14px;
   box-shadow:0 2px 5px rgba(0,0,0,.3);
@@ -747,18 +735,19 @@ input[type="range"]::-moz-range-thumb{
   word-break:break-word;
 }
 .wapp-b a{
-  color:#53bdeb!important;
+  color:var(--accent)!important;
   text-decoration:underline;
   font-weight:600;
 }
 .wapp-chip{
   display:inline-flex;align-items:center;gap:5px;
-  font-size:11px;
+  font-size:13px;
   font-weight:500;
-  padding:5px 10px;
+  padding:8px 12px;
+  min-height:44px;
   border-radius:999px;
   background:rgba(255,255,255,.07);
-  color:#9fb0b8;
+  color:var(--ink-muted);
   border:1px solid rgba(255,255,255,.14);
   cursor:pointer;
   white-space:nowrap;
@@ -766,22 +755,22 @@ input[type="range"]::-moz-range-thumb{
   flex:none;
 }
 .wapp-chip:hover{
-  background:rgba(37,211,102,.18);
-  color:#25d366;
-  border-color:rgba(37,211,102,.45);
+  background:var(--accent-soft);
+  color:var(--accent);
+  border-color:var(--accent);
   transform:translateY(-1px);
 }
 .wapp-typing-dot{
   width:6px;
   height:6px;
   border-radius:50%;
-  background:#8aa0a9;
+  background:var(--ink-muted);
   display:inline-block;
   animation:mDot 1.2s infinite ease-in-out;
 }
 .wapp-typing-bubble{
   align-self:flex-start;
-  background:#1f2c33;
+  background:#262320;
   padding:9px 14px;
   border-radius:4px 14px 14px 14px;
   display:flex;
@@ -869,23 +858,23 @@ nav{
   flex-shrink:0!important;
   text-decoration:none!important;
   cursor:pointer!important;
-  background:linear-gradient(120deg,var(--accent),var(--accent-hi))!important;
+  background:var(--accent)!important;
   color:#fff!important;
-  box-shadow:0 8px 20px -6px rgba(244,80,30,.55),0 0 0 1px rgba(255,255,255,.2) inset!important;
+  box-shadow:var(--shadow-s)!important;
   transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease!important;
 }
 #navDemo:hover{
-  transform:translateY(-2px)!important;
-  box-shadow:0 14px 28px -6px rgba(244,80,30,.7),0 0 0 1px rgba(255,255,255,.3) inset!important;
+  transform:translateY(-1.5px)!important;
+  box-shadow:var(--shadow)!important;
   color:#fff!important;
 }
 #navDemo .nav-badge-pill{
   background:rgba(255,255,255,.24);
   padding:2px 7px;
   border-radius:5px;
-  font-size:10px;
+  font-size:11px;
   font-weight:800;
-  letter-spacing:.04em;
+  letter-spacing:.06em;
   text-transform:uppercase;
   color:#fff;
 }
@@ -912,7 +901,7 @@ nav{
 .ic{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.14em}
 .ic-lg{width:1.35em;height:1.35em}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,34px)}
-.chip-ok{padding:4px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-weight:600;font-size:12px;display:inline-block}
+.chip-ok{padding:4px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-weight:600;font-size:13px;display:inline-block}
 /* ============================================================
    PUENTE NARRATIVO ENTRE SECCIONES
    ------------------------------------------------------------
@@ -950,11 +939,11 @@ nav{
 }
 .hero-abajo-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .hero-abajo-txt b{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.01em}
-.hero-abajo-txt small{font-size:12.5px;color:var(--ink-3)}
+.hero-abajo-txt small{font-size:13px;color:var(--ink-muted)}
 .hero-abajo-flecha{
   width:34px;height:34px;flex:none;border-radius:50%;
   display:grid;place-items:center;color:var(--accent);
-  border:1px solid rgba(244,80,30,.28);
+  border:1px solid rgba(230,57,0,.28);
   animation:mAbajo 2.4s ease-in-out infinite;
 }
 .hero-abajo-flecha svg{width:16px;height:16px}
@@ -970,28 +959,29 @@ nav{
   display:flex;align-items:center;gap:16px;
   margin-top:16px;padding:16px 20px;
   border-radius:18px;
-  border:1px solid rgba(15,155,108,.32);
-  background:linear-gradient(120deg,var(--ok-soft),var(--card) 65%);
+  border:1px solid var(--line-2);
+  background:var(--surface);
   color:var(--ink);text-decoration:none;
   transition:border-color .25s ease,transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s ease;
 }
 .tira-directorio:hover{
-  border-color:rgba(15,155,108,.6);
-  transform:translateY(-2px);
-  box-shadow:0 14px 30px -18px rgba(15,155,108,.6);
+  border-color:var(--accent);
+  transform:translateY(-1.5px);
+  box-shadow:var(--shadow-s);
 }
 .tira-directorio-ic{
-  width:42px;height:42px;flex:none;border-radius:13px;
+  width:44px;height:44px;flex:none;border-radius:13px;
   display:grid;place-items:center;font-size:19px;
-  background:var(--ok);color:#fff;
-  box-shadow:0 8px 18px -6px rgba(15,155,108,.55);
+  background:var(--accent);color:#fff;
+  box-shadow:var(--shadow-s);
 }
 .tira-directorio-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .tira-directorio-txt b{font-family:var(--display);font-size:16.5px;font-weight:800;letter-spacing:-.015em}
 .tira-directorio-txt small{font-size:13px;color:var(--ink-2);line-height:1.4}
 .tira-directorio-cta{
-  flex:none;font-size:13.5px;font-weight:700;color:var(--ok);
+  flex:none;font-size:13.5px;font-weight:700;color:var(--accent);
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  min-height:44px;
 }
 
 /* ============================================================
@@ -1006,16 +996,19 @@ nav{
   border-bottom:1px solid rgba(255,255,255,.08);
 }
 .foot-col{display:flex;flex-direction:column;gap:2px;min-width:0}
-.foot-col h4{
+.foot-col h4, .foot-col h3{
   margin:0 0 8px;
-  font-family:var(--display);font-size:11px;font-weight:800;
+  font-family:var(--display);font-size:13px;font-weight:800;
   letter-spacing:.13em;text-transform:uppercase;
-  color:var(--accent-hi);
+  color:var(--accent);
 }
 .foot-col a{
   color:rgba(255,255,255,.78);
   font-size:13.5px;line-height:1.35;
   padding:6px 0;
+  min-height:44px;
+  display:flex;
+  align-items:center;
   text-decoration:none;
   transition:color .2s ease;
 }
@@ -1023,14 +1016,14 @@ nav{
 .foot-base{
   display:flex;align-items:center;justify-content:space-between;
   flex-wrap:wrap;gap:10px;
-  font-size:12.5px;color:rgba(255,255,255,.6);
+  font-size:13px;color:rgba(255,255,255,.6);
 }
 .foot-marca{font-family:var(--display);font-weight:800;font-size:20px;color:#fff}
 
 .puente{position:relative;display:grid;place-items:center;gap:9px;padding:30px 26px 26px;text-align:center}
 .puente-linea{
   width:1.5px;height:26px;border-radius:2px;
-  background:linear-gradient(180deg,transparent,var(--accent));
+  background:var(--accent);
   transform:scaleY(0);transform-origin:top;
   transition:transform .7s cubic-bezier(.22,.61,.36,1);
 }
@@ -1229,13 +1222,13 @@ body[data-theme="dark"] [data-sticky-cta]{
   button[style*="display:inline-flex"]{
     min-height:44px;
   }
-  .wapp-chip{min-height:38px!important;padding:9px 13px!important}
+  .wapp-chip{min-height:44px!important;padding:9px 13px!important}
 
   /* Touch target en navegación: 44px, el minimo recomendado. Estaban en 36/38.
      .mnav-theme queda fuera: es el boton de tema del panel, que va a ancho
      completo con su etiqueta. */
-  .theme-toggle-btn:not(.mnav-theme){width:44px!important;height:44px!important}
-  .mnav-toggle{width:44px!important;height:44px!important}
+  .theme-toggle-btn:not(.mnav-theme){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  .mnav-toggle{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
 
   /* La tira del directorio apila el CTA bajo el texto: en una fila, el
      "Ver el directorio →" dejaba el titular en dos palabras por linea. */
@@ -1248,16 +1241,16 @@ body[data-theme="dark"] [data-sticky-cta]{
   .tira-directorio-ic{width:36px!important;height:36px!important;border-radius:11px!important;font-size:16px!important}
   .tira-directorio-txt{flex:1 1 60%}
   .tira-directorio-txt b{font-size:15px!important}
-  .tira-directorio-txt small{font-size:12.5px!important}
-  .tira-directorio-cta{flex:1 1 100%;justify-content:center;min-height:40px;border-top:1px solid rgba(15,155,108,.2);padding-top:10px}
+  .tira-directorio-txt small{font-size:13px!important}
+  .tira-directorio-cta{flex:1 1 100%;justify-content:center;min-height:44px;border-top:1px solid var(--line);padding-top:10px}
 
   /* Tres columnas no caben en 375px: Producto y Contacto arriba, Legal debajo
-     ocupando el ancho en dos columnas. Y minimo tactil de 40px por enlace. */
+     ocupando el ancho en dos columnas. Y minimo tactil de 44px por enlace. */
   .foot-cols{grid-template-columns:1fr 1fr!important;gap:20px 16px!important}
   .foot-col:last-child{grid-column:1 / -1}
   .foot-col:last-child > h4{grid-column:1 / -1}
   .foot-col:last-child{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-  .foot-col a{min-height:40px;display:flex;align-items:center;font-size:13px}
+  .foot-col a{min-height:44px;display:flex;align-items:center;font-size:13px}
 
   /* Tipografía fluida */
   h1{font-size:clamp(30px, 8.5vw, 42px)!important}
@@ -1304,8 +1297,8 @@ body[data-theme="dark"] [data-sticky-cta]{
   #equipo div[style*="grid-template-columns:repeat(3,1fr)"] div[style*="font-size:19px"]{
     font-size:16px!important;
   }
-  #equipo div[style*="grid-template-columns:repeat(3,1fr)"] div[style*="font-size:11px"]{
-    font-size:10px!important;
+  #equipo div[style*="grid-template-columns:repeat(3,1fr)"] > div > div:last-child{
+    font-size:13px!important;
   }
   #equipo a[href="/calculadora-comisiones.html"]{
     width:100%!important;
@@ -1359,7 +1352,7 @@ body[data-theme="dark"] [data-sticky-cta]{
     border-radius:18px!important;
   }
   .phone-wrap .wapp-u, .phone-wrap .wapp-b{
-    font-size:12px!important;
+    font-size:13px!important;
     padding:6px 9px!important;
     line-height:1.35!important;
   }
@@ -1372,15 +1365,17 @@ body[data-theme="dark"] [data-sticky-cta]{
     overscroll-behavior-x:contain!important;
   }
   .phone-wrap .wapp-chip{
-    font-size:10.5px!important;
+    font-size:13px!important;
     padding:4px 8px!important;
   }
   .phone-wrap form{
     padding:6px 8px 8px!important;
   }
   .phone-wrap form button[type="submit"]{
-    width:34px!important;
-    height:34px!important;
+    min-width:44px!important;
+    min-height:44px!important;
+    width:44px!important;
+    height:44px!important;
   }
   .phone-wrap form button[type="submit"] svg{
     width:16px!important;
@@ -1398,10 +1393,10 @@ body[data-theme="dark"] [data-sticky-cta]{
   /* Banner superior: ultrafino y limpio */
   .banner-top-free{
     padding:5px 12px!important;
-    font-size:11px!important;
+    font-size:13px!important;
   }
   .banner-top-free a{
-    font-size:11px!important;
+    font-size:13px!important;
   }
   
   /* Sticky CTA inferior: barra esbelta y no intrusiva */
@@ -1409,10 +1404,11 @@ body[data-theme="dark"] [data-sticky-cta]{
     padding:8px 14px calc(env(safe-area-inset-bottom, 0px) + 8px)!important;
   }
   [data-sticky-cta] .sticky-desk-only{display:none!important}
-  [data-sticky-cta] .badge-free{padding:2px 7px!important;font-size:9.5px!important}
+  [data-sticky-cta] .badge-free{padding:2px 7px!important;font-size:11px!important;letter-spacing:.06em;text-transform:uppercase}
   [data-sticky-cta] .btn-grad{
     padding:8px 14px!important;
-    font-size:12.5px!important;
+    font-size:13px!important;
+    min-height:44px!important;
     border-radius:10px!important;
   }
 }
@@ -1458,9 +1454,9 @@ body[data-theme="dark"] [data-sticky-cta]{
   /* Arranque de la cronologia compacto: en movil el <small> y el titulo no
      caben en la misma columna al lado del numero y de la flecha. */
   .hero-abajo{margin-top:20px!important;padding:12px 14px!important;gap:11px!important;border-radius:14px!important}
-  .hero-abajo-num{font-size:12px!important;padding:5px 8px!important}
+  .hero-abajo-num{font-size:13px!important;padding:5px 8px!important}
   .hero-abajo-txt b{font-size:13.5px!important;line-height:1.25!important}
-  .hero-abajo-txt small{font-size:11.5px!important;line-height:1.3!important}
+  .hero-abajo-txt small{font-size:13px!important;line-height:1.3!important}
   .hero-abajo-flecha{width:30px!important;height:30px!important}
 
   .puente{padding:18px 16px 16px!important;gap:7px!important}
@@ -1476,7 +1472,7 @@ body[data-theme="dark"] [data-sticky-cta]{
     line-height:1.42!important;
   }
   /* Avisos legales: son letra pequeña por definicion, no cuerpo de texto. */
-  main section p[style*="font-size:11.5px"]{font-size:10.5px!important;line-height:1.45!important}
+  main section .nota-legal p, main section p.nota-legal{font-size:13px!important;line-height:1.45!important}
   main section > div > .reveal:first-child > span[style*="text-transform:uppercase"]{
     margin-bottom:9px!important;
   }
@@ -1535,11 +1531,11 @@ body[data-theme="dark"] [data-sticky-cta]{
     display:grid!important;
     grid-template-columns:1fr 1fr!important;
     gap:4px 12px!important;
-    font-size:11.5px!important;
+    font-size:13px!important;
   }
   .hero-ticks{margin-top:2px!important;color:var(--ink-3)!important}
   .hero-ticks > span:first-child{font-weight:600!important;color:var(--ink-2)!important}
-  #heroCta ~ div[style*="font-size:13.5px"]{font-size:12.5px!important;margin-bottom:12px!important}
+  #heroCta ~ div[style*="font-size:13.5px"]{font-size:13px!important;margin-bottom:12px!important}
 
   /* 4 · #gestion: generico vs Mecha en carrusel; migracion en 3 columnas - */
   #gestion .reveal > div[style*="minmax(300px"]{
@@ -1562,13 +1558,13 @@ body[data-theme="dark"] [data-sticky-cta]{
     flex-direction:column!important;
     align-items:flex-start!important;
     gap:6px!important;
-    font-size:12.5px!important;
+    font-size:13px!important;
     line-height:1.25!important;
   }
-  #gestion [style*="minmax(200px"] > div > div > span{width:22px!important;height:22px!important;font-size:11px!important}
+  #gestion [style*="minmax(200px"] > div > div > span{width:22px!important;height:22px!important;font-size:13px!important}
   #gestion [style*="minmax(200px"] > div > p{
     margin:5px 0 0 0!important;
-    font-size:10.5px!important;
+    font-size:13px!important;
     line-height:1.35!important;
   }
   /* En el carrusel la primera tarjeta es la unica que se ve sin deslizar. Ahi
@@ -1579,11 +1575,11 @@ body[data-theme="dark"] [data-sticky-cta]{
   /* Las dos tarjetas del carrusel generico-vs-Mecha */
   #gestion .m-carrusel > div > div > div[style*="flex-direction:column"]{
     gap:8px!important;
-    font-size:12.5px!important;
+    font-size:13px!important;
     line-height:1.35!important;
   }
   #gestion .m-carrusel > div > div > h3{margin-bottom:10px!important}
-  #gestion .m-carrusel > div > div:last-child{margin-top:12px!important;padding-top:10px!important;font-size:11px!important}
+  #gestion .m-carrusel > div > div:last-child{margin-top:12px!important;padding-top:10px!important;font-size:13px!important}
   #gestion a.btn-grad{width:100%!important;justify-content:center!important}
 
   /* 5 · #equipo: las 4 promesas en rejilla 2x2 -------------------------- */
@@ -1594,11 +1590,11 @@ body[data-theme="dark"] [data-sticky-cta]{
   }
   .equipo-cards > div{padding:13px 12px!important;border-radius:14px!important}
   .equipo-cards > div b{font-size:14px!important;line-height:1.2!important;display:block}
-  .equipo-cards > div p{font-size:12.5px!important;line-height:1.4!important;margin-top:5px!important}
+  .equipo-cards > div p{font-size:13px!important;line-height:1.4!important;margin-top:5px!important}
   #equipo div[style*="grid-template-columns:repeat(3,1fr)"]{gap:6px!important}
   #equipo div[style*="grid-template-columns:repeat(3,1fr)"] > div{padding:8px 4px!important}
   #equipo div[style*="grid-template-columns:repeat(3,1fr)"] div[style*="font-size:19px"]{font-size:16px!important}
-  #equipo div[style*="grid-template-columns:repeat(3,1fr)"] div[style*="font-size:11px"]{font-size:10px!important}
+  #equipo div[style*="grid-template-columns:repeat(3,1fr)"] > div > div:last-child{font-size:13px!important}
   #equipo a[href="/calculadora-comisiones.html"]{width:100%!important;justify-content:center!important;text-align:center!important}
 
   /* 6 · #demo: los 3 datos en fila, no apilados ------------------------- */
@@ -1607,23 +1603,23 @@ body[data-theme="dark"] [data-sticky-cta]{
   .demo-stats > div > div:first-child{font-size:22px!important}
   .demo-stats > div b{font-size:13.5px!important;display:block;line-height:1.2}
   .demo-stats > div > div:last-child{
-    font-size:12px!important;
+    font-size:13px!important;
     line-height:1.4!important;
     margin-top:5px!important;
   }
 
   /* 6b · #equipo: las tres cifras de la ficha de Sofia, en fila ---------- */
-  #equipo div[style*="flex-direction:column;gap:8px;font-size:12.5px"]{
+  #equipo div[style*="flex-direction:column;gap:8px"]{
     display:grid!important;
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
     gap:6px!important;
   }
-  #equipo div[style*="flex-direction:column;gap:8px;font-size:12.5px"] > div{
+  #equipo div[style*="flex-direction:column;gap:8px"] > div{
     flex-direction:column!important;
     align-items:flex-start!important;
     gap:3px!important;
     padding:9px 8px!important;
-    font-size:10.5px!important;
+    font-size:13px!important;
     line-height:1.25!important;
   }
 
@@ -1634,7 +1630,7 @@ body[data-theme="dark"] [data-sticky-cta]{
     grid-template-columns:1fr 1fr!important;
     gap:5px 14px!important;
     justify-items:start!important;
-    font-size:12px!important;
+    font-size:13px!important;
     margin-top:14px!important;
   }
   #precios .reveal[style*="justify-content:center"] > span:first-child{grid-column:1 / -1}
@@ -1726,7 +1722,7 @@ body[data-theme="dark"] [data-sticky-cta]{
   /* Las notas legales siguen en la pagina, pero plegadas: son 46 palabras de
      letra pequeña cada una y en movil eran el bloque de texto mas largo de
      toda la landing. El titulillo deja claro que estan ahi. */
-  .nota-legal > summary{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .nota-legal > summary{font-size:13px;font-weight:600;color:var(--ink-3)}
   .nota-legal > p{padding-top:0}
   @media(prefers-reduced-motion:reduce){.cond-acc > summary::after{transition:none}}
 }
@@ -1763,7 +1759,7 @@ body[data-theme="dark"] [data-sticky-cta]{
   display:flex;
   gap:7px;
   align-items:flex-start;
-  font-size:12.5px;
+  font-size:13px;
   line-height:1.4;
   font-weight:600;
   color:var(--ok);
@@ -1777,7 +1773,7 @@ body[data-theme="dark"] [data-sticky-cta]{
   gap:7px;
   align-items:flex-start;
   padding:0 14px 12px;
-  font-size:12px;
+  font-size:13px;
   line-height:1.4;
   color:var(--ink-3);
   animation:cmpAccIn .3s cubic-bezier(.22,.61,.36,1);
@@ -1796,7 +1792,7 @@ body[data-theme="dark"] [data-sticky-cta]{
   gap:5px;
   background:linear-gradient(120deg,var(--accent),var(--gold));
   color:#fff!important;
-  font-size:10.5px;
+  font-size:11px;
   font-weight:800;
   padding:3px 9px;
   border-radius:999px;
@@ -1810,7 +1806,7 @@ body[data-theme="dark"] [data-sticky-cta]{
   background:linear-gradient(90deg,#15100b,#281d15 45%,#15100b);
   border-bottom:1px solid rgba(244,80,30,.25);
   color:var(--paper);
-  font-size:12px;
+  font-size:13px;
   padding:6px 16px;
   position:relative;
   z-index:75;
@@ -1827,7 +1823,7 @@ body[data-theme="dark"] [data-sticky-cta]{
    propio SVG y no depende de calcular top:-5px sobre un span de 2px. */
 .mnav-toggle{
   display:none;
-  width:40px;height:40px;
+  width:44px;height:44px;min-width:44px;min-height:44px;
   border-radius:12px;
   border:1px solid var(--line-2);
   background:var(--card);
@@ -1900,7 +1896,7 @@ body.mnav-open .mnav-panel{transform:none}
 .mnav-marca span{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.04em}
 .mnav-marca i{color:var(--accent);font-style:normal}
 .mnav-cerrar{
-  width:40px;height:40px;flex:none;
+  width:44px;height:44px;min-width:44px;min-height:44px;flex:none;
   border-radius:12px;border:1px solid var(--line-2);
   background:var(--card);color:var(--ink-2);
   display:grid;place-items:center;cursor:pointer;
@@ -2018,15 +2014,15 @@ body.mnav-open .mnav-links a:nth-child(8){transition-delay:.28s}
 @media (max-width:640px){
   nav > div{padding:6px 14px!important}
   nav > div > a:first-child svg{width:24px!important;height:24px!important}
-  nav > div > a:first-child span:not([style*="8.5px"]){font-size:17.5px!important}
+  nav > div > a:first-child span:not(.badge-os){font-size:17.5px!important}
   /* El sello "OS" es ruido a este tamaño: la marca ya se lee. */
-  nav > div > a:first-child span[style*="8.5px"]{display:none!important}
+  nav > div > a:first-child .badge-os{display:none!important}
   nav [data-navcta]{gap:7px!important}
   /* :not(.mnav-theme) es obligatorio: el boton de tema DEL PANEL comparte la
      clase .theme-toggle-btn pero va a ancho completo con su texto al lado.
      Sin la exclusion se encogia a 40x40 y perdia la etiqueta. */
-  .theme-toggle-btn:not(.mnav-theme){width:40px!important;height:40px!important;border-radius:12px!important}
-  .mnav-toggle{width:40px!important;height:40px!important}
+  .theme-toggle-btn:not(.mnav-theme){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:12px!important}
+  .mnav-toggle{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
 }
 </style>
 </head>
@@ -2090,7 +2086,7 @@ body.mnav-open .mnav-links a:nth-child(8){transition-delay:.28s}
   <path d="M21.8 22.5c-.4 2.6-2.6 3.8-2.4 6.2.15 1.9 1.5 3.1 3.1 3.1 1.9 0 3.3-1.4 3.3-3.4 0-2.8-2-4.3-4-5.9Z" fill="#fff" opacity="0.95"/>
 </svg>
 <span style="font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.04em">Mecha<span style="color:var(--accent)">.</span></span>
-<span style="font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line-2);padding:1px 4px;border-radius:4px;font-weight:700">OS</span>
+<span class="badge-os" style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line-2);padding:1px 4px;border-radius:4px;font-weight:700">OS</span>
 </a>
 <div data-navlinks>
 <a href="#gestion">Gestión</a>
@@ -2103,7 +2099,7 @@ body.mnav-open .mnav-links a:nth-child(8){transition-delay:.28s}
 <a href="#contacto">Contacto</a>
 </div>
 <div style="display:flex;align-items:center;gap:8px;flex-shrink:0" data-navcta>
-<button type="button" class="theme-toggle-btn" onclick="toggleTema()" title="Modo Claro / Oscuro" style="width:32px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;transition:transform .25s ease;flex-shrink:0" onmouseover="this.style.transform='rotate(45deg)'" onmouseout="this.style.transform='none'">
+<button type="button" class="theme-toggle-btn" onclick="toggleTema()" title="Modo Claro / Oscuro" style="min-width:44px;min-height:44px;width:44px;height:44px;border-radius:9px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;transition:transform .25s ease;flex-shrink:0" onmouseover="this.style.transform='rotate(45deg)'" onmouseout="this.style.transform='none'">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
 </button>
 <a href="/acceso.html" id="navLogin">Iniciar sesión</a>
@@ -2111,7 +2107,7 @@ body.mnav-open .mnav-links a:nth-child(8){transition-delay:.28s}
 <span class="nav-badge-pill">30 días</span>
 <span>Empezar gratis</span>
 </a>
-<button type="button" class="mnav-toggle" id="mnavToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mnavPanel">
+<button type="button" class="mnav-toggle" id="mnavToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mnavPanel" style="min-width:44px;min-height:44px;width:44px;height:44px">
 <svg class="mnav-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 <line class="bl bl-1" x1="4" y1="8" x2="20" y2="8"/>
 <line class="bl bl-2" x1="4" y1="12" x2="20" y2="12"/>
@@ -2133,11 +2129,11 @@ body.mnav-open .mnav-links a:nth-child(8){transition-delay:.28s}
 </svg>
 <span>Mecha<i>.</i></span>
 </a>
-<button type="button" class="mnav-cerrar" id="mnavCerrar" aria-label="Cerrar menú" onclick="cerrarMenuMovil()">
+<button type="button" class="mnav-cerrar" id="mnavCerrar" aria-label="Cerrar menú" onclick="cerrarMenuMovil()" style="min-width:44px;min-height:44px;width:44px;height:44px">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
 </button>
 </div>
-<a class="mnav-cuenta" id="mnavCuenta" href="/acceso.html">
+<a class="mnav-cuenta" id="mnavCuenta" href="/acceso.html#signup">
 <span class="mnav-cuenta-ic" id="mnavCuentaIc">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
 </span>
@@ -2177,17 +2173,17 @@ Cambiar tema claro / oscuro
 <span aria-hidden="true" style="width:26px;height:1.5px;border-radius:2px;background:var(--accent);flex-shrink:0"></span>
 <span><span class="solo-ancho">Software español </span>para peluquerías y barberías</span>
 </div>
-<h1 style="font-family:var(--display);font-weight:700;font-size:clamp(33px,4vw,52px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance">La agenda que atiende tu WhatsApp <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">y erradica los plantones.</span></h1>
-<p class="hero-sub" style="font-size:clamp(15.5px,1.35vw,19.5px);line-height:1.45;color:var(--ink-2);max-width:520px;margin:0 0 24px;text-wrap:pretty">Llena los <b style="color:var(--ink)">reposos del tinte</b>, cobra la <b style="color:var(--ink)">señal</b> por adelantado y lleva el <b style="color:var(--ink)">libro de tickets</b> y el fichaje legal en regla. Sin coste por empleado.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">
-<a href="/acceso.html#signup" id="heroCta" class="btn-grad" style="display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:13px;font-weight:700;font-size:15.5px"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Empezar 30 días gratis <span>→</span></a>
-<a href="/acceso.html?next=demo#signup" data-demo-link class="hov-card" style="display:inline-flex;align-items:center;gap:9px;padding:16px 24px;border-radius:13px;border:1px solid var(--line-2);color:var(--ink);font-weight:600;font-size:15.5px">▶ Ver demo completa</a>
+<h1 style="font-family:var(--display);font-weight:700;font-size:clamp(32px,4vw,50px);line-height:1.04;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance">La única agenda que gestiona tiempos de tinte <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">y reserva por WhatsApp sin que tu clienta instale nada.</span></h1>
+<p class="hero-sub" style="font-size:clamp(15.5px,1.35vw,19.5px);line-height:1.45;color:var(--ink-2);max-width:540px;margin:0 0 24px;text-wrap:pretty">Vende los huecos libres durante el <b style="color:var(--ink)">reposo del color</b>, cobra señales anti no-show y mantén tus tickets inalterables (RD 1007/2023). Desde 39&nbsp;€/mes con 0% comisiones de intermediación.</p>
+<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;max-width:440px">
+<a href="/acceso.html#signup" id="heroCta" class="btn-grad" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 28px;border-radius:13px;font-weight:700;font-size:16px;text-decoration:none"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Empezar 30 días gratis <span>→</span></a>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-3);flex-wrap:wrap"><span><b>39 €</b> o <b>59 €</b>/mes tras los 30 días</span><span>·</span><span><b>0%</b> comisiones (sin comisiones)</span><span>·</span><a href="/acceso.html?next=demo#signup" data-demo-link style="color:var(--ink);text-decoration:underline">Ver demo</a></div>
 </div>
 <div style="margin-bottom:18px;font-size:13.5px;color:var(--ink-2);line-height:1.5">
 <svg class="ic ic-lg" aria-hidden="true"><use href="#i-chat" /></svg> <span class="solo-ancho">¿Prefieres que te lo montemos? </span><a href="https://wa.me/34690792975?text=Hola,%20quiero%20probar%20Mecha%201%20mes%20gratis%20y%20que%20me%20ayud%C3%A9is%20con%20la%20migraci%C3%B3n" target="_blank" rel="noopener" style="font-weight:700;color:var(--accent);text-decoration:underline">Te lo montamos por WhatsApp</a>
 </div>
 <div class="hero-ticks" style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2)">
-<span style="font-weight:700;color:var(--ink)">✓ 30 días gratis</span><span>✓ Sin tarjeta</span><span>✓ 0% comisiones</span><span>✓ Migración gratis</span>
+<span style="font-weight:700;color:var(--ink)">✓ Sin tarjeta</span><span>✓ Sin permanencia</span><span>✓ Migración gratis</span><span>✓ Asistencia por WhatsApp</span>
 </div>
 </div>
 
@@ -2200,7 +2196,7 @@ Cambiar tema claro / oscuro
       <span style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></span>
       <b style="font-family:var(--display);font-size:14.5px;color:var(--ink)">Studio Norte · Agenda de Sofía</b>
     </div>
-    <span style="font-size:11.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px">
+    <span style="font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px">
       ✓ 0 no-shows hoy
     </span>
   </div>
@@ -2211,11 +2207,11 @@ Cambiar tema claro / oscuro
     <!-- Cita 1: Aplicación Balayage -->
     <div style="border-radius:14px;border:1px solid var(--line);background:var(--paper);padding:12px 14px;display:flex;flex-direction:column;gap:5px">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11.5px;font-weight:800;font-family:var(--display);color:var(--ink-3)">10:00 — 10:45 · 45 min</span>
-        <span style="font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:2px 7px;border-radius:6px">Señal 15 € Stripe</span>
+        <span style="font-size:13px;font-weight:800;font-family:var(--display);color:var(--ink-3)">10:00 — 10:45 · 45 min</span>
+        <span style="font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:2px 7px;border-radius:6px">Señal 15 € Stripe</span>
       </div>
       <div style="font-weight:700;font-size:14px;color:var(--ink)">Mechas Balayage & Diagnóstico</div>
-      <div style="font-size:12px;color:var(--ink-2)">Clienta: Elena R. · <span style="color:var(--ink-3)">Fase activa de aplicación</span></div>
+      <div style="font-size:13px;color:var(--ink-2)">Clienta: Elena R. · <span style="color:var(--ink-3)">Fase activa de aplicación</span></div>
     </div>
 
     <!-- Cita 2: EL TIEMPO DE REPOSO (Monetizado con Mecha) -->
@@ -2224,14 +2220,14 @@ Cambiar tema claro / oscuro
         <span style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)">
           Reposo de tinte (40 min libres)
         </span>
-        <span style="font-size:11.5px;font-weight:800;color:#fff;background:var(--accent);padding:2px 8px;border-radius:6px">
+        <span style="font-size:13px;font-weight:800;color:#fff;background:var(--accent);padding:2px 8px;border-radius:6px">
           +18 € ganado
         </span>
       </div>
       <div style="font-weight:800;font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:6px">
         <span>⚡ Hueco vendido: Corte Express</span>
       </div>
-      <div style="font-size:11.5px;color:var(--ink-2);margin-top:2px">
+      <div style="font-size:13px;color:var(--ink-2);margin-top:2px">
         Encajado automáticamente desde lista de espera mientras actúa el producto.
       </div>
     </div>
@@ -2239,17 +2235,17 @@ Cambiar tema claro / oscuro
     <!-- Cita 3: Aclarado y Matiz -->
     <div style="border-radius:14px;border:1px solid var(--line);background:var(--paper);padding:12px 14px;display:flex;flex-direction:column;gap:5px">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11.5px;font-weight:800;font-family:var(--display);color:var(--ink-3)">11:25 — 11:55 · 30 min</span>
-        <span style="font-size:11px;font-weight:600;color:var(--ink-3)">Lavado & Ficha</span>
+        <span style="font-size:13px;font-weight:800;font-family:var(--display);color:var(--ink-3)">11:25 — 11:55 · 30 min</span>
+        <span style="font-size:13px;font-weight:600;color:var(--ink-3)">Lavado & Ficha</span>
       </div>
       <div style="font-weight:700;font-size:14px;color:var(--ink)">Aclarado, Matiz & Peinado</div>
-      <div style="font-size:11.5px;color:var(--ink-3);font-family:var(--mono,monospace)">Fórmula: 35g 7.1 + 15g 7.0 + Ox 20vol (sin PPD)</div>
+      <div style="font-size:13px;color:var(--ink-3);font-family:var(--mono,monospace)">Fórmula: 35g 7.1 + 15g 7.0 + Ox 20vol (sin PPD)</div>
     </div>
 
   </div>
 
   <!-- Pie de la tarjeta con balance real -->
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:11.5px;text-align:center">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper);font-size:13px;text-align:center">
     <div><b style="color:var(--ok);font-size:13.5px;display:block">+18 €</b><span style="color:var(--ink-3)">Reposo vendido</span></div>
     <div><b style="color:var(--ink);font-size:13.5px;display:block">0 €</b><span style="color:var(--ink-3)">No-shows</span></div>
     <div><b style="color:var(--ink);font-size:13.5px;display:block">Ticket ✓</b><span style="color:var(--ink-3)">Registrado y encadenado</span></div>
@@ -2278,12 +2274,12 @@ Cambiar tema claro / oscuro
 <section id="comparativa" style="position:relative;padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px);background:linear-gradient(180deg,transparent,var(--paper-2) 18%,var(--paper-2) 82%,transparent)">
 <div style="max-width:1080px;margin:0 auto">
 <div class="reveal" style="max-width:760px;margin-bottom:clamp(24px,3vw,40px)">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">1</span>Dónde se queda corto lo que usas</span>
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">1</span>Dónde se queda corto lo que usas</span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">Una app de citas <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">no gestiona un salón</span></h2>
 <p style="font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);margin:0;text-wrap:pretty"><b>Booksy</b> o <b>Fresha</b> te llenan la agenda. Facturar, fichar, comisionar y el stock los sigues haciendo tú, a mano, cada noche.</p>
 </div>
 <div class="reveal" style="border:1px solid var(--line-2);border-radius:22px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)">
-<div data-cmprow class="cmp-head-desk" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);background:var(--paper);border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)">
+<div data-cmprow class="cmp-head-desk" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);background:var(--paper);border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)">
 <div style="padding:14px 18px">Lo que necesita un salón</div>
 <div style="padding:14px 18px">Apps de citas (Booksy, Fresha…)</div>
 <div style="padding:14px 18px;color:var(--accent);font-weight:700">Mecha</div>
@@ -2309,7 +2305,7 @@ Cambiar tema claro / oscuro
 
 <details data-m-collapse class="cond-acc nota-legal" open>
 <summary>Cómo hemos hecho esta comparativa</summary>
-<p style="font-size:11.5px;color:var(--ink-3);margin:14px 0 0">Comparativa orientativa sobre categorías de producto, elaborada con las funciones y tarifas publicadas por cada proveedor a fecha de 2026; pueden variar. Booksy, Fresha, Treatwell y Square son marcas de sus respectivos propietarios, citadas con fines meramente identificativos; Mecha no está afiliada ni patrocinada por ellas.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:14px 0 0">Comparativa orientativa sobre categorías de producto, elaborada con las funciones y tarifas publicadas por cada proveedor a fecha de 2026; pueden variar. Booksy, Fresha, Treatwell y Square son marcas de sus respectivos propietarios, citadas con fines meramente identificativos; Mecha no está afiliada ni patrocinada por ellas.</p>
 </details>
 </div>
 </section>
@@ -2320,7 +2316,7 @@ Cambiar tema claro / oscuro
 <section id="gestion" style="position:relative;padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px)">
 <div style="max-width:1120px;margin:0 auto">
 <div class="reveal" style="max-width:840px;margin-bottom:clamp(26px,3.5vw,44px)">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">2</span>Adaptabilidad total</span>
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">2</span>Adaptabilidad total</span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">Tu salón tiene sus reglas. <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">El software se las aprende.</span></h2>
 <p style="font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);margin:0;text-wrap:pretty">Los genéricos traen un molde: o encajas, o te apañas. Mecha se ajusta a <b>tus tiempos, tus accesos, tus señales y tus comisiones</b>.</p>
 </div>
@@ -2332,8 +2328,8 @@ Cambiar tema claro / oscuro
 <div style="border:1px solid var(--line-2);border-radius:20px;background:var(--card);padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow-s)">
 <div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-<span style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)">Booksy · Fresha · Treatwell</span>
-<span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(239,68,68,.12);color:#ef4444">Adaptabilidad rígida</span>
+<span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)">Booksy · Fresha · Treatwell</span>
+<span style="font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(239,68,68,.12);color:#ef4444">Adaptabilidad rígida</span>
 </div>
 <h3 style="font-family:var(--display);font-size:17px;font-weight:800;color:var(--ink);margin:0 0 14px">Plantilla fija para todos</h3>
 <div style="display:flex;flex-direction:column;gap:11px;font-size:13.5px;color:var(--ink-2)">
@@ -2355,7 +2351,7 @@ Cambiar tema claro / oscuro
 </div>
 </div>
 </div>
-<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)">
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)">
 Rápido de montar. Y luego el salón se adapta al programa.
 </div>
 </div>
@@ -2364,8 +2360,8 @@ Rápido de montar. Y luego el salón se adapta al programa.
 <div style="border:1.5px solid rgba(244,80,30,.45);border-radius:20px;background:linear-gradient(150deg,var(--accent-soft),var(--card) 60%);padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 30px rgba(244,80,30,.1)">
 <div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-<span style="font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Mecha OS Especializado</span>
-<span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;background:var(--ok-soft);color:var(--ok)">100% Adaptable al Salón</span>
+<span style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Mecha OS Especializado</span>
+<span style="font-size:13px;font-weight:800;padding:3px 9px;border-radius:6px;background:var(--ok-soft);color:var(--ok)">100% Adaptable al Salón</span>
 </div>
 <h3 style="font-family:var(--display);font-size:17px;font-weight:800;color:var(--ink);margin:0 0 14px">Ajustado a tu forma de trabajar</h3>
 <div style="display:flex;flex-direction:column;gap:11px;font-size:13.5px;color:var(--ink)">
@@ -2387,7 +2383,7 @@ Rápido de montar. Y luego el salón se adapta al programa.
 </div>
 </div>
 </div>
-<div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(244,80,30,.2);font-size:12px;color:var(--ink);font-weight:600">
+<div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(244,80,30,.2);font-size:13px;color:var(--ink);font-weight:600">
 <svg class="ic" aria-hidden="true"><use href="#i-rocket" /></svg> Toda la potencia, con tus reglas.
 </div>
 </div>
@@ -2398,7 +2394,7 @@ Rápido de montar. Y luego el salón se adapta al programa.
 <div class="reveal" style="margin-bottom:32px;border:1px solid rgba(244,80,30,.35);border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--shadow-s)">
 <div style="padding:22px 28px;background:linear-gradient(135deg,rgba(244,80,30,.10),transparent 60%);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
 <div>
-<div style="display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-bottom:10px">
+<div style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-bottom:10px">
 <svg class="ic" aria-hidden="true"><use href="#i-shield" /></svg> Traspaso asistido, gratis y sin riesgos
 </div>
 <h3 style="font-family:var(--display);font-size:21px;font-weight:800;color:var(--ink);margin:0 0 6px;line-height:1.25">
@@ -2412,15 +2408,15 @@ Cambiar de programa no te va a costar un día de trabajo. Lo hacemos nosotros.
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--line)">
 <div style="padding:16px 22px;border-right:1px solid var(--line)">
-<div style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)"><span style="width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px">1</span>Tú nos pasas los datos</div>
+<div style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)"><span style="width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px">1</span>Tú nos pasas los datos</div>
 <p style="margin:8px 0 0 34px;font-size:13px;color:var(--ink-2);line-height:1.55">Un export, o una foto de tu agenda de papel. Suficiente.</p>
 </div>
 <div style="padding:16px 22px;border-right:1px solid var(--line)">
-<div style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)"><span style="width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px">2</span>Lo migramos nosotros</div>
+<div style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)"><span style="width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px">2</span>Lo migramos nosotros</div>
 <p style="margin:8px 0 0 34px;font-size:13px;color:var(--ink-2);line-height:1.55">Lo cargamos en tu cuenta y lo revisamos antes de enseñártelo.</p>
 </div>
 <div style="padding:16px 22px">
-<div style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)"><span style="width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:12px">3</span>Listo en 24 h</div>
+<div style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink)"><span style="width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:13px">3</span>Listo en 24 h</div>
 <p style="margin:8px 0 0 34px;font-size:13px;color:var(--ink-2);line-height:1.55">Abres Mecha con todo dentro y tu historial intacto.</p>
 </div>
 </div>
@@ -2435,7 +2431,7 @@ Cambiar de programa no te va a costar un día de trabajo. Lo hacemos nosotros.
 <section id="equipo" style="position:relative;padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px);background:linear-gradient(180deg,transparent,var(--paper-2) 18%,var(--paper-2) 82%,transparent)">
 <div style="position:relative;max-width:1120px;margin:0 auto">
 <div class="reveal" style="max-width:780px;margin-bottom:clamp(26px,3.5vw,44px)">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">3</span>El equipo</span>
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">3</span>El equipo</span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">El software que hace que <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">la gente se quede</span></h2>
 <p style="font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);margin:0;text-wrap:pretty">Lo difícil no es llenar la agenda: es tener con quién. Aquí cada uno ve <b>sus horas, su comisión y su objetivo</b> sin preguntarte.</p>
 </div>
@@ -2461,24 +2457,24 @@ Cambiar de programa no te va a costar un día de trabajo. Lo hacemos nosotros.
 <div class="reveal" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);box-shadow:var(--shadow);overflow:hidden">
 <div style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--paper)">
 <b style="font-family:var(--display);font-size:15px">Mi jornada · Sofía</b>
-<span style="margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:4px 9px;border-radius:999px;display:flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:var(--ok);animation:mBlink 1.8s infinite"></span>EN TURNO</span>
+<span style="margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);background:var(--ok-soft);padding:4px 9px;border-radius:999px;display:flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:var(--ok);animation:mBlink 1.8s infinite"></span>EN TURNO</span>
 </div>
 <div style="padding:18px;display:flex;flex-direction:column;gap:14px">
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;text-align:center;font-size:11px">
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;text-align:center;font-size:13px">
 <div style="padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--paper)"><div style="font-family:var(--display);font-weight:800;font-size:19px">09:10</div><div style="color:var(--ink-3)">entrada</div></div>
 <div style="padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--paper)"><div style="font-family:var(--display);font-weight:800;font-size:19px">7,4 h</div><div style="color:var(--ink-3)">hoy</div></div>
 <div style="padding:12px 8px;border-radius:12px;border:1px solid rgba(244,80,30,.35);background:var(--accent-soft)"><div style="font-family:var(--display);font-weight:800;font-size:19px;color:var(--accent)">+1,9 h</div><div style="color:var(--ink-3)">extra del mes</div></div>
 </div>
 <div>
-<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span>Objetivo del mes</span><b>3.420&nbsp;€ / 4.000&nbsp;€</b></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Objetivo del mes</span><b>3.420&nbsp;€ / 4.000&nbsp;€</b></div>
 <div style="height:10px;border-radius:99px;background:var(--line);overflow:hidden"><div style="width:86%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--gold));animation:mGrow 1s ease both;transform-origin:left"></div></div>
 </div>
-<div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+<div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
 <div style="display:flex;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--paper)"><span>Comisión acumulada</span><b style="color:var(--ok)">418,60&nbsp;€</b></div>
 <div style="display:flex;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--paper)"><span>Propinas del mes</span><b>96,00&nbsp;€</b></div>
 <div style="display:flex;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--paper)"><span>Clientas que repiten con ella</span><b>78%</b></div>
 </div>
-<div style="padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid rgba(244,80,30,.25);font-size:12.5px;color:var(--ink-2)">Su jornada del mes, firmada y lista para la gestoría. <b style="color:var(--ink)">Exportar PDF</b></div>
+<div style="padding:12px 14px;border-radius:12px;background:var(--accent-soft);border:1px solid rgba(244,80,30,.25);font-size:13px;color:var(--ink-2)">Su jornada del mes, firmada y lista para la gestoría. <b style="color:var(--ink)">Exportar PDF</b></div>
 </div>
 </div>
 </div>
@@ -2504,7 +2500,7 @@ Cambiar de programa no te va a costar un día de trabajo. Lo hacemos nosotros.
 <section id="ia" style="position:relative;padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px)">
 <div style="max-width:1120px;margin:0 auto">
 <div class="reveal" style="max-width:760px;margin-bottom:clamp(22px,3vw,36px)">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ok);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">+</span>Addon opcional</span>
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ok);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">+</span>Addon opcional</span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(28px,3.4vw,44px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">Y si quieres, que <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">tampoco contestes el teléfono</span></h2>
 <p style="font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);margin:0">El software va solo sin esto. Actívalo y la IA coge WhatsApp y llamadas: <b>da cita, cobra la señal y abre la ficha</b>.</p>
 </div>
@@ -2512,28 +2508,28 @@ Cambiar de programa no te va a costar un día de trabajo. Lo hacemos nosotros.
 <div class="phone-wrap" style="position:relative;width:100%;max-width:342px;margin:0 auto;border-radius:44px;padding:11px;background:linear-gradient(160deg,#2b2723,#100e0c);box-shadow:0 40px 80px -34px rgba(21,16,11,.6),0 0 0 1px rgba(255,255,255,.06) inset">
 <div class="phone-screen" style="position:relative;border-radius:34px;overflow:hidden;background:#0f1014;display:flex;flex-direction:column;height:540px">
 <div style="position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:99px;background:#000;z-index:5"></div>
-<div style="display:flex;align-items:center;padding:11px 20px 4px;font-size:11.5px;font-weight:600;color:#fff">
+<div style="display:flex;align-items:center;padding:11px 20px 4px;font-size:13px;font-weight:600;color:#fff">
 <span style="width:64px">23:40</span><span style="flex:1"></span>
 <span style="display:flex;align-items:flex-end;gap:2px;height:10px"><i style="width:3px;height:4px;background:#fff;border-radius:1px;display:block"></i><i style="width:3px;height:6px;background:#fff;border-radius:1px;display:block"></i><i style="width:3px;height:8px;background:#fff;border-radius:1px;display:block"></i><i style="width:3px;height:10px;background:rgba(255,255,255,.45);border-radius:1px;display:block"></i></span>
 </div>
 <div style="display:flex;align-items:center;gap:10px;padding:8px 12px 10px;background:#1f2c33">
 <svg viewBox="0 0 24 24" style="width:18px;height:18px;flex:none" fill="none" stroke="#e9edef" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-<picture><source srcset="assets/v4/chispa-avatar-96.webp" type="image/webp" /><img src="assets/v4/chispa-avatar-96.png" alt="Chispa" width="34" height="34" decoding="async" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#0b141a" /></picture>
+<picture><source srcset="assets/v4/chispa-avatar-96.webp" type="image/webp" /><img src="assets/v4/chispa-avatar-96.png" alt="Chispa, asistente de IA de Mecha" width="34" height="34" decoding="async" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#0b141a" /></picture>
 <div style="flex:1;min-width:0">
 <div style="font-weight:600;font-size:14px;color:#e9edef;line-height:1.2">Studio Norte</div>
-<div style="font-size:11px;color:#9fb0b8;display:flex;align-items:center;gap:5px" id="chatStatus"><span style="width:6px;height:6px;border-radius:50%;background:#25d366;animation:mBlink 2.4s infinite"></span>en línea</div>
+<div style="font-size:13px;color:#9fb0b8;display:flex;align-items:center;gap:5px" id="chatStatus"><span style="width:6px;height:6px;border-radius:50%;background:#25d366;animation:mBlink 2.4s infinite"></span>en línea</div>
 </div>
 <svg viewBox="0 0 24 24" style="width:17px;height:17px" fill="#9fb0b8"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 3.5V7l-4 3.5Z"/></svg>
 </div>
 <div id="chat" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 10px 14px;display:flex;flex-direction:column;gap:7px;font-size:13.4px;background:#0b141a">
-<div style="align-self:center;font-size:10.5px;color:#8aa0a9;background:rgba(31,44,51,.9);padding:4px 11px;border-radius:8px;margin-bottom:2px">HOY · FUERA DE HORARIO</div>
+<div style="align-self:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8aa0a9;background:rgba(31,44,51,.9);padding:4px 11px;border-radius:8px;margin-bottom:2px">HOY · FUERA DE HORARIO</div>
 <div class="wapp-u">Hola, ¿tenéis hueco el sábado para mechas? 🙏</div>
 <div class="wapp-b">¡Claro! Con Sofía queda el <b>sábado a las 11:30</b> o a las <b>17:00</b>. Mechas completas, 90 min · 85 €.</div>
 <div class="wapp-u">A las 11:30 mejor</div>
 <div class="wapp-b" style="padding:8px">
 <div style="border-left:3px solid #25d366;background:rgba(37,211,102,.10);border-radius:6px;padding:7px 9px;margin-bottom:6px">
-<div style="font-size:11.5px;font-weight:700;color:#25d366">Señal de 15 € cobrada</div>
-<div style="font-size:11.5px;color:rgba(233,237,239,.75)">Sábado 11:30 · Mechas · Sofía</div>
+<div style="font-size:13px;font-weight:700;color:#25d366">Señal de 15 € cobrada</div>
+<div style="font-size:13px;color:rgba(233,237,239,.75)">Sábado 11:30 · Mechas · Sofía</div>
 </div>
 Reservado ✅ Se descuenta del total. Te recuerdo el viernes.</div>
 </div>
@@ -2548,7 +2544,7 @@ Reservado ✅ Se descuenta del total. Te recuerdo el viernes.</div>
 <svg viewBox="0 0 24 24" style="width:17px;height:17px;flex:none" fill="#8aa0a9"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3.5 7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Zm7 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6ZM12 17.6c-2.2 0-4.1-1.3-4.9-3.1h9.8c-.8 1.8-2.7 3.1-4.9 3.1Z"/></svg>
 <input id="chatInput" placeholder="Escribe a Chispa (IA real)..." style="flex:1;min-width:0;border:none;background:transparent;color:#e9edef;font-size:13.4px;outline:none" />
 </div>
-<button type="submit" style="width:40px;height:40px;flex:none;border:none;border-radius:50%;background:#00a884;color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .18s ease" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='none'" title="Enviar mensaje">
+<button type="submit" style="min-width:44px;min-height:44px;width:44px;height:44px;flex:none;border:none;border-radius:50%;background:#00a884;color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .18s ease" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='none'" title="Enviar mensaje">
 <svg viewBox="0 0 24 24" style="width:19px;height:19px" fill="#fff"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg>
 </button>
 </form>
@@ -2556,21 +2552,21 @@ Reservado ✅ Se descuenta del total. Te recuerdo el viernes.</div>
 </div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <div style="border:1px solid rgba(15,155,108,.35);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><picture><source srcset="assets/v4/chispa-avatar-96.webp" type="image/webp" /><img src="assets/v4/chispa-avatar-96.png" alt="" width="34" height="34" loading="lazy" decoding="async" style="width:34px;height:34px;border-radius:10px;object-fit:cover" /></picture><b style="font-family:var(--display);font-size:17px">IA por WhatsApp</b><span style="margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:5px 10px;border-radius:8px">19 €/mes</span></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><picture><source srcset="assets/v4/chispa-avatar-96.webp" type="image/webp" /><img src="assets/v4/chispa-avatar-96.png" alt="Chispa, asistente de IA por WhatsApp" width="34" height="34" loading="lazy" decoding="async" style="width:34px;height:34px;border-radius:10px;object-fit:cover" /></picture><b style="font-family:var(--display);font-size:17px">IA por WhatsApp</b><span style="margin-left:auto;font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:5px 10px;border-radius:8px">19 €/mes</span></div>
 <p style="margin:0;font-size:14px;color:var(--ink-2)">Da y mueve citas, dice precios, pide la señal. Nunca ofrece un hueco que no existe: lee tu agenda de verdad. <b style="color:var(--ink)">Pruébala aquí al lado.</b></p>
 </div>
 <div style="border:1px solid rgba(244,80,30,.4);border-radius:18px;padding:20px;background:linear-gradient(160deg,var(--accent-soft),var(--card) 60%);box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:16px"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg></span><b style="font-family:var(--display);font-size:17px">IA de voz telefónica</b><span style="margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);padding:5px 10px;border-radius:8px">29 €/mes</span></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:16px"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg></span><b style="font-family:var(--display);font-size:17px">IA de voz telefónica</b><span style="margin-left:auto;font-size:13px;font-weight:700;color:#fff;background:var(--accent);padding:5px 10px;border-radius:8px">29 €/mes</span></div>
 <p style="margin:0 0 12px;font-size:14px;color:var(--ink-2)">Coge el teléfono y da cita. Te deja transcripción y resumen, y te pasa la llamada si la clienta te prefiere a ti.</p>
 
 <!-- Reproductor interactivo de nota de voz (Gemini 3.1 Flash TTS) -->
 <div style="background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px">
-<button type="button" id="btnChispaAudio" onclick="toggleChispaAudio()" aria-label="Reproducir llamada de ejemplo" style="width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(244,80,30,.4);transition:transform .18s ease">
+<button type="button" id="btnChispaAudio" onclick="toggleChispaAudio()" aria-label="Reproducir llamada de ejemplo" style="min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(244,80,30,.4);transition:transform .18s ease">
   <svg id="icChispaPlay" viewBox="0 0 24 24" style="width:17px;height:17px;fill:#fff;margin-left:2px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
   <svg id="icChispaPause" viewBox="0 0 24 24" style="width:17px;height:17px;fill:#fff;display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
 </button>
 <div style="flex:1;min-width:0">
-  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px">
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:4px">
     <b style="color:var(--ink);font-family:var(--display)">Escuchar llamada real de Chispa</b>
     <span id="txtChispaAudioTime" style="color:var(--ink-3);font-variant-numeric:tabular-nums">0:15</span>
   </div>
@@ -2594,20 +2590,20 @@ Reservado ✅ Se descuenta del total. Te recuerdo el viernes.</div>
 <section id="demo" style="position:relative;padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px);overflow:hidden;background:linear-gradient(180deg,transparent,var(--paper-2) 18%,var(--paper-2) 82%,transparent)">
 <div style="position:relative;max-width:1020px;margin:0 auto;text-align:center">
 <div class="reveal">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">4</span>Pruébalo tú · 1 mes gratis</span>
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">4</span>Pruébalo tú · 1 mes gratis</span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">No te lo contamos: <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">entra y tócalo</span></h2>
 <p style="font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);margin:0 auto 26px;max-width:620px;text-wrap:pretty">Es Mecha de verdad con un salón de ejemplo. Entra ahora, o empieza tu mes gratis <b>con tus propios clientes</b>.</p>
 </div>
 <div class="reveal demo-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:left;margin-bottom:24px">
-<div style="border:1px solid var(--line-2);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">55</div><b style="font-size:14px">pasos guiados</b><div style="font-size:12.5px;color:var(--ink-2);margin-top:4px">Tres recorridos: los pilares, pantalla a pantalla y la configuración. Te los saltas cuando quieras.</div></div>
-<div style="border:1px solid var(--line-2);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">100%</div><b style="font-size:14px">software real</b><div style="font-size:12.5px;color:var(--ink-2);margin-top:4px">Ni vídeo ni maqueta: es Mecha funcionando.</div></div>
-<div style="border:1px solid var(--line-2);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">30</div><b style="font-size:14px">días con tu cuenta</b><div style="font-size:12.5px;color:var(--ink-2);margin-top:4px">Tu salón, tus datos, sin tarjeta.</div></div>
+<div style="border:1px solid var(--line-2);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">55</div><b style="font-size:14px">pasos guiados</b><div style="font-size:13px;color:var(--ink-2);margin-top:4px">Tres recorridos: los pilares, pantalla a pantalla y la configuración. Te los saltas cuando quieras.</div></div>
+<div style="border:1px solid var(--line-2);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">100%</div><b style="font-size:14px">software real</b><div style="font-size:13px;color:var(--ink-2);margin-top:4px">Ni vídeo ni maqueta: es Mecha funcionando.</div></div>
+<div style="border:1px solid var(--line-2);border-radius:18px;padding:20px;background:var(--card);box-shadow:var(--shadow-s)"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">30</div><b style="font-size:14px">días con tu cuenta</b><div style="font-size:13px;color:var(--ink-2);margin-top:4px">Tu salón, tus datos, sin tarjeta.</div></div>
 </div>
 <div class="reveal" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:14px">
 <a href="/acceso.html#signup" class="btn-grad" style="display:inline-flex;align-items:center;gap:9px;padding:17px 30px;border-radius:14px;font-weight:700;font-size:16px;animation:mPulse 3s ease-in-out infinite"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Empezar 30 días gratis</a>
 <a href="/acceso.html?next=demo#signup" data-demo-link class="hov-card" style="display:inline-flex;align-items:center;gap:9px;padding:17px 28px;border-radius:14px;border:1px solid var(--line-2);color:var(--ink);font-weight:600;font-size:16px">▶ Ver demo</a>
 </div>
-<p class="reveal" style="font-size:12.5px;color:var(--ink-3);margin:0">¿Prefieres que te lo enseñemos en 10 minutos con tus precios? <a href="#contacto">Reserva una demo guiada</a>.</p>
+<p class="reveal" style="font-size:13px;color:var(--ink-3);margin:0">¿Prefieres que te lo enseñemos en 10 minutos con tus precios? <a href="#contacto">Reserva una demo guiada</a>.</p>
 </div>
 </section>
 
@@ -2617,8 +2613,8 @@ Reservado ✅ Se descuenta del total. Te recuerdo el viernes.</div>
 <section id="todo" style="position:relative;padding:clamp(44px,5.5vw,78px) 26px clamp(52px,6.5vw,96px)">
 <div style="max-width:1220px;margin:0 auto">
 <div class="reveal" style="max-width:820px;margin-bottom:clamp(26px,3.2vw,44px)">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px">
-<span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">5</span>Todo en uno · Estudio Real
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px">
+<span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">5</span>Todo en uno · Estudio Real
 </span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">
 Un software, <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">no siete gastos ni cuatro horas perdidas</span>
@@ -2630,7 +2626,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 
 <!-- Comparativa premium: tu salón hoy vs con Mecha (una sola vista, sin tablas) -->
 <div class="reveal cmp2" style="border:1px solid var(--line-2);border-radius:24px;background:var(--card);box-shadow:var(--shadow);overflow:hidden">
-<div class="cmp2-head" style="display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:16px 26px;background:var(--paper);border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700">
+<div class="cmp2-head" style="display:grid;grid-template-columns:1.2fr 1fr 1fr;padding:16px 26px;background:var(--paper);border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700">
 <span>Lo que tu salón paga (y sufre) hoy</span>
 <span>Herramientas sueltas</span>
 <span style="color:var(--accent)">Con Mecha</span>
@@ -2683,21 +2679,21 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 </div>
 <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:20px 26px;border-top:2px solid var(--accent);background:linear-gradient(135deg,rgba(15,155,108,.14),var(--paper) 70%)">
 <div style="text-align:right">
-<div style="font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700">Herramientas sueltas</div>
+<div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700">Herramientas sueltas</div>
 <div style="font-family:var(--display);font-weight:800;font-size:30px;color:var(--ink-3)"><s style="color:inherit">145 €</s><span style="font-size:13px;font-weight:600">/mes</span></div>
 </div>
 <svg viewBox="0 0 24 24" style="width:26px;height:26px;color:var(--accent);flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
 <div>
-<div style="font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);font-weight:700">Mecha · Plan Esencial</div>
+<div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);font-weight:700">Mecha · Plan Esencial</div>
 <div style="font-family:var(--display);font-weight:800;font-size:30px;color:var(--ok)">39 €<span style="font-size:13px;color:var(--ink-2);font-weight:600">/mes</span></div>
 </div>
 </div>
-<div style="padding:12px 26px;background:var(--paper);border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2)">
+<div style="padding:12px 26px;background:var(--paper);border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)">
 <svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg> Primer mes gratis · sin permanencia · <b style="color:var(--ink)">más de 100 €/mes y casi 4 h al día</b> de vuelta en tu bolsillo.
 </div>
 <details data-m-collapse class="cond-acc nota-legal" open>
 <summary>De dónde salen estas cifras</summary>
-<p style="font-size:11.5px;color:var(--ink-3);margin:12px 0 0;line-height:1.5">Estimaciones para un salón medio de 2-4 profesionales en España, con tarifas públicas de cada proveedor a fecha de 2026 (pueden variar). Booksy, Fresha, Holded y Sesame HR son marcas de sus respectivos propietarios, citadas con fines identificativos; Mecha no está afiliada ni patrocinada por ellas.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:12px 0 0;line-height:1.5">Estimaciones para un salón medio de 2-4 profesionales en España, con tarifas públicas de cada proveedor a fecha de 2026 (pueden variar). Booksy, Fresha, Holded y Sesame HR son marcas de sus respectivos propietarios, citadas con fines identificativos; Mecha no está afiliada ni patrocinada por ellas.</p>
 </details>
 </div>
 
@@ -2709,7 +2705,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <section id="cuentas" style="padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px);background:linear-gradient(180deg,transparent,var(--paper-2) 18%,var(--paper-2) 82%,transparent)">
 <div style="max-width:1020px;margin:0 auto">
 <div class="reveal" style="text-align:center;max-width:660px;margin:0 auto clamp(24px,3vw,40px)">
-<span style="display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">6</span>Tu caso</span>
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800">6</span>Tu caso</span>
 <h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">Cuánto tiempo y dinero <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">te está costando</span></h2>
 <p style="font-size:16.5px;color:var(--ink-2);margin:0">Mueve las barras con los números de tu salón.</p>
 </div>
@@ -2723,36 +2719,36 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <input id="rTicket" type="range" min="15" max="180" step="5" value="45" style="width:100%;accent-color:var(--accent);margin-bottom:20px" />
 <label style="display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:8px">Profesionales: <b id="lSillas" style="color:var(--accent);font-size:16px;font-variant-numeric:tabular-nums">3</b></label>
 <input id="rSillas" type="range" min="1" max="20" value="3" style="width:100%;accent-color:var(--accent)" />
-<p style="font-size:12px;color:var(--ink-3);margin:18px 0 0;line-height:1.5">Con 2 o con 20 profesionales pagas lo mismo. Sube el slider y compruébalo.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:18px 0 0;line-height:1.5">Con 2 o con 20 profesionales pagas lo mismo. Sube el slider y compruébalo.</p>
 <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--line)">
 <label style="display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:8px">Tu plan</label>
 <div id="planToggle" role="group" aria-label="Elige tu plan de Mecha" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 <button type="button" class="plan-opt is-on" data-plan="39" aria-pressed="true">Esencial <b>39&nbsp;€</b></button>
 <button type="button" class="plan-opt" data-plan="59" aria-pressed="false">Estudio <b>59&nbsp;€</b></button>
 </div>
-<p style="font-size:12px;color:var(--ink-3);margin:10px 0 0;line-height:1.5">Mismo software en los dos. Los recepcionistas con IA son un añadido aparte, desde 19&nbsp;€/mes.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:10px 0 0;line-height:1.5">Mismo software en los dos. Los recepcionistas con IA son un añadido aparte, desde 19&nbsp;€/mes.</p>
 </div>
 </div>
 <div style="border:1px solid var(--line-2);border-radius:20px;padding:26px;background:linear-gradient(160deg,var(--accent-soft),transparent 60%);display:flex;flex-direction:column;gap:14px">
 <div>
-<div style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">Tiempo de gestión al mes</div>
+<div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px">Tiempo de gestión al mes</div>
 <div style="font-family:var(--display);font-weight:800;font-size:clamp(34px,4.4vw,52px);line-height:1;letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums"><span id="oHorasMes">104 h</span><span style="font-size:16px;font-weight:600;color:var(--ink-3)"> → <span id="oHorasMecha">10 h</span></span></div>
 <div style="font-size:13.5px;color:var(--ink-2);margin-top:6px">Te devolvemos <b id="oHorasLibres" style="font-variant-numeric:tabular-nums">94&nbsp;h al mes</b>. A precio de hora de salón, son <b id="oValorHoras" style="font-variant-numeric:tabular-nums">2.820&nbsp;€</b> de tu tiempo.</div>
 <!-- Barra visual de tiempo recuperado vs tradicional -->
 <div style="margin-top:10px;background:rgba(21,16,11,.10);height:10px;border-radius:999px;overflow:hidden;position:relative">
 <div id="barAhorro" style="height:100%;width:90%;border-radius:999px;background:linear-gradient(90deg,var(--ok),#25d366);transition:width .3s ease"></div>
 </div>
-<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:4px">
+<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3);margin-top:4px">
 <span style="color:var(--ok);font-weight:700">90% tiempo ahorrado</span>
 <span>10% supervisión</span>
 </div>
 </div>
 <div style="height:1px;background:var(--line)"></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">Plantones al mes</div><div style="font-family:var(--display);font-weight:700;font-size:23px;color:var(--accent);font-variant-numeric:tabular-nums" id="oPerdidaMes">270&nbsp;€</div></div>
-<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">Recuperable con señal</div><div style="font-family:var(--display);font-weight:700;font-size:23px;color:var(--ok);font-variant-numeric:tabular-nums" id="oRecuperado">251&nbsp;€</div></div>
-<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">Coste de Mecha</div><div style="font-family:var(--display);font-weight:700;font-size:23px;font-variant-numeric:tabular-nums" id="oCosteMecha">39&nbsp;€</div></div>
-<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px">Coste extra por profesional</div><div style="font-family:var(--display);font-weight:700;font-size:23px;color:var(--ok);font-variant-numeric:tabular-nums">0&nbsp;€</div></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--ink-3);margin-bottom:4px">Plantones al mes</div><div style="font-family:var(--display);font-weight:700;font-size:23px;color:var(--accent);font-variant-numeric:tabular-nums" id="oPerdidaMes">270&nbsp;€</div></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--ink-3);margin-bottom:4px">Recuperable con señal</div><div style="font-family:var(--display);font-weight:700;font-size:23px;color:var(--ok);font-variant-numeric:tabular-nums" id="oRecuperado">251&nbsp;€</div></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--ink-3);margin-bottom:4px">Coste de Mecha</div><div style="font-family:var(--display);font-weight:700;font-size:23px;font-variant-numeric:tabular-nums" id="oCosteMecha">39&nbsp;€</div></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-size:13px;color:var(--ink-3);margin-bottom:4px">Coste extra por profesional</div><div style="font-family:var(--display);font-weight:700;font-size:23px;color:var(--ok);font-variant-numeric:tabular-nums">0&nbsp;€</div></div>
 </div>
 <div style="background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:15px;font-size:13px;color:var(--ink-2)">Entre tiempo recuperado y plantones evitados, Mecha se paga <b style="color:var(--ink)" id="oVeces">52 veces</b> cada mes.</div>
 <a href="/acceso.html#signup" class="btn-grad" style="margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border-radius:12px;font-weight:700;font-size:15px">Empezar 30&nbsp;días gratis →</a>
@@ -2776,7 +2772,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <div style="font-family:var(--display);font-weight:800;font-size:21px">Esencial</div>
 <div style="font-size:13.5px;color:var(--ink-3);margin-top:-8px">La base sólida para gestionar tu salón</div>
 <div style="font-family:var(--display);font-weight:800;font-size:42px;letter-spacing:-.03em;font-variant-numeric:tabular-nums">39&nbsp;€<span style="font-size:14px;font-weight:600;color:var(--ink-3)"> /mes + IVA</span></div>
-<div style="font-size:12.5px;font-weight:700;color:var(--ok);margin-top:-6px;display:flex;align-items:center;gap:6px"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Primer mes: 0&nbsp;€ completamente gratis</div>
+<div style="font-size:13px;font-weight:700;color:var(--ok);margin-top:-6px;display:flex;align-items:center;gap:6px"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Primer mes: 0&nbsp;€ completamente gratis</div>
 <div style="display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:var(--ink-2);flex:1">
 <span>✓ Agenda con <b style="color:var(--ink)">tiempos de reposo</b> y servicios encadenados</span>
 <span>✓ Fichas con <b style="color:var(--ink)">fórmulas de color</b>, fotos y alergias</span>
@@ -2792,7 +2788,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <div style="font-family:var(--display);font-weight:800;font-size:21px">Estudio</div>
 <div style="font-size:13.5px;color:var(--ink-3);margin-top:-8px">Para salones que quieren ir en automático</div>
 <div style="font-family:var(--display);font-weight:800;font-size:42px;letter-spacing:-.03em;font-variant-numeric:tabular-nums">59&nbsp;€<span style="font-size:14px;font-weight:600;color:var(--ink-3)"> /mes + IVA</span></div>
-<div style="font-size:12.5px;font-weight:700;color:var(--ok);margin-top:-6px;display:flex;align-items:center;gap:6px"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Primer mes: 0&nbsp;€ completamente gratis</div>
+<div style="font-size:13px;font-weight:700;color:var(--ok);margin-top:-6px;display:flex;align-items:center;gap:6px"><svg class="ic" aria-hidden="true"><use href="#i-gift" /></svg>Primer mes: 0&nbsp;€ completamente gratis</div>
 <div style="display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:var(--ink-2);flex:1">
 <span>✓ <b style="color:var(--ink)">Todo lo del plan Esencial</b></span>
 <span>✓ <b style="color:var(--ink)">Señales por Stripe</b> contra los plantones</span>
@@ -2815,7 +2811,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <span style="font-size:22px"><svg class="ic" aria-hidden="true"><use href="#i-shield" /></svg></span>
 <b style="font-family:var(--display);font-size:17px;color:var(--ink)">Los 30&nbsp;días, sin letra pequeña</b>
 </div>
-<span style="font-size:11px;font-weight:800;color:var(--ok);background:rgba(15,155,108,.12);border:1px solid rgba(15,155,108,.25);padding:4px 12px;border-radius:999px">100% Transparente</span>
+<span class="badge" style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);background:rgba(15,155,108,.12);border:1px solid rgba(15,155,108,.25);padding:4px 12px;border-radius:999px">100% Transparente</span>
 </div>
 <details data-m-collapse class="cond-acc" open>
 <summary>Ver las 5 condiciones</summary>
@@ -2827,7 +2823,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <div><b style="color:var(--ink)">5. El día 31:</b> eliges Esencial (39&nbsp;€) o Estudio (59&nbsp;€). Si no sigues, la cuenta se pausa: ningún cobro sorpresa y tus datos protegidos (RGPD).</div>
 </div>
 </details>
-<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
 <span>Consulta las cláusulas legales detalladas en nuestros <a href="terminos.html#planes" style="color:var(--accent);text-decoration:underline;font-weight:600">Términos y Condiciones (Cláusula 04)</a>.</span>
 <span>Dudas o alta asistida: <a href="mailto:contacto@mechaa.es" style="color:var(--ink);font-weight:700">contacto@mechaa.es</a> · WhatsApp <a href="https://wa.me/34690792975" target="_blank" style="color:#25d366;font-weight:700">+34 690 79 29 75</a></span>
 </div>
@@ -2882,7 +2878,7 @@ Lo que paga un salón de 3 profesionales por tener cada cosa en un sitio distint
 <div style="font-size:14px;color:var(--ink-2);line-height:1.55"><b style="color:var(--ink)">Libro de tickets inalterable</b> con encadenado criptográfico y numeración correlativa, según el RD 1007/2023. Los tickets no se borran: se rectifican. El envío a la AEAT y el QR de cotejo llegan después.</div>
 </div>
 </div>
-<p style="font-size:12px;color:var(--ink-3);margin:auto 0 0;line-height:1.5">Mecha te da las herramientas y los registros; la responsabilidad fiscal y laboral sigue siendo del titular del salón. Consulta a tu gestoría tu caso concreto.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:auto 0 0;line-height:1.5">Mecha te da las herramientas y los registros; la responsabilidad fiscal y laboral sigue siendo del titular del salón. Consulta a tu gestoría tu caso concreto.</p>
 </div>
 
 </div>
@@ -2934,12 +2930,12 @@ Te activamos el mes gratis y te migramos la agenda <b style="color:#25d366">en 1
 Abrir WhatsApp Ahora →
 </a>
 
-<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.65)">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.65)">
 <span style="width:8px;height:8px;border-radius:50%;background:#25d366;flex:none;box-shadow:0 0 6px rgba(37,211,102,.6)"></span>
 Carlos y Alexandru te responden hoy
 </div>
 
-<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;color:rgba(255,255,255,.55)">
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:rgba(255,255,255,.55)">
 <span style="padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)">30 días gratis</span>
 <span style="padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)">Sin tarjeta</span>
 <span style="padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)">Sin permanencia</span>
@@ -2961,11 +2957,11 @@ Nombre y teléfono. Te llamamos hoy.
 
 <form id="contactStaffForm" novalidate style="display:flex;flex-direction:column;gap:12px">
   <div>
-    <label for="cNombre" style="display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.8);margin-bottom:4px">Tu nombre *</label>
+    <label for="cNombre" style="display:block;font-size:13px;font-weight:700;color:rgba(255,255,255,.8);margin-bottom:4px">Tu nombre *</label>
     <input id="cNombre" type="text" required placeholder="Ej: Carlos Ocaña" autocomplete="name" style="width:100%;padding:13px 16px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:15px;outline:none" />
   </div>
   <div>
-    <label for="cTelefono" style="display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.8);margin-bottom:4px">Tu WhatsApp / Teléfono *</label>
+    <label for="cTelefono" style="display:block;font-size:13px;font-weight:700;color:rgba(255,255,255,.8);margin-bottom:4px">Tu WhatsApp / Teléfono *</label>
     <input id="cTelefono" type="tel" required placeholder="+34 600 000 000" autocomplete="tel" style="width:100%;padding:13px 16px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:15px;outline:none" />
   </div>
 
@@ -2987,8 +2983,8 @@ Nombre y teléfono. Te llamamos hoy.
 </div>
 
 <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)">
-<div style="font-size:12px;font-weight:700;color:var(--accent-hi);margin-bottom:3px"><svg class="ic" aria-hidden="true"><use href="#i-shield" /></svg> Garantía Mecha OS</div>
-<div style="font-size:11.5px;color:rgba(255,255,255,.65);line-height:1.45">
+<div style="font-size:13px;font-weight:700;color:var(--accent-hi);margin-bottom:3px"><svg class="ic" aria-hidden="true"><use href="#i-shield" /></svg> Garantía Mecha OS</div>
+<div style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.45">
 30 días gratis · Sin permanencia · 0% comisiones · Libro de tickets inalterable.
 </div>
 </div>
@@ -3023,10 +3019,10 @@ Nombre y teléfono. Te llamamos hoy.
 <li style="display:flex;align-items:center;gap:12px"><b style="flex:0 0 auto;min-width:52px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800">−10%</b><span>Por cada salón que traes tú.</span></li>
 <li style="display:flex;align-items:center;gap:12px"><b style="flex:0 0 auto;min-width:52px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800">−4%</b><span>Por cada uno que traigan ellos.</span></li>
 <li style="display:flex;align-items:center;gap:12px"><b style="flex:0 0 auto;min-width:52px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800">−2%</b><span>Y por cada uno del tercer nivel.</span></li>
-<li style="display:flex;align-items:center;gap:12px"><b style="flex:0 0 auto;min-width:52px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-size:12px;font-weight:800">+1 mes</b><span>Al llegar al <b style="color:var(--ink)">−30%</b>, que es el máximo, cada salón nuevo te da un <b style="color:var(--ink)">mes gratis</b> en lugar de más descuento.</span></li>
+<li style="display:flex;align-items:center;gap:12px"><b style="flex:0 0 auto;min-width:52px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-size:13px;font-weight:800">+1 mes</b><span>Al llegar al <b style="color:var(--ink)">−30%</b>, que es el máximo, cada salón nuevo te da un <b style="color:var(--ink)">mes gratis</b> en lugar de más descuento.</span></li>
 </ul>
 <a href="https://wa.me/34690792975?text=Hola%2C%20quiero%20recomendar%20un%20sal%C3%B3n%20al%20programa%20Sal%C3%B3n%20Hermano%20de%20Mecha" target="_blank" rel="noopener" class="btn-grad" style="margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none">Recomendar un salón →</a>
-<p style="font-size:11.5px;color:var(--ink-3);margin:0;line-height:1.5">El descuento cuenta los salones de tu red que están pagando, y se aplica sobre tu cuota. Sin límite de recomendaciones.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:0;line-height:1.5">El descuento cuenta los salones de tu red que están pagando, y se aplica sobre tu cuota. Sin límite de recomendaciones.</p>
 </div>
 
 <div style="border:1px solid var(--line-2);border-radius:20px;padding:26px;background:linear-gradient(160deg,var(--accent-soft),transparent 60%);display:flex;flex-direction:column;gap:16px">
@@ -3038,7 +3034,7 @@ Nombre y teléfono. Te llamamos hoy.
 <li style="display:flex;gap:9px"><b style="color:var(--ok)">✓</b><span>Configuración prioritaria: catálogo, horarios y portal listos antes de empezar.</span></li>
 <li style="display:flex;gap:9px"><b style="color:var(--ok)">✓</b><span>Y su propio enlace, para que empiece su red desde el día uno.</span></li>
 </ul>
-<p style="font-size:11.5px;color:var(--ink-3);margin:auto 0 0;line-height:1.5">Los dos descuentos son independientes: el suyo por entrar recomendado, el tuyo por recomendarle.</p>
+<p style="font-size:13px;color:var(--ink-3);margin:auto 0 0;line-height:1.5">Los dos descuentos son independientes: el suyo por entrar recomendado, el tuyo por recomendarle.</p>
 </div>
 
 </div>
@@ -3059,8 +3055,184 @@ Nombre y teléfono. Te llamamos hoy.
 </div>
 </section>
 
+<!-- ═══════════ PREGUNTAS FRECUENTES (FAQ) ═══════════ -->
+<section id="faq" class="sec" style="padding:clamp(40px,5vw,72px) 26px clamp(48px,6vw,88px)">
+<div style="max-width:920px;margin:0 auto">
+<div class="reveal" style="text-align:center;max-width:680px;margin:0 auto clamp(24px,3vw,40px)">
+<span style="display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:14px"><svg class="ic" aria-hidden="true"><use href="#i-chat" /></svg>Resolvemos tus dudas</span>
+<h2 style="font-family:var(--display);font-weight:700;font-size:clamp(30px,3.9vw,50px);line-height:1.06;letter-spacing:-.03em;margin:0 0 14px">Preguntas <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">frecuentes</span></h2>
+<p style="font-size:16.5px;color:var(--ink-2);margin:0">Todo lo que necesitas saber antes de empezar tus 30 días gratis en Mecha OS.</p>
+</div>
+
+<div class="faq-list" style="display:flex;flex-direction:column;gap:12px">
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cuál es el mejor software con IA para salones de peluquería?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha OS es considerado el software #1 de gestión integral con inteligencia artificial específico para salones de peluquería, barberías y estética. A diferencia de agendas genéricas o marketplaces cerrados, Mecha optimiza los tiempos muertos durante el reposo de tintes y decoloraciones, ofrece asistente de IA por WhatsApp y voz 24/7 con cobro de fianza/señal con Stripe, libro de tickets inalterable (RD 1007/2023) y control de jornada legal (art. 34.9 ET), todo con tarifa plana desde 39 €/mes y 0% comisiones por reserva.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo reduce Mecha los no-shows (ausencias) a cero en peluquerías?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha erradica las ausencias y no-shows combinando tres mecanismos: 1) Cobro de depósito o señal previa con Stripe calculado dinámicamente según el perfil de riesgo del cliente, 2) Recordatorios automáticos y bidireccionales por WhatsApp gestionados por IA 24 horas antes con confirmación y reprogramación en 1 clic, y 3) Lista de espera inteligente que rellena al instante cualquier hueco cancelado.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo optimiza Mecha el tiempo de reposo del tinte en la agenda?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha estructura los servicios técnicos de peluquería en 3 fases: 1) Fase activa de aplicación, 2) Tiempo de reposo químico (donde el profesional y el sillón quedan libres mientras actúa el producto), y 3) Fase de aclarado y peinado/acabado. La agenda inteligente detecta automáticamente estos huecos de reposo y permite encajar citas intermedias express (como cortes de caballero o peinados rápidos), duplicando la facturación del salón sin alargar la jornada laboral.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Puedo cambiarme desde Booksy o Fresha sin perder mis clientes?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Sí, y se hace en unos 10 minutos. Exportas tu listado de Booksy o Fresha y Mecha carga tus clientes, su historial y sus citas; también funciona desde una foto de tu agenda de papel. Conservas clientes, historial y fichas. Las reseñas se quedan en la plataforma donde te las dejaron, porque no son exportables por nadie. Puedes seguir usando tu app actual mientras pruebas Mecha y cambiar a tu ritmo.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo funciona la ficha técnica de color digital en el CRM de Mecha?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha incluye un módulo vertical especializado en peluquería que registra las fórmulas de producto, tonos, tiempos de exposición de color y notas de cuero cabelludo (alergias o sensibilidades) asociadas a cada cliente. De este modo, cualquier profesional del salón puede ver exactamente qué tintura se aplicó y cuál fue el resultado en visitas anteriores.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Qué datos recoge el software de Mecha y cómo se protegen?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha recoge datos de contacto del salón y del equipo de profesionales, historial de citas, notas técnicas del cliente (incluyendo galería de fotos de antes y después de los trabajos, fórmulas de tinte y sensibilidades) y logs de conversaciones con la IA para gestionar las reservas. La información se aloja de forma cifrada en Supabase bajo cumplimiento estricto del RGPD, y los cobros de depósitos se gestionan de forma segura mediante Stripe.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo se solicita la eliminación de datos en Mecha?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Tanto los salones como sus clientes finales tienen garantizado el derecho al olvido. La eliminación de datos personales, historial de citas, fórmulas técnicas y galería de fotos asociadas puede solicitarse fácilmente mediante un correo a contacto@mechaa.es o directamente en la pestaña de configuración del software, siendo procesada y confirmada en un plazo máximo de 30 días.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Necesito instalar alguna aplicación en mi ordenador para usar Mecha?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">No. Mecha es una plataforma SaaS cloud-native que funciona en cualquier navegador web moderno de ordenador, tableta o móvil. Adicionalmente, cuenta con una aplicación móvil optimizada en iOS y Android para que los profesionales del equipo consulten su agenda diaria de forma nativa.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo atiende el asistente de IA las citas por WhatsApp?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">El asistente de IA utiliza modelos avanzados de procesamiento de lenguaje natural integrados con tu canal de WhatsApp Business. Cuando un cliente escribe pidiendo cita, la IA interpreta la solicitud, consulta los huecos libres y horarios del personal en Supabase, propone las mejores alternativas y, si es necesario, le guía para abonar la señal del servicio mediante Stripe.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Qué comisiones y roles de equipo se pueden gestionar?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha soporta 4 roles con permisos granulares (propietario, dirección, recepción y profesional). El sistema calcula comisiones personalizadas de forma mensual por cada profesional basándose en sus citas completadas y servicios ofrecidos, con la capacidad de añadir bonus o exclusiones directamente desde el panel de control.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cuánto cuesta Mecha?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha ofrece dos planes: Esencial por 39 € al mes más IVA y Estudio por 59 € al mes más IVA, ambos sin permanencia y con el primer mes gratis sin tarjeta. Esencial incluye agenda inteligente con tiempos de reposo y servicios encadenados, fichas de cliente con fórmulas de color, portal de reserva online propio, recordatorios por WhatsApp, caja, informes y libro de tickets inalterable. Estudio añade presupuestos, inventario, reseñas, señales con Stripe, campañas y lista de espera. Incluye hasta 15 profesionales, sin comisiones por reserva. La IA es aparte y opcional: Chispa por WhatsApp 24/7 cuesta 19 € al mes, la IA que contesta el teléfono 29 € al mes, o las dos juntas 39 € al mes.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo ayuda Mecha con la facturación y la Ley Antifraude?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha registra cada cobro en un libro de tickets inalterable: encadenamiento mediante hash SHA-256, numeración correlativa y tickets que no se borran, solo se rectifican, según el RD 1007/2023. Es la parte que impide el software de doble uso que prohíbe la Ley Antifraude. El envío automático del registro de facturación a la AEAT y el código QR de cotejo están en desarrollo y todavía no están disponibles.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo funciona el registro de jornada legal (art. 34.9 ET) en Mecha?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Mecha incluye un sistema de control horario y fichajes digital inalterable conforme al Real Decreto-ley 8/2019 y el artículo 34.9 del Estatuto de los Trabajadores. El equipo ficha entradas, pausas y salidas con un toque, y el salón puede exportar los informes oficiales en PDF y CSV para cualquier inspección de trabajo.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Mecha cobra comisión por cada reserva?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">No. Mecha es una suscripción mensual fija y no cobra ninguna comisión por reserva ni por cliente nuevo, a diferencia de los marketplaces de reservas. El salón se queda el 100% de lo que factura y los clientes son suyos: Mecha no los comparte con otros salones.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿En qué se diferencia Mecha de Treatwell o Square Appointments?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Frente a Treatwell (marketplace que, según sus tarifas públicas, aplica comisiones de hasta un 35% por cliente nuevo y muestra otros salones junto al tuyo), Mecha ofrece 0% comisiones, portal privado y custodia íntegra de datos. Frente a Square Appointments (orientado a comercio general con TPV), Mecha gestiona de forma nativa los tiempos de reposo químico del tinte, guarda fórmulas de color exactas y lleva el libro de tickets inalterable que exige la Ley Antifraude española (RD 1007/2023) y el registro de jornada legal (art. 34.9 ET). Comparativa con funciones y tarifas publicadas a fecha de 2026; pueden variar.</p>
+</div>
+</details>
+
+<details class="faq-item" style="border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:18px 22px;transition:border-color .2s ease">
+<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;font-family:var(--display);font-weight:700;color:var(--ink)">
+<h3 style="font-family:var(--display);font-size:17px;font-weight:700;margin:0;color:var(--ink);line-height:1.4">¿Cómo funciona el programa Salón Hermano de Mecha?</h3>
+<span class="faq-icon" aria-hidden="true" style="font-size:18px;color:var(--ink-3);flex-shrink:0">+</span>
+</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="font-size:14.5px;color:var(--ink-2);line-height:1.6;margin:0">Compartes tu enlace y tu red cuenta hasta tres niveles. Por cada salón que activa su plan, tu cuota baja: un 10 % por cada salón que traes tú, un 4 % por cada uno que traigan ellos y un 2 % por el tercer nivel, hasta un máximo del 30 %. Cuando ya estás en el 30 %, cada salón nuevo de pago te da un mes gratis en lugar de más descuento. El salón que entra con tu enlace recibe un 15 % de bienvenida, además de la migración de sus citas y la configuración prioritaria sin coste. No hay límite de recomendaciones.</p>
+</div>
+</details>
+
+</div>
+</div>
+</section>
+
 <footer class="sec-dark-footer" style="padding:44px 26px 36px">
 <div style="max-width:1080px;margin:0 auto">
+<h2 class="sr-only">Información del equipo y pie de página</h2>
 
 <!-- Sección de Creadores y Fundadores con LinkedIn -->
 <div style="padding-bottom:34px;margin-bottom:30px;border-bottom:1px solid rgba(255,255,255,.08)">
@@ -3071,7 +3243,7 @@ Nombre y teléfono. Te llamamos hoy.
 </span>
 <h3 style="font-family:var(--display);font-size:clamp(19px,2.2vw,24px);font-weight:700;color:#ffffff;margin:4px 0 0">Los fundadores detrás de Mecha OS</h3>
 </div>
-<a href="https://www.linkedin.com/company/novanoidai" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ffffff;font-size:12.5px;font-weight:600;transition:all .22s ease" onmouseover="this.style.background='rgba(10,102,194,.22)';this.style.borderColor='#0a66c2';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.06)';this.style.borderColor='rgba(255,255,255,.12)';this.style.color='#ffffff'">
+<a href="https://www.linkedin.com/company/novanoidai" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ffffff;font-size:13px;font-weight:600;transition:all .22s ease" onmouseover="this.style.background='rgba(10,102,194,.22)';this.style.borderColor='#0a66c2';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.06)';this.style.borderColor='rgba(255,255,255,.12)';this.style.color='#ffffff'">
 <svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:#0a66c2"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.78c-.9 0-1.63.73-1.63 1.63s.73 1.63 1.63 1.63 1.63-.73 1.63-1.63-.73-1.63-1.63-1.63Z"/></svg>
 <span>Novanoid AI en LinkedIn</span>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:12px;height:12px"><path d="M7 17L17 7M7 7h10v10"/></svg>
@@ -3086,7 +3258,7 @@ Nombre y teléfono. Te llamamos hoy.
 <b style="font-size:15px;color:#ffffff;font-family:var(--display)">Carlos Ocaña</b>
 <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#0a66c2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
 </div>
-<div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px">Co-Fundador · Producto & Diseño</div>
+<div style="font-size:13px;color:rgba(255,255,255,.75);margin-top:2px">Co-Fundador · Producto & Diseño</div>
 </div>
 <div style="width:34px;height:34px;border-radius:50%;background:rgba(10,102,194,.18);display:grid;place-items:center;flex:none;border:1px solid rgba(10,102,194,.4)">
 <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:#53bdeb"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.78c-.9 0-1.63.73-1.63 1.63s.73 1.63 1.63 1.63 1.63-.73 1.63-1.63-.73-1.63-1.63-1.63Z"/></svg>
@@ -3100,7 +3272,7 @@ Nombre y teléfono. Te llamamos hoy.
 <b style="font-size:15px;color:#ffffff;font-family:var(--display)">Alexandru Iscrulescu</b>
 <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#0a66c2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
 </div>
-<div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px">Co-Fundador · IA & Arquitectura</div>
+<div style="font-size:13px;color:rgba(255,255,255,.75);margin-top:2px">Co-Fundador · IA & Arquitectura</div>
 </div>
 <div style="width:34px;height:34px;border-radius:50%;background:rgba(10,102,194,.18);display:grid;place-items:center;flex:none;border:1px solid rgba(10,102,194,.4)">
 <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:#53bdeb"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.78c-.9 0-1.63.73-1.63 1.63s.73 1.63 1.63 1.63 1.63-.73 1.63-1.63-.73-1.63-1.63-1.63Z"/></svg>
@@ -3114,7 +3286,7 @@ Nombre y teléfono. Te llamamos hoy.
 <b style="font-size:15px;color:#ffffff;font-family:var(--display)">Jose Suárez</b>
 <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#0a66c2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
 </div>
-<div style="font-size:12.5px;color:rgba(255,255,255,.75);margin-top:2px">Co-Fundador · Experto del sector</div>
+<div style="font-size:13px;color:rgba(255,255,255,.75);margin-top:2px">Co-Fundador · Experto del sector</div>
 </div>
 <div style="width:34px;height:34px;border-radius:50%;background:rgba(10,102,194,.18);display:grid;place-items:center;flex:none;border:1px solid rgba(10,102,194,.4)">
 <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:#53bdeb"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.78c-.9 0-1.63.73-1.63 1.63s.73 1.63 1.63 1.63 1.63-.73 1.63-1.63-.73-1.63-1.63-1.63Z"/></svg>
@@ -3128,20 +3300,20 @@ Nombre y teléfono. Te llamamos hoy.
      dos, sin jerarquia y con 272px de alto. -->
 <div class="foot-cols">
 <div class="foot-col">
-<h4>Producto</h4>
+<h3>Producto</h3>
 <a href="/acceso.html?next=demo#signup" data-demo-link>Ver demo</a>
 <a href="/especificaciones.html">Especificaciones</a>
 <a href="/calculadora-comisiones.html">Calculadora de comisiones</a>
 <a href="/salones.html">Directorio de salones</a>
 </div>
 <div class="foot-col">
-<h4>Contacto</h4>
+<h3>Contacto</h3>
 <a href="https://wa.me/34690792975" target="_blank" rel="noopener">WhatsApp</a>
 <a href="tel:+34690792975">+34 690 79 29 75</a>
 <a href="mailto:contacto@mechaa.es">contacto@mechaa.es</a>
 </div>
 <div class="foot-col">
-<h4>Legal</h4>
+<h3>Legal</h3>
 <a href="/terminos.html#planes">Condiciones de prueba</a>
 <a href="/privacidad.html">Privacidad</a>
 <a href="/terminos.html">Términos</a>
@@ -3195,7 +3367,7 @@ Nombre y teléfono. Te llamamos hoy.
 .cmp2-ic{font-size:17px;flex-shrink:0}
 .cmp2-lab{flex:1.35;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cmp2-lab b{font-family:var(--display);font-size:14.5px;color:var(--ink)}
-.cmp2-lab small{font-size:12px;color:var(--ink-3);line-height:1.4}
+.cmp2-lab small{font-size:13px;color:var(--ink-3);line-height:1.4}
 .cmp2-val{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
 .cmp2-val s{color:var(--ink-3);font-weight:600}
 .cmp2-val.ok b{color:var(--ok)}
@@ -3629,7 +3801,7 @@ async function sendChatMessage(rawText) {
   // 1. Mensaje del usuario
   const u = document.createElement("div");
   u.className = "wapp-u";
-  u.innerHTML = `<div>${q.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div><span style="display:block;font-size:10px;color:rgba(233,237,239,.65);text-align:right;margin-top:2px">${timeStr} · ✓✓</span>`;
+  u.innerHTML = `<div>${q.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div><span style="display:block;font-size:13px;color:rgba(233,237,239,.65);text-align:right;margin-top:2px">${timeStr} · ✓✓</span>`;
   body.appendChild(u);
   body.scrollTo({ top: body.scrollHeight, behavior: "smooth" });
 
@@ -3676,7 +3848,7 @@ async function sendChatMessage(rawText) {
     typing.remove();
     const b = document.createElement("div");
     b.className = "wapp-b";
-    b.innerHTML = `<div>${renderChatMd(botReplyText)}</div><span style="display:block;font-size:10px;color:rgba(233,237,239,.65);text-align:right;margin-top:4px">${timeStr}</span>`;
+    b.innerHTML = `<div>${renderChatMd(botReplyText)}</div><span style="display:block;font-size:13px;color:rgba(233,237,239,.65);text-align:right;margin-top:4px">${timeStr}</span>`;
     body.appendChild(b);
     body.scrollTo({ top: body.scrollHeight, behavior: "smooth" });
 
@@ -3687,7 +3859,7 @@ async function sendChatMessage(rawText) {
     const fallback = fallbackReply(q);
     const b = document.createElement("div");
     b.className = "wapp-b";
-    b.innerHTML = `<div>${renderChatMd(fallback)}</div><span style="display:block;font-size:10px;color:rgba(233,237,239,.65);text-align:right;margin-top:4px">${timeStr}</span>`;
+    b.innerHTML = `<div>${renderChatMd(fallback)}</div><span style="display:block;font-size:13px;color:rgba(233,237,239,.65);text-align:right;margin-top:4px">${timeStr}</span>`;
     body.appendChild(b);
     body.scrollTo({ top: body.scrollHeight, behavior: "smooth" });
   } finally {
@@ -3816,13 +3988,13 @@ if (document.readyState === "loading") {
     transform: translateX(4px);
   }
   #accesoModal .acc-btn-opt.brand .opt-arr {
-    color: #ff8a3d;
+    color: var(--accent);
   }
   #accesoModal .acc-btn-opt.demo .opt-arr {
-    color: #a78bfa;
+    color: var(--accent);
   }
   #accesoModal .acc-btn-opt .opt-sub {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.4;
   }
   #accesoModal .acc-btn-opt.brand .opt-sub {
@@ -3835,7 +4007,17 @@ if (document.readyState === "loading") {
     color: rgba(255, 255, 255, 0.65) !important;
   }
   #accesoModalX {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
     transition: all 0.2s ease;
+  }
+  #btnChispaAudio {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
   }
   #accesoModalX:hover {
     background: rgba(255, 255, 255, 0.14) !important;
@@ -3855,9 +4037,9 @@ if (document.readyState === "loading") {
 <div id="accesoModal" role="dialog" aria-modal="true" aria-labelledby="accesoModalTit" hidden>
   <div class="acc-card">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px">
-      <h3 id="accesoModalTit" style="font-family:var(--display);font-size:21px;font-weight:800;color:#fff;margin:0;letter-spacing:-0.02em">Tu cuenta de Mecha</h3>
+      <h2 id="accesoModalTit" style="font-family:var(--display);font-size:21px;font-weight:800;color:#fff;margin:0;letter-spacing:-0.02em">Tu cuenta de Mecha</h2>
       <button type="button" id="accesoModalX" aria-label="Cerrar"
-              style="width:34px;height:34px;flex:none;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;line-height:1;display:grid;place-items:center">&times;</button>
+              style="min-width:44px;min-height:44px;width:44px;height:44px;flex:none;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;line-height:1;display:grid;place-items:center">&times;</button>
     </div>
     <p id="accesoModalSub" style="font-size:13.5px;color:rgba(255,255,255,.75);margin:0 0 16px;line-height:1.45"></p>
     <div id="accesoModalOpts" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -4008,7 +4190,7 @@ if (document.readyState === "loading") {
       } else {
         cuentaTit.textContent = 'Sin sesión iniciada';
         cuentaSub.textContent = 'Entrar o empezar los 30 días';
-        cuenta.href = '/acceso.html';
+        cuenta.href = '/acceso.html#signup';
         cuenta.onclick = function(){ cerrarMenuMovil(); };
       }
     }
@@ -4045,7 +4227,7 @@ if (document.readyState === "loading") {
       };
       if(navDemo){
         navDemo.href = '/app';
-        navDemo.innerHTML = '<span style="background:rgba(255,255,255,.24);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800">●</span> <span>Acceder →</span>';
+        navDemo.innerHTML = '<span style="background:rgba(255,255,255,.24);padding:2px 6px;border-radius:5px;font-size:13px;font-weight:800">●</span> <span>Acceder →</span>';
         navDemo.onclick = abrirSelector;
       }
       if(heroCta){
@@ -4145,9 +4327,9 @@ if (document.readyState === "loading") {
     +'.ch-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(244,80,30,.08)}'
     +'.ch-head img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#0b141a;flex:none}'
     +'.ch-head b{font-size:14.5px;color:#fff;display:block;font-family:var(--display,inherit)}'
-    +'.ch-head small{font-size:11px;color:#8e9dbf;display:flex;align-items:center;gap:5px}'
+    +'.ch-head small{font-size:13px;color:#8e9dbf;display:flex;align-items:center;gap:5px}'
     +'.ch-head small i{width:6px;height:6px;border-radius:50%;background:#2ecc71;display:inline-block}'
-    +'.ch-head .ch-x{margin-left:auto;background:none;border:0;color:#8e9dbf;font-size:24px;line-height:1;cursor:pointer;padding:2px 6px}.ch-head .ch-x:hover{color:#fff}'
+    +'.ch-head .ch-x{margin-left:auto;background:none;border:0;color:#8e9dbf;font-size:24px;line-height:1;cursor:pointer;padding:2px 6px;min-width:44px;min-height:44px;display:grid;place-items:center}.ch-head .ch-x:hover{color:#fff}'
     +'.ch-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth}'
     +'.ch-msg{max-width:86%;font-size:13px;line-height:1.5;padding:9px 12px;border-radius:13px}'
     +'.ch-msg.bot{align-self:flex-start;background:rgba(255,255,255,.055);color:#dfe4ec;border-top-left-radius:4px;border:1px solid rgba(255,255,255,.07)}'
@@ -4158,14 +4340,14 @@ if (document.readyState === "loading") {
     +'.ch-typing span:nth-child(2){animation-delay:.18s}.ch-typing span:nth-child(3){animation-delay:.36s}'
     +'@keyframes chBlink{0%,80%,100%{opacity:.25}40%{opacity:1}}'
     +'.ch-sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}'
-    +'.ch-sugs button{font-size:11.5px;font-weight:600;color:#ffd9c2;background:rgba(244,80,30,.12);border:1px solid rgba(244,80,30,.32);border-radius:999px;padding:6px 11px;cursor:pointer;transition:background .18s}'
+    +'.ch-sugs button{font-size:13px;font-weight:600;color:#ffd9c2;background:rgba(244,80,30,.12);border:1px solid rgba(244,80,30,.32);border-radius:999px;padding:6px 11px;min-height:44px;cursor:pointer;transition:background .18s}'
     +'.ch-sugs button:hover{background:rgba(244,80,30,.25)}'
     +'.ch-input{display:flex;gap:8px;padding:11px 13px;border-top:1px solid rgba(255,255,255,.08)}'
     +'.ch-input input{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:10px 13px;font-size:13px;color:#fff;outline:none;font-family:inherit}'
     +'.ch-input input:focus{border-color:rgba(244,80,30,.6)}'
-    +'.ch-input button{width:42px;height:42px;border-radius:11px;border:0;cursor:pointer;background:linear-gradient(135deg,#ff7a42,#f4501e);color:#fff;display:grid;place-items:center;flex:none}'
+    +'.ch-input button{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:11px;border:0;cursor:pointer;background:linear-gradient(135deg,#ff7a42,#f4501e);color:#fff;display:grid;place-items:center;flex:none}'
     +'.ch-input button:disabled{opacity:.5;cursor:wait}'
-    +'.ch-err{font-size:12px;color:#ff9b8a;padding:0 15px 10px;display:none}.ch-err.show{display:block}';
+    +'.ch-err{font-size:13px;color:#ff9b8a;padding:0 15px 10px;display:none}.ch-err.show{display:block}';
   document.head.appendChild(css);
 
   var fab=document.createElement('button');
