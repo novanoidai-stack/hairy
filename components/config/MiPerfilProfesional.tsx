@@ -10,6 +10,8 @@ import { DESIGN_TOKENS } from '@/lib/designTokens';
 import { Section, FieldRow, STextInput, Badge, Btn } from '@/components/ui/SettingsAtoms';
 import { PhoneInput } from '@/components/ui/PhoneInput';
 import { PageLoader } from '@/components/ui/DesignComponents';
+// Trae los estilos de pagina de Ajustes: esta pantalla es Ajustes para quien es profesional.
+import '@/components/config/piezas.web';
 
 const T = DESIGN_TOKENS;
 
@@ -90,9 +92,9 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
     setSavingPass(true);
     const { error } = await supabase.auth.updateUser({ password: pass1 });
     setSavingPass(false);
-    if (error) { setPassMsg({ ok: false, text: 'No se pudo cambiar. Cierra sesion, vuelve a entrar e intentalo de nuevo.' }); return; }
+    if (error) { setPassMsg({ ok: false, text: 'No se ha podido cambiar. Cierra sesión, vuelve a entrar e inténtalo de nuevo.' }); return; }
     setPass1(''); setPass2('');
-    setPassMsg({ ok: true, text: 'Contraseña actualizada correctamente.' });
+    setPassMsg({ ok: true, text: 'Contraseña cambiada.' });
   };
 
   if (loading) return <PageLoader message="Cargando tu perfil..." />;
@@ -101,9 +103,9 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
     return (
       <div style={{ minHeight: 'calc(100vh / var(--mecha-zoom, 1))', background: T.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ maxWidth: 420, textAlign: 'center' as const }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: T.text, marginBottom: 8 }}>Sin ficha de profesional</div>
-          <div style={{ fontSize: 13, color: T.textSecondary, lineHeight: 1.6 }}>
-            Tu cuenta todavia no esta vinculada a ninguna ficha del equipo. Pide a tu gestor que te dé de alta en Equipo.
+          <div style={{ fontSize: 17, fontWeight: 600, color: T.text, marginBottom: 8 }}>Sin ficha de profesional</div>
+          <div style={{ fontSize: 15, color: T.textSecondary, lineHeight: 1.45 }}>
+            Tu cuenta todavía no está unida a una ficha del equipo. Pide a tu salón que te dé de alta en Equipo.
           </div>
         </div>
       </div>
@@ -114,12 +116,9 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
     m ? <span style={{ fontSize: 12, color: m.ok ? T.success : T.danger, fontWeight: 600 }}>{m.text}</span> : null;
 
   return (
-    <div style={{ minHeight: 'calc(100vh / var(--mecha-zoom, 1))', background: T.bg, padding: '28px 24px 60px' }}>
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: T.text, margin: '0 0 4px' }}>Mi perfil</h1>
-        <p style={{ fontSize: 13, color: T.textSecondary, margin: '0 0 20px' }}>
-          Tus datos de contacto como profesional. La comisión, la categoría, el estado y tu horario los gestiona tu salón.
-        </p>
+    <div className="aj-marco">
+      <main className="aj">
+        <h1>Mi perfil</h1>
 
         <Section title="Contacto" desc="Tu correo puede usarse para que te lleguen las respuestas de los presupuestos que envíes a tus clientas.">
           <FieldRow label="Teléfono">
@@ -141,13 +140,13 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
           </div>
         </Section>
 
-        <Section title="Tu ficha" desc="Datos que gestiona tu salón.">
+        <Section title="Tu ficha" desc="La categoría, la comisión y tu horario los lleva tu salón.">
           <FieldRow label="Categoría"><Badge tone="neutral">{prof?.categoria || 'Sin categoría'}</Badge></FieldRow>
-          <FieldRow label="Comisión"><Badge tone="primary">{prof?.comision_pct != null ? `${prof.comision_pct}%` : '--'}</Badge></FieldRow>
+          <FieldRow label="Comisión"><Badge tone="neutral">{prof?.comision_pct != null ? `${prof.comision_pct}%` : '--'}</Badge></FieldRow>
           <FieldRow label="Estado"><Badge tone={prof?.activo ? 'success' : 'neutral'}>{prof?.activo ? 'Activo' : 'Inactivo'}</Badge></FieldRow>
         </Section>
 
-        <Section title="Contraseña" desc="Cambia tu contraseña de acceso al software.">
+        <Section title="Contraseña">
           <FieldRow label="Nueva contraseña" hint="Mínimo 8 caracteres.">
             <STextInput value={pass1} onChange={setPass1} width={220} type="password" leadingIcon="lock" placeholder="Nueva contraseña" />
           </FieldRow>
@@ -161,7 +160,7 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
             </Btn>
           </div>
         </Section>
-      </div>
+      </main>
     </div>
   );
 }

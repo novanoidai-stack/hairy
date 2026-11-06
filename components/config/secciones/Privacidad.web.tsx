@@ -6,6 +6,7 @@ import { Btn, Section } from '@/components/ui/SettingsAtoms';
 import { Ajuste, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { mensajeDeError } from '@/lib/errores';
+import { reportarError } from '@/lib/reportarError';
 
 export function SeccionPrivacidad() {
   const { perfil, confirmar, avisar } = useAjustes();
@@ -122,8 +123,15 @@ export function SeccionPrivacidad() {
       return;
     }
     avisar('Cuenta eliminada');
-    await supabase.auth.signOut();
+    // La cuenta ya no existe: aunque cerrar la sesion falle, se sale igual.
+    const { error: errorSalir } = await supabase.auth.signOut();
+    if (errorSalir) reportarError(errorSalir, { origen: 'app', tipo: 'operativo' });
     window.location.href = '/index.html';
+  };
+
+  const alFallar = (e: unknown) => {
+    reportarError(e, { origen: 'app', tipo: 'operativo' });
+    setMensaje({ tono: 'error', texto: mensajeDeError(e, 'No se ha podido completar. Inténtalo de nuevo.') });
   };
 
   return (
@@ -133,7 +141,7 @@ export function SeccionPrivacidad() {
 
       <Section title="Tus datos">
         <Ajuste id="exportar">
-          <Btn variant="soft" size="sm" onClick={() => { void exportar(); }} disabled={demo || exportando}>
+          <Btn variant="soft" size="sm" onClick={() => { exportar().catch(alFallar); }} disabled={demo || exportando}>
             {exportando ? 'Preparando…' : 'Descargar'}
           </Btn>
         </Ajuste>
@@ -141,12 +149,12 @@ export function SeccionPrivacidad() {
 
       <Section title="Lo que no tiene vuelta atrás">
         <Ajuste id="retencion">
-          <Btn variant="danger" size="sm" onClick={() => { void anonimizar(); }} disabled={demo || depurando}>
+          <Btn variant="danger" size="sm" onClick={() => { anonimizar().catch(alFallar); }} disabled={demo || depurando}>
             {depurando ? 'Comprobando…' : 'Revisar'}
           </Btn>
         </Ajuste>
         <Ajuste id="eliminar_cuenta">
-          <Btn variant="danger" size="sm" onClick={() => { void eliminar(); }} disabled={demo || eliminando}>
+          <Btn variant="danger" size="sm" onClick={() => { eliminar().catch(alFallar); }} disabled={demo || eliminando}>
             {eliminando ? 'Eliminando…' : 'Eliminar'}
           </Btn>
         </Ajuste>

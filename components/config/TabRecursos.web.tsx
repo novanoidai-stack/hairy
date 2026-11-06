@@ -10,15 +10,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { mensajeDeError } from '@/lib/errores';
 import { RECURSO_LABEL, TIPOS_RECURSO, type Recurso, type TipoRecurso } from '@/lib/recursos';
 import {
   Section, FieldRow, NumberInput, STextInput, SSelect, Toggle, Badge, Btn, IconBtn,
 } from '@/components/ui/SettingsAtoms';
-
-const T = DESIGN_TOKENS;
+import { Mensaje } from '@/components/config/piezas.web';
+import { useAjustes } from '@/components/config/AjustesContexto.web';
 
 const AYUDA_TIPO: Record<TipoRecurso, string> = {
   lavacabezas: 'Se ocupa al salir del reposo, en el lavado y el acabado.',
@@ -32,6 +31,7 @@ type Borrador = { nombre: string; tipo: TipoRecurso; capacidad: number };
 const BORRADOR_VACIO: Borrador = { nombre: '', tipo: 'lavacabezas', capacidad: 1 };
 
 export function TabRecursos({ negocioId }: { negocioId: string }) {
+  const { confirmar } = useAjustes();
   const { isMobile } = useResponsive();
   const [recursos, setRecursos] = useState<Recurso[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -78,6 +78,13 @@ export function TabRecursos({ negocioId }: { negocioId: string }) {
   };
 
   const borrar = async (id: string) => {
+    const seguir = await confirmar({
+      titulo: 'Quitar este puesto',
+      texto: 'La agenda y el portal dejan de contar con él.',
+      accion: 'Quitar',
+      peligro: true,
+    });
+    if (!seguir) return;
     const { error: err } = await supabase.from('recursos').delete().eq('id', id);
     if (err) { setError(mensajeDeError(err)); return; }
     setRecursos((prev) => prev.filter((r) => r.id !== id));
@@ -88,26 +95,13 @@ export function TabRecursos({ negocioId }: { negocioId: string }) {
   return (
     <>
       <Section
-        title="Puestos del salón"
+        title="Tus puestos"
         desc="Cuántos lavacabezas, cabinas o sillones tienes. La agenda avisa cuando una hora concreta se queda sin sitio."
       >
-        {error && (
-          <div style={{
-            background: T.dangerSoft, border: `1px solid ${T.danger}`,
-            borderRadius: 10, padding: '10px 12px', marginBottom: 12,
-            fontSize: 13, color: T.danger,
-          }}>{error}</div>
-        )}
+        {error ? <Mensaje tono="error">{error}</Mensaje> : null}
 
         {!cargando && totalActivos === 0 && (
-          <div style={{
-            background: T.bgCardHi, border: `1px dashed ${T.border}`,
-            borderRadius: 10, padding: '12px 14px', marginBottom: 14,
-            fontSize: 13, color: T.textMuted, lineHeight: 1.5,
-          }}>
-            Todavía no has dado de alta ningún puesto, así que la agenda no
-            controla el sitio: funciona exactamente igual que hasta ahora.
-          </div>
+          <Mensaje>Todavía no tienes puestos, así que la agenda no controla el sitio.</Mensaje>
         )}
 
         {recursos.map((r) => (
@@ -116,7 +110,7 @@ export function TabRecursos({ negocioId }: { negocioId: string }) {
             style={{
               display: 'flex', flexDirection: isMobile ? 'column' : 'row',
               alignItems: isMobile ? 'stretch' : 'center', gap: 10,
-              padding: '12px 0', borderBottom: `1px solid ${T.border}`,
+              padding: '12px 0', borderBottom: '1px solid var(--m-linea)',
             }}
           >
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -128,7 +122,7 @@ export function TabRecursos({ negocioId }: { negocioId: string }) {
             </div>
             <Badge tone="neutral">{RECURSO_LABEL[r.tipo]}</Badge>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12.5, color: T.textMuted }}>Puestos</span>
+              <span style={{ fontSize: 13, color: 'var(--m-tinta-2)' }}>Puestos</span>
               <NumberInput
                 value={r.capacidad}
                 onChange={(v) => actualizar(r.id, { capacidad: Math.max(1, Number(v) || 1) })}
@@ -142,7 +136,7 @@ export function TabRecursos({ negocioId }: { negocioId: string }) {
               onChange={(v) => actualizar(r.id, { activo: v })}
               label="En uso"
             />
-            <IconBtn icon="trash" tone="danger" title="Quitar" onClick={() => borrar(r.id)} />
+            <IconBtn icon="trash" tone="danger" title="Quitar" onClick={() => { borrar(r.id).catch((e) => setError(mensajeDeError(e))); }} />
           </div>
         ))}
       </Section>

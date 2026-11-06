@@ -9,6 +9,8 @@ import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { Badge, Btn, FieldRow, Section, Segmented, SSelect, STextInput, Toggle } from '@/components/ui/SettingsAtoms';
 import { Ajuste, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { mensajeDeError } from '@/lib/errores';
+import { reportarError } from '@/lib/reportarError';
 import {
   avisoDeAcceso, cargarCuentasEquipo, consultarAltaDeAcceso, estadoLegible, invitarAcceso, reenviarInvitacion, revocarAcceso,
   type AltaDeAcceso, type CuentaEquipo, type RolInvitable,
@@ -240,6 +242,12 @@ export function SeccionAccesos() {
     void recargarAlta();
   }
 
+  // Cada accion comprueba lo que devuelve el servidor. Esto recoge lo que no llega a contestar.
+  const alFallar = (e: unknown) => {
+    reportarError(e, { origen: 'app', tipo: 'operativo' });
+    setErrorCarga(mensajeDeError(e, 'No se ha podido completar. Inténtalo de nuevo.'));
+  };
+
   const pendientes = cuentas.filter((c) => c.estado === 'pendiente' && !IS_DEMO_MODE).length;
   const sinFicha = cuentas.filter((c) => c.role === 'employee' && !c.profesional_id).length;
   const puedeInvitar = !alta || alta.ok;
@@ -257,7 +265,7 @@ export function SeccionAccesos() {
           >
             <Segmented
               value={modo}
-              onChange={(v: Modo) => { void cambiarModo(v); }}
+              onChange={(v: Modo) => { cambiarModo(v).catch(alFallar); }}
               options={[
                 { value: 'individual', label: 'Cada uno con su correo' },
                 { value: 'compartido', label: 'Correo único y PIN' },
@@ -279,7 +287,7 @@ export function SeccionAccesos() {
                   onChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 8))}
                   placeholder={tienePin ? 'Nuevo PIN' : '4 a 8 dígitos'}
                 />
-                <Btn variant="primary" size="sm" onClick={() => { void guardarPin(); }} disabled={pin.length < 4 || guardandoPin}>
+                <Btn variant="primary" size="sm" onClick={() => { guardarPin().catch(alFallar); }} disabled={pin.length < 4 || guardandoPin}>
                   {guardandoPin ? 'Guardando…' : tienePin ? 'Cambiar PIN' : 'Poner PIN'}
                 </Btn>
               </div>
@@ -333,7 +341,7 @@ export function SeccionAccesos() {
               </FieldRow>
             ) : null}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-              <Btn variant="primary" onClick={() => { void invitar(); }} disabled={invitando}>
+              <Btn variant="primary" onClick={() => { invitar().catch(alFallar); }} disabled={invitando}>
                 {invitando ? 'Enviando…' : 'Enviar invitación'}
               </Btn>
               {errorForm ? <span role="alert" style={{ fontSize: 13, color: '#d70015' }}>{errorForm}</span> : null}
@@ -401,7 +409,7 @@ export function SeccionAccesos() {
                     width={160}
                     value={c.role}
                     disabled={bloqueado || ocupadoId === c.id}
-                    onChange={(v) => { void cambiarRol(c, v); }}
+                    onChange={(v) => { cambiarRol(c, v).catch(alFallar); }}
                     options={opcionesDe(c.role)}
                   />
                 </div>
@@ -412,12 +420,12 @@ export function SeccionAccesos() {
                 {puedeReenviar || puedeRetirar ? (
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                     {puedeReenviar ? (
-                      <Btn size="sm" variant="soft" onClick={() => { void reenviar(c.id); }} disabled={ocupadoId === c.id}>
+                      <Btn size="sm" variant="soft" onClick={() => { reenviar(c.id).catch(alFallar); }} disabled={ocupadoId === c.id}>
                         {c.estado === 'pendiente' ? 'Reenviar invitación' : 'Enviar enlace de contraseña'}
                       </Btn>
                     ) : null}
                     {puedeRetirar ? (
-                      <Btn size="sm" variant="danger" onClick={() => { void retirar(c); }} disabled={ocupadoId === c.id}>Retirar acceso</Btn>
+                      <Btn size="sm" variant="danger" onClick={() => { retirar(c).catch(alFallar); }} disabled={ocupadoId === c.id}>Retirar acceso</Btn>
                     ) : null}
                   </div>
                 ) : null}

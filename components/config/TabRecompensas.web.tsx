@@ -1,9 +1,7 @@
 // Tab de Recompensas para Configuración
 // Sistema de fidelización: recompensas, niveles y logros
 //
-// Basado en el patrón de configuracion.web.tsx
-// Usa componentes de SettingsAtoms
-// Móvil primero, sin emojis, validación de formularios
+// Usa los atomos de SettingsAtoms y confirma con el dialogo de Ajustes, no con el del navegador.
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -14,6 +12,7 @@ import {
   Section, FieldRow, FieldStack, Toggle, NumberInput, STextInput, SSelect,
   Badge, Btn, IconBtn, SettingsIcon,
 } from '@/components/ui/SettingsAtoms';
+import { useAjustes } from '@/components/config/AjustesContexto.web';
 
 const T = DESIGN_TOKENS;
 
@@ -60,6 +59,7 @@ interface TabRecompensasProps {
 }
 
 export function TabRecompensas({ negocioId }: TabRecompensasProps) {
+  const { confirmar, avisar } = useAjustes();
   const { isMobile } = useResponsive();
 
   // Estado de recompensas
@@ -204,7 +204,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       await cargarRecompensas();
       setEditRecompensa(null);
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo guardar la recompensa.'));
+      avisar(mensajeDeError(e, 'No se pudo guardar la recompensa.'));
     } finally {
       setSaving(false);
     }
@@ -212,7 +212,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteRecompensa = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = window.confirm('¿Eliminar esta recompensa? Esta acción no se puede deshacer.');
+    const ok = await confirmar({ titulo: 'Eliminar esta recompensa', texto: 'Deja de ofrecerse a tus clientas. No se puede deshacer.', accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -224,7 +224,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setRecompensas(prev => prev.filter(r => r.id !== id));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo eliminar la recompensa.'));
+      avisar(mensajeDeError(e, 'No se pudo eliminar la recompensa.'));
     }
   }, [negocioId]);
 
@@ -239,7 +239,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setRecompensas(prev => prev.map(r => r.id === recompensa.id ? { ...r, activo: !r.activo } : r));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo actualizar la recompensa.'));
+      avisar(mensajeDeError(e, 'No se pudo actualizar la recompensa.'));
     }
   }, [negocioId]);
 
@@ -282,7 +282,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       await cargarNiveles();
       setEditNivel(null);
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo guardar el nivel.'));
+      avisar(mensajeDeError(e, 'No se pudo guardar el nivel.'));
     } finally {
       setSaving(false);
     }
@@ -290,7 +290,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteNivel = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = window.confirm('¿Eliminar este nivel? Esta acción no se puede deshacer.');
+    const ok = await confirmar({ titulo: 'Eliminar este nivel', texto: 'Las clientas de este nivel se recolocan por sus puntos. No se puede deshacer.', accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -302,7 +302,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setNiveles(prev => prev.filter(n => n.id !== id));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo eliminar el nivel.'));
+      avisar(mensajeDeError(e, 'No se pudo eliminar el nivel.'));
     }
   }, [negocioId]);
 
@@ -317,7 +317,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
         supabase.from('niveles_fidelizacion').update({ orden: i }).eq('id', id)
       ));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo reordenar los niveles.'));
+      avisar(mensajeDeError(e, 'No se pudo reordenar los niveles.'));
       await cargarNiveles();
     }
   }, [cargarNiveles]);
@@ -362,7 +362,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       await cargarLogros();
       setEditLogro(null);
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo guardar el logro.'));
+      avisar(mensajeDeError(e, 'No se pudo guardar el logro.'));
     } finally {
       setSaving(false);
     }
@@ -370,7 +370,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteLogro = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = window.confirm('¿Eliminar este logro? Esta acción no se puede deshacer.');
+    const ok = await confirmar({ titulo: 'Eliminar este logro', texto: 'Deja de poder conseguirse. No se puede deshacer.', accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -382,7 +382,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setLogros(prev => prev.filter(l => l.id !== id));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo eliminar el logro.'));
+      avisar(mensajeDeError(e, 'No se pudo eliminar el logro.'));
     }
   }, [negocioId]);
 
@@ -603,7 +603,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                     await supabase.from('logros').update({ activo: !l.activo }).eq('id', l.id);
                     setLogros(prev => prev.map(x => x.id === l.id ? { ...x, activo: !x.activo } : x));
                   } catch (e) {
-                    alert(mensajeDeError(e));
+                    avisar(mensajeDeError(e));
                   }
                 }} />
 
@@ -844,7 +844,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(28,24,20,0.65)',
+      background: 'rgba(0,0,0,.2)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -858,7 +858,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
           maxWidth: 520,
           maxHeight: '90vh',
           overflowY: 'auto' as const,
-          boxShadow: '0 25px 60px rgba(28,24,20,0.35)',
+          boxShadow: 'var(--m-flota)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -1071,7 +1071,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(28,24,20,0.65)',
+      background: 'rgba(0,0,0,.2)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1085,7 +1085,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
           maxWidth: 480,
           maxHeight: '90vh',
           overflowY: 'auto' as const,
-          boxShadow: '0 25px 60px rgba(28,24,20,0.35)',
+          boxShadow: 'var(--m-flota)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -1274,7 +1274,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(28,24,20,0.65)',
+      background: 'rgba(0,0,0,.2)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1288,7 +1288,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
           maxWidth: 500,
           maxHeight: '90vh',
           overflowY: 'auto' as const,
-          boxShadow: '0 25px 60px rgba(28,24,20,0.35)',
+          boxShadow: 'var(--m-flota)',
         }}
         onClick={e => e.stopPropagation()}
       >

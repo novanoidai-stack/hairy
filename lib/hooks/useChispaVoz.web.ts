@@ -54,7 +54,7 @@ function speechRecognitionCtor(): SpeechRecognitionConstructor | undefined {
   return w.SpeechRecognition || w.webkitSpeechRecognition;
 }
 
-// Exportado para que TabVoz.web.tsx (gate del toggle "Hola Mecha") y
+// Exportado para que Ajustes > Asistente (gate del toggle "Hola Mecha") y
 // useChispaWakeWord.web.ts compartan la MISMA deteccion de soporte, sin
 // montar el hook completo solo para comprobarlo.
 export function soportaVozNavegador(): boolean {

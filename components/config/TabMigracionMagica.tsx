@@ -115,7 +115,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
         avisos: [
           ...(Array.isArray(parsedData?.avisos) ? parsedData.avisos : []),
           ...(origen === 'local'
-            ? [`No se ha podido usar la IA (${motivoLocal}). Los datos de abajo salen del lector básico: revísalos con más atención de lo normal.`]
+            ? ['No hemos podido leerlo a fondo. Lo de abajo sale del lector básico: revísalo con más atención.']
             : []),
         ],
         profesionales: (parsedData?.profesionales || []).map((p: any, i: number) => ({
@@ -394,11 +394,10 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
 
   return (
     <div>
-      <Section title="Migración Mágica Universal con IA">
-        <p style={{ fontSize: 13.5, color: T.textSec, marginBottom: 20, lineHeight: 1.5 }}>
-          Arrastra o sube cualquier documento o foto de tu salón (PDF escaneado, Excel, CSV, Word, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta de precios).
-          La IA extraerá servicios, clientes, equipo, citas y productos. <strong>Nada se guarda hasta que tú lo confirmes</strong>: primero lo revisas y lo editas fila a fila.
-        </p>
+      <Section
+        title="Sube lo que tengas"
+        desc="Un PDF, un Excel, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta. Sacamos servicios, clientas, equipo, citas y productos. Nada se guarda hasta que lo revises fila a fila."
+      >
 
         {error && (
           <div style={{ padding: '12px 16px', borderRadius: 8, background: 'rgba(215,0,21,0.10)', color: '#D70015', fontSize: 13, marginBottom: 16, border: '1px solid rgba(215,0,21,0.25)' }}>
@@ -410,10 +409,11 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
           <div>
             <div
               style={{
+                marginTop: 16,
                 padding: '48px 24px',
-                borderRadius: 14,
-                border: `2px dashed ${T.border}`,
-                background: T.bgCard,
+                borderRadius: 18,
+                border: `1px dashed ${T.borderHi}`,
+                background: 'var(--m-superficie)',
                 textAlign: 'center',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
@@ -437,34 +437,24 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                 if (file) handleFileUpload(file);
               }}
             >
-              <div style={{ marginBottom: 12, color: T.primary }}>
-                <SettingsIcon name="upload" size={36} />
+              <div style={{ marginBottom: 12, color: T.textSecondary }}>
+                <SettingsIcon name="upload" size={28} />
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: T.text, marginBottom: 6 }}>
-                Haz clic o arrastra cualquier archivo o foto aquí
+              <div style={{ fontSize: 17, fontWeight: 600, color: T.text, marginBottom: 6 }}>
+                Pulsa o arrastra tu archivo aquí
               </div>
               <div style={{ fontSize: 13, color: T.textSec, maxWidth: 500, margin: '0 auto' }}>
-                Soporta PDF (incluso escaneados), Excel (.xlsx/.xls), CSV, Word (.docx), fotos de listas de precios (JPG, PNG) o exports de Booksy, Treatwell y Fresha.
+                PDF, también escaneado, Excel, CSV, Word, JPG o PNG.
               </div>
             </div>
 
-            <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Servicios y tarifas</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Clientes y teléfonos</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Equipo</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Citas</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Productos de albarán</span>
-            </div>
           </div>
         )}
 
         {state.paso === 'procesando' && (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <div style={{ marginBottom: 16, color: T.primary }}>
-              <SettingsIcon name="upload" size={32} />
-            </div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: T.text }}>Analizando y estructurando datos con IA...</div>
-            <div style={{ fontSize: 13, color: T.textSec, marginTop: 8 }}>Extrayendo servicios, clientes, citas y equipo en tiempo real.</div>
+            <div style={{ fontSize: 17, fontWeight: 600, color: T.text }}>Leyendo tu archivo…</div>
+            <div style={{ fontSize: 13, color: T.textSec, marginTop: 8 }}>Sacando servicios, clientas, citas y equipo.</div>
           </div>
         )}
 
@@ -508,11 +498,6 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                     ))}
                   </ul>
                 )}
-                <div style={{ marginTop: 10, fontSize: 11, color: T.textTer, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  <span>{state.origen === 'ia' ? `Analizado por ${state.meta?.modelo ?? 'IA'}` : 'Lector básico (sin IA)'}</span>
-                  {state.meta?.latencia_ms != null && <span>{(state.meta.latencia_ms / 1000).toFixed(1)} s</span>}
-                  {state.meta?.degradado && <span>Se usó un modelo de respaldo</span>}
-                </div>
               </div>
             )}
 
