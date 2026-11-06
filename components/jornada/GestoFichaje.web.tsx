@@ -172,7 +172,7 @@ export function GestoFichaje({ estado, zona, profesionalId, profesionalNombre, o
           zona={zona}
           inicial={{ tipo: 'salida', fecha: diaOlvidado, hora: HORA_SALIDA_SUGERIDA, motivo: 'Olvidé fichar la salida.' }}
           onCerrar={() => setCorreccion(null)}
-          onHecho={async (mensaje) => { setCorreccion(null); onAviso(mensaje); await onCambio(); }}
+          onHecho={(mensaje) => { setCorreccion(null); onAviso(mensaje); void onCambio(); }}
         />
       ) : null}
     </section>

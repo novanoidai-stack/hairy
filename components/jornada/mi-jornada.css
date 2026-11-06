@@ -21,6 +21,7 @@
 .j-modalidad { display: flex; justify-content: center; }
 .j-aviso { grid-column: 1 / -1; }
 
+.j-bloque { margin-top: 44px; }
 .j-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; }
 .j-dos > .n-seccion { margin-top: 0; }
 .j-hora-cita { width: 46px; flex-shrink: 0; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
@@ -34,6 +35,7 @@
   .j-gesto { grid-template-columns: minmax(0, 1fr); margin-bottom: 36px; padding-bottom: 26px; }
   .j-datos { gap: 32px; }
   .j-dos { grid-template-columns: minmax(0, 1fr); }
+  .j-bloque { margin-top: 36px; }
   .j-dos > .n-seccion + .n-seccion { margin-top: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {

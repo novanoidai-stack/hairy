@@ -175,7 +175,7 @@ export function AusenciasTurnos({ negocioId, profesionalId, onAviso }: {
         <HojaAusencia
           negocioId={negocioId} profesionalId={profesionalId}
           onCerrar={() => setPidiendoAusencia(false)}
-          onHecho={async () => { setPidiendoAusencia(false); onAviso('Solicitud enviada.'); await cargar(); }}
+          onHecho={() => { setPidiendoAusencia(false); onAviso('Solicitud enviada.'); void cargar(); }}
         />
       ) : null}
 
@@ -183,7 +183,7 @@ export function AusenciasTurnos({ negocioId, profesionalId, onAviso }: {
         <HojaTurno
           companeros={equipo.filter((p) => p.id !== profesionalId)}
           onCerrar={() => setPidiendoTurno(false)}
-          onHecho={async () => { setPidiendoTurno(false); onAviso('Solicitud enviada.'); await cargar(); }}
+          onHecho={() => { setPidiendoTurno(false); onAviso('Solicitud enviada.'); void cargar(); }}
         />
       ) : null}
 

@@ -24,7 +24,7 @@ import { UMBRAL_HUECO_MIN_DEFAULT } from '@/lib/organizarAgenda';
 import { CITA_STATUS, CITA_STATUS_ACTIVOS } from '@/lib/constants';
 import { contar, formatEUR, formatNumero, formatPct } from '@/lib/dinero';
 import {
-  cargarConfigJornada, cargarEstadoJornada, cargarTotales, fmtMinutos, suscribirFichaje,
+  cargarConfigJornada, cargarEstadoJornada, cargarTotales, fmtMinutos,
   type ConfigJornada, type DiaJornada, type JornadaEstado,
 } from '@/lib/jornada';
 import { dineroVisible } from '@/lib/jornadaGesto';
@@ -273,8 +273,6 @@ function MiJornadaScreen() {
     }
   }, [cargarJornada, cargarSemana, resumen?.profesional?.id]);
 
-  useEffect(() => suscribirFichaje(() => { void trasFichar(); }), [trasFichar]);
-
   const abrirFicha = async (cita: { citaId?: string; clienteId?: string | null; inicio: string }) => {
     try {
       const profesionalId = resumen?.profesional?.id ?? null;
@@ -448,7 +446,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
       ) : null}
 
       {vinculado ? (
-        <div data-demo="jornada-resumen">
+        <div data-demo="jornada-resumen" className="j-bloque">
           <Seccion
             titulo="Lo que he generado"
             accion={(
