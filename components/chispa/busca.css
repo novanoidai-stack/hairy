@@ -132,7 +132,7 @@
 .m-bloque-form label { display: block; font-size: 13px; color: var(--m-tinta-2); min-width: 0; }
 .m-bloque-form input, .m-bloque-form select { display: block; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--m-linea); border-radius: 12px; font: inherit; font-size: 15px; background: var(--m-fondo); color: var(--m-tinta) !important; }
 .m-bloque-opcion, .m-bp .m-bloque-opcion { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--m-linea); background: none; text-align: left; font: inherit; font-size: 15px; cursor: pointer; color: var(--m-tinta); }
-.m-bloque-opcion:hover:not(:disabled) { color: var(--m-acento); }
+@media (hover: hover) { .m-bloque-opcion:hover:not(:disabled) { color: var(--m-acento); } }
 .m-bloque-opcion:disabled { cursor: default; color: var(--m-tinta-2); }
 .m-bloque-opcion[aria-pressed="true"] { color: var(--m-acento); font-weight: 500; }
 .m-bloque-opcion small { display: block; font-size: 13px; color: var(--m-tinta-2); }
@@ -161,6 +161,11 @@
   .m-bp-pie.teclas, .m-bp-pie .solo-teclado { display: none; }
   .m-bp-pista { display: none; }
   .m-bp-charla { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .m-bp-pie button, .m-bp-tras button, .m-ayuda-boton, .m-ayuda-lanzar, .m-bp-adjunto button { min-height: 44px; }
+}
+
+/* Tabletas: dedo sin ser movil */
+@media (pointer: coarse) {
   .m-bp-pie button, .m-bp-tras button, .m-ayuda-boton, .m-ayuda-lanzar, .m-bp-adjunto button { min-height: 44px; }
 }
 

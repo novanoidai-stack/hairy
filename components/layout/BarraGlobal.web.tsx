@@ -104,6 +104,7 @@ export function BarraGlobal() {
         <button
           type="button"
           className="m-barra-busca"
+          data-coach="chispa-bubble"
           aria-haspopup="dialog"
           onClick={() => window.dispatchEvent(new CustomEvent('mecha-chispa-open'))}
         >
