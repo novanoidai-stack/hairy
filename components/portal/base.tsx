@@ -45,7 +45,7 @@ export function aplicarMarca(m: Marca): void {
   raiz.style.setProperty('--acento-texto', acentoTexto);
   raiz.lang = normLang(m.idioma);
   if (m.nombre) document.title = m.nombre;
-  if (m.logo) document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', m.logo);
+  if (m.logo) document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', m.logo.replace(/^https:\/\/(www\.)?mechaa\.es(?=\/)/, ''));
 }
 
 // Segmento de la ruta: /app/r/<slug>, /app/cita/<id>... Los enlaces viejos de WhatsApp traen un

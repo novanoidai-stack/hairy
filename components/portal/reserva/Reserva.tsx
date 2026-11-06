@@ -102,6 +102,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<MotivoReserva | 'quiza_guardada' | null>(null);
   const quizaGuardada = useRef(false);
+  const ultimoPedido = useRef('');
   const titulo = useRef<HTMLHeadingElement>(null);
   const primerPintado = useRef(true);
 
@@ -123,7 +124,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     history.replaceState({ paso: f.paso }, '');
     const alVolver = (e: PopStateEvent) => {
       const paso = ((e.state as { paso?: Paso } | null)?.paso ?? 'servicios') as Paso;
-      setF((p) => (p.resultado ? p : { ...p, paso, anadiendo: paso === 'servicios' ? false : p.anadiendo }));
+      setF((p) => (p.resultado ? p : { ...p, paso, anadiendo: false }));
     };
     window.addEventListener('popstate', alVolver);
     return () => window.removeEventListener('popstate', alVolver);
@@ -149,7 +150,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   useEffect(() => {
     if (ids.length === 0) return;
     let vivo = true;
-    setDias(null);
+    // Refrescar al volver a la pestaña no debe hacer parpadear la pantalla: solo se vacia si cambia lo pedido.
+    const pedido = `${claveIds}|${f.prof}`;
+    if (ultimoPedido.current !== pedido) setDias(null);
+    ultimoPedido.current = pedido;
     diasLibres(slug, ids, f.prof).then(
       (d) => {
         if (vivo) setDias(d);
@@ -597,7 +601,7 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
         {consulta ? (
           encontrados.length === 0 ? <p class="entradilla">{t('buscar_nada', { q })}</p> : <div class="grupo-filas">{encontrados.map(fila)}</div>
         ) : grupos.map((g) => (
-          <div class="grupo-filas" key={g.id}>
+          <div class={plegado ? 'grupo-plegado' : 'grupo-filas'} key={g.id}>
             {plegado ? (
               <button type="button" class="fila" aria-expanded={abierta === g.id} onClick={() => setAbierta(abierta === g.id ? null : g.id)}>
                 <span class="fila-texto">
@@ -677,7 +681,7 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
 
       <form class="formulario" ref={nombreRef} onSubmit={comprobar} noValidate>
         <Campo
-          etiqueta={t('f_nombre')} value={f.nombre} autocomplete="name" placeholder={t('f_nombre')} error={errores.nombre}
+          etiqueta={t('f_nombre')} value={f.nombre} autocomplete="name" error={errores.nombre}
           onInput={(e) => poner({ nombre: e.currentTarget.value })}
         />
         <CampoTelefono

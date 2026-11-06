@@ -126,6 +126,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* ------------------------------------------------------------- filas */
 .grupo-filas { margin-top: 24px; }
+.grupo-plegado:first-child { margin-top: 12px; }
 .grupo-titulo { font-size: 15px; font-weight: 600; color: var(--tinta-2); padding-bottom: 6px; border-bottom: 1px solid var(--linea); }
 .fila {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 14px 0;

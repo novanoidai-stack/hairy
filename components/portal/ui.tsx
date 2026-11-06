@@ -224,11 +224,17 @@ export function MarcoSimple({ nombre, logo, children }: { nombre?: string | null
   );
 }
 
+// Las imagenes de la demo vienen con el dominio escrito: relativas, valen igual en produccion y
+// en el espejo local, donde la cabecera CORP de produccion las bloquearia.
+export function urlPropia(src: string): string {
+  return src.replace(/^https:\/\/(www\.)?mechaa\.es(?=\/)/, '');
+}
+
 // Si el logo no carga, mejor sin logo que con el icono de imagen rota.
 export function Logo({ src }: { src?: string | null }) {
   const [roto, setRoto] = useState(false);
   if (!src || roto) return null;
-  return <img class="logo" src={src} alt="" onError={() => setRoto(true)} />;
+  return <img class="logo" src={urlPropia(src)} alt="" onError={() => setRoto(true)} />;
 }
 
 export function Cargando() {
