@@ -51,8 +51,9 @@ export type AccionPropuesta =
       cita_id: string;
       nuevo_inicio: string;
       nuevo_fin: string;
-      nuevo_fin_activa: string;
-      nuevo_fin_espera: string;
+      // null en las citas sin fases: se guardan tal cual, igual que al arrastrar en la agenda.
+      nuevo_fin_activa: string | null;
+      nuevo_fin_espera: string | null;
       nuevo_profesional_id?: string;
       resumen: string;
       solapa: boolean;
@@ -71,6 +72,8 @@ export type AccionPropuesta =
       inicio: string;
       fin: string;
       motivo: string | null;
+      // Tipo de bloqueos_profesional. Sin el, 'otro', que es lo que proponia siempre el asistente.
+      tipo_bloqueo?: string;
       resumen: string;
       solapa: boolean;
     }
@@ -514,7 +517,7 @@ export async function ejecutarAccion(
           .eq('id', a.cita_id)
           .maybeSingle();
 
-        const payload: Record<string, string> = {
+        const payload: Record<string, string | null> = {
           inicio: a.nuevo_inicio,
           fin: a.nuevo_fin,
           fin_activa: a.nuevo_fin_activa,
@@ -601,7 +604,7 @@ export async function ejecutarAccion(
           profesional_id: a.profesional_id,
           inicio: a.inicio,
           fin: a.fin,
-          tipo: 'otro',
+          tipo: a.tipo_bloqueo ?? 'otro',
           motivo: a.motivo,
         }).select('id').single();
         if (error) return { ok: false, error: error.message };

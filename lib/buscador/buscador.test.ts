@@ -149,3 +149,15 @@ Deno.test('veinte mil clientas se buscan muy por debajo de 100 ms', () => {
     assert(ms < 100, `"${q}" ha tardado ${ms.toFixed(1)} ms`);
   }
 });
+
+Deno.test('el boton dice lo que pasa', async () => {
+  const { etiquetaConfirmar, lineasDeAccion, sinMarca } = await import('./etiquetas.ts');
+  assertEquals(etiquetaConfirmar({ tipo: 'confirmar_citas', citas: [{ id: '1', label: 'a' }, { id: '2', label: 'b' }], resumen: 'x' }), 'Confirmar 2 citas');
+  assertEquals(etiquetaConfirmar({ tipo: 'reenviar_confirmacion', citas: [{ id: '1', label: 'a' }] }), 'Reenviar el aviso a 1 clienta');
+  assertEquals(etiquetaConfirmar({ tipo: 'bloquear_hueco', resumen: 'Bloquear a Laura mañana de 10:00 a 12:00' }), 'Bloquear a Laura mañana de 10:00 a 12:00');
+  assertEquals(etiquetaConfirmar({ tipo: 'raro', resumen: 'x'.repeat(90) }), 'Aplicar este cambio');
+  assertEquals(lineasDeAccion({ tipo: 'confirmar_citas', citas: [{ id: '1', label: 'Elena 10:00' }] }), ['Elena 10:00']);
+  assertEquals(sinMarca('Chispa no ha encontrado nada'), 'Mecha no ha encontrado nada');
+  assertEquals(sinMarca('Resumir temas (IA)'), 'Resumir temas');
+  assertEquals(sinMarca('Analizar con IA'), 'Analizar');
+});

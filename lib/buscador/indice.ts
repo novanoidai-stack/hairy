@@ -130,7 +130,8 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
     for (const e of ix.catalogo) {
       const titulo = normalizar(e.dato.titulo);
       let p = puntuar(q, tokens, e.texto, e.palabras);
-      if (!p) continue;
+      // Aqui no vale "lo escrito esta dentro": "ele" no significa teLEfono.
+      if (p < 80) continue;
       // Con tres letras ya se sabe que no era un nombre: "cob" es Cobrar antes que la senora Cobo.
       // Con dos, "ca" sigue siendo antes Carmen que Caja: lo que mas se busca son clientas.
       if (titulo.startsWith(q)) p = q.length >= 3 ? 100 : 78;

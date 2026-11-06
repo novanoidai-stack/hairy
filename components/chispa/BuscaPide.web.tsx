@@ -10,16 +10,25 @@ import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { IS_DEMO_MODE } from '@/lib/supabase';
+import { BIBLIOTECA_PROMPTS, normalizarPathname } from '@/lib/chispaPrompts';
+import { cargarClientesRecuperar, cargarNoShowInminente, cargarSenalesOperativas, type BriefingSignal } from '@/lib/briefing';
 import { asistenteWriteScope, can } from '@/lib/permissions';
 import type { UserProfile } from '@/lib/auth';
 import { usePrivacyConsent } from '@/lib/privacyConsentContext';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { useBuscadorDatos, useClientasRecientes } from '@/lib/hooks/useBuscadorDatos.web';
-import { CHISPA_ORGANIZAR_FLAG, CHISPA_CONFIG_GUIADA_EVENT } from '@/lib/chispaBloques';
+import { useAsistenteMecha, type Turno } from '@/lib/hooks/useAsistenteMecha.web';
+import { useChispaVoz } from '@/lib/hooks/useChispaVoz.web';
+import { useChispaWakeWord } from '@/lib/hooks/useChispaWakeWord.web';
+import { useLeerEnVoz } from '@/lib/hooks/useLeerEnVoz.web';
+import { BloqueRenderer } from '@/components/chispa/BloqueRenderer.web';
+import { CHISPA_ASK_EVENT, CHISPA_ORGANIZAR_FLAG, CHISPA_CONFIG_GUIADA_EVENT, CHISPA_WAKE_EVENT } from '@/lib/chispaBloques';
 import { lanzarCoach } from '@/lib/coachGuias';
 import { catalogoPermitido, type Destino, type EntradaCatalogo } from '@/lib/buscador/catalogo';
 import { clasificarEntrada } from '@/lib/buscador/clasificar';
+import { interpretarOrden } from '@/lib/buscador/ordenes';
+import { normalizar, palabras, puntuar } from '@/lib/buscador/texto';
 import { formatearTelefono } from '@/lib/buscador/telefono';
 import { buscar, crearIndice, euros, fechaCorta, siguienteCita, type CitaBusqueda, type Resultado } from '@/lib/buscador/indice';
 import './busca.css';
@@ -37,9 +46,38 @@ type Seccion = { id: string; titulo?: string; filas: Fila[] };
 export interface BuscaPideProps {
   perfil: UserProfile;
   profesionalEscribe: boolean;
+  asistenteActivo: boolean;
+  briefingActivo: boolean;
+  vozId?: string;
+  onAgendaChanged: () => void;
 }
 
 const ANCHO_ESCRITORIO = 1024;
+const MANOS_LIBRES_CLAVE = 'mecha-chispa-modo-conversacion';
+// Lado mayor de una foto adjunta. Una foto de movil pesa megas y al modelo le da igual.
+const LADO_IMAGEN = 1600;
+
+function reducirImagen(fichero: File): Promise<string> {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onerror = () => rechazar(lector.error);
+    lector.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolver(String(lector.result));
+      img.onload = () => {
+        const escala = Math.min(1, LADO_IMAGEN / Math.max(img.width, img.height));
+        if (escala === 1) { resolver(String(lector.result)); return; }
+        const lienzo = document.createElement('canvas');
+        lienzo.width = Math.round(img.width * escala);
+        lienzo.height = Math.round(img.height * escala);
+        lienzo.getContext('2d')?.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        resolver(lienzo.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = String(lector.result);
+    };
+    lector.readAsDataURL(fichero);
+  });
+}
 const ES_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
 
 function diaLocal(iso: string): string {
@@ -57,7 +95,7 @@ function duracion(activa?: number | null, espera?: number | null): string {
   return m > 0 ? `${m} min` : '';
 }
 
-export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
+export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefingActivo, vozId, onAgendaChanged }: BuscaPideProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { width } = useResponsive();
@@ -65,7 +103,15 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState('');
   const [sel, setSel] = useState(0);
+  // En conversacion la ventana enseña los turnos; al reabrir vuelve a buscar y la conversacion queda
+  // a una fila de distancia.
+  const [charlando, setCharlando] = useState(false);
+  const [imagen, setImagen] = useState<string | null>(null);
+  const [senales, setSenales] = useState<BriefingSignal[]>([]);
+  const [manosLibres, setManosLibresEstado] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
+  const fichero = useRef<HTMLInputElement>(null);
+  const cuerpo = useRef<HTMLDivElement>(null);
   const ventana = useRef<HTMLDivElement>(null);
   const focoPrevio = useRef<HTMLElement | null>(null);
   const idBase = useId();
@@ -88,6 +134,35 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
   const { recientes, anotar } = useClientasRecientes(negocioId, usuarioLocal);
   const avisos = useAvisos(abierto && verCaja && (accepted || isDemo));
 
+  const asistente = useAsistenteMecha({
+    perfilId: perfil.id,
+    negocioId,
+    asistenteActivo,
+    alcance: escritura,
+    miProfesionalId: datos.miProfesionalId,
+    clientes: datos.clientes,
+    citas: datos.citas,
+    profesionales: datos.profesionales,
+    puedeActivarAsistente: can(perfil, 'config.ver'),
+    onAgendaChanged,
+  });
+  const voz = useChispaVoz();
+  const { leyendo, leer, parar: pararLectura } = useLeerEnVoz(vozId);
+  // Sesion abierta con "Hola Mecha": encadena turnos aunque manos libres este apagado.
+  const sesionVoz = useRef(false);
+  const ultimoPorVoz = useRef(false);
+  useChispaWakeWord(asistenteActivo && !IS_DEMO_MODE);
+
+  useEffect(() => {
+    try { setManosLibresEstado(localStorage.getItem(MANOS_LIBRES_CLAVE) === '1'); } catch { /* no critico */ }
+  }, []);
+  const alternarManosLibres = () => {
+    setManosLibresEstado((v) => {
+      try { localStorage.setItem(MANOS_LIBRES_CLAVE, v ? '0' : '1'); } catch { /* no critico */ }
+      return !v;
+    });
+  };
+
   const catalogo = useMemo(
     () => catalogoPermitido({ profile: perfil, demo: IS_DEMO_MODE, puedeEscribirAgenda: escritura !== 'none' }),
     [perfil, escritura],
@@ -107,10 +182,15 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
     setAbierto(false);
     setTexto('');
     setSel(0);
+    setCharlando(false);
+    sesionVoz.current = false;
+    voz.detenerEscucha();
+    pararLectura();
     const previo = focoPrevio.current;
     focoPrevio.current = null;
     if (previo && document.contains(previo)) setTimeout(() => previo.focus?.(), 0);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pararLectura]);
 
   useEffect(() => {
     if (abierto) setTimeout(() => entrada.current?.focus(), 0);
@@ -131,15 +211,80 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
     return () => document.removeEventListener('keydown', tecla);
   }, [abierto, abrir, cerrar]);
 
+  // --- Pedir ---------------------------------------------------------------------------------------
+  const pedir = useCallback(async (frase: string, conImagen?: string | null) => {
+    setTexto('');
+    setImagen(null);
+    setCharlando(true);
+    const r = await asistente.enviar(frase, { imagen: conImagen ?? null });
+    if (r === 'cerrar') cerrar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asistente.enviar, cerrar]);
+
+  const iniciarTurnoVoz = useCallback(() => {
+    if (voz.estado !== 'inactivo') return;
+    void voz.iniciarEscucha((oido: string) => {
+      const t = oido.trim();
+      if (!t) return;
+      ultimoPorVoz.current = true;
+      // Dictar un nombre es buscar; dictar una frase, o estar en manos libres, es pedir.
+      if (sesionVoz.current || manosLibres || clasificarEntrada(t).tipo === 'frase') void pedir(t);
+      else setTexto(t);
+    });
+  }, [manosLibres, pedir, voz]);
+
+  // Manos libres: al llegar la respuesta a un turno hablado, el microfono se reabre solo. Solo tras
+  // hablar: escribir una pregunta no puede abrir el microfono de sopeton.
+  const ocupadoAntes = useRef(false);
+  useEffect(() => {
+    const antes = ocupadoAntes.current;
+    ocupadoAntes.current = asistente.ocupado;
+    if (antes && !asistente.ocupado && abierto && ultimoPorVoz.current && (manosLibres || sesionVoz.current)) {
+      const t = setTimeout(() => iniciarTurnoVoz(), 500);
+      return () => clearTimeout(t);
+    }
+  }, [abierto, asistente.ocupado, iniciarTurnoVoz, manosLibres]);
+
   useEffect(() => {
     const alPedirAbrir = () => abrir();
+    const alPreguntar = (ev: Event) => {
+      const t = (ev as CustomEvent<{ texto?: string }>).detail?.texto;
+      if (!t) return;
+      abrir();
+      void pedir(t);
+    };
+    const alDespertar = (ev: Event) => {
+      const comando = (ev as CustomEvent<{ comando?: string | null }>).detail?.comando;
+      abrir();
+      sesionVoz.current = true;
+      ultimoPorVoz.current = true;
+      if (comando) void pedir(comando);
+      else setTimeout(() => iniciarTurnoVoz(), 400);
+    };
     window.addEventListener('mecha-chispa-open', alPedirAbrir);
     window.addEventListener(CHISPA_CONFIG_GUIADA_EVENT, alPedirAbrir);
+    window.addEventListener(CHISPA_ASK_EVENT, alPreguntar);
+    window.addEventListener(CHISPA_WAKE_EVENT, alDespertar);
     return () => {
       window.removeEventListener('mecha-chispa-open', alPedirAbrir);
       window.removeEventListener(CHISPA_CONFIG_GUIADA_EVENT, alPedirAbrir);
+      window.removeEventListener(CHISPA_ASK_EVENT, alPreguntar);
+      window.removeEventListener(CHISPA_WAKE_EVENT, alDespertar);
     };
-  }, [abrir]);
+  }, [abrir, iniciarTurnoVoz, pedir]);
+
+  // Lo que antes era el briefing del panel: avisos operativos, sin IA. Se pide al abrir, no al cargar.
+  useEffect(() => {
+    if (!abierto || !briefingActivo || !(accepted || isDemo)) return;
+    let cancelado = false;
+    const alcance: 'all' | 'self' = can(perfil, 'agenda.ver_todas') ? 'all' : 'self';
+    void Promise.all([cargarSenalesOperativas(alcance), cargarNoShowInminente(alcance), cargarClientesRecuperar(alcance)])
+      .then(([operativas, ausencias, recuperar]) => {
+        if (cancelado) return;
+        setSenales([...operativas.filter((s) => s.count > 0), ...(ausencias ? [ausencias] : []), ...(recuperar ? [recuperar] : [])]);
+      });
+    return () => { cancelado = true; };
+  }, [abierto, accepted, briefingActivo, isDemo, perfil]);
 
   // --- Lo que hace cada fila ---------------------------------------------------------------------
   const ir = useCallback((ruta: string, params?: Record<string, string>) => {
@@ -177,9 +322,13 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
     if ('ruta' in d) { ir(d.ruta, d.params); return; }
     if (d.hacer === 'nueva-cita') { nuevaCita({}); return; }
     if (d.hacer === 'ensenar-pantalla') { cerrar(); setTimeout(() => lanzarCoach(), 60); return; }
-    if (d.hacer === 'anadir-clienta') { ir('/(tabs)/clientes'); return; }
-    if (d.hacer === 'bloquear') { ir('/(tabs)'); }
-  }, [cerrar, ir, nuevaCita]);
+    // Bloquear y dar de alta se hacen aqui mismo: dos campos no merecen cambiar de pantalla.
+    setTexto('');
+    setCharlando(true);
+    if (d.hacer === 'anadir-clienta') asistente.abrirAltaClienta();
+    if (d.hacer === 'bloquear') asistente.abrirBloqueo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asistente.abrirAltaClienta, asistente.abrirBloqueo, cerrar, ir, nuevaCita]);
 
   // --- Filas -------------------------------------------------------------------------------------
   const filaCita = useCallback((c: CitaBusqueda, clave = `cita-${c.id}`): Fila => {
@@ -224,6 +373,17 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
     return filaEntrada(r.entrada);
   }, [abrirClienta, datos.citas, filaCita, filaEntrada, nuevaCita]);
 
+  // La biblioteca de preguntas ya no es una pantalla de chips: son filas que se buscan como lo demas.
+  const pagina = normalizarPathname(pathname);
+  const sugerencias = useMemo((): Fila[] => {
+    if (!asistenteActivo) return [];
+    const gestor = can(perfil, 'config.ver');
+    return BIBLIOTECA_PROMPTS
+      .filter((p) => !p.soloGestor || gestor)
+      .sort((a, b) => Number(!!b.paginas?.includes(pagina)) - Number(!!a.paginas?.includes(pagina)))
+      .map((p): Fila => ({ clave: `prompt-${p.id}`, titulo: p.label, detalle: p.descripcion.replace(/Chispa/g, 'Mecha'), pista: 'Pedir', ejecutar: () => { void pedir(p.prompt); } }));
+  }, [asistenteActivo, pagina, pedir, perfil]);
+
   // Sin nada escrito: lo que hace falta ahora mismo.
   const seccionesAhora = useMemo((): Seccion[] => {
     const ahora: Fila[] = [];
@@ -235,9 +395,22 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
       ahora.push({
         clave: 'ahora-cobros',
         titulo: n === 1 ? '1 cobro pendiente' : `${n} cobros pendientes`,
-        detalle: cobros.subItems?.slice(0, 2).map((s) => s.titulo).join(', '),
+        detalle: cobros.subItems?.slice(0, 2).map((s) => s.titulo.replace(' — ', ' · ')).join(', '),
         pista: 'Ir a Caja',
         ejecutar: () => ir('/(tabs)/caja'),
+      });
+    }
+    for (const s of senales.slice(0, 2)) {
+      ahora.push({
+        clave: `senal-${s.tipo}`,
+        titulo: s.titulo.replace(/manana/g, 'mañana'),
+        detalle: s.detalle,
+        pista: 'Abrir',
+        ejecutar: () => {
+          const p = s.accion?.payload as { pathname?: string; params?: Record<string, string>; destino?: string } | undefined;
+          if (p?.pathname) ir(p.pathname, p.params);
+          else ir(p?.destino === 'bandeja' ? '/(tabs)/bandeja' : p?.destino === 'clientes' ? '/(tabs)/clientes' : '/(tabs)');
+        },
       });
     }
     const ultimas = recientes
@@ -252,20 +425,52 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
         ejecutar: (mod) => (mod ? nuevaCita({ clienteId: c.id }) : abrirClienta(c.id)),
       }));
     const hacer = catalogo.filter((e) => e.tipo === 'accion' && e.id !== 'ensenar' && e.id !== 'abrir-caja').map(filaEntrada);
+    const seguir: Fila[] = asistente.turnos.length > 0
+      ? [{ clave: 'seguir-charla', titulo: 'Volver a la conversación', detalle: asistente.turnos[asistente.turnos.length - 1].pregunta || undefined, pista: 'Abrir', ejecutar: () => setCharlando(true) }]
+      : [];
     const secciones: Seccion[] = [
+      { id: 'seguir', filas: seguir },
       { id: 'ahora', titulo: 'Ahora', filas: ahora },
       { id: 'recientes', titulo: 'Últimas clientas', filas: ultimas },
       { id: 'hacer', titulo: 'Hacer', filas: hacer },
+      { id: 'pedir', titulo: 'Puedes pedir', filas: sugerencias.slice(0, 3) },
     ];
     return secciones.filter((s) => s.filas.length > 0);
-  }, [abrirClienta, avisos.items, catalogo, datos.citas, filaCita, filaEntrada, indice, ir, nuevaCita, recientes, verCaja]);
+  }, [abrirClienta, asistente.turnos, avisos.items, catalogo, datos.citas, filaCita, filaEntrada, indice, ir, nuevaCita, recientes, senales, sugerencias, verCaja]);
 
   const clasificacion = useMemo(() => clasificarEntrada(texto), [texto]);
 
+  // Una orden que se resuelve aqui no necesita el addon; una pregunta abierta, si.
+  const ordenLocal = useMemo(
+    () => (escritura !== 'none' && clasificacion.tipo === 'frase' ? interpretarOrden(texto, new Date()) : null),
+    [clasificacion.tipo, escritura, texto],
+  );
+
   const secciones = useMemo((): Seccion[] => {
-    if (clasificacion.tipo === 'vacio') return seccionesAhora;
-    return buscar(indice, texto).map((g) => ({ id: g.id, titulo: g.titulo, filas: g.filas.map(filaResultado) }));
-  }, [clasificacion.tipo, filaResultado, indice, seccionesAhora, texto]);
+    if (clasificacion.tipo === 'vacio') return charlando ? [] : seccionesAhora;
+    const encontrados: Seccion[] = buscar(indice, texto).map((g) => ({ id: g.id, titulo: g.titulo, filas: g.filas.map(filaResultado) }));
+    const q = normalizar(texto);
+    const tokens = palabras(q);
+    const preguntas = sugerencias.filter((f) => {
+      const titulo = normalizar(f.titulo);
+      return puntuar(q, tokens, titulo, palabras(titulo)) >= 80;
+    }).slice(0, 2);
+    if (preguntas.length > 0) encontrados.push({ id: 'preguntas', titulo: 'Puedes pedir', filas: preguntas });
+    const sePuedePedir = asistenteActivo || !!ordenLocal || clasificacion.tipo === 'frase';
+    if (!sePuedePedir) return encontrados;
+    const filaPedir: Fila = {
+      clave: 'pedir',
+      titulo: texto.trim(),
+      detalle: ordenLocal ? 'Lo preparo y tú confirmas' : 'Pedírselo a Mecha',
+      pista: 'Pedir',
+      pedir: true,
+      ejecutar: () => { void pedir(texto, imagen); },
+    };
+    const pedirSeccion: Seccion = { id: 'pedir', filas: [filaPedir] };
+    // En conversacion o con una frase, Enter sigue hablando. Con un nombre, abre el primer resultado.
+    if (charlando || clasificacion.tipo === 'frase') return [pedirSeccion, ...encontrados.map((s) => ({ ...s, filas: s.filas.slice(0, 3) }))];
+    return [...encontrados, pedirSeccion];
+  }, [asistenteActivo, charlando, clasificacion.tipo, filaResultado, imagen, indice, ordenLocal, pedir, seccionesAhora, sugerencias, texto]);
 
   const filas = useMemo(() => secciones.flatMap((s) => s.filas), [secciones]);
   useEffect(() => { setSel(0); }, [texto]);
@@ -286,9 +491,37 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
       setSel((i) => (Math.min(i, filas.length - 1) + paso + filas.length) % filas.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
+      ultimoPorVoz.current = false;
+      if (imagen && !texto.trim()) { void pedir('', imagen); return; }
       seleccionada?.ejecutar(e.metaKey || e.ctrlKey);
     }
   };
+
+  // La respuesta se lee desde el principio de la pregunta, no desde el final.
+  const ultimoTurno = asistente.turnos[asistente.turnos.length - 1];
+  useEffect(() => {
+    if (!charlando || !ultimoTurno) return;
+    document.getElementById(`${idBase}-turno-${ultimoTurno.id}`)?.scrollIntoView({ block: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [charlando, ultimoTurno?.id, ultimoTurno?.pensando]);
+
+  const alElegirFichero = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    setImagen(await reducirImagen(f));
+    entrada.current?.focus();
+  };
+
+  const pulsarMicro = () => {
+    if (voz.estado === 'escuchando') { voz.finalizarEscucha(); return; }
+    if (voz.estado === 'transcribiendo') return;
+    iniciarTurnoVoz();
+  };
+
+  const textoDeTurno = (t: Turno) => t.bloques
+    .map((b) => (b.tipo === 'texto' ? b.texto.replace(/\*\*/g, '') : ''))
+    .filter(Boolean).join('. ');
 
   // Mantiene el foco dentro de la ventana mientras esta abierta.
   const alTabular = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -336,11 +569,43 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
                 onChange={(e) => setTexto(e.target.value)}
                 onKeyDown={alTeclear}
               />
+              {asistenteActivo ? (
+                <>
+                  <input ref={fichero} type="file" accept="image/*" hidden onChange={alElegirFichero} aria-hidden="true" tabIndex={-1} />
+                  <button type="button" className="m-bp-boton" aria-label="Adjuntar una imagen" onClick={() => fichero.current?.click()}>
+                    <Ionicons name="image-outline" size={19} color="#6E6E73" />
+                  </button>
+                  <button
+                    type="button"
+                    className="m-bp-boton"
+                    aria-label={voz.estado === 'escuchando' ? 'Terminar y enviar' : 'Dictar'}
+                    aria-pressed={voz.estado === 'escuchando'}
+                    disabled={voz.estado === 'transcribiendo'}
+                    onClick={pulsarMicro}
+                  >
+                    <Ionicons name="mic-outline" size={19} color={voz.estado === 'escuchando' ? '#D83A00' : '#6E6E73'} />
+                  </button>
+                </>
+              ) : null}
               <button type="button" className="m-bp-cancelar" onClick={cerrar}>Cancelar</button>
+              {voz.estado === 'escuchando' ? <span className="m-bp-nivel" style={{ transform: `scaleX(${Math.min(1, 0.08 + voz.nivelAudio * 4)})` }} aria-hidden="true" /> : null}
             </div>
 
-            <div className="m-bp-cuerpo">
-              <div className="m-bp-lista" id={idLista} role="listbox" aria-label="Resultados">
+            {voz.estado !== 'inactivo' || voz.errorVoz ? (
+              <div className={`m-bp-aviso${voz.errorVoz ? ' error' : ''}`} role="status">
+                {voz.errorVoz ?? (voz.estado === 'transcribiendo' ? 'Pasando tu voz a texto…' : (voz.transcripcionParcial || 'Te escucho…'))}
+              </div>
+            ) : null}
+            {imagen ? (
+              <div className="m-bp-adjunto">
+                <img src={imagen} alt="Imagen adjunta" />
+                <span style={{ flex: 1 }}>Imagen lista. Dime qué quieres saber o pulsa Intro.</span>
+                <button type="button" onClick={() => setImagen(null)}>Quitar</button>
+              </div>
+            ) : null}
+
+            <div className="m-bp-cuerpo" ref={cuerpo}>
+              <div className="m-bp-lista" id={idLista} role="listbox" aria-label="Resultados" hidden={charlando && filas.length === 0}>
                 {secciones.map((s) => (
                   <div key={s.id} role="group" aria-label={s.titulo}>
                     {s.titulo ? <div className="m-bp-grupo" role="presentation">{s.titulo}</div> : null}
@@ -367,16 +632,72 @@ export function BuscaPide({ perfil, profesionalEscribe }: BuscaPideProps) {
                   <div className="m-bp-nada" role="status">Nada con «{texto.trim()}». Prueba con el teléfono o con otra palabra.</div>
                 ) : null}
               </div>
+
+              {charlando ? (
+                <div className="m-bp-charla" aria-live="polite">
+                  {asistente.turnos.map((t) => (
+                    <div key={t.id} id={`${idBase}-turno-${t.id}`} className="m-bp-turno">
+                      {t.pregunta ? (
+                        <div className="m-bp-pregunta">
+                          {t.pregunta}
+                          {t.imagen ? <img src={t.imagen} alt="" /> : null}
+                        </div>
+                      ) : null}
+                      {t.pensando ? <div className="m-bp-pensando" role="status">Un momento…</div> : (
+                        <div className="m-bp-respuesta">
+                          {t.bloques.map((b, i) => (
+                            <BloqueRenderer
+                              key={i}
+                              bloque={b}
+                              accionEstado={t.accionEstado ?? 'pendiente'}
+                              onConfirmar={() => asistente.confirmar(t.id)}
+                              onCancelar={() => asistente.cancelar(t.id)}
+                              anchoAmplio
+                              respuestasInteractivas={asistente.respuestas}
+                              onRespuestaInteractiva={asistente.responder}
+                              onNavegar={cerrar}
+                            />
+                          ))}
+                        </div>
+                      )}
+                      {t.resultado || t.deshacer || (!t.pensando && textoDeTurno(t) && asistenteActivo) ? (
+                        <div className="m-bp-tras">
+                          {t.resultado ? <span>{t.resultado}</span> : null}
+                          {t.deshacer ? (
+                            <button type="button" disabled={t.deshaciendo} onClick={() => asistente.deshacer(t.id)}>
+                              {t.deshaciendo ? 'Deshaciendo…' : 'Deshacer'}
+                            </button>
+                          ) : null}
+                          {!t.pensando && textoDeTurno(t) && asistenteActivo ? (
+                            <button type="button" className="quieto" onClick={() => (leyendo === t.id ? pararLectura() : leer(t.id, textoDeTurno(t)))}>
+                              {leyendo === t.id ? 'Parar' : 'Escuchar'}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
             </div>
 
-            <div className="m-bp-pie teclas" aria-hidden="true">
-              <span><kbd>↑↓</kbd> moverte</span>
-              <span><kbd>↵</kbd> abrir</span>
-              {seleccionada?.clave.startsWith('clienta-') || seleccionada?.clave.startsWith('reciente-')
-                ? <span><kbd>{ES_MAC ? '⌘' : 'Ctrl'} ↵</kbd> nueva cita</span> : null}
-              <span className="m-bp-pie-hueco" />
-              <span><kbd>esc</kbd> cerrar</span>
-            </div>
+            {charlando ? (
+              <div className="m-bp-pie">
+                <button type="button" onClick={() => { asistente.reiniciar(); setCharlando(false); entrada.current?.focus(); }}>Empezar de nuevo</button>
+                {asistenteActivo ? <button type="button" aria-pressed={manosLibres} onClick={alternarManosLibres}>Manos libres</button> : null}
+                <span className="m-bp-pie-hueco" />
+                <span aria-hidden="true"><kbd>esc</kbd> cerrar</span>
+              </div>
+            ) : (
+              <div className="m-bp-pie teclas" aria-hidden="true">
+                <span><kbd>↑↓</kbd> moverte</span>
+                <span><kbd>↵</kbd> {seleccionada?.pedir ? 'pedir' : 'abrir'}</span>
+                {seleccionada?.clave.startsWith('clienta-') || seleccionada?.clave.startsWith('reciente-')
+                  ? <span><kbd>{ES_MAC ? '⌘' : 'Ctrl'} ↵</kbd> nueva cita</span> : null}
+                <span className="m-bp-pie-hueco" />
+                <span><kbd>esc</kbd> cerrar</span>
+              </div>
+            )}
           </div>
         </div>
       ) : null}

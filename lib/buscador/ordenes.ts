@@ -104,6 +104,21 @@ function leerDuracion(n: string): { min: number; resto: string } | null {
   return { min, resto: `${n.slice(0, m.index)} ${n.slice(m.index + m[0].length)}`.replace(/\s+/g, ' ').trim() };
 }
 
+// "Optimiza mi agenda" se resuelve con el organizador de la agenda, que da varias estrategias y es
+// determinista, en vez de con una propuesta unica de texto.
+const FRASES_ORGANIZAR = [
+  'optimiza mi agenda', 'optimizar mi agenda', 'optimiza la agenda', 'optimizar la agenda',
+  'optimiza mi dia', 'organiza mi agenda', 'organizar mi agenda', 'organiza mi dia',
+  'compactar los huecos', 'compacta mi agenda', 'junta mis citas', 'evitar retrasos',
+  'compactar huecos', 'hay retrasos previstos', 'estrategias para mitigarlos',
+  'sugerencias para compactar', 'reorganiza mi agenda',
+];
+
+export function pideOrganizarAgenda(texto: string): boolean {
+  const t = normalizar(texto);
+  return !!t && FRASES_ORGANIZAR.some((f) => t.includes(f));
+}
+
 export type Orden =
   | { tipo: 'mover'; quien: string; hora: HoraDicha | null; deltaMin: number | null; fecha: Date | null; profesional: string | null; desde: HoraDicha | null }
   | { tipo: 'bloquear'; desde: HoraDicha | null; hasta: HoraDicha | null; duracionMin: number | null; fecha: Date | null; resto: string };
