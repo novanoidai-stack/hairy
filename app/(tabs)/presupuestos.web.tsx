@@ -177,7 +177,7 @@ function PresupuestosScreen() {
             <Boton tipo="quieto" aria-label="Manual de esta pantalla" title="Manual de esta pantalla" onClick={() => setManual(true)}>
               <Ionicons name="help-circle-outline" size={20} />
             </Boton>
-            <Boton tipo="principal" icono="add" onClick={() => setEditor({ inicial: null })}>Nuevo presupuesto</Boton>
+            <Boton tipo="principal" onClick={() => setEditor({ inicial: null })}>Nuevo presupuesto</Boton>
           </>
         )}
       />

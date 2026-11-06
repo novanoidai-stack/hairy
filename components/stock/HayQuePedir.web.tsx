@@ -103,7 +103,7 @@ export function HayQuePedir({ lineas, salon, verDinero, onRecibido, avisar }: {
             <div className="s-acciones">
               <Boton compacto icono="copy-outline" onClick={() => copiar(g)}>Copiar</Boton>
               <Boton compacto icono="download-outline" onClick={() => descargar(g)}>Descargar</Boton>
-              <Boton compacto tipo="tinta" icono="checkmark" disabled={activas.length === 0} onClick={() => setRecibiendo(g)}>Recibido</Boton>
+              <Boton compacto tipo="tinta" disabled={activas.length === 0} onClick={() => setRecibiendo(g)}>Recibido</Boton>
             </div>
             {g.lineas.map((l) => (
               <div className="s-linea-pedido" key={l.productoId}>

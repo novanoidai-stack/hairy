@@ -247,6 +247,9 @@ button.n-fila:active { background: rgba(0, 0, 0, .05); }
 .n-pliegue summary:hover { color: var(--m-acento); }
 .n-pliegue summary > svg { flex-shrink: 0; color: #c7c7cc; transition: transform .15s var(--m-curva); }
 .n-pliegue[open] summary > svg { transform: rotate(90deg); }
+/* El chevron va dentro de un span y Ionicons no pinta svg en web: la regla de arriba no lo alcanzaba. */
+.n-pliegue summary > span:last-child > :last-child { transition: transform .15s var(--m-curva); }
+.n-pliegue[open] summary > span:last-child > :last-child { transform: rotate(90deg); }
 .n-pliegue-cuerpo { padding: 2px 2px 20px; }
 
 @keyframes n-aparece { from { opacity: 0; } to { opacity: 1; } }
@@ -290,3 +293,8 @@ button.n-fila:active { background: rgba(0, 0, 0, .05); }
   .n-dia { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .n-billetes { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Ionicons no pinta un svg en la web sino un bloque de texto: sin esto el icono empuja el campo. */
+.n-buscador > :first-child:not(input) { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; }
+.n-buscador input.n-entrada { background: var(--m-superficie); padding-left: 34px; }
+.n-buscador input.n-entrada:focus { background: var(--m-fondo); }

@@ -36,10 +36,10 @@ type Orden = 'nombre' | 'stock' | 'gasto';
 
 function detalleFalta(e: EstadoProducto): string {
   const p = e.producto;
-  const hay = e.nivel === 'agotado' ? 'No queda' : `Quedan ${textoCantidad(p, p.stock_actual)}`;
+  const hay = e.nivel === 'agotado' ? 'No queda' : `${p.stock_actual === 1 ? 'Queda' : 'Quedan'} ${textoCantidad(p, p.stock_actual)}`;
   const minimo = p.stock_minimo > 0 ? `, el mínimo es ${textoCantidad(p, p.stock_minimo)}` : '';
-  const fin = e.diasRestantes != null && e.nivel !== 'agotado' ? `. Se acaba en unos ${contar(e.diasRestantes, 'día')}` : '';
-  return `${hay}${minimo}${fin}`;
+  if (e.diasRestantes == null || e.nivel === 'agotado') return `${hay}${minimo}`;
+  return `${hay}${minimo}. ${e.diasRestantes <= 1 ? 'Se acaba ya' : `Se acaba en unos ${formatNumero(e.diasRestantes)} días`}`;
 }
 
 function InventarioScreen() {
@@ -232,7 +232,7 @@ function InventarioScreen() {
             <Boton tipo="quieto" aria-label="Manual de esta pantalla" title="Manual de esta pantalla" onClick={() => setManual(true)}>
               <Ionicons name="help-circle-outline" size={20} />
             </Boton>
-            {gestor ? <Boton tipo="principal" icono="add" onClick={() => setNuevo({})}>Nuevo producto</Boton> : null}
+            {gestor ? <Boton tipo="principal" onClick={() => setNuevo({})}>Nuevo producto</Boton> : null}
           </>
         )}
       />
@@ -287,11 +287,14 @@ function InventarioScreen() {
             </Seccion>
           </div>
 
+          <div className="s-bloque">
           <HayQuePedir
             lineas={lineas} salon={(perfil?.nombre_negocio || '').trim() || 'Tu salón'} verDinero={verDinero}
             onRecibido={() => { setCambios((c) => c + 1); cargar(); }} avisar={avisar}
           />
+          </div>
 
+          <div className="s-bloque">
           <Seccion
             titulo="Lo que se gasta"
             accion={(
@@ -305,12 +308,12 @@ function InventarioScreen() {
               <Cifras>
                 <Cifra
                   grande etiqueta="Ha salido" valor={`${formatNumero(gasto.unidades, 1)} ud`}
-                  nota={<Delta pct={gasto.variacionPct} sufijo={mes === 0 ? 'que los mismos días del mes pasado' : 'que el mes anterior'} />}
+                  nota={<Delta pct={gasto.variacionPct} sufijo={mes === 0 ? 'frente a los mismos días del mes pasado' : 'frente al mes anterior'} />}
                 />
                 {verDinero ? (
                   <Cifra
                     grande etiqueta="Lo que te ha costado" valor={gasto.costeCents > 0 ? formatEUR(gasto.costeCents) : '—'}
-                    nota={gasto.sinCoste > 0 ? `Faltan ${contar(gasto.sinCoste, 'producto')} sin coste` : undefined}
+                    nota={gasto.sinCoste > 0 ? `Sin contar ${contar(gasto.sinCoste, 'producto')} sin coste` : undefined}
                   />
                 ) : null}
                 {verDinero ? (
@@ -352,8 +355,9 @@ function InventarioScreen() {
               </>
             )}
           </Seccion>
+          </div>
 
-          <div ref={catalogo} style={{ scrollMarginTop: 16 }}>
+          <div ref={catalogo} className="s-bloque" style={{ scrollMarginTop: 16 }}>
             <Seccion titulo="Catálogo" nota={filtrados.length === activos.length ? contar(activos.length, 'producto') : `${formatNumero(filtrados.length)} de ${formatNumero(activos.length)}`}>
               <div className="s-barra" style={{ marginTop: 8 }}>
                 <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Buscar por nombre, código o proveedor" />
