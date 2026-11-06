@@ -93,7 +93,7 @@
       ]
     },
     {
-      "source": "/((?!$|index\\.html|acceso\\.html|demo|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html).*)",
+      "source": "/((?!$|index\\.html|acceso\\.html|demo|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -120,7 +120,7 @@
       ]
     },
     {
-      "source": "/(index|acceso|demo|reservar|terminos|privacidad|cookies)\\.html",
+      "source": "/(index|acceso|demo|reservar|terminos|privacidad|cookies|especificaciones|restablecer)\\.html",
       "headers": [
         {
           "key": "Content-Security-Policy",

@@ -11,7 +11,7 @@ import { RAIZ } from './nucleo.mjs';
 // paginas no rompe ningun test de tipos: rompe el boton en produccion, en silencio, porque el
 // navegador lo bloquea. Por eso se mira aqui, y por eso las dos listas tienen que cuadrar.
 
-const ESTRICTAS = ['index', 'acceso', 'demo', 'reservar', 'terminos', 'privacidad', 'cookies'];
+const ESTRICTAS = ['index', 'acceso', 'demo', 'reservar', 'terminos', 'privacidad', 'cookies', 'especificaciones', 'restablecer'];
 const vercel = () => JSON.parse(readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
 const cspDe = (regla) => regla.headers.find((h) => h.key === 'Content-Security-Policy')?.value;
 
@@ -56,10 +56,10 @@ test('vercel.json sirve estas paginas sin unsafe-inline, y el resto con la CSP h
 test('ninguna ruta recibe dos CSP: las reglas no se pisan', () => {
   const heredada = vercel().headers.find((h) => cspDe(h)?.includes('unsafe-inline'));
   const excluye = new RegExp(`^${heredada.source.replace(/^\/\(/, '/(').replace(/\\\\/g, '\\')}$`);
-  for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html']) {
+  for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html', '/especificaciones.html', '/restablecer.html']) {
     assert.ok(!excluye.test(r), `${r} tambien cae en la regla heredada`);
   }
-  for (const r of ['/admin.html', '/app', '/app/r/demo', '/salones', '/especificaciones.html']) {
+  for (const r of ['/admin.html', '/app', '/app/r/demo', '/salones', '/calculadora-comisiones.html']) {
     assert.ok(excluye.test(r), `${r} se queda sin CSP`);
   }
 });
