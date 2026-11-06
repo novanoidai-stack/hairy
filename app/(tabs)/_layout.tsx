@@ -5,6 +5,7 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 import { BarraGlobal } from '@/components/layout/BarraGlobal';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import { GateFichaje } from '@/components/jornada/GateFichaje';
+import { AvisoCobroFallido } from '@/components/acceso/AvisoCobroFallido';
 
 export default function TabsLayout({ children }: { children?: React.ReactNode }) {
   const { c } = useTheme();
@@ -14,6 +15,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
     return (
       <View style={{ flex: 1, backgroundColor: c.bg }}>
         <BarraGlobal />
+        <AvisoCobroFallido />
         <View style={{ flex: 1 }}>
           <Tabs screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } as any, unmountOnBlur: true, sceneStyle: { backgroundColor: '#FFFFFF' } } as any}>
             <Tabs.Screen name="index" />
@@ -48,6 +50,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
   return (
     <>
     <GateFichaje />
+    <AvisoCobroFallido />
     <Tabs
       tabBar={(props) => <MobileTabBar state={props.state} navigation={props.navigation} />}
       screenOptions={{

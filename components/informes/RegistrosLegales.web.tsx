@@ -93,8 +93,8 @@ export function RegistrosLegales({ negocioId, desde, hasta, cobros, clientes, pr
       <ControlHorarioSection
         profesionales={profesionales.filter((p) => p.activo).map((p) => ({ id: p.id, nombre: p.nombre }))}
         isMobile={isMobile}
-        customInicio={desde.toISOString()}
-        customFin={hasta.toISOString()}
+        customInicio={format(desde, 'yyyy-MM-dd')}
+        customFin={format(hasta, 'yyyy-MM-dd')}
       />
       <AuditoriaSection desde={desde} hasta={hasta} clientesMap={mapaClientes} profesionalesMap={mapaProfesionales} />
     </>

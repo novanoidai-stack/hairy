@@ -12,10 +12,7 @@ import { useEffect, useState } from 'react';
 import { getUserProfile } from '@/lib/auth';
 import { RegistroJornada } from '@/components/jornada/RegistroJornada.web';
 import { cargarConfigJornada, type ConfigJornada } from '@/lib/jornada';
-import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
-import { RegistroCard, IconosRegistro } from './RegistroCard';
-
-const ACENTO = '#0891b2';
+import { RegistroCard } from './RegistroCard';
 
 export interface ControlHorarioSectionProps {
   profesionales: Array<{ id: string; nombre: string }>;
@@ -40,19 +37,17 @@ export function ControlHorarioSection({ profesionales, isMobile = false, customI
     <RegistroCard
       titulo="Control horario"
       descripcion="Registro de jornada del equipo · descargable para la nómina y para la Inspección"
-      icono={IconosRegistro.reloj}
-      acento={ACENTO}
     >
       <>
-        <div style={{ fontSize: 12.5, color: TOKENS.textSec, lineHeight: 1.55, marginBottom: 14, maxWidth: 760 }}>
+        <p className="n-seccion-texto" style={{ marginBottom: 14 }}>
           Este es el registro que tienes que poder enseñar si te lo piden. Cada entrada, salida y pausa
           queda con la hora real del servidor, no se puede editar ni borrar, y se conserva cuatro años.
           Si hay que arreglar algo, se hace con una corrección que necesita el visto bueno de la empresa
           y de la persona trabajadora, y deja escrito quién, cuándo y por qué.
           {config && (
-            <> Zona horaria del centro: <b>{config.zona}</b>. Jornada semanal de referencia: <b>{config.jornada_semanal} h</b>.</>
+            <> Zona horaria del centro: {config.zona}. Jornada semanal de referencia: {config.jornada_semanal} h.</>
           )}
-        </div>
+        </p>
 
         <RegistroJornada
           alcance="centro"
