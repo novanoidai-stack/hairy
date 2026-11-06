@@ -683,12 +683,12 @@ export function Compositor(p: any) {
         );
       })}
 
-      {(lineas.length === 0 || anadiendo) && (
+      {(clienteId || sinClienta) && (lineas.length === 0 || anadiendo) && (
         <CampoServicio
           servicios={ofrecidos}
           categorias={categorias}
           habituales={detalle?.habituales ?? []}
-          enfocar={(!!clienteId || sinClienta) && !guardando}
+          enfocar
           etiqueta={anadiendo ? '¿Qué más?' : '¿Qué se hace?'}
           onElegir={elegirServicio}
           onPuntual={crearPuntual}

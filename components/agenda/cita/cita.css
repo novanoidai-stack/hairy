@@ -117,6 +117,7 @@
 .ci-boton:disabled { opacity: .45; }
 .ci .ci-boton--principal { background: var(--m-acento); color: #fff; width: 100%; }
 .ci .ci-boton--principal:hover:not(:disabled) { background: var(--m-acento-encima); }
+.ci .ci-boton--principal:disabled { background: var(--m-superficie); color: var(--m-tinta-2); opacity: 1; }
 .ci .ci-boton--secundario { background: var(--m-superficie); color: var(--m-tinta); }
 .ci .ci-boton--secundario:hover:not(:disabled) { background: var(--ci-superficie-2); }
 .ci .ci-boton--peligro { background: var(--m-superficie); color: var(--ci-error); }
@@ -229,7 +230,7 @@ textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-segmento button { min-height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
 .ci .ci-segmento button[aria-selected="true"] { background: var(--m-fondo); color: var(--m-tinta); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
 .ci-entrada { width: 100%; height: 48px; border: 0; border-bottom: 1px solid var(--m-linea); background: none; outline: none; font: inherit; font-size: 17px; color: var(--m-tinta); padding: 0; }
-.ci-entrada:focus { border-bottom-color: var(--m-tinta); }
+.ci-entrada:focus, .ci-entrada:focus-visible { outline: none; border-bottom-color: var(--m-acento); }
 .ci-entrada::placeholder { color: var(--m-tinta-3); }
 .ci-elegido { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--m-linea); }
 .ci-elegido-txt { flex: 1; min-width: 0; }

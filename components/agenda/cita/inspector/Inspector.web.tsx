@@ -589,7 +589,7 @@ export function Inspector(props: PropsInspector) {
               {pagina.tipo === 'hueco' && <PaginaHueco v={v} props={props} hueco={pagina.hueco} onHecho={cerrarPagina} />}
               {pagina.tipo === 'retraso' && <PaginaRetraso v={v} props={props} onVolver={() => setPagina(null)} onHecho={cerrarPagina} />}
               {pagina.tipo === 'encadenar' && <PaginaEncadenar v={v} props={props} onVolver={() => setPagina(null)} onHecho={cerrarPagina} />}
-              {pagina.tipo === 'cobro' && <PaginaCobro v={v} onCobrada={onCobrada} />}
+              {pagina.tipo === 'cobro' && <PaginaCobro v={v} onCobrada={onCobrada} onVolver={() => setPagina(null)} />}
               {pagina.tipo === 'no_vino' && (
                 <>
                   <p className="ci-pagina-texto">
