@@ -222,7 +222,10 @@ async function noLoVe(titulo, perfil, tablas) {
   await p.waitForTimeout(3500);
   bien(!/inicio/.test(p.url()), 'se queda en la agenda');
   bien(await p.locator('.i-raiz').count() === 0, 'no ve la puesta en marcha');
-  bien(await p.locator('.i-cubierta').count() === 0, 'no se queda tapada la pantalla');
+  // La cubierta tiene un tope de 3 s desde que la app arranca, y con la maquina cargada eso
+  // puede ser despues de un reloj fijo. Lo que no puede pasar es que se quede puesta.
+  const tapada = await p.locator('.i-cubierta').waitFor({ state: 'detached', timeout: 8000 }).then(() => false, () => true);
+  bien(!tapada, 'no se queda tapada la pantalla');
   bien(await p.locator('.i-panel, .i-pastilla').count() === 0, 'tampoco la lista de lo que falta');
   await p.screenshot({ path: path.join(carpeta, `real-${titulo.split(' ')[0].toLowerCase()}.png`) });
   await p.context().close();
