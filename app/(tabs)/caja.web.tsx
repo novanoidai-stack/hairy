@@ -334,7 +334,9 @@ function CajaScreen() {
                 grande
                 etiqueta="Cobrado hoy"
                 valor={formatEUR(dia.cobradoHoyCents)}
-                nota={variacion != null ? <><Delta pct={variacion} /> que el {format(subDays(new Date(), 7), 'EEEE', { locale: es })} pasado a esta hora</> : undefined}
+                nota={variacion != null
+                  ? <>{Math.round(Math.abs(variacion)) === 0 ? 'Igual que' : <><Delta pct={variacion} /> frente a</>} {ingresosComparables != null && Math.round(Math.abs(variacion)) !== 0 ? `${formatEUR(ingresosComparables, { decimales: 'nunca' })} ` : ''}el {format(subDays(new Date(), 7), 'EEEE', { locale: es })} pasado a esta hora</>
+                  : undefined}
               />
               {dia.cobros > 0 ? (
                 <div className="n-dia-desglose">

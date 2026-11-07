@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { getUserProfile } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { aCentimos, formatEUR } from '@/lib/dinero';
-import { Boton, Campo, Cargando, Entrada, Hoja, Segmento, Selector } from '@/components/numeros/kit.web';
+import { Boton, Campo, Entrada, Hoja, Segmento } from '@/components/numeros/kit.web';
+import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
 
 interface VentaTarjetaRegaloModalProps {
   onClose: () => void;
@@ -19,45 +19,15 @@ const generateCode = (): string => {
   return `TR-${rand(4)}-${rand(4)}`;
 };
 
-interface ClienteOption {
-  id: string;
-  nombre: string;
-  telefono?: string | null;
-}
-
 export function VentaTarjetaRegaloModal({ onClose, onSuccess }: VentaTarjetaRegaloModalProps) {
-  const [clientes, setClientes] = useState<ClienteOption[]>([]);
-  const [clienteId, setClienteId] = useState('');
+  const [clienta, setClienta] = useState<ClientaElegida | null>(null);
 
   const [precio, setPrecio] = useState('');
   const [codigo, setCodigo] = useState(generateCode());
   const [metodo, setMetodo] = useState<'efectivo' | 'datafono' | 'bizum'>('efectivo');
 
-  const [loading, setLoading] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const profile = await getUserProfile();
-        if (!profile?.negocio_id) return;
-
-        const { data, error: fetchErr } = await supabase
-          .from('clientes')
-          .select('id, nombre, telefono')
-          .eq('negocio_id', profile.negocio_id)
-          .order('nombre');
-        if (fetchErr) reportarError(fetchErr, { origen: 'app', tipo: 'operativo' });
-        if (data) setClientes(data as ClienteOption[]);
-      } catch (err) {
-        console.error(err);
-        reportarError(err, { origen: 'app', tipo: 'excepcion' });
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
 
   const handleSubmit = async () => {
     const precioFloat = (aCentimos(precio) ?? 0) / 100;
@@ -69,7 +39,7 @@ export function VentaTarjetaRegaloModal({ onClose, onSuccess }: VentaTarjetaRega
 
     try {
       const { error: rpcErr } = await supabase.rpc('vender_tarjeta_regalo', {
-        p_cliente_id: clienteId || null,
+        p_cliente_id: clienta?.id ?? null,
         p_precio_cents: Math.round(precioFloat * 100),
         p_metodo: metodo,
         p_codigo: codigo.trim(),
@@ -104,25 +74,21 @@ export function VentaTarjetaRegaloModal({ onClose, onSuccess }: VentaTarjetaRega
 
   return (
     <Hoja titulo="Tarjeta regalo" detalle="Se cobra hoy y se canjea en cualquier cobro." onCerrar={() => { if (!enviando) onClose(); }} pie={pie}>
-      {loading ? <Cargando lineas={3} /> : (
-        <>
+      <>
           <Campo etiqueta="Saldo de la tarjeta">
             <Entrada importe autoFocus value={precio} placeholder="50" onChange={(e) => setPrecio(e.target.value)} />
           </Campo>
-          <Campo etiqueta="Quién la compra">
-            <Selector value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-              <option value="">Sin asignar</option>
-              {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.telefono ? ` (${c.telefono})` : ''}</option>)}
-            </Selector>
-          </Campo>
+          <div className="n-campo">
+            <span className="n-campo-etiqueta">Quién la compra</span>
+            <BuscaClienta valor={clienta} onCambio={setClienta} placeholder="Opcional" />
+          </div>
           <Campo etiqueta="Código" ayuda="Es lo que se entrega para canjear el saldo.">
             <div style={{ display: 'flex', gap: 8 }}>
               <Entrada value={codigo} onChange={(e) => setCodigo(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
               <Boton onClick={() => setCodigo(generateCode())}>Otro</Boton>
             </div>
           </Campo>
-        </>
-      )}
+      </>
     </Hoja>
   );
 }

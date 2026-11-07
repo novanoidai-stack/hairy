@@ -12,6 +12,7 @@ import {
   Aviso, Boton, Campo, Enlace, Entrada, Fila, Hoja, Interruptor, Lista, Pliegue, Segmento, Selector,
 } from '@/components/numeros/kit.web';
 import { SelectorCatalogo, type ItemCatalogo, type TipoCatalogo } from './SelectorCatalogo';
+import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
 
 export type CobroMetodo = 'efectivo' | 'datafono' | 'bizum' | 'mixto';
 
@@ -220,8 +221,7 @@ export function CobroSheet(props: CobroSheetProps) {
   // no hay forma de saber quien compro que (ni de contarlo en su ficha ni en el
   // registro de productos vendidos). El RPC ya aceptaba p_cliente_id; era el
   // formulario el que nunca lo mandaba.
-  const [clienteId, setClienteId] = useState('');
-  const [clientes, setClientes] = useState<Array<{ id: string; nombre: string }>>([]);
+  const [clienta, setClienta] = useState<ClientaElegida | null>(null);
 
   // Los productos siguen aparte del catalogo unificado porque el lector de
   // codigo de barras necesita `codigo_barras`, que solo tienen ellos.
@@ -249,17 +249,6 @@ export function CobroSheet(props: CobroSheetProps) {
       const identidad = identidadActiva(profile.negocio_id);
       if (identidad?.profesionalId && (data ?? []).some((p) => p.id === identidad.profesionalId)) {
         setProfesionalId((prev) => prev || identidad.profesionalId!);
-      }
-      // Solo hace falta en la venta suelta: en el cobro de una cita el cliente
-      // ya viene dado por la propia cita.
-      if (props.mode === 'walkin') {
-        const { data: clis } = await supabase
-          .from('clientes')
-          .select('id, nombre')
-          .eq('negocio_id', profile.negocio_id)
-          .order('nombre')
-          .limit(500);
-        setClientes(clis ?? []);
       }
       // Las tres patas del catalogo, en paralelo. Los add-ons se piden TODOS los
       // del salon (no los de un servicio concreto): aqui se venden sueltos, asi
@@ -618,7 +607,7 @@ export function CobroSheet(props: CobroSheetProps) {
           p_propina_cents: propinaCents,
           p_descuento_cents: descuentoCents,
           p_profesional_id: profesionalId || null,
-          p_cliente_id: clienteId || null,
+          p_cliente_id: clienta?.id ?? null,
         });
         if (rpcErr) throw rpcErr;
         const cobroId = data as string;
@@ -786,12 +775,8 @@ export function CobroSheet(props: CobroSheetProps) {
 
   const cuerpo = (
     <>
-      {inline ? (
-        <div style={{ marginBottom: 10 }}>
-          <div className="n-t17">{titulo}</div>
-          {subtitulo ? <div className="n-suave n-t13">{subtitulo}</div> : null}
-        </div>
-      ) : null}
+      {/* En linea, quien lo aloja ya tiene su cabecera: solo se dice lo que se esta cobrando. */}
+      {inline && subtitulo ? <div className="n-suave n-t13" style={{ marginBottom: 10 }}>{subtitulo}</div> : null}
 
       <Lista>
         {!usarBono && desgloseColapsable ? (
@@ -906,12 +891,10 @@ export function CobroSheet(props: CobroSheetProps) {
                 {profesionales.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
               </Selector>
             </Campo>
-            <Campo etiqueta="Clienta">
-              <Selector value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-                <option value="">Sin clienta</option>
-                {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-              </Selector>
-            </Campo>
+            <div className="n-campo">
+              <span className="n-campo-etiqueta">Clienta</span>
+              <BuscaClienta valor={clienta} onCambio={setClienta} placeholder="Opcional" />
+            </div>
           </div>
         </div>
       ) : null}

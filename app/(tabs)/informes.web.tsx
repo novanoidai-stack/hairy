@@ -79,14 +79,20 @@ function etiquetaPeriodo(p: Periodos): string {
   return `${format(desde, 'd MMM', { locale: es })} a ${format(hasta, 'd MMM yyyy', { locale: es })}`;
 }
 
+/** La cola de "frente a 704 €": a que se compara. */
 function etiquetaAnterior(p: Periodos): string {
-  const nombre = p.tipo === 'mes'
-    ? format(p.anteriorCompleto.desde, 'MMMM', { locale: es })
-    : p.tipo === 'semana' ? 'la semana pasada'
-      : p.tipo === 'trimestre' ? 'el trimestre pasado'
-        : p.tipo === 'anio' ? format(p.anteriorCompleto.desde, 'yyyy') : 'los días anteriores';
-  if (p.tipo === 'rango') return `que ${nombre}`;
-  return p.enCurso ? `que a estas alturas de ${nombre}` : `que ${nombre}`;
+  const alturas = p.enCurso ? 'a estas alturas ' : '';
+  if (p.tipo === 'mes') {
+    const mes = format(p.anteriorCompleto.desde, 'MMMM', { locale: es });
+    return p.enCurso ? `a estas alturas de ${mes}` : `en ${mes}`;
+  }
+  if (p.tipo === 'semana') return p.enCurso ? 'a estas alturas de la semana pasada' : 'la semana anterior';
+  if (p.tipo === 'trimestre') return `${alturas}${p.enCurso ? 'del trimestre pasado' : 'el trimestre anterior'}`;
+  if (p.tipo === 'anio') {
+    const anio = format(p.anteriorCompleto.desde, 'yyyy');
+    return p.enCurso ? `a estas alturas de ${anio}` : `en ${anio}`;
+  }
+  return 'los días anteriores';
 }
 
 const dentro = (iso: string | null | undefined, r: Rango) => {

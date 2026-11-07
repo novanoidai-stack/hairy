@@ -89,7 +89,7 @@ function puntosDe(p: Periodos, serie: PuntoAcumulado[]): PuntoLinea[] {
   }));
 }
 
-function frasesPorQue(d: DatosNumeros): string[] {
+export function frasesPorQue(d: DatosNumeros): string[] {
   const { m, mAnt } = d;
   const frases: string[] = [];
   const motivos = descomponerIngresos(m, mAnt);
@@ -132,7 +132,7 @@ export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; ana
           etiqueta={p.enCurso ? 'Llevas' : 'Ingresos'}
           valor={eur0(m.ingresosCents)}
           nota={v != null
-            ? <><Delta pct={v} /> {d.etiquetaAnterior}, {eur0(mAnt.ingresosCents)}</>
+            ? <><Delta pct={v} /> frente a {eur0(mAnt.ingresosCents)} {d.etiquetaAnterior}</>
             : 'Sin periodo anterior con el que comparar.'}
         />
         {p.tipo === 'mes' ? (

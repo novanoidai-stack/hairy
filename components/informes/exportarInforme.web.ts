@@ -2,7 +2,7 @@
 // en pantalla, para que el papel no contradiga a la app.
 import { formatEUR, formatNumero, formatPct } from '@/lib/dinero';
 import { etiquetaCanal } from '@/lib/informes/lecturaNegocio';
-import type { DatosNumeros } from './VistasNumeros.web';
+import { frasesPorQue, type DatosNumeros } from './VistasNumeros.web';
 
 const decimal = (cents: number | null | undefined) => ((cents ?? 0) / 100).toFixed(2).replace('.', ',');
 
@@ -66,6 +66,7 @@ export function abrirInformePdf(d: DatosNumeros, etiqueta: string) {
   const eur = (c: number) => formatEUR(c, { decimales: 'nunca' });
   const { m } = d;
   const tabla = (titulo: string, filas: Array<[string, string]>) => (filas.length ? `<section><h2>${esc(titulo)}</h2><table>${filas.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join('')}</table></section>` : '');
+  const lista = (titulo: string, filas: string[]) => (filas.length ? `<section><h2>${esc(titulo)}</h2><table>${filas.map((f) => `<tr><td>${esc(f)}</td></tr>`).join('')}</table></section>` : '');
   const top = (r: Map<string, number>, nombre: (id: string) => string, tope = 10): Array<[string, string]> =>
     Array.from(r.entries()).sort((a, b) => b[1] - a[1]).slice(0, tope).map(([id, v]) => [nombre(id), eur(v)]);
 
@@ -84,6 +85,8 @@ export function abrirInformePdf(d: DatosNumeros, etiqueta: string) {
     <div><small>Ocupación</small><b>${esc(d.ocupacionPct != null ? formatPct(d.ocupacionPct) : '—')}</b></div>
     <div><small>Gastos apuntados</small><b>${esc(eur(d.gastosCents))}</b></div>
   </div>
+  ${lista('Por qué', frasesPorQue(d))}
+  ${lista('Qué hacer', d.acciones.map((a) => `${a.titulo}. ${a.detalle}`))}
   ${tabla('Por servicio', top(d.porServicio, d.nombreServicio))}
   ${tabla('Por profesional', top(d.porProfesional, d.nombreProfesional))}
   ${tabla('Mejores clientas', top(d.porClienta, d.nombreClienta))}

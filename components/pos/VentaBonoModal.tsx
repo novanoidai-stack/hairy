@@ -4,6 +4,7 @@ import { getUserProfile } from '@/lib/auth';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { aCentimos, formatEUR, formatEuros } from '@/lib/dinero';
+import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
 import { Boton, Campo, Cargando, Entrada, Hoja, Interruptor, Segmento, Selector } from '@/components/numeros/kit.web';
 
 interface VentaBonoModalProps {
@@ -12,10 +13,9 @@ interface VentaBonoModalProps {
 }
 
 export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
-  const [clientes, setClientes] = useState<any[]>([]);
   const [servicios, setServicios] = useState<any[]>([]);
   
-  const [clienteId, setClienteId] = useState('');
+  const [clienta, setClienta] = useState<ClientaElegida | null>(null);
   const [servicioId, setServicioId] = useState('');
   const [sesiones, setSesiones] = useState('5');
   const [precio, setPrecio] = useState('');
@@ -38,14 +38,9 @@ export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
         const profile = await getUserProfile();
         if (!profile?.negocio_id) return;
 
-        const [resCli, resSer] = await Promise.all([
-          supabase.from('clientes').select('id, nombre, telefono').eq('negocio_id', profile.negocio_id).order('nombre'),
-          supabase.from('servicios').select('id, nombre, precio').eq('negocio_id', profile.negocio_id).eq('activo', true).order('nombre'),
-        ]);
+        const resSer = await supabase.from('servicios').select('id, nombre, precio').eq('negocio_id', profile.negocio_id).eq('activo', true).order('nombre');
 
-        if (resCli.data) setClientes(resCli.data);
         if (resSer.data) setServicios(resSer.data);
-        if (resCli.error) reportarError(resCli.error, { origen: 'app', tipo: 'operativo' });
         if (resSer.error) reportarError(resSer.error, { origen: 'app', tipo: 'operativo' });
       } catch (err) {
         console.error(err);
@@ -65,7 +60,7 @@ export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
   };
 
   const handleSubmit = async () => {
-    if (!clienteId) { setError('Selecciona un cliente'); return; }
+    if (!clienta) { setError('Elige la clienta.'); return; }
     if (!servicioId) { setError('Selecciona un servicio'); return; }
     const numSesiones = parseInt(sesiones, 10);
     if (isNaN(numSesiones) || numSesiones <= 0) { setError('Número de sesiones inválido'); return; }
@@ -83,7 +78,7 @@ export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
 
     try {
       const { error: rpcErr } = await supabase.rpc('vender_bono', {
-        p_cliente_id: clienteId,
+        p_cliente_id: clienta.id,
         p_servicio_id: servicioId,
         p_sesiones: numSesiones,
         p_precio_cents: Math.round(precioFloat * 100),
@@ -124,12 +119,10 @@ export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
     <Hoja titulo="Vender bono" alta onCerrar={() => { if (!enviando) onClose(); }} pie={pie}>
       {loading ? <Cargando lineas={4} /> : (
         <>
-          <Campo etiqueta="Clienta">
-            <Selector value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
-              <option value="">Elige una clienta</option>
-              {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.telefono ? ` (${c.telefono})` : ''}</option>)}
-            </Selector>
-          </Campo>
+          <div className="n-campo">
+            <span className="n-campo-etiqueta">Clienta</span>
+            <BuscaClienta valor={clienta} onCambio={setClienta} />
+          </div>
           <Campo etiqueta="Servicio">
             <Selector value={servicioId} onChange={(e) => handleServicioChange(e.target.value)}>
               <option value="">Elige un servicio</option>
