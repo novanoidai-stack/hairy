@@ -344,7 +344,7 @@ export function SeccionAccesos() {
               <Btn variant="primary" onClick={() => { invitar().catch(alFallar); }} disabled={invitando}>
                 {invitando ? 'Enviando…' : 'Enviar invitación'}
               </Btn>
-              {errorForm ? <span role="alert" style={{ fontSize: 13, color: '#d70015' }}>{errorForm}</span> : null}
+              {errorForm ? <span role="alert" style={{ fontSize: 13, color: 'var(--m-error)' }}>{errorForm}</span> : null}
             </div>
           </div>
         ) : null}
@@ -415,7 +415,7 @@ export function SeccionAccesos() {
                 </div>
                 <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.4, color: 'var(--m-tinta-2)' }}>{detalle}</p>
                 {mensaje?.id === c.id ? (
-                  <p role={mensaje.ok ? undefined : 'alert'} style={{ margin: '6px 0 0', fontSize: 13, color: mensaje.ok ? '#1e7f4f' : '#d70015' }}>{mensaje.texto}</p>
+                  <p role={mensaje.ok ? undefined : 'alert'} style={{ margin: '6px 0 0', fontSize: 13, color: mensaje.ok ? 'var(--m-bien)' : 'var(--m-error)' }}>{mensaje.texto}</p>
                 ) : null}
                 {puedeReenviar || puedeRetirar ? (
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>

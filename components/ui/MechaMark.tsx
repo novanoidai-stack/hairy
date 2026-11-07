@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet, Platform, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { DESIGN_TOKENS } from '@/lib/designTokens';
 
-export const MECHA_FIRE_COLOR = '#D83A00';
+export const MECHA_FIRE_COLOR = DESIGN_TOKENS.primary;
 
 export const WORDMARK_FONT_FAMILY = Platform.select({
   web: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Helvetica Neue', Arial, sans-serif",
@@ -16,7 +17,7 @@ export const MECHA_MARK_PATH =
 
 export function MechaMark({
   size = 30,
-  color = '#1D1D1F',
+  color = DESIGN_TOKENS.text,
   style,
 }: {
   size?: number;
@@ -34,7 +35,7 @@ export function MechaMark({
 
 export function MechaWordmark({
   size = 22,
-  color = '#1D1D1F',
+  color = DESIGN_TOKENS.text,
   style,
 }: {
   size?: number;
@@ -46,7 +47,7 @@ export function MechaWordmark({
   );
 }
 
-export function MechaLogo({ size = 22, color = '#1D1D1F' }: { size?: number; color?: string }) {
+export function MechaLogo({ size = 22, color = DESIGN_TOKENS.text }: { size?: number; color?: string }) {
   return (
     <View style={s.fila}>
       <MechaMark size={size} color={color} />

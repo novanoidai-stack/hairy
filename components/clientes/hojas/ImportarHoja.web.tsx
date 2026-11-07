@@ -96,7 +96,7 @@ export function ImportarHoja({ negocioId, cartera, onCerrar, onHecho }: {
           onDragOver={(e) => { e.preventDefault(); setEncima(true); }}
           onDragLeave={() => setEncima(false)}
           onDrop={(e) => { e.preventDefault(); setEncima(false); const f = e.dataTransfer.files?.[0]; if (f) void leer(f); }}
-          style={{ width: '100%', padding: '40px 16px', marginTop: 12, borderRadius: 18, background: encima ? '#ebebef' : 'var(--m-superficie)', textAlign: 'center' }}
+          style={{ width: '100%', padding: '40px 16px', marginTop: 12, borderRadius: 18, background: encima ? 'var(--m-superficie-2)' : 'var(--m-superficie)', textAlign: 'center' }}
         >
           <span style={{ display: 'block', fontWeight: 500 }}>Arrastra aquí tu fichero</span>
           <span className="mc-segundo" style={{ fontSize: 13 }}>o pulsa para elegirlo</span>

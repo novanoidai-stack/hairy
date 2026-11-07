@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { alfa } from '@/lib/designTokens';
 
 const TOOLTIP_W = 224;
 
@@ -25,7 +26,7 @@ function asegurarCss() {
   document.head.appendChild(el);
 }
 
-export const InfoDot = ({ text, color = '#6E6E73' }: { text: string; color?: string }) => {
+export const InfoDot = ({ text, color = 'var(--m-tinta-2)' }: { text: string; color?: string }) => {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement | null>(null);
   // El tooltip se renderiza en un PORTAL a document.body con position:fixed y sus
@@ -87,12 +88,12 @@ export const InfoDot = ({ text, color = '#6E6E73' }: { text: string; color?: str
       >
         <span
           style={{
-            width: 16, height: 16, borderRadius: '50%', border: `1px solid ${color}66`,
+            width: 16, height: 16, borderRadius: '50%', border: `1px solid ${alfa(color, 0.4)}`,
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 10, fontWeight: 700, lineHeight: 1, fontFamily: 'Georgia, "Times New Roman", serif',
             fontStyle: 'italic', transition: 'all 0.15s ease',
           }}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = `${color}1a`; (e.currentTarget as HTMLElement).style.borderColor = color; }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = alfa(color, 0.1); (e.currentTarget as HTMLElement).style.borderColor = color; }}
           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.borderColor = `${color}66`; }}
         >
           i
@@ -104,16 +105,16 @@ export const InfoDot = ({ text, color = '#6E6E73' }: { text: string; color?: str
           style={{
             position: 'fixed', left: pos.left, top: pos.top, transform: 'translateX(-50%)',
             width: TOOLTIP_W, padding: '10px 12px', borderRadius: 10, zIndex: 120,
-            background: '#241d17', color: '#FFFFFF', fontSize: 11.5, lineHeight: 1.5,
+            background: 'var(--m-tinta)', color: 'var(--m-sobre-tinta)', fontSize: 11.5, lineHeight: 1.5,
             fontWeight: 400, fontStyle: 'normal', textTransform: 'none', letterSpacing: 'normal',
-            textAlign: 'left', boxShadow: '0 12px 34px rgba(28,24,20,0.30)', pointerEvents: 'none',
+            textAlign: 'left', boxShadow: 'var(--m-flota)', pointerEvents: 'none',
             animation: 'infoPop 0.16s cubic-bezier(0.16,1,0.3,1) both',
           }}
         >
           <span style={{
             position: 'absolute', bottom: '100%', left: pos.arrow, transform: 'translateX(-50%)',
             width: 0, height: 0, borderLeft: '6px solid transparent', borderRight: '6px solid transparent',
-            borderBottom: '6px solid #241d17',
+            borderBottom: '6px solid var(--m-tinta)',
           }} />
           {text}
         </span>,

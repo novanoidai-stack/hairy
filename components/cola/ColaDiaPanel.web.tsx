@@ -165,7 +165,7 @@ export function ColaDiaPanel({ negocioId, profesionales, servicios, onCobrar, on
           </>
         ) : null}
       </form>
-      {error ? <div className="ag-vacio" style={{ color: '#d70015' }}>{error}</div> : null}
+      {error ? <div className="ag-vacio" style={{ color: 'var(--m-error)' }}>{error}</div> : null}
     </div>
   );
 }

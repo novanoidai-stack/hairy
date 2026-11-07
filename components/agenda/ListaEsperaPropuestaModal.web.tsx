@@ -18,7 +18,7 @@ const T = {
   primaryHi: DESIGN_TOKENS.primaryHi,
   primarySoft: DESIGN_TOKENS.primarySoft,
   cyan: DESIGN_TOKENS.cyan,
-  cyanSoft: 'rgba(8,145,178,0.12)',
+  cyanSoft: DESIGN_TOKENS.cyanSoft,
 };
 const FIRE = DESIGN_TOKENS.fireGradient;
 
@@ -84,7 +84,7 @@ export default function ListaEsperaPropuestaModal({
   const fidelidad = candidata.fidelidad_citas ?? 0;
 
   return (
-    <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(8,6,4,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '88vh', overflowY: 'auto', background: T.panel, borderRadius: 20, border: `1px solid ${T.border}`, boxShadow: '0 24px 60px rgba(0,0,0,0.22)', fontFamily: 'Inter, system-ui, sans-serif' }}>
         {/* Cabecera */}
         <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>
@@ -134,7 +134,7 @@ export default function ListaEsperaPropuestaModal({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                style={{ padding: '8px 12px', borderRadius: 8, border: `1px solid ${T.border}`, color: '#16a34a', textDecoration: 'none', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}
+                style={{ padding: '8px 12px', borderRadius: 8, border: `1px solid ${T.border}`, color: DESIGN_TOKENS.success, textDecoration: 'none', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}
               >
                 WhatsApp
               </a>
@@ -160,13 +160,12 @@ export default function ListaEsperaPropuestaModal({
               padding: '13px',
               borderRadius: 13,
               border: 'none',
-              background: tieneTelefono ? FIRE : '#cfc6bd',
-              color: '#fff',
+              background: tieneTelefono ? FIRE : DESIGN_TOKENS.bgCardHi,
+              color: tieneTelefono ? DESIGN_TOKENS.onPrimary : DESIGN_TOKENS.textTertiary,
               fontSize: 14.5,
               fontWeight: 800,
               cursor: enviando ? 'default' : 'pointer',
               opacity: enviando ? 0.7 : 1,
-              boxShadow: tieneTelefono ? '0 10px 26px rgba(181,48,0,0.25)' : 'none',
             }}
           >
             {enviando ? 'Avisando…' : tieneTelefono ? 'Avisar por WhatsApp' : 'Sin teléfono'}

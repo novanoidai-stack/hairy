@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { Btn, IconBtn } from '@/components/ui/SettingsAtoms';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { reportarError } from '@/lib/reportarError';
@@ -63,9 +63,9 @@ const FASES_OPTIONS = [
 ];
 
 const TIPOS_FASE_OPTIONS = [
-  { value: 'activa', label: 'Activa', color: '#B53000', bg: 'rgba(216,58,0,0.10)' },
-  { value: 'reposo', label: 'Reposo', color: '#2563eb', bg: 'rgba(37,99,235,0.10)' },
-  { value: 'transicion', label: 'Transición', color: '#6b7280', bg: 'rgba(107,114,128,0.12)' },
+  { value: 'activa', label: 'Activa', color: T.primaryHi, bg: alfa(T.primary, 0.1) },
+  { value: 'reposo', label: 'Reposo', color: T.cyan, bg: alfa(T.cyan, 0.1) },
+  { value: 'transicion', label: 'Transición', color: T.textSecondary, bg: alfa(T.textSecondary, 0.12) },
 ];
 
 // Dos reposos seguidos son UN reposo mal escrito: el CHECK de la base de datos
@@ -264,7 +264,7 @@ export function ModalTecnificarCatalogo({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
+        backgroundColor: T.overlayHi,
         backdropFilter: 'blur(6px)',
         zIndex: 9999,
         display: 'flex',
@@ -280,7 +280,7 @@ export function ModalTecnificarCatalogo({
           maxHeight: '90vh',
           backgroundColor: T.bgCard,
           borderRadius: 18,
-          boxShadow: '0 8px 30px rgba(0,0,0,.12)',
+          boxShadow: 'var(--m-flota), var(--m-filo-flota)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -314,9 +314,9 @@ export function ModalTecnificarCatalogo({
               style={{
                 padding: '12px 14px',
                 borderRadius: 10,
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid rgba(239, 68, 68, 0.2)',
-                color: '#dc2626',
+                backgroundColor: alfa(T.danger, 0.1),
+                border: `1px solid ${alfa(T.danger, 0.2)}`,
+                color: T.danger,
                 fontSize: 13,
                 marginBottom: 16,
                 display: 'flex',
@@ -374,8 +374,8 @@ export function ModalTecnificarCatalogo({
                   style={{
                     padding: 16,
                     borderRadius: 12,
-                    border: `1px solid ${sinReposoCount > 0 ? 'rgba(245, 158, 11, 0.3)' : T.border}`,
-                    background: sinReposoCount > 0 ? 'rgba(245, 158, 11, 0.05)' : T.bgCard,
+                    border: `1px solid ${sinReposoCount > 0 ? alfa(T.warning, 0.3) : T.border}`,
+                    background: sinReposoCount > 0 ? alfa(T.warning, 0.05) : T.bgCard,
                   }}
                 >
                   <div style={{ fontSize: 11, color: sinReposoCount > 0 ? T.warning : T.textSecondary, fontWeight: 600 }}>
@@ -423,7 +423,7 @@ export function ModalTecnificarCatalogo({
                   width: 22,
                   height: 22,
                   borderRadius: '50%',
-                  border: '2px solid rgba(0,0,0,.1)',
+                  border: `2px solid ${T.border}`,
                   borderTopColor: T.text,
                   animation: 'spin 1s linear infinite',
                   margin: '0 auto 20px',
@@ -501,7 +501,7 @@ export function ModalTecnificarCatalogo({
                         padding: 14,
                         borderRadius: 14,
                         border: `1px solid ${prop.seleccionada ? T.primary : T.border}`,
-                        backgroundColor: prop.seleccionada ? 'rgba(255,255,255,1)' : 'rgba(250,250,250,0.6)',
+                        backgroundColor: prop.seleccionada ? T.bgCard : T.bgCardHi,
                         transition: 'all 0.15s ease',
                       }}
                     >
@@ -526,16 +526,16 @@ export function ModalTecnificarCatalogo({
                                   borderRadius: 6,
                                   backgroundColor:
                                     prop.confianza === 'alta'
-                                      ? 'rgba(16, 185, 129, 0.12)'
+                                      ? alfa(T.success, 0.12)
                                       : prop.confianza === 'media'
-                                      ? 'rgba(245, 158, 11, 0.12)'
-                                      : 'rgba(156, 163, 175, 0.15)',
+                                      ? alfa(T.warning, 0.12)
+                                      : alfa(T.textSecondary, 0.15),
                                   color:
                                     prop.confianza === 'alta'
                                       ? T.success
                                       : prop.confianza === 'media'
                                       ? T.warning
-                                      : '#4b5563',
+                                      : T.textSecondary,
                                 }}
                               >
                                 Confianza {prop.confianza}
@@ -609,7 +609,7 @@ export function ModalTecnificarCatalogo({
                                   fontSize: 13,
                                   outline: 'none',
                                   fontWeight: prop.duracion_espera_min > 0 ? 700 : 400,
-                                  color: prop.duracion_espera_min > 0 ? '#B53000' : T.text,
+                                  color: prop.duracion_espera_min > 0 ? T.primaryHi : T.text,
                                 }}
                               />
                             </div>
@@ -681,8 +681,8 @@ export function ModalTecnificarCatalogo({
                               marginTop: 12,
                               padding: 12,
                               borderRadius: 10,
-                              border: `1px solid ${prop.fases ? 'rgba(37,99,235,0.25)' : T.border}`,
-                              backgroundColor: prop.fases ? 'rgba(37,99,235,0.03)' : 'transparent',
+                              border: `1px solid ${prop.fases ? alfa(T.cyan, 0.25) : T.border}`,
+                              backgroundColor: prop.fases ? alfa(T.cyan, 0.03) : 'transparent',
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -703,7 +703,7 @@ export function ModalTecnificarCatalogo({
                               {prop.fases && (
                                 <button
                                   onClick={() => handleAddFase(prop.id)}
-                                  style={{ border: 'none', background: 'transparent', color: '#2563eb', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                                  style={{ border: 'none', background: 'transparent', color: T.cyan, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                                 >
                                   + fase
                                 </button>
@@ -758,7 +758,7 @@ export function ModalTecnificarCatalogo({
                                               min: parseInt(e.target.value, 10) || 1,
                                             })
                                           }
-                                          style={{ width: 64, padding: '4px 6px', borderRadius: 6, border: `1px solid ${mala ? '#dc2626' : T.border}`, fontSize: 12, outline: 'none' }}
+                                          style={{ width: 64, padding: '4px 6px', borderRadius: 6, border: `1px solid ${mala ? T.danger : T.border}`, fontSize: 12, outline: 'none' }}
                                         />
                                         <input
                                           type="text"
@@ -773,7 +773,7 @@ export function ModalTecnificarCatalogo({
                                         <button
                                           onClick={() => handleRemoveFase(prop.id, idx)}
                                           title="Quitar fase"
-                                          style={{ border: 'none', background: 'transparent', color: '#dc2626', fontSize: 14, cursor: 'pointer' }}
+                                          style={{ border: 'none', background: 'transparent', color: T.danger, fontSize: 14, cursor: 'pointer' }}
                                         >
                                           ×
                                         </button>
@@ -782,7 +782,7 @@ export function ModalTecnificarCatalogo({
                                   })}
                                 </div>
                                 {fasesTienenDosRepososSeguidos(prop.fases) && (
-                                  <div style={{ fontSize: 11, color: '#dc2626', marginTop: 6 }}>
+                                  <div style={{ fontSize: 11, color: T.danger, marginTop: 6 }}>
                                     Dos reposos seguidos: son un solo reposo. Al guardar se enviará sin plantilla.
                                   </div>
                                 )}
@@ -802,7 +802,7 @@ export function ModalTecnificarCatalogo({
 
               {/* Servicios descartados o no clasificados */}
               {descartadas.length > 0 && (
-                <div style={{ marginTop: 10, padding: 12, borderRadius: 10, backgroundColor: 'rgba(0,0,0,0.03)' }}>
+                <div style={{ marginTop: 10, padding: 12, borderRadius: 10, backgroundColor: T.bgCardHi }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: T.textSecondary, marginBottom: 4 }}>
                     Servicios no modificados ({descartadas.length}):
                   </div>

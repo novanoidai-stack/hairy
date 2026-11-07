@@ -9,11 +9,11 @@
 // color propio, no habria forma de distinguir de un vistazo lo que falta por
 // confirmar.
 //
-// Se usan valores literales (no TOKENS) a proposito: estos mapas los consumen
-// ficheros .web.tsx que aun redefinen sus propios TOKENS locales (deuda C14), y
-// el objetivo aqui es justamente que todos digan lo MISMO.
+// Salen de los tokens para que en web sigan al tema: en oscuro el rojo de una
+// cancelada es otro, y en un chip tiene que seguir leyendose.
 
 import { CITA_STATUS } from './constants';
+import { alfa, DESIGN_TOKENS as T } from './designTokens';
 
 export interface EstadoCitaUi {
   label: string;
@@ -27,32 +27,32 @@ export const ESTADO_CITA_UI: Record<string, EstadoCitaUi> = {
   // Ambar: "esto todavia te pide algo". Es el aviso de que falta confirmar.
   [CITA_STATUS.PENDIENTE]: {
     label: 'Pendiente',
-    color: '#B25000',
-    soft: 'rgba(178,80,0,0.16)',
+    color: T.warning,
+    soft: T.warningSoft,
   },
   // Verde de marca: la cita esta cerrada y en pie.
   [CITA_STATUS.CONFIRMADA]: {
     label: 'Confirmada',
-    color: '#1E7F4F',
-    soft: 'rgba(30,127,79,0.12)',
+    color: T.success,
+    soft: alfa(T.success, 0.12),
   },
   // Verde de marca (success canon Mecha): ya paso y salio bien.
   [CITA_STATUS.COMPLETADA]: {
     label: 'Completada',
-    color: '#1E7F4F',
-    soft: 'rgba(30,127,79,0.12)',
+    color: T.success,
+    soft: alfa(T.success, 0.12),
   },
   [CITA_STATUS.CANCELADA]: {
     label: 'Cancelada',
-    color: '#D70015',
-    soft: 'rgba(215,0,21,0.12)',
+    color: T.danger,
+    soft: alfa(T.danger, 0.12),
   },
   // Rojo apagado, no ambar: un no-show es una perdida, no un aviso pendiente.
   // Danger canon Mecha (#D70015), no el rojo Tailwind.
   [CITA_STATUS.NO_PRESENTADA]: {
     label: 'No presentada',
-    color: '#D70015',
-    soft: 'rgba(215,0,21,0.14)',
+    color: T.danger,
+    soft: T.dangerSoft,
   },
 };
 
@@ -63,8 +63,8 @@ export function metaEstadoCita(estado?: string | null): EstadoCitaUi {
   return (
     ESTADO_CITA_UI[estado ?? ''] ?? {
       label: estado || 'Sin estado',
-      color: '#6E6E73',
-      soft: 'rgba(148,163,184,0.12)',
+      color: T.textSecondary,
+      soft: alfa(T.textSecondary, 0.12),
     }
   );
 }

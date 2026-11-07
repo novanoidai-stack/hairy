@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { EstrategiaRetraso } from '@/lib/retrasos';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 
 // Modal de RESOLUCION de retraso con estrategias comparadas (Sesion 4, IA de agenda).
 // Reemplaza al modal de "solo cascada": ahora Chispa ofrece 2-3 estrategias (empujar en
@@ -38,7 +38,7 @@ export interface RetrasoEstrategiasModalProps {
 }
 
 function Chip({ label, tone }: { label: string; tone: 'neutral' | 'amber' | 'good' }) {
-  const bg = tone === 'amber' ? T.amberSoft : tone === 'good' ? 'rgba(30,127,79,0.12)' : 'rgba(148,163,184,0.12)';
+  const bg = tone === 'amber' ? T.amberSoft : tone === 'good' ? alfa(T.success, 0.12) : alfa(T.textSec, 0.12);
   const fg = tone === 'amber' ? T.amber : tone === 'good' ? T.success : T.textSec;
   return (
     <span style={{ fontSize: 11, fontWeight: 700, color: fg, background: bg, borderRadius: 7, padding: '3px 8px', whiteSpace: 'nowrap' }}>
@@ -64,7 +64,7 @@ export default function RetrasoEstrategiasModal({
   const sinEstrategias = estrategias.length === 0;
 
   return (
-    <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(8,6,4,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', background: T.panel, borderRadius: 20, border: `1px solid ${T.border}`, boxShadow: '0 24px 60px rgba(0,0,0,0.22)', fontFamily: 'Inter, system-ui, sans-serif' }}>
         {/* Cabecera */}
         <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>
@@ -125,7 +125,7 @@ export default function RetrasoEstrategiasModal({
                           padding: '4px 10px',
                           borderRadius: 8,
                           border: `1px solid ${T.primary}`,
-                          background: 'rgba(216,58,0,0.12)',
+                          background: T.primarySoft,
                           color: T.primary,
                           fontSize: 12,
                           fontWeight: 700,
@@ -165,7 +165,7 @@ export default function RetrasoEstrategiasModal({
           <button
             onClick={() => elegida && onConfirmar(elegida, avisar && puedeAvisar)}
             disabled={enviando || sinEstrategias}
-            style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: sinEstrategias ? '#cfc6bd' : FIRE, color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.7 : 1, boxShadow: sinEstrategias ? 'none' : '0 10px 26px rgba(181,48,0,0.25)' }}>
+            style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: sinEstrategias ? DESIGN_TOKENS.bgCardHi : FIRE, color: sinEstrategias ? T.textTer : DESIGN_TOKENS.onPrimary, fontSize: 14.5, fontWeight: 800, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.7 : 1, boxShadow: sinEstrategias ? 'none' : '0 10px 26px rgba(181,48,0,0.25)' }}>
             {enviando ? 'Aplicando…' : sinEstrategias ? 'Entendido' : 'Aplicar esta opcion'}
           </button>
         </div>

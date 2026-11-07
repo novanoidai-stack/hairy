@@ -41,7 +41,7 @@ if (typeof document !== 'undefined') {
 
       .sa-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: -9px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
       .sa-toggle:disabled { cursor: not-allowed; opacity: .45; }
-      .sa-toggle-pista { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 980px; background: #e3e3e8; transition: background 150ms var(--m-curva); }
+      .sa-toggle-pista { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 980px; background: var(--m-pista-2); transition: background 150ms var(--m-curva); }
       .sa-toggle-pista[data-on="true"] { background: var(--m-acento); }
       .sa-toggle-bola { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform 150ms var(--m-curva); }
       .sa-toggle-pista[data-on="true"] .sa-toggle-bola { transform: translateX(18px); }
@@ -65,12 +65,12 @@ if (typeof document !== 'undefined') {
       .sa-num-unidad { padding: 0 2px 0 4px; font-size: 13px; color: var(--m-tinta-2); white-space: nowrap; }
       .sa-num-valor { display: flex; align-items: center; min-width: 0; }
       .sa-num-boton { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--m-tinta); cursor: pointer; transition: background 150ms var(--m-curva); }
-      .sa-num-boton:hover:not(:disabled) { background: rgba(0,0,0,.06); }
+      .sa-num-boton:hover:not(:disabled) { background: rgb(var(--m-contra-rgb) / .06); }
       .sa-num-boton:disabled { color: var(--m-tinta-3); cursor: not-allowed; }
 
       .sa-select { position: relative; display: inline-block; max-width: 100%; }
       .sa-select-boton { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--m-superficie); color: var(--m-tinta); font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: background 150ms var(--m-curva); }
-      .sa-select-boton:hover:not(:disabled) { background: #ececef; }
+      .sa-select-boton:hover:not(:disabled) { background: var(--m-superficie-2); }
       .sa-select-boton:disabled { opacity: .5; cursor: not-allowed; }
       .sa-select-boton span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .sa-select-boton.vacio span:first-child { color: var(--m-tinta-3); }
@@ -84,13 +84,13 @@ if (typeof document !== 'undefined') {
       .sa-seg button { flex: 1 1 auto; min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--m-tinta-2); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
       .sa-seg button:hover:not(:disabled) { color: var(--m-tinta); }
       .sa-seg button:disabled { cursor: not-allowed; }
-      .sa-seg button[aria-checked="true"] { background: var(--m-fondo); color: var(--m-tinta); font-weight: 500; box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.08); }
+      .sa-seg button[aria-checked="true"] { background: var(--m-elevado); color: var(--m-tinta); font-weight: 500; box-shadow: var(--m-sombra-boton); }
 
       .sa-dias { display: flex; flex-wrap: wrap; gap: 6px; }
       .sa-dias.apagada { opacity: .5; }
       .sa-dia { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
-      .sa-dia:hover:not(:disabled):not([aria-pressed="true"]) { background: #ececef; }
-      .sa-dia[aria-pressed="true"] { background: var(--m-tinta); color: #fff !important; }
+      .sa-dia:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--m-superficie-2); }
+      .sa-dia[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-sobre-tinta) !important; }
       .sa-dia:disabled { cursor: not-allowed; }
 
       .sa-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 980px; background: var(--m-superficie); font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap; }
@@ -107,12 +107,12 @@ if (typeof document !== 'undefined') {
       .sa-btn.sm { min-height: 34px; font-size: 13px; padding: 0 14px; }
       .sa-btn.md { min-height: 40px; font-size: 15px; }
       .sa-btn:disabled { opacity: .45; cursor: not-allowed; }
-      .sa-btn.primary { background: var(--m-acento); color: #fff; }
+      .sa-btn.primary { background: var(--m-acento); color: var(--m-sobre-acento); }
       .sa-btn.primary:hover:not(:disabled) { background: var(--m-acento-encima); }
       .sa-btn.soft, .sa-btn.ghost { background: var(--m-superficie); color: var(--m-tinta); }
-      .sa-btn.soft:hover:not(:disabled), .sa-btn.ghost:hover:not(:disabled) { background: #ececef; }
-      .sa-btn.danger { background: var(--m-superficie); color: #d70015; }
-      .sa-btn.danger:hover:not(:disabled) { background: #ececef; }
+      .sa-btn.soft:hover:not(:disabled), .sa-btn.ghost:hover:not(:disabled) { background: var(--m-superficie-2); }
+      .sa-btn.danger { background: var(--m-superficie); color: var(--m-error); }
+      .sa-btn.danger:hover:not(:disabled) { background: var(--m-superficie-2); }
 
       .sa-icono { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; transition: background 150ms var(--m-curva); }
       .sa-icono:hover:not(:disabled) { background: var(--m-superficie); }
@@ -121,11 +121,11 @@ if (typeof document !== 'undefined') {
       .sa-icono.primary { color: var(--m-acento); }
       /* Una papelera no es una alarma: en reposo es neutra y solo avisa al acercarse. */
       .sa-icono.danger { color: var(--m-tinta-2); }
-      .sa-icono.danger:hover:not(:disabled) { color: #d70015; }
+      .sa-icono.danger:hover:not(:disabled) { color: var(--m-error); }
 
       .sa-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 980px; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
-      .sa-chip:hover:not([aria-pressed="true"]) { background: #ececef; color: var(--m-tinta); }
-      .sa-chip[aria-pressed="true"], .sa-chip[aria-pressed="true"] * { background: var(--m-tinta); color: #fff !important; }
+      .sa-chip:hover:not([aria-pressed="true"]) { background: var(--m-superficie-2); color: var(--m-tinta); }
+      .sa-chip[aria-pressed="true"], .sa-chip[aria-pressed="true"] * { background: var(--m-tinta); color: var(--m-sobre-tinta) !important; }
       .sa-chip-num { font-variant-numeric: tabular-nums; opacity: .7; }
 
       /* En tactil los controles pequenos conservan su tamano visual, pero no su zona de toque. */
@@ -143,9 +143,9 @@ if (typeof document !== 'undefined') {
 const COLOR_TONO = {
   neutral: 'var(--m-tinta-2)',
   primary: 'var(--m-acento-encima)',
-  success: '#1e7f4f',
-  warning: '#b25000',
-  danger: '#d70015',
+  success: 'var(--m-bien)',
+  warning: 'var(--m-aviso)',
+  danger: 'var(--m-error)',
 } as const;
 
 // ---------------------------------------------------------------------------

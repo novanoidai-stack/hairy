@@ -72,7 +72,7 @@ export function SeccionAyuda() {
       <Section title="Escríbenos">
         {enviado ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '12px 0' }}>
-            <span style={{ fontSize: 15, color: '#1e7f4f' }}>Mensaje enviado.</span>
+            <span style={{ fontSize: 15, color: 'var(--m-bien)' }}>Mensaje enviado.</span>
             <Btn variant="soft" size="sm" onClick={() => setEnviado(false)}>Enviar otro</Btn>
           </div>
         ) : (
@@ -80,7 +80,7 @@ export function SeccionAyuda() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
               <SSelect value={asunto} onChange={setAsunto} options={ASUNTOS.map((a) => ({ value: a, label: a }))} width={260} />
               <CampoLargo value={texto} onChange={setTexto} etiqueta="Mensaje" placeholder="Cuéntanos qué ha pasado" />
-              {error ? <span role="alert" style={{ fontSize: 13, color: '#d70015' }}>{error}</span> : null}
+              {error ? <span role="alert" style={{ fontSize: 13, color: 'var(--m-error)' }}>{error}</span> : null}
               <div>
                 <Btn variant="primary" onClick={() => { void enviar(); }} disabled={enviando || !texto.trim()}>
                   {enviando ? 'Enviando…' : 'Enviar mensaje'}

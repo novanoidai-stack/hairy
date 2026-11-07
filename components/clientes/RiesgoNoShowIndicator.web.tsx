@@ -1,4 +1,4 @@
-import { DESIGN_TOKENS as T } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS as T } from '@/lib/designTokens';
 
 // Indicador DISCRETO de riesgo de no-show (Sesion 7 del PLAN-IA-CHISPA).
 //
@@ -18,8 +18,8 @@ export interface RiesgoNoShow {
 
 // Amarillo apagado para 'alto', gris calido para 'medio': senal operativa, no alarma.
 const ESTILO: Record<'medio' | 'alto', { color: string; bg: string; borde: string; label: string }> = {
-  alto: { color: '#b45309', bg: 'rgba(245,158,11,0.12)', borde: 'rgba(245,158,11,0.35)', label: 'Riesgo de ausencia alto' },
-  medio: { color: T.textSecondary, bg: 'rgba(115,102,88,0.10)', borde: T.border, label: 'Riesgo de ausencia medio' },
+  alto: { color: T.warning, bg: alfa(T.warning, 0.12), borde: alfa(T.warning, 0.35), label: 'Riesgo de ausencia alto' },
+  medio: { color: T.textSecondary, bg: alfa(T.textSecondary, 0.1), borde: T.border, label: 'Riesgo de ausencia medio' },
 };
 
 function motivoTexto(r: RiesgoNoShow): string {

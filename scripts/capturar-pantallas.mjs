@@ -2,9 +2,10 @@
 // Capturas de la app sobre la demo compartida, sin navegador visible. Para comprobar con los ojos
 // lo que tsc no ve, y para comparar el antes y el despues del rework.
 //
-//   node scripts/capturar-pantallas.mjs <carpeta> [puerto] [--movil] [ruta ...]
+//   node scripts/capturar-pantallas.mjs <carpeta> [puerto] [--movil] [--oscuro] [ruta ...]
 //
-// Sirve con `node scripts/serve-web.mjs` y `web/app` exportado. Sin rutas, hace todas.
+// Sirve con `node scripts/serve-web.mjs` y `web/app` exportado. Sin rutas, hace todas. Con --oscuro
+// el fichero se llama <ruta>-oscuro.png, para dejar el claro y el oscuro en la misma carpeta.
 
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -13,6 +14,7 @@ import process from 'node:process';
 
 const args = process.argv.slice(2);
 const movil = args.includes('--movil');
+const oscuro = args.includes('--oscuro');
 const posicionales = args.filter((a) => !a.startsWith('--'));
 const carpeta = posicionales[0] ?? 'capturas';
 const puerto = /^\d+$/.test(posicionales[1] ?? '') ? posicionales[1] : '8095';
@@ -30,6 +32,9 @@ const pagina = await navegador.newPage({
   isMobile: movil,
   hasTouch: movil,
 });
+
+// Antes de cada documento, para que se pinte ya en su tema: como un usuario que lo eligio ayer.
+if (oscuro) await pagina.addInitScript(() => localStorage.setItem('mecha:tema', 'dark'));
 
 const errores = [];
 pagina.on('pageerror', (e) => errores.push(e.message.slice(0, 160)));
@@ -55,7 +60,7 @@ for (const ruta of elegidas.length ? elegidas : RUTAS) {
   await marco().goto(`${BASE}/app/${ruta}?demo=1`, { waitUntil: 'domcontentloaded' }).catch(() => {});
   await pagina.waitForTimeout(4500);
   const nombre = (ruta || 'agenda').replaceAll('/', '-');
-  await pagina.screenshot({ path: path.join(carpeta, `${nombre}${movil ? '-movil' : ''}.png`) });
+  await pagina.screenshot({ path: path.join(carpeta, `${nombre}${movil ? '-movil' : ''}${oscuro ? '-oscuro' : ''}.png`) });
   console.log(`  ${nombre}`);
 }
 

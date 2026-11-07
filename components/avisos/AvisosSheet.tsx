@@ -3,7 +3,7 @@ import { View, TouchableOpacity, Modal, Pressable, ScrollView, StyleSheet } from
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { TText } from '@/components/ui/TText';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import type { AvisosData } from '@/lib/hooks/useAvisos';
 import {
   CATEGORIA_META, CATEGORIA_ORDEN, urgenciaColor, tiempoRelativo,
@@ -44,8 +44,8 @@ export function AvisosSheet({ visible, onClose, avisos }: Props) {
         <View style={s.headerRow}>
           <TText style={s.title}>Avisos</TText>
           {avisos.total > 0 && (
-            <View style={[s.badge, { backgroundColor: hayUrgente ? tokens.dangerSoft : 'rgba(251,146,60,0.14)' }]}>
-              <TText style={[s.badgeText, { color: hayUrgente ? tokens.danger : '#fb923c' }]}>{avisos.total}</TText>
+            <View style={[s.badge, { backgroundColor: hayUrgente ? tokens.dangerSoft : tokens.warningSoft }]}>
+              <TText style={[s.badgeText, { color: hayUrgente ? tokens.danger : tokens.warning }]}>{avisos.total}</TText>
             </View>
           )}
         </View>
@@ -102,7 +102,7 @@ function FilaAviso({ item, onOpen, onResolver, onDescartar }: {
   return (
     <View style={s.filaRow}>
       <TouchableOpacity style={[s.item, { flex: 1, borderLeftWidth: 3, borderLeftColor: u.fg }]} activeOpacity={0.7} onPress={onOpen}>
-        <View style={[s.itemIcon, { backgroundColor: `${meta.tint}14` }]}>
+        <View style={[s.itemIcon, { backgroundColor: alfa(meta.tint, 0.08) }]}>
           <Ionicons name={meta.ionicon as never} size={17} color={meta.tint} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -135,7 +135,7 @@ const s = StyleSheet.create({
   backdrop: {
     position: 'absolute',
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(8,6,4,0.45)',
+    backgroundColor: tokens.overlayHi,
   },
   sheet: {
     position: 'absolute',
@@ -199,7 +199,7 @@ const s = StyleSheet.create({
   },
   chipActive: {
     backgroundColor: tokens.primarySoft,
-    borderColor: 'rgba(216,58,0,0.35)',
+    borderColor: alfa(tokens.primary, 0.35),
   },
   chipText: {
     fontSize: 12.5,

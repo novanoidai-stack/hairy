@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format, addMinutes as dateFnsAddMinutes } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useTheme, spacing, radius, fontSize, fontWeight } from '@/lib/theme';
+import { alfa, DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { supabase } from '@/lib/supabase';
 import { resolverSenalStaff } from '@/lib/senalStaff';
 import { validarHorarioLaboral } from '@/lib/horarios';
@@ -443,7 +444,7 @@ export default function NuevaCitaScreen() {
   }
 
   if (loading) {
-    return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator color="#D83A00" /></View>;
+    return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator color={T.primary} /></View>;
   }
 
   const inner = (
@@ -493,13 +494,13 @@ export default function NuevaCitaScreen() {
                         paddingHorizontal: 12,
                         paddingVertical: 6,
                         borderRadius: radius.sm,
-                        backgroundColor: sel ? '#D83A0022' : c.surface,
-                        borderColor: sel ? '#D83A00' : c.border,
+                        backgroundColor: sel ? alfa(T.primary, 0.13) : c.surface,
+                        borderColor: sel ? T.primary : c.border,
                         borderWidth: 1,
                       }}
                       onPress={() => setServicioSeleccionado(sv.id)}
                     >
-                      <TText style={{ fontSize: 11, fontWeight: '600', color: sel ? '#D83A00' : c.textSecondary }}>
+                      <TText style={{ fontSize: 11, fontWeight: '600', color: sel ? T.primary : c.textSecondary }}>
                         {sv.nombre}
                       </TText>
                     </TouchableOpacity>
@@ -531,15 +532,15 @@ export default function NuevaCitaScreen() {
                     <TouchableOpacity
                       key={sv.id}
                       style={[s.serviceItem, {
-                        borderColor: sel ? '#D83A00' : c.border,
-                        backgroundColor: sel ? '#D83A0022' : c.surface,
+                        borderColor: sel ? T.primary : c.border,
+                        backgroundColor: sel ? alfa(T.primary, 0.13) : c.surface,
                       }]}
                       onPress={() => setServicioSeleccionado(sv.id)}
                     >
-                      <TText style={[s.serviceNombre, { color: sel ? '#D83A00' : c.text }]} numberOfLines={1}>
+                      <TText style={[s.serviceNombre, { color: sel ? T.primary : c.text }]} numberOfLines={1}>
                         {sv.nombre}
                       </TText>
-                      <TText style={[s.serviceDuracion, { color: sel ? '#D83A00' : c.textSecondary }]}>
+                      <TText style={[s.serviceDuracion, { color: sel ? T.primary : c.textSecondary }]}>
                         {durTotal} min · {precio}€
                       </TText>
                     </TouchableOpacity>
@@ -550,15 +551,15 @@ export default function NuevaCitaScreen() {
           </View>
           {/* Botón para crear servicio puntual (caso especial) */}
           <TouchableOpacity
-            style={[s.puntualBtn, { backgroundColor: 'rgba(245,158,11,0.10)', borderColor: 'rgba(245,158,11,0.35)', borderWidth: 1.5 }]}
+            style={[s.puntualBtn, { backgroundColor: alfa(T.warning, 0.1), borderColor: alfa(T.warning, 0.35), borderWidth: 1.5 }]}
             onPress={() => setModalPuntualVisible(true)}
           >
-            <Ionicons name="flash-outline" size={18} color="#f59e0b" />
+            <Ionicons name="flash-outline" size={18} color={T.warning} />
             <View style={{ flex: 1 }}>
-              <TText style={[s.puntualBtnText, { color: '#f59e0b' }]}>Crear servicio puntual</TText>
+              <TText style={[s.puntualBtnText, { color: T.warning }]}>Crear servicio puntual</TText>
               <TText style={[s.puntualBtnSub, { color: c.textTertiary }]}>Para casos especiales cuando el jefe no está</TText>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#f59e0b" />
+            <Ionicons name="chevron-forward" size={16} color={T.warning} />
           </TouchableOpacity>
         </Section>
 
@@ -566,40 +567,40 @@ export default function NuevaCitaScreen() {
         <Section title="Hora de inicio">
           <View style={[s.horaCard, { backgroundColor: c.surface, borderColor: c.border }]}>
             <View style={s.fechaRow}>
-              <TouchableOpacity style={[s.horaBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={() => cambiarDia(-1)}>
+              <TouchableOpacity style={[s.horaBtn, { backgroundColor: c.bgTertiary }]} onPress={() => cambiarDia(-1)}>
                 <Ionicons name="remove" size={18} color={c.text} />
               </TouchableOpacity>
               <TText style={[s.horaFecha, { color: c.textSecondary }]}>
                 {format(inicio, "EEEE d 'de' MMMM", { locale: es })}
               </TText>
-              <TouchableOpacity style={[s.horaBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={() => cambiarDia(1)}>
+              <TouchableOpacity style={[s.horaBtn, { backgroundColor: c.bgTertiary }]} onPress={() => cambiarDia(1)}>
                 <Ionicons name="add" size={18} color={c.text} />
               </TouchableOpacity>
             </View>
             <View style={s.horaRow}>
               {/* Horas */}
-              <TouchableOpacity style={[s.horaBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={() => cambiarHora(-1, 0)}>
+              <TouchableOpacity style={[s.horaBtn, { backgroundColor: c.bgTertiary }]} onPress={() => cambiarHora(-1, 0)}>
                 <Ionicons name="remove" size={18} color={c.text} />
               </TouchableOpacity>
-              <View style={[s.horaNum, { backgroundColor: '#D83A0022', borderColor: '#D83A0033' }]}>
+              <View style={[s.horaNum, { backgroundColor: alfa(T.primary, 0.13), borderColor: alfa(T.primary, 0.2) }]}>
                 <TText style={s.horaNumText}>{String(inicio.getHours()).padStart(2, '0')}</TText>
                 <TText style={s.horaNumLabel}>h</TText>
               </View>
-              <TouchableOpacity style={[s.horaBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={() => cambiarHora(1, 0)}>
+              <TouchableOpacity style={[s.horaBtn, { backgroundColor: c.bgTertiary }]} onPress={() => cambiarHora(1, 0)}>
                 <Ionicons name="add" size={18} color={c.text} />
               </TouchableOpacity>
 
               <TText style={[s.horaSep, { color: c.textTertiary }]}>:</TText>
 
               {/* Minutos */}
-              <TouchableOpacity style={[s.horaBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={() => cambiarHora(0, -1)}>
+              <TouchableOpacity style={[s.horaBtn, { backgroundColor: c.bgTertiary }]} onPress={() => cambiarHora(0, -1)}>
                 <Ionicons name="remove" size={18} color={c.text} />
               </TouchableOpacity>
-              <View style={[s.horaNum, { backgroundColor: '#D83A0022', borderColor: '#D83A0033' }]}>
+              <View style={[s.horaNum, { backgroundColor: alfa(T.primary, 0.13), borderColor: alfa(T.primary, 0.2) }]}>
                 <TText style={s.horaNumText}>{String(inicio.getMinutes()).padStart(2, '0')}</TText>
                 <TText style={s.horaNumLabel}>min</TText>
               </View>
-              <TouchableOpacity style={[s.horaBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={() => cambiarHora(0, 1)}>
+              <TouchableOpacity style={[s.horaBtn, { backgroundColor: c.bgTertiary }]} onPress={() => cambiarHora(0, 1)}>
                 <Ionicons name="add" size={18} color={c.text} />
               </TouchableOpacity>
             </View>
@@ -641,8 +642,8 @@ export default function NuevaCitaScreen() {
 
         {/* RN-AG-071: hint aprovecha reposo */}
         {citaHostReposo && (
-          <View style={[s.reposaHint, { backgroundColor: 'rgba(245,158,11,0.10)', borderColor: 'rgba(245,158,11,0.35)' }]}>
-            <Ionicons name="flash-outline" size={14} color="#f59e0b" />
+          <View style={[s.reposaHint, { backgroundColor: alfa(T.warning, 0.1), borderColor: alfa(T.warning, 0.35) }]}>
+            <Ionicons name="flash-outline" size={14} color={T.warning} />
             <TText style={s.reposaHintText}>Este horario aprovecha el tiempo de reposo de una cita existente</TText>
           </View>
         )}
@@ -666,16 +667,16 @@ export default function NuevaCitaScreen() {
           </View>
 
           <TouchableOpacity
-            style={[s.clienteRow, { borderColor: !clienteSeleccionado ? '#D83A00' : c.border, backgroundColor: !clienteSeleccionado ? '#D83A0022' : c.surface }]}
+            style={[s.clienteRow, { borderColor: !clienteSeleccionado ? T.primary : c.border, backgroundColor: !clienteSeleccionado ? alfa(T.primary, 0.13) : c.surface }]}
             onPress={() => { setClienteSeleccionado(''); setClienteSearch(''); }}
           >
-            <View style={[s.clienteAvatar, { backgroundColor: isDark ? '#334155' : '#e2e8f0' }]}>
+            <View style={[s.clienteAvatar, { backgroundColor: c.bgTertiary }]}>
               <Ionicons name="person-outline" size={16} color={c.textTertiary} />
             </View>
-            <TText style={[s.clienteNombre, { color: !clienteSeleccionado ? '#D83A00' : c.textSecondary }]}>
+            <TText style={[s.clienteNombre, { color: !clienteSeleccionado ? T.primary : c.textSecondary }]}>
               Sin cliente asignado
             </TText>
-            {!clienteSeleccionado && <Ionicons name="checkmark-circle" size={18} color="#D83A00" style={{ marginLeft: 'auto' as any }} />}
+            {!clienteSeleccionado && <Ionicons name="checkmark-circle" size={18} color={T.primary} style={{ marginLeft: 'auto' as any }} />}
           </TouchableOpacity>
 
           {clientesFiltrados.map((cl) => {
@@ -683,19 +684,19 @@ export default function NuevaCitaScreen() {
             return (
               <TouchableOpacity
                 key={cl.id}
-                style={[s.clienteRow, { borderColor: sel ? '#D83A00' : c.border, backgroundColor: sel ? '#D83A0022' : c.surface }]}
+                style={[s.clienteRow, { borderColor: sel ? T.primary : c.border, backgroundColor: sel ? alfa(T.primary, 0.13) : c.surface }]}
                 onPress={() => { setClienteSeleccionado(cl.id); setClienteSearch(''); }}
               >
-                <View style={[s.clienteAvatar, { backgroundColor: sel ? '#D83A0033' : (isDark ? '#334155' : '#e2e8f0') }]}>
-                  <TText style={{ fontSize: 13, fontWeight: fontWeight.bold, color: sel ? '#D83A00' : c.textSecondary }}>
+                <View style={[s.clienteAvatar, { backgroundColor: sel ? alfa(T.primary, 0.2) : (c.bgTertiary) }]}>
+                  <TText style={{ fontSize: 13, fontWeight: fontWeight.bold, color: sel ? T.primary : c.textSecondary }}>
                     {cl.nombre.charAt(0).toUpperCase()}
                   </TText>
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <TText style={[s.clienteNombre, { color: sel ? '#D83A00' : c.text }]} numberOfLines={1}>{cl.nombre}</TText>
+                  <TText style={[s.clienteNombre, { color: sel ? T.primary : c.text }]} numberOfLines={1}>{cl.nombre}</TText>
                   {cl.telefono && <TText style={[s.clienteTel, { color: c.textTertiary }]}>{cl.telefono}</TText>}
                 </View>
-                {sel && <Ionicons name="checkmark-circle" size={18} color="#D83A00" />}
+                {sel && <Ionicons name="checkmark-circle" size={18} color={T.primary} />}
               </TouchableOpacity>
             );
           })}
@@ -717,17 +718,17 @@ export default function NuevaCitaScreen() {
               alignItems: 'flex-start',
               gap: spacing.sm,
               padding: spacing.md,
-              backgroundColor: 'rgba(239,68,68,0.10)',
-              borderColor: 'rgba(239,68,68,0.40)',
+              backgroundColor: alfa(T.danger, 0.1),
+              borderColor: alfa(T.danger, 0.4),
               borderWidth: 1,
               borderRadius: radius.md,
             }}>
-              <Ionicons name="alert-circle" size={18} color="#ef4444" style={{ marginTop: 1 }} />
+              <Ionicons name="alert-circle" size={18} color={T.danger} style={{ marginTop: 1 }} />
               <View style={{ flex: 1 }}>
-                <TText style={{ color: '#ef4444', fontWeight: fontWeight.bold, fontSize: fontSize.sm, marginBottom: 2 }}>
+                <TText style={{ color: T.danger, fontWeight: fontWeight.bold, fontSize: fontSize.sm, marginBottom: 2 }}>
                   Alergias registradas
                 </TText>
-                <TText style={{ color: '#ef4444', fontSize: fontSize.sm, lineHeight: 18 }}>
+                <TText style={{ color: T.danger, fontSize: fontSize.sm, lineHeight: 18 }}>
                   {alergiasTexto}
                 </TText>
               </View>
@@ -764,7 +765,7 @@ export default function NuevaCitaScreen() {
             onPress={() => setShowFormula(v => !v)}
             style={[s.formulaToggle, { backgroundColor: c.surface, borderColor: c.border }]}
           >
-            <Ionicons name="color-palette-outline" size={18} color={'#B53000'} />
+            <Ionicons name="color-palette-outline" size={18} color={T.primaryHi} />
             <View style={{ flex: 1 }}>
               <TText style={[s.formulaToggleTitle, { color: c.text }]}>Formula de color / quimica</TText>
               <TText style={[s.formulaToggleSub, { color: c.textTertiary }]}>
@@ -789,13 +790,13 @@ export default function NuevaCitaScreen() {
       <View style={[s.footer, { borderTopColor: c.border, backgroundColor: c.bg }]}>
         {errMsg ? (
           <View style={s.errBanner}>
-            <Ionicons name="alert-circle-outline" size={16} color="#ef4444" />
+            <Ionicons name="alert-circle-outline" size={16} color={T.danger} />
             <TText style={s.errText}>{errMsg}</TText>
           </View>
         ) : null}
         <TouchableOpacity style={[s.btnGuardar, guardando && { opacity: 0.6 }]} onPress={() => guardar()} disabled={guardando}>
           {guardando
-            ? <ActivityIndicator color="#fff" size="small" />
+            ? <ActivityIndicator color={T.onPrimary} size="small" />
             : <TText style={s.btnGuardarText}>Crear cita</TText>}
         </TouchableOpacity>
       </View>
@@ -846,9 +847,9 @@ export default function NuevaCitaScreen() {
                     />
                   </View>
                 </View>
-                <View style={[s.puntualInfo, { backgroundColor: 'rgba(245,158,11,0.10)', borderColor: 'rgba(245,158,11,0.35)' }]}>
-                  <Ionicons name="information-circle-outline" size={14} color="#f59e0b" />
-                  <TText style={{ color: '#f59e0b', fontSize: fontSize.xs, flex: 1 }}>
+                <View style={[s.puntualInfo, { backgroundColor: alfa(T.warning, 0.1), borderColor: alfa(T.warning, 0.35) }]}>
+                  <Ionicons name="information-circle-outline" size={14} color={T.warning} />
+                  <TText style={{ color: T.warning, fontSize: fontSize.xs, flex: 1 }}>
                     Servicio rápido para casos especiales. Se guardará en tu catálogo como "servicio puntual".
                   </TText>
                 </View>
@@ -861,12 +862,12 @@ export default function NuevaCitaScreen() {
                   <TText style={[s.puntualBtnCancelText, { color: c.text }]}>Cancelar</TText>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[s.puntualBtnSave, { backgroundColor: '#D83A00' }]}
+                  style={[s.puntualBtnSave, { backgroundColor: T.primary }]}
                   onPress={crearServicioPuntual}
                   disabled={guardandoPuntual}
                 >
                   {guardandoPuntual
-                    ? <ActivityIndicator color="#fff" size="small" />
+                    ? <ActivityIndicator color={T.onPrimary} size="small" />
                     : <TText style={s.puntualBtnSaveText}>Crear y seleccionar</TText>}
                 </TouchableOpacity>
               </View>
@@ -908,11 +909,11 @@ function DuracionRow({ label, value, onMinus, onPlus, c, isDark }: {
     <View style={s.duracionRow}>
       <TText style={[s.duracionLabel, { color: c.textSecondary }]}>{label}</TText>
       <View style={s.duracionControl}>
-        <TouchableOpacity style={[s.durBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={onMinus}>
+        <TouchableOpacity style={[s.durBtn, { backgroundColor: c.bgTertiary }]} onPress={onMinus}>
           <Ionicons name="remove" size={14} color={c.text} />
         </TouchableOpacity>
         <TText style={[s.durValue, { color: c.text }]}>{value} min</TText>
-        <TouchableOpacity style={[s.durBtn, { backgroundColor: isDark ? '#334155' : c.bgTertiary }]} onPress={onPlus}>
+        <TouchableOpacity style={[s.durBtn, { backgroundColor: c.bgTertiary }]} onPress={onPlus}>
           <Ionicons name="add" size={14} color={c.text} />
         </TouchableOpacity>
       </View>
@@ -925,7 +926,7 @@ function Section({ title, children, required }: { title: string; children: React
   return (
     <View style={{ gap: spacing.sm }}>
       <TText style={{ color: c.textSecondary, fontSize: fontSize.sm, fontWeight: fontWeight.medium }}>
-        {title}{required && <TText style={{ color: '#ef4444' }}> *</TText>}
+        {title}{required && <TText style={{ color: T.danger }}> *</TText>}
       </TText>
       {children}
     </View>
@@ -996,12 +997,12 @@ const s = StyleSheet.create({
   horaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   horaBtn: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   horaNum: { flexDirection: 'row', alignItems: 'baseline', gap: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, minWidth: 50, justifyContent: 'center' },
-  horaNumText: { fontSize: 18, fontWeight: fontWeight.bold, color: '#D83A00' },
-  horaNumLabel: { fontSize: 10, color: '#D83A00', fontWeight: fontWeight.medium },
+  horaNumText: { fontSize: 18, fontWeight: fontWeight.bold, color: T.primary },
+  horaNumLabel: { fontSize: 10, color: T.primary, fontWeight: fontWeight.medium },
   horaSep: { fontSize: 18, fontWeight: fontWeight.bold, marginHorizontal: 1 },
   horaFin: { fontSize: fontSize.xs },
   reposaHint: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, marginTop: spacing.xs },
-  reposaHintText: { fontSize: fontSize.xs, color: '#f59e0b', flex: 1 },
+  reposaHintText: { fontSize: fontSize.xs, color: T.warning, flex: 1 },
 
   duracionBox: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm, gap: spacing.sm },
   duracionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -1020,17 +1021,17 @@ const s = StyleSheet.create({
   noResults: { fontSize: fontSize.sm, textAlign: 'center', paddingVertical: spacing.md },
 
   footer: { padding: spacing.lg, borderTopWidth: 1, gap: spacing.sm },
-  errBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ef444415', borderRadius: radius.md, padding: spacing.sm },
-  errText: { color: '#ef4444', fontSize: fontSize.sm, flex: 1 },
-  btnGuardar: { backgroundColor: '#D83A00', borderRadius: radius.md, padding: 16, alignItems: 'center' },
-  btnGuardarText: { color: '#fff', fontSize: fontSize.md, fontWeight: fontWeight.bold },
+  errBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: alfa(T.danger, 0.08), borderRadius: radius.md, padding: spacing.sm },
+  errText: { color: T.danger, fontSize: fontSize.sm, flex: 1 },
+  btnGuardar: { backgroundColor: T.primary, borderRadius: radius.md, padding: 16, alignItems: 'center' },
+  btnGuardarText: { color: T.onPrimary, fontSize: fontSize.md, fontWeight: fontWeight.bold },
 
   formulaToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: 1 },
   formulaToggleTitle: { fontSize: fontSize.md, fontWeight: fontWeight.semibold },
   formulaToggleSub: { fontSize: fontSize.xs, marginTop: 2 },
   formulaBox: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, gap: spacing.md },
 
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' },
+  overlay: { flex: 1, backgroundColor: T.overlayHi, justifyContent: 'center', alignItems: 'center' },
   panel: { width: 500, maxHeight: '90%' as any, borderRadius: 20, overflow: 'hidden' },
   panelHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md, borderBottomWidth: 1 },
   panelTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold },
@@ -1040,7 +1041,7 @@ const s = StyleSheet.create({
   puntualBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, marginTop: spacing.sm },
   puntualBtnText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   puntualBtnSub: { fontSize: fontSize.xs, marginTop: 1 },
-  puntualOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.lg },
+  puntualOverlay: { flex: 1, backgroundColor: T.overlayHi, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.lg },
   puntualPanel: { width: '100%', maxWidth: 400, borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   puntualHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md, borderBottomWidth: 1 },
   puntualTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold },
@@ -1051,5 +1052,5 @@ const s = StyleSheet.create({
   puntualBtnCancel: { flex: 1, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, alignItems: 'center' },
   puntualBtnCancelText: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   puntualBtnSave: { flex: 1, paddingVertical: 12, borderRadius: radius.md, alignItems: 'center' },
-  puntualBtnSaveText: { color: '#fff', fontSize: fontSize.sm, fontWeight: fontWeight.bold },
+  puntualBtnSaveText: { color: T.onPrimary, fontSize: fontSize.sm, fontWeight: fontWeight.bold },
 });

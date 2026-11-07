@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { Section, Btn, SettingsIcon } from '@/components/ui/SettingsAtoms';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { extractDocumentContent } from '@/lib/documentExtractor';
 import { CATEGORY_COLOR_TOKENS } from '@/lib/categoryColors';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
@@ -256,7 +256,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
           email: p.email || null,
           telefono: p.telefono ? String(p.telefono).replace(/\D/g, '') : null,
           activo: true,
-          color: '#D83A00',
+          color: T.primary,
         });
         if (profErr) errores.push(`Profesional ${p.nombre}: ${profErr.message}`);
         else creadas++;
@@ -414,7 +414,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
       >
 
         {error && (
-          <div style={{ padding: '12px 16px', borderRadius: 8, background: 'rgba(215,0,21,0.10)', color: '#D70015', fontSize: 13, marginBottom: 16, border: '1px solid rgba(215,0,21,0.25)' }}>
+          <div style={{ padding: '12px 16px', borderRadius: 8, background: alfa(T.danger, 0.1), color: T.danger, fontSize: 13, marginBottom: 16, border: `1px solid ${alfa(T.danger, 0.25)}` }}>
             {error}
           </div>
         )}
@@ -506,7 +506,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                 {(data.avisos?.length ?? 0) > 0 && (
                   <ul style={{ margin: data.resumen ? '10px 0 0' : 0, paddingLeft: 18 }}>
                     {data.avisos!.map((aviso, i) => (
-                      <li key={i} style={{ fontSize: 12.5, color: T.warning ?? '#b26a00', lineHeight: 1.5, marginBottom: 3 }}>
+                      <li key={i} style={{ fontSize: 12.5, color: T.warning, lineHeight: 1.5, marginBottom: 3 }}>
                         {aviso}
                       </li>
                     ))}
@@ -588,7 +588,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Categoría"
                         style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('servicios', s.idTemp!)} style={{ background: 'none', border: 'none', color: '#D70015', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('servicios', s.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -635,7 +635,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Email"
                         style={{ flex: 1.5, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('clientes', c.idTemp!)} style={{ background: 'none', border: 'none', color: '#D70015', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('clientes', c.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -675,7 +675,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Puesto (ej. Barbero)"
                         style={{ flex: 1.5, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('profesionales', p.idTemp!)} style={{ background: 'none', border: 'none', color: '#D70015', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('profesionales', p.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -727,7 +727,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Servicio"
                         style={{ flex: 1.5, padding: '6px 8px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 12 }}
                       />
-                      <button onClick={() => deleteItem('citas', ct.idTemp!)} style={{ background: 'none', border: 'none', color: '#D70015', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('citas', ct.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -774,7 +774,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Coste €"
                         style={{ width: 80, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('lineas', l.idTemp!)} style={{ background: 'none', border: 'none', color: '#D70015', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('lineas', l.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -792,12 +792,12 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 16 }}>
-              <div style={{ padding: 18, borderRadius: 12, background: 'rgba(30,127,79,0.10)', border: '1px solid rgba(30,127,79,0.3)', textAlign: 'center' }}>
-                <div style={{ fontSize: 32, fontWeight: 800, color: '#1E7F4F' }}>{state.resultado.creadas}</div>
+              <div style={{ padding: 18, borderRadius: 12, background: alfa(T.success, 0.1), border: `1px solid ${alfa(T.success, 0.3)}`, textAlign: 'center' }}>
+                <div style={{ fontSize: 32, fontWeight: 800, color: T.success }}>{state.resultado.creadas}</div>
                 <div style={{ fontSize: 13, color: T.textSec, marginTop: 4, fontWeight: 600 }}>Elementos importados con éxito</div>
               </div>
-              <div style={{ padding: 18, borderRadius: 12, background: state.resultado.errores.length > 0 ? 'rgba(215,0,21,0.10)' : 'rgba(0,0,0,0.03)', border: `1px solid ${state.resultado.errores.length > 0 ? 'rgba(215,0,21,0.3)' : T.border}`, textAlign: 'center' }}>
-                <div style={{ fontSize: 32, fontWeight: 800, color: state.resultado.errores.length > 0 ? '#D70015' : T.textSec }}>{state.resultado.errores.length}</div>
+              <div style={{ padding: 18, borderRadius: 12, background: state.resultado.errores.length > 0 ? alfa(T.danger, 0.1) : T.bgCardHi, border: `1px solid ${state.resultado.errores.length > 0 ? alfa(T.danger, 0.3) : T.border}`, textAlign: 'center' }}>
+                <div style={{ fontSize: 32, fontWeight: 800, color: state.resultado.errores.length > 0 ? T.danger : T.textSec }}>{state.resultado.errores.length}</div>
                 <div style={{ fontSize: 13, color: T.textSec, marginTop: 4, fontWeight: 600 }}>Incidencias</div>
               </div>
             </div>
@@ -806,7 +806,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
               <div style={{ background: T.bgCard, borderRadius: 10, padding: 16, marginBottom: 16, border: `1px solid ${T.border}` }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: T.textTertiary, marginBottom: 8 }}>Detalles:</div>
                 {state.resultado.errores.map((err, i) => (
-                  <div key={i} style={{ fontSize: 12, color: '#D70015', marginBottom: 4 }}>• {err}</div>
+                  <div key={i} style={{ fontSize: 12, color: T.danger, marginBottom: 4 }}>• {err}</div>
                 ))}
               </div>
             )}

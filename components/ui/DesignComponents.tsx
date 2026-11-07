@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput, ActivityIndicator } from 'react-native';
 import { TText } from '@/components/ui/TText';
 import { Ionicons } from '@expo/vector-icons';
-import { DESIGN_TOKENS, STATUS_META } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS, STATUS_META } from '@/lib/designTokens';
 import { pickLoadingTip, LOADER_STUCK_MESSAGE, LOADER_STUCK_TIMEOUT_MS } from '@/lib/loadingTips';
 
 const tokens = DESIGN_TOKENS;
@@ -41,18 +41,18 @@ export function Btn({
   const variants: any = {
     primary: {
       bg: tokens.primary,
-      text: '#fff',
-      border: `1px solid rgba(255,255,255,0.12)`,
+      text: tokens.onPrimary,
+      border: tokens.primary,
     },
     ghost: {
       bg: tokens.bgCard,
       text: tokens.text,
-      border: `1px solid ${tokens.border}`,
+      border: tokens.border,
     },
     danger: {
       bg: 'transparent',
       text: tokens.danger,
-      border: `1px solid ${tokens.danger}55`,
+      border: alfa(tokens.danger, 0.33),
     },
   };
   const v = variants[variant];
@@ -361,7 +361,7 @@ export function PageLoader({ message = 'Cargando...', showTip = true }: { messag
           height: 22,
           marginBottom: 8,
           borderRadius: '50%',
-          border: '2px solid rgba(0,0,0,.1)',
+          border: `2px solid ${tokens.border}`,
           borderTopColor: tokens.text,
           animation: 'mechaRueda .8s linear infinite',
         }}

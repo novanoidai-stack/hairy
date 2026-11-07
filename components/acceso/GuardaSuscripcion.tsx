@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Platform, Linking } from 'rea
 import { useSegments, useRouter } from 'expo-router';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { getUserProfile, isStaff } from '@/lib/auth';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { Ionicons } from '@expo/vector-icons';
 
 import { tieneAcceso } from '@/lib/planes';
@@ -109,12 +109,12 @@ export function GuardaSuscripcion() {
       <View style={s.lockOverlay}>
         <View style={s.lockCard}>
           <View style={s.lockIconWrap}>
-            <Ionicons name="time" size={40} color="#D83A00" />
+            <Ionicons name="time" size={40} color={T.primary} />
           </View>
 
           <Text style={s.lockTitle}>Tu periodo de prueba de 30 días ha finalizado</Text>
           <Text style={s.lockSubtitle}>
-            Esperamos que hayas disfrutado de Mecha OS con el <Text style={{ fontWeight: '800', color: '#D83A00' }}>Plan Estudio completo</Text>. Para continuar gestionando tu salón y desbloquear tus datos, elige tu plan:
+            Esperamos que hayas disfrutado de Mecha OS con el <Text style={{ fontWeight: '800', color: T.primary }}>Plan Estudio completo</Text>. Para continuar gestionando tu salón y desbloquear tus datos, elige tu plan:
           </Text>
 
           {/* Comparativa rápida de planes */}
@@ -155,7 +155,7 @@ export function GuardaSuscripcion() {
               }
               }}
             >
-              <Ionicons name="logo-whatsapp" size={18} color="#fff" style={{ marginRight: 8 }} />
+              <Ionicons name="logo-whatsapp" size={18} color={T.onPrimary} style={{ marginRight: 8 }} />
               <Text style={s.btnPrimaryTx}>Activar suscripción por WhatsApp</Text>
             </TouchableOpacity>
 
@@ -195,7 +195,7 @@ export function GuardaSuscripcion() {
               }
               }}
             >
-              <Ionicons name="log-out-outline" size={16} color="#dc2626" style={{ marginRight: 6 }} />
+              <Ionicons name="log-out-outline" size={16} color={T.danger} style={{ marginRight: 6 }} />
               <Text style={s.btnLogoutTx}>Cerrar sesión</Text>
             </TouchableOpacity>
           </View>
@@ -308,7 +308,7 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(20, 16, 13, 0.94)',
+    backgroundColor: T.overlayFijo,
     zIndex: 999999,
     justifyContent: 'center',
     alignItems: 'center',
@@ -321,7 +321,7 @@ const s = StyleSheet.create({
     }),
   },
   lockCard: {
-    backgroundColor: '#fff',
+    backgroundColor: T.bgCard,
     maxWidth: 620,
     width: '100%',
     borderRadius: 22,
@@ -333,30 +333,30 @@ const s = StyleSheet.create({
     shadowRadius: 28,
     elevation: 20,
     borderWidth: 1,
-    borderColor: 'rgba(216,58,0,0.25)',
+    borderColor: alfa(T.primary, 0.25),
   },
   lockIconWrap: {
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#fff2eb',
+    backgroundColor: T.primarySoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#ffd5c2',
+    borderColor: alfa(T.primary, 0.25),
   },
   lockTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#1D1D1F',
+    color: T.text,
     textAlign: 'center',
     marginBottom: 10,
     letterSpacing: -0.5,
   },
   lockSubtitle: {
     fontSize: 14,
-    color: '#6e6256',
+    color: T.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 22,
@@ -373,27 +373,27 @@ const s = StyleSheet.create({
     minWidth: 230,
     padding: 16,
     borderRadius: 14,
-    backgroundColor: '#f8f5f0',
+    backgroundColor: T.bgCardHi,
     borderWidth: 1,
-    borderColor: '#e8dfd3',
+    borderColor: T.border,
     position: 'relative',
   },
   planBoxFeatured: {
-    backgroundColor: '#fff9f5',
-    borderColor: '#D83A00',
+    backgroundColor: T.primarySoft,
+    borderColor: T.primary,
     borderWidth: 1.5,
   },
   badgeEstudio: {
     position: 'absolute',
     top: -10,
     right: 12,
-    backgroundColor: '#D83A00',
+    backgroundColor: T.primary,
     paddingVertical: 2,
     paddingHorizontal: 8,
     borderRadius: 999,
   },
   badgeEstudioTx: {
-    color: '#fff',
+    color: T.onPrimary,
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -401,23 +401,23 @@ const s = StyleSheet.create({
   planBoxName: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#1D1D1F',
+    color: T.text,
     marginBottom: 4,
   },
   planBoxPrice: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#D83A00',
+    color: T.primary,
     marginBottom: 8,
   },
   planBoxSub: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#86868B',
+    color: T.textTertiary,
   },
   planBoxDesc: {
     fontSize: 12,
-    color: '#6e6256',
+    color: T.textSecondary,
     lineHeight: 16,
   },
   lockActions: {
@@ -425,7 +425,7 @@ const s = StyleSheet.create({
     gap: 10,
   },
   btnPrimary: {
-    backgroundColor: '#D83A00',
+    backgroundColor: T.primary,
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
@@ -434,14 +434,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   btnPrimaryTx: {
-    color: '#fff',
+    color: T.onPrimary,
     fontSize: 14.5,
     fontWeight: '700',
   },
   btnSecondary: {
-    backgroundColor: '#f8f5f0',
+    backgroundColor: T.bgCardHi,
     borderWidth: 1,
-    borderColor: '#e8dfd3',
+    borderColor: T.border,
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 12,
@@ -450,7 +450,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   btnSecondaryTx: {
-    color: '#1D1D1F',
+    color: T.text,
     fontSize: 13.5,
     fontWeight: '600',
   },
@@ -462,7 +462,7 @@ const s = StyleSheet.create({
     marginTop: 4,
   },
   btnLogoutTx: {
-    color: '#dc2626',
+    color: T.danger,
     fontSize: 13,
     fontWeight: '600',
   },

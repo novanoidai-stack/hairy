@@ -10,6 +10,8 @@ import { getUserProfile, can, roleOf, roleLabel, type UserProfile, type Capabili
 import { IS_DEMO_MODE } from '@/lib/supabase';
 import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { useAppLang } from '@/lib/hooks/useAppLang';
+import { useThemeMode } from '@/lib/themeContext';
+import { OPCIONES_TEMA } from '@/lib/tema';
 
 const tokens = DESIGN_TOKENS;
 
@@ -60,6 +62,7 @@ export function MobileTabBar({ state }: TabBarProps) {
   // Avisos globales: accesibles desde cualquier pagina via la hoja "Mas".
   const [avisosOpen, setAvisosOpen] = useState(false);
   const avisos = useAvisos();
+  const { mode, setMode } = useThemeMode();
 
   // Gating por rol (mismo criterio que el Sidebar de escritorio). Defensivo:
   // mientras carga (undefined) o sin sesion (null) se muestra todo.
@@ -162,7 +165,7 @@ export function MobileTabBar({ state }: TabBarProps) {
               color={moreActive || moreOpen ? tokens.primary : tokens.textTertiary}
             />
             {avisos.total > 0 && (
-              <View style={{ position: 'absolute', top: -1, right: -3, width: 7, height: 7, borderRadius: 999, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.danger : '#fb923c' }} />
+              <View style={{ position: 'absolute', top: -1, right: -3, width: 7, height: 7, borderRadius: 999, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.danger : tokens.warning }} />
             )}
           </View>
           <TText style={[s.tabLabel, { color: moreActive || moreOpen ? tokens.primary : tokens.textTertiary }]} numberOfLines={1}>
@@ -204,12 +207,33 @@ export function MobileTabBar({ state }: TabBarProps) {
             </View>
             <TText style={s.rowLabel} numberOfLines={1}>Avisos</TText>
             {avisos.total > 0 && (
-              <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.dangerSoft : 'rgba(251,146,60,0.14)' }}>
-                <TText style={{ fontSize: 11, fontWeight: '700', color: avisos.sinConfirmar.length > 0 ? tokens.danger : '#fb923c' }}>{avisos.total}</TText>
+              <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.dangerSoft : tokens.warningSoft }}>
+                <TText style={{ fontSize: 11, fontWeight: '700', color: avisos.sinConfirmar.length > 0 ? tokens.danger : tokens.warning }}>{avisos.total}</TText>
               </View>
             )}
             <Ionicons name="chevron-forward" size={18} color={tokens.textTertiary} />
           </TouchableOpacity>
+
+          {/* Lo que en escritorio esta en el menu de la persona. Solo en web: en nativo el tema aun no
+              llega a todas las pantallas. */}
+          {Platform.OS === 'web' && (
+            <View style={s.temaFila} {...({ role: 'radiogroup', 'aria-label': 'Aspecto' } as any)}>
+              {OPCIONES_TEMA.map((o) => {
+                const activo = mode === o.value;
+                return (
+                  <TouchableOpacity
+                    key={o.value}
+                    style={[s.temaOpcion, activo && s.temaOpcionActiva]}
+                    onPress={() => setMode(o.value)}
+                    activeOpacity={0.7}
+                    {...({ role: 'radio', 'aria-checked': activo } as any)}
+                  >
+                    <TText style={[s.temaTexto, activo && s.temaTextoActivo]} numberOfLines={1}>{o.label}</TText>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           <TText style={s.sheetLabel}>SECCIONES</TText>
 
@@ -284,7 +308,7 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(8,6,4,0.45)',
+    backgroundColor: tokens.overlayHi,
   },
   sheet: {
     position: 'absolute',
@@ -330,7 +354,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   accountInitial: {
-    color: '#fff',
+    color: tokens.onPrimary,
     fontWeight: '700',
     fontSize: 14,
   },
@@ -343,6 +367,33 @@ const s = StyleSheet.create({
     fontSize: tokens.fontSize.xs,
     color: tokens.textTertiary,
     marginTop: 2,
+  },
+  temaFila: {
+    flexDirection: 'row',
+    gap: 1,
+    padding: 2,
+    marginTop: tokens.spacing.sm,
+    borderRadius: 12,
+    backgroundColor: tokens.bgCardHi,
+  },
+  temaOpcion: {
+    flex: 1,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
+  temaOpcionActiva: {
+    backgroundColor: tokens.bgElevated,
+  },
+  temaTexto: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: tokens.textSecondary,
+  },
+  temaTextoActivo: {
+    fontWeight: '600',
+    color: tokens.text,
   },
   sheetLabel: {
     fontSize: 10,
@@ -369,12 +420,12 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: tokens.radius.lg,
-    backgroundColor: 'rgba(0,0,0,0.05)',
+    backgroundColor: tokens.bgCardHi,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowIconActive: {
-    backgroundColor: 'rgba(216,58,0,0.14)',
+    backgroundColor: tokens.primarySoft,
   },
   rowLabel: {
     flex: 1,

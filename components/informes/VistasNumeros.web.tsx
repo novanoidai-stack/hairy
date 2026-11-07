@@ -8,6 +8,7 @@ import { BarrasLista, GraficaColumnas, GraficaLinea, MapaCalor, type PuntoLinea 
 import { Barra, Boton, Cifra, Cifras, Delta, Enlace, Fila, Lista, Pliegue, Seccion, Vacio } from '@/components/numeros/kit.web';
 import { contar, formatEUR, formatNumero, formatPct } from '@/lib/dinero';
 import { etiquetaCategoria } from '@/lib/gastos';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { METODO_LABEL } from '@/lib/caja/resumenDia';
 import {
   descomponerIngresos, etiquetaCanal, mayoresCambios, variacion,
@@ -419,7 +420,7 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
                     <td style={{ whiteSpace: 'nowrap' }}>{format(c.mes, 'MMM yyyy', { locale: es })}</td>
                     <td className="n-derecha">{c.tamano || '—'}</td>
                     {c.retencion.map((r, i) => (
-                      <td key={i} className="n-derecha" style={r != null ? { background: `rgba(29,29,31,${(r / 100) * 0.7})`, color: r > 55 ? '#fff' : undefined } : undefined}>
+                      <td key={i} className="n-derecha" style={r != null ? { background: alfa(DESIGN_TOKENS.text, (r / 100) * 0.7), color: r > 55 ? DESIGN_TOKENS.onText : undefined } : undefined}>
                         {r == null ? '·' : formatPct(r)}
                       </td>
                     ))}

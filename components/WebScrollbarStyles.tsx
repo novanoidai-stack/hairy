@@ -23,9 +23,9 @@ export function WebScrollbarStyles() {
       }
       ::-webkit-scrollbar { width: 5px; height: 5px; }
       ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: rgba(216,58,0,0.32); border-radius: 999px; }
-      ::-webkit-scrollbar-thumb:hover { background: rgba(216,58,0,0.55); }
-      * { scrollbar-width: thin; scrollbar-color: rgba(216,58,0,0.32) transparent; }
+      ::-webkit-scrollbar-thumb { background: rgb(var(--m-acento-rgb) / .32); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgb(var(--m-acento-rgb) / .55); }
+      * { scrollbar-width: thin; scrollbar-color: rgb(var(--m-acento-rgb) / .32) transparent; }
       input, textarea { background: transparent !important; outline: none; }
     `;
     document.head.appendChild(style);

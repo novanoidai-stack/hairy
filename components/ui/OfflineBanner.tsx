@@ -28,7 +28,7 @@ export function OfflineBanner() {
       role="status"
       style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999,
-        background: T.warning, color: '#1D1D1F', fontSize: 12.5, fontWeight: 700,
+        background: T.warning, color: T.onStatus, fontSize: 12.5, fontWeight: 700,
         textAlign: 'center', padding: '7px 12px',
       }}
     >

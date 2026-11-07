@@ -16,7 +16,7 @@ if (typeof document !== 'undefined' && !document.getElementById('hoja-categorias
     .aj-muestra { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 2px transparent; }
     .aj-muestra[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--m-fondo), 0 0 0 4px var(--m-tinta); }
     .aj-icono-cat { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--m-superficie); color: var(--m-tinta-2); cursor: pointer; }
-    .aj-icono-cat[aria-pressed="true"] { background: var(--m-tinta); color: #fff; }
+    .aj-icono-cat[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-sobre-tinta); }
     .aj-cat-rotulo { margin: 16px 0 8px; font-size: 13px; color: var(--m-tinta-2); }
   `;
   document.head.appendChild(style);

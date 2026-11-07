@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'expo-router';
-import { DESIGN_TOKENS as T } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import ChispaMascota from '@/components/chispa/ChispaMascota.web';
 import {
@@ -60,7 +60,7 @@ export function AvisosBell({ collapsed, mode = 'sidebar', children }: Props) {
   };
 
   const hayUrgente = items.some((i) => i.urgencia === 'urgente' || i.urgencia === 'alta');
-  const dotColor = hayUrgente ? T.danger : '#fb923c';
+  const dotColor = hayUrgente ? T.danger : T.warning;
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   // Categorias presentes (para los chips) y conteos por categoria.
@@ -71,7 +71,7 @@ export function AvisosBell({ collapsed, mode = 'sidebar', children }: Props) {
   const btnWidth = mode === 'header' ? 32 : (collapsed ? 32 : 26);
   const btnHeight = mode === 'header' ? 32 : (collapsed ? 32 : 26);
   const btnBackground = open ? T.primarySoft : (mode === 'header' ? T.bgCard : T.bgCardHi);
-  const btnBorder = `1px solid ${open ? 'rgba(216,58,0,0.30)' : T.border}`;
+  const btnBorder = `1px solid ${open ? alfa(T.primary, 0.3) : T.border}`;
   const btnColor = open ? T.primaryHi : (mode === 'header' ? T.textSec : T.textTertiary);
 
   const dropdownStyle: React.CSSProperties = mode === 'header'
@@ -120,7 +120,7 @@ export function AvisosBell({ collapsed, mode = 'sidebar', children }: Props) {
                   Avisos
                 </span>
                 {avisos.total > 0 && (
-                  <span style={{ fontSize: 11, fontWeight: 700, color: hayUrgente ? T.danger : '#fb923c', background: hayUrgente ? T.dangerSoft : 'rgba(251,146,60,0.14)', borderRadius: 999, padding: '2px 8px' }}>{avisos.total}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: hayUrgente ? T.danger : T.warning, background: hayUrgente ? T.dangerSoft : T.warningSoft, borderRadius: 999, padding: '2px 8px' }}>{avisos.total}</span>
                 )}
               </div>
               {children}
@@ -173,7 +173,7 @@ function Chip({ label, count, active, onClick }: { label: string; count: number;
         fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
         padding: '4px 9px', borderRadius: 999,
         background: active ? T.primarySoft : T.bgCard,
-        border: `1px solid ${active ? 'rgba(216,58,0,0.35)' : T.border}`,
+        border: `1px solid ${active ? alfa(T.primary, 0.35) : T.border}`,
         color: active ? T.primaryHi : T.textSec,
       }}
     >
@@ -215,7 +215,7 @@ function FilaAviso({ item, onOpen, onOpenSubItem, onResolver, onDescartar }: {
             borderRadius: 10, padding: '6px 8px', display: 'flex', alignItems: 'center', gap: 6,
           }}
         >
-          <span style={{ flexShrink: 0, display: 'grid', placeItems: 'center', width: 26, height: 26, borderRadius: 8, background: `${meta.tint}14` }}>
+          <span style={{ flexShrink: 0, display: 'grid', placeItems: 'center', width: 26, height: 26, borderRadius: 8, background: alfa(meta.tint, 0.08) }}>
             <IconoCategoria cat={item.categoria} size={14} color={meta.tint} />
           </span>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, flex: 1 }}>

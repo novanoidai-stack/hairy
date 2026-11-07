@@ -2,6 +2,7 @@
 // (web + nativo). La generación de PDF vive aparte en `presupuestoPdf` (solo web).
 import { supabase } from './supabase';
 import { reportarError } from './reportarError';
+import { alfa, DESIGN_TOKENS } from './designTokens';
 import { aCentimos, formatEUR } from './dinero';
 
 export type PresupuestoEstado =
@@ -51,12 +52,12 @@ export interface Concepto {
 
 // Metadatos de estado para pintar chips de forma consistente con la marca.
 export const ESTADO_META: Record<PresupuestoEstado, { label: string; color: string; bg: string }> = {
-  borrador: { label: 'Borrador', color: '#6E6E73', bg: 'rgba(115,102,88,0.12)' },
-  enviado: { label: 'Enviado', color: '#B25000', bg: 'rgba(178,80,0,0.14)' },
-  aceptado: { label: 'Aceptado', color: '#1E7F4F', bg: 'rgba(30,127,79,0.14)' },
-  rechazado: { label: 'Rechazado', color: '#D70015', bg: 'rgba(215,0,21,0.12)' },
-  caducado: { label: 'Caducado', color: '#86868B', bg: 'rgba(138,125,112,0.12)' },
-  cobrado: { label: 'Cobrado', color: '#D83A00', bg: 'rgba(216,58,0,0.12)' },
+  borrador: { label: 'Borrador', color: DESIGN_TOKENS.textSecondary, bg: alfa(DESIGN_TOKENS.textSecondary, 0.12) },
+  enviado: { label: 'Enviado', color: DESIGN_TOKENS.warning, bg: alfa(DESIGN_TOKENS.warning, 0.14) },
+  aceptado: { label: 'Aceptado', color: DESIGN_TOKENS.success, bg: DESIGN_TOKENS.successSoft },
+  rechazado: { label: 'Rechazado', color: DESIGN_TOKENS.danger, bg: alfa(DESIGN_TOKENS.danger, 0.12) },
+  caducado: { label: 'Caducado', color: DESIGN_TOKENS.textTertiary, bg: alfa(DESIGN_TOKENS.textSecondary, 0.12) },
+  cobrado: { label: 'Cobrado', color: DESIGN_TOKENS.primary, bg: DESIGN_TOKENS.primarySoft },
 };
 
 // ── Dinero (siempre en céntimos internamente) ──

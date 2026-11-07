@@ -1,7 +1,7 @@
 // El mes. Si de un dia solo se quiere saber si esta lleno, lo dice una barra, y la barra
 // mide lo que de verdad se ha ocupado de lo que el equipo puede trabajar ese dia.
 import { useMemo } from "react";
-import { DESIGN_TOKENS as TOKENS } from "@/lib/designTokens";
+import { alfa, DESIGN_TOKENS as TOKENS } from "@/lib/designTokens";
 import { metaEstadoCita } from "@/lib/citasEstadoUi";
 import { pasaFiltros, type FiltrosAgenda } from "@/lib/agenda/filtros";
 import { celdasDeMes, letrasDeSemana, mismoDia } from "@/lib/agenda/tiempo";
@@ -160,7 +160,7 @@ export function ClienteHistorialModal({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "rgba(0,0,0,0.6)",
+        background: TOKENS.overlayHi,
         backdropFilter: "blur(4px)",
       }}
       onClick={onClose}
@@ -241,7 +241,7 @@ export function ClienteHistorialModal({
           <div
             style={{
               padding: "6px 12px",
-              background: "rgba(216,58,0,0.08)",
+              background: alfa(TOKENS.primary, 0.08),
               borderRadius: 8,
               fontSize: 11,
               color: TOKENS.primaryHi,
@@ -254,10 +254,10 @@ export function ClienteHistorialModal({
           <div
             style={{
               padding: "6px 12px",
-              background: "rgba(215,0,21,0.08)",
+              background: alfa(TOKENS.danger, 0.08),
               borderRadius: 8,
               fontSize: 11,
-              color: "#D70015",
+              color: TOKENS.danger,
               fontWeight: 600,
             }}
           >
@@ -273,10 +273,10 @@ export function ClienteHistorialModal({
             <div
               style={{
                 padding: "6px 12px",
-                background: "rgba(245,158,11,0.08)",
+                background: alfa(TOKENS.warning, 0.08),
                 borderRadius: 8,
                 fontSize: 11,
-                color: "#f59e0b",
+                color: TOKENS.warning,
                 fontWeight: 600,
               }}
             >
@@ -320,7 +320,7 @@ export function ClienteHistorialModal({
                   alignItems: "center",
                   gap: 12,
                   padding: "10px 0",
-                  borderBottom: `1px solid ${TOKENS.border}22`,
+                  borderBottom: `1px solid ${TOKENS.border}`,
                 }}
               >
                 <div

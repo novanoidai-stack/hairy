@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile, can } from '@/lib/auth';
 import { withClientDataGate } from '@/components/PrivacyGateOverlay';
@@ -22,39 +23,39 @@ import '@/components/agenda/agenda.css';
 // Tokens (consistentes con el resto de .web.tsx)
 // ---------------------------------------------------------------------------
 const T = {
-  bg: '#FFFFFF',
-  panel: '#FFFFFF',
-  card: '#ffffff',
-  cardHi: '#F5F5F7',
-  border: 'rgba(0,0,0,0.10)',
-  borderHi: 'rgba(0,0,0,0.16)',
-  text: '#1D1D1F',
-  textSec: '#6E6E73',
-  textTer: '#6E6E73',
-  primary: '#D83A00',
-  primaryHi: '#B53000',
-  primarySoft: 'rgba(216,58,0,0.10)',
-  success: '#1E7F4F',
-  successSoft: 'rgba(30,127,79,0.12)',
-  warning: '#B25000',
-  warningSoft: 'rgba(178,80,0,0.14)',
-  danger: '#D70015',
-  dangerSoft: 'rgba(215,0,21,0.12)',
+  bg: DESIGN_TOKENS.bg,
+  panel: DESIGN_TOKENS.bgPanel,
+  card: DESIGN_TOKENS.bgCard,
+  cardHi: DESIGN_TOKENS.bgCardHi,
+  border: DESIGN_TOKENS.border,
+  borderHi: DESIGN_TOKENS.borderHi,
+  text: DESIGN_TOKENS.text,
+  textSec: DESIGN_TOKENS.textSecondary,
+  textTer: DESIGN_TOKENS.textSecondary,
+  primary: DESIGN_TOKENS.primary,
+  primaryHi: DESIGN_TOKENS.primaryHi,
+  primarySoft: DESIGN_TOKENS.primarySoft,
+  success: DESIGN_TOKENS.success,
+  successSoft: DESIGN_TOKENS.successSoft,
+  warning: DESIGN_TOKENS.warning,
+  warningSoft: DESIGN_TOKENS.warningSoft,
+  danger: DESIGN_TOKENS.danger,
+  dangerSoft: DESIGN_TOKENS.dangerSoft,
 };
 
 const ANIM = `
   @keyframes leFade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes leUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
   .le-row { animation: leUp 0.35s cubic-bezier(0.16,1,0.3,1) both; transition: background 0.15s ease; }
-  .le-row:hover { background: rgba(216,58,0,0.06) !important; }
+  .le-row:hover { background: rgb(var(--m-acento-rgb) / .06) !important; }
   .le-btn { transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
   .le-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
   .le-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); opacity: 0.9; transition-duration: 0.08s; }
   .le-chip { transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease; cursor: pointer; }
-  .le-chip:hover:not(.is-active) { background: rgba(0,0,0,0.06) !important; border-color: rgba(0,0,0,0.20) !important; }
+  .le-chip:hover:not(.is-active) { background: rgb(var(--m-contra-rgb) / .06) !important; border-color: var(--m-linea-3) !important; }
   .le-chip.is-active:hover { filter: brightness(0.96); }
   .le-opt { transition: background 0.12s ease; }
-  .le-opt:hover { background: rgba(216,58,0,0.06) !important; }
+  .le-opt:hover { background: rgb(var(--m-acento-rgb) / .06) !important; }
 `;
 
 function Icon({ name, size = 16, color = T.text }: { name: string; size?: number; color?: string }) {
@@ -336,7 +337,7 @@ function ListaEsperaScreen() {
 }
 
 function iconBtn(color: string): React.CSSProperties {
-  return { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, borderRadius: 9, border: `1px solid ${color}33`, background: 'transparent' };
+  return { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, borderRadius: 9, border: `1px solid ${alfa(color, 0.2)}`, background: 'transparent' };
 }
 
 // ---------------------------------------------------------------------------
@@ -388,7 +389,7 @@ function AddModal({ negocioId, servicios, profesionales, clientes, onClose, onSa
   const labelStyle: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 600, color: T.textSec, marginBottom: 5 };
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(28,24,20,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16, animation: 'leFade 0.2s ease both' }}>
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16, animation: 'leFade 0.2s ease both' }}>
       <div onClick={e => e.stopPropagation()} style={{ width: 460, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: T.panel, borderRadius: 18, padding: 24, boxShadow: '0 24px 60px rgba(28,24,20,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h2 style={{ fontSize: 18, fontWeight: 800, color: T.text, margin: 0 }}>Añadir a la lista de espera</h2>
@@ -451,7 +452,7 @@ function AddModal({ negocioId, servicios, profesionales, clientes, onClose, onSa
               {(['manana', 'tarde', 'cualquiera'] as const).map(f => (
                 <button key={f} className={franja === f ? "le-chip is-active" : "le-chip"} onClick={() => setFranja(f)} style={{
                   flex: 1, padding: '9px 0', borderRadius: 9, fontSize: 13, fontWeight: 600,
-                  border: `1.5px solid ${franja === f ? T.primary : T.border}`, background: franja === f ? T.primary : T.card, color: franja === f ? '#fff' : T.textSec,
+                  border: `1.5px solid ${franja === f ? T.primary : T.border}`, background: franja === f ? T.primary : T.card, color: franja === f ? DESIGN_TOKENS.onPrimary : T.textSec,
                 }}>{FRANJA_LABEL[f]}</button>
               ))}
             </div>
@@ -467,7 +468,7 @@ function AddModal({ negocioId, servicios, profesionales, clientes, onClose, onSa
 
         {err && <div style={{ marginTop: 12, fontSize: 13, color: T.danger }}>{err}</div>}
 
-        <button className="le-btn" onClick={guardar} disabled={saving} style={{ width: '100%', marginTop: 18, padding: '13px', borderRadius: 11, border: 'none', background: T.primary, color: '#fff', fontSize: 15, fontWeight: 700, opacity: saving ? 0.6 : 1 }}>
+        <button className="le-btn" onClick={guardar} disabled={saving} style={{ width: '100%', marginTop: 18, padding: '13px', borderRadius: 11, border: 'none', background: T.primary, color: DESIGN_TOKENS.onPrimary, fontSize: 15, fontWeight: 700, opacity: saving ? 0.6 : 1 }}>
           {saving ? 'Guardando…' : 'Añadir a la lista'}
         </button>
       </div>

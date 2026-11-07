@@ -35,8 +35,8 @@ const MOTION_CSS = `
     50% { opacity: 0.15; }
   }
   @keyframes pulseRed {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(215,0,21,0); }
-    50% { box-shadow: 0 0 0 4px rgba(215,0,21,0.10); }
+    0%, 100% { box-shadow: 0 0 0 0 rgb(var(--m-error-rgb) / 0); }
+    50% { box-shadow: 0 0 0 4px rgb(var(--m-error-rgb) / .1); }
   }
 
   /* Entradas estandar (animan al montar) */
@@ -100,8 +100,8 @@ const MOTION_CSS = `
   }
   .m-btn-secondary:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: rgba(0,0,0,0.06) !important;
-    border-color: rgba(0,0,0,0.20) !important;
+    background: rgb(var(--m-contra-rgb) / .06) !important;
+    border-color: var(--m-linea-3) !important;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
   }
   .m-btn-secondary:active:not(:disabled) {
@@ -119,10 +119,10 @@ const MOTION_CSS = `
   }
   .m-btn-danger:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: rgba(215,0,21,0.14) !important;
-    border-color: rgba(215,0,21,0.55) !important;
-    color: #D70015 !important;
-    box-shadow: 0 4px 12px rgba(215,0,21,0.16);
+    background: var(--m-error-suave) !important;
+    border-color: rgb(var(--m-error-rgb) / .55) !important;
+    color: var(--m-error) !important;
+    box-shadow: 0 4px 12px rgb(var(--m-error-rgb) / .16);
   }
   .m-btn-danger:active:not(:disabled) {
     transform: translateY(0) scale(0.97);
@@ -139,9 +139,9 @@ const MOTION_CSS = `
   }
   .m-btn-warn:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: rgba(245,158,11,0.22) !important;
-    border-color: rgba(245,158,11,0.75) !important;
-    box-shadow: 0 4px 12px rgba(245,158,11,0.18);
+    background: rgb(var(--m-aviso-rgb) / .22) !important;
+    border-color: rgb(var(--m-aviso-rgb) / .75) !important;
+    box-shadow: 0 4px 12px rgb(var(--m-aviso-rgb) / .18);
   }
   .m-btn-warn:active:not(:disabled) {
     transform: translateY(0) scale(0.97);
@@ -157,8 +157,8 @@ const MOTION_CSS = `
     transition: background 0.18s ease, border-color 0.18s ease;
   }
   .m-row-hover:hover:not(:disabled) {
-    background: rgba(216,58,0,0.06) !important;
-    border-color: rgba(216,58,0,0.35) !important;
+    background: rgb(var(--m-acento-rgb) / .06) !important;
+    border-color: rgb(var(--m-acento-rgb) / .35) !important;
   }
   .m-row-hover:disabled {
     opacity: 0.5;
@@ -171,8 +171,8 @@ const MOTION_CSS = `
   }
   .m-btn-icon:hover:not(:disabled) {
     transform: scale(1.12);
-    background: rgba(148,163,184,0.12) !important;
-    border-color: rgba(216,58,0,0.40) !important;
+    background: rgb(var(--m-contra-rgb) / .06) !important;
+    border-color: rgb(var(--m-acento-rgb) / .4) !important;
   }
   .m-btn-icon:active:not(:disabled) {
     transform: scale(0.95);
@@ -196,8 +196,8 @@ const MOTION_CSS = `
   }
   .m-card-hover:hover {
     transform: translateY(-2px);
-    border-color: rgba(216,58,0,0.30) !important;
-    background: rgba(216,58,0,0.04) !important;
+    border-color: rgb(var(--m-acento-rgb) / .3) !important;
+    background: rgb(var(--m-acento-rgb) / .04) !important;
     box-shadow: 0 12px 28px rgba(0,0,0,0.10);
   }
 
@@ -216,8 +216,8 @@ const MOTION_CSS = `
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
   }
   .m-seg:hover:not(.is-active):not(:disabled) {
-    background: rgba(0,0,0,0.06) !important;
-    border-color: rgba(0,0,0,0.20) !important;
+    background: rgb(var(--m-contra-rgb) / .06) !important;
+    border-color: var(--m-linea-3) !important;
   }
   .m-seg.is-active:hover:not(:disabled) {
     filter: brightness(0.96);
@@ -240,13 +240,13 @@ const MOTION_CSS = `
     transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .m-control:hover:not(:disabled):not(:focus) {
-    background: #F5F5F7 !important;
-    border-color: rgba(0,0,0,0.25) !important;
+    background: var(--m-superficie) !important;
+    border-color: var(--m-linea-3) !important;
     box-shadow: 0 2px 10px rgba(28,24,20,0.10);
   }
   .m-control:focus, .m-control:focus-visible {
-    border-color: rgba(216,58,0,0.55) !important;
-    box-shadow: 0 0 0 3px rgba(216,58,0,0.12);
+    border-color: rgb(var(--m-acento-rgb) / .55) !important;
+    box-shadow: 0 0 0 3px rgb(var(--m-acento-rgb) / .12);
     outline: none;
   }
 
@@ -256,7 +256,7 @@ const MOTION_CSS = `
   }
   .m-stat:hover {
     transform: translateY(-2px);
-    border-color: rgba(148,163,184,0.22) !important;
+    border-color: var(--m-linea-3) !important;
     box-shadow: 0 8px 20px rgba(0,0,0,0.08);
   }
 
@@ -279,8 +279,8 @@ const MOTION_CSS = `
     transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
   }
   .m-input:focus {
-    border-color: rgba(216,58,0,0.55) !important;
-    box-shadow: 0 0 0 3px rgba(216,58,0,0.12);
+    border-color: rgb(var(--m-acento-rgb) / .55) !important;
+    box-shadow: 0 0 0 3px rgb(var(--m-acento-rgb) / .12);
   }
 
   /* ================================================================
@@ -335,7 +335,7 @@ const MOTION_CSS = `
     height: 3px;
     width: var(--p, 0%);
     max-width: 100%;
-    background: linear-gradient(90deg, #D83A00, #ffcf4a);
+    background: linear-gradient(90deg, var(--m-acento), #ffcf4a);
     border-radius: 0 2px 2px 0;
     z-index: 3;
     transition: width 0.9s linear;
@@ -354,7 +354,7 @@ const MOTION_CSS = `
     border-radius: inherit;
     pointer-events: none;
     z-index: 1;
-    box-shadow: inset 0 0 20px rgba(178,80,0,0.30);
+    box-shadow: inset 0 0 20px rgb(var(--m-aviso-rgb) / .3);
     animation: mechaLatido 3.2s ease-in-out infinite;
   }
 
@@ -398,7 +398,7 @@ const MOTION_CSS = `
     right: 8px;
     top: 50%;
     height: 1.5px;
-    background: rgba(215,0,21,0.55);
+    background: rgb(var(--m-error-rgb) / .55);
     transform-origin: left center;
     animation: mechaStrike 0.5s cubic-bezier(0.16,1,0.3,1) 0.2s both;
     z-index: 3;
@@ -413,11 +413,11 @@ const MOTION_CSS = `
      cita — lenguaje aparte a proposito. El color lo pone quien lo usa en
      --bloqueo (BLOQUEO_COLORS manda), aqui solo se anima. */
   @keyframes mechaMarch {
-    0%, 49.9% { border-color: var(--bloqueo, rgba(92,82,73,0.55)); }
+    0%, 49.9% { border-color: var(--bloqueo, var(--m-tinta-3)); }
     50%, 100% { border-color: transparent; }
   }
   .m-st-reservatemp {
-    border: 1.5px dashed var(--bloqueo, rgba(92,82,73,0.55));
+    border: 1.5px dashed var(--bloqueo, var(--m-tinta-3));
     animation: mechaMarch 1.2s steps(1, end) infinite;
   }
 
@@ -442,7 +442,7 @@ const MOTION_CSS = `
     border-radius: 3px;
     z-index: 4;
     overflow: hidden;
-    background: rgba(92,82,73,0.18);
+    background: rgb(var(--m-contra-rgb) / .1);
   }
   /* Las rayas viajan por transform dentro de un riel con overflow oculto: la
      version con background-position repintaba el riel entero cada frame. */
@@ -454,8 +454,8 @@ const MOTION_CSS = `
     top: -22px;
     bottom: -22px;
     background: repeating-linear-gradient(180deg,
-      rgba(92,82,73,0.85) 0 6px,
-      rgba(92,82,73,0) 6px 11px);
+      var(--m-tinta-2) 0 6px,
+      transparent 6px 11px);
     animation: mechaRailFlow 1.3s linear infinite;
   }
 
@@ -465,8 +465,8 @@ const MOTION_CSS = `
     height: 13px;
     z-index: 6;
     transform: translate(-5.25px, -6.5px);
-    background: #FFFFFF;
-    border: 2px solid #6E6E73;
+    background: var(--m-fondo);
+    border: 2px solid var(--m-tinta-2);
     border-radius: 50%;
     box-sizing: border-box;
     display: flex;
@@ -475,12 +475,12 @@ const MOTION_CSS = `
     box-shadow: 0 1px 3px rgba(28,24,20,0.18);
   }
   .mch-node-start {
-    background: #6E6E73;
-    border-color: #6E6E73;
+    background: var(--m-tinta-2);
+    border-color: var(--m-tinta-2);
   }
   .mch-node-start::after {
     content: '';
-    border-left: 4px solid #FFFFFF;
+    border-left: 4px solid var(--m-fondo);
     border-top: 3px solid transparent;
     border-bottom: 3px solid transparent;
     margin-left: 1.5px;
@@ -492,11 +492,11 @@ const MOTION_CSS = `
     content: '';
     width: 5px;
     height: 5px;
-    background: #6E6E73;
+    background: var(--m-tinta-2);
   }
 
   .mch-cable {
-    stroke: #6E6E73;
+    stroke: var(--m-tinta-2);
     stroke-width: 2.5;
     fill: none;
     stroke-linecap: round;
@@ -506,7 +506,7 @@ const MOTION_CSS = `
   }
   .mch-dot {
     fill: #ffcf4a;
-    stroke: #B53000;
+    stroke: var(--m-acento-hondo);
     stroke-width: 1;
   }
 
@@ -534,9 +534,9 @@ const MOTION_CSS = `
     z-index: 30;
     pointer-events: none;
     background: linear-gradient(135deg,
-      rgba(216,58,0,0.40) 0%,
+      rgb(var(--m-acento-rgb) / .4) 0%,
       rgba(255,207,74,0.30) 45%,
-      rgba(181,48,0,0.38) 100%);
+      rgb(var(--m-acento-rgb) / .38) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -557,10 +557,10 @@ const MOTION_CSS = `
     pointer-events: none;
     border-radius: 0 0 2px 2px;
     background: linear-gradient(90deg,
-      rgba(216,58,0,0) 0%,
+      rgb(var(--m-acento-rgb) / 0) 0%,
       rgba(255,207,74,0.95) 45%,
-      rgba(216,58,0,0.90) 62%,
-      rgba(216,58,0,0) 100%);
+      rgb(var(--m-acento-rgb) / .9) 62%,
+      rgb(var(--m-acento-rgb) / 0) 100%);
     animation: mechaAura 7s linear infinite;
   }
 

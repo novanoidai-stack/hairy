@@ -11,15 +11,15 @@ if (typeof document !== 'undefined') {
     style.id = id;
     style.textContent = `
       .aj-fase { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto 30px; align-items: center; gap: 8px; padding: 6px 0; }
-      .aj-fase-tipo { min-height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--m-tinta); color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
-      .aj-fase-tipo[data-tipo="reposo"] { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 6px, #e3e3e8 6px 7px); }
+      .aj-fase-tipo { min-height: 36px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--m-tinta); color: var(--m-sobre-tinta); font: inherit; font-size: 13px; cursor: pointer; }
+      .aj-fase-tipo[data-tipo="reposo"] { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 6px, var(--m-pista-2) 6px 7px); }
       .aj-fase-tipo[data-tipo="transicion"] { color: var(--m-tinta); background: var(--m-superficie); }
       .aj-fase-nombre { min-width: 0; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--m-superficie) !important; color: var(--m-tinta); font: inherit; font-size: 15px; }
       .aj-fase-nombre:focus-visible { outline: 2px solid var(--m-acento); outline-offset: -2px; }
       .aj-secuencia { display: flex; gap: 2px; height: 28px; margin: 12px 0 6px; border-radius: 8px; overflow: hidden; }
-      .aj-secuencia div { display: grid; place-items: center; min-width: 0; overflow: hidden; font-size: 12px; white-space: nowrap; color: #fff; background: var(--m-tinta); }
-      .aj-secuencia div[data-tipo="reposo"] { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 6px, #e3e3e8 6px 7px); }
-      .aj-secuencia div[data-tipo="transicion"] { color: var(--m-tinta); background: #e3e3e8; }
+      .aj-secuencia div { display: grid; place-items: center; min-width: 0; overflow: hidden; font-size: 12px; white-space: nowrap; color: var(--m-sobre-tinta); background: var(--m-tinta); }
+      .aj-secuencia div[data-tipo="reposo"] { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 6px, var(--m-pista-2) 6px 7px); }
+      .aj-secuencia div[data-tipo="transicion"] { color: var(--m-tinta); background: var(--m-pista-2); }
       @media (max-width: 420px) {
         .aj-fase { grid-template-columns: 74px minmax(0, 1fr) 30px; }
         .aj-fase .sa-num { grid-column: 1 / 3; }
@@ -81,7 +81,7 @@ export function EditorFases({ fases, onCambio }: { fases: Fase[]; onCambio: (f: 
       <div style={{ padding: '6px 0 12px' }}>
         <Btn variant="soft" size="sm" icon="plus" disabled={fases.length >= 12} onClick={() => onCambio([...fases, faseNueva(fases)])}>Añadir fase</Btn>
       </div>
-      {problema ? <p style={{ margin: '0 0 12px', fontSize: 13, color: '#d70015' }}>{problema}</p> : null}
+      {problema ? <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--m-error)' }}>{problema}</p> : null}
     </div>
   );
 }

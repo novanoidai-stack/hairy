@@ -7,7 +7,7 @@ import { LineChartMini } from '@/components/charts/LineChartMini.web';
 import { BarChartMini } from '@/components/charts/BarChartMini.web';
 
 // Graficas de un color: el acento es para actuar, no para decorar datos.
-const TINTA = '#1D1D1F';
+const TINTA = 'var(--m-tinta)';
 
 function enLinea(s: string): ReactNode[] {
   return s.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) => {

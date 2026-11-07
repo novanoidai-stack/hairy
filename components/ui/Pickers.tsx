@@ -1,16 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 
-const T = {
-  bg: '#FFFFFF',
-  bgCard: '#ffffff',
-  border: 'rgba(0,0,0,0.08)',
-  borderHi: 'rgba(216,58,0,0.25)',
-  text: '#1D1D1F',
-  textSec: '#6E6E73',
-  textTer: '#6E6E73',
-  primary: '#D83A00',
-  primarySoft: 'rgba(216,58,0,0.12)',
-};
+const T = { ...DESIGN_TOKENS, borderHi: alfa(DESIGN_TOKENS.primary, 0.25) };
 
 const ITEM_H = 36;
 const VISIBLE = 3;
@@ -154,7 +145,7 @@ function CalendarPopup({ value, onChange, onClose }: { value: string; onChange: 
   };
 
   return (
-    <div style={{ background: T.bgCard, border: `1px solid ${T.borderHi}`, borderRadius: 14, padding: '14px 16px', boxShadow: '0 16px 48px rgba(0,0,0,0.5)', animation: 'pickerFadeIn 0.15s ease-out' }}>
+    <div style={{ background: T.bgCard, border: `1px solid ${T.borderHi}`, borderRadius: 14, padding: '14px 16px', boxShadow: 'var(--m-flota)', animation: 'pickerFadeIn 0.15s ease-out' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <button onClick={prevM} style={{ background: 'none', border: 'none', color: T.textSec, cursor: 'pointer', fontSize: 20, padding: '2px 8px', borderRadius: 6 }}>‹</button>
         <span style={{ fontSize: 13, fontWeight: 700, color: T.text }}>{MONTHS_ES[vm]} {vy}</span>
@@ -177,7 +168,7 @@ function CalendarPopup({ value, onChange, onClose }: { value: string; onChange: 
               fontWeight: d !== null && isSel(d) ? 700 : 400,
               borderRadius: 6,
               cursor: d !== null ? 'pointer' : 'default',
-              color: d === null ? 'transparent' : isSel(d) ? '#fff' : isToday(d) ? T.primary : T.text,
+              color: d === null ? 'transparent' : isSel(d) ? T.onPrimary : isToday(d) ? T.primary : T.text,
               background: d !== null && isSel(d) ? T.primary : d !== null && isToday(d) ? T.primarySoft : 'transparent',
               transition: 'background 0.15s, color 0.15s',
             }}
@@ -215,7 +206,7 @@ export function DateTimePicker({ value, onChange }: { value: string; onChange: (
           style={{
             padding: '9px 12px',
             background: T.bg,
-            border: `1px solid ${datePart ? 'rgba(216,58,0,0.4)' : T.border}`,
+            border: `1px solid ${datePart ? alfa(T.primary, 0.4) : T.border}`,
             borderRadius: 8,
             color: datePart ? T.text : T.textTer,
             fontSize: 13,

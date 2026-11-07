@@ -3,6 +3,7 @@
 // formulario "Contactar con el salón" (/app/contacto/<slug>).
 import { supabase } from './supabase';
 import { reportarError } from './reportarError';
+import { DESIGN_TOKENS } from './designTokens';
 
 export type ConversacionOrigen = 'presupuesto' | 'contacto';
 export type ConversacionEstado = 'abierta' | 'resuelta';
@@ -43,9 +44,9 @@ export interface Conversacion {
 }
 
 export const TIPO_META: Record<MensajeTipo, { label: string; color: string }> = {
-  mensaje: { label: 'Mensaje', color: '#6E6E73' },
-  rechazo: { label: 'Rechazo', color: '#D70015' },
-  cambio: { label: 'Petición de cambio', color: '#B25000' },
+  mensaje: { label: 'Mensaje', color: DESIGN_TOKENS.textSecondary },
+  rechazo: { label: 'Rechazo', color: DESIGN_TOKENS.danger },
+  cambio: { label: 'Petición de cambio', color: DESIGN_TOKENS.warning },
 };
 
 // ── Staff (autenticado, scope por negocio via RLS) ──

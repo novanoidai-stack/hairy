@@ -1,6 +1,6 @@
 // Hub "Qué hace la IA" - SESIÓN 9 PLAN-IA-CHISPA-V2-REDISENO.md
 // Catálogo discoverible de todas las funciones de IA de Mecha
-import { DESIGN_TOKENS as T } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { roleOf, type Role } from '@/lib/permissions';
 import { CATALOGO_POR_CATEGORIA, type FuncionIA } from '@/lib/iaCatalogo';
 
@@ -70,11 +70,11 @@ const ICONOS: Record<string, () => React.ReactNode> = {
 
 const CATEGORIAS: Record<string, { label: string; color: string }> = {
   panel: { label: 'Busca o pide algo', color: T.primary },
-  config: { label: 'Configuración', color: '#0891b2' },
-  agenda: { label: 'Agenda', color: '#B25000' },
-  pagina: { label: 'Por página', color: '#1E7F4F' },
-  migracion: { label: 'Migración', color: '#e11d6b' },
-  voz: { label: 'Voz', color: '#8b5cf6' },
+  config: { label: 'Configuración', color: T.cyan },
+  agenda: { label: 'Agenda', color: T.warning },
+  pagina: { label: 'Por página', color: T.success },
+  migracion: { label: 'Migración', color: T.rose },
+  voz: { label: 'Voz', color: T.purple },
 };
 
 function IconoSVG({ Icon, size = 18, color = T.text }: { Icon: () => React.ReactNode; size?: number; color?: string }) {
@@ -125,12 +125,12 @@ function FilaFuncion({ fn, esGestor }: { fn: FuncionIA; esGestor: boolean }) {
         cursor: 'pointer',
         transition: 'all 0.15s ease',
       }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = `${cat.color}40`; }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = alfa(cat.color, 0.25); }}
       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = T.border; }}
     >
       <div style={{
         display: 'grid', placeItems: 'center', flexShrink: 0,
-        width: 30, height: 30, borderRadius: 8, background: `${cat.color}10`,
+        width: 30, height: 30, borderRadius: 8, background: alfa(cat.color, 0.06),
       }}>
         <IconoSVG Icon={ICONOS[fn.categoria] || ICONOS.pagina} size={16} color={cat.color} />
       </div>
@@ -139,7 +139,7 @@ function FilaFuncion({ fn, esGestor }: { fn: FuncionIA; esGestor: boolean }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 1 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: T.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fn.titulo}</span>
           {fn.soloGestor && (
-            <span style={{ fontSize: 9.5, fontWeight: 700, color: cat.color, background: `${cat.color}12`, borderRadius: 999, padding: '1px 6px', flexShrink: 0 }}>Solo gestor</span>
+            <span style={{ fontSize: 9.5, fontWeight: 700, color: cat.color, background: alfa(cat.color, 0.07), borderRadius: 999, padding: '1px 6px', flexShrink: 0 }}>Solo gestor</span>
           )}
         </div>
         {/* Descripcion a una sola linea (antes 2-3 lineas por fila hacian la lista
@@ -200,7 +200,7 @@ export function HubIA({ negocioId, rolStr }: Props) {
         );
       })}
 
-      <div style={{ marginTop: 32, padding: '16px 18px', borderRadius: 10, background: 'rgba(216,58,0,0.08)', border: '1px solid rgba(216,58,0,0.25)' }}>
+      <div style={{ marginTop: 32, padding: '16px 18px', borderRadius: 10, background: alfa(T.primary, 0.08), border: `1px solid ${alfa(T.primary, 0.25)}` }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={T.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
             <circle cx="12" cy="12" r="10" />

@@ -160,7 +160,7 @@ export function ColorTryOnModal({ cliente, negocioId, onClose, onSaved }: { clie
           <div className="mc-opciones" role="group" aria-label="Color a probar">
             {TONES.map((t) => (
               <button key={t.value} type="button" className="mc-opcion" aria-pressed={selectedColor === t.value} onClick={() => setSelectedColor(t.value)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 14, height: 14, borderRadius: 7, background: t.hex, boxShadow: '0 0 0 1px rgba(0,0,0,.1)' }} />
+                <span style={{ width: 14, height: 14, borderRadius: 7, background: t.hex, boxShadow: '0 0 0 1px var(--m-linea-2)' }} />
                 {t.name}
               </button>
             ))}

@@ -160,7 +160,7 @@ export function SeccionHorario() {
                   ) : (
                     <span style={{ fontSize: 15, color: 'var(--m-tinta-2)' }}>Cerrado</span>
                   )}
-                  {problemas[i] ? <span style={{ flexBasis: '100%', fontSize: 13, color: '#d70015' }}>{problemas[i]}</span> : null}
+                  {problemas[i] ? <span style={{ flexBasis: '100%', fontSize: 13, color: 'var(--m-error)' }}>{problemas[i]}</span> : null}
                 </div>
               );
             })}

@@ -2,7 +2,7 @@
 // Reutilizables por todas las superficies: TarjetaAyudaIA, panel, hub, etc.
 // Móvil primero, sin emojis, diseño pulido y consistente.
 import type { ReactNode } from 'react';
-import { DESIGN_TOKENS as T } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS as T } from '@/lib/designTokens';
 
 const SPIN_KEYFRAMES = '@keyframes ia-spin { to { transform: rotate(360deg) } }';
 
@@ -56,7 +56,7 @@ export function Skeleton({ width = '100%', height = 40, radius = 8 }: { width?: 
         width,
         height,
         borderRadius: radius,
-        background: 'linear-gradient(90deg, #FFFFFF 25%, #F5F5F7 50%, #FFFFFF 75%)',
+        background: `linear-gradient(90deg, ${T.bg} 25%, ${T.bgCardHi} 50%, ${T.bg} 75%)`,
         backgroundSize: '200% 100%',
         animation: 'skeleton-shimmer 1.5s ease-in-out infinite',
       }}
@@ -156,7 +156,7 @@ export function EstadoError({ mensaje, onReintentar, reintentarLabel = 'Reintent
         padding: '12px 14px',
         borderRadius: 10,
         background: T.dangerSoft,
-        border: `1px solid ${T.danger}40`,
+        border: `1px solid ${alfa(T.danger, 0.25)}`,
         flexWrap: 'wrap',
       }}
     >

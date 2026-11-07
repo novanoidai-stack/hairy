@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { reportarError, notificarErrorSoporte } from '@/lib/reportarError';
 import { rescatarSiChunkCaducado } from '@/lib/chunkCaducado';
 import { MechaMark } from '@/components/ui/MechaMark';
+import { alfa, DESIGN_TOKENS as T } from '@/lib/designTokens';
 
 interface Props {
   children: React.ReactNode;
@@ -86,7 +87,7 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
+          background: T.bg,
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
           padding: 32,
           textAlign: 'center',
@@ -98,27 +99,26 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
             width: 80,
             height: 80,
             borderRadius: 24,
-            background: 'linear-gradient(135deg, rgba(216,58,0,0.12) 0%, rgba(224,52,14,0.06) 100%)',
-            border: '1px solid rgba(216,58,0,0.22)',
+            background: T.primarySoft,
+            border: `1px solid ${alfa(T.primary, 0.22)}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: 24,
-            boxShadow: '0 12px 40px rgba(216,58,0,0.15)',
-          }}
+                      }}
         >
           <MechaMark size={48} />
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2, marginBottom: 8 }}>
-          <span style={{ fontSize: 18, fontWeight: 800, color: '#1D1D1F', letterSpacing: -0.4 }}>Mecha</span>
-          <span style={{ fontSize: 20, fontWeight: 800, color: '#D83A00' }}>.</span>
+          <span style={{ fontSize: 18, fontWeight: 800, color: T.text, letterSpacing: -0.4 }}>Mecha</span>
+          <span style={{ fontSize: 20, fontWeight: 800, color: T.primary }}>.</span>
         </div>
 
         <h1
           style={{
             fontSize: 28,
             fontWeight: 800,
-            color: '#1D1D1F',
+            color: T.text,
             margin: '0 0 12px 0',
             letterSpacing: -0.5,
           }}
@@ -129,7 +129,7 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
         <p
           style={{
             fontSize: 16,
-            color: '#6b5e52',
+            color: T.textSecondary,
             maxWidth: 480,
             lineHeight: 1.6,
             margin: '0 0 32px 0',
@@ -147,17 +147,17 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
               maxWidth: 500,
               width: '100%',
               textAlign: 'left',
-              background: 'rgba(216,58,0,0.06)',
+              background: alfa(T.primary, 0.06),
               borderRadius: 12,
               padding: '12px 16px',
-              border: '1px solid rgba(216,58,0,0.15)',
+              border: `1px solid ${alfa(T.primary, 0.15)}`,
             }}
           >
             <summary
               style={{
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#a0522d',
+                color: T.primaryHi,
                 cursor: 'pointer',
               }}
             >
@@ -166,7 +166,7 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
             <pre
               style={{
                 fontSize: 11,
-                color: '#6b5e52',
+                color: T.textSecondary,
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
                 marginTop: 8,
@@ -186,22 +186,19 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
               padding: '14px 32px',
               fontSize: 15,
               fontWeight: 700,
-              color: '#fff',
-              background: 'linear-gradient(135deg, #D83A00 0%, #D83A00 100%)',
+              color: T.onPrimary,
+              background: T.primary,
               border: 'none',
               borderRadius: 12,
               cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(216,58,0,0.3)',
-              transition: 'transform 0.2s, box-shadow 0.2s',
+                            transition: 'transform 0.2s, box-shadow 0.2s',
             }}
             onMouseOver={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(-2px)';
-              (e.target as HTMLElement).style.boxShadow = '0 8px 24px rgba(216,58,0,0.4)';
-            }}
+                          }}
             onMouseOut={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(0)';
-              (e.target as HTMLElement).style.boxShadow = '0 4px 16px rgba(216,58,0,0.3)';
-            }}
+                          }}
           >
             Recargar página
           </button>
@@ -213,20 +210,20 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
               padding: '14px 32px',
               fontSize: 15,
               fontWeight: 700,
-              color: '#D83A00',
-              background: 'rgba(216,58,0,0.08)',
-              border: '2px solid rgba(216,58,0,0.2)',
+              color: T.primary,
+              background: alfa(T.primary, 0.08),
+              border: `2px solid ${alfa(T.primary, 0.2)}`,
               borderRadius: 12,
               cursor: 'pointer',
               transition: 'transform 0.2s, background 0.2s',
             }}
             onMouseOver={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(-2px)';
-              (e.target as HTMLElement).style.background = 'rgba(216,58,0,0.14)';
+              (e.target as HTMLElement).style.background = alfa(T.primary, 0.14);
             }}
             onMouseOut={(e) => {
               (e.target as HTMLElement).style.transform = 'translateY(0)';
-              (e.target as HTMLElement).style.background = 'rgba(216,58,0,0.08)';
+              (e.target as HTMLElement).style.background = alfa(T.primary, 0.08);
             }}
             disabled={this.state.enviandoCorreo || this.state.correoEnviado}
           >
@@ -237,7 +234,7 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
         <p
           style={{
             fontSize: 12,
-            color: '#a09890',
+            color: T.textTertiary,
             marginTop: 24,
           }}
         >

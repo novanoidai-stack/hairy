@@ -7,6 +7,7 @@
 import { format, parseISO } from 'date-fns';
 import { supabase } from '@/lib/supabase';
 import { reportarError } from '@/lib/reportarError';
+import { DESIGN_TOKENS } from '@/lib/designTokens';
 
 export type TipoMensaje = 'confirmacion' | 'recordatorio' | 'resena' | 'senal' | 'campana' | 'lista_espera';
 export type EstadoMensaje = 'enviado' | 'entregado' | 'leido' | 'fallido';
@@ -64,10 +65,10 @@ export const TIPO_MENSAJE_META: Record<TipoMensaje, { label: string; plural: str
 };
 
 export const ESTADO_MENSAJE_META: Record<EstadoMensaje, { label: string; color: string }> = {
-  enviado: { label: 'Enviado', color: '#6E6E73' },
-  entregado: { label: 'Entregado', color: '#0891b2' },
-  leido: { label: 'Leído', color: '#1E7F4F' },
-  fallido: { label: 'No llegó', color: '#D70015' },
+  enviado: { label: 'Enviado', color: DESIGN_TOKENS.textSecondary },
+  entregado: { label: 'Entregado', color: DESIGN_TOKENS.cyan },
+  leido: { label: 'Leído', color: DESIGN_TOKENS.success },
+  fallido: { label: 'No llegó', color: DESIGN_TOKENS.danger },
 };
 
 // Codigos de error de la API de WhatsApp que se repiten, dichos para el salon.

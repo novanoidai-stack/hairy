@@ -34,7 +34,7 @@ export function PrivacyConsentModal() {
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={closeGate}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(28,24,20,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <View style={{ flex: 1, backgroundColor: T.overlayHi, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
         <Card style={{ maxWidth: 420, width: '100%', padding: 24, gap: 4 }}>
           <TText style={{ fontSize: T.fontSize.xl, fontWeight: 700 as const, color: T.text, marginBottom: 8 }}>
             Antes de continuar

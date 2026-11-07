@@ -245,7 +245,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
   return (
     <Section title="Tu plan" desc={descripcion}>
       {vuelta === 'ok' && (
-        <p style={{ margin: '8px 0', fontSize: 15, color: '#1e7f4f' }}>
+        <p style={{ margin: '8px 0', fontSize: 15, color: T.success }}>
           Tarjeta guardada. En cuanto Stripe lo confirme verás el plan activo aquí.
         </p>
       )}

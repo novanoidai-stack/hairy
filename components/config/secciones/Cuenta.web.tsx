@@ -8,6 +8,8 @@ import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { useAppLang } from '@/lib/hooks/useAppLang';
 import { APP_LANGS, type AppLang } from '@/lib/appI18n';
 import { guardarYAplicarTamanoTexto, normalizarTamanoTexto, type TamanoTexto } from '@/lib/tamanoTexto';
+import { useThemeMode } from '@/lib/themeContext';
+import { OPCIONES_TEMA } from '@/lib/tema';
 
 const ROL_LEGIBLE: Record<string, string> = {
   owner: 'Propietario',
@@ -22,6 +24,7 @@ export function SeccionCuenta() {
   const { perfil, userId, cfg, poner } = useAjustes();
   const demo = IS_DEMO_MODE;
   const { lang, setLang } = useAppLang();
+  const { mode, setMode } = useThemeMode();
 
   const [guardado, setGuardado] = useState({ nombre: perfil.nombre || '', apellido: perfil.apellido || '', telefono: perfil.phone || '' });
   const [nombre, setNombre] = useState(guardado.nombre);
@@ -110,7 +113,7 @@ export function SeccionCuenta() {
         </div>
         {hayCambios || perfilMsg ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-            {perfilMsg ? <span role={perfilMsg.ok ? undefined : 'alert'} style={{ fontSize: 13, color: perfilMsg.ok ? '#1e7f4f' : '#d70015' }}>{perfilMsg.texto}</span> : null}
+            {perfilMsg ? <span role={perfilMsg.ok ? undefined : 'alert'} style={{ fontSize: 13, color: perfilMsg.ok ? 'var(--m-bien)' : 'var(--m-error)' }}>{perfilMsg.texto}</span> : null}
             {hayCambios ? (
               <Btn variant="primary" onClick={() => { void guardarPerfil(); }} disabled={demo || guardando}>
                 {guardando ? 'Guardando…' : 'Guardar cambios'}
@@ -131,7 +134,7 @@ export function SeccionCuenta() {
         </div>
         {pass1 || pass2 || passMsg ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-            {passMsg ? <span role={passMsg.ok ? undefined : 'alert'} style={{ fontSize: 13, color: passMsg.ok ? '#1e7f4f' : '#d70015' }}>{passMsg.texto}</span> : null}
+            {passMsg ? <span role={passMsg.ok ? undefined : 'alert'} style={{ fontSize: 13, color: passMsg.ok ? 'var(--m-bien)' : 'var(--m-error)' }}>{passMsg.texto}</span> : null}
             {pass1 || pass2 ? (
               <Btn variant="primary" onClick={() => { void cambiarContrasena(); }} disabled={demo || guardandoPass || !pass1 || !pass2}>
                 {guardandoPass ? 'Guardando…' : 'Cambiar contraseña'}
@@ -142,6 +145,9 @@ export function SeccionCuenta() {
       </Section>
 
       <Section title="Cómo lo ves">
+        <Ajuste id="tema">
+          <Segmented value={mode} onChange={setMode} options={OPCIONES_TEMA} />
+        </Ajuste>
         <Ajuste id="idioma_app">
           <Segmented
             value={lang}

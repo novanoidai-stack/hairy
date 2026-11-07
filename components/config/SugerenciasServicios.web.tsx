@@ -133,7 +133,7 @@ export function SugerenciasServicios({
       desc="Cuando una clienta elige un servicio en tu página de reservas, le proponemos estos antes de que elija la hora. Así reservas el tiempo real de la visita en vez de quedarte corta."
     >
       {error ? (
-        <div style={{ marginBottom: 10, fontSize: 12.5, color: '#B53000' }}>{error}</div>
+        <div style={{ marginBottom: 10, fontSize: 12.5, color: 'var(--m-acento-hondo)' }}>{error}</div>
       ) : null}
 
       <div
@@ -172,9 +172,9 @@ export function SugerenciasServicios({
       </div>
 
       {cargando ? (
-        <div style={{ fontSize: 12.5, color: '#8a7d6e' }}>Cargando…</div>
+        <div style={{ fontSize: 12.5, color: 'var(--m-tinta-2)' }}>Cargando…</div>
       ) : grupos.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: '#8a7d6e', lineHeight: 1.6 }}>
+        <div style={{ fontSize: 12.5, color: 'var(--m-tinta-2)', lineHeight: 1.6 }}>
           Todavía no hay ninguna. Puedes añadirlas aquí, y en cuanto tengas histórico
           suficiente Mecha te propondrá sola las que ya se dan en tu salón.
         </div>
@@ -182,7 +182,7 @@ export function SugerenciasServicios({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {grupos.map(([servicioId, items]) => (
             <div key={servicioId}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: '#3a332c', marginBottom: 6 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--m-tinta)', marginBottom: 6 }}>
                 Cuando pidan «{nombrePorId.get(servicioId) ?? 'servicio'}»
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

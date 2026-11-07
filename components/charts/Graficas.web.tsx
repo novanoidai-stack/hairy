@@ -5,11 +5,12 @@
 // El SVG se dibuja a los pixeles reales del contenedor (ResizeObserver): con un viewBox estirado el
 // texto del eje se deforma en cuanto cambia el ancho.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 
-// Con variables: cuando llegue el tema oscuro, las graficas no hay que tocarlas.
-const TINTA = 'var(--m-tinta)';
+// Con variables: las graficas siguen al tema sin tocarlas.
+const TINTA = DESIGN_TOKENS.text;
 const TINTA_2 = 'var(--m-tinta-2)';
-const GRIS = '#c7c7cc';
+const GRIS = 'var(--m-tinta-4)';
 const LINEA = 'var(--m-linea)';
 const ACENTO = 'var(--m-acento)';
 const FONDO = 'var(--m-fondo)';
@@ -262,8 +263,8 @@ export function MapaCalor({ columnas, filas, valor, texto, titulo }: {
                 title={titulo(i, j)}
                 style={{
                   height: 30, borderRadius: 6, display: 'grid', placeItems: 'center', fontVariantNumeric: 'tabular-nums',
-                  background: `rgba(29,29,31,${0.04 + (Math.min(v, 100) / 100) * 0.86})`,
-                  color: v > 50 ? '#fff' : TINTA,
+                  background: alfa(TINTA, 0.04 + (Math.min(v, 100) / 100) * 0.86),
+                  color: v > 50 ? 'var(--m-sobre-tinta)' : TINTA,
                 }}
               >
                 {texto(i, j)}

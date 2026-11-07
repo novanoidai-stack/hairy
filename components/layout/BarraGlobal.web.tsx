@@ -9,6 +9,8 @@ import { AvisosSheet } from '@/components/avisos/AvisosSheet';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { getUserProfile, can, roleLabel, signOut, type UserProfile, type Capability } from '@/lib/auth';
 import { identidadActiva, soltarIdentidad, suscribirIdentidad, type IdentidadActiva } from '@/lib/identidadActiva';
+import { useThemeMode } from '@/lib/themeContext';
+import { OPCIONES_TEMA } from '@/lib/tema';
 
 type Destino = { label: string; href: string; cap?: Capability; rutas: string[] };
 
@@ -31,6 +33,7 @@ export function BarraGlobal() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [avisosAbiertos, setAvisosAbiertos] = useState(false);
   const avisos = useAvisos();
+  const { mode, setMode } = useThemeMode();
   const menu = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -108,7 +111,7 @@ export function BarraGlobal() {
           aria-haspopup="dialog"
           onClick={() => window.dispatchEvent(new CustomEvent('mecha-chispa-open'))}
         >
-          <Ionicons name="search-outline" size={15} color="#86868B" />
+          <Ionicons name="search-outline" size={15} color="var(--m-tinta-3)" />
           <span>Busca o pide algo</span>
           <kbd>{/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
@@ -119,7 +122,7 @@ export function BarraGlobal() {
           aria-label={avisos.total > 0 ? `Avisos: ${avisos.total}` : 'Avisos'}
           onClick={() => { avisos.refresh(); setAvisosAbiertos(true); }}
         >
-          <Ionicons name="notifications-outline" size={19} color="#1D1D1F" />
+          <Ionicons name="notifications-outline" size={19} color="var(--m-tinta)" />
           {avisos.total > 0 ? <span className="m-barra-punto" /> : null}
         </button>
 
@@ -131,7 +134,7 @@ export function BarraGlobal() {
             aria-expanded={menuAbierto}
             onClick={() => setMenuAbierto((v) => !v)}
           >
-            {iniciales || <Ionicons name="person-outline" size={14} color="#fff" />}
+            {iniciales || <Ionicons name="person-outline" size={14} color="var(--m-sobre-tinta)" />}
           </button>
 
           {menuAbierto ? (
@@ -140,6 +143,15 @@ export function BarraGlobal() {
                 <div className="m-menu-nombre">{nombre || 'Mi cuenta'}</div>
                 {detalle ? <div className="m-menu-detalle">{detalle}</div> : null}
               </div>
+              {/* Dentro del menu y sin cerrarlo: el cambio se ve al momento y se puede seguir probando. */}
+              <div className="m-menu-tema" role="radiogroup" aria-label="Aspecto">
+                {OPCIONES_TEMA.map((o) => (
+                  <button key={o.value} type="button" role="radio" aria-checked={mode === o.value} onClick={() => setMode(o.value)}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <hr />
               <button type="button" role="menuitem" onClick={() => ir('/(tabs)/configuracion')}>Ajustes</button>
               <button type="button" role="menuitem" onClick={() => ir('/(tabs)/ayuda')}>Ayuda</button>
               {identidad ? (

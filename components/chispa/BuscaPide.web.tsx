@@ -373,7 +373,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
     <div className="m-bp-velo" onMouseDown={(e) => { if (e.target === e.currentTarget) cerrar(); }}>
       <div ref={ventana} className="m-bp" role="dialog" aria-modal="true" aria-label="Busca o pide algo" onKeyDown={alTabular}>
         <div className="m-bp-entrada">
-          <Ionicons name="search-outline" size={18} color="#6E6E73" />
+          <Ionicons name="search-outline" size={18} color="var(--m-tinta-2)" />
           <input
             ref={entrada}
             type="text"
@@ -405,7 +405,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
                 onChange={(e) => { void adjuntar(e.target.files?.[0]); e.target.value = ''; }}
               />
               <button type="button" className="m-bp-boton" aria-label="Adjuntar una imagen" onClick={() => fichero.current?.click()}>
-                <Ionicons name="image-outline" size={19} color="#6E6E73" />
+                <Ionicons name="image-outline" size={19} color="var(--m-tinta-2)" />
               </button>
               <button
                 type="button"
@@ -415,7 +415,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
                 disabled={voz.estado === 'transcribiendo'}
                 onClick={voz.pulsarMicro}
               >
-                <Ionicons name="mic-outline" size={19} color={voz.estado === 'escuchando' ? '#D83A00' : '#6E6E73'} />
+                <Ionicons name="mic-outline" size={19} color={voz.estado === 'escuchando' ? 'var(--m-acento)' : 'var(--m-tinta-2)'} />
               </button>
             </>
           ) : null}

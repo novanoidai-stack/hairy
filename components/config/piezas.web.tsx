@@ -22,7 +22,7 @@ if (typeof document !== 'undefined') {
       .aj-ancla .sa-fila { border-bottom: 0; }
       .aj-ancla.aj-foco { background: var(--m-superficie); box-shadow: -12px 0 0 var(--m-superficie), 12px 0 0 var(--m-superficie); }
       .aj-nota { margin: -6px 0 0; padding: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--m-tinta); }
-      .aj-nota.pendiente { color: #b25000; }
+      .aj-nota.pendiente { color: var(--m-aviso); }
 
       .aj-fila { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--m-linea); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
       .aj-fila:last-child { border-bottom: 0; }
@@ -30,8 +30,8 @@ if (typeof document !== 'undefined') {
       .aj-fila-titulo { display: block; font-size: 15px; line-height: 1.3; }
       .aj-fila-sub { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--m-tinta-2); }
       .aj-fila-valor { flex-shrink: 0; max-width: 48%; overflow: hidden; font-size: 15px; color: var(--m-tinta-2); text-overflow: ellipsis; white-space: nowrap; }
-      .aj-fila-valor.aviso { color: #b25000; }
-      .aj-fila-flecha { flex-shrink: 0; display: inline-flex; color: #c7c7cc; }
+      .aj-fila-valor.aviso { color: var(--m-aviso); }
+      .aj-fila-flecha { flex-shrink: 0; display: inline-flex; color: var(--m-tinta-4); }
       .aj-fila.grande { padding: 18px 0; }
       .aj-fila.grande .aj-fila-titulo { font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
       .aj-fila.grande .aj-fila-sub { font-size: 15px; }
@@ -73,11 +73,11 @@ if (typeof document !== 'undefined') {
       .aj-area { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--m-superficie) !important; color: var(--m-tinta); font: inherit; font-size: 15px; line-height: 1.45; resize: vertical; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms var(--m-curva); }
       .aj-area:focus { box-shadow: inset 0 0 0 2px var(--m-acento); }
 
-      .aj-estado { position: fixed; left: 50%; bottom: 24px; z-index: 600; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--m-tinta); color: #fff; font-size: 15px; box-shadow: var(--m-flota); transform: translateX(-50%); animation: ajEntra 150ms var(--m-curva); }
-      .aj-estado button { padding: 0; border: 0; background: none; color: #fff; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+      .aj-estado { position: fixed; left: 50%; bottom: 24px; z-index: 600; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-size: 15px; box-shadow: var(--m-flota); transform: translateX(-50%); animation: ajEntra 150ms var(--m-curva); }
+      .aj-estado button { padding: 0; border: 0; background: none; color: var(--m-sobre-tinta); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
       @keyframes ajEntra { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-      .aj-velo { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.2); animation: ajVelo 240ms var(--m-curva); }
+      .aj-velo { position: fixed; inset: 0; z-index: 400; background: var(--m-velo); animation: ajVelo 240ms var(--m-curva); }
       @keyframes ajVelo { from { opacity: 0; } to { opacity: 1; } }
       .aj-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 401; display: flex; flex-direction: column; width: 480px; max-width: 100vw; background: var(--m-fondo); box-shadow: var(--m-flota); animation: ajPanel 240ms var(--m-curva); }
       @keyframes ajPanel { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -186,7 +186,7 @@ export function Plegable({ titulo, abierto: inicial = false, foco, ids, children
   );
 }
 
-const COLOR_MENSAJE = { neutro: 'var(--m-tinta-2)', bien: '#1e7f4f', aviso: '#b25000', error: '#d70015' };
+const COLOR_MENSAJE = { neutro: 'var(--m-tinta-2)', bien: 'var(--m-bien)', aviso: 'var(--m-aviso)', error: 'var(--m-error)' };
 
 export function Mensaje({ tono = 'neutro', children }: { tono?: keyof typeof COLOR_MENSAJE; children: ReactNode }) {
   return <p className="aj-mensaje" role={tono === 'error' ? 'alert' : undefined} style={{ color: COLOR_MENSAJE[tono] }}>{children}</p>;

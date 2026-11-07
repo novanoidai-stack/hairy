@@ -45,7 +45,7 @@ export default function RetrasoPropuestaModal({
   const hayAfectadas = propuesta.totalAfectadas > 0;
 
   return (
-    <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(8,6,4,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div onClick={onCancelar} style={{ position: 'fixed', inset: 0, zIndex: 200, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 460, maxHeight: '88vh', overflowY: 'auto', background: T.panel, borderRadius: 20, border: `1px solid ${T.border}`, boxShadow: '0 24px 60px rgba(0,0,0,0.22)', fontFamily: 'Inter, system-ui, sans-serif' }}>
         {/* Cabecera */}
         <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>
@@ -98,7 +98,7 @@ export default function RetrasoPropuestaModal({
           <button onClick={onCancelar} disabled={enviando} style={{ flex: 1, padding: '13px', borderRadius: 13, border: `1.5px solid ${T.border}`, background: T.card, color: T.textSec, fontSize: 14.5, fontWeight: 700, cursor: 'pointer' }}>
             Cancelar
           </button>
-          <button onClick={() => onConfirmar(avisar && avisarDisponible)} disabled={enviando} style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: hayAfectadas ? FIRE : '#cfc6bd', color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.7 : 1, boxShadow: hayAfectadas ? '0 10px 26px rgba(181,48,0,0.25)' : 'none' }}>
+          <button onClick={() => onConfirmar(avisar && avisarDisponible)} disabled={enviando} style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: hayAfectadas ? FIRE : DESIGN_TOKENS.bgCardHi, color: hayAfectadas ? DESIGN_TOKENS.onPrimary : T.textTer, fontSize: 14.5, fontWeight: 800, cursor: enviando ? 'default' : 'pointer', opacity: enviando ? 0.7 : 1, boxShadow: hayAfectadas ? '0 10px 26px rgba(181,48,0,0.25)' : 'none' }}>
             {enviando ? 'Aplicando…' : hayAfectadas ? 'Aplicar recolocación' : 'Entendido'}
           </button>
         </div>

@@ -5,7 +5,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { Flotante } from '@/components/config/piezas.web';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { mensajeDeError } from '@/lib/errores';
@@ -472,7 +472,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                   transition: 'background 0.2s',
                   flexWrap: isMobile ? 'wrap' : 'nowrap',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)'; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = alfa(T.primary, 0.04); }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 {/* Nombre y descripción */}
@@ -593,7 +593,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                   borderBottom: i < arr.length - 1 ? `1px solid ${T.border}` : 'none',
                   transition: 'background 0.2s',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)'; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = alfa(T.primary, 0.04); }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -753,7 +753,7 @@ function NivelesList({ niveles, onEdit, onDelete, onReorder }: NivelesListProps)
             opacity: dragging === n.id ? 0.5 : 1,
           }}
           onMouseEnter={e => {
-            if (dragging !== n.id) (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.04)';
+            if (dragging !== n.id) (e.currentTarget as HTMLElement).style.background = alfa(T.primary, 0.04);
           }}
           onMouseLeave={e => {
             if (dragging !== n.id) (e.currentTarget as HTMLElement).style.background = 'transparent';
@@ -855,7 +855,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(0,0,0,.2)',
+      background: T.overlay,
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1004,8 +1004,8 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
           <div style={{
             margin: '0 24px',
             padding: '10px 12px',
-            background: 'rgba(215,0,21,0.10)',
-            border: '1px solid rgba(215,0,21,0.30)',
+            background: alfa(T.danger, 0.1),
+            border: `1px solid ${alfa(T.danger, 0.3)}`,
             borderRadius: 10,
             fontSize: 12,
             color: T.danger,
@@ -1082,7 +1082,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(0,0,0,.2)',
+      background: T.overlay,
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1198,8 +1198,8 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
           <div style={{
             margin: '0 24px',
             padding: '10px 12px',
-            background: 'rgba(215,0,21,0.10)',
-            border: '1px solid rgba(215,0,21,0.30)',
+            background: alfa(T.danger, 0.1),
+            border: `1px solid ${alfa(T.danger, 0.3)}`,
             borderRadius: 10,
             fontSize: 12,
             color: T.danger,
@@ -1285,7 +1285,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(0,0,0,.2)',
+      background: T.overlay,
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1395,8 +1395,8 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
           <div style={{
             margin: '0 24px',
             padding: '10px 12px',
-            background: 'rgba(215,0,21,0.10)',
-            border: '1px solid rgba(215,0,21,0.30)',
+            background: alfa(T.danger, 0.1),
+            border: `1px solid ${alfa(T.danger, 0.3)}`,
             borderRadius: 10,
             fontSize: 12,
             color: T.danger,
