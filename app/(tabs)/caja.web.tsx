@@ -104,7 +104,8 @@ function CajaScreen() {
   const [errorCarga, setErrorCarga] = useState('');
   const [gestor, setGestor] = useState(false);
   const [conPresupuestos, setConPresupuestos] = useState(false);
-  const [citas, setCitas] = useState<CitaPendiente[]>([]);
+  const [citasHoy, setCitasHoy] = useState<CitaPendiente[]>([]);
+  const [citasAntiguas, setCitasAntiguas] = useState<CitaPendiente[]>([]);
   const [cobrosHoy, setCobrosHoy] = useState<CobroFila[]>([]);
   const [ingresosComparables, setIngresosComparables] = useState<number | null>(null);
   const [presupuestos, setPresupuestos] = useState<Presupuesto[]>([]);
@@ -135,16 +136,22 @@ function CajaScreen() {
       const semanaPasada = subDays(inicioHoy, 7);
       const semanaPasadaAhora = subDays(ahora, 7);
 
-      const [pendientes, hoy, previa, presup, prods] = await Promise.all([
-        todasLasFilas<FilaCitaBD>((desde, hasta) => supabase
+      const pedirCitas = (desde: Date | null, hasta: Date) => todasLasFilas<FilaCitaBD>((a, b) => {
+        const consulta = supabase
           .from('citas')
           .select('id, inicio, estado, cobrada, cliente_id, grupo_id, orden_en_grupo, clientes(nombre), profesionales(nombre), servicios(nombre, precio), pagos(tipo, importe_cents, estado), cobros!cobros_cita_id_fkey(estado)')
           .eq('negocio_id', negocio)
           .eq('cobrada', false)
           .in('estado', ESTADOS_COBRABLES)
-          .lt('inicio', finHoy.toISOString())
+          .lt('inicio', hasta.toISOString());
+        return (desde ? consulta.gte('inicio', desde.toISOString()) : consulta)
           .order('inicio', { ascending: false })
-          .range(desde, hasta) as unknown as PromiseLike<{ data: FilaCitaBD[] | null; error: unknown }>),
+          .range(a, b) as unknown as PromiseLike<{ data: FilaCitaBD[] | null; error: unknown }>;
+      });
+
+      // Primero el dia: es lo que se mira. Lo antiguo y el catalogo llegan despues sin hacer esperar.
+      const [pendientes, hoy, previa, presup] = await Promise.all([
+        pedirCitas(inicioHoy, finHoy),
         supabase.from('cobros').select(CAMPOS_COBRO)
           .eq('negocio_id', negocio).eq('estado', 'completado')
           .gte('cobrado_at', inicioHoy.toISOString())
@@ -156,14 +163,12 @@ function CajaScreen() {
         supabase.from('presupuestos').select('id, numero, contacto_nombre, total_cents, cita_id')
           .eq('negocio_id', negocio).eq('estado', 'aceptado').is('cobro_id', null)
           .order('created_at', { ascending: true }),
-        supabase.from('productos').select('id, nombre, precio_cents, categoria')
-          .eq('negocio_id', negocio).eq('activo', true).order('nombre'),
       ]);
 
-      const fallo = pendientes.error ?? hoy.error ?? previa.error ?? presup.error ?? prods.error;
+      const fallo = pendientes.error ?? hoy.error ?? previa.error ?? presup.error;
       if (fallo) throw fallo;
 
-      setCitas(pendientes.filas.filter(estaPorCobrar).map(aPendiente));
+      setCitasHoy(pendientes.filas.filter(estaPorCobrar).map(aPendiente));
       const filasHoy = (hoy.data ?? []) as unknown as CobroFila[];
       const idsCli = Array.from(new Set(filasHoy.map((c) => c.cliente_id).filter(Boolean))) as string[];
       const idsPro = Array.from(new Set(filasHoy.map((c) => c.profesional_id).filter(Boolean))) as string[];
@@ -188,8 +193,17 @@ function CajaScreen() {
         : { data: [] as Array<{ id: string }> };
       const yaCobradas = new Set((cobradas.data ?? []).map((c) => c.id));
       setPresupuestos(aceptados.filter((p) => !p.cita_id || !yaCobradas.has(p.cita_id)));
-      setProductos((prods.data ?? []) as ProductoUpsellCandidato[]);
       setErrorCarga('');
+      setCargando(false);
+
+      const [antiguas, prods] = await Promise.all([
+        pedirCitas(null, inicioHoy),
+        supabase.from('productos').select('id, nombre, precio_cents, categoria')
+          .eq('negocio_id', negocio).eq('activo', true).order('nombre'),
+      ]);
+      if (antiguas.error) throw antiguas.error;
+      setCitasAntiguas(antiguas.filas.filter(estaPorCobrar).map(aPendiente));
+      setProductos((prods.data ?? []) as ProductoUpsellCandidato[]);
     } catch (err) {
       reportarError(err, { origen: 'app', tipo: 'operativo' });
       setErrorCarga(mensajeDeError(err, 'No se ha podido cargar la caja. Vuelve a intentarlo.'));
@@ -210,7 +224,7 @@ function CajaScreen() {
     return () => document.removeEventListener('keydown', tecla);
   }, [gestor]);
 
-  const pendientes = useMemo(() => clasificarPendientes(citas, new Date()), [citas]);
+  const pendientes = useMemo(() => clasificarPendientes([...citasHoy, ...citasAntiguas], new Date()), [citasHoy, citasAntiguas]);
   const dia = useMemo(() => resumenDia(cobrosHoy.map((c) => ({ ...c, senal_cents: senalDe(c) }))), [cobrosHoy]);
   const variacion = ingresosComparables != null ? variacionPct(dia.cobradoHoyCents, ingresosComparables) : null;
 
