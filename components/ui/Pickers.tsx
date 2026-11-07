@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 
-const T = { ...DESIGN_TOKENS, borderHi: alfa(DESIGN_TOKENS.primary, 0.25) };
+const T = { ...DESIGN_TOKENS, textTer: DESIGN_TOKENS.textSecondary, borderHi: alfa(DESIGN_TOKENS.primary, 0.25) };
 
 const ITEM_H = 36;
 const VISIBLE = 3;
