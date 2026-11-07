@@ -15,12 +15,13 @@ import { mensajeDeError } from '@/lib/errores';
 import { ejecutarAccion, deshacerAccion, type AccionPropuesta } from '@/lib/agendaOps';
 import { normalizarRespuesta, CHISPA_ORGANIZAR_EVENT, CHISPA_ORGANIZAR_FLAG, type Bloque } from '@/lib/chispaBloques';
 import { estructurarBloques } from '@/lib/chispaEstructura';
-import { CITA_STATUS_BLOQUEAN_SOLAPE, HORARIO_APERTURA, HORARIO_CIERRE } from '@/lib/constants';
-import { pisaOtraCitaAlSoltar } from '@/lib/agenda/solapeAlSoltar';
-import { mejorAlternativaSlot } from '@/lib/retrasos';
+import { CITA_STATUS_BLOQUEAN_SOLAPE } from '@/lib/constants';
 import { mismoTelefono, telefonoParaGuardar } from '@/lib/clientes/telefono';
+import { falloAlAplicar, historial, mensajeDeFallo } from '@/lib/buscador/conversacion';
 import { sinMarca } from '@/lib/buscador/etiquetas';
-import { diaClave } from '@/lib/buscador/fechaHora';
+import { diaClave, hhmm } from '@/lib/buscador/fechaHora';
+import { formularioAlta, formularioBloqueo } from '@/lib/buscador/formularios';
+import { decidirHueco } from '@/lib/buscador/hueco';
 import { fechaCorta, type CitaBusqueda, type ClienteBusqueda, type ProfesionalBusqueda } from '@/lib/buscador/indice';
 import {
   interpretarOrden, pideOrganizarAgenda, proponerBloqueo, proponerMovimiento, resolverBloquear, resolverMover,
@@ -31,8 +32,6 @@ import type { AccionEstado } from '@/components/chispa/BloqueRenderer.web';
 const DEMO_LIMITE = 15;
 const DEMO_CLAVE = 'mecha-chispa-demo-msgs';
 const VENTANA_DESHACER_MS = 10000;
-// El servidor corta en 100 mensajes. Con treinta sobra para seguir el hilo y cada pregunta cuesta menos.
-const MAX_HISTORIAL = 30;
 
 export interface Turno {
   id: string;
@@ -74,56 +73,6 @@ const enlaceCita = (id: string, inicio?: string): Bloque => ({
   ruta: `/(tabs)?cita=${id}${inicio ? `&fecha=${diaClave(new Date(inicio))}` : ''}`,
 });
 const enlaceFicha = (id: string): Bloque => ({ tipo: 'enlace', label: 'Abrir su ficha', ruta: `/(tabs)/clientes?clienteId=${id}` });
-
-// El historial va en texto neutro: si se manda con la sintaxis de los bloques, el modelo la imita.
-function textoDeBloques(bloques: Bloque[]): string {
-  return bloques.map((b) => {
-    if (b.tipo === 'texto') return b.texto;
-    if (b.tipo === 'enlace') return `(sugeri un acceso a ${b.label})`;
-    if (b.tipo === 'accion') return `(propuse una accion: ${(b.accion as { resumen?: string }).resumen ?? ''})`;
-    if ('titulo' in b && b.titulo) return `(mostre ${b.titulo})`;
-    return '';
-  }).filter(Boolean).join('\n');
-}
-
-function historial(turnos: Turno[]): { role: 'user' | 'assistant'; content: unknown }[] {
-  const mensajes: { role: 'user' | 'assistant'; content: unknown }[] = [];
-  turnos.forEach((t, i) => {
-    const ultimo = i === turnos.length - 1;
-    // Hay turnos sin pregunta: lo que sigue a elegir una opcion o rellenar un formulario.
-    if (t.pregunta || t.imagen) {
-      // La foto se manda solo con la pregunta que la lleva: repetirla en cada turno es pagarla otra vez.
-      mensajes.push({
-        role: 'user',
-        content: t.imagen && ultimo
-          ? [{ type: 'text', text: t.pregunta || 'Imagen adjunta' }, { type: 'image_url', image_url: { url: t.imagen } }]
-          : (t.pregunta || 'Imagen adjunta'),
-      });
-    }
-    const respuesta = textoDeBloques(t.bloques);
-    if (!ultimo && respuesta) mensajes.push({ role: 'assistant', content: respuesta });
-  });
-  return mensajes.slice(-MAX_HISTORIAL);
-}
-
-// Un error dice que hacer. La edge responde 402 con un codigo que invoke esconde en error.context.
-async function mensajeDeFallo(error: unknown): Promise<string> {
-  const ctx = (error as { context?: Response })?.context;
-  if (ctx && typeof ctx.clone === 'function') {
-    const cuerpo = await ctx.clone().json().catch(() => null) as { codigo?: string; error?: string } | null;
-    if (cuerpo?.codigo === 'addon_ia_insuficiente') return 'Tu plan no incluye el asistente. Puedes añadirlo en Ajustes, en Plan.';
-    if (cuerpo?.codigo === 'suscripcion_inactiva') return 'La suscripción del salón no está activa. Revísala en Ajustes, en Plan.';
-    if (ctx.status === 429) return 'Has llegado al límite de preguntas de esta hora. Prueba dentro de un rato.';
-  }
-  return 'No he podido contestar. Comprueba la conexión y vuelve a preguntar.';
-}
-
-// Lo que llega de ejecutarAccion es el mensaje crudo de Postgres. Si alguien ha cogido el hueco entre
-// proponer y confirmar, la restriccion de la BD lo rechaza: eso hay que decirlo en cristiano.
-function falloAlAplicar(error: string): string {
-  if (/citas_solape_profesional_excl|exclusion constraint/i.test(error)) return 'Ese hueco se acaba de ocupar. Prueba con otra hora.';
-  return mensajeDeError({ message: error }, 'No se ha podido aplicar. Vuelve a intentarlo.');
-}
 
 export function useAsistenteMecha(o: OpcionesAsistente) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
@@ -169,7 +118,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
     const inicio = new Date(p.nuevo_inicio);
     const fin = new Date(p.nuevo_fin);
     const dia0 = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
-    const dia1 = new Date(dia0.getTime() + 86400000);
+    const dia1 = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 1);
     const [{ data: delDia, error }, { data: bloqueos }] = await Promise.all([
       supabase.from('citas').select('id, inicio, fin_activa, fin_espera, fin')
         .eq('profesional_id', r.profesionalId).in('estado', CITA_STATUS_BLOQUEAN_SOLAPE as string[])
@@ -178,26 +127,13 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
         .eq('profesional_id', r.profesionalId).lt('inicio', fin.toISOString()).gt('fin', inicio.toISOString()),
     ]);
     if (error) { responderTexto(id, 'No he podido comprobar si ese hueco está libre. Vuelve a intentarlo.'); return; }
-    const filas = delDia ?? [];
-    const finActiva = p.nuevo_fin_activa ? new Date(p.nuevo_fin_activa) : fin;
-    const finEspera = p.nuevo_fin_espera ? new Date(p.nuevo_fin_espera) : finActiva;
-    const pisa = pisaOtraCitaAlSoltar({ inicio, finActiva, finEspera, fin }, filas, r.profesionalId, r.cita.id);
-    if (pisa) {
-      // Igual que al arrastrar: no se fuerza. Se ofrece el hueco bueno mas cercano.
-      const apertura = new Date(dia0); apertura.setHours(HORARIO_APERTURA.horas, HORARIO_APERTURA.minutos, 0, 0);
-      const cierre = new Date(dia0); cierre.setHours(HORARIO_CIERRE.horas, HORARIO_CIERRE.minutos, 0, 0);
-      const alternativa = mejorAlternativaSlot(
-        { id: r.cita.id, inicio: p.nuevo_inicio, fin: p.nuevo_fin, fin_activa: p.nuevo_fin_activa, fin_espera: p.nuevo_fin_espera },
-        inicio.getTime(),
-        filas.map((f) => ({ id: f.id, inicio: f.inicio, fin: f.fin, fin_activa: f.fin_activa, fin_espera: f.fin_espera })),
-        { aperturaMs: apertura.getTime(), cierreMs: cierre.getTime() },
-      );
+    const hueco = decidirHueco(p, r.cita.id, r.profesionalId, delDia ?? [], Date.now());
+    if (!hueco.libre) {
       const bloques: Bloque[] = [{ tipo: 'texto', texto: 'A esa hora ya hay otra cita.' }];
-      const hora = alternativa ? new Date(alternativa) : null;
-      if (hora && hora.getTime() > Date.now()) {
+      const hora = hueco.alternativa;
+      if (hora) {
         const bid = nuevoId('local-alt');
-        const etiqueta = hora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        bloques.push({ tipo: 'opciones', id: bid, titulo: 'El hueco libre más cercano', opciones: [{ valor: 'si', label: `Mover a las ${etiqueta}` }] });
+        bloques.push({ tipo: 'opciones', id: bid, titulo: 'El hueco libre más cercano', opciones: [{ valor: 'si', label: `Mover a las ${hhmm(hora)}` }] });
         seguir.current[bid] = () => {
           const nueva = proponerMovimiento({ ...orden, hora: { h: hora.getHours(), m: hora.getMinutes(), ambigua: false }, deltaMin: null }, r.cita, contexto());
           void pintar(id, nueva, orden);
@@ -218,35 +154,23 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cambiar, contexto, nuevoId, responderTexto]);
 
-  const formularioBloqueo = useCallback((id: string, r: { fecha: Date | null; profesional: ProfesionalBusqueda | null; motivo: string | null }) => {
+  const pedirDatosBloqueo = useCallback((id: string, r: { fecha: Date | null; profesional: ProfesionalBusqueda | null; motivo: string | null }) => {
     const c = opciones.current;
     const bid = nuevoId('local-bloqueo');
     const hoy = r.fecha ?? new Date();
     const activos = c.profesionales.filter((p) => p.activo !== false);
     const mio = activos.find((p) => p.id === c.miProfesionalId);
     const opcionesPro = c.alcance === 'all' ? activos : (mio ? [mio] : []);
-    const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     cambiar(id, (t) => ({
       ...t,
       pensando: false,
       accionEstado: null,
-      bloques: [{
-        tipo: 'formulario', id: bid, titulo: '', enviarLabel: 'Seguir',
-        campos: [
-          {
-            key: 'profesional', label: 'Quién', tipo: 'select', requerido: true,
-            valor: r.profesional?.id ?? mio?.id ?? opcionesPro[0]?.id ?? '',
-            opciones: [
-              ...opcionesPro.map((p) => ({ valor: p.id, label: p.nombre })),
-              ...(opcionesPro.length > 1 ? [{ valor: '*', label: 'Todo el equipo' }] : []),
-            ],
-          },
-          { key: 'fecha', label: 'Día', tipo: 'fecha', requerido: true, valor: fecha },
-          { key: 'desde', label: 'Desde', tipo: 'hora', requerido: true, valor: '' },
-          { key: 'hasta', label: 'Hasta', tipo: 'hora', requerido: true, valor: '' },
-          { key: 'motivo', label: 'Motivo (opcional)', tipo: 'texto', valor: r.motivo ?? '' },
-        ],
-      }],
+      bloques: [formularioBloqueo(bid, {
+        profesionales: opcionesPro,
+        profesionalId: r.profesional?.id ?? mio?.id ?? opcionesPro[0]?.id ?? '',
+        fecha: hoy,
+        motivo: r.motivo,
+      })],
     }));
     const alEnviar = (payload: unknown) => {
       const v = payload as Record<string, string>;
@@ -316,7 +240,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       };
       return;
     }
-    if (r.estado === 'faltan-horas') { formularioBloqueo(id, r); return; }
+    if (r.estado === 'faltan-horas') { pedirDatosBloqueo(id, r); return; }
     if (r.estado === 'mover' && orden.tipo === 'mover') { await comprobarMovimiento(id, r, orden); return; }
     if (r.estado === 'bloquear') {
       const primera = r.propuestas[0];
@@ -334,7 +258,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cambiar, comprobarMovimiento, contexto, formularioBloqueo, nuevoId, responderTexto]);
+  }, [cambiar, comprobarMovimiento, contexto, nuevoId, pedirDatosBloqueo, responderTexto]);
 
   // Enviar devuelve 'cerrar' cuando lo pedido se hace en otra parte y la ventana sobra.
   const enviar = useCallback(async (textoCrudo: string, extra?: { imagen?: string | null }): Promise<'cerrar' | void> => {
@@ -492,8 +416,8 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
   const abrirBloqueo = useCallback(() => {
     const id = nuevoId();
     setTurnos((prev) => [...prev, { id, pregunta: 'Bloquear', pensando: false, bloques: [], accionEstado: null }]);
-    formularioBloqueo(id, { fecha: null, profesional: null, motivo: null });
-  }, [formularioBloqueo, nuevoId]);
+    pedirDatosBloqueo(id, { fecha: null, profesional: null, motivo: null });
+  }, [nuevoId, pedirDatosBloqueo]);
 
   // El alta rapida: nombre y telefono, lo mismo que el alta en sitio de la nueva cita. La ficha completa
   // sigue en Clientes. El boton dice lo que hace y es la propia persona quien rellena los datos.
@@ -501,14 +425,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
     const id = nuevoId();
     const bid = nuevoId('local-clienta');
     setTurnos((prev) => [...prev, {
-      id, pregunta: 'Añadir clienta', pensando: false, accionEstado: null,
-      bloques: [{
-        tipo: 'formulario', id: bid, titulo: '', enviarLabel: 'Añadir clienta',
-        campos: [
-          { key: 'nombre', label: 'Nombre', tipo: 'texto', requerido: true, valor: nombreInicial },
-          { key: 'telefono', label: 'Teléfono', tipo: 'tel', valor: telefonoInicial },
-        ],
-      }],
+      id, pregunta: 'Añadir clienta', pensando: false, accionEstado: null, bloques: [formularioAlta(bid, nombreInicial, telefonoInicial)],
     }]);
     seguir.current[bid] = async (payload) => {
       const c = opciones.current;
