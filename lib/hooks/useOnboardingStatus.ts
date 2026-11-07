@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { supabaseTipado } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
-import { CORE_STEP_IDS, ONBOARDING_STEPS, type OnboardingStepId } from '@/lib/onboarding';
+import { CORE_STEP_IDS, type OnboardingStepId } from '@/lib/onboarding';
 import { leerHechos } from '@/lib/inicio/hechos';
 
 export interface OnboardingStatus {
@@ -14,11 +15,17 @@ export interface OnboardingStatus {
   refresh: () => void;
 }
 
-const emptyDone = (): Record<OnboardingStepId, boolean> =>
-  ONBOARDING_STEPS.reduce((acc, s) => { acc[s.id] = false; return acc; }, {} as Record<OnboardingStepId, boolean>);
+const emptyDone = (): Record<OnboardingStepId, boolean> => ({
+  servicios: false, equipo: false, horarios_profesional: false, horario_salon: false,
+  datos_negocio: false, reserva_online: false, fotos_servicios: false, notificaciones: false,
+});
 
-// Que pasos estan hechos, leido de los datos reales del negocio. La lectura es la misma
-// que usan Inicio y su lista (lib/inicio/hechos.ts): antes cada uno decidia por su cuenta.
+// En web esto ya no se consulta: Inicio y su lista leen lo suyo, y lo hacen solo mientras
+// falte algo. Este hook lo montan la agenda y otras pantallas en cada foco, para todos los
+// duenos y para siempre: seguir leyendo aqui eran diez consultas por visita para pintar un
+// checklist que en web no existe (CLAUDE.md, 7bis). Queda para la app nativa.
+const SIN_LECTURA = Platform.OS === 'web';
+
 export function useOnboardingStatus(negocioId: string | null, enabled: boolean): OnboardingStatus {
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
@@ -28,6 +35,7 @@ export function useOnboardingStatus(negocioId: string | null, enabled: boolean):
   const refresh = useCallback(() => setNonce(n => n + 1), []);
 
   useEffect(() => {
+    if (SIN_LECTURA) return;
     if (!enabled || !negocioId) { setReady(false); setDone(emptyDone()); return; }
     let cancel = false;
     (async () => {

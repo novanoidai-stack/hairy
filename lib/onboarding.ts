@@ -1,8 +1,14 @@
-// Pasos del checklist de puesta en marcha del salon ("Pon en marcha tu salon").
+// Pasos del checklist de puesta en marcha, que solo queda en la app nativa. En web lo que
+// falta lo dice la lista de Inicio (lib/inicio/falta.ts), y por eso ahi ONBOARDING_STEPS
+// va vacio: quien aun lo recorre, como el boton de la agenda, deja de mostrar nada sin
+// tener que tocarlo. Dos listas con cuentas distintas en la misma pantalla es justo la
+// doble capa que Inicio viene a quitar.
+//
 // Definicion estatica y ordenada por NECESIDAD OBJETIVA de operar (no por valor de
 // producto). El estado "hecho" de cada paso NO se guarda a mano: lo calcula
-// useOnboardingStatus leyendo los datos reales del negocio. Asi un paso se reabre
-// solo si, por ejemplo, se borra el ultimo servicio.
+// useOnboardingStatus leyendo los datos reales del negocio.
+
+import { Platform } from 'react-native';
 
 export type OnboardingLevel = 'imprescindible' | 'necesario' | 'recomendado';
 
@@ -38,7 +44,7 @@ export const CORE_STEP_IDS: OnboardingStepId[] = [
   'datos_negocio',
 ];
 
-export const ONBOARDING_STEPS: OnboardingStepDef[] = [
+const PASOS_NATIVOS: OnboardingStepDef[] = [
   {
     id: 'servicios',
     titulo: 'Crea tus servicios',
@@ -119,5 +125,7 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
     params: { tab: 'notificaciones' },
   },
 ];
+
+export const ONBOARDING_STEPS: OnboardingStepDef[] = Platform.OS === 'web' ? [] : PASOS_NATIVOS;
 
 export const isCoreStep = (id: OnboardingStepId) => CORE_STEP_IDS.includes(id);

@@ -7,7 +7,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { aFranjasProfesional, aNegocioHorarios } from './horario';
 import { interpretarLectura } from './lectura';
 import { normalizarTexto } from './reposo';
-import { palabraPropia, patronBusqueda, slugsCandidatos, sugerenciaDesde, zonaHoraria } from './salon';
+import { instanteDeSalon, palabraPropia, patronBusqueda, slugsCandidatos, sugerenciaDesde, zonaHoraria } from './salon';
 import { paraElServidor } from './borrador';
 import type { Cliente } from './hechos';
 import type { PuertoInicio } from './puerto';
@@ -88,6 +88,8 @@ export function crearPuertoReal(o: OpcionesPuerto): PuertoInicio {
   const { cliente: c, negocioId } = o;
   const enLinea = o.enLinea ?? (() => true);
   const hoy = o.hoy ?? fechaDeHoy;
+  // La zona del salon, que fija guardarSalon. Las citas se escriben en ella.
+  let zonaSalon = 'Europe/Madrid';
 
   // Lee y mezcla: nunca se pisa el jsonb entero, que borraria lo guardado en Ajustes.
   async function mezclarConfig(cambio: (actual: Record<string, unknown>) => Record<string, unknown>): Promise<void> {
@@ -210,17 +212,20 @@ export function crearPuertoReal(o: OpcionesPuerto): PuertoInicio {
 
     async guardarSalon(s: SalonBorrador): Promise<void> {
       const nombre = s.nombre.trim();
-      await mezclarConfig((cfg) => ({
-        ...cfg,
-        nombre,
-        // Vacio no pisa: quien vuelve a pasar por aqui no pierde lo que puso en Ajustes.
-        ...(s.direccion.trim() ? { direccion: s.direccion.trim() } : {}),
-        ...(s.telefono.trim() ? { telefono: s.telefono.trim() } : {}),
-        ...(s.tipo ? { tipoSalon: s.tipo } : {}),
-        timezone: typeof cfg.timezone === 'string' && cfg.timezone
+      await mezclarConfig((cfg) => {
+        zonaSalon = typeof cfg.timezone === 'string' && cfg.timezone
           ? cfg.timezone
-          : zonaHoraria(s.codigoPostal, s.provincia, o.zonaNavegador ?? null),
-      }));
+          : zonaHoraria(s.codigoPostal, s.provincia, o.zonaNavegador ?? null);
+        return {
+          ...cfg,
+          nombre,
+          // Vacio no pisa: quien vuelve a pasar por aqui no pierde lo que puso en Ajustes.
+          ...(s.direccion.trim() ? { direccion: s.direccion.trim() } : {}),
+          ...(s.telefono.trim() ? { telefono: s.telefono.trim() } : {}),
+          ...(s.tipo ? { tipoSalon: s.tipo } : {}),
+          timezone: zonaSalon,
+        };
+      });
       // El menu de la persona y el directorio leen el nombre de aqui.
       if (nombre && nombre !== o.nombreSalonActual) {
         const { error } = await c.from('profiles').update({ nombre_negocio: nombre }).eq('id', o.usuarioId);
@@ -406,7 +411,7 @@ export function crearPuertoReal(o: OpcionesPuerto): PuertoInicio {
       // Una a una: una agenda de papel tiene solapes, y el candado de la tabla rechazaria
       // el lote entero por una sola. La que choca se cuenta y las demas entran.
       for (const x of citas) {
-        const inicio = new Date(`${x.cita.fecha}T${x.cita.hora}:00`);
+        const inicio = instanteDeSalon(x.cita.fecha, x.cita.hora, zonaSalon);
         const fin = new Date(inicio.getTime() + x.minutos * 60_000);
         const { data, error } = await c.from('citas').insert({
           negocio_id: negocioId,

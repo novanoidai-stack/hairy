@@ -72,6 +72,11 @@ export function cartaDe(tipo: TipoSalon): ServicioBorrador[] {
   }));
 }
 
+// Lo mas probable, primero: un salon que se llama «Barbería Sol» no tiene por que buscarla.
+export function tiposEnOrden(probable: TipoSalon | null): { id: TipoSalon; nombre: string }[] {
+  return [...TIPOS_SALON].sort((a, b) => Number(b.id === probable) - Number(a.id === probable));
+}
+
 // El nombre suele decirlo todo, y ahorra una pregunta.
 export function tipoProbable(nombreSalon: string): TipoSalon | null {
   const n = nombreSalon.toLowerCase();

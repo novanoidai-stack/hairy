@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert';
 import {
-  aplicarSugerencia, direccionCompleta, enlaceDeReservas, enlaceLegible, palabraPropia, patronBusqueda, salonVacio,
+  aplicarSugerencia, direccionCompleta, enlaceDeReservas, enlaceLegible, instanteDeSalon, palabraPropia, patronBusqueda, salonVacio,
   slugDeNombre, slugsCandidatos, sugerenciaDesde, telefonoEnFormato, telefonoLegible, telefonoValido, zonaHoraria,
 } from './salon';
 
@@ -68,4 +68,11 @@ Deno.test('el enlace es el de la ruta real del portal', () => {
   const e = enlaceDeReservas('https://www.mechaa.es/', 'salon-ana');
   assertEquals(e, 'https://www.mechaa.es/app/r/salon-ana');
   assertEquals(enlaceLegible(e), 'mechaa.es/app/r/salon-ana');
+});
+
+Deno.test('la hora de una cita es la del salon, no la del navegador', () => {
+  assertEquals(instanteDeSalon('2026-11-12', '10:30', 'Europe/Madrid').toISOString(), '2026-11-12T09:30:00.000Z');
+  assertEquals(instanteDeSalon('2026-07-14', '10:30', 'Europe/Madrid').toISOString(), '2026-07-14T08:30:00.000Z');
+  assertEquals(instanteDeSalon('2026-11-12', '10:30', 'Atlantic/Canary').toISOString(), '2026-11-12T10:30:00.000Z');
+  assertEquals(instanteDeSalon('2026-07-14', '10:30', 'Atlantic/Canary').toISOString(), '2026-07-14T09:30:00.000Z');
 });

@@ -19,7 +19,14 @@ export interface PerfilParaInicio {
   codigo_postal?: string | null;
 }
 
-export const nombreDePila = (n?: string | null) => (n ?? '').trim().split(/\s+/)[0] ?? '';
+// Sin nombre, el alta guarda el principio del correo. «Hola, ana.garcia92.» es peor que un
+// «Hola.» a secas, asi que eso no cuenta como nombre.
+export function nombreDePila(n?: string | null, correo?: string | null): string {
+  const limpio = (n ?? '').trim();
+  if (!limpio || limpio === (correo ?? '').split('@')[0] || /[\d@._]/.test(limpio)) return '';
+  const pila = limpio.split(/\s+/)[0];
+  return pila.charAt(0).toUpperCase() + pila.slice(1);
+}
 
 export async function borradorDelSalon(c: Cliente, negocioId: string, p: PerfilParaInicio, h: HechosCompletos): Promise<Borrador> {
   const base = borradorVacio();

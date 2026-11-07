@@ -109,6 +109,21 @@ export function zonaHoraria(codigoPostal: string, provincia: string, navegador: 
   return navegador === 'Atlantic/Canary' ? 'Atlantic/Canary' : 'Europe/Madrid';
 }
 
+// Una fecha y una hora de pared, en el salon. El navegador puede estar en otra zona: quien
+// monta desde Madrid un salon de Canarias veria sus citas corridas una hora. La zona se mira
+// en ese mismo instante, asi que el cambio de hora sale bien sin tablas.
+export function instanteDeSalon(fecha: string, hora: string, zona: string): Date {
+  const [y, m, d] = fecha.split('-').map(Number);
+  const [h, min] = hora.split(':').map(Number);
+  const comoUtc = Date.UTC(y, m - 1, d, h, min);
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: zona, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+  }).formatToParts(new Date(comoUtc));
+  const n = (t: string) => Number(partes.find((p) => p.type === t)?.value);
+  const enZona = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'));
+  return new Date(comoUtc - (enZona - comoUtc));
+}
+
 export function slugDeNombre(nombre: string): string {
   const base = normalizarTexto(nombre)
     .replace(/[^a-z0-9-]+/g, '-')

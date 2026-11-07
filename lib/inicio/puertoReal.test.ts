@@ -193,6 +193,17 @@ Deno.test('una cita traida no manda confirmacion a la clienta', async () => {
   assertEquals((new Date(c.fin).getTime() - new Date(c.inicio).getTime()) / 60000, 45);
 });
 
+Deno.test('una cita de un salon de Canarias se guarda en su hora aunque se monte desde Madrid', async () => {
+  const bd = crearBdFalsa();
+  const b = {
+    ...completo(),
+    salon: { ...salon(), codigoPostal: '35001' },
+    citas: [{ id: 'c1', clienta: 'Eva', telefono: '', servicio: 'Corte de mujer', profesional: 'Marta', fecha: '2026-11-09', hora: '10:30', elegida: true }],
+  };
+  await prepararSalon(b, puerto(bd, { zonaNavegador: 'Europe/Madrid' }));
+  assertEquals(bd.filas('citas')[0].inicio, '2026-11-09T10:30:00.000Z');
+});
+
 Deno.test('los datos del salon se mezclan: no se borra lo guardado en Ajustes', async () => {
   const bd = crearBdFalsa();
   bd.sembrar('negocio_config', { negocio_id: N, config: { propinasActivo: true, direccion: 'La de antes' } });
@@ -346,7 +357,13 @@ Deno.test('un paso suelto parte de lo guardado, no de un borrador viejo', () => 
 
 Deno.test('el saludo usa el nombre de pila', () => {
   assertEquals(nombreDePila('Ana María López'), 'Ana');
+  assertEquals(nombreDePila('ana'), 'Ana');
   assertEquals(nombreDePila(null), '');
+});
+
+Deno.test('el principio del correo no es un nombre', () => {
+  assertEquals(nombreDePila('ana.garcia92', 'ana.garcia92@gmail.com'), '');
+  assertEquals(nombreDePila('carlitos', 'carlitos@gmail.com'), '');
 });
 
 Deno.test('quien da de alta siendo admin no queda como propietario', async () => {
