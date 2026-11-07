@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
-import { CORE_STEP_IDS, ONBOARDING_STEPS, type OnboardingStepId } from '@/lib/onboarding';
+import { Platform } from 'react-native';
+import { supabaseTipado } from '@/lib/supabase';
+import { getUserProfile } from '@/lib/auth';
+import { CORE_STEP_IDS, type OnboardingStepId } from '@/lib/onboarding';
+import { leerHechos } from '@/lib/inicio/hechos';
 
 export interface OnboardingStatus {
   loading: boolean;
@@ -12,12 +15,17 @@ export interface OnboardingStatus {
   refresh: () => void;
 }
 
-const emptyDone = (): Record<OnboardingStepId, boolean> =>
-  ONBOARDING_STEPS.reduce((acc, s) => { acc[s.id] = false; return acc; }, {} as Record<OnboardingStepId, boolean>);
+const emptyDone = (): Record<OnboardingStepId, boolean> => ({
+  servicios: false, equipo: false, horarios_profesional: false, horario_salon: false,
+  datos_negocio: false, reserva_online: false, fotos_servicios: false, notificaciones: false,
+});
 
-// Calcula que pasos del onboarding estan hechos leyendo los datos reales del negocio.
-// El dueno ya tiene permiso RLS de lectura sobre todas estas tablas (las pantallas de
-// Ajustes/Equipo ya las consultan), asi que no hace falta RPC ni migracion.
+// En web esto ya no se consulta: Inicio y su lista leen lo suyo, y lo hacen solo mientras
+// falte algo. Este hook lo montan la agenda y otras pantallas en cada foco, para todos los
+// duenos y para siempre: seguir leyendo aqui eran diez consultas por visita para pintar un
+// checklist que en web no existe (CLAUDE.md, 7bis). Queda para la app nativa.
+const SIN_LECTURA = Platform.OS === 'web';
+
 export function useOnboardingStatus(negocioId: string | null, enabled: boolean): OnboardingStatus {
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
@@ -27,51 +35,23 @@ export function useOnboardingStatus(negocioId: string | null, enabled: boolean):
   const refresh = useCallback(() => setNonce(n => n + 1), []);
 
   useEffect(() => {
+    if (SIN_LECTURA) return;
     if (!enabled || !negocioId) { setReady(false); setDone(emptyDone()); return; }
     let cancel = false;
     (async () => {
       setLoading(true);
       try {
-        const [servRes, profRes, horSalonRes, cfgRes, portalRes] = await Promise.all([
-          supabase.from('servicios').select('id, activo, precio, duracion_activa_min, foto_url').eq('negocio_id', negocioId),
-          supabase.from('profesionales').select('id, activo').eq('negocio_id', negocioId),
-          supabase.from('negocio_horarios').select('abierto, apertura, cierre').eq('negocio_id', negocioId),
-          supabase.from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle(),
-          supabase.from('negocio_portal').select('slug, portal_activo').eq('negocio_id', negocioId).maybeSingle(),
-        ]);
-
-        const servicios = (servRes.data ?? []) as any[];
-        const activeServicios = servicios.filter((s) => s.activo !== false);
-        const profesionales = (profRes.data ?? []) as any[];
-        const activeProfs = profesionales.filter((p) => p.activo !== false);
-
-        // Horario de cada profesional activo: query acotado a sus ids (RLS por propiedad).
-        let horariosProfDone = false;
-        if (activeProfs.length > 0) {
-          const ids = activeProfs.map((p) => p.id);
-          const { data: horProf } = await supabase
-            .from('horarios_profesional').select('profesional_id').in('profesional_id', ids);
-          const conHorario = new Set((horProf ?? []).map((h: any) => h.profesional_id));
-          horariosProfDone = ids.every((id) => conHorario.has(id));
-        }
-
-        const horarios = (horSalonRes.data ?? []) as any[];
-        const cfg = (cfgRes.data?.config ?? {}) as any;
-        const portal = portalRes.data as any;
-
+        const perfil = await getUserProfile();
+        const h = await leerHechos(supabaseTipado, negocioId, perfil?.id ?? '');
         const next = emptyDone();
-        next.servicios = activeServicios.some((s) => Number(s.precio) > 0 && Number(s.duracion_activa_min) > 0);
-        next.equipo = activeProfs.length > 0;
-        next.horarios_profesional = horariosProfDone;
-        next.horario_salon = horarios.some((h) => h.abierto && h.apertura && h.cierre);
-        next.datos_negocio = Boolean(cfg.nombre && cfg.direccion && cfg.telefono);
-        next.reserva_online = Boolean(portal && portal.slug && portal.portal_activo);
-        next.fotos_servicios = activeServicios.length > 0 && activeServicios.some((s) => !!s.foto_url);
-        // Ausente = activo: ese es el default de Ajustes (DEFAULT_CONFIG) y el del
-        // motor de envio (coalesce(..., true) en notificaciones-config-y-aviso-retraso.sql).
-        // Exigir === true marcaba el paso como pendiente con el interruptor ya encendido.
-        next.notificaciones = cfg.notifRecordatorioActiva !== false;
-
+        next.servicios = h.servicios > 0;
+        next.equipo = h.personas > 0;
+        next.horarios_profesional = h.personas > 0 && h.personasSinHorario === 0;
+        next.horario_salon = h.horarioSalon;
+        next.datos_negocio = h.nombre && h.direccion && h.telefono;
+        next.reserva_online = h.enlaceActivo;
+        next.fotos_servicios = h.conFoto;
+        next.notificaciones = h.recordatorios;
         if (!cancel) { setDone(next); setReady(true); }
       } catch {
         // No bloquear la UI si una consulta falla: dejamos ready para no mostrar la tarjeta en falso.

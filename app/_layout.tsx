@@ -22,9 +22,10 @@ import { aplicarTamanoTexto, leerTamanoTexto, esTamanoTexto, normalizarTamanoTex
 import { ChispaLauncher } from '@/components/chispa/ChispaLauncher';
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary';
 import { DemoZonaGlobal } from '@/components/ui/DemoZonaGlobal';
-import { ProximaAccionLauncher } from '@/components/chispa/ProximaAccionLauncher';
-import { CoachLauncher } from '@/components/chispa/CoachLauncher';
-import { TourLauncher } from '@/components/chispa/TourLauncher';
+import { AyudaPantalla } from '@/components/ayuda/AyudaPantalla';
+import { GuardaInicio } from '@/components/inicio/GuardaInicio';
+import { ListaInicio } from '@/components/inicio/ListaInicio';
+import { esRutaVistaPrevia } from '@/lib/inicio/vistaPrevia';
 import { useTheme } from '@/lib/theme';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
@@ -75,22 +76,27 @@ if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync();
 }
 
-function ThemedRoot({ children, isPublicRoute }: { children: React.ReactNode; isPublicRoute?: boolean }) {
+function ThemedRoot({ children, isPublicRoute, enInicio }: { children: React.ReactNode; isPublicRoute?: boolean; enInicio?: boolean }) {
   const { c, isDark } = useTheme();
+  // Inicio es a pantalla completa: la barra de prueba, Chispa y el aviso de privacidad
+  // no pueden pisar una pregunta. El aviso se acepta dentro, en la primera pantalla.
+  const conApp = !isPublicRoute && !enInicio;
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
       <WebScrollbarStyles />
       <MotionStyles />
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <OfflineBanner />
-      {!isPublicRoute && <PrivacyConsentModal />}
+      {conApp && <PrivacyConsentModal />}
       {/* Salon con un solo correo: antes de nada, quien eres (solo en panel interno, nunca en reservas publicas del marketplace). */}
       {!isPublicRoute && <GuardaIdentidad />}
       {/* Estado de suscripcion: aviso de dias restantes en prueba y bloqueo al caducar */}
-      {!isPublicRoute && <GuardaSuscripcion />}
-      {!isPublicRoute && <ChispaLauncher />}
-      {!isPublicRoute && <CoachLauncher />}
-      {!isPublicRoute && <TourLauncher />}
+      {conApp && <GuardaSuscripcion />}
+      {conApp && <ChispaLauncher />}
+      {/* Quien tiene que pasar por la puesta en marcha, y lo que le falta despues. */}
+      {conApp && <GuardaInicio />}
+      {conApp && <ListaInicio />}
+      {conApp && <AyudaPantalla />}
       {children}
     </GestureHandlerRootView>
   );
@@ -212,6 +218,9 @@ export default function RootLayout() {
   // de cita (app/cita/[id]): son anonimos, sin sesion. Quedan exentos de los guards de auth
   // (web y nativo) para que el cliente final pueda reservar / gestionar su cita.
   const isPublicRoute = ['r', 'resena', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto'].includes(String(segments[0]));
+  const enInicio = String(segments[0]) === 'inicio';
+  // Solo en localhost y solo con ?vista=: recorrer Inicio con datos simulados, sin sesion.
+  const vistaPreviaInicio = isWeb && esRutaVistaPrevia();
 
   useEffect(() => {
     if (fontError) {
@@ -287,7 +296,7 @@ export default function RootLayout() {
     // web: si no hay sesion, siempre se vuelve a la landing para entrar por
     // "Entrar al software". (El login interno solo existe en nativo, ver abajo.)
     if (Platform.OS === 'web') {
-      if (!session && !isPublicRoute && typeof window !== 'undefined') {
+      if (!session && !isPublicRoute && !vistaPreviaInicio && typeof window !== 'undefined') {
         // Modo demo (iframe de demo.html): sesion aislada con la cuenta demo
         // compartida. Asi TODOS los visitantes ven la misma demo, sin tocar la
         // sesion personal del sitio. Si el login de demo falla, no redirigimos
@@ -437,10 +446,11 @@ export default function RootLayout() {
     <CalendarProvider>
     <ThemeProvider>
     <SafeAreaProvider>
-    <ThemedRoot isPublicRoute={isPublicRoute}>
+    <ThemedRoot isPublicRoute={isPublicRoute} enInicio={enInicio}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="inicio" />
         <Stack.Screen name="r/[slug]" />
         <Stack.Screen name="resena/[slug]" />
         <Stack.Screen name="screens/agenda-detalle" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Cita', headerStyle: { backgroundColor: '#FFFFFF' }, headerTintColor: '#1D1D1F' }} />

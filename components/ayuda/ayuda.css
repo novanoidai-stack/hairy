@@ -1,0 +1,57 @@
+/* La ayuda: un buscador y respuestas cortas. Lenguaje en docs/fase-b/LENGUAJE.md. */
+.a-raiz, .a-raiz *, .a-hoja, .a-hoja * { color: inherit; box-sizing: border-box; }
+.a-raiz, .a-hoja {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px; line-height: 1.38; letter-spacing: -.022em; -webkit-font-smoothing: antialiased; color: var(--m-tinta);
+}
+:where(.a-raiz, .a-hoja) button { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.a-raiz { flex: 1; height: 100%; overflow-y: auto; background: var(--m-fondo); }
+.a-dentro { max-width: 680px; margin: 0 auto; padding: 56px 24px 64px; }
+.a-raiz h1 { margin: 0 0 20px; font-size: 28px; font-weight: 600; letter-spacing: -.015em; line-height: 1.14; }
+.a-busca { position: relative; }
+.a-busca input {
+  width: 100%; height: 52px; padding: 0 16px 0 44px; border: 0; border-radius: 12px; background: var(--m-superficie) !important; font: inherit; font-size: 17px;
+  letter-spacing: inherit; outline: 0;
+}
+.a-busca input:focus-visible { box-shadow: 0 0 0 2px var(--m-acento); }
+.a-busca svg { position: absolute; left: 15px; top: 17px; color: var(--m-tinta-3); pointer-events: none; }
+.a-rotulo { margin: 32px 0 6px; font-size: 15px; color: var(--m-tinta-2); }
+.a-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--m-linea); }
+.a-item { border-bottom: 1px solid var(--m-linea); }
+.a-pregunta { width: 100%; min-height: 56px; padding: 12px 0; display: flex !important; align-items: center; justify-content: space-between; gap: 16px; font-size: 17px; font-weight: 500; transition: color .15s var(--m-curva); }
+.a-pregunta:hover { color: var(--m-acento); }
+.a-pregunta svg { flex-shrink: 0; color: var(--m-tinta-3); transition: transform .15s var(--m-curva); }
+.a-pregunta[aria-expanded="true"] svg { transform: rotate(90deg); }
+.a-respuesta { padding: 0 0 16px; font-size: 15px; color: var(--m-tinta-2); animation: aEntra .15s var(--m-curva) both; }
+.a-respuesta p { margin: 0; }
+@keyframes aEntra { from { opacity: 0; } to { opacity: 1; } }
+.a-accion { min-height: 44px; margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--m-acento) !important; }
+.a-vacio { margin: 28px 0 0; }
+.a-vacio p { margin: 0 0 8px; }
+.a-fila { width: 100%; min-height: 56px; display: flex !important; align-items: center; justify-content: space-between; gap: 16px; font-size: 17px; border-bottom: 1px solid var(--m-linea) !important; text-decoration: none; transition: color .15s var(--m-curva); }
+.a-fila:hover { color: var(--m-acento); }
+.a-fila small { font-size: 15px; color: var(--m-tinta-2); }
+.a-fila svg { flex-shrink: 0; color: var(--m-tinta-3); }
+.a-hub { margin-top: 24px; }
+
+/* La misma ayuda dentro de una pantalla: hoja desde la derecha, y desde abajo en el movil */
+.a-fondo { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .28); animation: aEntra .15s var(--m-curva) both; }
+.a-hoja { position: fixed; z-index: 201; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100vw; padding: 24px; overflow-y: auto; background: var(--m-fondo); box-shadow: var(--m-flota); animation: aHoja .24s var(--m-curva) both; }
+@keyframes aHoja { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.a-hoja-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.a-hoja h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.a-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); }
+.a-cerrar:hover { color: var(--m-tinta); }
+.a-campo { display: block; margin-bottom: 14px; font-size: 15px; color: var(--m-tinta-2); }
+.a-campo select, .a-campo textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 0; border-radius: 12px; background: var(--m-superficie); font: inherit; font-size: 17px; letter-spacing: inherit; color: var(--m-tinta); resize: vertical; outline: 0; }
+.a-campo select:focus-visible, .a-campo textarea:focus-visible { box-shadow: 0 0 0 2px var(--m-acento); }
+.a-enviar { width: 100%; height: 50px; border-radius: 12px; background: var(--m-acento) !important; color: #fff !important; display: flex !important; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
+.a-enviar[disabled] { opacity: .4; cursor: default; }
+.a-error { margin: 0 0 12px; font-size: 15px; color: #d70015; }
+.a-bien { font-size: 17px; }
+@media (max-width: 767px) {
+  .a-dentro { padding: 24px 16px 40px; }
+  .a-hoja { top: auto; left: 0; width: auto; max-height: 86vh; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); animation-name: aHojaMovil; }
+  @keyframes aHojaMovil { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .a-respuesta, .a-hoja, .a-fondo { animation: none; } }
