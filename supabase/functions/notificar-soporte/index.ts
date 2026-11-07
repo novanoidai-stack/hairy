@@ -49,10 +49,10 @@ function correoAviso(d: Record<string, string>): string {
     ['Asunto', d.asunto],
   ]
     .filter(([, v]) => v)
-    .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;font:13px Arial;color:#8a7d70;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;font:bold 13px Arial;color:#1c1814">${esc(v)}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;font:13px Arial;color:#6E6E73;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;font:bold 13px Arial;color:#1D1D1F">${esc(v)}</td></tr>`)
     .join('');
-  const cuerpo = `<div style="margin-top:14px;padding:12px 14px;background:#f6f1ea;border-radius:8px;font:13px Arial;color:#5c5249;white-space:pre-wrap">${esc(d.mensaje)}</div>`;
-  return `<div style="background:#f6f1ea;padding:22px 14px"><div style="max-width:520px;margin:0 auto;background:#fffdfb;border:1px solid rgba(40,30,24,.1);border-radius:14px;overflow:hidden"><div style="height:6px;background:#f4501e"></div><div style="padding:22px 24px"><p style="margin:0 0 2px;font:12px Arial;letter-spacing:1px;text-transform:uppercase;color:#8a7d70">Mensaje de soporte</p><h1 style="margin:0 0 16px;font:bold 21px Arial;color:#1c1814">${esc(d.asunto || 'Mensaje de un salón')}</h1><table cellpadding="0" cellspacing="0">${filas}</table>${cuerpo}<p style="margin:18px 0 0;font:12px Arial;color:#a99e90">Ya está guardado en el panel de staff (pestaña Soporte). Responde a este correo o escribe directamente a ${esc(d.autor_email || 'el salón')}.</p></div></div></div>`;
+  const cuerpo = `<div style="margin-top:14px;padding:12px 14px;background:#F5F5F7;border-radius:8px;font:13px Arial;color:#6E6E73;white-space:pre-wrap">${esc(d.mensaje)}</div>`;
+  return `<div style="background:#F5F5F7;padding:22px 14px"><div style="max-width:520px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden"><div style="padding:22px 24px"><p style="margin:0 0 2px;font:12px Arial;color:#6E6E73">Mensaje de soporte</p><h1 style="margin:0 0 16px;font:bold 21px Arial;color:#1D1D1F">${esc(d.asunto || 'Mensaje de un salón')}</h1><table cellpadding="0" cellspacing="0">${filas}</table>${cuerpo}<p style="margin:18px 0 0;font:12px Arial;color:#a99e90">Ya está guardado en el panel de staff (pestaña Soporte). Responde a este correo o escribe directamente a ${esc(d.autor_email || 'el salón')}.</p></div></div></div>`;
 }
 
 Deno.serve(async (req: Request) => {

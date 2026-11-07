@@ -1,0 +1,46 @@
+/* Mecha · entrar y crear cuenta. Una columna, una decision por pantalla. */
+.auth { flex: 1; display: flex; justify-content: center; padding: clamp(28px, 7vh, 72px) var(--lateral) 64px; }
+/* El alto minimo reserva el sitio del formulario: sin el, la tarjeta saltaba al pintar (CLS 0,41, H-8.4). */
+.auth-card { width: min(400px, 100%); min-height: 620px; }
+.seg { display: flex; gap: 2px; padding: 2px; margin-bottom: 32px; border-radius: 12px; background: var(--superficie); }
+.seg button { flex: 1; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--tinta-2); font-size: 15px; transition: color var(--t-gesto) var(--curva); }
+.seg button.on { background: #fff; color: var(--tinta); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1); }
+.pane { display: none; }
+.pane.on { display: block; }
+.auth-h { font-size: clamp(28px, 4vw, 40px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.auth-p { margin-top: 10px; color: var(--tinta-2); font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+.auth-p a, .auth-foot a, .legal a, .auth-olvido a { text-decoration: underline; text-underline-offset: .18em; }
+.auth .formulario { margin-top: 26px; }
+.campo-pw input { padding-right: 62px; }
+.pw-toggle { position: absolute; right: 6px; top: 6px; height: 44px; padding: 0 10px; border: 0; background: none; color: var(--tinta-2); font-size: 13px; }
+.dos-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.auth-olvido { margin-top: -4px; font-size: 15px; color: var(--tinta-2); }
+.auth .boton-ancho { min-height: 50px; margin-top: 4px; }
+.auth-msg { display: none; margin-top: 12px; padding: 11px 14px; border-radius: 12px; background: var(--superficie); font-size: 15px; line-height: 1.4; }
+.auth-msg.show { display: block; }
+.auth-msg.err { color: var(--error); }
+.auth-msg.ok { color: var(--bien); }
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: var(--tinta-2); font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+.sso-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; border: 1px solid var(--linea-fuerte); border-radius: 980px; background: none; color: var(--tinta); font-size: 17px; transition: background-color var(--t-gesto) var(--curva); }
+.sso-btn:hover { background: var(--superficie); }
+.sso-btn svg { width: 18px; height: 18px; }
+.auth-foot { margin-top: 22px; color: var(--tinta-2); font-size: 15px; }
+.legal { margin-top: 14px; color: var(--tinta-2); font-size: 13px; line-height: 1.45; }
+.opcion { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 66px; padding: 12px 0; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--tinta); text-align: left; font-size: 17px; cursor: pointer; }
+.opcion:last-child { border-bottom: 1px solid var(--linea); }
+.opcion small { display: block; color: var(--tinta-2); font-size: 13px; line-height: 1.35; }
+.opcion::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--tinta-2); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.opcion:hover strong { text-decoration: underline; text-underline-offset: .18em; }
+.opcion strong { font-weight: 500; }
+.opciones { margin-top: 24px; }
+.pregunta-modo { border: 0; margin: 0; padding: 0; }
+.pregunta-modo legend { padding: 0; margin-bottom: 8px; font-size: 15px; font-weight: 500; }
+.pregunta-modo label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.pregunta-modo input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--acento); }
+.pregunta-modo small { display: block; color: var(--tinta-2); font-size: 13px; }
+.carga { display: grid; justify-items: center; gap: 14px; padding-top: 18vh; text-align: center; }
+.carga-anillo { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--linea-fuerte); border-top-color: var(--tinta); animation: gira .8s linear infinite; }
+.load-h { font-size: 21px; }
+.load-tip { color: var(--tinta-2); font-size: 15px; max-width: 320px; }
+@media (max-width: 420px) { .dos-campos { grid-template-columns: minmax(0, 1fr); } }

@@ -95,11 +95,11 @@ test('Pilar 1 — Responsividad y Viewports: tests/landing.spec.ts cubre la matr
 
 test('Pilar 1 — Accesibilidad: Paleta y tokens en lib/portalTokens.ts cumplen ratio de contraste AA', () => {
   const portalTokens = readFileSync(path.join(RAIZ, 'lib/portalTokens.ts'), 'utf8');
-  assert.ok(portalTokens.includes("bg: '#f6f1ea'"));
-  assert.ok(portalTokens.includes("text: '#1c1814'"));
-  assert.ok(portalTokens.includes("primaryHi: '#c0260a'"));
-  assert.ok(portalTokens.includes("danger: '#e23b34'"));
-  assert.ok(portalTokens.includes("success: '#0f9d6b'"));
+  assert.ok(portalTokens.includes("bg: '#FFFFFF'"));
+  assert.ok(portalTokens.includes("text: '#1D1D1F'"));
+  assert.ok(portalTokens.includes("primaryHi: '#B53000'"));
+  assert.ok(portalTokens.includes("danger: '#D70015'"));
+  assert.ok(portalTokens.includes("success: '#1E7F4F'"));
 });
 
 // ---------------------------------------------------------------------------
@@ -180,10 +180,10 @@ test('Pilar 2 — Prevención de Doble Reserva & Bloqueos Temporales (15 min)', 
 });
 
 // ---------------------------------------------------------------------------
-// PILAR 3: SOFTWARE SPA 17 PANTALLAS, SILENCIOS Y SUPABASE REALTIME
+// PILAR 3: SOFTWARE SPA 18 PANTALLAS, SILENCIOS Y SUPABASE REALTIME
 // ---------------------------------------------------------------------------
 
-test('Pilar 3 — Inventario Completo de 17 Pantallas en tests/smoke/pantallas.ts', () => {
+test('Pilar 3 — Inventario Completo de 18 Pantallas en tests/smoke/pantallas.ts', () => {
   const pantallasTs = readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts'), 'utf8');
   const nombresMatches = [...pantallasTs.matchAll(/nombre:\s*'([a-z0-9_-]+)'/g)].map((m) => m[1]);
   
@@ -195,12 +195,12 @@ test('Pilar 3 — Inventario Completo de 17 Pantallas en tests/smoke/pantallas.t
     // Gestión (4)
     'caja', 'presupuestos', 'equipo', 'inventario',
     // Análisis y soporte (4)
-    'resenas', 'informes', 'ayuda', 'configuracion',
+    'resenas', 'informes', 'ayuda', 'salon', 'configuracion',
     // Portales públicos (2)
     'portal-reserva', 'portal-resena',
   ];
 
-  assert.equal(nombresMatches.length, 17, 'Deben existir exactamente 17 pantallas en el inventario del smoke');
+  assert.equal(nombresMatches.length, 18, 'Deben existir exactamente 18 pantallas en el inventario del smoke');
   assert.deepEqual(nombresMatches.sort(), nombresEsperados.sort());
 });
 

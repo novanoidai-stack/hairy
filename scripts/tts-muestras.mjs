@@ -141,7 +141,7 @@ const GUION_ETIQUETAS =
 // El guion COMPLETO de los tres recorridos, para la estimacion final.
 function medirGuionCompleto() {
   try {
-    const html = readFileSync('web/demo.html', 'utf8');
+    const html = readFileSync('archive/web/demo-con-recorridos.html', 'utf8');
     const trozo = (campo) => {
       const re = new RegExp('\\b' + campo + ":\\s*'((?:\\\\.|[^'\\\\])*)'", 'g');
       let m, total = 0, n = 0;

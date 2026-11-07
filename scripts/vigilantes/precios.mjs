@@ -37,13 +37,21 @@ const ANCLAS = [
   // --- Landing: datos estructurados (esto es lo que lee Google) ---
   [LANDING, 'esencial', /"lowPrice":\s*"(\d+)"/, 'JSON-LD lowPrice'],
   [LANDING, 'estudio', /"highPrice":\s*"(\d+)"/, 'JSON-LD highPrice'],
-  // --- Landing: los botones de la calculadora de comisiones ---
-  [LANDING, 'esencial', /data-plan="(\d+)"[^>]*>\s*Esencial/, 'boton Esencial de la calculadora'],
-  [LANDING, 'estudio', /data-plan="(\d+)"[^>]*>\s*Estudio/, 'boton Estudio de la calculadora'],
-  // --- Landing: el addon de IA ---
-  [LANDING, 'whatsapp', /IA por WhatsApp<\/b>[\s\S]{0,400}?>(\d+)\s*€\/mes</, 'tarjeta IA WhatsApp'],
-  [LANDING, 'voz', /IA de voz telefónica<\/b>[\s\S]{0,400}?>(\d+)\s*€\/mes</, 'tarjeta IA voz'],
-  [LANDING, 'completa', /Las dos juntas:\s*\+(\d+)\s*€\/mes/, 'pack IA completa'],
+  // --- Landing: lo que ve el visitante en #precios (la calculadora ya no vive en la landing) ---
+  [LANDING, 'esencial', /data-plan-ficha="esencial"[\s\S]{0,200}?data-precio="esencial">(\d+)</, 'ficha Esencial de #precios'],
+  [LANDING, 'estudio', /data-plan-ficha="estudio"[\s\S]{0,200}?data-precio="estudio">(\d+)</, 'ficha Estudio de #precios'],
+  // --- Landing: el "desde" de la primera pantalla. Es Esencial: no cambia si sube Estudio ---
+  [LANDING, 'esencial', /Después, desde (\d+) € al mes/, 'heroe, desde'],
+  // --- Landing: el addon de IA, en la escena de la recepcionista ---
+  [LANDING, 'whatsapp', /Por WhatsApp<\/span><b><span data-precio="whatsapp">(\d+)</, 'tarifa recepcionista por WhatsApp'],
+  [LANDING, 'voz', /Por teléfono<\/span><b><span data-precio="voz">(\d+)</, 'tarifa recepcionista por telefono'],
+  [LANDING, 'completa', /Las dos juntas<\/span><b><span data-precio="completa">(\d+)</, 'tarifa recepcionista completa'],
+  // --- Landing: la FAQ, que recita las cifras y ademas es lo que lee Google ---
+  [LANDING, 'esencial', /Esencial, (\d+) € al mes más IVA/, 'FAQ Esencial'],
+  [LANDING, 'estudio', /Estudio, (\d+) € al mes más IVA/, 'FAQ Estudio'],
+  [LANDING, 'whatsapp', /por WhatsApp (\d+) € al mes/, 'FAQ recepcionista WhatsApp'],
+  [LANDING, 'voz', /por teléfono (\d+) € al mes/, 'FAQ recepcionista telefono'],
+  [LANDING, 'completa', /las dos juntas (\d+) € al mes/, 'FAQ recepcionista completa'],
   // --- El prompt que recita Chispa en la landing ---
   [CHISPA, 'esencial', /·\s*Esencial:\s*(\d+)\s*€\/mes/, 'prompt Chispa · Esencial'],
   [CHISPA, 'estudio', /·\s*Estudio:\s*(\d+)\s*€\/mes/, 'prompt Chispa · Estudio'],

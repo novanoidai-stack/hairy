@@ -25,6 +25,8 @@ const es: Dict = {
   nav_hoy: 'Hoy',
   nav_salon: 'Salón',
   nav_citas: 'Citas',
+  nav_hoy: 'Hoy',
+  nav_salon: 'Salón',
   nav_clientes: 'Clientes',
   nav_equipo: 'Equipo',
   nav_informes: 'Informes',
@@ -92,8 +94,7 @@ const es: Dict = {
 };
 
 const en: Dict = {
-  nav_hoy: 'Today', nav_salon: 'Salon',
-  nav_agenda: 'Schedule', nav_citas: 'Appointments', nav_clientes: 'Clients', nav_equipo: 'Team',
+  nav_hoy: 'Today', nav_salon: 'Salon', nav_agenda: 'Schedule', nav_citas: 'Appointments', nav_clientes: 'Clients', nav_equipo: 'Team',
   nav_informes: 'Reports', nav_caja: 'Cashier', nav_mi_jornada: 'My day',
   nav_bandeja: 'Inbox', nav_inventario: 'Inventory', nav_configuracion: 'Settings',
   nav_mas: 'More', nav_lista_espera: 'Waitlist', nav_lista_espera_corta: 'Waitlist', nav_presupuestos: 'Estimates',

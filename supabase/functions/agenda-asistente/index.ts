@@ -16,6 +16,12 @@ import { fasesDe, chocaActivaActiva } from '../../../lib/retrasos.ts';
 import { CITA_STATUS_BLOQUEAN_SOLAPE } from '../../../lib/constants.ts';
 import { cuerpoAgendaAsistente, validarCuerpo } from '../shared/esquemas.ts';
 import { clavePublicable, claveServicio } from '../shared/claveServicio.ts';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+// La zona del salon de esta peticion. Una variable de modulo se pisaria entre
+// peticiones simultaneas. Sin peticion (tests) es Madrid.
+const zonaPeticion = new AsyncLocalStorage<string>();
+const zona = (): string => zonaPeticion.getStore() ?? 'Europe/Madrid';
 
 // ---------------------------------------------------------------------------
 // CORS + helper
@@ -277,12 +283,13 @@ const TOOLS = [
   },
   {
     name: 'consultar_disponibilidad',
-    description: 'Citas y bloqueos de un dia. Permite al LLM razonar sobre huecos libres.',
+    description: 'Citas y bloqueos de un dia. Si indicas servicio, devuelve ademas `huecos`: las horas libres reales para ese servicio, con reposos, turnos, cierres y reglas de reserva ya aplicados. Para ofrecer una hora usa siempre `huecos`, no la deduzcas de las citas.',
     parameters: {
       type: 'object' as const,
       properties: {
         fecha: { type: 'string', description: 'YYYY-MM-DD' },
         profesional: { type: 'string', description: 'Nombre parcial del profesional (opcional)' },
+        servicio: { type: 'string', description: 'Nombre parcial del servicio (opcional)' },
       },
       required: ['fecha'],
     },
@@ -729,7 +736,7 @@ export function buildSystemPrompt(
     PROCEDIMIENTO_UNIVERSAL,
     hechosMemoria ? `HECHOS Y PREFERENCIAS APRENDIDAS (Memoria a largo plazo):\n${hechosMemoria}\nTen en cuenta obligatoriamente esta informacion al razonar y responder.` : '',
     'REGLA DE VOZ: Usa una ortografía impecable, con todas las tildes, signos de puntuación de apertura (¿, ¡) y comas necesarias. Evita abreviaturas no pronunciables.',
-    `Hoy es ${hoyISO} (zona Europe/Madrid). Resuelve referencias relativas ("manana", "las 5", "el lunes") a fecha/hora concreta en hora LOCAL de Madrid, en formato YYYY-MM-DDTHH:mm SIN sufijo de zona (no pongas Z ni offset).`,
+    `Hoy es ${hoyISO} (zona ${zona()}). Resuelve referencias relativas ("manana", "las 5", "el lunes") a fecha/hora concreta en hora LOCAL de Madrid, en formato YYYY-MM-DDTHH:mm SIN sufijo de zona (no pongas Z ni offset).`,
     'No uses emojis en tus respuestas.',
     CONTRATO_FORMATO,
     'AUTO-CONOCIMIENTO: si el usuario pregunta que sabes hacer o en que le puedes ayudar (tus capacidades como IA), responde desde la lista AUTO-CONOCIMIENTO del final: enumera de forma breve las funciones relevantes y ofrece un chip con sugerir_enlace a cada pantalla. No inventes funciones que no esten en esa lista ni operaciones que no se te hayan declarado en este turno.',
@@ -922,7 +929,11 @@ Deno.serve(async (req) => {
     const { mensajes, tarea, superficie } = validado.valor;
 
     // --- Ejecutar agente ---
-    const resultado = await runAgente(negocioId, role, user.id, realScope, effort, mensajes, userClient, tarea, superficie);
+    const { data: zonaSalon } = await svc.rpc('zona_negocio', { p_negocio_id: negocioId });
+    const resultado = await zonaPeticion.run(
+      (zonaSalon as string | null) || 'Europe/Madrid',
+      () => runAgente(negocioId, role, user.id, realScope, effort, mensajes, userClient, tarea, superficie),
+    );
     return json(resultado);
   } catch (e) {
     return json({ error: String((e as Error)?.message ?? e) }, 500);
@@ -943,7 +954,7 @@ export async function runAgente(
   tarea: 'lectura' | 'accion' | 'auto' = 'auto',
   superficie: string = 'chat',
 ): Promise<{ bloques: Bloque[]; texto: string; accion_propuesta?: AccionPropuesta }> {
-  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); // YYYY-MM-DD
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: zona() }); // YYYY-MM-DD
 
   // RBAC (Sesion 2): rol canonico derivado del JWT (via profiles). Determina que
   // tools se DECLARAN al LLM. Lo que un rol no puede hacer, ni se declara.
@@ -1302,7 +1313,7 @@ async function ejecutarLectura(
     case 'consultar_estado_pagos': {
       const fecha = /^\d{4}-\d{2}-\d{2}$/.test(inp.fecha ?? '')
         ? inp.fecha
-        : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
 
       let profIdFiltro: string | null = null;
       if (scope === 'self') profIdFiltro = await resolverProfesionalDelUsuario(negocioId, userId);
@@ -1335,7 +1346,7 @@ async function ejecutarLectura(
       const cliMap = new Map((cliRes.data ?? []).map((c: any) => [c.id, c.nombre]));
 
       return citas.map((c: any) => {
-        const hora = new Date(c.inicio).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+        const hora = new Date(c.inicio).toLocaleTimeString('es-ES', { timeZone: zona(), hour: '2-digit', minute: '2-digit' });
         const cliName = c.cliente_id ? (cliMap.get(c.cliente_id) ?? 'Cliente (Sin consentimiento IA)') : 'Walk-in / Anónimo';
         return {
           id: c.id,
@@ -1356,7 +1367,7 @@ async function ejecutarLectura(
     case 'consultar_fichajes': {
       const fecha = /^\d{4}-\d{2}-\d{2}$/.test(inp.fecha ?? '')
         ? inp.fecha
-        : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
 
       const { data: fichajes } = await svc
         .from('fichajes')
@@ -1378,7 +1389,7 @@ async function ejecutarLectura(
       const profMap = new Map((profes ?? []).map((p: any) => [p.id, p.nombre]));
 
       return fichajes.map((f: any) => {
-        const hora = new Date(f.marcado_at).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+        const hora = new Date(f.marcado_at).toLocaleTimeString('es-ES', { timeZone: zona(), hour: '2-digit', minute: '2-digit' });
         return {
           id: f.id,
           hora,
@@ -1473,7 +1484,7 @@ async function ejecutarLectura(
           comentario: r.comentario,
           puntuacion: r.puntuacion,
           fuente: r.fuente || 'web',
-          fecha: new Date(r.created_at).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' }),
+          fecha: new Date(r.created_at).toLocaleDateString('es-ES', { timeZone: zona() }),
         })),
       };
     }
@@ -1723,6 +1734,37 @@ async function ejecutarLectura(
         profIdFiltro ? bloqueosQ.eq('profesional_id', profIdFiltro) : bloqueosQ,
       ]);
 
+      // Los huecos salen de la misma funcion que el portal. Deducirlos de las
+      // citas se saltaba reposos, turnos, cierres y antelacion.
+      let huecos: { profesional: string; hora: string }[] | undefined;
+      if (inp.servicio) {
+        const { data: servs } = await svc
+          .from('servicios')
+          .select('id')
+          .eq('negocio_id', negocioId)
+          .eq('activo', true)
+          .ilike('nombre', `%${inp.servicio}%`)
+          .limit(1);
+        const servicioId = (servs ?? [])[0]?.id as string | undefined;
+        if (servicioId) {
+          const { data: slots } = await svc.rpc('slots_portal', {
+            p_negocio_id: negocioId,
+            p_servicios: [servicioId],
+            p_desde: dia,
+            p_hasta: dia,
+            p_profesional_id: profIdFiltro,
+          });
+          const nombreBuscado = String(inp.profesional ?? '').toLowerCase();
+          const hora = new Intl.DateTimeFormat('es-ES', {
+            timeZone: zona(), hour: '2-digit', minute: '2-digit',
+          });
+          huecos = ((slots ?? []) as { profesional_nombre: string; slot: string }[])
+            .filter((h) => !nombreBuscado || h.profesional_nombre.toLowerCase().includes(nombreBuscado))
+            .slice(0, 60)
+            .map((h) => ({ profesional: h.profesional_nombre, hora: hora.format(new Date(h.slot)) }));
+        }
+      }
+
       // Filtro por nombre de profesional si se indico y no es self-scope
       if (inp.profesional && !profIdFiltro) {
         const { data: profes } = await svc
@@ -1734,10 +1776,11 @@ async function ejecutarLectura(
         return {
           citas: (citas ?? []).filter((c: { profesional_id: string }) => ids.has(c.profesional_id)),
           bloqueos: (bloqueos ?? []).filter((b: { profesional_id: string }) => ids.has(b.profesional_id)),
+          huecos,
         };
       }
 
-      return { citas, bloqueos };
+      return { citas, bloqueos, huecos };
     }
 
     case 'resumen_informes': {
@@ -1754,8 +1797,9 @@ async function ejecutarLectura(
           .lte('inicio', `${hasta}T23:59:59`),
         svc
           .from('cobros')
-          .select('total_cents')
+          .select('total_cents, propina_cents')
           .eq('negocio_id', negocioId)
+          .eq('estado', 'completado')
           .gte('cobrado_at', `${desde}T00:00:00`)
           .lte('cobrado_at', `${hasta}T23:59:59`),
       ]);
@@ -1764,8 +1808,9 @@ async function ejecutarLectura(
         const e = c.estado || 'sin_estado';
         porEstado[e] = (porEstado[e] ?? 0) + 1;
       }
-      const totalCents = ((cobros ?? []) as { total_cents: number | null }[]).reduce(
-        (s, r) => s + (r.total_cents ?? 0),
+      // Misma cuenta que Informes: lo vendido, sin propinas ni cobros anulados.
+      const totalCents = ((cobros ?? []) as { total_cents: number | null; propina_cents: number | null }[]).reduce(
+        (s, r) => s + (r.total_cents ?? 0) - (r.propina_cents ?? 0),
         0,
       );
       const totalEur = Math.round(totalCents) / 100;
@@ -1774,7 +1819,7 @@ async function ejecutarLectura(
         citas_total: (citas ?? []).length,
         citas_por_estado: porEstado,
         ingresos_cobrados_eur: totalEur,
-        nota: 'Ingresos aproximados: suma de cobros con fecha de cobro dentro del rango.',
+        nota: 'Ingresos: lo cobrado en el rango, sin propinas.',
         dato_respuesta: {
           clase: 'cifras',
           titulo: 'Resumen General',
@@ -1793,25 +1838,30 @@ async function ejecutarLectura(
       const hasta = inp.hasta ?? inp.desde;
       const { data: cobros } = await svc
         .from('cobros')
-        .select('total_cents, efectivo_cents, datafono_cents, propina_cents')
+        .select('total_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, propina_cents')
         .eq('negocio_id', negocioId)
         .eq('estado', 'completado')
         .gte('cobrado_at', `${desde}T00:00:00`)
         .lte('cobrado_at', `${hasta}T23:59:59`);
       const filas = (cobros ?? []) as {
         total_cents: number | null; efectivo_cents: number | null;
-        datafono_cents: number | null; propina_cents: number | null;
+        datafono_cents: number | null; online_cents: number | null;
+        bizum_cents: number | null; propina_cents: number | null;
       }[];
       const eur = (n: number) => Math.round(n) / 100;
       const total = eur(filas.reduce((s, r) => s + (r.total_cents ?? 0), 0));
       const efectivo = eur(filas.reduce((s, r) => s + (r.efectivo_cents ?? 0), 0));
       const datafono = eur(filas.reduce((s, r) => s + (r.datafono_cents ?? 0), 0));
+      const online = eur(filas.reduce((s, r) => s + (r.online_cents ?? 0), 0));
+      const bizum = eur(filas.reduce((s, r) => s + (r.bizum_cents ?? 0), 0));
       const propinas = eur(filas.reduce((s, r) => s + (r.propina_cents ?? 0), 0));
       return {
         rango: { desde, hasta },
         total_eur: total,
         efectivo_eur: efectivo,
         datafono_eur: datafono,
+        online_eur: online,
+        bizum_eur: bizum,
         propinas_eur: propinas,
         num_cobros: filas.length,
         nota: 'Dinero realmente cobrado (libro de caja); no incluye citas del rango aun no cobradas.',
@@ -1897,7 +1947,7 @@ async function ejecutarLectura(
     case 'citas_hoy': {
       const fecha = /^\d{4}-\d{2}-\d{2}$/.test(inp.fecha ?? '')
         ? inp.fecha
-        : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
 
       let profIdFiltro: string | null = null;
       if (scope === 'self') profIdFiltro = await resolverProfesionalDelUsuario(negocioId, userId);
@@ -1936,7 +1986,7 @@ async function ejecutarLectura(
         .filter((c) => new Date(c.inicio).getTime() >= ahora && c.estado !== 'cancelada')
         .sort((a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime())[0];
 
-      const horaDe = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+      const horaDe = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { timeZone: zona(), hour: '2-digit', minute: '2-digit' });
 
       return {
         fecha,
@@ -1975,10 +2025,10 @@ async function ejecutarLectura(
     }
 
     case 'consultar_campanas': {
-      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(inp.desde ?? '')
         ? inp.desde
-        : new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: zona() });
       const hasta = /^\d{4}-\d{2}-\d{2}$/.test(inp.hasta ?? '') ? inp.hasta : hoyStr;
 
       const { data: camps } = await svc
@@ -2010,7 +2060,7 @@ async function ejecutarLectura(
         destinatarios: c.total_destinatarios ?? 0,
         enviados: enviadosPorCamp.get(c.id) ?? 0,
         fallidos: fallidosPorCamp.get(c.id) ?? 0,
-        fecha: new Date(c.created_at).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' }),
+        fecha: new Date(c.created_at).toLocaleDateString('es-ES', { timeZone: zona() }),
       }));
       return {
         rango: { desde, hasta },
@@ -2146,10 +2196,10 @@ async function ejecutarLectura(
     }
 
     case 'consultar_comisiones_liquidadas': {
-      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(inp.desde ?? '')
         ? inp.desde
-        : new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: zona() });
       const hasta = /^\d{4}-\d{2}-\d{2}$/.test(inp.hasta ?? '') ? inp.hasta : hoyStr;
 
       let q = svc
@@ -2232,10 +2282,10 @@ async function ejecutarLectura(
     }
 
     case 'consultar_fidelizacion': {
-      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(inp.desde ?? '')
         ? inp.desde
-        : new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date(Date.now() - 90 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: zona() });
       const hasta = /^\d{4}-\d{2}-\d{2}$/.test(inp.hasta ?? '') ? inp.hasta : hoyStr;
 
       const [{ data: niveles }, { data: recompensas }, { data: canjes }] = await Promise.all([
@@ -2268,10 +2318,10 @@ async function ejecutarLectura(
     }
 
     case 'consultar_movimientos_inventario': {
-      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(inp.desde ?? '')
         ? inp.desde
-        : new Date(Date.now() - 30 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        : new Date(Date.now() - 30 * 86_400_000).toLocaleDateString('sv-SE', { timeZone: zona() });
       const hasta = /^\d{4}-\d{2}-\d{2}$/.test(inp.hasta ?? '') ? inp.hasta : hoyStr;
 
       let prodIdFiltro: string[] | null = null;
@@ -2308,7 +2358,7 @@ async function ejecutarLectura(
         tipo: m.tipo,
         unidades: m.unidades ?? 0,
         motivo: m.motivo,
-        fecha: new Date(m.created_at).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' }),
+        fecha: new Date(m.created_at).toLocaleDateString('es-ES', { timeZone: zona() }),
       }));
       return {
         rango: { desde, hasta },
@@ -2347,7 +2397,7 @@ async function ejecutarLectura(
         familia: r.familia ?? r.tipo,
         resumen: r.resumen,
         estado: r.estado,
-        fecha: new Date(r.creado_en).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' }),
+        fecha: new Date(r.creado_en).toLocaleDateString('es-ES', { timeZone: zona() }),
       }));
       return {
         total: filas.length,
@@ -2585,7 +2635,7 @@ async function procesarComparativa(inp: Record<string, string>, negocioId: strin
   const periodo = (inp.periodo ?? '').trim().toLowerCase();
   if (periodo !== 'semana' && periodo !== 'mes') return 'Periodo no valido para la comparativa (usa semana o mes).';
 
-  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
   const r = rangosComparativa(hoy, periodo);
 
   const [actual, anterior] = metrica === 'ingresos'
@@ -2712,7 +2762,7 @@ function parseInstante(s: string): Date {
   if (tieneZona) return new Date(v);
   const provisional = new Date(v.replace(' ', 'T') + 'Z');
   if (isNaN(provisional.getTime())) return provisional;
-  const off = offsetMinutes(provisional, 'Europe/Madrid');
+  const off = offsetMinutes(provisional, zona());
   return new Date(provisional.getTime() - off * 60000);
 }
 
@@ -2842,7 +2892,7 @@ export async function construirPropuesta(
         durEspera > 0 ? finEsperaISO : null,
       );
 
-      const resumen = `${servicio.nombre} con ${profesional.nombre}${clienteNombre ? ` para ${clienteNombre}` : ''} el ${inicio.toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}`;
+      const resumen = `${servicio.nombre} con ${profesional.nombre}${clienteNombre ? ` para ${clienteNombre}` : ''} el ${inicio.toLocaleString('es-ES', { timeZone: zona() })}`;
 
       return {
         tipo: 'crear_cita',
@@ -2895,7 +2945,7 @@ export async function construirPropuesta(
       if (fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
         q = q.gte('inicio', `${fecha}T00:00:00`).lte('inicio', `${fecha}T23:59:59`);
       } else {
-        const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+        const hoyStr = new Date().toLocaleDateString('sv-SE', { timeZone: zona() });
         q = q.gte('inicio', `${hoyStr}T00:00:00`);
       }
       if (profId) q = q.eq('profesional_id', profId);
@@ -2905,7 +2955,7 @@ export async function construirPropuesta(
       const { data: citasCrudas } = await q;
       // Franja horaria local (Madrid): "por la manana/tarde" o un rango concreto.
       const horaLocal = (iso: string) =>
-        new Date(iso).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false });
+        new Date(iso).toLocaleTimeString('es-ES', { timeZone: zona(), hour: '2-digit', minute: '2-digit', hour12: false });
       const desdeHora = /^\d{1,2}:\d{2}$/.test(String(inp.desde_hora ?? '').trim()) ? String(inp.desde_hora).trim().padStart(5, '0') : null;
       const hastaHora = /^\d{1,2}:\d{2}$/.test(String(inp.hasta_hora ?? '').trim()) ? String(inp.hasta_hora).trim().padStart(5, '0') : null;
       const citas = (citasCrudas ?? []).filter((c: { inicio: string }) => {
@@ -2926,7 +2976,7 @@ export async function construirPropuesta(
       const cliMap = new Map((cliRes.data ?? []).map((c: { id: string; nombre: string }) => [c.id, c.nombre]));
 
       let lista = citas.map((c: { id: string; inicio: string; servicio_id: string | null; cliente_id: string | null }) => {
-        const hora = new Date(c.inicio).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+        const hora = new Date(c.inicio).toLocaleTimeString('es-ES', { timeZone: zona(), hour: '2-digit', minute: '2-digit' });
         const serv = (c.servicio_id && servMap.get(c.servicio_id)) || 'Servicio';
         const cli = c.cliente_id ? cliMap.get(c.cliente_id) : null;
         return { id: c.id, label: `${hora} · ${serv}${cli ? ` · ${cli}` : ''}`, clienteNombre: cli || '' };
@@ -3010,7 +3060,7 @@ export async function construirPropuesta(
       const cliMap = new Map((cliRes.data ?? []).map((c: { id: string; nombre: string }) => [c.id, c.nombre]));
 
       const lista = citas.map((c: { id: string; inicio: string; servicio_id: string | null; cliente_id: string | null }) => {
-        const hora = new Date(c.inicio).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+        const hora = new Date(c.inicio).toLocaleTimeString('es-ES', { timeZone: zona(), hour: '2-digit', minute: '2-digit' });
         const serv = (c.servicio_id && servMap.get(c.servicio_id)) || 'Servicio';
         const cli = c.cliente_id ? cliMap.get(c.cliente_id) : null;
         return { id: c.id, label: `${hora} · ${serv}${cli ? ` · ${cli}` : ''}` };
