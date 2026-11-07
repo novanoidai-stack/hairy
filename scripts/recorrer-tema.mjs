@@ -81,7 +81,7 @@ const ESCENAS = [
   ['hoja-presupuesto', 'presupuestos', t('Nuevo presupuesto')],
   ['hoja-clienta', 'clientes', t('Nueva clienta')],
   ['hoja-campana', 'campanas', t('Nueva campaña')],
-  ['hoja-persona', 'equipo', t('Añadir profesional')],
+  ['hoja-persona', 'equipo', 'button:has-text("Añadir profesional")'],
   ['hoja-producto', 'inventario', t('Nuevo producto')],
   ['hoja-espera', 'lista-espera', t('Añadir')],
   ['hoja-espera-menu', 'lista-espera', '[aria-label^="Más acciones"]'],
@@ -146,7 +146,7 @@ function medir() {
     if (s.visibility === 'hidden' || s.display === 'none') continue;
     const caja = el.getBoundingClientRect();
     if (caja.width < 2 || caja.height < 2) continue;
-    if (/ionicons|material/i.test(s.fontFamily)) continue; // la fuente de iconos no se lee
+    const icono = /ionicons|material/i.test(s.fontFamily);
     const color = canales(s.color);
     if (!color || color[3] === 0) continue;
     const fondo = fondoDe(el);
@@ -156,10 +156,11 @@ function medir() {
     const tinta = sobre([color[0], color[1], color[2], color[3] * o], fondo);
     const r = ratio(tinta, fondo);
     const px = parseFloat(s.fontSize);
-    if (r >= (px >= 24 || (px >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5)) continue;
+    // Un icono no es texto: le basta 3:1, como a cualquier control.
+    if (r >= (icono || px >= 24 || (px >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5)) continue;
     const hex = (c) => `#${c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
     const clave = `${nombre(el)}|${hex(tinta)}|${hex(fondo)}`;
-    const f = fallos.get(clave) ?? { sitio: nombre(el), tinta: hex(tinta), fondo: hex(fondo), ratio: Math.round(r * 100) / 100, px, veces: 0, ejemplo: texto.slice(0, 36) };
+    const f = fallos.get(clave) ?? { sitio: nombre(el), tinta: hex(tinta), fondo: hex(fondo), ratio: Math.round(r * 100) / 100, px, veces: 0, ejemplo: icono ? 'icono' : texto.slice(0, 36) };
     f.veces += 1;
     fallos.set(clave, f);
   }
