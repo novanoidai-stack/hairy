@@ -16,8 +16,8 @@ const [carpeta = '/tmp/capturas-agenda', puerto = '8101', ...escenas] = process.
 const BASE = `http://localhost:${puerto}`;
 mkdirSync(carpeta, { recursive: true });
 
-const hoy = new Date();
-const dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+// Un viernes fijo: las capturas se comparan entre si y un domingo no tiene que romper nada.
+const dia = new Date(2026, 10, 6);
 const iso = (hhmm, d = dia) => {
   const [h, m] = hhmm.split(':').map(Number);
   const x = new Date(d);
@@ -207,6 +207,9 @@ async function abrir(navegador, { movil = false, ancho, alto, reloj = AHORA } = 
       e.style.position = 'static';
     }
     f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;border:0;background:#fff';
+    // Sin esto la barra de scroll de la pagina de fuera sale como una franja negra.
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
   });
   await pagina.waitForTimeout(900);
   return { contexto, pagina, app, errores };
