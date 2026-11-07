@@ -93,7 +93,7 @@ export function SelectorHora({ dias, horasDe, diaInicial, elegido, perdido, avis
   };
 
   return (
-    <div className="selector-hora" data-demo="portal-hora">
+    <div className="selector-hora">
       {perdido && avisoPerdido ? <MensajeError>{avisoPerdido}</MensajeError> : null}
       {yaNoCabe ? <MensajeError>{t('hora_no_cabe')}</MensajeError> : null}
 

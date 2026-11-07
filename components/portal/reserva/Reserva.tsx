@@ -201,29 +201,6 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     if (f.paso === 'cuando') precargarCaptcha();
   }, [f.paso]);
 
-  // Recorrido guiado de la demo: salta al paso que explica.
-  useEffect(() => {
-    const alDemo = (e: Event) => {
-      const zonaDemo = (e as CustomEvent<string>).detail;
-      const destino: Record<string, Paso> = { 'portal-cabecera': 'servicios', 'portal-servicios': 'servicios', 'portal-extras': 'extras', 'portal-profesional': 'profesional', 'portal-hora': 'cuando' };
-      const paso = destino[zonaDemo];
-      if (!paso) return;
-      if (paso === 'servicios') {
-        poner({ paso });
-        return;
-      }
-      setF((p) => {
-        if (p.cesta.length > 0) return { ...p, paso };
-        const base = info.servicios[0];
-        return base ? { ...p, paso, cesta: [aCesta(base)] } : p;
-      });
-      const base = info.servicios[0];
-      if (base) void getSugerenciasPortal(slug, [base.id]).then(setSugerencias);
-    };
-    window.addEventListener('portal-demo', alDemo);
-    return () => window.removeEventListener('portal-demo', alDemo);
-  }, [info, slug, poner]);
-
   const horasDe = useCallback((dia: string) => horasLibres(slug, ids, f.prof, dia), [slug, claveIds, f.prof]);
 
   const trasExtras = useCallback((): Paso => (pros.length > 1 ? 'profesional' : 'cuando'), [pros.length]);
@@ -371,7 +348,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
   return (
     <div className="marco" data-paso={f.paso}>
-      <aside className="salon-lado" data-demo="portal-cabecera">
+      <aside className="salon-lado">
         {n.fondo_portal_url ? <img className="salon-portada" src={n.fondo_portal_url} alt="" /> : null}
         <div className="salon-datos">
           <div className="salon-identidad">
@@ -431,7 +408,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
             <>
               <h2 className="titular" ref={titulo} tabIndex={-1}>{t('p_extras')}</h2>
               <p className="entradilla">{t('extras_nota')}</p>
-              <div className="grupo-filas" data-demo="portal-extras">
+              <div className="grupo-filas">
                 {sugerencias.map((s) => {
                   const puesto = f.cesta.some((c) => c.id === s.id);
                   const lleno = !puesto && !cabeOtro(f.cesta);
@@ -454,7 +431,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
           {f.paso === 'profesional' ? (
             <>
               <h2 className="titular" ref={titulo} tabIndex={-1}>{t('p_profesional')}</h2>
-              <div className="grupo-filas" data-demo="portal-profesional">
+              <div className="grupo-filas">
                 <button type="button" className="fila fila-principal" onClick={() => elegirProfesional(null)}>
                   <span className="fila-texto">
                     <span className="fila-titulo">{t('cualquiera')}</span>
@@ -482,7 +459,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
               {dias === null ? (
                 <Cargando />
               ) : dias.length === 0 ? (
-                <div className="bloque-vacio" data-demo="portal-hora">
+                <div className="bloque-vacio">
                   <p className="subtitulo">{t('sin_horas_titulo')}</p>
                   <p className="entradilla">{profNombre ? t('sin_horas_pro', { pro: profNombre }) : t('sin_horas_todas')}</p>
                   <div className="acciones">
@@ -600,7 +577,7 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
           {q ? <button type="button" className="boton-icono" aria-label={t('buscar_borrar')} onClick={() => setQ('')}><Icono nombre="cerrar" tam={18} /></button> : null}
         </div>
       ) : null}
-      <div data-demo="portal-servicios">
+      <div>
         {consulta ? (
           encontrados.length === 0 ? <p className="entradilla">{t('buscar_nada', { q })}</p> : <div className="grupo-filas">{encontrados.map(fila)}</div>
         ) : grupos.map((g) => (

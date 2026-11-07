@@ -6,7 +6,6 @@ import { BotonEnlace, Boton, Cargando, MarcoSimple, Pantalla } from '../ui';
 import { Reserva } from '../reserva/Reserva';
 import { getPortalInfo, getResenasPublicas, type PortalInfo, type ResenaResumen } from '@/lib/reservaPublica';
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
-import { estaEmbebido } from '@/lib/portal/reportar';
 
 type Carga = { fase: 'cargando' } | { fase: 'lista'; info: PortalInfo } | { fase: 'no_existe' } | { fase: 'sin_red' };
 
@@ -25,9 +24,7 @@ function Pagina() {
     // Los enlaces antiguos de valoracion traen este parametro.
     if (new URLSearchParams(window.location.search).get('action') === 'review') {
       window.location.replace(`/app/resena/${encodeURIComponent(slug)}`);
-      return;
     }
-    if (estaEmbebido()) void import('../demoPuente').then((m) => m.conectarPuenteDemo());
   }, [slug]);
 
   useEffect(() => {
