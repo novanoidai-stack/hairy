@@ -232,6 +232,7 @@ body, html {
   --m-curva: cubic-bezier(.28, .11, .32, 1);
   --m-flota: 0 8px 30px rgba(0, 0, 0, .12);
   --m-velo: rgba(0, 0, 0, .28);
+  --m-velo-suave: rgba(0, 0, 0, .2);
   --m-velo-fuerte: rgba(0, 0, 0, .45);
   --m-velo-tapa: rgba(20, 16, 13, .94);   /* tapa la app entera: la prueba ha caducado */
   --m-sombra-boton: 0 1px 2px rgba(0, 0, 0, .1);
@@ -302,6 +303,7 @@ body, html {
     /* Una sombra no se ve sobre negro: lo que flota se separa por su fondo y por este filo. */
     --m-flota: 0 12px 40px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .14);
     --m-velo: rgba(0, 0, 0, .6);
+    --m-velo-suave: rgba(0, 0, 0, .6);
     --m-velo-fuerte: rgba(0, 0, 0, .72);
     --m-velo-tapa: rgba(0, 0, 0, .9);
     --m-sombra-boton: 0 0 0 .5px rgba(255, 255, 255, .1);

@@ -855,7 +855,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: T.overlay,
+      background: 'var(--m-velo-suave)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1082,7 +1082,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: T.overlay,
+      background: 'var(--m-velo-suave)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1285,7 +1285,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: T.overlay,
+      background: 'var(--m-velo-suave)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,

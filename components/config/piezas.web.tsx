@@ -77,7 +77,7 @@ if (typeof document !== 'undefined') {
       .aj-estado button { padding: 0; border: 0; background: none; color: var(--m-sobre-tinta); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
       @keyframes ajEntra { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-      .aj-velo { position: fixed; inset: 0; z-index: 400; background: var(--m-velo); animation: ajVelo 240ms var(--m-curva); }
+      .aj-velo { position: fixed; inset: 0; z-index: 400; background: var(--m-velo-suave); animation: ajVelo 240ms var(--m-curva); }
       @keyframes ajVelo { from { opacity: 0; } to { opacity: 1; } }
       .aj-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 401; display: flex; flex-direction: column; width: 480px; max-width: 100vw; background: var(--m-fondo); box-shadow: var(--m-flota); animation: ajPanel 240ms var(--m-curva); }
       @keyframes ajPanel { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }

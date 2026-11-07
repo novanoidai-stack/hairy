@@ -133,7 +133,7 @@ button.mc-fila { transition: opacity .15s var(--m-curva); }
 .mc-texto-bien { color: var(--mc-bien); font-size: 13px; }
 
 /* Hoja: panel lateral en escritorio, desde abajo en movil */
-.mc-velo { position: fixed; inset: 0; z-index: 1200; background: var(--m-velo); animation: mcAparece .24s var(--m-curva); }
+.mc-velo { position: fixed; inset: 0; z-index: 1200; background: var(--m-velo-suave); animation: mcAparece .24s var(--m-curva); }
 .mc-hoja { position: fixed; z-index: 1201; top: 0; right: 0; bottom: 0; width: 460px; max-width: 100vw; display: flex; flex-direction: column; background: var(--m-fondo); box-shadow: var(--m-flota); animation: mcEntraLado .24s var(--m-curva); }
 .mc-hoja-ancha { width: 620px; }
 .mc-hoja-cabeza { flex-shrink: 0; min-height: 60px; padding: 14px 16px 10px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
