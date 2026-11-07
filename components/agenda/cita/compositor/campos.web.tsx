@@ -6,9 +6,9 @@ import { mensajeDeError } from '@/lib/errores';
 import { fmtEuros } from '@/lib/agenda/estadoCita';
 import { buscarClientas, buscarServicios, coincideExacto, datosDeNuevaClienta, normalizar } from '@/lib/agenda/buscadorCita';
 import { textoDuracion } from '@/lib/agenda/reglasCita';
-import { alergiaQueImporta, fraseAlergia } from '@/lib/agenda/presentacionCita';
+import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
 import type { DetalleClienta } from '@/lib/agenda/operacionesCompositor';
-import { Aviso, Boton, IconoAviso, IconoCerrar } from '../controles.web';
+import { Alergia, Aviso, Boton, IconoCerrar } from '../controles.web';
 
 function useListaTeclado(longitud: number, onElegir: (i: number) => void, onSalir?: () => void) {
   const [activo, setActivo] = useState(0);
@@ -118,7 +118,7 @@ export function CampoClienta({
           </span>
           <button type="button" className="ci-quitar" aria-label="Cambiar clienta" onClick={onQuitar}><IconoCerrar /></button>
         </div>
-        {alergia && <p className="ci-alergia" style={{ margin: '8px 0 0' }}><IconoAviso />{fraseAlergia(alergia)}</p>}
+        {alergia && <Alergia texto={alergia} estilo={{ margin: '8px 0 0' }} />}
         {detalle?.bloqueado && (
           <Aviso tono="aviso">Clienta bloqueada{detalle.bloqueo_motivo ? `: ${detalle.bloqueo_motivo}` : '.'}</Aviso>
         )}

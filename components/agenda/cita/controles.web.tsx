@@ -1,9 +1,9 @@
 // Piezas comunes del inspector y del compositor. Una sola forma de cada cosa.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 // @ts-ignore
 import { createPortal } from 'react-dom';
 import { useResponsive } from '@/lib/hooks/useResponsive';
-import { claseForma, etiquetaForma } from '@/lib/agenda/presentacionCita';
+import { claseForma, etiquetaForma, partesAlergia } from '@/lib/agenda/presentacionCita';
 import type { FaseCita } from '@/lib/agenda/estadoCita';
 import './cita.css';
 
@@ -14,6 +14,7 @@ export const IconoAtras = () => <svg {...SVG}><path d="M15 5l-7 7 7 7" /></svg>;
 export const IconoMas = () => <svg {...SVG}><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></svg>;
 export const IconoFlecha = () => <svg {...SVG} width={14} height={14}><path d="M9 5l7 7-7 7" /></svg>;
 export const IconoAviso = () => <svg {...SVG}><path d="M12 4l9 16H3L12 4z" /><path d="M12 10v4M12 17.5v.01" /></svg>;
+export const IconoCheck = () => <svg {...SVG} width={18} height={18}><path d="M5 12.5l4.5 4.5L19 7" /></svg>;
 
 export function Forma({ fase }: { fase: FaseCita }) {
   return <span className={claseForma(fase)}>{etiquetaForma(fase)}</span>;
@@ -40,9 +41,22 @@ export function Aviso({ tono = 'aviso', children }: { tono?: 'aviso' | 'error' |
   return <p className={`ci-aviso ci-aviso--${tono}`} role={tono === 'error' ? 'alert' : undefined}>{children}</p>;
 }
 
-export function Fila({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+/** La alergia de la clienta: lo que tiene se lee de un vistazo y el detalle va debajo. */
+export function Alergia({ texto, estilo }: { texto: string; estilo?: CSSProperties }) {
+  const { titular, resto } = partesAlergia(texto);
   return (
-    <div className="ci-fila">
+    <p className="ci-alergia" role="alert" style={estilo}>
+      <IconoAviso />
+      <span><strong>{titular}</strong>{resto ? ` ${resto}` : ''}</span>
+    </p>
+  );
+}
+
+export function Fila({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  // Un texto largo a la derecha se lee mal: baja a su propia linea.
+  const larga = typeof children === 'string' && children.length > 30;
+  return (
+    <div className={`ci-fila${larga ? ' ci-fila--larga' : ''}`}>
       <span className="ci-fila-et">{etiqueta}</span>
       <span className="ci-fila-valor">{children}</span>
     </div>

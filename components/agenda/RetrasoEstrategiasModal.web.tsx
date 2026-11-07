@@ -76,7 +76,7 @@ export default function RetrasoEstrategiasModal({
           <div style={{ fontSize: 13, color: T.textSec, marginTop: 6, lineHeight: 1.45 }}>
             {profesionalNombre ? `${profesionalNombre}: ` : ''}
             {sinEstrategias
-              ? 'el resto del dia no se ve afectado (los huecos absorben el retraso).'
+              ? 'el resto del día no se ve afectado (los huecos absorben el retraso).'
               : 'Chispa propone estas formas de resolverlo. Elige una.'}
           </div>
         </div>

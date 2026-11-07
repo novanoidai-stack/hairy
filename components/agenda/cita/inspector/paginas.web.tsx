@@ -26,7 +26,7 @@ import {
   type HuecoLiberado,
 } from '@/lib/agenda/operacionesCita';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
-import { Aviso, Boton, Interruptor } from '../controles.web';
+import { Aviso, Boton, IconoCheck, Interruptor } from '../controles.web';
 import type { CitaViva, PropsInspector } from './useCitaViva';
 
 const dosCifras = (n: number) => String(n).padStart(2, '0');
@@ -314,7 +314,7 @@ export function PaginaHueco({ v, props, hueco, onHecho }: { v: CitaViva; props: 
 
 // --- Retraso ---------------------------------------------------------------------
 
-export function PaginaRetraso({ v, props, onVolver, onHecho }: Base) {
+export function PaginaRetraso({ v, props, onHecho }: Omit<Base, 'onVolver'>) {
   const [minutos, setMinutos] = useState<number | null>(null);
   const [elegida, setElegida] = useState(0);
   const [avisar, setAvisar] = useState(!!props.avisarRetrasoActivo);
@@ -387,29 +387,35 @@ export function PaginaRetraso({ v, props, onVolver, onHecho }: Base) {
             {estrategias.map((e, i) => (
               <button key={e.tipo} type="button" role="option" aria-selected={i === elegida} className="ci-opcion" onClick={() => setElegida(i)}>
                 <span className="ci-opcion-txt">
-                  <span className="ci-opcion-nombre">{e.titulo}{e.recomendada ? ' · recomendada' : ''}</span>
-                  <span className="ci-opcion-detalle" style={{ whiteSpace: 'normal' }}>{e.resumen}</span>
+                  <span className="ci-opcion-nombre ci-opcion-nombre--entera">{e.titulo}</span>
+                  <span className="ci-opcion-detalle" style={{ whiteSpace: 'normal' }}>{e.recomendada ? `Recomendada. ${e.resumen}` : e.resumen}</span>
                 </span>
+                {i === elegida && <IconoCheck />}
               </button>
             ))}
           </div>
           {props.avisarRetrasoActivo && (estrategia?.avisos.length ?? 0) > 0 && (
-            <Interruptor etiqueta={`Avisar por WhatsApp a ${estrategia?.avisos.length} clientas`} activo={avisar} onChange={setAvisar} />
+            <Interruptor
+              etiqueta={estrategia?.avisos.length === 1 ? 'Avisar por WhatsApp a la clienta' : `Avisar por WhatsApp a ${estrategia?.avisos.length} clientas`}
+              activo={avisar}
+              onChange={setAvisar}
+            />
           )}
         </>
       )}
       {error && <Aviso tono="error">{error}</Aviso>}
-      <div className="ci-puerta-botones" style={{ marginTop: 16 }}>
-        <Boton onClick={onVolver} disabled={ocupado}>Volver</Boton>
-        {estrategia && <Boton variante="principal" cargando={ocupado} onClick={aplicar}>Aplicar</Boton>}
-      </div>
+      {estrategia && (
+        <div className="ci-puerta-botones" style={{ marginTop: 16 }}>
+          <Boton variante="principal" cargando={ocupado} onClick={aplicar}>Aplicar</Boton>
+        </div>
+      )}
     </>
   );
 }
 
 // --- Encadenar -------------------------------------------------------------------
 
-export function PaginaEncadenar({ v, props, onVolver, onHecho }: Base) {
+export function PaginaEncadenar({ v, props, onHecho }: Omit<Base, 'onVolver'>) {
   const [q, setQ] = useState('');
   const [servicio, setServicio] = useState<any>(null);
   const [prof, setProf] = useState<string>(v.cita.profesional_id);
@@ -500,7 +506,6 @@ export function PaginaEncadenar({ v, props, onVolver, onHecho }: Base) {
       )}
       {error && <Aviso tono="error">{error}</Aviso>}
       <div className="ci-puerta-botones" style={{ marginTop: 16 }}>
-        <Boton onClick={onVolver} disabled={ocupado}>Volver</Boton>
         <Boton variante="principal" cargando={ocupado} disabled={!servicio || !tiempos} onClick={() => crear(false)}>Añadir servicio</Boton>
       </div>
     </>

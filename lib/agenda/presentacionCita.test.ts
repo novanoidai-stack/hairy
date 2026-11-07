@@ -3,6 +3,7 @@ import {
   alergiaQueImporta,
   colocarJuntoAlHueco,
   fraseAlergia,
+  partesAlergia,
   etiquetaDeFase,
   fasesProvisionales,
   fraseHistorial,
@@ -194,4 +195,14 @@ Deno.test('una alergia de verdad se enseña; «ninguna» no', () => {
 Deno.test('la frase de alergia no repite la palabra', () => {
   assertEquals(fraseAlergia('PPD'), 'Alergia: PPD');
   assertEquals(fraseAlergia('Alergia al niquel'), 'Alergia al niquel');
+});
+
+Deno.test('el aviso de alergia separa lo que tiene del detalle', () => {
+  assertEquals(partesAlergia('PPD (parafenilendiamina). Prueba negativa el 12/03. No decolorar.'), {
+    titular: 'Alergia: PPD (parafenilendiamina).',
+    resto: 'Prueba negativa el 12/03. No decolorar.',
+  });
+  assertEquals(partesAlergia('Niquel'), { titular: 'Alergia: Niquel', resto: '' });
+  // Una fecha con puntos no parte la frase.
+  assertEquals(partesAlergia('Prueba del 12.03.2026 negativa').resto, '');
 });

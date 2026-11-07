@@ -239,6 +239,17 @@ export function fraseAlergia(texto: string): string {
   return /^alerg/i.test(texto) ? texto : `Alergia: ${texto}`;
 }
 
+/**
+ * El aviso en dos tiempos: lo que tiene, que se lee de un vistazo, y el detalle. Corta
+ * en el primer punto seguido de mayuscula para no partir fechas ni abreviaturas.
+ */
+export function partesAlergia(texto: string): { titular: string; resto: string } {
+  const frase = fraseAlergia(texto).trim();
+  const corte = frase.search(/\.\s+[A-ZÁÉÍÓÚÑ]/);
+  if (corte < 0) return { titular: frase, resto: '' };
+  return { titular: frase.slice(0, corte + 1), resto: frase.slice(corte + 1).trim() };
+}
+
 // --- Resumen del estado ---------------------------------------------------
 
 /** Clase CSS de la forma: el mismo vocabulario que la cita en la rejilla. */

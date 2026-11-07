@@ -50,9 +50,9 @@ import {
   type HuecoLiberado,
   type Reconocimiento,
 } from '@/lib/agenda/operacionesCita';
-import { alergiaQueImporta, fraseAlergia } from '@/lib/agenda/presentacionCita';
+import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
-import { Aviso, Boton, Forma, IconoAtras, IconoAviso, IconoCerrar, IconoMas, PanelLateral } from '../controles.web';
+import { Alergia, Aviso, Boton, Forma, IconoAtras, IconoCerrar, IconoMas, PanelLateral } from '../controles.web';
 import { useCitaViva, type PropsInspector } from './useCitaViva';
 import {
   SeccionFicha,
@@ -630,8 +630,8 @@ export function Inspector(props: PropsInspector) {
                 />
               )}
               {pagina.tipo === 'hueco' && <PaginaHueco v={v} props={props} hueco={pagina.hueco} onHecho={cerrarPagina} />}
-              {pagina.tipo === 'retraso' && <PaginaRetraso v={v} props={props} onVolver={() => setPagina(null)} onHecho={cerrarPagina} />}
-              {pagina.tipo === 'encadenar' && <PaginaEncadenar v={v} props={props} onVolver={() => setPagina(null)} onHecho={cerrarPagina} />}
+              {pagina.tipo === 'retraso' && <PaginaRetraso v={v} props={props} onHecho={cerrarPagina} />}
+              {pagina.tipo === 'encadenar' && <PaginaEncadenar v={v} props={props} onHecho={cerrarPagina} />}
               {pagina.tipo === 'cobro' && <PaginaCobro v={v} onCobrada={onCobrada} onVolver={() => setPagina(null)} />}
               {pagina.tipo === 'no_vino' && (
                 <>
@@ -690,7 +690,7 @@ export function Inspector(props: PropsInspector) {
           ) : (
             <>
               {alergia && (
-                <p className="ci-alergia" role="alert"><IconoAviso />{fraseAlergia(alergia)}</p>
+                <Alergia texto={alergia} />
               )}
               <h2 className="ci-titulo">{cliente?.nombre ?? 'Sin clienta'}</h2>
               <p className="ci-sub">{servicio?.nombre ?? 'Sin servicio'}</p>

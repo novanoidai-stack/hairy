@@ -404,7 +404,7 @@ function estrategiaCascada(
     titulo: 'Empujar todo en cascada',
     resumen:
       otras.length === 0
-        ? 'Solo se retrasa esta cita; el resto del dia se mantiene.'
+        ? 'Solo se retrasa esta cita; el resto del día se mantiene.'
         : `Se recolocan ${otras.length} cita${otras.length > 1 ? 's' : ''} siguiente${otras.length > 1 ? 's' : ''} del profesional.`,
     citasMovidas: otras.length,
     retrasoCierreMin: cierreDelta(citas, updates),
@@ -468,8 +468,8 @@ function estrategiaMoverUna(
       ? `Atender a ${bOrig.cliente ?? 'la siguiente'} en un reposo`
       : `Mover a ${bOrig.cliente ?? 'la siguiente'} a otro hueco`,
     resumen: soloReposo
-      ? `Aprovechas un tiempo muerto: ${bOrig.cliente ?? 'la siguiente clienta'} pasa a las ${horaB} (durante un reposo) y el resto del dia no se mueve.`
-      : `${bOrig.cliente ?? 'La siguiente clienta'} pasa a las ${horaB} y el resto del dia se mantiene.`,
+      ? `Aprovechas un tiempo muerto: ${bOrig.cliente ?? 'la siguiente clienta'} pasa a las ${horaB} (durante un reposo) y el resto del día no se mueve.`
+      : `${bOrig.cliente ?? 'La siguiente clienta'} pasa a las ${horaB} y el resto del día se mantiene.`,
     citasMovidas: 1,
     retrasoCierreMin: cierreDelta(citas, updates),
     updates,
@@ -501,7 +501,7 @@ function estrategiaPedirRetraso(
     }));
   return {
     tipo: 'pedir_retraso_siguiente',
-    titulo: `Pedir a ${B.cliente ?? 'la siguiente'} venir ${B.empujeMin} min mas tarde`,
+    titulo: `Pedir a ${B.cliente ?? 'la siguiente'} venir ${B.empujeMin} min más tarde`,
     resumen:
       avisos.length > 0
         ? `Avisas por WhatsApp a ${avisos.length} cliente${avisos.length > 1 ? 's' : ''} de su nueva hora; nadie espera en el local.`
@@ -595,8 +595,8 @@ function estrategiaMoverIntrusa(
       ? `Atender a ${intrusa.cliente ?? 'la intrusa'} en un reposo`
       : `Mover a ${intrusa.cliente ?? 'la intrusa'} a otro hueco`,
     resumen: soloReposo
-      ? `Aprovechas un tiempo muerto: ${intrusa.cliente ?? 'la cita'} pasa a las ${hora} (durante un reposo) y el resto del dia no se mueve.`
-      : `${intrusa.cliente ?? 'La cita'} pasa a las ${hora} y el resto del dia se mantiene.`,
+      ? `Aprovechas un tiempo muerto: ${intrusa.cliente ?? 'la cita'} pasa a las ${hora} (durante un reposo) y el resto del día no se mueve.`
+      : `${intrusa.cliente ?? 'La cita'} pasa a las ${hora} y el resto del día se mantiene.`,
     citasMovidas: 0,
     retrasoCierreMin: cierreDelta(citas, [update]),
     updates: [update],
@@ -682,7 +682,7 @@ function estrategiaCascadaSolape(
     titulo: 'Empujar todo en cascada',
     resumen:
       otras.length === 0
-        ? `${intrusa.cliente ?? 'La cita'} se retrasa lo justo para no solaparse; el resto del dia se mantiene.`
+        ? `${intrusa.cliente ?? 'La cita'} se retrasa lo justo para no solaparse; el resto del día se mantiene.`
         : `${intrusa.cliente ?? 'La cita'} y ${otras.length} cita${otras.length > 1 ? 's' : ''} siguiente${otras.length > 1 ? 's' : ''} se recolocan.`,
     citasMovidas: otras.length,
     retrasoCierreMin: cierreDelta(citas, updates),
@@ -715,7 +715,7 @@ function estrategiaReasignar(
   return {
     tipo: 'reasignar',
     titulo: `Atender con ${mejor.nombre}`,
-    resumen: `${intrusa.cliente ?? 'La cita'} mantiene su hora (${hora}) pero la atiende ${mejor.nombre}, que esta libre; el resto del dia no cambia.`,
+    resumen: `${intrusa.cliente ?? 'La cita'} mantiene su hora (${hora}) pero la atiende ${mejor.nombre}, que está libre; el resto del día no cambia.`,
     citasMovidas: 0,
     retrasoCierreMin: 0,
     updates: [update],
@@ -782,8 +782,8 @@ function estrategiaMoverAOtroProfesional(
     tipo: 'mover_reasignar',
     titulo: `Pasar a ${intrusa.cliente ?? 'la intrusa'} con ${mejor.cand.nombre}`,
     resumen: enReposo
-      ? `${intrusa.cliente ?? 'La cita'} pasa a las ${hora} con ${mejor.cand.nombre}, aprovechando un tiempo muerto suyo; el resto del dia no se mueve.`
-      : `${intrusa.cliente ?? 'La cita'} pasa a las ${hora} y la atiende ${mejor.cand.nombre}, que tiene el hueco libre; el resto del dia no se mueve.`,
+      ? `${intrusa.cliente ?? 'La cita'} pasa a las ${hora} con ${mejor.cand.nombre}, aprovechando un tiempo muerto suyo; el resto del día no se mueve.`
+      : `${intrusa.cliente ?? 'La cita'} pasa a las ${hora} y la atiende ${mejor.cand.nombre}, que tiene el hueco libre; el resto del día no se mueve.`,
     citasMovidas: 0,
     retrasoCierreMin,
     updates: [update],

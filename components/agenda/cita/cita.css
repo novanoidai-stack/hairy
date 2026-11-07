@@ -73,8 +73,9 @@
 /* --- Avisos --------------------------------------------------------------- */
 .ci-alergia {
   display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; margin: 0 0 14px; border-radius: 12px;
-  background: rgba(178, 80, 0, .1); color: var(--ci-aviso); font-weight: 600; line-height: 1.35;
+  background: rgba(178, 80, 0, .1); color: var(--ci-aviso); line-height: 1.35;
 }
+.ci-alergia strong { font-weight: 650; }
 .ci-alergia svg { flex-shrink: 0; margin-top: 1px; }
 .ci-aviso { font-size: 13px; line-height: 1.4; padding: 8px 0; }
 .ci-aviso--aviso { color: var(--ci-aviso); }
@@ -125,7 +126,7 @@
 .ci .ci-boton--peligro:hover:not(:disabled) { background: var(--ci-superficie-2); }
 .ci-boton kbd { font: inherit; font-size: 13px; font-weight: 500; opacity: .7; }
 
-.ci-gestos { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px -6px 0; }
+.ci-gestos { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px -10px 0; }
 .ci-gesto {
   min-height: 44px; padding: 0 10px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--m-tinta);
   transition: background .15s var(--m-curva);
@@ -150,6 +151,9 @@
 .ci-fila:last-child { border-bottom: 0; }
 .ci-fila-et { color: var(--m-tinta-2); flex-shrink: 0; }
 .ci-fila-valor { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.ci-fila--larga { display: block; padding: 10px 0; }
+.ci-fila--larga .ci-fila-et { display: block; font-size: 13px; margin-bottom: 2px; }
+.ci-fila--larga .ci-fila-valor { display: block; text-align: left; line-height: 1.4; }
 .ci-fila--boton { width: 100%; }
 .ci-fila--boton .ci-fila-valor { display: inline-flex; align-items: center; gap: 6px; }
 .ci-fila--boton .ci-fila-valor svg { color: var(--m-tinta-3); flex-shrink: 0; }
@@ -160,7 +164,8 @@
 }
 /* !important porque hay reglas globales que lo llevan sobre input y textarea. */
 .ci .ci-campo { background-color: var(--m-superficie) !important; }
-.ci .ci-campo:focus { background-color: var(--m-fondo) !important; border-color: var(--m-tinta-3); }
+/* Un solo anillo: borde y contorno juntos se leian como dos cajas. */
+.ci .ci-campo:focus { background-color: var(--m-fondo) !important; outline: 2px solid var(--m-acento); outline-offset: -1px; }
 .ci-campo::placeholder { color: var(--m-tinta-3); }
 textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-rejilla-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -192,6 +197,8 @@ textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-opcion:hover, .ci-opcion[aria-selected="true"] { background: var(--m-superficie); }
 .ci-opcion-txt { flex: 1; min-width: 0; }
 .ci-opcion-nombre { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-opcion-nombre--entera { white-space: normal; }
+.ci-opcion > svg { flex-shrink: 0; color: var(--m-acento); }
 .ci-opcion-detalle { display: block; font-size: 13px; color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-opcion-dato { flex-shrink: 0; font-size: 13px; color: var(--m-tinta-2); font-variant-numeric: tabular-nums; }
 .ci-grupo-lista { font-size: 13px; color: var(--m-tinta-2); padding: 10px 8px 4px; }
@@ -260,6 +267,7 @@ textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 
 /* Objetivos de 44 px donde se pulsa con el dedo. */
 @media (max-width: 767px) {
+  .ci-gestos { margin-left: -8px; margin-right: -8px; }
   .ci-gesto { padding: 0 8px; }
   .ci-chip { min-height: 44px; padding: 0 14px; }
   .ci-quitar { width: 44px; height: 44px; }
