@@ -83,8 +83,7 @@ export const TOKENS_CLARO = {
   // Lo que se levanta dentro de un control gris: la opcion elegida.
   bgElevated: '#FFFFFF',
 
-  // Velo detras de un modal. El fuerte, para lo que pide toda la atencion.
-  overlay: 'rgba(0,0,0,0.28)',
+  // Velo detras de un modal que pide toda la atencion, y el que tapa la app entera.
   overlayHi: 'rgba(0,0,0,0.45)',
   overlayFijo: 'rgba(20,16,13,0.94)',
 

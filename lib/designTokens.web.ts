@@ -18,7 +18,6 @@ export const DESIGN_TOKENS: typeof TOKENS_CLARO = {
   bgCardHi: 'var(--m-tarjeta-hi)',
   surface2: 'var(--m-superficie-2)',
   bgElevated: 'var(--m-elevado)',
-  overlay: 'var(--m-velo)',
   overlayHi: 'var(--m-velo-fuerte)',
   overlayFijo: 'var(--m-velo-tapa)',
 
