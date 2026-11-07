@@ -123,12 +123,12 @@ test('CHALLENGER 1 [Pilar 1]: VeriFactu legal honesty invariants across public p
 });
 
 test('CHALLENGER 1 [Pilar 1]: Color tokens in lib/portalTokens.ts mathematically satisfy WCAG AA contrast (>= 4.5:1 for body text, >= 3.0:1 for UI elements)', () => {
-  const bg = '#f6f1ea';
-  const text = '#1c1814';
-  const textSec = '#5c5249';
-  const primaryHi = '#c0260a';
-  const danger = '#e23b34';
-  const success = '#0f9d6b';
+  const bg = '#FFFFFF';
+  const text = '#1D1D1F';
+  const textSec = '#6E6E73';
+  const primaryHi = '#B53000';
+  const danger = '#D70015';
+  const success = '#1E7F4F';
 
   const textContrast = getContrastRatio(bg, text);
   assert.ok(textContrast >= 11.0, `Text contrast (${textContrast.toFixed(2)}) must exceed 11:1 on bg`);

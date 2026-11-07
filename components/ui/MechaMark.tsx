@@ -9,10 +9,10 @@ export const WORDMARK_FONT_FAMILY = Platform.select({
   default: undefined,
 });
 
-// La m de Mecha: dos arcos, y el ultimo trazo se afila como un mechon. El mismo trazado que
+// La marca de Mecha: dos mechones que se abren como una llama. El mismo trazado que
 // web/favicon.svg y web/assets/logo-*.svg.
 export const MECHA_MARK_PATH =
-  'M7 60V27C7 15 14 8 22 8c6 0 10 3 12 8 3-5 7-8 13-8 7 0 11 5 11 13 0 14-7 23-9 39-5-14-3-26 0-36 1-5 0-8-4-8-5 0-9 5-9 12v32H25V30c0-7-2-11-6-11-4 0-7 4-7 9v32Z';
+  'M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z';
 
 export function MechaMark({
   size = 30,

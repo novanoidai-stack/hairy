@@ -58,6 +58,7 @@ export const PANTALLAS: Pantalla[] = [
   { nombre: 'resenas', ruta: '/app/resenas', ancla: /reseñ|resen|valoraci/i, tipo: 'software' },
   { nombre: 'informes', ruta: '/app/informes', ancla: /informe|registro/i, tipo: 'software', lenta: true },
   { nombre: 'ayuda', ruta: '/app/ayuda', ancla: /ayuda|manual/i, tipo: 'software' },
+  { nombre: 'salon', ruta: '/app/salon', ancla: /Números|Ajustes/i, tipo: 'software' },
   { nombre: 'configuracion', ruta: '/app/configuracion', ancla: /ajustes|configuraci/i, tipo: 'software', lenta: true },
 
   // --- Lo que ve el cliente final (rutas publicas, sin sesion) ---

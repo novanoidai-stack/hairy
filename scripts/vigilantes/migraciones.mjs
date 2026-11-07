@@ -45,6 +45,14 @@ const ATA_AL_LLAMANTE =
 const DERIVA_DEL_PORTAL = /from\s+(?:public\.)?negocio_portal[\s\S]{0,240}?\bslug\s*=/i;
 const EXIGE_UN_SECRETO = /\bp_(telefono|token|codigo|secreto|email)\b/i;
 
+// Lo mismo sin secreto vale solo para leer lo que el portal ya ensena: una
+// funcion stable, que no puede escribir, deriva el negocio del slug y no acepta
+// un negocio_id. El p_profesional_id que reciba filtra dentro de ese negocio.
+const SOLO_LEE_EL_PORTAL = (fn) =>
+  /\bstable\b/i.test(fn.cabecera) &&
+  DERIVA_DEL_PORTAL.test(fn.cuerpo) &&
+  !/\bp_negocio_id\b/i.test(fn.argumentos);
+
 // La OTRA defensa valida, y hay que conocerla o el vigilante miente. Varias
 // funciones internas se fian del parametro a proposito y se protegen quitando
 // el permiso: si solo las puede llamar service_role o otra definer, nadie desde
@@ -201,6 +209,7 @@ export function analizarMigracion(rel, sqlCrudo, revocadas = new Set()) {
     if (revocadas.has(fn.nombre.replace(/^public\./, ''))) continue;
     // Portal publico: deriva el negocio del slug y exige un secreto por registro.
     if (DERIVA_DEL_PORTAL.test(fn.cuerpo) && EXIGE_UN_SECRETO.test(fn.argumentos)) continue;
+    if (SOLO_LEE_EL_PORTAL(fn)) continue;
 
     add(
       `parametro-sin-atar-${fn.nombre}`,
