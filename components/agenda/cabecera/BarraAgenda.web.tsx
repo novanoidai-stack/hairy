@@ -10,6 +10,7 @@ import { Trazo } from '../ui/Trazo.web';
 import { AvatarProfesional } from '../ui/AvatarProfesional.web';
 import { celdasDeMes, claveDia, diasDeSemana, letrasDeSemana, mismoDia } from '@/lib/agenda/tiempo';
 import { ESTADOS_FILTRO, hayFiltros, type FiltrosAgenda } from '@/lib/agenda/filtros';
+import { textoAusentes } from '@/lib/agenda/resumen';
 import type { PrimerDia } from '@/lib/agenda/ajustes';
 
 export type DensidadAgenda = 'compacta' | 'normal' | 'amplia';
@@ -89,6 +90,8 @@ export interface BarraAgendaProps {
   colaAbierta: boolean;
   problemas: number;
   ensenando: boolean;
+  /** Quien falta hoy: sus columnas no estan, y es lo primero que se pregunta al telefono. */
+  ausentes: string[];
   onboarding: ReactNode;
   onFecha: (d: Date) => void;
   onMover: (dir: -1 | 1) => void;
@@ -360,6 +363,10 @@ export function BarraAgenda(p: BarraAgendaProps) {
             {p.focoNombre.split(' ')[0]}
             <Trazo nombre="cerrar" size={14} />
           </button>
+        ) : null}
+
+        {!p.esMovil && !p.compacta && p.ausentes.length > 0 ? (
+          <span className="ag-ausentes" title={p.ausentes.join(', ')}>{textoAusentes(p.ausentes)}</span>
         ) : null}
 
         <div className="ag-barra-hueco" />

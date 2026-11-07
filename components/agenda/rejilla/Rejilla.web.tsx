@@ -29,7 +29,6 @@ const PAD_TOP = 10;
 export interface RejillaProps {
   dia: Date;
   columnas: any[];
-  ausentes: any[];
   citasDia: any[];
   citasTodas: any[];
   noCoinciden: Set<string>;
@@ -125,6 +124,7 @@ interface ColumnaProps {
   citasTodas: any[];
   clienteMap: Map<string, any>;
   servicioMap: Map<string, any>;
+  nombreProf: (id: string) => string;
   propuestaPorCitaId: Map<string, any>;
   zonas: ProblemaAgenda[];
   acciones: AccionesTarjeta;
@@ -149,6 +149,7 @@ const Columna = memo(function Columna({
   citasTodas,
   clienteMap,
   servicioMap,
+  nombreProf,
   propuestaPorCitaId,
   zonas,
   acciones,
@@ -231,6 +232,17 @@ const Columna = memo(function Columna({
         const boda = grupo && typeof c.notas === 'string' && c.notas.toLowerCase().includes('boda');
         const eslabones = c.grupo_id && !grupo ? eslabonesParaPintar(c.grupo_id, citasDia, (e) => e === CITA_STATUS.CANCELADA) : [];
         const enCadena = eslabones.length > 1 && !b.anidada && !b.muerta;
+        const pos = enCadena ? (eslabones as any[]).findIndex((e) => e.id === c.id) : -1;
+        const siguiente: any = pos >= 0 ? eslabones[pos + 1] : null;
+        const anterior: any = pos > 0 ? eslabones[pos - 1] : null;
+        const cadenaTexto = siguiente && siguiente.profesional_id !== c.profesional_id
+          ? `sigue con ${nombreProf(siguiente.profesional_id)}`
+          : anterior && anterior.profesional_id !== c.profesional_id
+            ? `viene de ${nombreProf(anterior.profesional_id)}`
+            : null;
+        const solapa = c.solape_forzado
+          ? bloques.find((x) => x.id !== b.id && !x.muerta && +new Date(x.cita.inicio) < +new Date(c.fin) && +new Date(x.cita.fin) > +new Date(c.inicio))
+          : null;
         const propuesta = propuestaPorCitaId.get(c.id);
         const dentro = bloques
           .filter((x) => x.hostId === b.id && !x.muerta)
@@ -247,6 +259,8 @@ const Columna = memo(function Columna({
             alergias={!!cli?.alergias}
             grupoTexto={grupo ? (boda ? 'Boda' : 'Grupo') : null}
             enCadena={enCadena}
+            cadenaTexto={cadenaTexto}
+            solapeCon={solapa ? (clienteMap.get(solapa.cita.cliente_id)?.nombre || 'otra').split(' ')[0] : null}
             propuestaHora={propuesta ? horaDe(propuesta.inicio_propuesto) : null}
             huecosOcupados={dentro}
             seleccionada={seleccionadaId === b.id}
@@ -290,9 +304,10 @@ function Cadenas({ grupos, activa }: { grupos: { id: string; rects: RectEslabon[
         <g key={g.id} data-activa={activa === g.id ? 'si' : 'no'}>
           {trazarCadena(g.rects).map((t, i) => (
             <g key={i}>
+              <path className="ag-cadena-halo" d={t.d} />
               <path d={t.d} />
-              <circle cx={t.desde.x} cy={t.desde.y} r="2.5" />
-              <circle cx={t.hasta.x} cy={t.hasta.y} r="2.5" />
+              <circle cx={t.desde.x} cy={t.desde.y} r="3" />
+              <circle cx={t.hasta.x} cy={t.hasta.y} r="3" />
             </g>
           ))}
         </g>
@@ -305,7 +320,6 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
   const {
     dia,
     columnas,
-    ausentes,
     citasDia,
     citasTodas,
     noCoinciden,
@@ -458,6 +472,14 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
     if (escala.rango.iniMin === 0) l.scrollTop = pxDeMinuto(escala, 8 * 60);
   }, [claveDia, escala.rango.iniMin, escala.rango.finMin]);
 
+  const nombreProf = useCallback(
+    (id: string) => {
+      const prof = columnas.find((c) => c.id === id);
+      return prof ? nombreCorto(prof, columnas) : 'otra persona';
+    },
+    [columnas],
+  );
+
   const lineas = useMemo(() => lineasDeEscala(escala), [escala]);
   const destino = arrastre.destino;
   const n = Math.max(1, columnas.length);
@@ -541,6 +563,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
               citasTodas={citasTodas}
               clienteMap={clienteMap}
               servicioMap={servicioMap}
+              nombreProf={nombreProf}
               propuestaPorCitaId={propuestaPorCitaId}
               zonas={zonas}
               acciones={acciones}
@@ -588,12 +611,6 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
           style={{ width: arrastre.arrastre.ancho, height: arrastre.arrastre.alto }}
         >
           {arrastre.arrastre.titulo}
-        </div>
-      ) : null}
-
-      {ausentes.length > 0 ? (
-        <div className="ag-ausentes" title={ausentes.map((a) => a.nombre).join(', ')}>
-          De vacaciones: {ausentes.map((a) => a.nombre.split(' ')[0]).join(', ')}
         </div>
       ) : null}
     </div>

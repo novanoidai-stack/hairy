@@ -139,3 +139,9 @@ Deno.test('12 profesionales: cada columna se calcula sin depender de las demas',
   assertEquals(columnas.flat().length, 12);
   assert(columnas.every(([b]) => b.ancho.frac === 1));
 });
+
+Deno.test('5 minutos: el fondo llega hasta el pie de la tarjeta', () => {
+  const [b] = disenarColumna([cita('a', '10:00', '10:05')], geo);
+  const ultimo = b.tramos[b.tramos.length - 1];
+  assertEquals(ultimo.topPx + ultimo.altoPx, b.altoPx);
+});

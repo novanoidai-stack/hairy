@@ -36,6 +36,10 @@ interface Props {
   alergias: boolean;
   grupoTexto: string | null;
   enCadena: boolean;
+  /** A donde sigue la clienta: «sigue con Laura». */
+  cadenaTexto: string | null;
+  /** Con quien coincide una cita puesta encima a proposito. */
+  solapeCon: string | null;
   propuestaHora: string | null;
   huecosOcupados: string;
   seleccionada: boolean;
@@ -250,6 +254,8 @@ export const TarjetaCita = memo(function TarjetaCita({
   alergias,
   grupoTexto,
   enCadena,
+  cadenaTexto,
+  solapeCon,
   propuestaHora,
   huecosOcupados,
   seleccionada,
@@ -277,8 +283,8 @@ export const TarjetaCita = memo(function TarjetaCita({
     <span className="ag-marcas">
       {alergias ? <span className="ag-marca" data-tipo="alergia" title="Tiene alergias anotadas">!</span> : null}
       {senal ? <span className="ag-marca" data-tipo="senal" title="Señal sin pagar">€</span> : null}
-      {forma.pendienteCobro ? <span className="ag-marca" data-tipo="cobro" title={forma.etiqueta}>€</span> : null}
       {forma.forma === 'cobrada' ? <span className="ag-marca" data-tipo="cobrada" title="Cobrada">✓</span> : null}
+      {forma.pendienteCobro ? <span className="ag-por-cobrar">Sin cobrar</span> : null}
     </span>
   );
   const pregunta =
@@ -303,7 +309,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       role="button"
       tabIndex={0}
       aria-label={etiquetaAria}
-      title={bloque.arrinconada ? `${hora} ${nombre} · ${forma.etiqueta}` : cita.solape_forzado ? 'Puesta a propósito encima de otra, aceptando el aviso.' : undefined}
+      title={bloque.arrinconada ? `${hora} ${nombre} · ${forma.etiqueta}` : cita.solape_forzado ? `Puesta a propósito a la vez que ${solapeCon ?? 'otra'}, aceptando el aviso.` : undefined}
       // Ganchos de tests/agenda-demo.spec.ts: no entran en ninguna decision de render.
       data-mecha-cita={cita.id}
       data-mecha-estado={cita.estado}
@@ -311,6 +317,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       data-mecha-encadenada={enCadena ? 'si' : 'no'}
       data-mecha-solape-forzado={cita.solape_forzado ? 'si' : 'no'}
       data-forma={forma.forma}
+      data-cobro={forma.pendienteCobro ? 'pendiente' : 'no'}
       data-llegada={llegada.estado}
       data-anidada={bloque.anidada ? 'si' : 'no'}
       data-arrinconada={bloque.arrinconada ? 'si' : 'no'}
@@ -402,12 +409,13 @@ export const TarjetaCita = memo(function TarjetaCita({
                 <span className="ag-meta">
                   {hora} – {horaFin}
                   {grupoTexto ? ` · ${grupoTexto}` : ''}
+                  {cadenaTexto ? ` · ${cadenaTexto}` : ''}
                   {propuestaHora ? ` · Cambio a las ${propuestaHora}` : ''}
                   {bloque.desbordaMin > 0 ? ` · +${bloque.desbordaMin} min` : ''}
                 </span>
               ) : null}
-              {pregunta ?? (nivel === 'completo' && forma.etiqueta && bloque.altoTextoPx >= 80 ? (
-                <span className="ag-meta">{forma.etiqueta}</span>
+              {pregunta ?? (nivel === 'completo' && bloque.altoTextoPx >= 80 && (solapeCon || forma.etiqueta) ? (
+                <span className="ag-meta">{solapeCon ? `A la vez que ${solapeCon}` : forma.etiqueta}</span>
               ) : null)}
             </>
           )}

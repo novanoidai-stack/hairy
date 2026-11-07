@@ -133,6 +133,10 @@ export function disenarColumna<C extends CitaCarril>(
       const b = pxDeMinuto(escala, minutosEnDia(t.finMs, dia));
       return { ...t, topPx: a - topPx, altoPx: b - a };
     });
+    // Una cita de 5 minutos mide en pantalla mas de lo que dura. El ultimo tramo llega hasta
+    // el pie de la tarjeta: si no, el fondo se queda corto y el nombre se sale de el.
+    const ultimo = tramos[tramos.length - 1];
+    if (ultimo) ultimo.altoPx = Math.max(ultimo.altoPx, altoPx - ultimo.topPx);
     // Un reposo de un par de pixeles no se puede pintar ni pulsar: se ignora.
     const hayReposo = !p.muerta && tramos.some((t) => t.tipo === 'reposo' && t.altoPx > 2);
     const primero = tramos[0];

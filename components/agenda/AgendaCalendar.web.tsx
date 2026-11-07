@@ -838,6 +838,7 @@ export default function AgendaCalendar() {
         colaAbierta={colaAbierta}
         problemas={problemas.length}
         ensenando={ensenar}
+        ausentes={vista === 'day' ? ausentes.map((a: any) => a.nombre) : []}
         onboarding={
           puesta.pendiente ? (
             <button ref={botonPuesta} type="button" className="ag-boton" aria-expanded={menuPuesta} onClick={() => setMenuPuesta((v) => !v)}>
@@ -923,7 +924,6 @@ export default function AgendaCalendar() {
             <Rejilla
               dia={fecha}
               columnas={columnas}
-              ausentes={ausentes}
               citasDia={citasDia}
               citasTodas={citas}
               noCoinciden={noCoinciden}

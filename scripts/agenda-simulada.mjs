@@ -212,6 +212,8 @@ async function abrir(navegador, { movil = false, ancho, alto, reloj = AHORA } = 
     document.body.style.overflow = 'hidden';
   });
   await pagina.waitForTimeout(900);
+  // Para probar estilos sin compilar: CSS_EXTRA=/ruta/prueba.css
+  if (process.env.CSS_EXTRA) await marco(pagina).addStyleTag({ path: process.env.CSS_EXTRA });
   return { contexto, pagina, app, errores };
 }
 

@@ -113,3 +113,53 @@ export function alertasDeReposo(
   }
   return res;
 }
+
+const NOMBRE_PROBLEMA: Record<string, [string, string]> = {
+  retraso: ['retraso', 'retrasos'],
+  solape: ['solape', 'solapes'],
+  fuera_jornada: ['cita fuera de horario', 'citas fuera de horario'],
+  hueco: ['hueco', 'huecos'],
+  sin_confirmar: ['sin confirmar', 'sin confirmar'],
+  no_show_riesgo: ['riesgo de ausencia', 'riesgos de ausencia'],
+  jornada_sin_cubrir: ['jornada sin citas', 'jornadas sin citas'],
+};
+/** Lo que hay que resolver. Un hueco se puede aprovechar, pero nada se rompe si sigue ahi. */
+const POR_ARREGLAR = new Set(['retraso', 'solape', 'fuera_jornada']);
+const ES_HUECO = new Set(['hueco_muerto', 'hueco_vacio', 'reposo_desaprovechado']);
+
+export interface ResumenOrganizar {
+  /** Lo que va junto al boton: «2 por arreglar», «5 huecos». Vacio si no hay nada. */
+  corto: string;
+  /** Lo que se lee al detenerse: «2 retrasos y 5 huecos». */
+  largo: string;
+  urgente: boolean;
+}
+
+/**
+ * Lo que cuenta Organizar, dicho con palabras. Un «9» junto a un boton no dice nada:
+ * mezclaba retrasos reales con huecos que quiza ni hace falta llenar.
+ */
+export function resumenOrganizar(problemas: { tipo: string }[]): ResumenOrganizar {
+  const cuenta = new Map<string, number>();
+  for (const p of problemas) {
+    const clave = ES_HUECO.has(p.tipo) ? 'hueco' : p.tipo;
+    if (NOMBRE_PROBLEMA[clave]) cuenta.set(clave, (cuenta.get(clave) ?? 0) + 1);
+  }
+  const trozos = [...cuenta.entries()]
+    .sort((a, b) => Number(POR_ARREGLAR.has(b[0])) - Number(POR_ARREGLAR.has(a[0])))
+    .map(([clave, n]) => `${n} ${NOMBRE_PROBLEMA[clave][n === 1 ? 0 : 1]}`);
+  const largo = trozos.length > 1 ? `${trozos.slice(0, -1).join(', ')} y ${trozos[trozos.length - 1]}` : trozos[0] ?? '';
+  const arreglar = [...cuenta.entries()].reduce((s, [k, n]) => (POR_ARREGLAR.has(k) ? s + n : s), 0);
+  const huecos = cuenta.get('hueco') ?? 0;
+  const corto = arreglar > 0 ? `${arreglar} por arreglar` : huecos > 0 ? `${huecos} ${huecos === 1 ? 'hueco' : 'huecos'}` : '';
+  return { corto, largo, urgente: arreglar > 0 };
+}
+
+/** «Sofía de vacaciones», «Sofía y Ana de vacaciones», «3 de vacaciones». */
+export function textoAusentes(nombres: string[]): string {
+  const primeros = nombres.map((n) => n.split(' ')[0]);
+  if (primeros.length === 0) return '';
+  if (primeros.length === 1) return `${primeros[0]} de vacaciones`;
+  if (primeros.length === 2) return `${primeros[0]} y ${primeros[1]} de vacaciones`;
+  return `${primeros.length} de vacaciones`;
+}

@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { alertasDeReposo, picoDeReposos, usoDeReposos, usoGlobalDeReposos } from './resumen.ts';
+import { alertasDeReposo, picoDeReposos, resumenOrganizar, textoAusentes, usoDeReposos, usoGlobalDeReposos } from './resumen.ts';
 import { cita, iso, tinte } from './fixturesAgenda.ts';
 
 Deno.test('reposo sin aprovechar', () => {
@@ -61,4 +61,34 @@ Deno.test('alerta de reposo: mas de N, por persona', () => {
   ];
   assertEquals([...alertasDeReposo(citas, 2).keys()], ['p1']);
   assertEquals(alertasDeReposo(citas, 3).size, 0);
+});
+
+const tipos = (...t: string[]) => t.map((tipo) => ({ tipo }));
+
+Deno.test('organizar: sin problemas no se dice nada', () => {
+  assertEquals(resumenOrganizar([]), { corto: '', largo: '', urgente: false });
+});
+
+Deno.test('organizar: un hueco no es algo por arreglar', () => {
+  const r = resumenOrganizar(tipos('hueco_muerto', 'hueco_vacio', 'reposo_desaprovechado'));
+  assertEquals(r, { corto: '3 huecos', largo: '3 huecos', urgente: false });
+  assertEquals(resumenOrganizar(tipos('hueco_vacio')).corto, '1 hueco');
+});
+
+Deno.test('organizar: lo que hay que arreglar va delante y dice cuanto', () => {
+  const r = resumenOrganizar(tipos('hueco_vacio', 'retraso', 'solape', 'hueco_muerto'));
+  assertEquals(r.corto, '2 por arreglar');
+  assertEquals(r.largo, '1 retraso, 1 solape y 2 huecos');
+  assertEquals(r.urgente, true);
+});
+
+Deno.test('organizar: un tipo que no se sabe nombrar no suma', () => {
+  assertEquals(resumenOrganizar(tipos('config_faltante')).corto, '');
+});
+
+Deno.test('ausentes: uno, dos y muchos', () => {
+  assertEquals(textoAusentes([]), '');
+  assertEquals(textoAusentes(['Sofía Ramos']), 'Sofía de vacaciones');
+  assertEquals(textoAusentes(['Sofía Ramos', 'Ana Vidal']), 'Sofía y Ana de vacaciones');
+  assertEquals(textoAusentes(['A', 'B', 'C']), '3 de vacaciones');
 });
