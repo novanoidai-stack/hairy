@@ -5,6 +5,7 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 import { useDebounce } from '@/lib/hooks/useDebounce';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
 import { formaDeCita } from '@/lib/agenda/formaCita';
+import { contar, formatEuros } from '@/lib/dinero';
 import { reportarError } from '@/lib/reportarError';
 import { esConfirmada, esPendiente, esNoShow, esCompletada, esSinConfirmar48h, VENTANA_SIN_CONFIRMAR_MS } from '@/lib/citasMetrics';
 import { PageLoader } from '@/components/ui/DesignComponents';
@@ -51,8 +52,7 @@ interface Cita {
 }
 
 function eur(n: number | null | undefined): string {
-  if (n == null) return '-';
-  return `${Number(n).toFixed(2)} €`;
+  return n == null ? '-' : formatEuros(Number(n), { decimales: 'auto' });
 }
 
 function CitasCRMScreen() {
@@ -181,6 +181,18 @@ function CitasCRMScreen() {
     return { total: filteredCitas.length, confirmadas, pendientes, noshows, ingresos };
   }, [filteredCitas, srvMap]);
 
+  const porDia = useMemo(() => {
+    const dias: Array<{ clave: string; fecha: Date; citas: Cita[] }> = [];
+    for (const c of filteredCitas) {
+      const fecha = parseISO(c.inicio);
+      const clave = format(fecha, 'yyyy-MM-dd');
+      const ultimo = dias[dias.length - 1];
+      if (ultimo?.clave === clave) ultimo.citas.push(c);
+      else dias.push({ clave, fecha, citas: [c] });
+    }
+    return dias;
+  }, [filteredCitas]);
+
   const abrirEnAgenda = (c: Cita) => {
     const fecha = format(parseISO(c.inicio), 'yyyy-MM-dd');
     setSelectedCita(null);
@@ -274,29 +286,33 @@ function CitasCRMScreen() {
         ) : filteredCitas.length === 0 ? (
           <div className="ag-vacio" style={{ padding: 48, textAlign: 'center' }}>No hay citas con estos filtros.</div>
         ) : (
-          filteredCitas.map((c) => {
-            const cli = c.cliente_id ? cliMap.get(c.cliente_id) : null;
-            const srv = c.servicio_id ? srvMap.get(c.servicio_id) : null;
-            const prof = c.profesional_id ? profMap.get(c.profesional_id) : null;
-            const d = parseISO(c.inicio);
-            const v = formaDeCita(c, ahora);
-            return (
-              <button key={c.id} type="button" className="ag-tabla-fila" onClick={() => setSelectedCita(c)}>
-                <span className="ag-lista-marca" data-forma={v.forma} />
-                <span className="ag-tabla-fecha">
-                  {format(d, 'd MMM', { locale: es })}
-                  <small>{format(d, 'HH:mm')}</small>
-                </span>
-                <span className="ag-lista-datos">
-                  <strong>{cli?.nombre || 'Sin clienta'}</strong>
-                  <span>{[srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
-                </span>
-                {!isMobile ? <span className="ag-tabla-canal">{c.canal ? (CANAL_LABEL[c.canal] || c.canal) : ''}</span> : null}
-                <span className="ag-lista-estado">{v.etiqueta || 'Confirmada'}</span>
-                <span className="ag-tabla-importe">{importe(c)}</span>
-              </button>
-            );
-          })
+          porDia.map((dia) => (
+            <section key={dia.clave}>
+              <h3 className="ag-tabla-dia">
+                <strong>{format(dia.fecha, "EEEE d 'de' MMMM", { locale: es })}</strong>
+                <span>{contar(dia.citas.length, 'cita')}</span>
+              </h3>
+              {dia.citas.map((c) => {
+                const cli = c.cliente_id ? cliMap.get(c.cliente_id) : null;
+                const srv = c.servicio_id ? srvMap.get(c.servicio_id) : null;
+                const prof = c.profesional_id ? profMap.get(c.profesional_id) : null;
+                const v = formaDeCita(c, ahora);
+                return (
+                  <button key={c.id} type="button" className="ag-tabla-fila" onClick={() => setSelectedCita(c)}>
+                    <span className="ag-tabla-hora">{format(parseISO(c.inicio), 'HH:mm')}</span>
+                    <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
+                    <span className="ag-lista-datos">
+                      <strong>{cli?.nombre || 'Sin clienta'}</strong>
+                      <span>{[srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    {!isMobile ? <span className="ag-tabla-canal">{c.canal ? (CANAL_LABEL[c.canal] || c.canal) : ''}</span> : null}
+                    <span className="ag-lista-estado" data-pide={v.pendienteCobro || v.forma === 'sin_confirmar' ? 'si' : undefined}>{v.etiqueta || 'Confirmada'}</span>
+                    <span className="ag-tabla-importe">{importe(c)}</span>
+                  </button>
+                );
+              })}
+            </section>
+          ))
         )}
       </div>
 

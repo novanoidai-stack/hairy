@@ -34,12 +34,13 @@ const CATALOGO_VISIBLE = 60;
 type FiltroEstado = 'todos' | 'falta' | 'agotados' | 'sin-coste' | 'sin-proveedor' | 'sin-codigo';
 type Orden = 'nombre' | 'stock' | 'gasto';
 
+// La cantidad y el minimo ya van en la cifra: aqui solo lo que no se ve alli.
 function detalleFalta(e: EstadoProducto): string {
   const p = e.producto;
-  const hay = e.nivel === 'agotado' ? 'No queda' : `${p.stock_actual === 1 ? 'Queda' : 'Quedan'} ${textoCantidad(p, p.stock_actual)}`;
-  const minimo = p.stock_minimo > 0 ? `, el mínimo es ${textoCantidad(p, p.stock_minimo)}` : '';
-  if (e.diasRestantes == null || e.nivel === 'agotado') return `${hay}${minimo}`;
-  return `${hay}${minimo}. ${e.diasRestantes <= 1 ? 'Se acaba ya' : `Se acaba en unos ${formatNumero(e.diasRestantes)} días`}`;
+  const seAcaba = e.nivel === 'agotado' || e.diasRestantes == null
+    ? null
+    : e.diasRestantes <= 1 ? 'Se acaba ya' : `Se acaba en unos ${formatNumero(e.diasRestantes)} días`;
+  return [seAcaba, p.proveedor].filter(Boolean).join(' · ');
 }
 
 function InventarioScreen() {
@@ -272,7 +273,10 @@ function InventarioScreen() {
                   <Lista>
                     {faltanVisibles.map((e) => (
                       <Fila
-                        key={e.producto.id} titulo={e.producto.nombre} detalle={detalleFalta(e)} valor={marcaDeNivel(e)}
+                        key={e.producto.id} titulo={e.producto.nombre} detalle={detalleFalta(e) || undefined}
+                        cifra={e.nivel === 'agotado' ? 'Agotado' : textoCantidad(e.producto, e.producto.stock_actual)}
+                        nota={e.producto.stock_minimo > 0 ? `mínimo ${textoCantidad(e.producto, e.producto.stock_minimo)}` : undefined}
+                        tono={e.nivel === 'agotado' ? 'error' : 'aviso'}
                         flecha onPress={() => setAbiertoId(e.producto.id)}
                       />
                     ))}

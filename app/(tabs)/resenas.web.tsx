@@ -204,13 +204,16 @@ function Pantalla() {
   const fila = (r: Resena, i: number) => {
     const nombre = r.clientes?.nombre || r.autor_nombre || 'Anónimo';
     return (
-      <div key={r.id} {...(i === 0 ? { 'data-demo': 'resenas-lista' } : {})} className={`mc-resena${r.visible ? '' : ' mc-oculta'}`}>
+      <div key={r.id} {...(i === 0 ? { 'data-demo': 'resenas-lista' } : {})} className={`mc-resena${r.visible ? '' : ' mc-oculta'}`} data-baja={r.puntuacion <= 3 ? 'si' : undefined}>
+        <div className="mc-resena-nota">
+          <b>{r.puntuacion}</b>
+          <Estrellas valor={r.puntuacion} />
+        </div>
+        <div className="mc-resena-cuerpo">
         <div className="mc-resena-linea">
-          <strong>{nombre}</strong>
+          <strong>{nombre}{r.profesional_id ? <span className="mc-segundo"> · {equipo[r.profesional_id] ?? 'Profesional'}</span> : null}</strong>
           <small>{format(parseISO(r.created_at), 'd MMM yyyy', { locale: es })}</small>
         </div>
-        <Estrellas valor={r.puntuacion} />
-        {r.profesional_id ? <span className="mc-segundo" style={{ fontSize: 13, marginLeft: 8 }}>{equipo[r.profesional_id] ?? 'Profesional'}</span> : null}
         {r.comentario ? <p>{r.comentario}</p> : null}
         {parciales(r) ? <p className="mc-segundo" style={{ fontSize: 13 }}>{parciales(r)}</p> : null}
         {r.mecha_mejora_comentario ? <p className="mc-segundo" style={{ fontSize: 13 }}>Mejoraría: {r.mecha_mejora_comentario}</p> : null}
@@ -222,6 +225,7 @@ function Pantalla() {
           {borrar === r.id
             ? <><span className="mc-segundo" style={{ fontSize: 13 }}>¿Borrar para siempre?</span><button type="button" className="mc-enlace" style={{ color: 'var(--mc-error)' }} onClick={() => void eliminar(r.id)}>Borrar</button><button type="button" className="mc-enlace" onClick={() => setBorrar(null)}>No</button></>
             : <button type="button" className="mc-enlace" onClick={() => setBorrar(r.id)}>Borrar</button>}
+        </div>
         </div>
       </div>
     );

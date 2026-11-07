@@ -318,12 +318,25 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-cifra { font-size: 28px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .mc-estrellas { letter-spacing: 1px; color: var(--m-tinta); font-size: 13px; }
 .mc-estrellas i { font-style: normal; color: var(--m-linea-3); }
-.mc-resena { padding: 14px 0; border-bottom: 1px solid var(--m-linea); }
+.mc-resena { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--m-linea); }
+/* La nota, en columna: se baja por ella y una baja salta sin leer nada. */
+.mc-resena-nota { flex-shrink: 0; width: 72px; }
+.mc-resena-nota b { display: block; font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.022em; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
+.mc-resena[data-baja="si"] .mc-resena-nota b { color: var(--mc-aviso); }
+.mc-resena-cuerpo { flex: 1; min-width: 0; }
 .mc-resena-linea { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .mc-resena-linea strong { font-size: 15px; font-weight: 500; }
 .mc-resena-linea small { flex-shrink: 0; font-size: 13px; color: var(--m-tinta-2); }
 .mc-resena p { margin-top: 4px; font-size: 15px; line-height: 1.45; }
 .mc-resena-acciones { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+/* Con raton, las acciones salen al pasar por encima: la lista se lee, no se opera. Encima de la
+   ultima linea y no debajo, para no reservar en cada fila un hueco que casi nunca se usa. Las bajas
+   se quedan con las suyas a la vista: esas si hay que contestarlas. */
+@media (hover: hover) {
+  .mc-resena { position: relative; }
+  .mc-resena:not([data-baja="si"]) .mc-resena-acciones { position: absolute; right: 0; bottom: 12px; margin: 0; padding-left: 16px; background: var(--m-fondo); opacity: 0; transition: opacity .15s var(--m-curva); }
+  .mc-resena:hover .mc-resena-acciones, .mc-resena:focus-within .mc-resena-acciones { opacity: 1 !important; }
+}
 .mc-oculta { opacity: .55; }
 .mc-barra-media { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--mc-superficie-2); overflow: hidden; }
 .mc-barra-media i { position: absolute; inset: 0 auto 0 0; background: var(--m-tinta); border-radius: 2px; }

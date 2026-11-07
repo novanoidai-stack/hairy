@@ -81,10 +81,20 @@ export function Seccion({ titulo, nota, texto, accion, id, children }: {
 // ---------------------------------------------------------------------------
 // Fila: etiqueta a la izquierda, valor o control a la derecha, linea fina debajo.
 // ---------------------------------------------------------------------------
-export function Fila({ titulo, detalle, valor, inicio, onPress, flecha, marcada, accion, ...resto }: {
+export function Fila({ titulo, detalle, valor, cifra, nota, tono, importe, grande, inicio, onPress, flecha, marcada, accion, ...resto }: {
   titulo: ReactNode;
   detalle?: ReactNode;
   valor?: ReactNode;
+  /** Lo que se mira primero en esta fila: grande y a la derecha. Sustituye a `valor`. */
+  cifra?: ReactNode;
+  /** Lo que aclara la cifra, debajo y en pequeno. */
+  nota?: ReactNode;
+  /** Color de la cifra. Solo si avisa o falla: lo normal va en tinta. */
+  tono?: 'aviso' | 'error' | 'bien';
+  /** El valor es dinero en una lista: un punto mas grande que el titulo, para bajar por la columna. */
+  importe?: boolean;
+  /** La fila es un destino, no un dato: titulo grande y mas aire. */
+  grande?: boolean;
   /** Lo que va delante del titulo: un avatar, una casilla. */
   inicio?: ReactNode;
   onPress?: () => void;
@@ -101,12 +111,13 @@ export function Fila({ titulo, detalle, valor, inicio, onPress, flecha, marcada,
         <span className="n-fila-titulo">{titulo}</span>
         {detalle ? <span className="n-fila-detalle">{detalle}</span> : null}
       </span>
-      {valor !== undefined && valor !== null ? <span className="n-fila-valor">{valor}</span> : null}
+      {cifra !== undefined && cifra !== null ? <span className={clases('n-fila-cifra', tono)}>{cifra}{nota ? <small>{nota}</small> : null}</span> : null}
+      {valor !== undefined && valor !== null ? <span className={clases('n-fila-valor', importe && 'importe')}>{valor}</span> : null}
       {accion}
       {flecha ? <span className="n-fila-flecha"><Ionicons name="chevron-forward" size={17} color="currentColor" /></span> : null}
     </>
   );
-  const clase = clases('n-fila', marcada && 'marcada');
+  const clase = clases('n-fila', marcada && 'marcada', grande && 'grande');
   // Un control dentro de un boton no es HTML valido: con accion la fila es un div.
   if (onPress && !accion) return <button type="button" className={clase} onClick={onPress} {...resto}>{dentro}</button>;
   if (!onPress) return <div className={clase} {...resto}>{dentro}</div>;
@@ -128,14 +139,16 @@ export function Lista({ children, sinLinea }: { children: ReactNode; sinLinea?: 
 // ---------------------------------------------------------------------------
 // Cifras
 // ---------------------------------------------------------------------------
-export function Cifra({ etiqueta, valor, nota, grande }: {
+export function Cifra({ etiqueta, valor, nota, grande, derecha }: {
   etiqueta: ReactNode;
   valor: ReactNode;
   nota?: ReactNode;
   grande?: boolean;
+  /** Pegada al borde derecho: la segunda cifra de una cabecera. */
+  derecha?: boolean;
 }) {
   return (
-    <div className={clases('n-cifra', grande && 'grande')}>
+    <div className={clases('n-cifra', grande && 'grande', derecha && 'derecha')}>
       <div className="n-cifra-etiqueta">{etiqueta}</div>
       <div className="n-cifra-valor">{valor}</div>
       {nota ? <div className="n-cifra-nota">{nota}</div> : null}
@@ -336,6 +349,11 @@ export function Aviso({ tono, titulo, texto, acciones, children }: {
 
 export function Marca({ tono, children }: { tono?: 'aviso' | 'error' | 'bien' | 'acento'; children: ReactNode }) {
   return <span className={clases('n-marca', tono)}>{children}</span>;
+}
+
+/** Abierto o cerrado, de un vistazo y sin depender del color: relleno o contorno. */
+export function Punto({ abierto, tono }: { abierto?: boolean; tono?: 'aviso' | 'bien' }) {
+  return <span className={clases('n-punto', abierto && 'abierto', tono)} aria-hidden />;
 }
 
 export function Vacio({ titulo, children }: { titulo?: ReactNode; children?: ReactNode }) {

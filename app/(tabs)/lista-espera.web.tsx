@@ -5,7 +5,7 @@ import { getUserProfile, can } from '@/lib/auth';
 import { withClientDataGate } from '@/components/PrivacyGateOverlay';
 import { NEGOCIO_ID_FALLBACK } from '@/lib/constants';
 import { useRouter } from 'expo-router';
-import { format, parseISO } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { mensajeDeError } from '@/lib/errores';
 import { SSelect, STextInput } from '@/components/ui/SettingsAtoms';
@@ -17,6 +17,7 @@ import { manualListaEspera } from '@/lib/manuals/lista-espera';
 import { AvisoPrimeraVisita } from '@/components/manuals/AvisoPrimeraVisita.web';
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import { withPlanGate } from '@/components/PlanGateOverlay';
+import { Flotante } from '@/components/agenda/ui/Flotante.web';
 import '@/components/agenda/agenda.css';
 
 // ---------------------------------------------------------------------------
@@ -123,6 +124,7 @@ function ListaEsperaScreen() {
   const [niveles, setNiveles] = useState<Nivel[]>([]);
   const [filtro, setFiltro] = useState<FiltroEstado>('activas');
   const [busqueda, setBusqueda] = useState('');
+  const [menu, setMenu] = useState<{ id: string; ancla: HTMLElement } | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   // Sesion 8-B: estado de avisos por lista de espera
   const [avisosEstado, setAvisosEstado] = useState<Record<string, AvisoEstado>>({});
@@ -276,16 +278,19 @@ function ListaEsperaScreen() {
               const prof = item.profesional_id ? profMap.get(item.profesional_id) : null;
               const cerrada = item.estado === 'resuelta' || item.estado === 'cancelada';
               const niv = nivelParaPrioridad(item.prioridad);
-              const detalle = [
+              const queQuiere = [
                 item.servicio_id ? srvMap.get(item.servicio_id) : 'Cualquier servicio',
                 prof ? `con ${prof.nombre.split(' ')[0]}` : null,
                 FRANJA_LABEL[item.franja] || 'Cualquier hora',
-                niv?.nombre,
               ].filter(Boolean).join(' · ');
+              const apuntada = parseISO(item.created_at);
+              const dias = differenceInCalendarDays(new Date(), apuntada);
+              const lleva = dias === 0 ? 'Hoy' : dias === 1 ? '1 día' : `${dias} días`;
               const cuando = [
-                `Apuntada ${format(parseISO(item.created_at), "d MMM 'a las' HH:mm", { locale: es })}`,
+                niv?.nombre,
+                `Apuntada el ${format(apuntada, "d MMM 'a las' HH:mm", { locale: es })}`,
                 item.telefono,
-                item.estado === 'avisado' && item.avisado_at ? `Avisada ${format(parseISO(item.avisado_at), "d MMM 'a las' HH:mm", { locale: es })}` : null,
+                item.estado === 'avisado' && item.avisado_at ? `Avisada el ${format(parseISO(item.avisado_at), "d MMM 'a las' HH:mm", { locale: es })}` : null,
                 item.estado === 'resuelta' ? 'Resuelta' : null,
                 item.estado === 'cancelada' ? 'Cancelada' : null,
               ].filter(Boolean).join(' · ');
@@ -293,19 +298,19 @@ function ListaEsperaScreen() {
                 <div key={item.id} className="ag-espera-fila" data-cerrada={cerrada ? 'si' : 'no'}>
                   <div className="ag-espera-datos">
                     <strong>{item.nombre || 'Sin nombre'}</strong>
-                    <span>{detalle}</span>
+                    <b>{queQuiere}</b>
+                    {item.nota ? <em>{item.nota}</em> : null}
                     <span>{cuando}</span>
-                    {item.nota ? <span>{item.nota}</span> : null}
                   </div>
+                  {!cerrada ? <div className="ag-espera-lleva"><b>{lleva}</b><span>{dias === 0 ? 'apuntada' : 'esperando'}</span></div> : null}
                   {!cerrada ? (
                     <div className="ag-espera-acciones" data-demo="espera-acciones">
-                      <button type="button" className="ag-boton ag-boton-icono" title="Subir prioridad" aria-label="Subir prioridad" onClick={() => ajustarPrioridad(item, 1)}>↑</button>
-                      <button type="button" className="ag-boton ag-boton-icono" title="Bajar prioridad" aria-label="Bajar prioridad" onClick={() => ajustarPrioridad(item, -1)}>↓</button>
                       {item.telefono ? <button type="button" className="ag-mini" onClick={() => abrirWhatsApp(item.telefono)}>WhatsApp</button> : null}
-                      {item.estado === 'esperando' ? <button type="button" className="ag-mini" onClick={() => marcarAvisado(item)}>Avisada</button> : null}
-                      <button type="button" className="ag-mini" onClick={() => marcarResuelta(item)}>Resuelta</button>
-                      <button type="button" className="ag-mini" onClick={() => quitar(item)}>Quitar</button>
                       <button type="button" className="ag-mini" data-principal="si" onClick={() => agendar(item)}>Agendar</button>
+                      <button
+                        type="button" className="ag-boton ag-boton-icono" aria-label={`Más acciones de ${item.nombre || 'esta persona'}`} aria-haspopup="menu" aria-expanded={menu?.id === item.id}
+                        onClick={(e) => setMenu(menu?.id === item.id ? null : { id: item.id, ancla: e.currentTarget })}
+                      >···</button>
                     </div>
                   ) : null}
                 </div>
@@ -314,6 +319,23 @@ function ListaEsperaScreen() {
           </div>
         )}
       </div>
+
+      {/* Lo que no es lo de cada dia, a un gesto: la fila se queda con lo que se hace siempre. */}
+      {menu ? (() => {
+        const item = items.find((i) => i.id === menu.id);
+        if (!item) return null;
+        const y = (accion: () => void) => () => { setMenu(null); accion(); };
+        return (
+          <Flotante abierto ancla={menu.ancla} alinear="derecha" ancho={220} onCerrar={() => setMenu(null)} etiqueta="Más acciones">
+            <button type="button" className="ag-opcion" onClick={y(() => ajustarPrioridad(item, 1))}>Subir prioridad</button>
+            <button type="button" className="ag-opcion" onClick={y(() => ajustarPrioridad(item, -1))}>Bajar prioridad</button>
+            {item.estado === 'esperando' ? <button type="button" className="ag-opcion" onClick={y(() => marcarAvisado(item))}>Marcar avisada</button> : null}
+            <button type="button" className="ag-opcion" onClick={y(() => marcarResuelta(item))}>Marcar resuelta</button>
+            <div className="ag-separador" />
+            <button type="button" className="ag-opcion" data-peligro="si" onClick={y(() => quitar(item))}>Quitar de la lista</button>
+          </Flotante>
+        );
+      })() : null}
 
       {showAdd && (
         <AddModal

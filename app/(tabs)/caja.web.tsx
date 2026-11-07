@@ -270,6 +270,7 @@ function CajaScreen() {
       key={c.clave}
       titulo={c.clienteNombre || 'Sin clienta'}
       detalle={detalleConcepto(c, conDia)}
+      importe
       valor={<>{formatEUR(c.pendienteCents, { decimales: 'auto' })}{c.senalCents > 0 ? <small>señal {formatEUR(c.senalCents, { decimales: 'auto' })}</small> : null}</>}
       onPress={() => void cobrarCitas(c.items)}
       accion={c.items.length > 1 ? (
@@ -352,6 +353,8 @@ function CajaScreen() {
               ) : null}
             </div>
             <Cifra
+              derecha
+              grande={totalPendienteHoy > 0}
               etiqueta="Por cobrar hoy"
               valor={formatEUR(totalPendienteHoy, { decimales: 'auto' })}
               nota={contar(pendientes.ahora.length + pendientes.luegoHoy.length + presupuestos.length, 'clienta')}
@@ -375,6 +378,7 @@ function CajaScreen() {
                     key={p.id}
                     titulo={p.contacto_nombre || 'Sin nombre'}
                     detalle={`Presupuesto P-${p.numero} aceptado`}
+                    importe
                     valor={formatEUR(p.total_cents, { decimales: 'auto' })}
                     onPress={() => setCobro({ tipo: 'presupuesto', presupuesto: p })}
                   />
@@ -383,6 +387,7 @@ function CajaScreen() {
                   <Fila
                     titulo="De días anteriores"
                     detalle={contar(pendientes.citasAnteriores, 'cita sin cobrar', 'citas sin cobrar')}
+                    importe
                     valor={formatEUR(pendientes.totalAnterioresCents, { decimales: 'auto' })}
                     flecha
                     onPress={() => setEleccion({
@@ -414,8 +419,10 @@ function CajaScreen() {
                   {cobrosHoy.map((c) => (
                     <Fila
                       key={c.id}
+                      inicio={<span className="n-fila-hora">{format(parseISO(c.cobrado_at), 'H:mm')}</span>}
                       titulo={c.clienteNombre || 'Sin clienta'}
-                      detalle={[format(parseISO(c.cobrado_at), 'H:mm'), METODO_LABEL[c.metodo ?? ''] ?? c.metodo, c.profesionalNombre].filter(Boolean).join(' · ')}
+                      detalle={[METODO_LABEL[c.metodo ?? ''] ?? c.metodo, c.profesionalNombre].filter(Boolean).join(' · ')}
+                      importe
                       valor={formatEUR(c.total_cents, { decimales: 'auto' })}
                       onPress={() => setDetalle(c)}
                     />

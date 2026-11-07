@@ -279,7 +279,7 @@ body, html {
     --m-aviso-suave: rgba(255, 159, 10, .18);
     --m-error: #ff453a;
     --m-error-rgb: 255 69 58;
-    --m-error-suave: rgba(255, 69, 58, .18);
+    --m-error-suave: rgba(255, 69, 58, .14);
     --m-cian: #22b8d6;
     --m-cian-rgb: 34 184 214;
     --m-cian-suave: rgba(34, 184, 214, .18);

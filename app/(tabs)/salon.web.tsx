@@ -1,16 +1,21 @@
 // Salon: todo lo que mira el dueno y no hace falta a cada minuto. Antes eran nueve entradas sueltas
 // en el menu. Aqui estan juntas, y cada linea dice ya como va eso: si hay que entrar o no.
+//
+// Arriba lo que tiene una cifra, y la cifra es lo primero que se lee: si todo va bien no hace falta
+// entrar en ningun sitio. Debajo, separado, lo que es ir a hacer algo.
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { getUserProfile, can, type UserProfile, type Capability } from '@/lib/auth';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { ingresosRealesCents } from '@/lib/metricasNegocio';
-import { contar, formatEUR } from '@/lib/dinero';
+import { contar, formatEUR, formatNumero } from '@/lib/dinero';
 import { diaProfesional, aFecha } from '@/lib/equipo/fechas';
 import { Cabecera, Fila, Lista, Pagina } from '@/components/numeros/kit.web';
 
 type Apartado = { clave: string; titulo: string; texto: string; href: string; cap?: Capability; plan?: FuncionPlan };
+
+type Estado = { cifra?: string; nota?: string; detalle?: string; tono?: 'aviso' };
 
 const APARTADOS: Apartado[] = [
   { clave: 'numeros', titulo: 'Números', texto: 'Cuánto facturas, por qué y qué hacer.', href: '/(tabs)/informes', cap: 'informes.ver' },
@@ -22,10 +27,12 @@ const APARTADOS: Apartado[] = [
   { clave: 'ajustes', titulo: 'Ajustes', texto: 'Horarios, servicios, reservas, pagos y mensajes.', href: '/(tabs)/configuracion' },
 ];
 
+const CON_CIFRA = new Set(['numeros', 'equipo', 'stock', 'resenas']);
+
 export default function SalonWeb() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null | undefined>(undefined);
-  const [estado, setEstado] = useState<Record<string, string>>({});
+  const [estado, setEstado] = useState<Record<string, Estado>>({});
 
   useEffect(() => {
     getUserProfile().then(setProfile).catch(() => setProfile(null));
@@ -41,7 +48,7 @@ export default function SalonWeb() {
     if (!profile?.negocio_id) return;
     let vivo = true;
     const negocio = profile.negocio_id;
-    const poner = (clave: string, texto: string) => { if (vivo) setEstado((e) => ({ ...e, [clave]: texto })); };
+    const poner = (clave: string, valor: Estado) => { if (vivo) setEstado((e) => ({ ...e, [clave]: valor })); };
     const hoy = new Date();
 
     if (can(profile, 'informes.ver')) {
@@ -51,7 +58,7 @@ export default function SalonWeb() {
         .then(({ data, error }) => {
           if (error || !data) return;
           // Con mil cobros esto va cortado: mejor el texto fijo que una cifra que no es.
-          if (data.length < 1000) poner('numeros', `Llevas ${formatEUR(ingresosRealesCents(data), { decimales: 'nunca' })} este mes.`);
+          if (data.length < 1000) poner('numeros', { cifra: formatEUR(ingresosRealesCents(data), { decimales: 'nunca' }), nota: 'este mes' });
         });
     }
     if (can(profile, 'equipo.ver')) {
@@ -62,38 +69,51 @@ export default function SalonWeb() {
           const { data: horarios } = await supabase.from('horarios_profesional')
             .select('profesional_id').eq('dia_semana', dia).in('profesional_id', data.map((p) => p.id));
           const trabajan = new Set((horarios ?? []).map((h) => h.profesional_id)).size;
-          poner('equipo', `Hoy trabajan ${trabajan} de ${data.length}.`);
+          poner('equipo', { cifra: `${trabajan} de ${data.length}`, nota: 'trabajan hoy' });
         });
     }
     if (IS_DEMO_MODE || incluyePlan(profile, 'inventario')) {
       void supabase.rpc('productos_stock_bajo').then(({ data, error }) => {
         const total = (data as { ok?: boolean; total?: number } | null);
         if (error || !total?.ok) return;
-        poner('stock', !total.total ? 'Nada por debajo del mínimo.' : `${contar(total.total, 'producto')} por debajo del mínimo.`);
+        poner('stock', !total.total
+          ? { detalle: 'Nada por debajo del mínimo.' }
+          : { cifra: formatNumero(total.total), nota: 'bajo mínimo', tono: 'aviso' });
       });
     }
     if (IS_DEMO_MODE || incluyePlan(profile, 'resenas')) {
-      void supabase.from('resenas').select('puntuacion').eq('negocio_id', negocio)
-        .gte('created_at', new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString()).limit(500)
+      void supabase.from('resenas').select('puntuacion, created_at').eq('negocio_id', negocio)
+        .order('created_at', { ascending: false }).limit(500)
         .then(({ data, error }) => {
           if (error || !data?.length) return;
           const media = data.reduce((s, r) => s + r.puntuacion, 0) / data.length;
-          poner('resenas', `${contar(data.length, 'reseña')} este mes, ${media.toFixed(1).replace('.', ',')} de media.`);
+          const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString();
+          const esteMes = data.filter((r) => r.created_at >= inicioMes).length;
+          poner('resenas', { cifra: media.toFixed(1).replace('.', ','), nota: esteMes ? `${contar(esteMes, 'reseña')} este mes` : contar(data.length, 'reseña') });
         });
     }
     return () => { vivo = false; };
   }, [profile]);
 
   const visibles = APARTADOS.filter(permitido);
+  const conCifra = visibles.filter((a) => CON_CIFRA.has(a.clave));
+  const resto = visibles.filter((a) => !CON_CIFRA.has(a.clave));
+
+  const fila = (a: Apartado) => {
+    const e = estado[a.clave];
+    return (
+      <Fila
+        key={a.href} grande titulo={a.titulo} detalle={e?.detalle ?? a.texto} cifra={e?.cifra} nota={e?.nota} tono={e?.tono}
+        flecha onPress={() => router.push(a.href as never)}
+      />
+    );
+  };
 
   return (
     <Pagina ancho="estrecho">
       <Cabecera titulo={(profile?.nombre_negocio || '').trim() || 'Tu salón'} />
-      <Lista>
-        {visibles.map((a) => (
-          <Fila key={a.href} titulo={a.titulo} detalle={estado[a.clave] ?? a.texto} flecha onPress={() => router.push(a.href as never)} />
-        ))}
-      </Lista>
+      <Lista>{conCifra.map(fila)}</Lista>
+      {resto.length > 0 ? <div className="n-seccion"><Lista>{resto.map(fila)}</Lista></div> : null}
     </Pagina>
   );
 }

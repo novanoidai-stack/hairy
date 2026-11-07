@@ -14,7 +14,7 @@ import {
   type Conteo, type ResumenCierre,
 } from '@/lib/caja/sesionCaja';
 import {
-  Aviso, Boton, Campo, Enlace, Entrada, Fila, Hoja, Lista, Paso, Segmento,
+  Aviso, Boton, Campo, Enlace, Entrada, Fila, Hoja, Lista, Paso, Punto, Segmento,
 } from '@/components/numeros/kit.web';
 
 type SesionAbierta = {
@@ -161,6 +161,7 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
       <Lista>
         {sesion?.abierta ? (
           <Fila
+            inicio={<Punto abierto tono={deOtroDia ? undefined : 'bien'} />}
             titulo={deOtroDia
               ? `Caja abierta desde el ${format(desde!, "EEEE d 'a las' H:mm", { locale: es })}`
               : `Caja abierta desde las ${desde ? format(desde, 'H:mm') : ''}`}
@@ -170,11 +171,13 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
               sesion.movimientos_cents ? `${formatEUR(sesion.movimientos_cents, { decimales: 'auto', signo: true })} a mano` : '',
               contar(sesion.cobros ?? 0, 'cobro'),
             ].filter(Boolean).join(' · ')}
-            valor={<>{formatEUR(efectivoEsperado(sesion), { decimales: 'auto' })}<small>en el cajón</small></>}
+            cifra={formatEUR(efectivoEsperado(sesion), { decimales: 'auto' })}
+            nota="en el cajón"
             accion={<Boton tipo={deOtroDia ? 'tinta' : 'secundario'} compacto onClick={() => { setError(''); setContando(true); }}>Cerrar caja</Boton>}
           />
         ) : (
           <Fila
+            inicio={<Punto tono={fueraDeArqueo > 0 ? 'aviso' : undefined} />}
             titulo="La caja está cerrada"
             detalle={fueraDeArqueo > 0
               ? `${contar(fueraDeArqueo, 'cobro')} de hoy sin arqueo. Ábrela antes de cobrar.`

@@ -27,14 +27,15 @@ const TEMA = claro ? 'claro' : 'oscuro';
 // funcion. Pestanas y hojas salen de aqui: anadir una pantalla es anadir una linea.
 const t = (texto) => ({ texto });
 const ev = (nombre) => ({ evento: nombre });
+const segun = (escritorio, enMovil) => (movil ? enMovil : escritorio);
 const ESCENAS = [
   ['agenda', ''],
-  ['persona', '', '.m-barra-avatar'],
+  ['persona', '', segun('.m-barra-avatar', '[aria-label="Más opciones"]')],
   ['buscador', '', ev('mecha-chispa-open')],
-  ['avisos', '', '.m-barra-icono'],
+  ...(movil ? [] : [['avisos', '', '.m-barra-icono']]),
   ['cita-inspector', '', '[data-mecha-cita]'],
-  ['cita-nueva', '', '.ag-primario-accion'],
-  ['agenda-filtros', '', t('Filtros')],
+  ['cita-nueva', '', segun('.ag-primario-accion', '.ag-fab')],
+  ...(movil ? [] : [['agenda-filtros', '', t('Filtros')]]),
   ['citas', 'citas'],
   ['lista-espera', 'lista-espera'],
   ['caja', 'caja'],

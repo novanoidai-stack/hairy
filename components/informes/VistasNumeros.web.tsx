@@ -113,6 +113,11 @@ export function frasesPorQue(d: DatosNumeros): string[] {
   return frases.slice(0, 5);
 }
 
+/** Una frase con su cifra en negrita: al bajar por la lista el ojo se queda con los numeros. */
+function conCifras(frase: string): ReactNode[] {
+  return frase.split(/(\d[\d.,]*(?:\s?(?:€|%))?)/).map((trozo, i) => (i % 2 ? <b key={i} className="n-fuerte">{trozo}</b> : trozo));
+}
+
 export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; analisis: ReactNode; onObjetivo: () => void }) {
   const { m, mAnt, periodos: p } = d;
   const v = variacion(m.ingresosCents, mAnt.ingresosCents);
@@ -128,14 +133,19 @@ export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; ana
   return (
     <>
       <div data-demo="informes-evolucion">
-        <Cifra
-          grande
-          etiqueta={p.enCurso ? 'Llevas' : 'Ingresos'}
-          valor={eur0(m.ingresosCents)}
-          nota={v != null
-            ? <><Delta pct={v} /> frente a {eur0(mAnt.ingresosCents)} {d.etiquetaAnterior}</>
-            : 'Sin periodo anterior con el que comparar.'}
-        />
+        <div className="n-dia" style={{ marginBottom: 0 }}>
+          <Cifra
+            grande
+            etiqueta={p.enCurso ? 'Llevas' : 'Ingresos'}
+            valor={eur0(m.ingresosCents)}
+            nota={v != null
+              ? <><Delta pct={v} /> frente a {eur0(mAnt.ingresosCents)} {d.etiquetaAnterior}</>
+              : 'Sin periodo anterior con el que comparar.'}
+          />
+          {p.enCurso && d.reservadoCents > 0 ? (
+            <Cifra grande derecha etiqueta="Ya reservado" valor={eur0(d.reservadoCents)} nota="Citas que faltan, a precio de catálogo" />
+          ) : null}
+        </div>
         {p.tipo === 'mes' ? (
           d.objetivoCents ? (
             <div style={{ marginTop: 14, maxWidth: 420 }}>
@@ -170,9 +180,6 @@ export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; ana
             />
           ) : null}
           <Cifra etiqueta="Clientas nuevas" valor={formatNumero(d.nuevas)} nota={<Delta pct={variacion(d.nuevas, d.nuevasAnt)} />} />
-          {p.enCurso && d.reservadoCents > 0 ? (
-            <Cifra etiqueta="Ya reservado" valor={eur0(d.reservadoCents)} nota="Citas que faltan, a precio de catálogo" />
-          ) : null}
           {d.gastosCents > 0 ? (
             <Cifra etiqueta="Tras gastos" valor={eur0(resultado)} nota="Sin nóminas ni comisiones si no están apuntadas" />
           ) : null}
@@ -182,7 +189,7 @@ export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; ana
       <Seccion titulo="Por qué">
         <div data-demo="informes-ocupacion">
           {frases.length === 0 ? <Vacio>Nada que destaque frente al periodo anterior.</Vacio> : (
-            <Lista>{frases.map((f) => <div key={f} className="n-fila">{f}</div>)}</Lista>
+            <Lista>{frases.map((f) => <div key={f} className="n-fila"><span>{conCifras(f)}</span></div>)}</Lista>
           )}
         </div>
       </Seccion>
