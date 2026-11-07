@@ -116,7 +116,7 @@ export interface BarraAgendaProps {
   onManual: () => void;
 }
 
-function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: boolean): ReactNode {
+function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: boolean, corto: boolean): ReactNode {
   if (vista === 'month') {
     const mes = fecha.toLocaleDateString('es-ES', { month: 'long' });
     return <>{mes.charAt(0).toUpperCase() + mes.slice(1)} <small>{fecha.getFullYear()}</small></>;
@@ -130,7 +130,8 @@ function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: b
   }
   const dia = fecha.toLocaleDateString('es-ES', { weekday: 'long' });
   const titulo = dia.charAt(0).toUpperCase() + dia.slice(1);
-  const mes = fecha.toLocaleDateString('es-ES', { month: 'long' });
+  // En una tableta la fila entera no cabe por poco: el boton de crear se salia de la pantalla.
+  const mes = fecha.toLocaleDateString('es-ES', { month: corto ? 'short' : 'long' });
   return <>{titulo} {fecha.getDate()} <small>{mes}</small></>;
 }
 
@@ -339,7 +340,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
           title="Ir a una fecha y ver el resumen"
           onClick={() => alternar('fecha')}
         >
-          {tituloFecha(p.fecha, p.vista, p.primerDia, p.esMovil)}
+          {tituloFecha(p.fecha, p.vista, p.primerDia, p.esMovil, p.compacta && !p.esMovil)}
         </button>
         {!p.esMovil ? (
           <button type="button" className="ag-boton ag-boton-icono" aria-label="Siguiente" title="Siguiente (→)" onClick={() => p.onMover(1)}>
