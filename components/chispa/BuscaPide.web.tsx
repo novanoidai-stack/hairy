@@ -20,6 +20,7 @@ import { useVozMecha } from '@/lib/hooks/useVozMecha.web';
 import { useLeerEnVoz } from '@/lib/hooks/useLeerEnVoz.web';
 import { ConversacionMecha } from '@/components/chispa/ConversacionMecha.web';
 import { BIBLIOTECA_PROMPTS, normalizarPathname } from '@/lib/chispaPrompts';
+import { lanzarCoach } from '@/lib/coachGuias';
 import { CHISPA_ASK_EVENT, CHISPA_ORGANIZAR_FLAG, CHISPA_CONFIG_GUIADA_EVENT, CHISPA_WAKE_EVENT } from '@/lib/chispaBloques';
 import { ajustesPermitidos, catalogoPermitido } from '@/lib/buscador/catalogo';
 import { clasificarEntrada } from '@/lib/buscador/clasificar';
@@ -229,6 +230,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
       case 'pedir': void pedir(i.frase, imagen); return;
       case 'seguir-conversacion': setConversando(true); return;
       case 'hacer':
+        if (i.hacer === 'ensenar-pantalla') { cerrar(); lanzarCoach(); return; }
         // Bloquear y dar de alta se hacen aqui mismo: dos campos no merecen cambiar de pantalla.
         setTexto('');
         setConversando(true);

@@ -6,7 +6,7 @@ import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { buscarAjustes } from '../ajustes/buscar.ts';
 import { seccionDe } from '../ajustes/registro.ts';
 
-export type Hacer = 'nueva-cita' | 'bloquear' | 'anadir-clienta';
+export type Hacer = 'nueva-cita' | 'bloquear' | 'anadir-clienta' | 'ensenar-pantalla';
 
 export type Destino =
   | { ruta: string; params?: Record<string, string> }
@@ -35,6 +35,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'cobrar', tipo: 'accion', titulo: 'Cobrar', claves: ['cobro', 'pagar', 'pago', 'ticket', 'tpv'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
   { id: 'anadir-clienta', tipo: 'accion', titulo: 'Añadir clienta', claves: ['nueva clienta', 'nuevo cliente', 'crear clienta', 'alta', 'cliente'], destino: { hacer: 'anadir-clienta' }, cap: 'clientes.editar' },
   { id: 'abrir-caja', tipo: 'accion', titulo: 'Abrir caja', detalle: 'Apertura, arqueo y cierre del día', claves: ['arqueo', 'cierre de caja', 'cajon', 'efectivo', 'apertura'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
+  { id: 'ensenar', tipo: 'accion', titulo: 'Enséñame esta pantalla', claves: ['ayuda', 'como funciona', 'guia', 'explicame'], destino: { hacer: 'ensenar-pantalla' } },
 
   // --- Pantallas ---
   { id: 'hoy', tipo: 'pantalla', titulo: 'Hoy', detalle: 'La agenda', claves: ['agenda', 'calendario', 'dia', 'inicio'], destino: { ruta: '/(tabs)' } },
