@@ -45,6 +45,7 @@
 .m-bp-aviso.error { color: #b25000; }
 .m-bp-adjunto { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 8px 18px; font-size: 13px; color: var(--m-tinta-2); border-bottom: 1px solid var(--m-linea); }
 .m-bp-adjunto img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
+.m-bp-adjunto span { flex: 1; min-width: 0; }
 .m-bp-adjunto button { min-height: 32px; padding: 0 6px !important; color: var(--m-acento); }
 
 /* Lista */
@@ -62,6 +63,7 @@
 .m-bp-fila[aria-selected="true"] .m-bp-pista { visibility: visible; }
 .m-bp-fila.pedir .m-bp-titulo { white-space: normal; }
 .m-bp-nada { padding: 28px 18px; font-size: 15px; color: var(--m-tinta-2); }
+.m-bp-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Pie */
 .m-bp-pie { flex-shrink: 0; display: flex; align-items: center; gap: 16px; min-height: 36px; padding: 0 18px; border-top: 1px solid var(--m-linea); font-size: 12px; color: var(--m-tinta-2); }
@@ -71,14 +73,6 @@
 .m-bp-pie button:hover { color: var(--m-tinta); }
 .m-bp-pie button[aria-pressed="true"] { color: var(--m-acento); }
 .m-bp-pie-hueco { flex: 1; }
-
-/* Boton flotante en movil y tableta, donde no hay barra de arriba */
-.m-bp-fab {
-  position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 90;
-  width: 48px; height: 48px; display: grid; place-items: center;
-  border: 1px solid var(--m-linea); border-radius: 50%; padding: 0;
-  background: var(--m-fondo); box-shadow: var(--m-flota); cursor: pointer;
-}
 
 /* Conversacion en la misma ventana: sin burbujas ni avatares */
 .m-bp-charla { padding: 4px 18px 18px; }
@@ -118,6 +112,8 @@
 .m-bloque-filas li span:first-child { flex-shrink: 0; min-width: 96px; color: var(--m-tinta-2); font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .m-bloque-filas small { display: block; margin-top: 2px; font-size: 13px; color: var(--m-tinta-2); }
 .m-bloque-accion { display: flex; flex-direction: column; gap: 10px; }
+.m-bloque-lineas { list-style: none; margin: 0; padding: 0; }
+.m-bloque-lineas li { padding: 7px 0; border-bottom: 1px solid var(--m-linea); font-size: 15px; color: var(--m-tinta); }
 .m-bloque-accion-resumen { font-size: 15px; line-height: 1.45; color: var(--m-tinta); }
 .m-bloque-accion-nota { font-size: 13px; color: var(--m-tinta-2); }
 .m-bloque-accion-aviso { font-size: 13px; color: #b25000; }

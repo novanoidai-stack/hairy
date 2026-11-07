@@ -3,8 +3,10 @@
 // el plan no permiten no aparece, en vez de aparecer y dar error al pulsarlo.
 import { can, type Capability } from '@/lib/permissions';
 import { incluyePlan, type FuncionPlan } from '@/lib/planes';
+import { buscarAjustes } from '../ajustes/buscar.ts';
+import { seccionDe } from '../ajustes/registro.ts';
 
-export type Hacer = 'nueva-cita' | 'bloquear' | 'anadir-clienta' | 'ensenar-pantalla';
+export type Hacer = 'nueva-cita' | 'bloquear' | 'anadir-clienta';
 
 export type Destino =
   | { ruta: string; params?: Record<string, string> }
@@ -24,10 +26,7 @@ export interface EntradaCatalogo {
   soloGestor?: boolean;
 }
 
-const AJUSTES = '/(tabs)/configuracion';
-const ajuste = (tab: string, titulo: string, detalle: string, claves: string[]): EntradaCatalogo => ({
-  id: `ajuste-${tab}`, tipo: 'ajuste', titulo, detalle, claves, destino: { ruta: AJUSTES, params: { tab } },
-});
+export const RUTA_AJUSTES = '/(tabs)/configuracion';
 
 export const CATALOGO: EntradaCatalogo[] = [
   // --- Acciones directas ---
@@ -36,7 +35,6 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'cobrar', tipo: 'accion', titulo: 'Cobrar', claves: ['cobro', 'pagar', 'pago', 'ticket', 'tpv'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
   { id: 'anadir-clienta', tipo: 'accion', titulo: 'Añadir clienta', claves: ['nueva clienta', 'nuevo cliente', 'crear clienta', 'alta', 'cliente'], destino: { hacer: 'anadir-clienta' }, cap: 'clientes.editar' },
   { id: 'abrir-caja', tipo: 'accion', titulo: 'Abrir caja', detalle: 'Apertura, arqueo y cierre del día', claves: ['arqueo', 'cierre de caja', 'cajon', 'efectivo', 'apertura'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
-  { id: 'ensenar', tipo: 'accion', titulo: 'Enséñame esta pantalla', claves: ['ayuda', 'como funciona', 'guia', 'explicame'], destino: { hacer: 'ensenar-pantalla' } },
 
   // --- Pantallas ---
   { id: 'hoy', tipo: 'pantalla', titulo: 'Hoy', detalle: 'La agenda', claves: ['agenda', 'calendario', 'dia', 'inicio'], destino: { ruta: '/(tabs)' } },
@@ -54,27 +52,8 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'stock', tipo: 'pantalla', titulo: 'Stock', claves: ['inventario', 'productos', 'almacen', 'pedidos', 'tintes'], destino: { ruta: '/(tabs)/inventario' }, plan: 'inventario' },
   { id: 'campanas', tipo: 'pantalla', titulo: 'Campañas', claves: ['marketing', 'promociones', 'mensajes masivos'], destino: { ruta: '/(tabs)/campanas' }, cap: 'informes.ver', plan: 'recordatorios' },
   { id: 'resenas', tipo: 'pantalla', titulo: 'Reseñas', claves: ['opiniones', 'valoraciones', 'google'], destino: { ruta: '/(tabs)/resenas' }, plan: 'resenas' },
-  { id: 'ajustes', tipo: 'pantalla', titulo: 'Ajustes', claves: ['configuracion', 'preferencias'], destino: { ruta: AJUSTES } },
+  { id: 'ajustes', tipo: 'pantalla', titulo: 'Ajustes', claves: ['configuracion', 'preferencias'], destino: { ruta: RUTA_AJUSTES } },
   { id: 'ayuda', tipo: 'pantalla', titulo: 'Ayuda', claves: ['manual', 'soporte', 'tutorial'], destino: { ruta: '/(tabs)/ayuda' } },
-
-  // --- Ajustes. Las claves salen del buscador de Configuracion, que ya sabe como lo llama la gente ---
-  ajuste('general', 'Datos del salón', 'Nombre, logo y dirección', ['nombre del negocio', 'logo', 'direccion', 'telefono', 'zona horaria', 'moneda']),
-  ajuste('horarios', 'Horarios', 'Apertura, cierres y festivos', ['horario', 'apertura', 'festivos', 'vacaciones', 'cierres', 'turnos']),
-  ajuste('servicios', 'Servicios y precios', 'Catálogo, duraciones y categorías', ['catalogo', 'precio', 'duracion', 'categorias', 'tarifa']),
-  ajuste('agenda', 'Reglas de la agenda', 'Intervalos y vista', ['calendario', 'intervalos', 'franjas', 'columnas']),
-  ajuste('recursos', 'Puestos', 'Lavacabezas, cabinas y sillones', ['lavacabezas', 'cabina', 'sillon', 'tocador', 'capacidad']),
-  ajuste('comisiones', 'Comisiones', 'Porcentajes y reparto', ['comision', 'porcentaje', 'liquidacion', 'nomina']),
-  ajuste('pagos', 'Pagos y señal', 'Datáfono, IVA y señales', ['senal', 'fianza', 'deposito', 'stripe', 'redsys', 'tpv', 'datafono', 'iva', 'propinas', 'reembolso', 'libro de tickets']),
-  ajuste('presupuestos', 'Ajustes de presupuestos', 'Validez e IVA', ['cotizacion', 'validez']),
-  ajuste('plantillas', 'Plantillas', 'Textos de WhatsApp, correo y SMS', ['mensajes', 'whatsapp', 'email', 'sms', 'texto predefinido']),
-  ajuste('migracion_magica', 'Traer datos de otro programa', 'Importa clientas y precios', ['migracion', 'importar', 'csv', 'excel', 'traspaso']),
-  ajuste('notificaciones', 'Recordatorios', 'Avisos y confirmaciones', ['recordatorio', 'aviso', 'confirmacion', 'notificaciones']),
-  ajuste('politicas', 'Políticas', 'Cancelación y consentimientos', ['cancelacion', 'rgpd', 'consentimiento', 'privacidad', 'no show']),
-  ajuste('reserva', 'Reserva online', 'Tu enlace, portal y QR', ['portal', 'enlace', 'qr', 'directorio', 'captcha', 'mapa']),
-  ajuste('recompensas', 'Recompensas', 'Puntos y bonos', ['fidelizacion', 'puntos', 'bonos', 'premios']),
-  ajuste('referidos', 'Invita y gana', 'Tu código para otros salones', ['referidos', 'invitar', 'codigo']),
-  ajuste('accesos', 'Accesos y roles', 'Quién entra y qué ve', ['roles', 'empleados', 'cuentas', 'permisos', 'contrasena de empleado']),
-  ajuste('cuenta', 'Tu cuenta', 'Plan, contraseña y baja', ['contrasena', 'plan', 'suscripcion', 'facturacion', 'eliminar cuenta', 'baja']),
 ];
 
 export interface Permisos {
@@ -90,11 +69,39 @@ export function entradaPermitida(e: EntradaCatalogo, p: Permisos): boolean {
   if (e.cap && !can(p.profile, e.cap)) return false;
   if (e.plan && !p.demo && !incluyePlan(p.profile, e.plan)) return false;
   if (e.escribeAgenda && !p.puedeEscribirAgenda) return false;
-  // Los ajustes son de quien gestiona el salon, igual que Configuracion.
-  if (e.tipo === 'ajuste' && !can(p.profile, 'config.ver')) return false;
   return true;
 }
 
 export function catalogoPermitido(p: Permisos): EntradaCatalogo[] {
   return CATALOGO.filter((e) => entradaPermitida(e, p));
+}
+
+// Ajustes no se repite aqui: el mapa de que hay y como lo llama la gente es lib/ajustes/registro.ts,
+// el mismo que usa el buscador de la propia pantalla. Un ajuste nuevo aparece en los dos sitios.
+//
+// Su buscador perdona mucho, que dentro de Ajustes es lo que se quiere. Aqui compite con las
+// clientas: con otros resultados en pantalla solo entra lo que casa de verdad, y si no hay nada mas,
+// tambien lo flojo.
+const PUNTOS_CON_RESULTADOS = 10;
+const PUNTOS_SIN_RESULTADOS = 5;
+const TOPE_AJUSTES = 3;
+
+export function ajustesPermitidos(consulta: string, p: Permisos, hayOtrosResultados: boolean): EntradaCatalogo[] {
+  if (!p.profile || !can(p.profile, 'config.ver')) return [];
+  const minimo = hayOtrosResultados ? PUNTOS_CON_RESULTADOS : PUNTOS_SIN_RESULTADOS;
+  return buscarAjustes(consulta, 8)
+    .filter((r) => r.puntos >= minimo)
+    .filter((r) => {
+      const plan = seccionDe(r.seccion)?.plan;
+      return !plan || p.demo || incluyePlan(p.profile, plan);
+    })
+    .slice(0, TOPE_AJUSTES)
+    .map((r): EntradaCatalogo => ({
+      id: `ajuste-${r.tipo}-${r.id}`,
+      tipo: 'ajuste',
+      titulo: r.titulo,
+      detalle: r.ayuda ?? seccionDe(r.seccion)?.titulo,
+      claves: [],
+      destino: { ruta: RUTA_AJUSTES, params: r.tipo === 'ajuste' ? { tab: r.seccion, ajuste: r.id } : { tab: r.seccion } },
+    }));
 }

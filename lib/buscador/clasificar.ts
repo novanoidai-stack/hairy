@@ -10,6 +10,9 @@ export interface Clasificacion {
   tipo: TipoEntrada;
   normal: string;
   palabras: number;
+  // Una frase por sus signos o su verbo es una frase seguro. Por su largo solo, puede ser el nombre
+  // completo de alguien o un servicio: si eso existe, se abre antes que preguntar.
+  fuerte: boolean;
 }
 
 // Empiezan una orden o una pregunta. Solo cuentan con mas palabras detras: "confirma" a secas es
@@ -24,7 +27,7 @@ const ARRANQUES = new Set([
   'compacta', 'sugiere', 'sugiereme', 'recomienda', 'recomiendame', 'redacta', 'prepara', 'preparame', 'genera',
   'revisa', 'ayuda', 'ayudame', 'necesito', 'quiero', 'quisiera', 'puedes', 'podrias', 'tengo', 'tenemos', 'hay',
   'cuanto', 'cuanta', 'cuantos', 'cuantas', 'que', 'quien', 'quienes', 'cual', 'cuales', 'cuando', 'donde', 'como',
-  'porque', 'por', 'sabes', 'lista', 'listame',
+  'porque', 'por', 'sabes', 'listame',
 ]);
 
 // Ordenes que el catalogo resuelve solo: se ejecutan sin asistente.
@@ -37,21 +40,23 @@ const DIRECTAS = [
   /^(ir|ve|vete|voy|llevame|abre|abrir) (a|al|la|el)?\s?\S+/,
 ];
 
-const HORA_O_DIA = /\b(a las?|de las?|hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/;
+// "de la" a secas no cuenta: tambien es "Maria de la Fuente". Tiene que venir una hora detras.
+const HORA_O_DIA = /\b(?:a|de) las? (?:\d|una\b|dos\b|tres\b|cuatro\b|cinco\b|seis\b|siete\b|ocho\b|nueve\b|diez\b|once\b|doce\b)|\b(?:hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/;
 
 export function clasificarEntrada(texto: string): Clasificacion {
   const bruto = (texto ?? '').trim();
   const normal = normalizar(bruto);
   const lista = normal ? normal.split(' ') : [];
   const n = lista.length;
-  if (!normal) return { tipo: 'vacio', normal, palabras: 0 };
-  if (pareceTelefono(bruto)) return { tipo: 'telefono', normal, palabras: n };
-  if (bruto.includes('?') || bruto.includes('¿')) return { tipo: 'frase', normal, palabras: n };
-  if (DIRECTAS.some((r) => r.test(normal))) return { tipo: 'accion', normal, palabras: n };
-  if (n >= 2 && ARRANQUES.has(lista[0])) return { tipo: 'frase', normal, palabras: n };
-  if (n >= 5) return { tipo: 'frase', normal, palabras: n };
-  if (n >= 3 && HORA_O_DIA.test(normal)) return { tipo: 'frase', normal, palabras: n };
-  return { tipo: 'busqueda', normal, palabras: n };
+  const es = (tipo: TipoEntrada, fuerte = false): Clasificacion => ({ tipo, normal, palabras: n, fuerte });
+  if (!normal) return es('vacio');
+  if (pareceTelefono(bruto)) return es('telefono');
+  if (bruto.includes('?') || bruto.includes('¿')) return es('frase', true);
+  if (DIRECTAS.some((r) => r.test(normal))) return es('accion');
+  if (n >= 2 && ARRANQUES.has(lista[0])) return es('frase', true);
+  if (n >= 3 && HORA_O_DIA.test(normal)) return es('frase', true);
+  if (n >= 5) return es('frase');
+  return es('busqueda');
 }
 
 export type VerboDirecto = 'ir' | 'cobrar' | 'nueva-cita';

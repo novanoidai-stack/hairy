@@ -2,7 +2,9 @@
 // se recorren. Una cartera de veinte mil clientas se recorre en milisegundos (hay test), lo caro de
 // verdad seria pintar: por eso cada grupo sale recortado.
 import { normalizar, palabras, puntuar, puntuarAproximado } from './texto.ts';
-import { consultaNacional, formatearTelefono, normalizarTelefono, pareceTelefono, soloDigitos } from './telefono.ts';
+import { casaTelefono, consultaTelefono, indexarTelefono, pareceTelefono, type TelefonoIndexado } from './telefono.ts';
+import { telefonoLegible } from '../clientes/telefono.ts';
+import { diaClave, leerFecha } from './fechaHora.ts';
 import type { EntradaCatalogo } from './catalogo.ts';
 
 export interface ClienteBusqueda { id: string; nombre: string | null; telefono: string | null; email?: string | null }
@@ -19,15 +21,16 @@ interface Preparado<T> { dato: T; texto: string; palabras: string[] }
 
 export interface Indice {
   // Telefonos y correo ya limpios: se recorren en cada tecla y la limpieza es lo que mas cuesta.
-  clientes: (Preparado<ClienteBusqueda> & { email: string; nacional: string; digitos: string })[];
+  clientes: (Preparado<ClienteBusqueda> & { email: string; telefono: TelefonoIndexado })[];
   servicios: Preparado<ServicioBusqueda>[];
   catalogo: Preparado<EntradaCatalogo>[];
   citas: CitaBusqueda[];
   clientePorId: Map<string, ClienteBusqueda>;
   servicioPorId: Map<string, ServicioBusqueda>;
   profesionalPorId: Map<string, ProfesionalBusqueda>;
+  citasPorCliente: Map<string, CitaBusqueda[]>;
   // Cada cita se encuentra por clienta, servicio y profesional: se calcula una vez al indexar.
-  citasPreparadas: Preparado<CitaBusqueda>[];
+  citasPreparadas: (Preparado<CitaBusqueda> & { dia: string })[];
 }
 
 function preparar<T>(dato: T, texto: string): Preparado<T> {
@@ -41,12 +44,17 @@ export function crearIndice(d: {
   const clientePorId = new Map(d.clientes.map((c) => [c.id, c]));
   const servicioPorId = new Map(d.servicios.map((s) => [s.id, s]));
   const profesionalPorId = new Map(d.profesionales.map((p) => [p.id, p]));
+  const citasPorCliente = new Map<string, CitaBusqueda[]>();
+  for (const c of d.citas) {
+    if (!c.cliente_id) continue;
+    const lista = citasPorCliente.get(c.cliente_id);
+    if (lista) lista.push(c); else citasPorCliente.set(c.cliente_id, [c]);
+  }
   return {
     clientes: d.clientes.map((c) => ({
       ...preparar(c, c.nombre ?? ''),
       email: normalizar(c.email),
-      nacional: normalizarTelefono(c.telefono),
-      digitos: soloDigitos(c.telefono),
+      telefono: indexarTelefono(c.telefono),
     })),
     servicios: d.servicios.filter((s) => s.activo !== false).map((s) => preparar(s, s.nombre)),
     catalogo: d.catalogo.map((e) => preparar(e, `${e.titulo} ${e.claves.join(' ')}`)),
@@ -54,11 +62,15 @@ export function crearIndice(d: {
     clientePorId,
     servicioPorId,
     profesionalPorId,
-    citasPreparadas: d.citas.map((c) => preparar(c, [
-      c.cliente_id ? clientePorId.get(c.cliente_id)?.nombre : '',
-      c.servicio_id ? servicioPorId.get(c.servicio_id)?.nombre : '',
-      c.profesional_id ? profesionalPorId.get(c.profesional_id)?.nombre : '',
-    ].filter(Boolean).join(' '))),
+    citasPorCliente,
+    citasPreparadas: d.citas.map((c) => ({
+      ...preparar(c, [
+        c.cliente_id ? clientePorId.get(c.cliente_id)?.nombre : '',
+        c.servicio_id ? servicioPorId.get(c.servicio_id)?.nombre : '',
+        c.profesional_id ? profesionalPorId.get(c.profesional_id)?.nombre : '',
+      ].filter(Boolean).join(' ')),
+      dia: diaClave(new Date(c.inicio)),
+    })),
   };
 }
 
@@ -68,9 +80,9 @@ export type Resultado =
   | { tipo: 'servicio'; id: string; puntos: number; servicio: ServicioBusqueda }
   | { tipo: 'catalogo'; id: string; puntos: number; entrada: EntradaCatalogo };
 
-export interface Grupo { id: 'clientas' | 'citas' | 'servicios' | 'hacer' | 'ir' | 'ajustes'; titulo: string; filas: Resultado[] }
+export interface Grupo { id: 'clientas' | 'citas' | 'servicios' | 'hacer' | 'ir'; titulo: string; filas: Resultado[] }
 
-const TOPES = { clientas: 5, citas: 3, servicios: 3, hacer: 4, ir: 4, ajustes: 3 };
+const TOPES = { clientas: 5, citas: 3, servicios: 3, hacer: 4, ir: 4 };
 const ESTADOS_OCULTOS = new Set(['cancelada']);
 
 // Las proximas primero; despues, de la mas reciente hacia atras.
@@ -89,7 +101,9 @@ function top<T extends { puntos: number }>(lista: T[], n: number): T[] {
   return lista.sort((a, b) => b.puntos - a.puntos).slice(0, n);
 }
 
-export function buscar(ix: Indice, consulta: string, ahora: number = Date.now()): Grupo[] {
+// `empujes`: puntos de mas para las clientas que hoy importan (cita hoy, abierta hace poco). No cuelan
+// a nadie que no case: solo deciden quien va primero entre dos Martas.
+export function buscar(ix: Indice, consulta: string, ahora: number = Date.now(), empujes?: ReadonlyMap<string, number>): Grupo[] {
   const q = normalizar(consulta);
   if (q.length < 1) return [];
   const tokens = palabras(q);
@@ -98,12 +112,12 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
 
   // Sin formatear nada todavia: de veinte mil coincidencias solo se pintan cinco.
   const halladas: { c: ClienteBusqueda; puntos: number }[] = [];
-  const qTel = esTelefono ? consultaNacional(consulta) : soloDigitos(consulta).length >= 3 ? soloDigitos(consulta) : '';
+  const qTel = esTelefono ? consultaTelefono(consulta) : '';
   for (const c of ix.clientes) {
     let p = esTelefono ? 0 : puntuar(q, tokens, c.texto, c.palabras);
-    if (qTel.length >= 3 && c.nacional && (c.nacional.includes(qTel) || c.digitos.includes(qTel))) p = Math.max(p, 95);
+    if (qTel && casaTelefono(c.telefono, qTel)) p = 95;
     if (!p && q.length >= 3 && c.email.startsWith(q)) p = 55;
-    if (p) halladas.push({ c: c.dato, puntos: p });
+    if (p) halladas.push({ c: c.dato, puntos: p + (empujes?.get(c.dato.id) ?? 0) });
   }
   // Solo se tira de la aproximada si no hay nada exacto: si no, "Maria" traeria a todas las Marias y Marinas.
   if (halladas.length === 0 && !esTelefono) {
@@ -113,15 +127,21 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
     }
   }
   const clientas: Resultado[] = top(halladas, TOPES.clientas).map(({ c, puntos }) => ({
-    tipo: 'clienta', id: c.id, puntos, cliente: c, telefono: formatearTelefono(c.telefono),
+    tipo: 'clienta', id: c.id, puntos, cliente: c, telefono: telefonoLegible(c.telefono),
   }));
 
   const citas: Extract<Resultado, { tipo: 'cita' }>[] = [];
   if (!esTelefono && q.length >= 2) {
+    // "laura mañana", "viernes": el dia acota las citas y lo demas se busca dentro de ese dia.
+    const fecha = leerFecha(q, new Date(ahora));
+    const dia = fecha ? diaClave(fecha.fecha) : null;
+    const qDia = fecha ? fecha.resto : q;
+    const tokensDia = fecha ? palabras(qDia) : tokens;
     for (const c of ix.citasPreparadas) {
       if (ESTADOS_OCULTOS.has(c.dato.estado) || c.dato.oculta_en_calendario) continue;
-      const p = puntuar(q, tokens, c.texto, c.palabras);
-      if (p) citas.push({ tipo: 'cita', id: c.dato.id, puntos: Math.min(p, 70), cita: c.dato });
+      if (dia && c.dia !== dia) continue;
+      const p = qDia ? puntuar(qDia, tokensDia, c.texto, c.palabras) : 80;
+      if (p) citas.push({ tipo: 'cita', id: c.dato.id, puntos: dia ? Math.max(p, 80) : Math.min(p, 70), cita: c.dato });
     }
     citas.sort((a, b) => ordenCitas(ahora)(a.cita, b.cita));
   }
@@ -136,19 +156,18 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
 
   const hacer: Resultado[] = [];
   const ir: Resultado[] = [];
-  const ajustes: Resultado[] = [];
   if (!esTelefono) {
     for (const e of ix.catalogo) {
       const titulo = normalizar(e.dato.titulo);
       let p = puntuar(q, tokens, e.texto, e.palabras);
-      // Aqui no vale "lo escrito esta dentro": "ele" no significa teLEfono.
+      // Aqui no vale "lo escrito esta dentro": "lla" no significa paLLAdio.
       if (p < 80) continue;
       // Con tres letras ya se sabe que no era un nombre: "cob" es Cobrar antes que la senora Cobo.
       // Con dos, "ca" sigue siendo antes Carmen que Caja: lo que mas se busca son clientas.
       if (titulo.startsWith(q)) p = q.length >= 3 ? 100 : 78;
       else p = Math.min(p, 72);
       const fila: Resultado = { tipo: 'catalogo', id: e.dato.id, puntos: p, entrada: e.dato };
-      (e.dato.tipo === 'accion' ? hacer : e.dato.tipo === 'pantalla' ? ir : ajustes).push(fila);
+      (e.dato.tipo === 'accion' ? hacer : ir).push(fila);
     }
   }
 
@@ -158,7 +177,6 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now())
     { id: 'ir', titulo: 'Ir a', filas: top(ir, TOPES.ir) },
     { id: 'citas', titulo: 'Citas', filas: citas.slice(0, TOPES.citas) },
     { id: 'servicios', titulo: 'Servicios', filas: top(servicios, TOPES.servicios) },
-    { id: 'ajustes', titulo: 'Ajustes', filas: top(ajustes, TOPES.ajustes) },
   ];
   const mejor = (g: Grupo) => g.filas[0]?.puntos ?? 0;
   // sort estable: a igualdad de puntos manda el orden de arriba.
@@ -180,11 +198,11 @@ export function siguienteCita(citas: CitaBusqueda[], ahora: number = Date.now())
 
 // La cita que tocaria cobrar a una clienta: la ultima que ya empezo y sigue sin cobrar. Mismos
 // estados que la lista de pendientes de Caja.
-export function citaPorCobrar(citas: CitaBusqueda[], clienteId: string, ahora: number = Date.now()): CitaBusqueda | null {
+export function citaPorCobrar(citas: CitaBusqueda[], ahora: number = Date.now()): CitaBusqueda | null {
   let mejor: CitaBusqueda | null = null;
   let mejorT = -Infinity;
   for (const c of citas) {
-    if (c.cliente_id !== clienteId || c.cobrada) continue;
+    if (c.cobrada) continue;
     if (c.estado !== 'pendiente' && c.estado !== 'confirmada' && c.estado !== 'completada') continue;
     const t = new Date(c.inicio).getTime();
     if (t <= ahora && t > mejorT) { mejor = c; mejorT = t; }

@@ -1,6 +1,7 @@
 // Ejecutar: deno test --allow-read --allow-env --sloppy-imports --no-check lib/buscador
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { diaEnPalabras, hora24, interpretarOrden, leerFecha, proponerBloqueo, resolverBloquear, resolverMover, type ContextoOrden, type Orden } from './ordenes.ts';
+import { diaEnPalabras, hora24, leerFecha } from './fechaHora.ts';
+import { interpretarOrden, proponerBloqueo, resolverBloquear, resolverMover, type ContextoOrden, type Orden } from './ordenes.ts';
 
 // Viernes 6 de noviembre de 2026, 10:00.
 const ahora = new Date(2026, 10, 6, 10, 0);

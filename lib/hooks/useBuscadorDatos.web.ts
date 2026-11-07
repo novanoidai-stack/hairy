@@ -4,9 +4,14 @@
 // Consultas propias y no las de cada pantalla: aqui bastan cuatro columnas, y la cartera entera con
 // notas y alergias pesa diez veces mas. Van paginadas porque PostgREST corta en 1.000 filas sin
 // avisar: el salon mas grande ya va por 923 clientas y la que hiciera 1.001 no se encontraria nunca.
+//
+// Las claves siguen la regla de lib/datos/queryClient.ts: primero la tabla y luego el negocio, y asi
+// cualquier escritura en esa tabla, venga de donde venga, las invalida sola.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase, alEscribirEnTabla } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import { FRESCURA } from '@/lib/datos/queryClient';
+import { cargarClientesRecuperar, cargarNoShowInminente, cargarSenalesOperativas, ordenarSenales, type BriefingSignal } from '@/lib/briefing';
 import type { CitaBusqueda, ClienteBusqueda, ProfesionalBusqueda, ServicioBusqueda } from '@/lib/buscador/indice';
 
 const PAGINA = 1000;
@@ -14,7 +19,7 @@ const TOPE_FILAS = 30000;
 // La ventana de citas: lo que se busca es lo reciente y lo que viene, no el archivo entero.
 const DIAS_ATRAS = 30;
 const DIAS_ADELANTE = 120;
-const CINCO_MINUTOS = 5 * 60 * 1000;
+const MARCA = 'buscador';
 
 // El constructor de supabase-js solo se puede esperar: por eso aqui basta con PromiseLike.
 type Pagina = (desde: number, hasta: number) => PromiseLike<{ data: unknown; error: unknown }>;
@@ -30,13 +35,6 @@ async function todasLasFilas<T>(pedir: Pagina): Promise<T[]> {
   }
   return filas;
 }
-
-const clave = {
-  clientes: (n: string) => ['buscador', 'clientes', n] as const,
-  citas: (n: string, p: string | null) => ['buscador', 'citas', n, p ?? 'todas'] as const,
-  servicios: (n: string) => ['buscador', 'servicios', n] as const,
-  profesionales: (n: string) => ['buscador', 'profesionales', n] as const,
-};
 
 export interface OpcionesDatos {
   negocioId: string | null;
@@ -57,34 +55,35 @@ export function useBuscadorDatos({ negocioId, verClientes, soloPropias, usuarioI
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(() => setCalentado(true), { timeout: 2500 });
-    else { const t = setTimeout(() => setCalentado(true), 1500); return () => clearTimeout(t); }
+    if (w.requestIdleCallback) { w.requestIdleCallback(() => setCalentado(true), { timeout: 2500 }); return; }
+    const t = setTimeout(() => setCalentado(true), 1500);
+    return () => clearTimeout(t);
   }, []);
   const listo = !!negocioId && (calentado || abierto);
   const n = negocioId ?? '';
 
   const clientes = useQuery({
-    queryKey: clave.clientes(n),
+    queryKey: ['clientes', n, MARCA],
     enabled: listo && verClientes,
-    staleTime: CINCO_MINUTOS,
+    staleTime: FRESCURA.referencia,
     queryFn: () => todasLasFilas<ClienteBusqueda>((a, b) => supabase
       .from('clientes').select('id, nombre, telefono, email')
       .eq('negocio_id', n).order('nombre').order('id').range(a, b)),
   });
 
   const servicios = useQuery({
-    queryKey: clave.servicios(n),
+    queryKey: ['servicios', n, MARCA],
     enabled: listo,
-    staleTime: CINCO_MINUTOS,
+    staleTime: FRESCURA.referencia,
     queryFn: () => todasLasFilas<ServicioBusqueda>((a, b) => supabase
       .from('servicios').select('id, nombre, precio, duracion_activa_min, duracion_espera_min, activo')
       .eq('negocio_id', n).order('nombre').range(a, b)),
   });
 
   const profesionales = useQuery({
-    queryKey: clave.profesionales(n),
+    queryKey: ['profesionales', n, MARCA],
     enabled: listo,
-    staleTime: CINCO_MINUTOS,
+    staleTime: FRESCURA.referencia,
     queryFn: () => todasLasFilas<ProfesionalBusqueda>((a, b) => supabase
       .from('profesionales').select('id, nombre, activo, profile_id')
       .eq('negocio_id', n).order('nombre').range(a, b)),
@@ -100,9 +99,9 @@ export function useBuscadorDatos({ negocioId, verClientes, soloPropias, usuarioI
   // Las citas no llevan frescura (ver lib/datos/queryClient.ts): se piden otra vez en cada apertura
   // y mientras tanto se busca sobre lo ultimo que habia.
   const citas = useQuery({
-    queryKey: clave.citas(n, soloProfesionalId),
+    queryKey: ['citas', n, MARCA, soloProfesionalId ?? 'todas'],
     enabled: listo && verClientes && verCitas,
-    staleTime: 0,
+    staleTime: FRESCURA.citas,
     queryFn: () => {
       const hoy = new Date();
       const desde = new Date(hoy.getTime() - DIAS_ATRAS * 86400000).toISOString();
@@ -118,18 +117,14 @@ export function useBuscadorDatos({ negocioId, verClientes, soloPropias, usuarioI
     },
   });
 
+  // Lo que cambia sin pasar por esta pestana (otro dispositivo, el portal, WhatsApp) se ve al abrir.
+  // Y si fallo la carga, abrir es la mejor ocasion para reintentar.
   useEffect(() => {
-    if (abierto && negocioId) void qc.invalidateQueries({ queryKey: ['buscador', 'citas', negocioId] });
+    if (!abierto || !negocioId) return;
+    void qc.invalidateQueries({ queryKey: ['citas', negocioId, MARCA] });
+    if (clientes.isError) void clientes.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto, negocioId, qc]);
-
-  // Lo que se escribe en esta pestana se ve en el buscador sin esperar a los cinco minutos.
-  useEffect(() => alEscribirEnTabla((tabla) => {
-    if (!negocioId) return;
-    if (tabla === 'clientes') void qc.invalidateQueries({ queryKey: clave.clientes(negocioId) });
-    if (tabla === 'citas') void qc.invalidateQueries({ queryKey: ['buscador', 'citas', negocioId] });
-    if (tabla === 'servicios') void qc.invalidateQueries({ queryKey: clave.servicios(negocioId) });
-    if (tabla === 'profesionales') void qc.invalidateQueries({ queryKey: clave.profesionales(negocioId) });
-  }), [negocioId, qc]);
 
   return useMemo(() => ({
     clientes: clientes.data ?? [],
@@ -137,8 +132,9 @@ export function useBuscadorDatos({ negocioId, verClientes, soloPropias, usuarioI
     profesionales: profesionales.data ?? [],
     citas: verCitas ? (citas.data ?? []) : [],
     miProfesionalId,
-    cargando: clientes.isLoading || citas.isLoading,
-  }), [clientes.data, servicios.data, profesionales.data, citas.data, verCitas, miProfesionalId, clientes.isLoading, citas.isLoading]);
+    cargando: verClientes && (clientes.isLoading || (clientes.isPending && !clientes.isError)),
+    fallo: clientes.isError,
+  }), [clientes.data, servicios.data, profesionales.data, citas.data, verCitas, miProfesionalId, verClientes, clientes.isLoading, clientes.isPending, clientes.isError]);
 }
 
 // --- Ultimas clientas abiertas -----------------------------------------------------------------
@@ -159,6 +155,7 @@ export function useClientasRecientes(negocioId: string | null, usuario: string |
 
   const anotar = useCallback((id: string) => {
     setIds((prev) => {
+      if (prev[0] === id) return prev;
       const nuevo = [id, ...prev.filter((x) => x !== id)].slice(0, MAX_RECIENTES);
       if (claveLocal) { try { localStorage.setItem(claveLocal, JSON.stringify(nuevo)); } catch { /* modo privado */ } }
       return nuevo;
@@ -166,4 +163,21 @@ export function useClientasRecientes(negocioId: string | null, usuario: string |
   }, [claveLocal]);
 
   return { recientes: ids, anotar };
+}
+
+// --- Avisos operativos -------------------------------------------------------------------------
+// Lo que antes era el briefing de cabecera del panel. Sin IA: lo dicen tres RPC. Se pide al abrir,
+// no al cargar la app, y no por cada tecla.
+export function useSenalesAhora(activas: boolean, alcance: 'all' | 'self'): BriefingSignal[] {
+  const [senales, setSenales] = useState<BriefingSignal[]>([]);
+  useEffect(() => {
+    if (!activas) return;
+    let cancelado = false;
+    void Promise.all([cargarSenalesOperativas(alcance), cargarNoShowInminente(alcance), cargarClientesRecuperar(alcance)])
+      .then(([operativas, ausencias, recuperar]) => {
+        if (!cancelado) setSenales(ordenarSenales(ausencias ? [...operativas, ausencias] : operativas, recuperar));
+      });
+    return () => { cancelado = true; };
+  }, [activas, alcance]);
+  return senales;
 }

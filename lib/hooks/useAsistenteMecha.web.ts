@@ -18,11 +18,12 @@ import { estructurarBloques } from '@/lib/chispaEstructura';
 import { CITA_STATUS_BLOQUEAN_SOLAPE, HORARIO_APERTURA, HORARIO_CIERRE } from '@/lib/constants';
 import { pisaOtraCitaAlSoltar } from '@/lib/agenda/solapeAlSoltar';
 import { mejorAlternativaSlot } from '@/lib/retrasos';
+import { mismoTelefono, telefonoParaGuardar } from '@/lib/clientes/telefono';
 import { sinMarca } from '@/lib/buscador/etiquetas';
-import { normalizarTelefono } from '@/lib/buscador/telefono';
+import { diaClave } from '@/lib/buscador/fechaHora';
 import { fechaCorta, type CitaBusqueda, type ClienteBusqueda, type ProfesionalBusqueda } from '@/lib/buscador/indice';
 import {
-  diaEnPalabras, interpretarOrden, pideOrganizarAgenda, proponerBloqueo, proponerMovimiento, resolverBloquear, resolverMover,
+  interpretarOrden, pideOrganizarAgenda, proponerBloqueo, proponerMovimiento, resolverBloquear, resolverMover,
   type ContextoOrden, type Orden, type Resolucion,
 } from '@/lib/buscador/ordenes';
 import type { AccionEstado } from '@/components/chispa/BloqueRenderer.web';
@@ -64,14 +65,13 @@ export function organizadorDisponible(): boolean {
   return typeof window !== 'undefined' && !!(window as unknown as Record<string, boolean>)[CHISPA_ORGANIZAR_FLAG];
 }
 
-function diaIso(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function vibrar() {
+  try { navigator.vibrate?.(40); } catch { /* no todos los navegadores lo tienen */ }
 }
 
 const enlaceCita = (id: string, inicio?: string): Bloque => ({
   tipo: 'enlace', label: 'Abrir la cita',
-  ruta: `/(tabs)?cita=${id}${inicio ? `&fecha=${diaIso(inicio)}` : ''}`,
+  ruta: `/(tabs)?cita=${id}${inicio ? `&fecha=${diaClave(new Date(inicio))}` : ''}`,
 });
 const enlaceFicha = (id: string): Bloque => ({ tipo: 'enlace', label: 'Abrir su ficha', ruta: `/(tabs)/clientes?clienteId=${id}` });
 
@@ -90,13 +90,16 @@ function historial(turnos: Turno[]): { role: 'user' | 'assistant'; content: unkn
   const mensajes: { role: 'user' | 'assistant'; content: unknown }[] = [];
   turnos.forEach((t, i) => {
     const ultimo = i === turnos.length - 1;
-    // La foto se manda solo con la pregunta que la lleva: repetirla en cada turno es pagarla otra vez.
-    mensajes.push({
-      role: 'user',
-      content: t.imagen && ultimo
-        ? [{ type: 'text', text: t.pregunta || 'Imagen adjunta' }, { type: 'image_url', image_url: { url: t.imagen } }]
-        : (t.pregunta || 'Imagen adjunta'),
-    });
+    // Hay turnos sin pregunta: lo que sigue a elegir una opcion o rellenar un formulario.
+    if (t.pregunta || t.imagen) {
+      // La foto se manda solo con la pregunta que la lleva: repetirla en cada turno es pagarla otra vez.
+      mensajes.push({
+        role: 'user',
+        content: t.imagen && ultimo
+          ? [{ type: 'text', text: t.pregunta || 'Imagen adjunta' }, { type: 'image_url', image_url: { url: t.imagen } }]
+          : (t.pregunta || 'Imagen adjunta'),
+      });
+    }
     const respuesta = textoDeBloques(t.bloques);
     if (!ultimo && respuesta) mensajes.push({ role: 'assistant', content: respuesta });
   });
@@ -108,11 +111,18 @@ async function mensajeDeFallo(error: unknown): Promise<string> {
   const ctx = (error as { context?: Response })?.context;
   if (ctx && typeof ctx.clone === 'function') {
     const cuerpo = await ctx.clone().json().catch(() => null) as { codigo?: string; error?: string } | null;
-    if (cuerpo?.codigo === 'addon_ia_insuficiente') return 'Para preguntar con frases hace falta el asistente. Actívalo en Ajustes, en Tu cuenta.';
-    if (cuerpo?.codigo === 'suscripcion_inactiva') return 'La suscripción del salón no está activa. Revísala en Ajustes, en Tu cuenta.';
+    if (cuerpo?.codigo === 'addon_ia_insuficiente') return 'Tu plan no incluye el asistente. Puedes añadirlo en Ajustes, en Plan.';
+    if (cuerpo?.codigo === 'suscripcion_inactiva') return 'La suscripción del salón no está activa. Revísala en Ajustes, en Plan.';
     if (ctx.status === 429) return 'Has llegado al límite de preguntas de esta hora. Prueba dentro de un rato.';
   }
   return 'No he podido contestar. Comprueba la conexión y vuelve a preguntar.';
+}
+
+// Lo que llega de ejecutarAccion es el mensaje crudo de Postgres. Si alguien ha cogido el hueco entre
+// proponer y confirmar, la restriccion de la BD lo rechaza: eso hay que decirlo en cristiano.
+function falloAlAplicar(error: string): string {
+  if (/citas_solape_profesional_excl|exclusion constraint/i.test(error)) return 'Ese hueco se acaba de ocupar. Prueba con otra hora.';
+  return mensajeDeError({ message: error }, 'No se ha podido aplicar. Vuelve a intentarlo.');
 }
 
 export function useAsistenteMecha(o: OpcionesAsistente) {
@@ -343,6 +353,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
 
     const id = nuevoId();
     setTurnos((prev) => [...prev, { id, pregunta: texto, imagen, pensando: true, bloques: [], accionEstado: null }]);
+    vibrar();
 
     if (!imagen) {
       const orden = interpretarOrden(texto, new Date());
@@ -361,7 +372,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       responderTexto(id, c.puedeActivarAsistente
         ? 'Para contestar frases así hace falta el asistente, y en este salón está apagado. Puedes activarlo en Ajustes.'
         : 'El asistente no está activado en este salón. Pídeselo a quien lo gestiona.',
-      c.puedeActivarAsistente ? [{ tipo: 'enlace', ruta: '/(tabs)/configuracion', label: 'Abrir Ajustes' }] : []);
+      c.puedeActivarAsistente ? [{ tipo: 'enlace', ruta: '/(tabs)/configuracion?tab=asistente', label: 'Abrir Ajustes' }] : []);
       return;
     }
 
@@ -419,10 +430,11 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       const r = await ejecutarAccion(a, opciones.current.perfilId);
       if (!r.ok) {
         reportarError(`asistente: accion fallida: ${r.error}`, { tipo: 'ia' });
+        const motivo = falloAlAplicar(r.error);
         cambiar(id, (x) => ({
           ...x,
           accionEstado: 'cancelada',
-          resultado: ids.length > 0 ? `Se aplicó en parte y luego ha fallado: ${r.error}.` : `No se ha podido aplicar: ${r.error}.`,
+          resultado: ids.length > 0 ? `Se aplicó solo en parte. ${motivo}` : motivo,
         }));
         if (ids.length > 0) opciones.current.onAgendaChanged();
         return;
@@ -431,11 +443,13 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       if (r.accion_id) ids.push(r.accion_id);
     }
     opciones.current.onAgendaChanged();
+    vibrar();
     const etiqueta = (accion as { resumen?: string }).resumen ?? '';
     cambiar(id, (x) => ({
       ...x,
       accionEstado: 'aplicada',
-      resultado: t.lote ? undefined : ultimoMensaje,
+      // El mensaje del ejecutor repite el resumen, que ya se lee en la tarjeta.
+      resultado: t.lote || ultimoMensaje.includes(etiqueta) ? undefined : ultimoMensaje,
       deshacer: ids.length > 0 ? { ids, etiqueta } : undefined,
     }));
     if (ids.length > 0) {
@@ -455,7 +469,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
     for (const accionId of [...t.deshacer.ids].reverse()) {
       const r = await deshacerAccion(accionId, opciones.current.perfilId);
       if (!r.ok) {
-        cambiar(id, (x) => ({ ...x, deshaciendo: false, deshacer: undefined, resultado: `No se ha podido deshacer: ${r.error}.` }));
+        cambiar(id, (x) => ({ ...x, deshaciendo: false, deshacer: undefined, resultado: `No se ha podido deshacer. ${falloAlAplicar(r.error)}` }));
         return;
       }
     }
@@ -483,7 +497,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
 
   // El alta rapida: nombre y telefono, lo mismo que el alta en sitio de la nueva cita. La ficha completa
   // sigue en Clientes. El boton dice lo que hace y es la propia persona quien rellena los datos.
-  const abrirAltaClienta = useCallback((nombreInicial = '') => {
+  const abrirAltaClienta = useCallback((nombreInicial = '', telefonoInicial = '') => {
     const id = nuevoId();
     const bid = nuevoId('local-clienta');
     setTurnos((prev) => [...prev, {
@@ -492,7 +506,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
         tipo: 'formulario', id: bid, titulo: '', enviarLabel: 'Añadir clienta',
         campos: [
           { key: 'nombre', label: 'Nombre', tipo: 'texto', requerido: true, valor: nombreInicial },
-          { key: 'telefono', label: 'Teléfono', tipo: 'tel' },
+          { key: 'telefono', label: 'Teléfono', tipo: 'tel', valor: telefonoInicial },
         ],
       }],
     }]);
@@ -505,12 +519,12 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       const poner = (texto: string, extra: Bloque[] = []) => {
         setTurnos((prev) => [...prev, { id: nuevo, pregunta: '', pensando: false, bloques: [{ tipo: 'texto', texto }, ...extra], accionEstado: null }]);
       };
-      const nacional = normalizarTelefono(telefono);
-      const repetida = nacional ? c.clientes.find((x) => normalizarTelefono(x.telefono) === nacional) : null;
+      const repetida = telefono ? c.clientes.find((x) => mismoTelefono(x.telefono, telefono)) : null;
       if (repetida) { poner(`Ese teléfono ya es de ${repetida.nombre ?? 'otra clienta'}.`, [enlaceFicha(repetida.id)]); return; }
       if (IS_DEMO_MODE) { poner('Es una demostración: en tu cuenta se añadiría al instante.'); return; }
+      // En E.164, que es como el portal y WhatsApp reconocen a una clienta cuando vuelve.
       const { data, error } = await supabase.from('clientes')
-        .insert({ negocio_id: c.negocioId, nombre, telefono: telefono || null })
+        .insert({ negocio_id: c.negocioId, nombre, telefono: telefonoParaGuardar(telefono) })
         .select('id').single();
       if (error) { poner(mensajeDeError(error, 'No se ha podido añadir. Vuelve a intentarlo.')); return; }
       poner(`${nombre} ya está en tus clientas.`, data?.id ? [enlaceFicha(data.id as string)] : []);
@@ -526,6 +540,6 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
   return useMemo(() => ({
     turnos, respuestas, enviar, confirmar, cancelar, deshacer, responder, abrirBloqueo, abrirAltaClienta, reiniciar,
     ocupado: turnos.some((t) => t.pensando),
-    diaEnPalabras,
+    pendiente: turnos.find((t) => t.accionEstado === 'pendiente') ?? null,
   }), [turnos, respuestas, enviar, confirmar, cancelar, deshacer, responder, abrirBloqueo, abrirAltaClienta, reiniciar]);
 }

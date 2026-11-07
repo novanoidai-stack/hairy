@@ -1,7 +1,7 @@
 // Ejecutar: deno test --allow-read --allow-env --sloppy-imports --no-check lib/buscador
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { aUnaLetra, normalizar } from './texto.ts';
-import { coincideTelefono, formatearTelefono, normalizarTelefono, pareceTelefono } from './telefono.ts';
+import { casaTelefono, consultaTelefono, indexarTelefono, pareceTelefono } from './telefono.ts';
 import { clasificarEntrada, leerDirecta } from './clasificar.ts';
 import { CATALOGO, catalogoPermitido } from './catalogo.ts';
 import { buscar, citaPorCobrar, crearIndice, fechaCorta, siguienteCita, type CitaBusqueda, type ClienteBusqueda } from './indice.ts';
@@ -20,18 +20,20 @@ Deno.test('a una letra: sobra, falta, cambia o cruzadas; dos errores no', () => 
 });
 
 Deno.test('telefono: con espacios, prefijo o guiones es el mismo numero', () => {
-  assertEquals(normalizarTelefono('+34 612 34 56 78'), '612345678');
-  assertEquals(normalizarTelefono('0034-612-345-678'), '612345678');
-  assertEquals(normalizarTelefono('612345678'), '612345678');
-  assertEquals(normalizarTelefono('+44 7700 900123'), '447700900123');
-  assert(coincideTelefono('612 34 56 78', '612345678'));
-  assert(coincideTelefono('612345678', '612 345'));
-  assert(coincideTelefono('+34612345678', '612 34'));
-  assert(coincideTelefono('612345678', '+34 612'));
-  assert(coincideTelefono('612345678', '5678'));
-  assert(!coincideTelefono('612345678', '99'));
-  assert(!coincideTelefono(null, '612'));
-  assertEquals(formatearTelefono('+34612345678'), '612 345 678');
+  const casa = (guardado: string | null, consulta: string) => casaTelefono(indexarTelefono(guardado), consultaTelefono(consulta));
+  assertEquals(indexarTelefono('+34 612 34 56 78').nacional, '612345678');
+  assertEquals(indexarTelefono('0034-612-345-678').nacional, '612345678');
+  assertEquals(indexarTelefono('612345678').nacional, '612345678');
+  assertEquals(indexarTelefono('+44 7700 900123').nacional, '447700900123');
+  assert(casa('612 34 56 78', '612345678'));
+  assert(casa('612345678', '612 345'));
+  assert(casa('+34612345678', '612 34'));
+  assert(casa('612345678', '+34 612'));
+  assert(casa('612345678', '0034 612'));
+  assert(casa('612345678', '5678'));
+  assert(casa('+34612345678', '346'));
+  assert(!casa('612345678', '99'));
+  assert(!casa(null, '612'));
 });
 
 Deno.test('parece telefono solo si son digitos', () => {
@@ -57,16 +59,17 @@ Deno.test('clasificar: busqueda, telefono, accion y frase', () => {
   assertEquals(t('marta mañana a las 5'), 'frase');
   assertEquals(t('maria del carmen lopez de la fuente'), 'frase');
   assertEquals(t('confirma'), 'busqueda');
+  assertEquals(t('lista de espera'), 'busqueda');
+  assertEquals(clasificarEntrada('maria del carmen lopez de la fuente').fuerte, false);
+  assertEquals(clasificarEntrada('Mueve a Marta a las 5').fuerte, true);
 });
 
 Deno.test('catalogo: lo que el rol o el plan no permiten no aparece', () => {
   const ids = (role: string, plan?: string) => catalogoPermitido(permisos(role, plan)).map((e) => e.id);
   assert(ids('owner').includes('caja'));
-  assert(ids('owner').includes('ajuste-pagos'));
   assert(!ids('employee').includes('caja'));
   assert(!ids('employee').includes('cobrar'));
   assert(!ids('employee').includes('bloquear'));
-  assert(!ids('employee').includes('ajuste-pagos'));
   assert(ids('employee').includes('mi-jornada'));
   assert(!ids('owner', 'esencial').includes('stock'));
   assert(!ids('owner', 'esencial').includes('presupuestos'));
@@ -120,10 +123,6 @@ Deno.test('citas: fuera las canceladas, las proximas primero', () => {
 Deno.test('un servicio dado de baja no sale', () => {
   assertEquals(buscar(ix, 'viejo', ahora).length, 0);
   assertEquals(buscar(ix, 'corte', ahora).find((g) => g.id === 'servicios')?.filas[0].id, 's1');
-});
-
-Deno.test('ajustes por lo que la gente escribe', () => {
-  assertEquals(buscar(ix, 'señal', ahora).find((g) => g.id === 'ajustes')?.filas[0].id, 'ajuste-pagos');
 });
 
 Deno.test('siguiente cita: la primera por venir que siga en pie', () => {
@@ -187,6 +186,6 @@ Deno.test('que cobrar a una clienta: lo ultimo sin cobrar que ya empezo', () => 
     { id: 'cobrada', inicio: '2026-11-06T09:30:00', fin: '2026-11-06T09:45:00', estado: 'completada', cliente_id: 'c1', servicio_id: 's', profesional_id: 'p', cobrada: true },
     { id: 'futura', inicio: '2026-11-07T09:00:00', fin: '2026-11-07T09:30:00', estado: 'confirmada', cliente_id: 'c1', servicio_id: 's', profesional_id: 'p', cobrada: false },
   ];
-  assertEquals(citaPorCobrar(lista, 'c1', ahora)?.id, 'hoy');
-  assertEquals(citaPorCobrar(lista, 'otra', ahora), null);
+  assertEquals(citaPorCobrar(lista, ahora)?.id, 'hoy');
+  assertEquals(citaPorCobrar([], ahora), null);
 });
