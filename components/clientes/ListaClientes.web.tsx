@@ -156,7 +156,7 @@ export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtr
                     <span className="mc-clienta-nombre" style={{ display: 'block' }}>{c.nombre}</span>
                     <span className="mc-clienta-sub" style={{ display: 'block' }}>{c.alergias?.trim() ? <><b>Alergia</b> · </> : null}{sub}</span>
                   </span>
-                  <span className="mc-clienta-lado">{lado(c)}</span>
+                  <span className="mc-clienta-lado" data-momento={c.proxima_inicio ? undefined : c.momento}>{lado(c)}</span>
                 </button>
               );
             })}

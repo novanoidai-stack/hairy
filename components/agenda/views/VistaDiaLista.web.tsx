@@ -54,7 +54,7 @@ export function DayListView({ citas, rango, dia, profesionalId, clienteMap, serv
           const v = formaDeCita(c, ahora, modoForma);
           return (
             <button key={c.id} type="button" className="ag-lista-fila" data-mecha-cita={c.id} data-mecha-estado={c.estado} onClick={() => onAbrir(c)}>
-              <span className="ag-lista-marca" data-forma={v.forma} />
+              <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
               <span className="ag-lista-hora">
                 {horaDe(c.inicio)}
                 <small>{Math.round((+new Date(c.fin) - +new Date(c.inicio)) / 60000)} min</small>

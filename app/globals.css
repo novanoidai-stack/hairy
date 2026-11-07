@@ -257,7 +257,7 @@ body, html {
     --m-tinta-2: #86868b;
     --m-tinta-2-rgb: 134 134 139;
     --m-tinta-3: #6e6e73;
-    --m-tinta-4: #48484a;
+    --m-tinta-4: #636366;
     --m-pista: #86868b;
     --m-linea: rgba(255, 255, 255, .14);
     --m-linea-2: rgba(255, 255, 255, .22);
@@ -319,6 +319,7 @@ body, html {
     --m-elevado: #48484a;
     --m-tinta-2: #a1a1a6;
     --m-tinta-3: #8e8e93;
+    --m-tinta-4: #6e6e73;
     --m-pista: #98989d;
   }
 }

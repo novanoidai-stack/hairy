@@ -88,6 +88,9 @@ export const CSS_CLIENTES = `
 .mc-clienta-sub { margin-top: 1px; font-size: 13px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-clienta-sub b { font-weight: 500; color: var(--mc-error); }
 .mc-clienta-lado { flex-shrink: 0; max-width: 112px; text-align: right; font-size: 12px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Al bajar por 300 nombres, lo que pide algo tiene que saltar sin leer la columna. */
+.mc-clienta-lado[data-momento="le_toca"] { color: var(--m-tinta); font-weight: 500; }
+.mc-clienta-lado[data-momento="se_va"] { color: var(--mc-aviso); font-weight: 500; }
 .mc-avatar { flex-shrink: 0; border-radius: 50%; background: var(--mc-superficie-2); color: var(--m-tinta-2); display: grid; place-items: center; font-weight: 600; letter-spacing: 0; }
 .mc-pista { padding: 40px 24px; text-align: center; color: var(--m-tinta-2); font-size: 15px; }
 .mc-esqueleto { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
