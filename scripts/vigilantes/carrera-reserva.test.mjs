@@ -122,7 +122,7 @@ test('[Pilar 2] dos reservas concurrentes del mismo hueco: exactamente una gana'
       });
     }
     await fetch(
-      `${URL_BASE.replace(/\/$/, '')}/rest/v1/clientes?or=(telefono.eq.%2B34600000001,telefono.eq.%2B34600000002)`,
+      `${URL_BASE.replace(/\/$/, '')}/rest/v1/clientes?negocio_id=eq.demo_salon_001&or=(telefono.eq.%2B34600000001,telefono.eq.%2B34600000002)`,
       { method: 'DELETE', headers: CABECERAS },
     ).catch(() => {});
   }
