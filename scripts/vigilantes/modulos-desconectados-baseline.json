@@ -34,7 +34,7 @@
     "lib/config/validadorToggles.ts": "TRIAR. Comprobar contra lo que ya valida configuracion.web.tsx.",
     "lib/fidelizacion/insigniasCliente.ts": "DUPLICA. logros / logros_desbloqueados / niveles_fidelizacion estan en produccion y se pintan en clientes.web.tsx. Borrar.",
     "lib/fiscal/huella.ts": "SIN ENCHUFAR. Calcula la huella con el formato de cadena OFICIAL de la AEAT. Se reutiliza en el bloque 1 (VeriFactu real) en vez de reescribirla.",
-    "lib/importadorIA.ts": "PENDIENTE DE INICIO. Su unico importador era ModalImportarTarifasIA, que nada abria y se borro en la Fase B. El encargo del frente Inicio lo nombra para leer la carta por foto. Si al integrar sigue huerfano, borrar: lo cubre migracion-magica.",
+    "lib/importadorIA.ts": "SIN ENCHUFAR. Su unico importador era ModalImportarTarifasIA, que nada abria y se borro en la Fase B. El encargo del frente Inicio lo nombra para leer la carta por foto. Si al integrar sigue huerfano, borrar: lo cubre migracion-magica.",
     "lib/inventario/alertasStockMinimo.ts": "DUPLICA. productos.stock_minimo se usa en inventario.web.tsx y el aviso sale por la campana (useAvisos). Borrar.",
     "lib/legal/contratoRgpdTablet.ts": "SIN ENCHUFAR. consentimientos_cliente ya guarda 4 tipos; esto es la firma en tablet. Mirar contra la spec 13 (retencion) antes de tocarlo.",
     "lib/marketing/campanasFranjasValle.ts": "SIN ENCHUFAR. La tabla campanas existe y el motor de envio de Alexandro funciona; falta esta segmentacion por franja valle, que es justo la que llena los huecos.",
