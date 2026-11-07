@@ -125,6 +125,7 @@ function ListaEsperaScreen() {
   const [filtro, setFiltro] = useState<FiltroEstado>('activas');
   const [busqueda, setBusqueda] = useState('');
   const [menu, setMenu] = useState<{ id: string; ancla: HTMLElement } | null>(null);
+  const [fallo, setFallo] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   // Sesion 8-B: estado de avisos por lista de espera
   const [avisosEstado, setAvisosEstado] = useState<Record<string, AvisoEstado>>({});
@@ -188,27 +189,38 @@ function ListaEsperaScreen() {
   }), [items]);
 
   // -- Acciones --
-  const marcarAvisado = useCallback(async (item: ListaItem) => {
-    await supabase.from('lista_espera').update({ estado: 'avisado', avisado_at: new Date().toISOString() }).eq('id', item.id);
-    setItems(prev => prev.map(i => i.id === item.id ? { ...i, estado: 'avisado', avisado_at: new Date().toISOString() } : i));
+  // Sin mirar el error, un fallo de permisos dejaba la pantalla igual y la persona creia que estaba hecho.
+  const fallar = useCallback(() => {
+    setFallo('No se ha podido guardar. Inténtalo de nuevo.');
+    setTimeout(() => setFallo(''), 5000);
   }, []);
 
+  const marcarAvisado = useCallback(async (item: ListaItem) => {
+    const avisado_at = new Date().toISOString();
+    const { error } = await supabase.from('lista_espera').update({ estado: 'avisado', avisado_at }).eq('id', item.id);
+    if (error) { fallar(); return; }
+    setItems(prev => prev.map(i => i.id === item.id ? { ...i, estado: 'avisado', avisado_at } : i));
+  }, [fallar]);
+
   const marcarResuelta = useCallback(async (item: ListaItem) => {
-    await supabase.from('lista_espera').update({ estado: 'resuelta' }).eq('id', item.id);
+    const { error } = await supabase.from('lista_espera').update({ estado: 'resuelta' }).eq('id', item.id);
+    if (error) { fallar(); return; }
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, estado: 'resuelta' } : i));
-  }, []);
+  }, [fallar]);
 
   const ajustarPrioridad = useCallback(async (item: ListaItem, delta: number) => {
     const nueva = Math.max(item.prioridad + delta, 0);
-    await supabase.from('lista_espera').update({ prioridad: nueva }).eq('id', item.id);
+    const { error } = await supabase.from('lista_espera').update({ prioridad: nueva }).eq('id', item.id);
+    if (error) { fallar(); return; }
     setItems(prev => prev.map(i => i.id === item.id ? { ...i, prioridad: nueva } : i));
-  }, []);
+  }, [fallar]);
 
   const quitar = useCallback(async (item: ListaItem) => {
     if (typeof window !== 'undefined' && !window.confirm('¿Quitar a esta persona de la lista de espera?')) return;
-    await supabase.from('lista_espera').delete().eq('id', item.id);
+    const { error } = await supabase.from('lista_espera').delete().eq('id', item.id);
+    if (error) { fallar(); return; }
     setItems(prev => prev.filter(i => i.id !== item.id));
-  }, []);
+  }, [fallar]);
 
   const abrirWhatsApp = (tel: string | null) => {
     if (!tel || typeof window === 'undefined') return;
@@ -319,6 +331,8 @@ function ListaEsperaScreen() {
           </div>
         )}
       </div>
+
+      {fallo ? <div className="ag-aviso" data-error="si" role="alert"><span>{fallo}</span></div> : null}
 
       {/* Lo que no es lo de cada dia, a un gesto: la fila se queda con lo que se hace siempre. */}
       {menu ? (() => {

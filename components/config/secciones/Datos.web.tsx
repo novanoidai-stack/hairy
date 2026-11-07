@@ -151,7 +151,7 @@ export function SeccionDatos() {
         <Ajuste id="logo">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {portal?.logo_url
-              ? <img src={portal.logo_url} alt="" style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 8 }} />
+              ? <img src={portal.logo_url} alt="" style={{ width: 48, height: 48, objectFit: 'contain', borderRadius: 8, background: '#fff' }} />
               : null}
             <BotonArchivo onArchivos={subirLogo} disabled={subiendo}>
               {subiendo ? 'Subiendo…' : portal?.logo_url ? 'Cambiar' : 'Subir logo'}

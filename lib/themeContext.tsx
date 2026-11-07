@@ -13,8 +13,13 @@ const WEB = Platform.OS === 'web';
 
 const Ctx = createContext<ThemeCtx>({ mode: TEMA_DEFECTO, isDark: false, setMode: () => {} });
 
+const consultaOscuro = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const system = useColorScheme();
+  const nativo = useColorScheme();
+  // En web se escucha directamente: Automatico tiene que cambiar en vivo, al anochecer, sin recargar.
+  const [sistemaWeb, setSistemaWeb] = useState(() => (consultaOscuro()?.matches ? 'dark' : 'light'));
+  const system = WEB ? sistemaWeb : nativo;
   // En web la lectura es sincrona: la app monta ya con su tema, sin un primer render en claro.
   const [mode, setModeState] = useState<ThemeMode>(WEB ? leerTema : TEMA_DEFECTO);
   const [ready, setReady] = useState(WEB);
@@ -31,6 +36,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (WEB) aplicarTema(isDark);
   }, [isDark]);
+
+  useEffect(() => {
+    const consulta = WEB ? consultaOscuro() : null;
+    if (!consulta) return undefined;
+    const alCambiar = () => setSistemaWeb(consulta.matches ? 'dark' : 'light');
+    consulta.addEventListener('change', alCambiar);
+    return () => consulta.removeEventListener('change', alCambiar);
+  }, []);
 
   // Otra pestana de la misma app ha cambiado el tema.
   useEffect(() => {

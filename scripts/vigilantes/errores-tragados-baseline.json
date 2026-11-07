@@ -6,8 +6,7 @@
     "supabase-sin-comprobar": 1
   },
   "app/(tabs)/lista-espera.web.tsx": {
-    "fuego-y-olvido": 1,
-    "supabase-sin-comprobar": 4
+    "fuego-y-olvido": 1
   },
   "app/(tabs)/mi-jornada.web.tsx": {
     "handler-async-sin-catch": 1
