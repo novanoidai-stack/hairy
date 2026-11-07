@@ -125,7 +125,7 @@ const ESCENARIOS = {
   // De punta a punta, de verdad, en la demo: crear, confirmar, llegar, cobrar.
   async ciclo() {
     await agenda();
-    await hueco('17:00');
+    await hueco(process.env.HORA_CICLO ?? '17:00');
     await foto('compositor-vacio');
     const f = marco();
     await f.locator('input[aria-label="Clienta"]').pressSequentially('elena', { delay: 15 });
@@ -341,7 +341,8 @@ const ESCENARIOS = {
   async secciones() {
     await agenda();
     const f = marco();
-    const carmen = f.locator('[data-mecha-cita]').filter({ hasText: 'Carmen Ruiz' }).first();
+    // Lo que se ofrece depende de la hora: CITA_SECCIONES elige una cita que aun no haya empezado.
+    const carmen = f.locator('[data-mecha-cita]').filter({ hasText: process.env.CITA_SECCIONES ?? 'Carmen Ruiz' }).first();
     await carmen.scrollIntoViewIfNeeded().catch(() => {});
     await carmen.click({ timeout: 5000 });
     await pagina.waitForTimeout(1200);
