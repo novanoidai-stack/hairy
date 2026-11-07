@@ -1,32 +1,30 @@
-// El mes. Si de un dia solo se quiere saber si esta lleno, lo dice una barra; los puntos
-// de colores por profesional no se podian leer.
+// El mes. Si de un dia solo se quiere saber si esta lleno, lo dice una barra, y la barra
+// mide lo que de verdad se ha ocupado de lo que el equipo puede trabajar ese dia.
 import { useMemo } from "react";
 import { DESIGN_TOKENS as TOKENS } from "@/lib/designTokens";
 import { metaEstadoCita } from "@/lib/citasEstadoUi";
 import { pasaFiltros, type FiltrosAgenda } from "@/lib/agenda/filtros";
 import { celdasDeMes, letrasDeSemana, mismoDia } from "@/lib/agenda/tiempo";
-import { cierreDe, horarioSalonDe, salonCerradoElDia } from "@/lib/agenda/franjas";
+import { columnasDelDia } from "@/lib/agenda/columnas";
+import { contextoDelDia, type EntradaContexto } from "@/lib/agenda/contextoDia";
+import { ocupacionDelDia, textoFaltan, textoLibre, type OcupacionDia } from "@/lib/agenda/ocupacion";
 import type { PrimerDia } from "@/lib/agenda/ajustes";
 
 export function MonthView({
-  citas,
+  entrada,
   bloqueos = [],
-  cierres = [],
-  horarios = [],
   clientes = [],
-  numProfesionales,
+  profesionales,
   fecha,
   primerDia,
   filtros,
   foco,
   onElegirDia,
 }: {
-  citas: any[];
+  entrada: EntradaContexto<any>;
   bloqueos?: any[];
-  cierres?: any[];
-  horarios?: any[];
   clientes?: any[];
-  numProfesionales: number;
+  profesionales: any[];
   fecha: Date;
   primerDia: PrimerDia;
   filtros: FiltrosAgenda;
@@ -37,18 +35,25 @@ export function MonthView({
   const mes = fecha.getMonth();
   const celdas = useMemo(() => celdasDeMes(anio, mes, primerDia), [anio, mes, primerDia]);
   const hoy = new Date();
+  const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
 
-  const porDia = useMemo(() => {
-    const m = new Map<number, number>();
-    for (const c of citas) {
-      const d = new Date(c.inicio);
-      if (d.getMonth() !== mes || d.getFullYear() !== anio) continue;
-      if (foco !== "todos" && c.profesional_id !== foco) continue;
-      if (!pasaFiltros(c, filtros)) continue;
-      m.set(d.getDate(), (m.get(d.getDate()) ?? 0) + 1);
+  // Cada dia con su ocupacion real: lo trabajado sobre lo que el equipo puede trabajar.
+  const dias = useMemo(() => {
+    const m = new Map<number, { cerrado: boolean; motivo: string | null; ausentes: string[]; deVacaciones: boolean; o: OcupacionDia }>();
+    const ultimo = new Date(anio, mes + 1, 0).getDate();
+    for (let d = 1; d <= ultimo; d++) {
+      const x = contextoDelDia(new Date(anio, mes, d), entrada);
+      const r = columnasDelDia({ dia: x.dia, rango: x.rango, profesionales, foco, citasDelDia: x.citasDia, bloqueos });
+      m.set(d, {
+        cerrado: x.cerrado,
+        motivo: x.cierre?.motivo ?? null,
+        ausentes: r.ausentes.map((p: any) => p.nombre),
+        deVacaciones: foco !== "todos" && r.columnas.length === 0,
+        o: ocupacionDelDia(x, r.columnas, (c: any) => pasaFiltros(c, filtros)),
+      });
     }
     return m;
-  }, [citas, mes, anio, foco, filtros]);
+  }, [anio, bloqueos, entrada, filtros, foco, mes, profesionales]);
 
   // Cumpleaños reales de la clientela, por dia.
   const cumples = useMemo(() => {
@@ -64,27 +69,24 @@ export function MonthView({
     return m;
   }, [clientes, mes]);
 
-  // Lleno depende de cuanta gente trabaja: 12 citas son una barbaridad para una persona
-  // y poca cosa para un equipo de cuatro.
-  const tope = 8 * (foco === "todos" ? Math.max(1, numProfesionales) : 1);
-
   return (
     <div className="ag-lienzo">
       <div className="ag-mes-vista">
-        {letrasDeSemana(primerDia).map((l) => (
-          <div key={l} className="ag-mes-sem-cabeza">{l}</div>
+        {letrasDeSemana(primerDia).map((l, i) => (
+          <div key={i} className="ag-mes-sem-cabeza">{l}</div>
         ))}
         {celdas.map((d, i) => {
           if (!d) return <div key={i} className="ag-mes-celda" data-vacia="si" />;
           const dia = new Date(anio, mes, d);
-          const cierre = cierreDe(cierres, dia);
-          const vacaciones = bloqueos.some((b) => {
-            if (b.tipo !== "vacaciones" || (foco !== "todos" && b.profesional_id !== foco)) return false;
-            return foco !== "todos" && +new Date(b.inicio) <= +dia && +new Date(b.fin) >= +dia;
-          });
-          const cerrado = salonCerradoElDia(horarioSalonDe(horarios, dia), cierre) || vacaciones;
-          const total = porDia.get(d) ?? 0;
+          const info = dias.get(d);
+          if (!info) return null;
+          const { o } = info;
+          const cerrado = info.cerrado || info.deVacaciones;
+          const pasado = dia.getTime() < inicioHoy;
           const nombres = cumples.get(d) ?? [];
+          // De un dia que ya paso no se puede vender nada: solo interesa lo que aun se puede.
+          const libre = pasado || cerrado ? "" : textoLibre(o);
+          const lleno = !pasado && !cerrado && libre === "Lleno";
           return (
             <button
               key={i}
@@ -92,19 +94,32 @@ export function MonthView({
               className="ag-mes-celda"
               data-hoy={mismoDia(dia, hoy) ? "si" : "no"}
               data-cerrado={cerrado ? "si" : "no"}
+              data-pasado={pasado ? "si" : "no"}
+              data-lleno={lleno ? "si" : "no"}
+              title={o.capacidadMin > 0 ? `${Math.round(o.fraccion * 100)} % de las horas de trabajo ocupadas` : undefined}
               onClick={() => onElegirDia(dia)}
             >
               <span className="ag-mes-num">{d}</span>
-              {cerrado ? <span className="ag-mes-dato ag-mes-largo">{cierre?.motivo || "Cerrado"}</span> : null}
-              {total > 0 ? <span className="ag-mes-dato">{total}<span className="ag-mes-largo"> {total === 1 ? "cita" : "citas"}</span></span> : null}
+              {cerrado ? <span className="ag-mes-dato ag-mes-largo">{info.deVacaciones ? "Vacaciones" : info.motivo || "Cerrado"}</span> : null}
+              {o.citas > 0 ? (
+                <span className="ag-mes-dato">
+                  {o.citas}<span className="ag-mes-largo"> {o.citas === 1 ? "cita" : "citas"}</span>
+                  {libre ? <span className="ag-mes-libre ag-mes-largo">{libre}</span> : null}
+                </span>
+              ) : libre ? (
+                <span className="ag-mes-dato ag-mes-largo">{libre}</span>
+              ) : null}
+              {!cerrado && info.ausentes.length > 0 ? (
+                <span className="ag-mes-dato ag-mes-largo" title={info.ausentes.join(", ")}>{textoFaltan(info.ausentes)}</span>
+              ) : null}
               {nombres.length > 0 ? (
                 <span className="ag-mes-dato ag-mes-largo" title={nombres.join(", ")}>
                   {nombres.length === 1 ? `Cumple ${nombres[0].split(" ")[0]}` : `${nombres.length} cumpleaños`}
                 </span>
               ) : null}
-              {total > 0 ? (
+              {o.capacidadMin > 0 ? (
                 <span className="ag-mes-carga" aria-hidden>
-                  <i style={{ width: `${Math.min(100, (total / tope) * 100)}%` }} />
+                  <i style={{ width: `${Math.round(o.fraccion * 100)}%` }} />
                 </span>
               ) : null}
             </button>

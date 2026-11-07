@@ -1062,12 +1062,10 @@ export default function AgendaCalendar() {
           />
         ) : (
           <MonthView
-            citas={citas}
+            entrada={entradaDia}
             bloqueos={bloqueos}
-            cierres={cierres}
-            horarios={horarios}
             clientes={clientes}
-            numProfesionales={profesionales.filter((p: any) => p.activo !== false).length}
+            profesionales={profesionales}
             fecha={fecha}
             primerDia={ajustes.primerDiaSemana}
             filtros={filtros}

@@ -370,12 +370,19 @@
 .ag-mes-celda:nth-child(7n + 1) { border-left: 0 !important; }
 .ag-mes-celda[data-vacia="si"] { cursor: default; background: none !important; }
 .ag-mes-celda[data-cerrado="si"] { background: #fafafa !important; }
-.ag-mes-num { min-width: 26px; height: 26px; margin: -3px 0 0 -6px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 500; color: var(--m-tinta); font-variant-numeric: tabular-nums; }
-.ag-mes-celda[data-hoy="si"] .ag-mes-num { background: var(--m-acento); color: #fff; font-weight: 600; }
+.ag-mes-num { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--m-tinta); font-variant-numeric: tabular-nums; }
+/* Hoy lleva la pastilla por fuera: el numero sigue alineado con los de su columna. */
+.ag-mes-celda[data-hoy="si"] .ag-mes-num { margin-left: -7px; padding: 0 7px; border-radius: 980px; background: var(--m-acento); color: #fff; font-weight: 600; }
 .ag-mes-celda[data-cerrado="si"] .ag-mes-num { color: var(--m-tinta-3); }
-.ag-mes-dato, .ag-mes-dato span { font-size: 13px; line-height: 16px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.ag-mes-carga { margin-top: auto; width: 100%; height: 3px; border-radius: 2px; background: var(--m-superficie); overflow: hidden; }
+.ag-mes-dato { width: 100%; display: flex; gap: .25em; }
+.ag-mes-dato, .ag-mes-dato span { font-size: 13px; line-height: 16px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-mes-dato .ag-mes-libre { margin-left: auto; flex-shrink: 0; color: var(--m-tinta); }
+.ag-mes-celda[data-lleno="si"] .ag-mes-libre { font-weight: 600; }
+.ag-mes-carga { margin-top: auto; width: 100%; height: 4px; flex-shrink: 0; border-radius: 2px; background: var(--m-superficie); overflow: hidden; }
 .ag-mes-carga i { display: block; height: 100%; border-radius: 2px; background: var(--m-tinta); }
+/* Lo pasado ya no se puede vender: la mirada va a lo que queda. */
+.ag-mes-celda[data-pasado="si"] .ag-mes-num { color: var(--m-tinta-3); }
+.ag-mes-celda[data-pasado="si"] .ag-mes-carga i { background: var(--m-tinta-3); }
 
 /* --- Lista del dia --------------------------------------------------------------- */
 .ag-lista { max-width: 720px; margin: 0 auto; padding: 8px 16px 96px; }
@@ -445,7 +452,8 @@
   .ag-sem-plegado span { display: none; }
   .ag-mes-vista { grid-template-rows: 32px; grid-auto-rows: minmax(64px, 1fr); }
   .ag-mes-celda { padding: 6px !important; }
-  .ag-mes-num { margin: -2px 0 0 -2px; font-size: 13px; min-width: 22px; height: 22px; }
+  .ag-mes-num { font-size: 13px; line-height: 20px; }
+  .ag-mes-celda[data-hoy="si"] .ag-mes-num { margin-left: -5px; padding: 0 5px; }
   .ag-mes-dato { font-size: 12px; }
   .ag-mes-largo { display: none; }
 }

@@ -649,6 +649,9 @@ if (escenas.includes('real')) {
   await foto(m.pagina, 'real-semana-390');
   await verEn('Mes');
   await foto(m.pagina, 'real-mes-390');
+  await marco(m.pagina).locator('.ag-tira-prof button', { hasText: 'Nuria' }).click();
+  await m.pagina.waitForTimeout(500);
+  await foto(m.pagina, 'real-mes-390-persona');
   await m.contexto.close();
   estado.citas = guardadas;
 }
