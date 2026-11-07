@@ -3,7 +3,7 @@ import { agruparCola, citasSinLlegar, fundirPorConfirmar, huecoEncajaEnFranja, p
 import { cita, iso } from './fixturesAgenda.ts';
 
 const a = (h: string) => new Date(iso(h)).getTime();
-const cfg = { retrasoGraceMin: 10, noShowGraceMin: 15, contadorRetraso: true };
+const cfg = { retrasoGraceMin: 10, noShowGraceMin: 15, contadorRetraso: true, conCheckIn: true };
 
 Deno.test('por confirmar: pendiente y sin señal por pagar', () => {
   const lista = porConfirmarLocal(

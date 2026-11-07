@@ -6,7 +6,7 @@ import { DESIGN_TOKENS as TOKENS } from "@/lib/designTokens";
 import { metaEstadoCita } from "@/lib/citasEstadoUi";
 import { BLOQUEO_LABELS } from "@/lib/agendaBloqueUi";
 import { pasaFiltros, type FiltrosAgenda } from "@/lib/agenda/filtros";
-import { formaDeCita } from "@/lib/agenda/formaCita";
+import { formaDeCita, type ModoForma } from "@/lib/agenda/formaCita";
 import { celdasDeMes, claveDia, diasDeSemana, horaDe, letrasDeSemana, mismoDia } from "@/lib/agenda/tiempo";
 import { cierreDe, horarioSalonDe, salonCerradoElDia } from "@/lib/agenda/franjas";
 import type { PrimerDia } from "@/lib/agenda/ajustes";
@@ -25,10 +25,12 @@ export function WeekView({
   foco,
   horarios = [],
   cierres = [],
+  modoForma,
   onElegirDia,
   onAbrir,
   onMover,
 }: {
+  modoForma: ModoForma;
   citas: any[];
   bloqueos?: any[];
   profesionalMap: Map<string, any>;
@@ -109,7 +111,7 @@ export function WeekView({
                   </div>
                 ))}
                 {lista.map((c) => {
-                  const v = formaDeCita(c, ahora);
+                  const v = formaDeCita(c, ahora, modoForma);
                   return (
                     <button
                       key={c.id}

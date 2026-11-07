@@ -7,6 +7,10 @@
 //
 // «En el salón» quiere decir que alguien ha marcado que la clienta ha llegado, no que
 // el reloj diga que deberia estar. Asi la tarjeta negra significa lo que dice.
+//
+// La excepcion es un salon que no marca llegadas: ahi nadie va a pulsar «Ha llegado», asi
+// que la hora es lo unico que dice quien esta en silla. La tarjeta se pinta igual, porque
+// la pregunta que contesta es la misma, pero dice «En curso» y no «En el salón».
 
 import { ETIQUETA_FASE, faseDeCita, type CitaParaEstado, type FaseCita } from './estadoCita.ts';
 
@@ -20,14 +24,40 @@ export interface VistaForma {
   pendienteCobro: boolean;
 }
 
-export function formaDeCita(cita: CitaParaEstado, nowMs: number): VistaForma {
+/** Como trabaja este salon. Sale de sus datos: usaCheckIn y usaCobros. */
+export interface ModoForma {
+  /** No marca llegadas: una confirmada dentro de su hora se pinta en curso. */
+  porHora?: boolean;
+  /** No cobra en Mecha: lo pasado no esta pendiente de nada. */
+  sinCobros?: boolean;
+}
+
+export function formaDeCita(cita: CitaParaEstado, nowMs: number, modo: ModoForma = {}): VistaForma {
   const forma = faseDeCita(cita, nowMs);
+  if (modo.porHora && forma === 'confirmada' && nowMs >= new Date(cita.inicio).getTime()) {
+    return { forma: 'en_salon', etiqueta: 'En curso', pendienteCobro: false };
+  }
+  if (modo.sinCobros && forma === 'terminada') {
+    return { forma, etiqueta: 'Terminada', pendienteCobro: false };
+  }
   return {
     forma,
     // Lo normal no se dice: una cita confirmada no lleva etiqueta.
     etiqueta: forma === 'confirmada' ? '' : ETIQUETA_FASE[forma],
     pendienteCobro: forma === 'terminada',
   };
+}
+
+/** Misma ventana que el check-in: hay salones que llevan la agenda aqui y la caja en otro lado. */
+const DIAS_USO_COBROS = 14;
+
+/**
+ * True si en las ultimas dos semanas se ha cobrado alguna cita en Mecha. Sin esto, en un
+ * salon que cobra por fuera todo lo pasado saldria marcado como pendiente de cobro.
+ */
+export function usaCobros(citas: { cobrada?: boolean | null; inicio: string }[], ahoraMs: number): boolean {
+  const desde = ahoraMs - DIAS_USO_COBROS * 86400000;
+  return citas.some((c) => !!c.cobrada && new Date(c.inicio).getTime() >= desde);
 }
 
 export type NivelContenido = 'nombre' | 'nombre_hora' | 'dos_lineas' | 'completo';

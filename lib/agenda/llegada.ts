@@ -5,10 +5,13 @@
 // asi que "no consta que haya llegado" no quiere decir "no ha venido". Una persona
 // mira a la silla y contesta.
 //
+// Y solo pregunta en un salon que marca llegadas. En uno que no usa «Ha llegado», cada
+// cita en curso diria que va tarde: ruido falso. Ahi manda la hora (ver formaDeCita).
+//
 // El check-in es la marca `iniciada_at` de las fases (ver citaEnSalon en estadoCita).
 
 import { CITA_STATUS } from '../constants.ts';
-import { citaEnSalon, type CitaParaEstado } from './estadoCita.ts';
+import { citaEnSalon, type CitaParaEstado, type MarcaFase } from './estadoCita.ts';
 import { MINUTO_MS } from './tiempo.ts';
 
 export type EstadoLlegada = 'a_tiempo' | 'tarde' | 'quiza_no_vino';
@@ -17,6 +20,27 @@ export interface CfgLlegada {
   retrasoGraceMin: number;
   noShowGraceMin: number;
   contadorRetraso: boolean;
+  /** El salon marca llegadas: ver usaCheckIn. Sin eso no hay nada que preguntar. */
+  conCheckIn: boolean;
+}
+
+/** Ventana para saber si un salon usa el check-in: dos semanas cubren unas vacaciones. */
+export const DIAS_USO_CHECK_IN = 14;
+
+/**
+ * True si alguien ha marcado una fase como empezada en las ultimas dos semanas. Solo lo
+ * escribe una persona (Ha llegado, reloj de reposo, panel de fases): ningun cron lo toca,
+ * asi que dice de verdad si en este salon se usa.
+ */
+export function usaCheckIn(
+  citas: { cita_fases?: MarcaFase[] | null }[],
+  ahoraMs: number,
+  dias: number = DIAS_USO_CHECK_IN,
+): boolean {
+  const desde = ahoraMs - dias * 24 * 60 * MINUTO_MS;
+  return citas.some((c) =>
+    (c.cita_fases ?? []).some((f) => !!f.iniciada_at && new Date(f.iniciada_at).getTime() >= desde),
+  );
 }
 
 export interface Llegada {
@@ -35,6 +59,7 @@ export function estadoLlegada(
   cfg: CfgLlegada,
   opciones: { clientaDentro?: boolean } = {},
 ): Llegada {
+  if (!cfg.conCheckIn) return A_TIEMPO;
   const estado = cita.estado ?? CITA_STATUS.PENDIENTE;
   if (estado !== CITA_STATUS.PENDIENTE && estado !== CITA_STATUS.CONFIRMADA) return A_TIEMPO;
   if (cita.cobrada || citaEnSalon(cita)) return A_TIEMPO;

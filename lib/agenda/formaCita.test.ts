@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { formaDeCita, nivelDeContenido, senalPendiente } from './formaCita.ts';
+import { formaDeCita, nivelDeContenido, senalPendiente, usaCobros } from './formaCita.ts';
 import { cita, iso } from './fixturesAgenda.ts';
 
 const hora = (h: string) => new Date(iso(h)).getTime();
@@ -51,4 +51,43 @@ Deno.test('senal pendiente: pedida y sin pagar', () => {
   assertEquals(senalPendiente({ deposito_requerido: true, deposito_pagado: true }), false);
   assertEquals(senalPendiente({ deposito_requerido: false }), false);
   assertEquals(senalPendiente({ deposito_requerido: true, estado: 'cancelada' }), false);
+});
+
+Deno.test('salon sin check-in: la hora dice quien esta en silla', () => {
+  const v = formaDeCita(cita('a', '10:00', '11:00'), hora('10:30'), { porHora: true });
+  assertEquals([v.forma, v.etiqueta, v.pendienteCobro], ['en_salon', 'En curso', false]);
+});
+
+Deno.test('salon sin check-in: antes y despues de su hora no esta en curso', () => {
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00'), hora('09:59'), { porHora: true }).forma, 'confirmada');
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00'), hora('10:00'), { porHora: true }).forma, 'en_salon');
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00'), hora('11:00'), { porHora: true }).forma, 'terminada');
+});
+
+Deno.test('salon sin check-in: solo se pinta en curso lo confirmado', () => {
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00', { estado: 'pendiente' }), hora('10:30'), { porHora: true }).forma, 'sin_confirmar');
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00', { estado: 'cancelada' }), hora('10:30'), { porHora: true }).forma, 'cancelada');
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00', { estado: 'no_presentada' }), hora('10:30'), { porHora: true }).forma, 'no_vino');
+  assertEquals(formaDeCita(cita('a', '10:00', '11:00', { cobrada: true }), hora('10:30'), { porHora: true }).forma, 'cobrada');
+});
+
+Deno.test('una marca real dice «En el salón» aunque el salon vaya por la hora', () => {
+  const dentro = cita('a', '10:00', '11:00', {
+    cita_fases: [{ id: 'f', orden: 1, tipo: 'activa', inicio: iso('10:00'), fin: iso('11:00'), iniciada_at: iso('10:02') }],
+  });
+  assertEquals(formaDeCita(dentro, hora('10:30'), { porHora: true }).etiqueta, 'En el salón');
+});
+
+Deno.test('salon que no cobra aqui: lo pasado no queda pendiente de nada', () => {
+  const v = formaDeCita(cita('a', '10:00', '11:00'), hora('12:00'), { sinCobros: true });
+  assertEquals([v.forma, v.pendienteCobro, v.etiqueta], ['terminada', false, 'Terminada']);
+});
+
+Deno.test('usaCobros: un cobro de los ultimos 14 dias basta', () => {
+  const ahora = hora('12:00');
+  const hace = (d: number) => new Date(ahora - d * 86400000).toISOString();
+  assertEquals(usaCobros([], ahora), false);
+  assertEquals(usaCobros([{ cobrada: false, inicio: hace(1) }], ahora), false);
+  assertEquals(usaCobros([{ cobrada: true, inicio: hace(13) }], ahora), true);
+  assertEquals(usaCobros([{ cobrada: true, inicio: hace(15) }], ahora), false);
 });

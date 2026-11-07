@@ -1,10 +1,11 @@
 // El dia en lista: lo que hay, en orden, y los huecos de 15 minutos o mas para llenarlos.
 // En movil, para quien prefiere leer el dia a verlo.
 import { useMemo } from 'react';
-import { formaDeCita } from '@/lib/agenda/formaCita';
+import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
 import { enDia, horaDe, minutosAHora, type RangoDia } from '@/lib/agenda/tiempo';
 
-export function DayListView({ citas, rango, dia, profesionalId, clienteMap, servicioMap, profesionalMap, onAbrir, onHueco }: {
+export function DayListView({ citas, rango, dia, profesionalId, clienteMap, servicioMap, profesionalMap, modoForma, onAbrir, onHueco }: {
+  modoForma: ModoForma;
   citas: any[];
   rango: RangoDia;
   dia: Date;
@@ -50,7 +51,7 @@ export function DayListView({ citas, rango, dia, profesionalId, clienteMap, serv
             );
           }
           const c = f.c;
-          const v = formaDeCita(c, ahora);
+          const v = formaDeCita(c, ahora, modoForma);
           return (
             <button key={c.id} type="button" className="ag-lista-fila" data-mecha-cita={c.id} data-mecha-estado={c.estado} onClick={() => onAbrir(c)}>
               <span className="ag-lista-marca" data-forma={v.forma} />

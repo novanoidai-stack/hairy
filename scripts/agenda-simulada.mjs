@@ -415,6 +415,28 @@ if (pedir('toque')) {
   await contexto.close();
 }
 
+if (escenas.includes('sincheckin')) {
+  // Un salon que nunca pulsa «Ha llegado»: nadie va tarde y la hora dice quien esta en silla.
+  const guardadas = estado.citas;
+  estado.citas = citasBase().map((c) => ({ ...c, cita_fases: c.cita_fases.map((f) => ({ ...f, iniciada_at: null })) }));
+  const v = await abrir(navegador);
+  await scroll(v.pagina, 170);
+  await v.pagina.waitForTimeout(250);
+  await foto(v.pagina, 'sin-checkin-1440');
+  const datos = await marco(v.pagina).evaluate(() => ({
+    preguntas: document.querySelectorAll('.ag-pregunta').length,
+    enCurso: [...document.querySelectorAll('[data-forma="en_salon"]')].map((n) => n.getAttribute('aria-label')),
+  }));
+  informe.push(`sin check-in: ${JSON.stringify(datos)}`);
+  await v.contexto.close();
+  const m = await abrir(navegador, { movil: true });
+  await scroll(m.pagina, 200);
+  await m.pagina.waitForTimeout(250);
+  await foto(m.pagina, 'sin-checkin-390');
+  await m.contexto.close();
+  estado.citas = guardadas;
+}
+
 if (escenas.includes('casos')) {
   // 12 profesionales: scroll horizontal con la columna de horas fija.
   estado.extra = Array.from({ length: 7 }, (_, i) => ({ id: `x${i}`, nombre: ['Ana Vidal', 'Rocío Sanz', 'Eva Molina', 'Clara Nieto', 'Marta Ríos', 'Lola Pardo', 'Vera Soto'][i], color: '#888', activo: true, negocio_id: 'demo_salon_001' }));

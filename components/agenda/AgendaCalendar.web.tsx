@@ -35,7 +35,8 @@ import { COLUMNA_SIN_ASIGNAR, columnasDelDia, moverColumna } from '@/lib/agenda/
 import { escalaDelDia } from '@/lib/agenda/escala';
 import { cierreDe, franjasDeProfesional, horarioSalonDe, salonCerradoElDia, type Franja } from '@/lib/agenda/franjas';
 import { hayFiltros, pasaFiltros, SIN_FILTROS, type FiltrosAgenda } from '@/lib/agenda/filtros';
-import { clientaDentroPorCadena, estadoLlegada } from '@/lib/agenda/llegada';
+import { clientaDentroPorCadena, estadoLlegada, usaCheckIn } from '@/lib/agenda/llegada';
+import { usaCobros, type ModoForma } from '@/lib/agenda/formaCita';
 import { alertasDeReposo, usoDeReposos, usoGlobalDeReposos } from '@/lib/agenda/resumen';
 import { claveDia, enDia, horaAMinutos, minutosEnDia, minutosAHora, mismoDia, moverPeriodo, rangoDelDia } from '@/lib/agenda/tiempo';
 import { useAgendaStore } from './store/useAgendaStore';
@@ -705,9 +706,13 @@ export default function AgendaCalendar() {
 
   // Resumen, cola y busqueda.
   const ahoraMs = Date.now();
+  // Como trabaja este salon: sale de lo que ha hecho, no de un ajuste que nadie miraria.
+  const conCheckIn = useMemo(() => usaCheckIn(citas, Date.now()), [citas]);
+  const conCobros = useMemo(() => usaCobros(citas, Date.now()), [citas]);
+  const modoForma = useMemo<ModoForma>(() => ({ porHora: !conCheckIn, sinCobros: !conCobros }), [conCheckIn, conCobros]);
   const cfgLlegada = useMemo(
-    () => ({ retrasoGraceMin: ajustes.retrasoGraceMin, noShowGraceMin: ajustes.noShowGraceMin, contadorRetraso: ajustes.contadorRetraso }),
-    [ajustes.contadorRetraso, ajustes.noShowGraceMin, ajustes.retrasoGraceMin],
+    () => ({ retrasoGraceMin: ajustes.retrasoGraceMin, noShowGraceMin: ajustes.noShowGraceMin, contadorRetraso: ajustes.contadorRetraso, conCheckIn }),
+    [ajustes.contadorRetraso, ajustes.noShowGraceMin, ajustes.retrasoGraceMin, conCheckIn],
   );
   const hoyCitas = useMemo(() => citas.filter((c: any) => mismoDia(new Date(c.inicio), new Date())), [citas]);
   const sinLlegar = useMemo(() => citasSinLlegar(hoyCitas, Date.now(), cfgLlegada), [cfgLlegada, hoyCitas]);
@@ -910,6 +915,7 @@ export default function AgendaCalendar() {
               clienteMap={clienteMap}
               servicioMap={servicioMap}
               profesionalMap={profesionalMap}
+              modoForma={modoForma}
               onAbrir={abrirCita}
               onHueco={crearEnHueco}
             />
@@ -928,6 +934,7 @@ export default function AgendaCalendar() {
               gutterPx={gutterPx}
               solapamiento={ajustes.solapamiento}
               cfgLlegada={cfgLlegada}
+              modoForma={modoForma}
               clienteMap={clienteMap}
               servicioMap={servicioMap}
               seleccionadaId={showEditCita ? selectedCitaEdit?.id ?? null : null}
@@ -963,6 +970,7 @@ export default function AgendaCalendar() {
             foco={foco}
             horarios={horarios}
             cierres={cierres}
+            modoForma={modoForma}
             onElegirDia={verDia}
             onAbrir={abrirCita}
             onMover={mover.moverADia}

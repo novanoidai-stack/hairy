@@ -1,8 +1,8 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { clientaDentroPorCadena, estadoLlegada } from './llegada.ts';
+import { clientaDentroPorCadena, estadoLlegada, usaCheckIn } from './llegada.ts';
 import { cita, iso } from './fixturesAgenda.ts';
 
-const cfg = { retrasoGraceMin: 10, noShowGraceMin: 15, contadorRetraso: true };
+const cfg = { retrasoGraceMin: 10, noShowGraceMin: 15, contadorRetraso: true, conCheckIn: true };
 const a = (h: string) => new Date(iso(h)).getTime();
 const llega = (c: any, h: string, extra: any = cfg, opts?: any) => estadoLlegada(c, a(h), extra, opts);
 
@@ -75,4 +75,27 @@ Deno.test('clientaDentroPorCadena: el anterior empezado o terminado cuenta', () 
   const hecho = cita('a', '09:00', '10:00', { grupo_id: 'g', cliente_id: 'c', estado: 'completada' });
   assertEquals(clientaDentroPorCadena(segundo, [hecho, segundo]), true);
   assertEquals(clientaDentroPorCadena(cita('z', '10:00', '11:00'), [primero]), false);
+});
+
+Deno.test('sin check-in no hay retraso ni pregunta: seria ruido falso', () => {
+  const sin = { ...cfg, conCheckIn: false };
+  assertEquals(llega(cita('a', '10:00', '11:00'), '10:12', sin).estado, 'a_tiempo');
+  assertEquals(llega(cita('a', '10:00', '11:00'), '10:40', sin).texto, '');
+});
+
+Deno.test('usaCheckIn: una marca de los ultimos 14 dias basta', () => {
+  const ahora = a('12:00');
+  const hace = (d: number) => new Date(ahora - d * 86400000).toISOString();
+  const con = (t: string | null) => ({ cita_fases: [{ orden: 1, iniciada_at: t }] });
+  assertEquals(usaCheckIn([], ahora), false);
+  assertEquals(usaCheckIn([{}, { cita_fases: null }, con(null)], ahora), false);
+  assertEquals(usaCheckIn([con(hace(13))], ahora), true);
+  assertEquals(usaCheckIn([con(hace(14))], ahora), true);
+  assertEquals(usaCheckIn([con(hace(15))], ahora), false);
+});
+
+Deno.test('usaCheckIn: cuenta cualquier fase, tambien el reloj de un reposo', () => {
+  const ahora = a('12:00');
+  const c = { cita_fases: [{ orden: 1, iniciada_at: null }, { orden: 2, tipo: 'reposo', iniciada_at: iso('11:00') }] };
+  assertEquals(usaCheckIn([c], ahora), true);
 });

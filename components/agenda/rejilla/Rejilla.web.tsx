@@ -7,7 +7,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ALTO_MIN_PX, disenarColumna, MARGEN_COLUMNA_PX, pxMedida, SANGRIA_REPOSO_IZQ_PX, type BloqueCita } from '@/lib/agenda/disenoColumna';
 import { lineasDeEscala, minutoDePx, pxDeMinuto, type EscalaDia } from '@/lib/agenda/escala';
-import { formaDeCita } from '@/lib/agenda/formaCita';
+import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
 import { clientaDentroPorCadena, estadoLlegada, type CfgLlegada } from '@/lib/agenda/llegada';
 import { esReservaGrupo, eslabonesParaPintar } from '@/lib/agenda/cadena';
 import { trazarCadena, type RectEslabon } from '@/lib/agenda/trazoCadena';
@@ -40,6 +40,7 @@ export interface RejillaProps {
   gutterPx: number;
   solapamiento: Solapamiento;
   cfgLlegada: CfgLlegada;
+  modoForma: ModoForma;
   clienteMap: Map<string, any>;
   servicioMap: Map<string, any>;
   seleccionadaId: string | null;
@@ -119,6 +120,7 @@ interface ColumnaProps {
   seleccionadaId: string | null;
   permiteReposo: boolean;
   cfgLlegada: CfgLlegada;
+  modoForma: ModoForma;
   citasDia: any[];
   citasTodas: any[];
   clienteMap: Map<string, any>;
@@ -142,6 +144,7 @@ const Columna = memo(function Columna({
   seleccionadaId,
   permiteReposo,
   cfgLlegada,
+  modoForma,
   citasDia,
   citasTodas,
   clienteMap,
@@ -237,7 +240,7 @@ const Columna = memo(function Columna({
           <TarjetaCita
             key={b.id}
             bloque={b}
-            forma={formaDeCita(c, ahoraMs)}
+            forma={formaDeCita(c, ahoraMs, modoForma)}
             llegada={estadoLlegada(c, ahoraMs, cfgLlegada, { clientaDentro: clientaDentroPorCadena(c, citasDia) })}
             nombre={cli?.nombre || (c.cliente_id ? 'Clienta' : 'Sin clienta')}
             servicio={srv?.nombre || ''}
@@ -313,6 +316,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
     gutterPx,
     solapamiento,
     cfgLlegada,
+    modoForma,
     clienteMap,
     servicioMap,
     seleccionadaId,
@@ -532,6 +536,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
               seleccionadaId={seleccionadaId}
               permiteReposo={solapamiento !== 'nunca'}
               cfgLlegada={cfgLlegada}
+              modoForma={modoForma}
               citasDia={citasDia}
               citasTodas={citasTodas}
               clienteMap={clienteMap}
