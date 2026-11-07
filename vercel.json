@@ -121,7 +121,7 @@
       ]
     },
     {
-      "source": "/((?!$|app/r/|app/cita/|app/pago/|app/pagar/|app/presupuesto/|app/contacto/|app/resena/index\\.html|acceso\\.html|demo|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
+      "source": "/((?!$|app/r/|app/cita/|app/pago/|app/pagar/|app/presupuesto/|app/contacto/|app/resena/|index\\.html|acceso\\.html|demo|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
