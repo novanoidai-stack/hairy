@@ -51,12 +51,12 @@ test.describe('Landing Page E2E Suite - mechaa.es', () => {
     await gotoLanding(page);
 
     const requiredSelectors = [
-      'a[href="#asistente"]',
-      'a[href="#diferenciales"]',
-      'a[href="#fichas"]',
+      'a[href="#agenda"]',
+      'a[href="#recepcionista"]',
+      'a[href="#reservas"]',
+      'a[href="#todo"]',
       'a[href="#precios"]',
-      'a[href="especificaciones.html"]',
-      'a[href="#contacto"]',
+      'a[href="#faq"]',
     ];
 
     for (const selector of requiredSelectors) {

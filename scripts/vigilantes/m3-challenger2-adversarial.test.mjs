@@ -78,13 +78,13 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 1]: VeriFactu legal honesty strict scan acro
 });
 
 test('REVIEWER 2 ADVERSARIAL [Pilar 1]: Portal Color Contrast WCAG AA compliance mathematical verification', () => {
-  const bg = '#f6f1ea';
-  const text = '#1c1814';
-  const textSec = '#5c5249';
-  const primaryHi = '#c0260a';
-  const primary = '#f4501e';
-  const success = '#0f9d6b';
-  const danger = '#e23b34';
+  const bg = '#FFFFFF';
+  const text = '#1D1D1F';
+  const textSec = '#6E6E73';
+  const primaryHi = '#B53000';
+  const primary = '#D83A00';
+  const success = '#1E7F4F';
+  const danger = '#D70015';
 
   const contrastText = getContrastRatio(bg, text);
   assert.ok(contrastText >= 11.0, `Body text contrast (${contrastText.toFixed(2)}) must exceed 11:1 on bg`);
@@ -156,14 +156,14 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Chemical Rest metadata and conditional b
 });
 
 // ---------------------------------------------------------------------------
-// PILAR 3: SOFTWARE SPA 17 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
+// PILAR 3: SOFTWARE SPA 18 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
 // ---------------------------------------------------------------------------
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 17 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
+test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 18 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
   const pantallasCode = readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts'), 'utf8');
 
   const matches = [...pantallasCode.matchAll(/nombre:\s*'([a-z0-9_-]+)',\s*ruta:\s*'([^']+)',\s*ancla:\s*(\/[^/]+\/[a-z]*),\s*tipo:\s*'([^']+)'/g)];
-  assert.equal(matches.length, 17, `Expected 17 screens in catalog, found ${matches.length}`);
+  assert.equal(matches.length, 18, `Expected 18 screens in catalog, found ${matches.length}`);
 
   const names = new Set();
   const routes = new Set();

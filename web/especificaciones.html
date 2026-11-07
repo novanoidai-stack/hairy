@@ -1,835 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Especificaciones de Mecha OS — Software para peluquerías</title>
-<meta name="description" content="Especificaciones técnicas y funcionales de Mecha OS: agenda inteligente con venta de reposos, libro de tickets inalterable, control horario legal (art. 34.9 ET), IA WhatsApp 24/7, TPV y calculadora de comisiones." />
-<meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#15100b" />
-<link rel="canonical" href="https://www.mechaa.es/especificaciones.html" />
-
-<!-- OpenGraph / Twitter -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://www.mechaa.es/especificaciones.html" />
-<meta property="og:title" content="Especificaciones completas de Mecha OS — Software para peluquerías y barberías" />
-<meta property="og:description" content="Todo lo que incluye Mecha al detalle: agenda con reposos, fichas de color, fichaje legal, libro de tickets inalterable, IA por WhatsApp y calculadora de comisiones." />
-<meta property="og:image" content="https://www.mechaa.es/og-image.jpg" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Especificaciones completas de Mecha OS" />
-<meta name="twitter:description" content="El software más especializado para peluquerías, barberías y salones de belleza. 1 mes gratis sin tarjeta." />
-<meta name="twitter:image" content="https://www.mechaa.es/og-image.jpg" />
-
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
-
-<!-- Structured data: WebPage & SoftwareApplication -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": "https://www.mechaa.es/especificaciones.html#webpage",
-  "url": "https://www.mechaa.es/especificaciones.html",
-  "name": "Mecha — Especificaciones completas del software para peluquerías y barberías",
-  "description": "Especificaciones técnicas y funcionales de Mecha OS: agenda con reposos, CRM con fórmulas, libro de tickets inalterable, fichaje legal, IA WhatsApp 24/7 y calculadora de comisiones.",
-  "isPartOf": {
-    "@type": "WebSite",
-    "@id": "https://www.mechaa.es/#website",
-    "name": "Mecha OS",
-    "url": "https://www.mechaa.es/"
-  },
-  "about": {
-    "@type": "SoftwareApplication",
-    "@id": "https://www.mechaa.es/#software",
-    "name": "Mecha OS",
-    "alternateName": ["Mecha", "Mecha OS", "Mecha Software", "Mecha Peluquerías", "Mecha Barberías", "Mechaa"],
-    "disambiguatingDescription": "Software de gestión integral con IA para salones de peluquería, barberías y centros de estética en España. No confundir con hardware Linux ni software HVAC.",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web, iOS, Android, Windows, macOS",
-    "url": "https://www.mechaa.es/"
-  }
-}
-</script>
-
-<!-- Structured data: Organization -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": "https://www.mechaa.es/#organization",
-  "name": "Mecha OS",
-  "url": "https://www.mechaa.es/",
-  "logo": "https://www.mechaa.es/logo.png",
-  "sameAs": [
-    "https://www.instagram.com/mecha_os",
-    "https://www.linkedin.com/company/novanoidai"
-  ],
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "telephone": "+34-690-792-975",
-    "contactType": "customer service",
-    "email": "contacto@mechaa.es",
-    "availableLanguage": ["es"]
-  }
-}
-</script>
-
-<!-- Structured data: BreadcrumbList -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Todas las funciones de Mecha | Software para peluquerías y barberías</title>
+<meta name="description" content="Todo lo que hace Mecha: agenda con reposos, fichas de color, portal de reservas sin comisiones, señal, caja, libro de tickets, fichaje, comisiones, stock y campañas.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://www.mechaa.es/especificaciones.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mecha">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://www.mechaa.es/especificaciones.html">
+<meta property="og:title" content="Todas las funciones de Mecha">
+<meta property="og:description" content="Agenda con reposos, fichas de color, reservas sin comisiones, señal, caja, fichaje, comisiones, stock y campañas.">
+<meta property="og:image" content="https://www.mechaa.es/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Todas las funciones de Mecha">
+<meta name="twitter:description" content="Agenda con reposos, fichas de color, reservas sin comisiones, señal, caja, fichaje, comisiones, stock y campañas.">
+<meta name="twitter:image" content="https://www.mechaa.es/og-image.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script src="assets/inicio.js"></script>
+<script src="assets/reportarError.js" defer></script>
+<link rel="stylesheet" href="assets/web.css">
+<link rel="stylesheet" href="assets/funciones.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Inicio",
-      "item": "https://www.mechaa.es/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Especificaciones",
-      "item": "https://www.mechaa.es/especificaciones.html"
-    }
+    { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://www.mechaa.es/" },
+    { "@type": "ListItem", "position": 2, "name": "Todas las funciones", "item": "https://www.mechaa.es/especificaciones.html" }
   ]
 }
 </script>
-
-<!-- Structured data: ItemList de módulos -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "name": "Módulos y especificaciones del software Mecha OS",
-  "itemListOrder": "https://schema.org/ItemListOrderAscending",
-  "numberOfItems": 9,
-  "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Agenda inteligente con venta de reposos", "url": "https://www.mechaa.es/especificaciones.html#agenda-inteligente" },
-    { "@type": "ListItem", "position": 2, "name": "Clientes, fórmulas técnicas y CRM capilar", "url": "https://www.mechaa.es/especificaciones.html#clientes-y-fichas" },
-    { "@type": "ListItem", "position": 3, "name": "Equipo, fichaje legal inalterable (art. 34.9 ET) y comisiones", "url": "https://www.mechaa.es/especificaciones.html#equipo" },
-    { "@type": "ListItem", "position": 4, "name": "Caja, TPV y libro de tickets inalterable", "url": "https://www.mechaa.es/especificaciones.html#cobros-y-facturacion" },
-    { "@type": "ListItem", "position": 5, "name": "Portal de reserva online 24/7 y 0% comisiones", "url": "https://www.mechaa.es/especificaciones.html#reserva-online" },
-    { "@type": "ListItem", "position": 6, "name": "Chispa: Asistente de IA para WhatsApp y voz 24/7", "url": "https://www.mechaa.es/especificaciones.html#chispa-ia" },
-    { "@type": "ListItem", "position": 7, "name": "Inventario de productos y catálogo multi-servicio", "url": "https://www.mechaa.es/especificaciones.html#inventario-y-catalogo" },
-    { "@type": "ListItem", "position": 8, "name": "Informes de rentabilidad, márgenes y analítica en PDF/CSV", "url": "https://www.mechaa.es/especificaciones.html#informes" },
-    { "@type": "ListItem", "position": 9, "name": "Calculadora de comisiones para barberías y peluquerías", "url": "https://www.mechaa.es/calculadora-comisiones" }
-  ]
-}
-</script>
-
-<!-- Structured data: FAQPage -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "¿Qué módulos incluye el software Mecha OS para peluquerías y barberías?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Mecha OS incluye agenda inteligente con tiempos de reposo, fichas de cliente con fórmulas de color, fichaje legal inalterable (art. 34.9 ET), libro de tickets inalterable según el RD 1007/2023, TPV/caja, portal de reserva online con 0% de comisiones, informes de rentabilidad, inventario y asistente de IA 24/7 para WhatsApp y llamadas telefónicas." }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Cómo lleva Mecha la facturación y el registro de jornada?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Mecha lleva un libro de tickets inalterable: cada cobro se encadena con hash SHA-256 y numeración correlativa según el RD 1007/2023, y los tickets no se borran, solo se rectifican. El envío del registro a la AEAT y el QR de cotejo están en desarrollo. El registro de jornada sí es completo: inalterable, con sellado de tiempo de servidor y descarga en PDF/CSV para la inspección de trabajo." }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Mecha cobra comisiones por reserva o por añadir empleados?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Mecha no cobra ningún porcentaje de comisión por reserva (0% comisiones) e incluye hasta 15 profesionales en todos sus planes sin coste adicional por silla." }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Cómo funciona la calculadora de comisiones para barberías y peluquerías?",
-      "acceptedAnswer": { "@type": "Answer", "text": "La calculadora de comisiones de Mecha permite calcular la base comisionable sin IVA, el salario base, la cuota patronal real de 2026 (32,15%), los tramos de comisión y la comparación con el modelo de alquiler de sillón, con alertas automáticas del salario mínimo (SMI)." }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Puedo probar Mecha gratis en mi propio salón?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Sí. Tienes 1 mes de prueba completamente gratis, sin tarjeta de crédito, sin permanencia y con la migración de tu software anterior (Booksy, Fresha, Treatwell, etc.) realizada sin coste por el equipo de Mecha." }
-    }
-  ]
-}
-</script>
-
-<style>
-:root{
-  --paper:#fdf6f0;
-  --paper-2:#ffffff;
-  --ink:#15100b;
-  --ink-2:#4a423a;
-  --ink-3:#7d7268;
-  --line:rgba(21,16,11,.10);
-  --line-2:rgba(21,16,11,.18);
-  --card:#ffffff;
-  --accent:#f4501e;
-  --accent-hi:#ff8a3d;
-  --gold:#ffcf4a;
-  --accent-soft:rgba(244,80,30,.09);
-  --ok:#0f9b6c;
-  --ok-soft:rgba(15,155,108,.11);
-  --lav:#0f766e;
-  --lav-soft:rgba(15,118,110,.12);
-  --shadow:0 26px 60px -34px rgba(21,16,11,.32);
-  --shadow-s:0 6px 18px -10px rgba(21,16,11,.28);
-  --display:'Bricolage Grotesque',system-ui,sans-serif;
-  --serif:'Newsreader',Georgia,serif;
-  --body:'Inter',system-ui,-apple-system,sans-serif;
-}
-body[data-theme="dark"]{
-  --paper:#0c0a09;
-  --paper-2:#161210;
-  --ink:#ffffff;
-  --ink-2:#e2dcda;
-  --ink-3:#b2a69d;
-  --line:rgba(255,255,255,.14);
-  --line-2:rgba(255,255,255,.26);
-  --card:#181513;
-  --accent-soft:rgba(244,80,30,.22);
-  --ok-soft:rgba(15,155,108,.24);
-  --lav-soft:rgba(15,118,110,.24);
-  --shadow:0 30px 70px -30px rgba(0,0,0,.9);
-  --shadow-s:0 8px 20px -12px rgba(0,0,0,.85);
-}
-.sec-dark{background:#0e0c0a!important;color:#fdfcfb!important}
-.sec-dark-footer{background:#080706!important;color:rgba(255,255,255,.75)!important;border-top:1px solid rgba(255,255,255,.12)!important}
-*{box-sizing:border-box}
-/* El panel lateral del menu movil (position:fixed fuera de pantalla) ensancha
-   el html y dejaba 32px de scroll horizontal en movil aunque body llevase
-   overflow-x:hidden: se corta tambien en html. */
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{
-  margin:0;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--body);
-  line-height:1.55;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-  transition:background .3s ease,color .3s ease;
-}
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
-  pointer-events:none;
-  z-index:998;
-  opacity:.6;
-}
-.cursor-glow{
-  position:fixed;width:550px;height:550px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(244,80,30,.13) 0%,rgba(255,207,74,.05) 45%,transparent 70%);
-  transform:translate(-50%,-50%);z-index:1;transition:opacity .3s ease;opacity:0;
-}
-body:hover .cursor-glow{opacity:1}
-a{text-decoration:none;color:inherit}
-.btn-grad{
-  background:linear-gradient(135deg,#e0340e,#ff7a2e 55%,#ffcf4a);
-  color:#fff!important;border:none;cursor:pointer;
-  box-shadow:0 12px 28px -8px rgba(224,52,14,.55);
-  transition:all .25s cubic-bezier(.2,.8,.2,1);
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.btn-grad:hover{transform:translateY(-2px);box-shadow:0 18px 36px -8px rgba(224,52,14,.7)}
-.hov-card{transition:all .28s cubic-bezier(.2,.8,.2,1)}
-.hov-card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:var(--shadow)}
-.badge-free{
-  display:inline-flex;align-items:center;gap:5px;
-  background:linear-gradient(120deg,var(--accent),var(--gold));
-  color:#fff!important;font-size:10.5px;font-weight:800;
-  padding:3px 9px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;
-  box-shadow:0 2px 10px rgba(244,80,30,.4);line-height:1.2;flex-shrink:0;
-}
-.banner-top-free{
-  background:linear-gradient(90deg,#15100b,#281d15 45%,#15100b);
-  border-bottom:1px solid rgba(244,80,30,.25);
-  color:var(--paper);font-size:13px;padding:9px 24px;position:relative;z-index:75;
-}
-.spec-tag{
-  font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
-  padding:3px 9px;border-radius:999px;white-space:nowrap;line-height:1.4;
-}
-.spec-tag.ok{color:var(--ok);background:var(--ok-soft);border:1px solid rgba(15,155,108,.32)}
-.spec-tag.soon{color:var(--accent-hi);background:var(--accent-soft);border:1px solid rgba(244,80,30,.32)}
-.spec-tag.free{color:var(--lav);background:var(--lav-soft);border:1px solid rgba(124,108,240,.32)}
-
-/* Accordions */
-.spec-item{border-top:1px solid var(--line);transition:background .2s ease}
-.spec-item summary{
-  list-style:none;display:flex;align-items:center;gap:12px;padding:14px 4px;cursor:pointer;
-  font-size:15px;font-weight:600;color:var(--ink);transition:color .2s ease;user-select:none;
-}
-.spec-item summary::-webkit-details-marker{display:none}
-.spec-item summary:hover{color:var(--accent)}
-.spec-item summary .si-chev{
-  width:18px;height:18px;color:var(--ink-3);flex-shrink:0;
-  transition:transform .25s ease,color .2s ease;
-}
-.spec-item[open] summary .si-chev{transform:rotate(90deg);color:var(--accent)}
-.spec-item .si-body{
-  padding:4px 28px 18px 4px;font-size:13.6px;color:var(--ink-2);line-height:1.65;
-}
-.spec-item .si-body b{color:var(--ink);font-weight:600}
-
-/* Filter pills */
-.spec-filter-btn{
-  background:var(--card);border:1px solid var(--line-2);color:var(--ink-2);
-  padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;
-  transition:all .2s ease;font-family:var(--body);
-}
-.spec-filter-btn:hover,.spec-filter-btn.active{
-  background:var(--ink);color:var(--paper);border-color:var(--ink);
-}
-
-@keyframes mPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.6}}
-@keyframes mBlink{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes mAurora{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-
-#navLogin{
-  font-size:13.5px!important;
-  font-weight:600!important;
-  color:var(--ink-2)!important;
-  white-space:nowrap!important;
-  padding:7px 14px!important;
-  border-radius:10px!important;
-  border:1px solid var(--line-2)!important;
-  background:var(--card)!important;
-  text-decoration:none!important;
-  transition:all .2s ease!important;
-  cursor:pointer!important;
-  display:inline-flex!important;
-  align-items:center!important;
-}
-#navLogin:hover{
-  color:var(--ink)!important;
-  background:var(--accent-soft)!important;
-  border-color:rgba(244,80,30,.25)!important;
-}
-#navDemo{
-  padding:8px 16px!important;
-  border-radius:11px!important;
-  font-size:13px!important;
-  font-weight:700!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  gap:7px!important;
-  white-space:nowrap!important;
-  flex-shrink:0!important;
-  text-decoration:none!important;
-  cursor:pointer!important;
-  background:linear-gradient(120deg,var(--accent),var(--accent-hi))!important;
-  color:#fff!important;
-  box-shadow:0 8px 20px -6px rgba(244,80,30,.55),0 0 0 1px rgba(255,255,255,.2) inset!important;
-  transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease!important;
-}
-#navDemo:hover{
-  transform:translateY(-2px)!important;
-  box-shadow:0 14px 28px -6px rgba(244,80,30,.7),0 0 0 1px rgba(255,255,255,.3) inset!important;
-  color:#fff!important;
-}
-#navDemo .nav-badge-pill{
-  background:rgba(255,255,255,.24);
-  padding:2px 7px;
-  border-radius:5px;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-  color:#fff;
-}
-
-@media (max-width:980px){
-  [data-navlinks]{display:none!important}
-  [data-navcta]{display:none!important}
-}
-@media (max-width:640px){
-  section,[id]{padding-left:18px!important;padding-right:18px!important}
-  .banner-top-free .banner-sub,.banner-top-free .banner-sep,.banner-top-free .banner-dir{display:none!important}
-  .banner-top-free-in{justify-content:center!important}
-}
-
-/* ============================================================
-   MENU MOVIL (hamburguesa + panel lateral deslizante)
-   ============================================================ */
-.mnav-toggle{
-  display:none;width:40px;height:40px;border-radius:10px;
-  border:1px solid var(--line-2);background:var(--card);
-  place-items:center;cursor:pointer;position:relative;flex-shrink:0;
-  transition:background .2s ease,border-color .2s ease;
-}
-.mnav-toggle:hover{background:var(--accent-soft);border-color:var(--accent)}
-.mnav-toggle span,.mnav-toggle span::before,.mnav-toggle span::after{
-  content:"";display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;position:absolute;
-  transition:transform .3s cubic-bezier(.22,.61,.36,1),opacity .2s ease,background .2s ease;
-}
-.mnav-toggle span{position:relative}
-.mnav-toggle span::before{top:-6px}
-.mnav-toggle span::after{bottom:-6px}
-body.mnav-open .mnav-toggle{background:var(--accent-soft);border-color:var(--accent)}
-body.mnav-open .mnav-toggle span{background:transparent}
-body.mnav-open .mnav-toggle span::before{transform:translateY(6px) rotate(45deg)}
-body.mnav-open .mnav-toggle span::after{transform:translateY(-6px) rotate(-45deg)}
-body.mnav-open{overflow:hidden}
-.mnav-scrim{position:fixed;inset:0;z-index:90;background:rgba(21,16,11,.45);opacity:0;pointer-events:none;
-  transition:opacity .35s cubic-bezier(.16,1,.3,1)}
-body[data-theme="dark"] .mnav-scrim{background:rgba(0,0,0,.6)}
-body.mnav-open .mnav-scrim{opacity:1;pointer-events:auto}
-.mnav-panel{
-  position:fixed;top:0;right:0;z-index:95;height:100vh;height:100dvh;width:min(87vw,340px);
-  display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 70px);
-  background:var(--paper-2);border-left:1px solid var(--line);
-  box-shadow:-30px 0 64px -26px rgba(21,16,11,.35);
-  transform:translateX(100%);transition:transform .42s cubic-bezier(.16,1,.3,1);will-change:transform;overflow:hidden;
-}
-body.mnav-open .mnav-panel{transform:none}
-.mnav-links{display:flex;flex-direction:column;gap:3px;padding:14px 14px 10px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.mnav-links a{
-  display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:13px;font-size:16px;font-weight:600;
-  color:var(--ink-2);border:1px solid transparent;text-decoration:none;opacity:0;transform:translateX(14px);
-  transition:color .2s ease,background .2s ease,border-color .2s ease,opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);
-}
-.mnav-links a.active{color:var(--accent);background:var(--accent-soft);font-weight:700}
-.mnav-links a:hover,.mnav-links a:active{color:var(--ink);background:var(--accent-soft)}
-.mnav-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-body.mnav-open .mnav-links a{opacity:1;transform:none}
-body.mnav-open .mnav-links a:nth-child(2){transition-delay:.05s}
-body.mnav-open .mnav-links a:nth-child(3){transition-delay:.09s}
-body.mnav-open .mnav-links a:nth-child(4){transition-delay:.13s}
-body.mnav-open .mnav-links a:nth-child(5){transition-delay:.17s}
-body.mnav-open .mnav-links a:nth-child(6){transition-delay:.21s}
-body.mnav-open .mnav-links a:nth-child(7){transition-delay:.25s}
-.mnav-foot{display:flex;flex-direction:column;gap:10px;padding:14px 18px calc(env(safe-area-inset-bottom) + 18px);border-top:1px solid var(--line)}
-.mnav-foot .mnav-login{
-  display:flex;align-items:center;justify-content:center;width:100%;text-align:center;font-size:15px;font-weight:600;
-  color:var(--ink-2);padding:12px;border-radius:11px;border:1px solid var(--line-2);text-decoration:none;
-  transition:color .2s ease,border-color .2s ease,background .2s ease;
-}
-.mnav-foot .mnav-login:hover{color:var(--ink);border-color:var(--accent);background:var(--accent-soft)}
-.mnav-foot .mnav-cta{
-  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;text-align:center;font-size:15px;font-weight:700;
-  color:#fff;padding:13px;border-radius:11px;background:linear-gradient(120deg,var(--accent),var(--accent-hi));
-  box-shadow:0 8px 20px -6px rgba(244,80,30,.55);text-decoration:none;
-}
-.mnav-theme{
-  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:13.5px;font-weight:600;
-  color:var(--ink-2);padding:10px;border-radius:11px;border:1px dashed var(--line-2);background:none;cursor:pointer;
-}
-.mnav-theme:hover{color:var(--ink);border-color:var(--accent)}
-@media(prefers-reduced-motion:reduce){.mnav-panel{transition:none}.mnav-links a{opacity:1;transform:none}}
-@media (max-width:980px){.mnav-toggle{display:grid!important}}
-</style>
 </head>
-<body>
-<div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
-
-<!-- Barra destacada: Directorio de salones Mecha -->
-<div class="banner-top-free">
-<div class="banner-top-free-in" style="max-width:1220px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center">
-<span style="font-size:13px;color:rgba(255,255,255,.9)">¿Buscas cita en una barbería o salón?</span>
-<a href="/salones.html" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--accent-hi);text-decoration:none;font-size:13px">
-Explorar directorio de salones Mecha →
-</a>
-</div>
-</div>
-
-<!-- Barra de navegación -->
-<nav style="position:sticky;top:0;z-index:70;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);background:color-mix(in srgb,var(--paper) 84%,transparent);border-bottom:1px solid var(--line)">
-<div style="max-width:1220px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box">
-<a href="/index.html" style="display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;flex-shrink:0">
-<svg viewBox="0 0 40 40" style="width:32px;height:32px;flex-shrink:0" aria-hidden="true">
-  <defs>
-    <linearGradient id="mGradNavEsp" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#e0340e"/>
-      <stop offset="0.5" stop-color="#ff7a2e"/>
-      <stop offset="1" stop-color="#ffcf4a"/>
-    </linearGradient>
-  </defs>
-  <path d="M22.5 3.5c-1 5.5 2.5 8 3 12.5.4 3.4-1.8 5.6-4.2 5.6-2 0-3.3-1.4-3.3-3.3 0-1.6 1-2.8 1-4.4-3.2 2-6.5 5.6-6.5 11.2a9.5 9.5 0 0 0 19 .3c0-6.4-4.6-10.4-7-16.2-.6-1.5-1.2-3.4-2-5.7Z" fill="url(#mGradNavEsp)"/>
-  <path d="M21.8 22.5c-.4 2.6-2.6 3.8-2.4 6.2.15 1.9 1.5 3.1 3.1 3.1 1.9 0 3.3-1.4 3.3-3.4 0-2.8-2-4.3-4-5.9Z" fill="#fff" opacity="0.95"/>
-</svg>
-<span style="font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.04em">Mecha<span style="color:var(--accent)">.</span></span>
-<span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line-2);padding:2px 5px;border-radius:5px;font-weight:700">OS</span>
-</a>
-<div data-navlinks>
-<a href="/index.html#gestion">Gestión</a>
-<a href="/index.html#equipo">Equipo</a>
-<a href="/index.html#todo">Todo en uno</a>
-<a href="/demo.html"><span style="font-size:12px">▶</span>Demo</a>
-<a href="/calculadora-comisiones.html"><span style="font-size:13px">🧮</span>Comisiones</a>
-<a href="/especificaciones.html" class="active" aria-current="page">Especificaciones</a>
-<a href="/index.html#precios">Precios</a>
-<a href="/index.html#contacto">Contacto</a>
-</div>
-<div style="display:flex;align-items:center;gap:10px;flex-shrink:0" data-navcta>
-<button type="button" class="theme-toggle-btn" onclick="toggleTema()" title="Modo Claro activo (clic para modo Oscuro)" style="width:32px;height:32px;border-radius:9px;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;transition:transform .25s ease;flex-shrink:0" onmouseover="this.style.transform='rotate(45deg)'" onmouseout="this.style.transform='none'">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-</button>
-<a href="/acceso.html" id="navLogin">Iniciar sesión</a>
-<a href="/index.html#contacto" id="navDemo">
-<span class="nav-badge-pill">1 Mes Gratis</span>
-<span>Probar</span>
-</a>
-</div>
-<button type="button" class="mnav-toggle" id="mnavToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mnavPanel">
-<span></span>
-</button>
-</div>
-</nav>
-
-<div class="mnav-scrim" id="mnavScrim"></div>
-<div class="mnav-panel" id="mnavPanel" role="dialog" aria-modal="true" aria-label="Menú de navegación">
-<nav class="mnav-links" aria-label="Secciones">
-<a href="/index.html#gestion">Gestión</a>
-<a href="/index.html#equipo">Equipo</a>
-<a href="/index.html#todo">Todo en uno</a>
-<a href="/demo.html"><span style="font-size:13px">▶</span>Demo</a>
-<a href="/calculadora-comisiones.html"><span style="font-size:14px">🧮</span>Comisiones</a>
-<a href="/especificaciones.html" class="active" aria-current="page">Especificaciones</a>
-<a href="/index.html#precios">Precios</a>
-<a href="/index.html#contacto">Contacto</a>
-</nav>
-<div class="mnav-foot">
-<button type="button" class="mnav-theme" onclick="toggleTema()">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:14px;height:14px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-Cambiar tema
-</button>
-<a href="/acceso.html" class="mnav-login">Iniciar sesión</a>
-<a href="/index.html#contacto" class="mnav-cta">🎁 1 Mes Gratis — Probar</a>
-</div>
-</div>
-
-<main>
-
-<!-- ═══════════ HERO ESPECIFICACIONES ═══════════ -->
-<section style="position:relative;overflow:hidden;padding:clamp(48px,6vw,84px) 26px clamp(32px,4vw,56px);background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),transparent 60%)">
-<div style="position:absolute;inset:-45% -25%;pointer-events:none;opacity:.4;background:conic-gradient(from 20deg,transparent 0deg,var(--accent-soft) 70deg,transparent 150deg,var(--lav-soft) 230deg,transparent 310deg);filter:blur(70px);animation:mAurora 50s linear infinite"></div>
-<div style="position:relative;max-width:960px;margin:0 auto;text-align:center">
-<div style="display:inline-flex;align-items:center;gap:9px;background:var(--accent-soft);border:1px solid rgba(244,80,30,.28);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:18px">
-<span style="width:7px;height:7px;border-radius:50%;background:var(--accent);animation:mPulse 2s ease-in-out infinite"></span>
-Especificaciones Técnicas & Funcionales
-</div>
-<h1 style="font-family:var(--display);font-weight:700;font-size:clamp(36px,5vw,64px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px">
-Todo lo que incluye Mecha OS, <br /><span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">al milímetro</span>
-</h1>
-<p style="font-size:clamp(17px,1.6vw,22px);line-height:1.45;color:var(--ink-2);max-width:760px;margin:0 auto 28px">
-El software operativo más especializado para peluquerías, barberías y salones de belleza en España. Sin comisiones ocultas, con libro de tickets inalterable y control horario legal incluidos.
-</p>
-
-<!-- Selector de Filtros Rápidos -->
-<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px">
-<button type="button" class="spec-filter-btn active" onclick="filterSpecs('all', this)">Todos los módulos (9)</button>
-<button type="button" class="spec-filter-btn" onclick="filterSpecs('agenda-crm', this)">Agenda & CRM</button>
-<button type="button" class="spec-filter-btn" onclick="filterSpecs('equipo-legal', this)">Equipo & Legal</button>
-<button type="button" class="spec-filter-btn" onclick="filterSpecs('caja-verifactu', this)">Caja &amp; facturación</button>
-<button type="button" class="spec-filter-btn" onclick="filterSpecs('ia-whatsapp', this)">IA WhatsApp & Voz</button>
-<button type="button" class="spec-filter-btn" onclick="filterSpecs('herramientas', this)">Herramientas</button>
-</div>
-
-<div style="display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:var(--ink-2);flex-wrap:wrap">
-<button type="button" onclick="toggleAllDetails(true)" style="background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 8px;text-decoration:underline">+ Abrir todos los detalles</button>
-<span>·</span>
-<button type="button" onclick="toggleAllDetails(false)" style="background:none;border:none;color:var(--ink-3);font-weight:600;cursor:pointer;padding:4px 8px">− Cerrar todos</button>
-</div>
-</div>
-</section>
-
-<!-- ═══════════ GRILLA DE ESPECIFICACIONES ═══════════ -->
-<section style="padding:20px 26px clamp(48px,6vw,96px);max-width:1160px;margin:0 auto">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start" id="specsGrid">
-
-<!-- 1. AGENDA INTELIGENTE -->
-<div class="hov-card" data-cat="agenda-crm" id="agenda-inteligente" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;flex-shrink:0">🗓</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">1. Agenda Inteligente & Reposos</h2>
-<span style="font-size:12px;color:var(--ink-3)">El núcleo de ocupación del salón</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Disponible</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Diseñada exclusivamente para la operativa real de peluquería: multi-profesional, multi-fase y sin solapamientos accidentales.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Venta de tiempos de reposo</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Cuando aplicas un tinte o decoloración, el estilista queda libre mientras actúa el producto. Mecha marca el reposo como hueco vendible y encaja cortes u otros servicios. <b>Impacto:</b> Factura hasta un 25% más en la misma jornada sin alargar el horario.</div></details>
-<details class="spec-item"><summary><span style="flex:1">3 fases automáticas por cita</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Cada cita desglosa: <b>1) Trabajo inicial</b> (aplicación), <b>2) Reposo</b> (espera química) y <b>3) Trabajo final</b> (lavado, matiz, peinado). Todo visualmente diferenciado.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Lista de espera inteligente</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Clientas registradas en lista de espera para huecos de última hora. Si se cancela una cita o se genera un reposo compatible, Mecha te propone rellenarlo en 1 clic.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Servicios encadenados en equipo</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Permite que un colorista haga las mechas y otro estilista realice el corte y secado dentro de la misma visita, coordinando las horas de ambos sin errores.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Estados en vivo y retrasos</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Estados en tiempo real (Pendiente, Confirmada por WhatsApp, En curso, Cobrada, No presentada). Si una clienta llega tarde, Mecha ajusta y recalcula la agenda.</div></details>
-</div>
-</div>
-
-<!-- 2. CLIENTES & FICHAS CRM -->
-<div class="hov-card" data-cat="agenda-crm" id="clientes-y-fichas" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;flex-shrink:0">👤</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">2. Clientes, Fórmulas & CRM</h2>
-<span style="font-size:12px;color:var(--ink-3)">Ficha técnica y memoria del salón</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Disponible</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Toda la historia técnica y comercial de cada clienta para dar un trato personalizado y repetir fórmulas exactas.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Memoria de fórmulas de color</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Guarda la mezcla exacta (marcas, gramos, volúmenes de oxidante, matices y tiempos de exposición) por fecha y profesional. Repite el resultado sin dudar.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Fotos antes y después privadas</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Almacenamiento seguro y privado de fotos asociadas al servicio para ver la evolución capilar o mostrar trabajos previos.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Alertas médicas y alergias</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Avisos destacados en color rojo antes de comenzar el servicio (sensibilidad a tintes, cuero cabelludo sensible, productos no deseados).</div></details>
-<details class="spec-item"><summary><span style="flex:1">Segmentación automática de cartera</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Etiquetado dinámico de clientas VIP, habituales, nuevas, inactivas y en riesgo de abandono según su frecuencia y ticket medio.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Protección y bloqueo anti-plantón</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Capacidad de restringir reservas online o forzar señal obligatoria para clientas con historial reiterado de no-show.</div></details>
-</div>
-</div>
-
-<!-- 3. EQUIPO, FICHAJE LEGAL & COMISIONES -->
-<div class="hov-card" data-cat="equipo-legal" id="equipo" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--lav-soft);color:var(--lav);display:grid;place-items:center;font-size:20px;flex-shrink:0">👥</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">3. Equipo & Fichaje Legal ET</h2>
-<span style="font-size:12px;color:var(--ink-3)">Control horario obligatorio art.&nbsp;34.9 ET</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Disponible</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Gestión integral de plantilla con registro de jornada legal a prueba de inspecciones y comisiones automáticas.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Fichaje inalterable con sellado de servidor</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Entrada, pausas y salida con marcas de tiempo generadas en servidor. Asientos encadenados criptográficamente para cumplir con el art. 34.9 del Estatuto de los Trabajadores sin necesidad de otra app.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Doble conformidad en rectificaciones</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Si se olvida un fichaje, se documenta el motivo y requiere la aprobación tanto de la empresa como del trabajador, preservando el histórico original.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Exportación oficial en PDF y CSV</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Genera los informes mensuales firmados listos para entregar a la gestoría y presentar ante cualquier inspección de trabajo. Conservación obligatoria de 4 años.</div></details>
-<div class="hov-card" data-cat="agenda-crm" id="reserva-online" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:20px;flex-shrink:0">🌐</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">5. Reserva Online 24/7 (0% Comisión)</h2>
-<span style="font-size:12px;color:var(--ink-3)">Tu propio portal sin intermediarios</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Disponible</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Tus clientas reservan solas a cualquier hora con tu marca y tú mantienes el 100% de los ingresos de tus citas.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Portal web propio con tu marca</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Enlace directo para tu biografía de Instagram, web o WhatsApp con catálogo, precios y selección de profesional.</div></details>
-<details class="spec-item"><summary><span style="flex:1">0% de comisión por reserva</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">A diferencia de los marketplaces, que cobran por cada cliente nuevo que te traen, en Mecha no pagas ninguna comisión por reserva.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Cobro de fianza/señal con Stripe</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Pide una señal (fija o porcentual) en servicios largos para comprometer la cita y reducir los plantones hasta en un 93%.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Código QR para salón y escaparate</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Generador de QR para colocar en espejos o mostrador y permitir a las clientas agendar su próxima visita antes de irse.</div></details>
-</div>
-</div>
-
-<!-- 6. CHISPA IA (WHATSAPP & VOZ) -->
-<div class="hov-card" data-cat="ia-whatsapp" id="chispa-ia" style="border:1px solid rgba(15,155,108,.4);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:20px;flex-shrink:0">🤖</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">6. Chispa: Asistente IA WhatsApp & Voz</h2>
-<span style="font-size:12px;color:var(--ink-3)">Atención continua 24/7 sin esfuerzo</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Addon Opcional</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">La IA especializada que atiende WhatsApp, coge llamadas telefónicas y agenda citas leyendo tu calendario en tiempo real.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Agente de WhatsApp 24/7</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Responde a clientas fuera de horario, ofrece huecos reales disponibles, confirma citas, resuelve dudas de precios y cobra la señal.</div></details>
-<details class="spec-item"><summary><span style="flex:1">IA de voz telefónica</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Atiende las llamadas que entran al salón mientras estás cortando el pelo. Conversa con naturalidad, toma nota y bloquea la cita en la agenda.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Briefing matinal de jornada</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Cada mañana te presenta un resumen con las clientas VIP del día, posibles huecos a rellenar y alertas de stock o citas sin confirmar.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Escaneo proactivo cada 15 minutos</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Vigila retrasos, clientas que no vuelven desde hace 45 días o señales pendientes y te sugiere la mejor acción en un toque.</div></details>
-</div>
-</div>
-
-<!-- 7. INVENTARIO & CATÁLOGO -->
-<div class="hov-card" data-cat="caja-verifactu" id="inventario-y-catalogo" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;flex-shrink:0">📦</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">7. Inventario & Catálogo Dinámico</h2>
-<span style="font-size:12px;color:var(--ink-3)">Control de producto y consumos</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Disponible</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Gestión de stock de tinte, champús y productos de reventa con alertas automáticas de reposición.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Alertas de stock mínimo</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Notificación automática cuando un producto baja del umbral de seguridad para pedir al proveedor a tiempo.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Complementos y add-ons</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Configuración de tratamientos extra (mascarilla, ampolla, matiz) que incrementan precio y duración de la cita de forma automática.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Precios y duraciones por estilista</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Adapta el precio y el tiempo de cada servicio según la categoría del profesional (Junior, Senior, Director).</div></details>
-</div>
-</div>
-
-<!-- 8. INFORMES & RENTABILIDAD -->
-<div class="hov-card" data-cat="caja-verifactu" id="informes" style="border:1px solid var(--line-2);border-radius:22px;background:var(--card);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;flex-shrink:0">📈</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">8. Informes & Rentabilidad Real</h2>
-<span style="font-size:12px;color:var(--ink-3)">Cifras claras para tomar decisiones</span>
-</div>
-<span class="spec-tag ok" style="margin-left:auto">Disponible</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Analítica de facturación, ocupación y márgenes con explicaciones en lenguaje claro.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Métricas de ocupación y reposos</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Porcentaje de tiempo productivo por sillón y cálculo del dinero recuperado aprovechando los reposos de color.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Rentabilidad por servicio y miembro</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Conoce qué tratamientos generan más margen neto y quién del equipo está alcanzando sus objetivos.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Exportación en PDF y CSV</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Descarga todos los balances y listados con un clic para análisis detallado o envío a la asesoría.</div></details>
-</div>
-</div>
-
-<!-- 9. CALCULADORA DE COMISIONES -->
-<div class="hov-card" data-cat="herramientas" id="calculadora-comisiones" style="border:1px solid var(--line-2);border-radius:22px;background:linear-gradient(160deg,var(--lav-soft),var(--card) 60%);padding:26px;box-shadow:var(--shadow-s)">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-<span style="width:42px;height:42px;border-radius:12px;background:var(--lav);color:#fff;display:grid;place-items:center;font-size:20px;flex-shrink:0;box-shadow:0 6px 14px rgba(15,118,110,.35)">🧮</span>
-<div>
-<h2 style="font-family:var(--display);font-size:19px;font-weight:800;margin:0">9. Calculadora de Comisiones</h2>
-<span style="font-size:12px;color:var(--ink-3)">Para barberías y peluquerías</span>
-</div>
-<span class="spec-tag free" style="margin-left:auto">Herramienta Gratis</span>
-</div>
-<p style="font-size:14px;color:var(--ink-2);margin:0 0 16px">Simulador legal para calcular sueldos fijos, comisiones sin IVA, cuota patronal 2026 y comparativa de alquiler de sillón.</p>
-<div class="spec-acc">
-<details class="spec-item"><summary><span style="flex:1">Cuota patronal real de empresa (32,15%)</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Calcula el coste real con contingencias comunes (23,60%), desempleo (5,50%), accidentes de peluquería (1,50%), FOGASA, formación y MEI 2026.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Alerta de Salario Mínimo (SMI 2026)</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Verifica si el salario fijado o comisionado respeta el SMI legal de 1.221 €/mes en 14 pagas según el RD 126/2026.</div></details>
-<details class="spec-item"><summary><span style="flex:1">Comparativa con Alquiler de Sillón</span><svg class="si-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></summary><div class="si-body">Compara numéricamente cuánto ganas con un empleado a comisión vs. cobrar una renta fija mensual a un autónomo.</div></details>
-</div>
-<div style="margin-top:16px">
-<a href="/calculadora-comisiones.html" class="btn-grad" style="padding:11px 18px;border-radius:11px;font-weight:700;font-size:13.5px;width:100%">Abrir Calculadora de Comisiones →</a>
-</div>
-</div>
-
-</div>
-</section>
-
-<!-- ═══════════ CTA FINAL ═══════════ -->
-<section class="sec-dark" style="padding:clamp(48px,6vw,88px) 26px;position:relative;overflow:hidden">
-<div style="position:relative;max-width:980px;margin:0 auto;text-align:center">
-<span class="badge-free" style="margin-bottom:14px">Prueba Sin Riesgo</span>
-<h2 style="font-family:var(--display);font-size:clamp(30px,4vw,50px);font-weight:700;letter-spacing:-.03em;margin:0 0 14px;color:#fff">
-Pruébalo todo en tu salón <span class="fx-title-accent" style="font-family:var(--serif);font-style:italic;font-weight:400">1 mes completamente gratis</span>
-</h2>
-<p style="font-size:17px;color:rgba(255,255,255,.85);max-width:640px;margin:0 auto 28px">
-Sin tarjeta de crédito, sin permanencia y con la migración de tu software anterior incluida gratis.
-</p>
-<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px">
-<a href="/index.html#contacto" class="btn-grad" style="padding:16px 30px;border-radius:13px;font-weight:700;font-size:16px">
-🎁 Empezar 1 mes gratis
-</a>
-<a href="/demo.html" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:600;font-size:16px" onmouseover="this.style.background='rgba(255,255,255,.14)'" onmouseout="this.style.background='rgba(255,255,255,.08)'">
-▶ Ver la demo guiada (3 recorridos, 55 pasos)
-</a>
-<a href="https://wa.me/34690792975?text=Hola,%20quiero%20informacion%20sobre%20las%20especificaciones%20de%20Mecha" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border-radius:13px;background:rgba(37,211,102,.16);border:1px solid rgba(37,211,102,.45);color:#25d366;font-weight:700;font-size:16px" onmouseover="this.style.background='rgba(37,211,102,.25)'" onmouseout="this.style.background='rgba(37,211,102,.16)'">
-💬 Dudas por WhatsApp
-</a>
-</div>
-</div>
-</section>
-
-<!-- ═══════════ FOOTER ═══════════ -->
-<footer class="sec-dark-footer" style="padding:44px 26px 36px">
-<div style="max-width:1080px;margin:0 auto">
-<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;font-size:13.5px">
-<span style="font-family:var(--display);font-weight:800;font-size:20px;color:#ffffff">Mecha<span style="color:var(--accent)">.</span></span>
-<div style="display:flex;flex-wrap:wrap;gap:18px">
-<a href="/index.html" style="color:rgba(255,255,255,.85)">Inicio</a>
-<a href="/demo.html" style="color:rgba(255,255,255,.85)">Probar software</a>
-<a href="/especificaciones.html" style="color:rgba(255,255,255,.85)">Especificaciones</a>
-<a href="/calculadora-comisiones.html" style="color:rgba(255,255,255,.85)">Calculadora comisiones</a>
-<a href="/salones.html" style="color:rgba(255,255,255,.85)">Directorio de salones</a>
-<a href="https://wa.me/34690792975" target="_blank" rel="noopener" style="color:rgba(255,255,255,.85)">WhatsApp (+34 690 79 29 75)</a>
-<a href="/privacidad.html" style="color:rgba(255,255,255,.85)">Privacidad</a>
-<a href="/terminos.html" style="color:rgba(255,255,255,.85)">Términos</a>
-</div>
-<span style="color:rgba(255,255,255,.65)">© 2026 Mecha OS · Novanoid AI</span>
-</div>
-</div>
-</footer>
-
+<body class="tono-blanco">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="barra clara">
+  <nav class="barra-dentro" aria-label="Principal">
+    <a class="barra-marca" href="/" aria-label="Mecha, inicio">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z"/></svg>
+      <span>Mecha</span>
+    </a>
+    <div class="barra-final">
+      <a class="barra-sesion" href="/#precios">Precios</a>
+      <a class="boton boton-pequeno" href="/acceso.html#signup">Empezar gratis</a>
+    </div>
+  </nav>
+</header>
+<main id="contenido">
+  <div class="contenedor-medio">
+    <header class="cabecera-pagina">
+      <h1>Todas las funciones.</h1>
+      <p>Lo que no lleva marca va en los dos planes. Lo que dice Estudio, solo en ese.</p>
+    </header>
+    <div class="grupos">
+      <section class="grupo" id="agenda" aria-labelledby="g-agenda">
+        <h2 id="g-agenda">Agenda</h2>
+        <ul>
+          <li><div><h3>Día, semana y mes</h3><p>Una columna por profesional. Arrastras para mover y estiras para cambiar la duración.</p></div></li>
+          <li><div><h3>Fases de cada servicio</h3><p>Aplicar, reposo y acabado. El reposo queda libre para otra cita, y el portal también lo ofrece.</p></div></li>
+          <li><div><h3>Servicios encadenados</h3><p>Color con una y corte con otra, en la misma visita y sin solapes.</p></div></li>
+          <li><div><h3>Duración por profesional</h3><p>Lo que tarda de verdad cada una en cada servicio.</p></div></li>
+          <li><div><h3>Grupos</h3><p>Una boda o un grupo como una sola reserva.</p></div></li>
+          <li><div><h3>Cola del día</h3><p>Quién ha llegado y quién va después, de un vistazo.</p></div></li>
+          <li><div><h3>Lista de espera</h3><p>Clientas esperando hueco. Si se libera uno, te propone a quién avisar.</p></div><span>Estudio</span></li>
+        </ul>
+      </section>
+      <section class="grupo" id="clientas" aria-labelledby="g-clientas">
+        <h2 id="g-clientas">Clientas</h2>
+        <ul>
+          <li><div><h3>Ficha completa</h3><p>Datos, historial, cuánto gasta, cada cuánto viene y si avisa o falla.</p></div></li>
+          <li><div><h3>Fórmulas de color</h3><p>Marca, gramos, oxidante y tiempos, por fecha y profesional. La fórmula se queda en el salón.</p></div></li>
+          <li><div><h3>Fotos antes y después</h3><p>En almacenamiento privado, en la ficha de cada clienta.</p></div></li>
+          <li><div><h3>Alergias</h3><p>Avisos visibles antes de empezar el servicio.</p></div></li>
+          <li><div><h3>Segmentos</h3><p>VIP, habituales, nuevas e inactivas, según su frecuencia y su gasto.</p></div></li>
+          <li><div><h3>Bloqueo por plantones</h3><p>Restringe las reservas online a quien ya ha fallado.</p></div></li>
+        </ul>
+      </section>
+      <section class="grupo" id="reservas" aria-labelledby="g-reservas">
+        <h2 id="g-reservas">Reservas</h2>
+        <ul>
+          <li><div><h3>Portal propio</h3><p>Tu logo y tu color, con catálogo, precios y profesional. Sin comisión por reserva.</p></div></li>
+          <li><div><h3>Enlace y QR</h3><p>Para Instagram, WhatsApp, el espejo o el escaparate.</p></div></li>
+          <li><div><h3>Recordatorios por WhatsApp</h3><p>Automáticos, antes de cada cita.</p></div></li>
+          <li><div><h3>Directorio de salones</h3><p>Tu ficha pública en el directorio de Mecha.</p></div></li>
+          <li><div><h3>Señal</h3><p>Por Stripe, fija o en porcentaje. Si no se paga en 15 minutos, el hueco se libera solo.</p></div><span>Estudio</span></li>
+          <li><div><h3>Reseñas</h3><p>Petición automática después de la cita, y tu respuesta.</p></div><span>Estudio</span></li>
+        </ul>
+      </section>
+      <section class="grupo" id="recepcionista" aria-labelledby="g-recepcionista">
+        <h2 id="g-recepcionista">Recepcionista</h2>
+        <ul>
+          <li><div><h3>Por WhatsApp</h3><p>Contesta a cualquier hora, ofrece huecos reales, da y mueve citas, dice precios y pide la señal.</p></div><span>Aparte, 19 €/mes</span></li>
+          <li><div><h3>Por teléfono</h3><p>Coge la llamada y da cita hablando.</p></div><span>Aparte, 29 €/mes</span></li>
+          <li><div><h3>Las dos juntas</h3><p>WhatsApp y teléfono.</p></div><span>Aparte, 39 €/mes</span></li>
+        </ul>
+      </section>
+      <section class="grupo" id="caja" aria-labelledby="g-caja">
+        <h2 id="g-caja">Caja</h2>
+        <ul>
+          <li><div><h3>Cobros</h3><p>Efectivo, tarjeta, Bizum o bono, con propina y pago partido.</p></div></li>
+          <li><div><h3>Arqueo</h3><p>Lo cobrado por medio de pago, al cerrar el día.</p></div></li>
+          <li><div><h3>Libro de tickets</h3><p>Encadenado con SHA-256 y numeración correlativa, según el RD 1007/2023. Los tickets no se borran: se rectifican. El envío a la AEAT y el QR de cotejo están en desarrollo.</p></div></li>
+          <li><div><h3>Bonos y tarjetas regalo</h3><p>Venta y consumo desde la ficha de la clienta.</p></div></li>
+          <li><div><h3>Gastos</h3><p>Lo que sale del salón, junto a lo que entra.</p></div></li>
+          <li><div><h3>Presupuestos</h3><p>Con enlace público, y se convierten en cita o cobro.</p></div><span>Estudio</span></li>
+        </ul>
+      </section>
+      <section class="grupo" id="equipo" aria-labelledby="g-equipo">
+        <h2 id="g-equipo">Equipo</h2>
+        <ul>
+          <li><div><h3>Fichaje</h3><p>Entradas, pausas y salidas con hora del servidor. Registro de jornada del art. 34.9 ET, en PDF y CSV.</p></div></li>
+          <li><div><h3>Correcciones con doble conformidad</h3><p>Empresa y trabajador, sin perder el registro original.</p></div></li>
+          <li><div><h3>Comisiones y objetivos</h3><p>Sobre lo facturado, y cada uno ve las suyas.</p></div></li>
+          <li><div><h3>Accesos por rol</h3><p>Propietario, dirección, recepción y profesional. Cada uno con su cuenta, o la tableta común con PIN.</p></div></li>
+          <li><div><h3>Hasta 15 profesionales</h3><p>Incluidos en los dos planes.</p></div></li>
+        </ul>
+      </section>
+      <section class="grupo" id="stock" aria-labelledby="g-stock">
+        <h2 id="g-stock">Stock</h2>
+        <ul>
+          <li><div><h3>Inventario</h3><p>Tinte en gramos y producto de reventa, con aviso de mínimo.</p></div><span>Estudio</span></li>
+        </ul>
+      </section>
+      <section class="grupo" id="campanas" aria-labelledby="g-campanas">
+        <h2 id="g-campanas">Campañas</h2>
+        <ul>
+          <li><div><h3>Campañas por WhatsApp</h3><p>A clientas que llevan tiempo sin venir, por segmento.</p></div><span>Estudio</span></li>
+          <li><div><h3>Cumpleaños y fidelización</h3><p>Automáticos, por niveles.</p></div><span>Estudio</span></li>
+        </ul>
+      </section>
+      <section class="grupo" id="informes" aria-labelledby="g-informes">
+        <h2 id="g-informes">Informes</h2>
+        <ul>
+          <li><div><h3>Lectura del negocio</h3><p>Ingresos por profesional y servicio, ocupación, plantones y reposos aprovechados.</p></div></li>
+          <li><div><h3>Exportación</h3><p>En PDF y CSV, para tu gestoría.</p></div></li>
+        </ul>
+      </section>
+    </div>
+    <div class="funciones-cierre">
+      <p class="titular-medio">Pruébalo todo 30 días.</p>
+      <div class="acciones">
+        <a class="boton" href="/acceso.html#signup">Empezar 30 días gratis</a>
+        <a class="enlace-mas" href="/#precios">Ver precios</a>
+      </div>
+      <p class="nota">Sin tarjeta y sin permanencia. También tienes gratis la <a href="/calculadora-comisiones.html">calculadora de comisiones</a> y la <a href="/calculadora-ahorro-comisiones.html">calculadora de ahorro</a>.</p>
+    </div>
+  </div>
 </main>
-
-<script>
-function updateThemeIcons(){
-  var isDark = document.body.getAttribute('data-theme') === 'dark';
-  document.querySelectorAll('.theme-toggle-btn').forEach(function(btn){
-    btn.innerHTML = isDark
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="#ffcf4a" stroke-width="2" style="width:17px;height:17px"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-    btn.title = isDark ? 'Modo Oscuro activo (clic para modo Claro)' : 'Modo Claro activo (clic para modo Oscuro)';
-  });
-}
-
-function toggleTema(){
-  var b=document.body;
-  if(b.getAttribute('data-theme')==='dark'){
-    b.removeAttribute('data-theme');
-    try{localStorage.setItem('mecha_theme','light');}catch(e){}
-  } else {
-    b.setAttribute('data-theme','dark');
-    try{localStorage.setItem('mecha_theme','dark');}catch(e){}
-  }
-  updateThemeIcons();
-}
-
-try{
-  if(localStorage.getItem('mecha_theme')==='dark'||(!localStorage.getItem('mecha_theme')&&window.matchMedia('(prefers-color-scheme: dark)').matches)){
-    document.body.setAttribute('data-theme','dark');
-  }
-}catch(e){}
-updateThemeIcons();
-
-/* Menu movil: panel lateral deslizante (hamburguesa <-> X). */
-(function(){
-  var toggle = document.getElementById('mnavToggle');
-  var panel  = document.getElementById('mnavPanel');
-  var scrim  = document.getElementById('mnavScrim');
-  if(!toggle || !panel || !scrim) return;
-  function openMenu(){
-    document.body.classList.add('mnav-open');
-    toggle.setAttribute('aria-expanded','true');
-    toggle.setAttribute('aria-label','Cerrar menú');
-  }
-  function closeMenu(){
-    document.body.classList.remove('mnav-open');
-    toggle.setAttribute('aria-expanded','false');
-    toggle.setAttribute('aria-label','Abrir menú');
-  }
-  toggle.addEventListener('click', function(){
-    document.body.classList.contains('mnav-open') ? closeMenu() : openMenu();
-  });
-  scrim.addEventListener('click', closeMenu);
-  panel.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeMenu); });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && document.body.classList.contains('mnav-open')) closeMenu();
-  });
-  window.addEventListener('resize', function(){ if(window.innerWidth > 980) closeMenu(); });
-})();
-
-// Cursor spotlight
-var glow=document.getElementById('cursorGlow');
-if(glow&&window.matchMedia('(pointer:fine)').matches){
-  window.addEventListener('pointermove',function(e){
-    glow.style.left=e.clientX+'px';
-    glow.style.top=e.clientY+'px';
-  },{passive:true});
-}
-
-// Expand / Collapse details
-function toggleAllDetails(open){
-  var details=document.querySelectorAll('#specsGrid details');
-  details.forEach(function(d){
-    d.open=open;
-  });
-}
-
-// Filter Specs
-function filterSpecs(cat, btn){
-  var buttons=document.querySelectorAll('.spec-filter-btn');
-  buttons.forEach(function(b){b.classList.remove('active');});
-  if(btn) btn.classList.add('active');
-
-  var cards=document.querySelectorAll('#specsGrid > div');
-  cards.forEach(function(card){
-    if(cat==='all'||card.getAttribute('data-cat')===cat){
-      card.style.display='flex';
-    } else {
-      card.style.display='none';
-    }
-  });
-}
-</script>
+<footer class="pie">
+  <div class="pie-dentro">
+    <div class="pie-final">
+      <span>© 2026 Mecha · Novanoid AI</span>
+      <span><a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a> · <a href="/cookies.html">Cookies</a></span>
+    </div>
+  </div>
+</footer>
+<script src="assets/web.js" defer></script>
+<script src="assets/cookies.js" defer></script>
 </body>
 </html>
