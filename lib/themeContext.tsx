@@ -1,8 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useColorScheme } from 'react-native';
-
-type ThemeMode = 'system' | 'light' | 'dark';
+import { Platform, useColorScheme } from 'react-native';
+import { aplicarTema, CLAVE_TEMA, esModoTema, esOscuro, guardarTema, leerTema, TEMA_DEFECTO, type ThemeMode } from './tema';
 
 interface ThemeCtx {
   mode: ThemeMode;
@@ -10,24 +9,41 @@ interface ThemeCtx {
   setMode: (m: ThemeMode) => void;
 }
 
-const Ctx = createContext<ThemeCtx>({ mode: 'light', isDark: false, setMode: () => {} });
+const WEB = Platform.OS === 'web';
+
+const Ctx = createContext<ThemeCtx>({ mode: TEMA_DEFECTO, isDark: false, setMode: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [mode, setModeState] = useState<ThemeMode>('light');
-  const [ready, setReady] = useState(false);
+  // En web la lectura es sincrona: la app monta ya con su tema, sin un primer render en claro.
+  const [mode, setModeState] = useState<ThemeMode>(WEB ? leerTema : TEMA_DEFECTO);
+  const [ready, setReady] = useState(WEB);
 
   useEffect(() => {
+    if (WEB) return;
     AsyncStorage.getItem('@hairy:theme')
-      .then(v => { if (v === 'light' || v === 'dark' || v === 'system') setModeState(v); })
+      .then(v => { if (esModoTema(v)) setModeState(v); })
       .finally(() => setReady(true));
   }, []);
 
-  const isDark = mode === 'system' ? system === 'dark' : mode === 'dark';
+  const isDark = esOscuro(mode, system);
+
+  useEffect(() => {
+    if (WEB) aplicarTema(isDark);
+  }, [isDark]);
+
+  // Otra pestana de la misma app ha cambiado el tema.
+  useEffect(() => {
+    if (!WEB || typeof window === 'undefined') return undefined;
+    const alCambiar = (e: StorageEvent) => { if (e.key === CLAVE_TEMA) setModeState(leerTema()); };
+    window.addEventListener('storage', alCambiar);
+    return () => window.removeEventListener('storage', alCambiar);
+  }, []);
 
   function setMode(m: ThemeMode) {
     setModeState(m);
-    AsyncStorage.setItem('@hairy:theme', m).catch(() => {});
+    if (WEB) guardarTema(m);
+    else AsyncStorage.setItem('@hairy:theme', m).catch(() => {});
   }
 
   if (!ready) return null;

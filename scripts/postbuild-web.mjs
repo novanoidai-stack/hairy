@@ -59,8 +59,15 @@ if (html.includes('mecha-splash')) {
   process.exit(0);
 }
 
+// El tema se pone antes de pintar nada, y por eso va en linea: como fichero aparte seria un viaje
+// mas por la red antes del primer pixel, y con el bundle seria un destello blanco de varios segundos
+// en cada recarga. /app tiene 'unsafe-inline' en su CSP (ver vercel.json); las paginas publicas no
+// llevan este script. Misma logica que lib/tema.ts: scripts/vigilantes/tema.test.mjs lo comprueba.
+const SCRIPT_TEMA = `(function(){try{var m=localStorage.getItem('mecha:tema');if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-tema','oscuro');document.querySelector('meta[name="theme-color"]').setAttribute('content','#000000')}}catch(e){}})()`;
+
 const headInject = `
     <meta name="theme-color" content="#FFFFFF" />
+    <script>${SCRIPT_TEMA}</script>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="preconnect" href="https://vtrggiogjrhqtwbhbgia.supabase.co" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -88,6 +95,10 @@ const headInject = `
       .mecha-splash-hint { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; color: #6E6E73; }
       @keyframes mecha-splash-gira { to { transform: rotate(1turn); } }
       @media (prefers-reduced-motion: reduce) { .mecha-splash-spinner { animation-duration: 2.4s; } }
+      html[data-tema="oscuro"], html[data-tema="oscuro"] body, html[data-tema="oscuro"] #root, html[data-tema="oscuro"] .mecha-splash { background: #000; color-scheme: dark; }
+      html[data-tema="oscuro"] .mecha-splash-mark { fill: #F5F5F7; }
+      html[data-tema="oscuro"] .mecha-splash-spinner { border-color: rgba(255,255,255,0.18); border-top-color: #F5F5F7; }
+      html[data-tema="oscuro"] .mecha-splash-hint { color: #86868B; }
     </style>
 `;
 

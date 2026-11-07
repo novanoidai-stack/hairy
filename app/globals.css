@@ -1,41 +1,34 @@
-/* Global CSS Variables from DESIGN_TOKENS — Mecha (tema claro cálido) */
+/* Las variables --color-* son las primeras que tuvo la app. Quedan como alias de las del lenguaje
+   (al final de este fichero) para que el tema las arrastre. */
 :root {
   /* Backgrounds */
-  --color-bg: #FFFFFF;
-  --color-bg-panel: #FFFFFF;
-  --color-bg-card: #ffffff;
-  --color-bg-card-hi: #F5F5F7;
+  --color-bg: var(--m-fondo);
+  --color-bg-panel: var(--m-panel);
+  --color-bg-card: var(--m-tarjeta);
+  --color-bg-card-hi: var(--m-tarjeta-hi);
 
   /* Borders */
-  --color-border: rgba(0,0,0, 0.08);
-  --color-border-hi: rgba(0,0,0, 0.14);
+  --color-border: var(--m-linea);
+  --color-border-hi: var(--m-linea-2);
 
   /* Text */
-  --color-text: #1D1D1F;
-  --color-text-secondary: #6E6E73;
-  --color-text-tertiary: #86868B;
-  --color-text-muted: #C7C7CC;
+  --color-text: var(--m-tinta);
+  --color-text-secondary: var(--m-tinta-2);
+  --color-text-tertiary: var(--m-tinta-3);
+  --color-text-muted: var(--m-tinta-4);
 
   /* Primary (Fuego Mecha) */
-  --color-primary: #D83A00;
-  --color-primary-hi: #B53000;
-  --color-primary-soft: rgba(216,58,0, 0.12);
-  --color-primary-glow: rgba(216,58,0, 0.30);
+  --color-primary: var(--m-acento);
+  --color-primary-hi: var(--m-acento-hondo);
+  --color-primary-soft: var(--m-acento-suave);
 
   /* Status */
-  --color-success: #1E7F4F;
-  --color-success-soft: rgba(30,127,79, 0.14);
-  --color-warning: #B25000;
-  --color-warning-soft: rgba(178,80,0, 0.16);
-  --color-danger: #D70015;
-  --color-danger-soft: rgba(215,0,21, 0.14);
-
-  /* Additional */
-  --color-violet: #B53000;
-  --color-violet-soft: rgba(181,48,0, 0.14);
-  --color-cyan: #0891b2;
-  --color-cyan-soft: rgba(8, 145, 178, 0.14);
-  --color-rose: #e11d6b;
+  --color-success: var(--m-bien);
+  --color-success-soft: var(--m-bien-suave);
+  --color-warning: var(--m-aviso);
+  --color-warning-soft: var(--m-aviso-suave);
+  --color-danger: var(--m-error);
+  --color-danger-soft: var(--m-error-suave);
 }
 
 /* Input and form elements */
@@ -111,11 +104,11 @@ body, html {
 .glass-panel {
   /* Casi solido crema (antes 0.65 + blur40 se veia lavado sobre el contenido).
      Mantiene un leve blur para separar del fondo sin sacrificar legibilidad. */
-  background: rgba(255, 253, 251, 0.94);
+  background: var(--m-panel);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0,0,0, 0.08);
-  box-shadow: 0 8px 28px rgba(0,0,0, 0.08);
+  border: 1px solid var(--m-linea);
+  box-shadow: var(--m-flota);
 }
 
 .magic-border {
@@ -162,27 +155,165 @@ body, html {
 /* Resaltado del buscador de Configuracion (CSS Custom Highlight API).
    Subraya en acento fuego la palabra buscada dentro del contenido. */
 ::highlight(cfg-busqueda) {
-  background-color: rgba(216,58,0, 0.16);
-  color: #B53000;
+  background-color: rgb(var(--m-acento-rgb) / .16);
+  color: var(--m-acento-hondo);
   text-decoration: underline;
-  text-decoration-color: #D83A00;
+  text-decoration-color: var(--m-acento);
   text-underline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------------------
    Lenguaje de Mecha: docs/fase-b/LENGUAJE.md
    --------------------------------------------------------------------------- */
+/* Tokens del lenguaje. Cada pantalla pinta con ellos: la tabla de color de LENGUAJE.md, mas los
+   pasos que esa tabla no nombra y que hacen falta para que el oscuro funcione.
+
+   Los -rgb son los canales del mismo color, para escribir rgb(var(--x-rgb) / .12). lib/designTokens
+   los usa en alfa(). --m-contra-rgb es el negro puro en claro y el blanco en oscuro: lo que hasta
+   ahora era rgba(0, 0, 0, .xx) en rayas, velos de hover y filos. */
 :root {
   --m-fondo: #fff;
+  --m-fondo-rgb: 255 255 255;
   --m-superficie: #f5f5f7;
+  --m-superficie-2: #ececf0;   /* hover de lo que ya es superficie */
+  --m-elevado: #fff;           /* la pastilla elegida dentro de un control gris */
+  --m-panel: #fff;             /* barras, paneles y lo que flota */
+  --m-tarjeta: #fff;           /* objetos con borde en estilos en linea */
+  --m-tarjeta-hi: #f5f5f7;     /* su hover y lo que va dentro */
   --m-tinta: #1d1d1f;
+  --m-tinta-rgb: 29 29 31;
   --m-tinta-2: #6e6e73;
+  --m-tinta-2-rgb: 110 110 115;
   --m-tinta-3: #86868b;
+  --m-tinta-4: #c7c7cc;        /* deshabilitado y flechas */
   --m-linea: rgba(0, 0, 0, .08);
+  --m-linea-2: rgba(0, 0, 0, .14);
+  --m-linea-3: rgba(0, 0, 0, .22);
+  --m-contra-rgb: 0 0 0;
   --m-acento: #d83a00;
+  --m-acento-rgb: 216 58 0;
   --m-acento-encima: #c23400;
+  --m-acento-hondo: #b53000;   /* el acento como texto o icono */
+  --m-acento-suave: rgba(216, 58, 0, .12);
+  --m-sobre-acento: #fff;
+  --m-sobre-tinta: #fff;
+  --m-sobre-estado: #fff;
+  --m-bien: #1e7f4f;
+  --m-bien-rgb: 30 127 79;
+  --m-bien-suave: rgba(30, 127, 79, .14);
+  --m-aviso: #b25000;
+  --m-aviso-rgb: 178 80 0;
+  --m-aviso-suave: rgba(178, 80, 0, .16);
+  --m-error: #d70015;
+  --m-error-rgb: 215 0 21;
+  --m-error-suave: rgba(215, 0, 21, .14);
+  /* Colores de categoria de servicio: los elige el salon, no son lenguaje. */
+  --m-cian: #0891b2;
+  --m-cian-rgb: 8 145 178;
+  --m-cian-suave: rgba(8, 145, 178, .14);
+  --m-rosa: #e11d6b;
+  --m-rosa-rgb: 225 29 107;
+  --m-indigo: #4f46e5;
+  --m-indigo-rgb: 79 70 229;
+  --m-purpura: #8b5cf6;
+  --m-purpura-rgb: 139 92 246;
+  --m-turquesa: #0d9488;
+  --m-turquesa-rgb: 13 148 136;
+  --m-pizarra: #64748b;
+  --m-pizarra-rgb: 100 116 139;
   --m-curva: cubic-bezier(.28, .11, .32, 1);
   --m-flota: 0 8px 30px rgba(0, 0, 0, .12);
+  --m-velo: rgba(0, 0, 0, .28);
+  --m-velo-fuerte: rgba(0, 0, 0, .45);
+  --m-velo-tapa: rgba(20, 16, 13, .94);   /* tapa la app entera: la prueba ha caducado */
+  /* Las sombras no se ven sobre negro: en oscuro lo que flota se separa por el fondo y un filo. */
+  --m-filo-flota: 0 0 0 0 transparent;
+  --m-sombra-boton: 0 1px 2px rgba(0, 0, 0, .1);
+  --m-pista: #d2d2d7;          /* interruptor apagado y agarre de una hoja */
+  --m-pista-2: #e3e3e8;        /* el mismo, un punto mas suave */
+}
+
+/* Modo oscuro. La tabla de LENGUAJE.md, mas tres pasos de gris por encima de la superficie: sobre
+   negro hace falta mas escalera que sobre blanco para que algo se despegue.
+
+   Dentro de @media screen a proposito: lo que se imprime sale siempre en claro. */
+@media screen {
+  :root[data-tema="oscuro"] {
+    color-scheme: dark;
+    --m-fondo: #000;
+    --m-fondo-rgb: 0 0 0;
+    --m-superficie: #161617;
+    --m-superficie-2: #2c2c2e;
+    --m-elevado: #3a3a3c;
+    --m-panel: #161617;
+    --m-tarjeta: #161617;
+    --m-tarjeta-hi: #2c2c2e;
+    --m-tinta: #f5f5f7;
+    --m-tinta-rgb: 245 245 247;
+    --m-tinta-2: #86868b;
+    --m-tinta-2-rgb: 134 134 139;
+    --m-tinta-3: #6e6e73;
+    --m-tinta-4: #48484a;
+    --m-linea: rgba(255, 255, 255, .14);
+    --m-linea-2: rgba(255, 255, 255, .22);
+    --m-linea-3: rgba(255, 255, 255, .32);
+    --m-contra-rgb: 255 255 255;
+    --m-acento: #ff6a2b;
+    --m-acento-rgb: 255 106 43;
+    --m-acento-encima: #ff8049;
+    --m-acento-hondo: #ff6a2b;
+    --m-acento-suave: rgba(255, 106, 43, .18);
+    --m-sobre-acento: #000;
+    --m-sobre-tinta: #000;
+    --m-sobre-estado: #000;
+    --m-bien: #30d158;
+    --m-bien-rgb: 48 209 88;
+    --m-bien-suave: rgba(48, 209, 88, .18);
+    --m-aviso: #ff9f0a;
+    --m-aviso-rgb: 255 159 10;
+    --m-aviso-suave: rgba(255, 159, 10, .18);
+    --m-error: #ff453a;
+    --m-error-rgb: 255 69 58;
+    --m-error-suave: rgba(255, 69, 58, .18);
+    --m-cian: #22b8d6;
+    --m-cian-rgb: 34 184 214;
+    --m-cian-suave: rgba(34, 184, 214, .18);
+    --m-rosa: #f0528f;
+    --m-rosa-rgb: 240 82 143;
+    --m-indigo: #8a84f0;
+    --m-indigo-rgb: 138 132 240;
+    --m-purpura: #a98bfa;
+    --m-purpura-rgb: 169 139 250;
+    --m-turquesa: #2bb8aa;
+    --m-turquesa-rgb: 43 184 170;
+    --m-pizarra: #94a3b8;
+    --m-pizarra-rgb: 148 163 184;
+    --m-flota: 0 12px 40px rgba(0, 0, 0, .7);
+    --m-velo: rgba(0, 0, 0, .6);
+    --m-velo-fuerte: rgba(0, 0, 0, .72);
+    --m-velo-tapa: rgba(0, 0, 0, .9);
+    --m-filo-flota: 0 0 0 1px rgba(255, 255, 255, .14);
+    --m-sombra-boton: 0 0 0 .5px rgba(255, 255, 255, .1);
+    --m-pista: #48484a;
+    --m-pista-2: #48484a;
+  }
+
+  /* Lo que flota sube un peldano entero. Se reasignan los tokens y no cada regla: dentro de un menu
+     u hoja, «fondo» es el del panel y «superficie» el gris que va encima, y las tintas suben con
+     ellos para que el texto secundario siga pasando AA sobre ese gris. */
+  :root[data-tema="oscuro"] :is(
+    .m-menu, .ag-flotante, .ag-hoja, .ag-dialogo, .ag-navegador,
+    .n-hoja, .n-dialogo, .ci-panel, .ci-hoja, .ci-menu, .ci-compositor,
+    .m-bp, .a-hoja, .aj-panel, .j-gate-aviso, .j-gate-tarjeta, .i-panel, .i-ma
+  ) {
+    --m-fondo: #161617;
+    --m-fondo-rgb: 22 22 23;
+    --m-superficie: #2c2c2e;
+    --m-superficie-2: #3a3a3c;
+    --m-elevado: #48484a;
+    --m-tinta-2: #a1a1a6;
+    --m-tinta-3: #8e8e93;
+  }
 }
 
 :focus-visible { outline: 2px solid var(--m-acento); outline-offset: 2px; }
@@ -207,14 +338,18 @@ body, html {
 .m-barra-icono:hover { background: var(--m-superficie) !important; }
 .m-barra-punto { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--m-acento); box-shadow: 0 0 0 2px var(--m-fondo); }
 .m-barra-persona { position: relative; margin-left: 6px; }
-.m-barra-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--m-tinta) !important; color: #fff !important; font-size: 12px !important; font-weight: 600; display: grid; place-items: center; }
-.m-menu { position: absolute; right: 0; top: 40px; width: 240px; padding: 6px; background: var(--m-fondo); border-radius: 14px; box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); display: flex; flex-direction: column; }
+.m-barra-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--m-tinta) !important; color: var(--m-sobre-tinta) !important; font-size: 12px !important; font-weight: 600; display: grid; place-items: center; }
+.m-menu { position: absolute; right: 0; top: 40px; width: 272px; padding: 6px; background: var(--m-fondo); border-radius: 14px; box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); display: flex; flex-direction: column; }
 .m-menu-cabeza { padding: 10px 10px 12px; }
 .m-menu-nombre { font-size: 15px; font-weight: 600; color: var(--m-tinta); }
 .m-menu-detalle { font-size: 13px; color: var(--m-tinta-2); margin-top: 2px; }
 .m-menu button { height: 36px; padding: 0 10px !important; border-radius: 8px; font-size: 15px !important; text-align: left; color: var(--m-tinta) !important; }
 .m-menu button:hover { background: var(--m-superficie) !important; }
 .m-menu hr { width: 100%; height: 1px; border: 0; background: var(--m-linea); margin: 6px 0; }
+.m-menu-tema { display: flex; gap: 1px; margin: 0 4px; padding: 2px; border-radius: 10px; background: var(--m-superficie); }
+.m-menu-tema button { flex: 1; min-width: 0; height: 30px; padding: 0 4px !important; border-radius: 8px; font-size: 13px !important; font-weight: 500; text-align: center; color: var(--m-tinta-2) !important; }
+.m-menu-tema button:hover { background: none !important; color: var(--m-tinta) !important; }
+.m-menu-tema button[aria-checked="true"], .m-menu-tema button[aria-checked="true"]:hover { background: var(--m-elevado) !important; color: var(--m-tinta) !important; font-weight: 600; box-shadow: var(--m-sombra-boton); }
 @media (max-width: 1180px) { .m-barra-busca { width: 170px; } .m-barra-busca kbd { display: none; } }
 
 /* Destino Salon */

@@ -17,7 +17,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
         <BarraGlobal />
         <AvisoCobroFallido />
         <View style={{ flex: 1 }}>
-          <Tabs screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } as any, unmountOnBlur: true, sceneStyle: { backgroundColor: '#FFFFFF' } } as any}>
+          <Tabs screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } as any, unmountOnBlur: true, sceneStyle: { backgroundColor: c.bg } } as any}>
             <Tabs.Screen name="index" />
             <Tabs.Screen name="salon" />
             <Tabs.Screen name="mi-jornada" />
@@ -58,7 +58,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
         unmountOnBlur: true,
         // sceneStyle: fondo solido en el contenedor de escena de bottom-tabs. Sin
         // esto, una pantalla mas corta que el viewport dejaba ver la de detras.
-        sceneStyle: { backgroundColor: '#FFFFFF' },
+        sceneStyle: { backgroundColor: c.bg },
       } as any}
     >
       <Tabs.Screen name="index" />
