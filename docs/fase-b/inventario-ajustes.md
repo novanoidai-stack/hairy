@@ -157,13 +157,13 @@ Columnas de `servicios` salvo que se indique.
 
 | Ajuste | Escribe | Lo lee de verdad | Afecta a | Marca | Destino |
 |---|---|---|---|---|---|
-| Porcentaje base | `comisionBase` | `calcular_comisiones_periodo` | Equipo | VIVO. Defecto corregido a 15 | Equipo › Comisiones |
+| Porcentaje base | `comisionBase` | `comision_de_fichas` | Equipo | VIVO. Defecto corregido a 15 | Equipo › Comisiones |
 | Base de cálculo | `comisionBaseImporte` | Igual | Equipo | VIVO | Equipo › Comisiones |
 | Incluir extras | `comisionAddons` | Igual | Equipo | VIVO | Equipo › Comisiones |
 | Incluir propinas | `comisionPropinas` | Igual | Equipo | VIVO | Equipo › Comisiones |
 | Porcentaje por persona | `profesionales.comision_pct` | Igual | Equipo | VIVO | Equipo › Comisiones |
 | Periodo de liquidación | `comisionPeriodo` | Nadie. Informes elige su periodo | Nadie | MUERTO | Fuera |
-| Bonus de producto, objetivo y estrella | `bonusProducto`, `bonusObjetivo`, `bonusObjetivoImporte`, `bonusEstrella` | Nadie: `calcular_comisiones_periodo` no los suma | Nadie. Prometían un dinero que no se pagaba | MUERTO | Fuera |
+| Bonus de producto, objetivo y estrella | `bonusProducto`, `bonusObjetivo`, `bonusObjetivoImporte`, `bonusEstrella` | Nadie: `comision_de_fichas` no los suma | Nadie. Prometían un dinero que no se pagaba | MUERTO. El bonus por objetivo de verdad existe por persona en Equipo (`objetivos_profesional`) | Fuera |
 | Mostrar importes | `mi_jornada_mostrar_importes` | `mi_jornada_resumen`, `mis_objetivos_progreso` | Equipo | VIVO | Equipo › Jornada |
 | Mostrar comisión | `mi_jornada_mostrar_comision` | `mi_jornada_resumen` | Equipo | VIVO | Equipo › Jornada |
 | Recordar fichar | `control_horario_exigir_fichaje` | `jornada_config` | Equipo | VIVO | Equipo › Jornada |
@@ -261,6 +261,18 @@ Columnas de `negocio_portal`.
 
 Claves huérfanas en un salón, sin lector ni escritor: `antelacion_minima_horas`, `asistente_agenda_activo`,
 `cancelacion_limite_horas`, `prepago_activo`. `organizadorVentanaDias` solo existe en un comentario.
+
+## Encontrado al repasar
+
+- **Fases.** Si un servicio tiene `servicios.fases`, `sembrar_fases_de_cita` usa esa plantilla: cambiar el reposo en los
+  tres números no llegaba a la cita. El editor trabaja ahora con la secuencia (`lib/ajustes/fases.ts`).
+- **6 servicios de un salón real** tienen cinco fases que suman 130-205 min en citas de 120-180. La agenda conserva los
+  reposos y encoge el trabajo. No se ha tocado nada: el inspector lo avisa y solo cambia si el salón edita las fases.
+- `comisiones_por_categoria`: tabla vacía y sin lector. Comisión distinta para color y para corte es una necesidad real,
+  pero hace falta lógica en `comision_de_fichas`. Sin pantalla.
+- Plantillas guardadas con otra forma: fórmulas `{nombre, producto, tono, tiempo}` y notas como texto suelto. Se leen
+  con `normalizarPlantillas`; `clientes.web.tsx` sigue esperando `{nombre, texto}`.
+- `calcular_comisiones_periodo` delega ahora en `comision_de_fichas`, que quita el IVA del salón, no un 21 fijo.
 
 ## Permisos y planes
 

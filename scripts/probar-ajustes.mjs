@@ -130,7 +130,8 @@ await foto('buscador-dato');
 await marco().getByLabel('Buscar en Ajustes').press('Enter');
 await marco().waitForSelector('.aj-panel', { timeout: 6000 }).catch(() => {});
 ok('buscar un servicio lo abre', /balayage/i.test((await marco().locator('.aj-panel h2').textContent().catch(() => '')) ?? ''));
-await marco().getByText('Fases y reposo').click().catch(() => {});
+// Con mas de una fase ya viene abierto: pulsar lo cerraria.
+if ((await marco().locator('.aj-fase').count()) === 0) await marco().getByText('Fases y reposo').click().catch(() => {});
 await pagina.waitForTimeout(300);
 await foto('fases');
 ok('el editor de fases esta a la vista', (await marco().locator('.aj-fase').count()) >= 1, `${await marco().locator('.aj-fase').count()} fases`);
