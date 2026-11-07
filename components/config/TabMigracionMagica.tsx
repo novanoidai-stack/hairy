@@ -5,6 +5,8 @@ import { Section, Btn, SettingsIcon } from '@/components/ui/SettingsAtoms';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
 import { extractDocumentContent } from '@/lib/documentExtractor';
 import { CATEGORY_COLOR_TOKENS } from '@/lib/categoryColors';
+import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
+import { instanteDeSalon } from '@/lib/inicio/salon';
 
 const T = DESIGN_TOKENS;
 
@@ -51,6 +53,14 @@ const CATEGORIAS: { id: Categoria; label: string; icono: string }[] = [
   { id: 'citas', label: 'Citas', icono: 'calendar-outline' },
   { id: 'lineas', label: 'Productos', icono: 'cube-outline' },
 ];
+
+// Con el + delante, como el portal y Clientes: guardado de otra forma, la misma clienta se duplica.
+function telefonoGuardable(valor?: string | null): string | null {
+  const limpio = String(valor ?? '').trim();
+  if (!limpio) return null;
+  const { e164, esValido } = normalizarTelefonoE164(limpio);
+  return esValido ? e164 : limpio.replace(/\D/g, '') || null;
+}
 
 export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
   const [state, setState] = useState<ImportState>({
@@ -258,7 +268,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
         const { error: cliErr } = await supabase.from('clientes').upsert({
           negocio_id: negocioId,
           nombre: c.nombre,
-          telefono: c.telefono ? String(c.telefono).replace(/\D/g, '') : null,
+          telefono: telefonoGuardable(c.telefono),
           email: c.email || null,
           notas: c.notas || null,
         }, { onConflict: 'negocio_id,telefono' });
@@ -303,26 +313,30 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
 
       // 4. Citas
       const citasSeleccionadas = (data.citas || []).filter(c => c.seleccionado && c.fecha && c.hora_inicio);
+      const { data: equipo } = await supabase.from('profesionales').select('id, nombre').eq('negocio_id', negocioId).eq('activo', true);
+      const { data: ajustes } = await supabase.from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle();
+      const zona = (ajustes?.config as { timezone?: string } | null)?.timezone || 'Europe/Madrid';
       for (const c of citasSeleccionadas) {
         const { data: srvs } = await supabase.from('servicios').select('id, duracion_activa_min').eq('negocio_id', negocioId).eq('nombre', c.servicio_nombre).limit(1);
         const servicio = srvs?.[0];
 
         let clienteId = null;
         if (c.cliente_telefono) {
-          const telefonoLimpio = String(c.cliente_telefono).replace(/\D/g, '');
+          const telefonoLimpio = telefonoGuardable(c.cliente_telefono);
           const { data: cls } = await supabase.from('clientes').select('id').eq('negocio_id', negocioId).eq('telefono', telefonoLimpio).limit(1);
           if (cls && cls[0]) clienteId = cls[0].id;
         }
 
-        const { data: profs } = await supabase.from('profesionales').select('id').eq('negocio_id', negocioId).eq('activo', true).limit(1);
-        const profId = profs?.[0]?.id;
+        // Cada cita con su profesional. Sin nombre que case, a la primera ficha.
+        const buscado = (c.profesional_nombre ?? '').trim().toLowerCase();
+        const profId = (equipo ?? []).find(p => buscado && (p.nombre ?? '').toLowerCase().includes(buscado))?.id ?? equipo?.[0]?.id;
 
         if (!servicio || !profId) {
           errores.push(`Cita ${c.fecha} ${c.hora_inicio}: Servicio o profesional no asignado`);
           continue;
         }
 
-        const inicio = new Date(`${c.fecha}T${c.hora_inicio}:00`);
+        const inicio = instanteDeSalon(c.fecha, c.hora_inicio, zona);
         const fin = new Date(inicio.getTime() + (servicio.duracion_activa_min * 60000));
 
         const { error: citaErr } = await supabase.from('citas').insert({
