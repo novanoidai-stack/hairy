@@ -329,6 +329,7 @@ body, html {
     --m-tinta-3: #8e8e93;
     --m-tinta-4: #6e6e73;
     --m-pista: #98989d;
+    --m-error: #ff6961;   /* #FF453A sobre este gris se queda en 4,1:1 */
   }
 }
 
