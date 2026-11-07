@@ -3,7 +3,7 @@
 // Se guarda solo, clave a clave, sin boton. Antes habia un «Guardar cambios» que hacia upsert del
 // blob entero leido al entrar: pisaba lo que Clientes, Presupuestos, onboarding o Chispa hubieran
 // escrito despues, y de paso escribia los defectos de la pantalla en salones que no los habian
-// elegido. Ahora cada guardado relee la fila y fusiona solo lo tocado (lib/ajustes/config.ts).
+// elegido. Ahora cada guardado relee la fila y fusiona solo lo tocado (lib/ajustes/guardado.ts).
 //
 // No usa `set_negocio_config_key`: esa RPC solo admite al propietario y Direccion tambien entra
 // aqui, y al ir por /rpc no invalida la cache de lecturas de `negocio_config`.
@@ -18,8 +18,9 @@ import { reportarError } from '@/lib/reportarError';
 import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import type { UserProfile } from '@/lib/auth';
 import {
-  conDefectos, esValorGuardable, fusionarCambios, slugDe, type ClaveAjuste, type ConfigAjustes,
+  conDefectos, esValorGuardable, slugDe, type ClaveAjuste, type ConfigAjustes,
 } from '@/lib/ajustes/config';
+import { ColaDeGuardado } from '@/lib/ajustes/guardado';
 
 export interface Profesional {
   id: string;
@@ -96,12 +97,9 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
   const [escrito, setEscrito] = useState('');
 
   const portalRef = useRef(portal);
-  const pendientes = useRef<Record<string, unknown>>({});
-  const pendientesPortal = useRef<Record<string, unknown>>({});
   const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Una cola: dos cambios seguidos no pueden leer la misma fila y pisarse el uno al otro.
-  const cola = useRef<Promise<void>>(Promise.resolve());
   const relojEstado = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nombrePendiente = useRef('');
 
   const setPortal = useCallback((p: Portal | null) => { portalRef.current = p; setPortalEstado(p); }, []);
 
@@ -114,7 +112,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
   const asegurarPortal = useCallback(async (): Promise<Portal | null> => {
     if (portalRef.current) return portalRef.current;
     if (IS_DEMO_MODE) return null;
-    const nombre = String(pendientes.current.nombre ?? '') || perfil.nombre_negocio || '';
+    const nombre = nombrePendiente.current || perfil.nombre_negocio || '';
     const base = slugDe(nombre) || 'mi-salon';
     // Nace apagado: subir un logo no puede abrir las reservas de un salon sin servicios.
     for (let i = 0; i < 6; i++) {
@@ -129,51 +127,56 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     throw new Error('No se pudo crear tu enlace.');
   }, [negocioId, perfil.nombre_negocio, setPortal]);
 
-  const escribir = useCallback((): Promise<void> => {
-    if (reloj.current) { clearTimeout(reloj.current); reloj.current = null; }
-    const cambios = pendientes.current;
-    const cambiosPortal = pendientesPortal.current;
-    if (!Object.keys(cambios).length && !Object.keys(cambiosPortal).length) return cola.current;
-    pendientes.current = {};
-    pendientesPortal.current = {};
-    if (IS_DEMO_MODE) { terminar('demo'); return cola.current; }
-    setEstado('guardando');
-    cola.current = cola.current.then(async () => {
-      try {
-        if (Object.keys(cambios).length) {
-          const { data, error: errorLeer } = await supabase
-            .from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle();
-          if (errorLeer) throw errorLeer;
-          const { error } = await supabase.from('negocio_config').upsert(
-            {
-              negocio_id: negocioId,
-              config: fusionarCambios(data?.config as Record<string, unknown> | null, cambios),
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: 'negocio_id' },
-          );
-          if (error) throw error;
-        }
-        if (Object.keys(cambiosPortal).length) {
-          await asegurarPortal();
-          const { error } = await supabase
-            .from('negocio_portal')
-            .update({ ...cambiosPortal, updated_at: new Date().toISOString() })
-            .eq('negocio_id', negocioId);
-          if (error) throw error;
-        }
-        terminar('guardado');
-      } catch (e) {
-        // Lo no guardado vuelve a la cola: «Reintentar» lo manda sin que haya que volver a tocarlo.
-        pendientes.current = { ...cambios, ...pendientes.current };
-        pendientesPortal.current = { ...cambiosPortal, ...pendientesPortal.current };
+  // Se crea una vez. Los destinos leen `asegurarPortal` por referencia para no rehacer la cola,
+  // que perderia lo pendiente.
+  const asegurar = useRef(asegurarPortal);
+  asegurar.current = asegurarPortal;
+  const cola = useRef<ColaDeGuardado | null>(null);
+  if (!cola.current) {
+    cola.current = new ColaDeGuardado({
+      leerConfig: async () => {
+        const { data, error } = await supabase.from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle();
+        if (error) throw error;
+        return (data?.config as Record<string, unknown> | null) ?? null;
+      },
+      escribirConfig: async (config) => {
+        const { error } = await supabase.from('negocio_config').upsert(
+          { negocio_id: negocioId, config, updated_at: new Date().toISOString() },
+          { onConflict: 'negocio_id' },
+        );
+        if (error) throw error;
+      },
+      escribirPortal: async (cambios) => {
+        const fila = await asegurar.current();
+        const { error } = await supabase
+          .from('negocio_portal')
+          .update({ ...cambios, updated_at: new Date().toISOString() })
+          .eq('negocio_id', negocioId);
+        if (error) throw error;
+        // Si la fila acaba de nacer, lo escrito aun no esta en pantalla.
+        if (fila) setPortal({ ...fila, ...portalRef.current, ...cambios } as Portal);
+      },
+    }, {
+      alEmpezar: () => setEstado('guardando'),
+      alTerminar: () => terminar('guardado'),
+      alFallar: (e) => {
         reportarError(e, { origen: 'app', tipo: 'operativo' });
         setErrorTexto(mensajeDeError(e, 'No se ha podido guardar.'));
         setEstado('error');
-      }
+      },
     });
-    return cola.current;
-  }, [negocioId, asegurarPortal, terminar]);
+  }
+
+  const escribir = useCallback((): Promise<void> => {
+    if (reloj.current) { clearTimeout(reloj.current); reloj.current = null; }
+    const c = cola.current as ColaDeGuardado;
+    if (IS_DEMO_MODE) {
+      if (c.hayPendientes()) terminar('demo');
+      c.descartar();
+      return Promise.resolve();
+    }
+    return c.vaciar();
+  }, [terminar]);
 
   const programar = useCallback((espera: number) => {
     if (reloj.current) clearTimeout(reloj.current);
@@ -183,9 +186,10 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
   // Un interruptor se guarda al momento; lo que se escribe espera a que paren de teclear.
   const ponerVarias = useCallback((cambios: Partial<Record<ClaveAjuste, unknown>>) => {
     setCfg((prev) => ({ ...prev, ...cambios }) as ConfigAjustes);
-    const guardables = Object.entries(cambios).filter(([, v]) => esValorGuardable(v));
+    const guardables = Object.entries(cambios).filter(([k, v]) => esValorGuardable(k, v));
     if (!guardables.length) return;
-    Object.assign(pendientes.current, Object.fromEntries(guardables));
+    if (typeof cambios.nombre === 'string') nombrePendiente.current = cambios.nombre;
+    (cola.current as ColaDeGuardado).anotarConfig(Object.fromEntries(guardables));
     programar(guardables.every(([, v]) => typeof v === 'boolean') ? 0 : ESPERA_TEXTO_MS);
   }, [programar]);
 
@@ -199,7 +203,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
       portalRef.current = siguiente;
       return siguiente;
     });
-    Object.assign(pendientesPortal.current, cambios);
+    (cola.current as ColaDeGuardado).anotarPortal(cambios);
     programar(Object.values(cambios).every((v) => typeof v === 'boolean') ? 0 : ESPERA_TEXTO_MS);
   }, [programar]);
 

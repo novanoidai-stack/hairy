@@ -122,10 +122,13 @@ export function fusionarCambios(
   return { ...(actual ?? {}), ...cambios };
 }
 
-// Un campo numerico se queda en '' mientras se borra para escribir otro: eso no se guarda.
-export function esValorGuardable(valor: unknown): boolean {
-  if (valor === '' || valor === undefined) return false;
-  return !(typeof valor === 'number' && Number.isNaN(valor));
+// Un campo numerico se queda en '' mientras se borra para escribir otro: eso no se guarda. Uno de
+// texto si: vaciar el correo del salon es un cambio de verdad.
+export function esValorGuardable(clave: string, valor: unknown): boolean {
+  if (valor === undefined) return false;
+  if (typeof valor === 'number') return !Number.isNaN(valor);
+  if (valor === '') return typeof (DEFECTOS as Record<string, unknown>)[clave] !== 'number';
+  return true;
 }
 
 // Una sola zona horaria para el salon: los fichajes no pueden ir por un reloj y el portal por otro.

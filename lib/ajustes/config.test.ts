@@ -65,11 +65,16 @@ Deno.test('lo guardado manda sobre los defectos', () => {
 });
 
 Deno.test('un campo a medio escribir no se guarda', () => {
-  assertEquals(esValorGuardable(''), false);
-  assertEquals(esValorGuardable(undefined), false);
-  assertEquals(esValorGuardable(Number.NaN), false);
-  assertEquals(esValorGuardable(0), true);
-  assertEquals(esValorGuardable(false), true);
+  assertEquals(esValorGuardable('notifRecordatorioHoras', ''), false);
+  assertEquals(esValorGuardable('notifRecordatorioHoras', undefined), false);
+  assertEquals(esValorGuardable('notifRecordatorioHoras', Number.NaN), false);
+  assertEquals(esValorGuardable('notifRecordatorioHoras', 0), true);
+  assertEquals(esValorGuardable('completarManual', false), true);
+});
+
+Deno.test('un texto se puede vaciar', () => {
+  assertEquals(esValorGuardable('email', ''), true);
+  assertEquals(esValorGuardable('nombre', ''), true);
 });
 
 Deno.test('una sola zona horaria escribe las dos claves', () => {
@@ -103,9 +108,10 @@ Deno.test('el recordatorio dice cuando sale de verdad', () => {
   assertEquals(efectoRecordatorio(20), 'Una cita del jueves a las 17:00 recibe el aviso el miércoles a las 21:00.');
 });
 
-Deno.test('la comision se calcula igual que calcular_comisiones_periodo', () => {
+Deno.test('la comision se calcula igual que comision_de_fichas', () => {
   assertEquals(efectoComision(15, 'bruto'), 'Por 50 € cobrados, 7,50 € para quien lo hace.');
   assertEquals(efectoComision(15, 'neto'), 'Por 50 € cobrados, 6,20 € para quien lo hace.');
+  assertEquals(efectoComision(15, 'neto', 10), 'Por 50 € cobrados, 6,82 € para quien lo hace.');
 });
 
 Deno.test('los demas efectos', () => {

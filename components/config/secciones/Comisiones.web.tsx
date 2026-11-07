@@ -1,5 +1,6 @@
-// Comisiones. Solo lo que calcula `calcular_comisiones_periodo`: los bonus que habia aqui nunca se
-// pagaron, y el periodo de liquidacion tampoco lo leia nadie.
+// Comisiones. Solo lo que calcula `comision_de_fichas`: los bonus que habia aqui nunca se pagaron, y
+// el periodo de liquidacion tampoco lo leia nadie. El bonus por objetivo de verdad va por persona,
+// en Equipo.
 import { useEffect, useRef, useState } from 'react';
 import { IconBtn, NumberInput, Section, Segmented, Toggle } from '@/components/ui/SettingsAtoms';
 import { Ajuste, Mensaje } from '@/components/config/piezas.web';
@@ -7,15 +8,28 @@ import { useAjustes, type Profesional } from '@/components/config/AjustesContext
 import { ajusteDe } from '@/lib/ajustes/registro';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
+import { reportarError } from '@/lib/reportarError';
 import { efectoComision } from '@/lib/ajustes/efectos';
 
 export function SeccionComisiones() {
-  const { cfg, poner, profesionales } = useAjustes();
+  const { cfg, poner, profesionales, negocioId } = useAjustes();
   const ayuda = ajusteDe('comision_pct');
+  const [iva, setIva] = useState(21);
+
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const { data, error } = await supabase.from('config_fiscal').select('tipo_iva_defecto').eq('negocio_id', negocioId).maybeSingle();
+      if (error) { reportarError(error, { origen: 'app', tipo: 'operativo' }); return; }
+      if (vivo && data?.tipo_iva_defecto != null) setIva(Number(data.tipo_iva_defecto));
+    })();
+    return () => { vivo = false; };
+  }, [negocioId]);
+
   return (
     <>
       <Section title="Para todo el equipo">
-        <Ajuste id="comisionBase" efecto={efectoComision(Number(cfg.comisionBase), cfg.comisionBaseImporte)}>
+        <Ajuste id="comisionBase" efecto={efectoComision(Number(cfg.comisionBase), cfg.comisionBaseImporte, iva)}>
           <NumberInput value={cfg.comisionBase} onChange={(v) => poner('comisionBase', v as number)} unit="%" min={0} max={100} />
         </Ajuste>
         <Ajuste id="comisionBaseImporte">

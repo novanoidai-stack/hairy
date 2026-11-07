@@ -27,9 +27,10 @@ export function efectoNoMolestar(inicio: string, fin: string): string {
   return `Lo que toque entre las ${inicio} y las ${fin} sale a las ${fin}.`;
 }
 
-export function efectoComision(pct: number, base: string): string {
+// `comision_de_fichas` quita el IVA del salon, no un 21 fijo.
+export function efectoComision(pct: number, base: string, iva = 21): string {
   const cobrado = 50;
-  const importe = base === 'bruto' ? cobrado : cobrado / 1.21;
+  const importe = base === 'bruto' ? cobrado : cobrado / (1 + (Number(iva) || 0) / 100);
   return `Por ${euros(cobrado)} cobrados, ${euros((importe * (Number(pct) || 0)) / 100)} para quien lo hace.`;
 }
 
