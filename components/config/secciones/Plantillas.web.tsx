@@ -4,6 +4,7 @@ import { Btn, IconBtn, NumberInput, STextInput, Section } from '@/components/ui/
 import { Ajuste, CampoLargo, FilaIr, Mensaje, PanelLateral } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { ajusteDe } from '@/lib/ajustes/registro';
+import { mensajeDeError } from '@/lib/errores';
 import { ALERGIAS_HABITUALES, normalizarPlantillas, type PlantillaTexto } from '@/lib/ajustes/config';
 
 export function SeccionPlantillas() {
@@ -70,7 +71,7 @@ function ListaPlantillas({ id, valores, onCambio, nombre, texto }: {
   texto: string;
 }) {
   const a = ajusteDe(id);
-  const { confirmar } = useAjustes();
+  const { confirmar, avisar } = useAjustes();
   const [editando, setEditando] = useState<number | 'nueva' | null>(null);
   const [borrador, setBorrador] = useState<PlantillaTexto>({ nombre: '', texto: '' });
 
@@ -110,7 +111,7 @@ function ListaPlantillas({ id, valores, onCambio, nombre, texto }: {
           onCerrar={() => setEditando(null)}
           pie={(
             <>
-              {editando === 'nueva' ? <span /> : <Btn variant="danger" onClick={() => { void quitar(); }}>Quitar</Btn>}
+              {editando === 'nueva' ? <span /> : <Btn variant="danger" onClick={() => { quitar().catch((e) => avisar(mensajeDeError(e, 'No se ha podido quitar.'))); }}>Quitar</Btn>}
               <Btn variant="primary" disabled={!borrador.nombre.trim() || !borrador.texto.trim()} onClick={guardar}>Guardar</Btn>
             </>
           )}

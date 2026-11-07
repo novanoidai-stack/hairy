@@ -22,8 +22,6 @@ type Dict = Record<string, string>;
 const es: Dict = {
   // Navegacion (MobileTabBar + Sidebar)
   nav_agenda: 'Agenda',
-  nav_hoy: 'Hoy',
-  nav_salon: 'Salón',
   nav_citas: 'Citas',
   nav_hoy: 'Hoy',
   nav_salon: 'Salón',
