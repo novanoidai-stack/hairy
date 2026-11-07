@@ -2,38 +2,36 @@ import type { ManualContent } from './types';
 
 export const manualClientes: ManualContent = {
   pageKey: 'clientes',
-  tituloPagina: 'Clientes',
-  avisoTexto: 'Aquí está la ficha de cada clienta: contacto, alergias, ficha de color/química e historial de citas.',
+  tituloPagina: 'Clientas',
+  avisoTexto: 'Aquí está cada clienta: quién es, cuándo vino, qué se hace, qué gasta y si falla.',
   secciones: [
     {
-      titulo: 'Crear o importar clientes',
-      texto: 'Arriba a la derecha: "Nuevo cliente" da de alta uno a mano y "Importar Excel" sube un archivo (.xlsx, .xls o .csv) de otro sistema como Booksy para no volver a escribirlos todos.',
+      titulo: 'Buscar',
+      texto: 'Escribe un nombre, un trozo del teléfono como te lo dicten o un correo. Da igual con espacios o sin ellos. La tecla / te lleva al buscador y las flechas recorren la lista.',
     },
     {
-      titulo: 'Buscar y filtrar',
-      texto: 'El buscador filtra por nombre, teléfono o email. Los chips (Todos, VIP, Habitual, Nuevo, Inactivas, Riesgo, Fuga, Recompra) acotan la lista según el comportamiento real de cada clienta, calculado solo.',
-      captura: '/manuals/clientes/lista.png',
-      highlight: { top: '24%', left: '20%', width: '78%', height: '13%' },
+      titulo: 'Para hoy',
+      texto: 'Sin ninguna ficha abierta ves a quién escribir hoy: a quien le toca volver, quien se está yendo, quien vino una vez y quien cumple años. Si hay un hueco que le encaje, se te propone. «Ahora no» la aparta un mes. Al escribirle queda apuntado y deja de salir unos días.',
     },
     {
-      titulo: 'La ficha del cliente',
-      texto: 'Al abrir una clienta, cuatro pestañas: "Resumen" (datos y estadísticas), "Alergias" (notas y alergias registradas), "Color/Quimica" (fichas técnicas de tinte) e "Historial" (todas sus citas pasadas). Con el botón de expandir ves todos los bloques a la vez, incluidos Consentimientos, Fidelización y Bonos.',
-      captura: '/manuals/clientes/ficha.png',
-      highlight: { top: '21%', left: '67%', width: '31%', height: '60%' },
+      titulo: 'Escribir a una clienta',
+      texto: 'Se abre WhatsApp con el mensaje preparado y lo envías tú. Puedes cambiar el texto antes. Nada sale sin que lo hayas visto.',
     },
     {
-      titulo: 'Ficha de color y química',
-      texto: 'Registra la fórmula completa de cada proceso: marca y producto, tonos y gramos de la mezcla, oxidante, tiempo de exposición y técnica. Cada ficha queda fechada y puedes asociarla a la cita en la que se hizo, para repetir el mismo resultado sin depender de la memoria.',
-      captura: '/manuals/clientes/color.png',
-      highlight: { top: '21%', left: '67%', width: '31%', height: '77%' },
+      titulo: 'La ficha',
+      texto: 'Arriba, si tiene alergias, en rojo. Después cuándo vino, cuándo vuelve, su color, qué gasta y si falla. Más abajo, en la misma página: fórmulas, visitas, notas, bonos, fotos, mensajes y sus datos.',
     },
     {
-      titulo: 'Acciones rápidas de la ficha',
-      texto: 'Desde la ficha puedes reservarle cita, llamarla, sacar su ficha en PDF, exportar sus datos (RGPD) o fusionar duplicados. Arriba verás además avisos automáticos: alergias, cumpleaños, inactividad o riesgo de no-show.',
+      titulo: 'Fórmulas de color',
+      texto: '«Repetir» copia la última para hoy. Puedes dictarla con el micrófono y guardar base, canas y resultado en los apartados plegados. La prueba de alergia se apunta en la misma sección.',
     },
     {
-      titulo: 'Fotos y consentimientos',
-      texto: 'Puedes adjuntar fotos del resultado. Los consentimientos (tratamiento de datos, uso de imagen, comunicaciones comerciales y asistente de IA) se activan o revocan en el bloque "Consentimientos", que aparece al expandir la ficha.',
+      titulo: 'Crear o traer clientas',
+      texto: '«Nueva clienta» da de alta una a mano (tecla N). «Traer clientas» sube un Excel o CSV de otro programa como Booksy. Las que ya están en tu lista no se duplican.',
+    },
+    {
+      titulo: 'Privacidad',
+      texto: 'Al final de la ficha están sus consentimientos, y los botones para exportar sus datos y para suprimirlos. Suprimir borra sus datos personales y conserva citas y cobros sin su nombre, porque la ley obliga a guardar los registros fiscales.',
     },
   ],
 };

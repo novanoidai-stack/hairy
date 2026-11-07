@@ -2,11 +2,6 @@
   "app/(tabs)/clientes.tsx": {
     "fuego-y-olvido": 1
   },
-  "app/(tabs)/clientes.web.tsx": {
-    "fuego-y-olvido": 3,
-    "handler-async-sin-catch": 8,
-    "supabase-sin-comprobar": 6
-  },
   "app/(tabs)/configuracion.web.tsx": {
     "fuego-y-olvido": 2,
     "handler-async-sin-catch": 1,
@@ -21,9 +16,6 @@
   },
   "app/(tabs)/mi-jornada.web.tsx": {
     "handler-async-sin-catch": 1
-  },
-  "app/(tabs)/resenas.web.tsx": {
-    "supabase-sin-comprobar": 2
   },
   "app/screens/agenda-detalle.tsx": {
     "supabase-sin-comprobar": 1

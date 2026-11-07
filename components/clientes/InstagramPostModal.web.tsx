@@ -1,34 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+// Preparar un post de antes y despues para Instagram. Se abre solo si la clienta ha dado permiso
+// para publicar sus fotos (Privacidad, en su ficha).
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-
-const TOKENS = {
-  bgApp: '#080604',
-  bgPanel: '#120D0A',
-  bgCard: '#1A1410',
-  bgCardHi: '#251D17',
-  border: '#2C221A',
-  borderHi: '#382D24',
-  text: '#F8FAFC',
-  textSec: '#94A3B8',
-  textTer: '#64748B',
-  primary: '#D83A00',
-  primarySoft: 'rgba(216,58,0, 0.12)',
-  primaryHi: '#FF7A50',
-  danger: '#EF4444',
-  dangerSoft: 'rgba(239, 68, 68, 0.12)',
-  success: '#10B981',
-};
-
-const Icon = ({ name, size = 24, color = '#f8fafc' }: { name: string, size?: number, color?: string }) => {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {name === 'x' && <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>}
-      {name === 'sparkle' && <path d="M12 2l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" />}
-      {name === 'download' && <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>}
-      {name === 'copy' && <><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>}
-    </svg>
-  );
-};
+import { Boton, Hoja } from './kit.web';
 
 export function InstagramPostModal({ fotos, onClose, tonoSalon }: { fotos: { id: string, created_at: string, url: string }[]; onClose: () => void; tonoSalon?: string }) {
   const [antes, setAntes] = useState<{ id: string, url: string } | null>(fotos.length === 2 ? fotos[1] : null); // Asumiendo que el más antiguo es el antes
@@ -38,6 +12,7 @@ export function InstagramPostModal({ fotos, onClose, tonoSalon }: { fotos: { id:
   const [error, setError] = useState('');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [collageReady, setCollageReady] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
   // Auto-seleccionar si solo hay 2
   useEffect(() => {
@@ -149,13 +124,13 @@ export function InstagramPostModal({ fotos, onClose, tonoSalon }: { fotos: { id:
         })
       });
 
-      if (!res.ok) throw new Error('Error en la llamada a la IA');
+      if (!res.ok) throw new Error('No se ha podido escribir el texto. Vuelve a intentarlo.');
       const data = await res.json();
       if (data.error) throw new Error(data.error);
 
       setCaption(data.caption);
     } catch (e) {
-      setError((e as Error).message || 'Error al generar el texto');
+      setError((e as Error).message || 'No se ha podido escribir el texto.');
     } finally {
       setLoading(false);
     }
@@ -170,116 +145,52 @@ export function InstagramPostModal({ fotos, onClose, tonoSalon }: { fotos: { id:
     a.click();
   };
 
-  const copiarCaption = () => {
-    navigator.clipboard.writeText(caption);
-    alert('Texto copiado al portapapeles');
+  const copiarCaption = async () => {
+    try {
+      await navigator.clipboard.writeText(caption);
+      setCopiado(true);
+    } catch {
+      setError('Tu navegador no deja copiar. Selecciona el texto a mano.');
+    }
   };
 
-  return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div style={{ background: TOKENS.bgCard, width: '100%', maxWidth: 900, borderRadius: 16, overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
-        
-        <div style={{ padding: '20px 24px', borderBottom: `1px solid ${TOKENS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Icon name="sparkle" size={20} color={TOKENS.primary} />
-            <h2 style={{ margin: 0, fontSize: 18, color: TOKENS.text }}>Generar Post de Instagram (IA)</h2>
-          </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-            <Icon name="x" size={24} color={TOKENS.textSec} />
+  const fila = (titulo: string, elegida: { id: string } | null, elegir: (f: { id: string; url: string }) => void) => (
+    <div className="mc-campo">
+      <span className="mc-etiqueta">{titulo}</span>
+      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+        {fotos.map((f) => (
+          <button key={f.id} type="button" onClick={() => elegir(f)} aria-pressed={elegida?.id === f.id} style={{ flexShrink: 0, borderRadius: 10, padding: 2, boxShadow: elegida?.id === f.id ? '0 0 0 2px var(--m-acento)' : 'none' }}>
+            <img src={f.url} alt="" style={{ display: 'block', width: 72, height: 72, objectFit: 'cover', borderRadius: 8 }} />
           </button>
-        </div>
-
-        <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-          
-          {/* Lado izquierdo: Selección y Generación */}
-          <div style={{ flex: 1, padding: 24, borderRight: `1px solid ${TOKENS.border}`, overflowY: 'auto' }}>
-            
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: TOKENS.textSec, marginBottom: 8 }}>1. Selecciona el Antes</label>
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8 }}>
-                {fotos.map(f => (
-                  <img 
-                    key={`antes-${f.id}`}
-                    src={f.url} 
-                    alt="Foto" 
-                    onClick={() => setAntes(f)}
-                    style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 8, cursor: 'pointer', border: antes?.id === f.id ? `3px solid ${TOKENS.primary}` : '3px solid transparent' }} 
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div style={{ marginBottom: 24 }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: TOKENS.textSec, marginBottom: 8 }}>2. Selecciona el Después</label>
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8 }}>
-                {fotos.map(f => (
-                  <img 
-                    key={`despues-${f.id}`}
-                    src={f.url} 
-                    alt="Foto" 
-                    onClick={() => setDespues(f)}
-                    style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 8, cursor: 'pointer', border: despues?.id === f.id ? `3px solid ${TOKENS.primary}` : '3px solid transparent' }} 
-                  />
-                ))}
-              </div>
-            </div>
-
-            <button 
-              onClick={generarPost}
-              disabled={!antes || !despues || loading}
-              style={{ width: '100%', padding: '14px', borderRadius: 12, border: 'none', background: (!antes || !despues || loading) ? TOKENS.bgCardHi : TOKENS.primary, color: '#fff', fontSize: 15, fontWeight: 600, cursor: (!antes || !despues || loading) ? 'not-allowed' : 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}
-            >
-              <Icon name="sparkle" size={18} color="#fff" />
-              {loading ? 'Generando magia...' : 'Generar Caption con IA'}
-            </button>
-
-            {error && <div style={{ marginTop: 16, color: TOKENS.danger, fontSize: 14 }}>{error}</div>}
-
-            {caption && (
-              <div style={{ marginTop: 24 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: TOKENS.textSec, marginBottom: 8 }}>Caption Generado:</label>
-                <div style={{ background: TOKENS.bgCardHi, padding: 16, borderRadius: 12, fontSize: 14, color: TOKENS.text, whiteSpace: 'pre-wrap', lineHeight: 1.5, border: `1px solid ${TOKENS.border}` }}>
-                  {caption}
-                </div>
-                <button 
-                  onClick={copiarCaption}
-                  style={{ marginTop: 12, padding: '8px 16px', borderRadius: 8, border: `1px solid ${TOKENS.border}`, background: 'transparent', color: TOKENS.text, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
-                >
-                  <Icon name="copy" size={14} color={TOKENS.text} />
-                  Copiar Texto
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Lado derecho: Preview del Collage */}
-          <div style={{ flex: 1, padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: TOKENS.bgApp }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: 15, color: TOKENS.textSec, fontWeight: 600 }}>Vista previa del Collage</h3>
-            
-            <div style={{ width: '100%', maxWidth: 360, aspectRatio: '1/1', background: TOKENS.bgCardHi, borderRadius: 12, overflow: 'hidden', position: 'relative', border: `1px solid ${TOKENS.border}`, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
-              {(!antes || !despues) && (
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: TOKENS.textTer, fontSize: 14 }}>
-                  Selecciona dos fotos
-                </div>
-              )}
-              <canvas 
-                ref={canvasRef} 
-                style={{ width: '100%', height: '100%', display: antes && despues ? 'block' : 'none' }}
-              />
-            </div>
-
-            {collageReady && (
-              <button 
-                onClick={descargarCollage}
-                style={{ marginTop: 20, padding: '10px 20px', borderRadius: 8, border: `1px solid ${TOKENS.primary}`, background: TOKENS.primarySoft, color: TOKENS.primaryHi, fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}
-              >
-                <Icon name="download" size={16} color={TOKENS.primaryHi} />
-                Descargar Imagen
-              </button>
-            )}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
+  );
+
+  return (
+    <Hoja
+      ancha
+      titulo="Preparar un post"
+      onCerrar={onClose}
+      pie={(
+        <>
+          {collageReady ? <Boton className="mc-empuja" onClick={descargarCollage}>Descargar imagen</Boton> : null}
+          <Boton tipo="primario" onClick={() => void generarPost()} disabled={!antes || !despues || loading}>{loading ? 'Escribiendo…' : 'Escribir el texto'}</Boton>
+        </>
+      )}
+    >
+      {fila('Antes', antes, setAntes)}
+      {fila('Después', despues, setDespues)}
+      <div style={{ marginTop: 16, width: '100%', maxWidth: 320, aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', background: 'var(--m-superficie)' }}>
+        <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: antes && despues ? 'block' : 'none' }} />
+      </div>
+      {error ? <p className="mc-texto-error" style={{ marginTop: 12 }}>{error}</p> : null}
+      {caption ? (
+        <div style={{ marginTop: 16 }}>
+          <div className="mc-burbuja-previa">{caption}</div>
+          <button type="button" className="mc-enlace" style={{ marginTop: 8 }} onClick={() => void copiarCaption()}>{copiado ? 'Copiado' : 'Copiar el texto'}</button>
+        </div>
+      ) : null}
+    </Hoja>
   );
 }
