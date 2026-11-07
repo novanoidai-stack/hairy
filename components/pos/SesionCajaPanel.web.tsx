@@ -4,13 +4,13 @@
 // para que el arqueo no sea una sorpresa. Mientras se cuenta no: la hoja de contar tapa la pantalla y
 // el descuadre llega del servidor despues de teclear lo contado (RPC cerrar_caja).
 import { useCallback, useEffect, useState } from 'react';
-import { format, isToday, parseISO } from 'date-fns';
+import { format, formatDistanceToNow, isToday, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { aCentimos, centimosATexto, contar, formatEUR } from '@/lib/dinero';
 import {
-  DENOMINACIONES_EUR, efectivoEsperado, etiquetaDenominacion, resumenDeCierre, totalContado,
+  DENOMINACIONES_EUR, efectivoEsperado, etiquetaDenominacion, resumenDeCierre, textoDescuadre, totalContado,
   type Conteo, type ResumenCierre,
 } from '@/lib/caja/sesionCaja';
 import {
@@ -29,7 +29,19 @@ type SesionAbierta = {
 
 const FONDO_POR_DEFECTO = 15000;
 
-export function SesionCajaPanel({ onCambio }: { onCambio?: () => void }) {
+type UltimoCierre = { cerrada_at: string | null; descuadre_cents: number | null; fondo_inicial_cents: number | null };
+
+// Quien cuenta por billetes lo hace siempre asi, y quien no, tampoco: se recuerda por dispositivo.
+const CLAVE_MODO = 'mecha.caja.modo-contar';
+function modoRecordado(): 'billetes' | 'total' {
+  try { return window.localStorage.getItem(CLAVE_MODO) === 'total' ? 'total' : 'billetes'; } catch { return 'billetes'; }
+}
+
+export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
+  /** Cobros de hoy: con la caja cerrada no entran en ningun arqueo, y hay que decirlo. */
+  cobrosHoy?: number;
+  onCambio?: () => void;
+}) {
   const [sesion, setSesion] = useState<SesionAbierta | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -39,7 +51,8 @@ export function SesionCajaPanel({ onCambio }: { onCambio?: () => void }) {
   const [fondo, setFondo] = useState(centimosATexto(FONDO_POR_DEFECTO));
 
   const [contando, setContando] = useState(false);
-  const [modo, setModo] = useState<'billetes' | 'total'>('billetes');
+  const [modo, setModo] = useState<'billetes' | 'total'>(modoRecordado);
+  const [ultimo, setUltimo] = useState<UltimoCierre | null>(null);
   const [conteo, setConteo] = useState<Conteo>({});
   const [totalTecleado, setTotalTecleado] = useState('');
   const [notas, setNotas] = useState('');
@@ -52,19 +65,25 @@ export function SesionCajaPanel({ onCambio }: { onCambio?: () => void }) {
     if (err) setError(mensajeDeError(err));
     else if (data?.ok) setSesion(data as SesionAbierta);
     else setError(data?.error ?? '');
+    const ultimoRes = await supabase
+      .from('sesiones_caja').select('cerrada_at, descuadre_cents, fondo_inicial_cents')
+      .eq('estado', 'cerrada').order('cerrada_at', { ascending: false }).limit(1).maybeSingle();
+    setUltimo((ultimoRes.data as UltimoCierre | null) ?? null);
     setCargando(false);
   }, []);
 
   useEffect(() => { void cargar(); }, [cargar]);
 
   // El cambio con el que se abrio la ultima vez: casi siempre es el mismo.
-  const prepararApertura = async () => {
+  const prepararApertura = () => {
     setError('');
+    if (ultimo?.fondo_inicial_cents != null) setFondo(centimosATexto(ultimo.fondo_inicial_cents));
     setHojaAbrir(true);
-    const { data } = await supabase
-      .from('sesiones_caja').select('fondo_inicial_cents')
-      .order('abierta_at', { ascending: false }).limit(1).maybeSingle();
-    if (data?.fondo_inicial_cents != null) setFondo(centimosATexto(data.fondo_inicial_cents));
+  };
+
+  const cambiarModo = (m: 'billetes' | 'total') => {
+    setModo(m);
+    try { window.localStorage.setItem(CLAVE_MODO, m); } catch { /* sin almacenamiento se pregunta cada vez */ }
   };
 
   const fondoCents = aCentimos(fondo) ?? 0;
@@ -125,7 +144,11 @@ export function SesionCajaPanel({ onCambio }: { onCambio?: () => void }) {
         ) : (
           <Fila
             titulo="La caja está cerrada"
-            detalle="Ábrela para poder cuadrarla al final del día."
+            detalle={cobrosHoy > 0
+              ? `${contar(cobrosHoy, 'cobro')} de hoy fuera de ningún arqueo.`
+              : ultimo?.cerrada_at
+                ? `Último cierre ${formatDistanceToNow(parseISO(ultimo.cerrada_at), { addSuffix: true, locale: es })}: ${textoDescuadre(ultimo.descuadre_cents ?? 0).toLowerCase()}`
+                : 'Ábrela para poder cuadrarla al final del día.'}
             accion={<Boton compacto onClick={prepararApertura}>Abrir caja</Boton>}
           />
         )}
@@ -174,7 +197,7 @@ export function SesionCajaPanel({ onCambio }: { onCambio?: () => void }) {
         >
           <div style={{ marginBottom: 14 }}>
             <Segmento
-              ancho etiqueta="Cómo contar" valor={modo} onCambio={setModo}
+              ancho etiqueta="Cómo contar" valor={modo} onCambio={cambiarModo}
               opciones={[{ valor: 'billetes', etiqueta: 'Billetes y monedas' }, { valor: 'total', etiqueta: 'Solo el total' }]}
             />
           </div>

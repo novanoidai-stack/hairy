@@ -17,13 +17,20 @@ import { supabase } from '@/lib/supabase';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { mensajeDeError } from '@/lib/errores';
 import { generarTicketPdf, descargarBlob } from '@/lib/caja/ticketPdf';
-import { formatEUR } from '@/lib/dinero';
-import { RegistroCard, RegistroEstado, RegistroVerMas, RegistroBuscador, IconosRegistro } from './RegistroCard';
+import { METODO_LABEL } from '@/lib/caja/resumenDia';
+import { todasLasFilas } from '@/lib/datos/todasLasFilas';
+import { contar, formatEUR } from '@/lib/dinero';
+import { useResponsive } from '@/lib/hooks/useResponsive';
+import { Aviso, Boton, Buscador, Cargando, Enlace, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
 
 interface Props {
   negocioId: string;
   desde: Date;
   hasta: Date;
+  /** Para poner nombre a las ventas sueltas, que no pasan por una cita. */
+  clientes: Map<string, { nombre: string }>;
+  /** Lleva a completar los datos fiscales. */
+  onAjustes: () => void;
 }
 
 interface TicketRow {
@@ -45,6 +52,8 @@ interface TicketRow {
   formato_huella: string | null;
   estado_envio: string | null;
   fecha_emision: string | null;
+  base_cents: number | null;
+  cuota_cents: number | null;
   reconstruido: boolean;
 }
 
@@ -58,12 +67,31 @@ interface Emisor {
   telefono: string | null;
 }
 
-const IVA_PCT = 21;
 const PAGINA = 50;
-const eur = (c: number) => (c / 100).toFixed(2);
-const eurTexto = (c: number) => formatEUR(c);
+const eurCsv = (c: number) => (c / 100).toFixed(2);
+const metodoDe = (m: string) => METODO_LABEL[m] ?? m;
 
-export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
+type CobroCrudo = {
+  id: string;
+  cobrado_at: string | null;
+  total_cents: number | null;
+  propina_cents: number | null;
+  descuento_cents: number | null;
+  metodo: string | null;
+  cliente_id: string | null;
+  citas?: { clientes?: { nombre?: string | null } | null; servicios?: { nombre?: string | null } | null } | Array<{ clientes?: { nombre?: string | null } | null; servicios?: { nombre?: string | null } | null }> | null;
+};
+
+// `in` con mil ids no cabe en la URL de PostgREST: se pide a tramos.
+async function porTramos<T>(ids: string[], pedir: (tramo: string[]) => PromiseLike<{ data: T[] | null }>): Promise<T[]> {
+  const tramos: string[][] = [];
+  for (let i = 0; i < ids.length; i += 200) tramos.push(ids.slice(i, i + 200));
+  const respuestas = await Promise.all(tramos.map(pedir));
+  return respuestas.flatMap((r) => r.data ?? []);
+}
+
+export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onAjustes }: Props) {
+  const { isMobile } = useResponsive();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filas, setFilas] = useState<TicketRow[]>([]);
@@ -71,7 +99,6 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
   const [lineasPorCobro, setLineasPorCobro] = useState<Record<string, any[]>>({});
   const [selected, setSelected] = useState<TicketRow | null>(null);
   const [busqueda, setBusqueda] = useState('');
-  // Se cargan hasta 1000 cobros, pero no se pintan todos de golpe.
   const [visibles, setVisibles] = useState(PAGINA);
   const [generando, setGenerando] = useState(false);
 
@@ -83,18 +110,15 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
       setError('');
       try {
         const [cobrosRes, emisorRes] = await Promise.all([
-          supabase
+          todasLasFilas<CobroCrudo>((a, b) => supabase
             .from('cobros')
-            .select(
-              `id, cobrado_at, total_cents, propina_cents, descuento_cents, metodo, estado,
-               citas!cobros_cita_id_fkey ( clientes ( nombre ), servicios ( nombre ) )`,
-            )
+            .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, metodo, estado, cliente_id, citas!cobros_cita_id_fkey ( clientes ( nombre ), servicios ( nombre ) )')
             .eq('negocio_id', negocioId)
             .eq('estado', 'completado')
             .gte('cobrado_at', desde.toISOString())
             .lte('cobrado_at', hasta.toISOString())
             .order('cobrado_at', { ascending: false })
-            .limit(1000),
+            .range(a, b) as unknown as PromiseLike<{ data: CobroCrudo[] | null; error: unknown }>),
           supabase
             .from('negocio_portal')
             .select('razon_social, nif, direccion_fiscal, cp_fiscal, poblacion_fiscal, nombre_publico, telefono')
@@ -105,99 +129,90 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
         if (cancelado) return;
         setEmisor((emisorRes.data as Emisor) ?? null);
 
-        const cobros = cobrosRes.data ?? [];
-        const ids = cobros.map((c: any) => c.id);
+        const cobros = cobrosRes.filas;
+        const ids = cobros.map((c) => c.id);
 
-        // Tickets y lineas de esos cobros. Se piden aparte porque
-        // tickets_verifactu y cobro_lineas no cuelgan de `cobros` por FK
-        // navegable desde PostgREST en este esquema.
-        const [ticketsRes, lineasRes] = await Promise.all([
-          ids.length
-            ? supabase
-                .from('tickets_verifactu')
-                .select('cobro_id, serie, numero, hash, hash_anterior, fecha_emision, payload, qr_url, formato_huella, estado_envio')
-                .in('cobro_id', ids)
-            : Promise.resolve({ data: [], error: null } as any),
-          ids.length
-            ? supabase
-                .from('cobro_lineas')
-                .select('cobro_id, tipo, nombre, precio_cents, cantidad')
-                .in('cobro_id', ids)
-            : Promise.resolve({ data: [], error: null } as any),
+        // Tickets y lineas se piden aparte: no cuelgan de `cobros` por FK navegable desde PostgREST.
+        const [tickets, lineas] = await Promise.all([
+          porTramos<any>(ids, (t) => supabase
+            .from('tickets_verifactu')
+            .select('cobro_id, serie, numero, hash, hash_anterior, fecha_emision, payload, qr_url, formato_huella, estado_envio, base_cents, cuota_cents')
+            .in('cobro_id', t)),
+          porTramos<any>(ids, (t) => supabase
+            .from('cobro_lineas')
+            .select('cobro_id, tipo, nombre, precio_cents, cantidad')
+            .in('cobro_id', t)),
         ]);
         if (cancelado) return;
 
-        const ticketPorCobro = new Map<string, any>();
-        ((ticketsRes as any).data ?? []).forEach((t: any) => ticketPorCobro.set(t.cobro_id, t));
-
+        const ticketPorCobro = new Map<string, any>(tickets.map((t) => [t.cobro_id, t]));
         const porCobro: Record<string, any[]> = {};
-        ((lineasRes as any).data ?? []).forEach((l: any) => {
-          (porCobro[l.cobro_id] ||= []).push(l);
-        });
+        lineas.forEach((l) => { (porCobro[l.cobro_id] ||= []).push(l); });
         setLineasPorCobro(porCobro);
 
-        setFilas(
-          cobros.map((c: any) => {
-            const t = ticketPorCobro.get(c.id);
-            const cita = Array.isArray(c.citas) ? c.citas[0] : c.citas;
-            return {
-              cobro_id: c.id,
-              cobrado_at: c.cobrado_at,
-              total_cents: c.total_cents ?? 0,
-              propina_cents: c.propina_cents ?? 0,
-              descuento_cents: c.descuento_cents ?? 0,
-              metodo: c.metodo ?? '',
-              cliente: cita?.clientes?.nombre ?? null,
-              servicio: cita?.servicios?.nombre ?? null,
-              serie: t?.serie ?? null,
-              numero: t?.numero ?? null,
-              numero_factura: t?.payload?.numero_factura ?? null,
-              hash: t?.hash ?? null,
-              hash_anterior: t?.hash_anterior ?? null,
-              qr_url: t?.qr_url ?? null,
-              formato_huella: t?.formato_huella ?? null,
-              estado_envio: t?.estado_envio ?? null,
-              fecha_emision: t?.fecha_emision ?? null,
-              reconstruido: t?.payload?.backfill === true,
-            };
-          }),
-        );
+        setFilas(cobros.map((c) => {
+          const t = ticketPorCobro.get(c.id);
+          const cita = Array.isArray(c.citas) ? c.citas[0] : c.citas;
+          return {
+            cobro_id: c.id,
+            cobrado_at: c.cobrado_at,
+            total_cents: c.total_cents ?? 0,
+            propina_cents: c.propina_cents ?? 0,
+            descuento_cents: c.descuento_cents ?? 0,
+            metodo: c.metodo ?? '',
+            cliente: cita?.clientes?.nombre ?? (c.cliente_id ? clientes.get(c.cliente_id)?.nombre ?? null : null),
+            servicio: cita?.servicios?.nombre ?? null,
+            serie: t?.serie ?? null,
+            numero: t?.numero ?? null,
+            numero_factura: t?.payload?.numero_factura ?? null,
+            hash: t?.hash ?? null,
+            hash_anterior: t?.hash_anterior ?? null,
+            qr_url: t?.qr_url ?? null,
+            formato_huella: t?.formato_huella ?? null,
+            estado_envio: t?.estado_envio ?? null,
+            fecha_emision: t?.fecha_emision ?? null,
+            base_cents: t?.base_cents ?? null,
+            cuota_cents: t?.cuota_cents ?? null,
+            reconstruido: t?.payload?.backfill === true,
+          };
+        }));
       } catch (err) {
-        if (!cancelado) setError(mensajeDeError(err, 'No se pudieron cargar los tickets.'));
+        if (!cancelado) setError(mensajeDeError(err, 'No se han podido cargar los tickets.'));
       } finally {
         if (!cancelado) setLoading(false);
       }
     })();
-    return () => {
-      cancelado = true;
-    };
-  }, [negocioId, desde.toISOString(), hasta.toISOString()]);
+    return () => { cancelado = true; };
+  }, [negocioId, desde.toISOString(), hasta.toISOString(), clientes]);
 
-  useEffect(() => {
-    setVisibles(PAGINA);
-  }, [busqueda, filas]);
+  useEffect(() => { setVisibles(PAGINA); }, [busqueda, filas]);
 
   const filtradas = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     if (!q) return filas;
     return filas.filter((f) =>
-      [f.numero_factura, f.cliente, f.servicio, f.metodo, f.hash]
+      [f.numero_factura, f.cliente, f.servicio, metodoDe(f.metodo), f.hash]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q)),
     );
   }, [filas, busqueda]);
 
   const sinTicket = useMemo(() => filas.filter((f) => !f.hash).length, [filas]);
-  const razonEmisor = emisor?.razon_social || emisor?.nombre_publico || 'Tu salon';
+  const razonEmisor = emisor?.razon_social || emisor?.nombre_publico || 'Tu salón';
   const faltanDatosFiscales = !emisor?.nif || !emisor?.razon_social;
 
   const descargarCSV = () => {
-    let csv = 'Numero,Fecha,Cliente,Metodo,Importe EUR,Huella\n';
-    filtradas.forEach((f) => {
-      const fecha = f.cobrado_at ? format(parseISO(f.cobrado_at), 'yyyy-MM-dd HH:mm:ss') : '';
-      csv += `"${f.numero_factura ?? ''}","${fecha}","${(f.cliente ?? '').replace(/"/g, "'")}","${f.metodo}","${eur(f.total_cents)}","${f.hash ?? ''}"\n`;
-    });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const filasCsv = [['Numero', 'Fecha', 'Cliente', 'Metodo', 'Importe EUR', 'Huella']];
+    filtradas.forEach((f) => filasCsv.push([
+      f.numero_factura ?? '',
+      f.cobrado_at ? format(parseISO(f.cobrado_at), 'yyyy-MM-dd HH:mm:ss') : '',
+      f.cliente ?? '',
+      f.metodo,
+      eurCsv(f.total_cents),
+      f.hash ?? '',
+    ]));
+    const csv = filasCsv.map((f) => f.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([`﻿${csv}\n`], { type: 'text/csv;charset=utf-8;' });
     descargarBlob(blob, `tickets_${format(desde, 'yyyy-MM-dd')}_${format(hasta, 'yyyy-MM-dd')}.csv`);
   };
 
@@ -239,314 +254,133 @@ export function FacturasRegistroSection({ negocioId, desde, hasta }: Props) {
       });
       descargarBlob(blob, `ticket_${f.numero_factura ?? f.cobro_id.slice(0, 8)}.pdf`);
     } catch (err) {
-      setError(mensajeDeError(err, 'No se pudo generar el PDF del ticket.'));
+      setError(mensajeDeError(err, 'No se ha podido generar el PDF del ticket.'));
     } finally {
       setGenerando(false);
     }
   };
 
-  const btn: React.CSSProperties = {
-    padding: '8px 16px',
-    background: T.primarySoft,
-    color: T.primary,
-    border: 'none',
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-  };
-
-  const aviso = (contenido: React.ReactNode, tono: 'neutro' | 'ojo') => (
-    <div
-      style={{
-        fontSize: 12,
-        color: tono === 'ojo' ? T.text : T.textSec,
-        background: tono === 'ojo' ? T.warningSoft : T.bg,
-        border: `1px solid ${tono === 'ojo' ? `${T.warning}33` : T.border}`,
-        borderRadius: 8,
-        padding: '10px 12px',
-        lineHeight: 1.5,
-      }}
-    >
-      {contenido}
-    </div>
-  );
+  const lineasSel = selected ? lineasPorCobro[selected.cobro_id] ?? [] : [];
 
   return (
-    <RegistroCard
-      titulo="Tickets de venta"
-      descripcion="Cada cobro deja un ticket numerado con una huella encadenada al anterior: si se alterase uno, la cadena deja de cuadrar."
-      icono={IconosRegistro.ticket}
-      acento={T.primary}
-      accion={
-        <button onClick={descargarCSV} style={btn}>
-          Exportar CSV
-        </button>
-      }
-      toolbar={
-        <RegistroBuscador
-          valor={busqueda}
-          onChange={setBusqueda}
-          placeholder="Buscar por numero, cliente, servicio o huella"
-        />
-      }
-    >
-      {/* Avisos honestos, antes de la tabla */}
-      <div style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
-        {aviso(
-          <>
-            Registro interno inalterable. <strong>No se envía a la AEAT</strong>: no es una factura
-            dada de alta en VeriFactu. Sirve como libro de tickets propio y como prueba de que no se
-            ha tocado nada a posteriori.
-          </>,
-          'neutro',
-        )}
-        {faltanDatosFiscales &&
-          aviso(
-            <>
-              Faltan los datos fiscales del salón (razón social y NIF), así que los tickets salen sin
-              emisor. Complétalos en Ajustes para que el PDF quede presentable.
-            </>,
-            'ojo',
-          )}
-        {sinTicket > 0 &&
-          aviso(
-            <>
-              {sinTicket} {sinTicket === 1 ? 'cobro no tiene' : 'cobros no tienen'} ticket emitido.
-            </>,
-            'ojo',
-          )}
+    <>
+      <p className="n-seccion-texto">
+        Cada cobro deja un ticket numerado con una huella encadenada al anterior: si se alterase uno, la cadena deja de cuadrar.
+        Es tu libro de tickets. No se envía a la AEAT.
+      </p>
+
+      {faltanDatosFiscales ? (
+        <div style={{ marginBottom: 10 }}>
+          <Aviso tono="aviso" titulo="Faltan los datos fiscales del salón" texto="Sin razón social y NIF, los tickets salen sin emisor." acciones={<Enlace onClick={onAjustes}>Completar</Enlace>} />
+        </div>
+      ) : null}
+      {sinTicket > 0 ? (
+        <div style={{ marginBottom: 10 }}>
+          <Aviso tono="aviso" titulo={`${contar(sinTicket, 'cobro')} sin ticket emitido`} />
+        </div>
+      ) : null}
+
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Número, clienta, servicio o huella" />
+        </div>
+        {filtradas.length > 0 ? <Boton onClick={descargarCSV}>Descargar</Boton> : null}
       </div>
 
-      <div style={{ overflowX: 'auto', maxHeight: 600, overflowY: 'auto' }}>
-        {loading ? (
-          <RegistroEstado tipo="cargando">Cargando tickets...</RegistroEstado>
-        ) : error ? (
-          <RegistroEstado tipo="error">{error}</RegistroEstado>
-        ) : filtradas.length === 0 ? (
-          <RegistroEstado tipo="vacio">
-            {filas.length === 0 ? 'No hay cobros en este periodo.' : 'Ningún ticket coincide con la búsqueda.'}
-          </RegistroEstado>
-        ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 600 }}>
-            <thead style={{ position: 'sticky', top: 0, background: '#fff', zIndex: 10 }}>
-              <tr style={{ borderBottom: `2px solid ${T.borderHi}` }}>
-                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Número</th>
-                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Fecha</th>
-                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Cliente</th>
-                <th style={{ textAlign: 'left', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Método</th>
-                <th style={{ textAlign: 'right', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Importe</th>
-                <th style={{ textAlign: 'right', padding: '12px 8px', color: T.textSec, fontWeight: 600 }}>Ticket</th>
+      {loading ? <Cargando /> : error ? <Aviso tono="error" titulo={error} /> : filtradas.length === 0 ? (
+        <Vacio>{filas.length === 0 ? 'No hay cobros en este periodo.' : 'Ningún ticket coincide con la búsqueda.'}</Vacio>
+      ) : isMobile ? (
+        <Lista>
+          {filtradas.slice(0, visibles).map((f) => (
+            <Fila
+              key={f.cobro_id}
+              titulo={f.cliente ?? 'Venta directa'}
+              detalle={[f.numero_factura ?? 'Sin emitir', f.cobrado_at ? format(parseISO(f.cobrado_at), 'd MMM · H:mm', { locale: es }) : '', metodoDe(f.metodo)].filter(Boolean).join(' · ')}
+              valor={formatEUR(f.total_cents)}
+              onPress={() => setSelected(f)}
+            />
+          ))}
+        </Lista>
+      ) : (
+        <div className="n-tabla-marco">
+          <table className="n-tabla">
+            <thead>
+              <tr>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Clienta</th>
+                <th>Método</th>
+                <th className="n-derecha">Importe</th>
               </tr>
             </thead>
             <tbody>
               {filtradas.slice(0, visibles).map((f) => (
-                <tr key={f.cobro_id} style={{ borderBottom: `1px solid ${T.border}` }}>
-                  <td style={{ padding: '12px 8px', color: T.text, fontWeight: 600 }}>
-                    {f.numero_factura ?? <span style={{ color: T.warning }}>sin emitir</span>}
-                    {f.reconstruido && (
-                      <div style={{ fontSize: 10, color: T.textTer, fontWeight: 500 }}>reconstruido</div>
-                    )}
+                <tr key={f.cobro_id} className="n-tabla-fila" onClick={() => setSelected(f)} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setSelected(f); }}>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    {f.numero_factura ?? 'Sin emitir'}
+                    {f.reconstruido ? <span className="n-t12 n-suave"> · reconstruido</span> : null}
                   </td>
-                  <td style={{ padding: '12px 8px', color: T.text }}>
-                    {f.cobrado_at ? format(parseISO(f.cobrado_at), 'dd MMM yyyy - HH:mm', { locale: es }) : '-'}
+                  <td style={{ whiteSpace: 'nowrap' }}>{f.cobrado_at ? format(parseISO(f.cobrado_at), 'd MMM yyyy · H:mm', { locale: es }) : '—'}</td>
+                  <td>
+                    {f.cliente ?? 'Venta directa'}
+                    {f.servicio ? <span className="n-t13 n-suave"> · {f.servicio}</span> : null}
                   </td>
-                  <td style={{ padding: '12px 8px', color: T.text }}>
-                    <div style={{ fontWeight: 600 }}>{f.cliente ?? 'Venta directa'}</div>
-                    <div style={{ fontSize: 12, color: T.textSec }}>{f.servicio ?? 'Productos'}</div>
-                  </td>
-                  <td style={{ padding: '12px 8px', color: T.text, textTransform: 'capitalize' }}>{f.metodo}</td>
-                  <td style={{ padding: '12px 8px', color: T.text, textAlign: 'right', fontWeight: 600 }}>
-                    {eurTexto(f.total_cents)}
-                  </td>
-                  <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                    <button
-                      onClick={() => setSelected(f)}
-                      style={{
-                        background: 'transparent',
-                        color: T.primary,
-                        border: `1px solid ${T.borderHi}`,
-                        padding: '6px 12px',
-                        borderRadius: 6,
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Ver
-                    </button>
-                  </td>
+                  <td>{metodoDe(f.metodo)}</td>
+                  <td className="n-derecha">{formatEUR(f.total_cents)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
-        <RegistroVerMas
-          restantes={filtradas.length - visibles}
-          onClick={() => setVisibles((v) => v + PAGINA)}
-        />
-      </div>
-
-      {selected && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.6)',
-            zIndex: 999999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-          }}
-          onClick={() => setSelected(null)}
-        >
-          <div
-            style={{
-              background: '#fff',
-              width: 360,
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              padding: 28,
-              borderRadius: 12,
-              boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Emisor */}
-            <div style={{ textAlign: 'center', borderBottom: '1px dashed #ccc', paddingBottom: 14, marginBottom: 14 }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{razonEmisor}</div>
-              {emisor?.nif && <div style={{ fontSize: 12, color: T.textSec }}>NIF: {emisor.nif}</div>}
-              {(emisor?.direccion_fiscal || emisor?.poblacion_fiscal) && (
-                <div style={{ fontSize: 12, color: T.textSec }}>
-                  {[emisor?.direccion_fiscal, [emisor?.cp_fiscal, emisor?.poblacion_fiscal].filter(Boolean).join(' ')]
-                    .filter(Boolean)
-                    .join(', ')}
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: T.text }}>
-                {selected.numero_factura ?? 'Sin numero'}
-              </div>
-              <div style={{ fontSize: 12, color: T.textSec }}>
-                {selected.cobrado_at ? format(parseISO(selected.cobrado_at), 'dd/MM/yyyy HH:mm') : ''}
-              </div>
-            </div>
-
-            {selected.cliente && (
-              <div style={{ fontSize: 13, color: T.textSec, marginBottom: 12 }}>Cliente: {selected.cliente}</div>
-            )}
-
-            {/* Lineas */}
-            <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 10, marginBottom: 10 }}>
-              {(lineasPorCobro[selected.cobro_id] ?? []).map((l: any, i: number) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 5 }}>
-                  <span style={{ color: T.text }}>
-                    {(l.cantidad ?? 1) > 1 ? `${l.cantidad}x ` : ''}
-                    {l.nombre}
-                  </span>
-                  <span style={{ color: T.text }}>{eurTexto((l.precio_cents ?? 0) * (l.cantidad ?? 1))}</span>
-                </div>
-              ))}
-              {(lineasPorCobro[selected.cobro_id] ?? []).length === 0 && (
-                <div style={{ fontSize: 12, color: T.textTer }}>Sin desglose de lineas.</div>
-              )}
-            </div>
-
-            {/* Importes */}
-            {(() => {
-              const baseConIva = Math.max(0, selected.total_cents - selected.propina_cents);
-              const cuota = Math.round((baseConIva * IVA_PCT) / (100 + IVA_PCT));
-              const fila = (k: string, v: string, bold = false) => (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: bold ? 15 : 12.5, marginBottom: 5 }}>
-                  <span style={{ color: bold ? T.text : T.textSec, fontWeight: bold ? 700 : 500 }}>{k}</span>
-                  <span style={{ color: bold ? T.text : T.textSec, fontWeight: bold ? 700 : 500 }}>{v}</span>
-                </div>
-              );
-              return (
-                <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 10, marginBottom: 14 }}>
-                  {(lineasPorCobro[selected.cobro_id] ?? []).some((l: any) => /\(bono\)/i.test(l.nombre || '')) &&
-                    fila('Servicio cubierto por bono', '0,00 €')}
-                  {selected.descuento_cents > 0 && fila('Descuento', `−${eurTexto(selected.descuento_cents)}`)}
-                  {selected.propina_cents > 0 && fila('Propina', eurTexto(selected.propina_cents))}
-                  {fila('Base imponible (orient.)', eurTexto(baseConIva - cuota))}
-                  {fila(`IVA ${IVA_PCT}% (orient.)`, eurTexto(cuota))}
-                  {fila('TOTAL', eurTexto(selected.total_cents), true)}
-                  {fila('Forma de pago', selected.metodo)}
-                </div>
-              );
-            })()}
-
-            {/* Huella */}
-            <div style={{ padding: 12, background: T.bg, borderRadius: 8, border: `1px solid ${T.border}` }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: T.text, marginBottom: 6 }}>
-                Registro interno inalterable
-              </div>
-              {selected.hash ? (
-                <>
-                  <div style={{ fontSize: 10, color: T.textSec, wordBreak: 'break-all', marginBottom: 4 }}>
-                    Huella: {selected.hash}
-                  </div>
-                  {selected.hash_anterior && (
-                    <div style={{ fontSize: 10, color: T.textTer, wordBreak: 'break-all' }}>
-                      Enlaza con: {selected.hash_anterior}
-                    </div>
-                  )}
-                  {selected.reconstruido && (
-                    <div style={{ fontSize: 10.5, color: T.warning, marginTop: 6 }}>
-                      Huella reconstruida después del cobro: este ticket no se emitió en el momento.
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div style={{ fontSize: 11, color: T.warning }}>Este cobro no tiene ticket emitido.</div>
-              )}
-              <div style={{ fontSize: 10, color: T.textTer, marginTop: 8, lineHeight: 1.5 }}>
-                Documento sin valor fiscal: no se ha remitido a la AEAT.
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-              <button
-                onClick={() => descargarPdf(selected)}
-                disabled={generando}
-                style={{
-                  flex: 1,
-                  padding: '10px 0',
-                  background: T.primary,
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: 8,
-                  fontWeight: 600,
-                  cursor: generando ? 'default' : 'pointer',
-                }}
-              >
-                {generando ? 'Generando...' : 'Descargar PDF'}
-              </button>
-              <button
-                onClick={() => setSelected(null)}
-                style={{
-                  flex: 1,
-                  padding: '10px 0',
-                  background: '#eee',
-                  color: '#333',
-                  border: 'none',
-                  borderRadius: 8,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
         </div>
       )}
-    </RegistroCard>
+
+      {filtradas.length > visibles ? (
+        <div style={{ marginTop: 12 }}>
+          <Boton ancho onClick={() => setVisibles((v) => v + PAGINA)}>Ver más ({filtradas.length - visibles})</Boton>
+        </div>
+      ) : null}
+
+      {selected ? (
+        <Hoja
+          titulo={selected.numero_factura ?? 'Sin número'}
+          detalle={selected.cobrado_at ? format(parseISO(selected.cobrado_at), "d 'de' MMMM yyyy 'a las' H:mm", { locale: es }) : undefined}
+          onCerrar={() => setSelected(null)}
+          pie={<Boton tipo="tinta" grande ancho onClick={() => void descargarPdf(selected)} disabled={generando}>{generando ? 'Generando…' : 'Descargar PDF'}</Boton>}
+        >
+          <div className="n-t13 n-suave" style={{ marginBottom: 12 }}>
+            {[razonEmisor, emisor?.nif ? `NIF ${emisor.nif}` : ''].filter(Boolean).join(' · ')}
+            {emisor?.direccion_fiscal || emisor?.poblacion_fiscal ? (
+              <div>{[emisor?.direccion_fiscal, [emisor?.cp_fiscal, emisor?.poblacion_fiscal].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</div>
+            ) : null}
+          </div>
+
+          <Lista>
+            {selected.cliente ? <Fila titulo="Clienta" valor={selected.cliente} /> : null}
+            {lineasSel.length === 0 ? <Fila titulo="Sin desglose de líneas" /> : lineasSel.map((l: any, i: number) => (
+              <Fila key={i} titulo={`${(l.cantidad ?? 1) > 1 ? `${l.cantidad} × ` : ''}${l.nombre}`} valor={formatEUR((l.precio_cents ?? 0) * (l.cantidad ?? 1))} />
+            ))}
+            {lineasSel.some((l: any) => /\(bono\)/i.test(l.nombre || '')) ? <Fila titulo="Servicio cubierto por bono" valor={formatEUR(0)} /> : null}
+            {selected.descuento_cents > 0 ? <Fila titulo="Descuento" valor={`−${formatEUR(selected.descuento_cents)}`} /> : null}
+            {selected.propina_cents > 0 ? <Fila titulo="Propina" valor={formatEUR(selected.propina_cents)} /> : null}
+            {selected.base_cents != null ? <Fila titulo="Base imponible" valor={formatEUR(selected.base_cents)} /> : null}
+            {selected.cuota_cents != null ? <Fila titulo="Cuota" valor={formatEUR(selected.cuota_cents)} /> : null}
+            <Fila titulo={<strong className="n-fuerte">Total</strong>} valor={<strong className="n-fuerte">{formatEUR(selected.total_cents)}</strong>} />
+            <Fila titulo="Forma de pago" valor={metodoDe(selected.metodo)} />
+          </Lista>
+
+          <div style={{ marginTop: 16 }}>
+            <div className="n-t13 n-fuerte">Huella</div>
+            {selected.hash ? (
+              <>
+                <div className="n-t12 n-suave" style={{ wordBreak: 'break-all', marginTop: 4 }}>{selected.hash}</div>
+                {selected.hash_anterior ? <div className="n-t12 n-pista" style={{ wordBreak: 'break-all', marginTop: 4 }}>Enlaza con {selected.hash_anterior}</div> : null}
+                {selected.reconstruido ? <div className="n-t12 n-suave" style={{ marginTop: 6 }}>Reconstruida después del cobro: este ticket no se emitió en el momento.</div> : null}
+              </>
+            ) : <div className="n-t13 n-suave" style={{ marginTop: 4 }}>Este cobro no tiene ticket emitido.</div>}
+            <p className="n-t12 n-pista" style={{ margin: '10px 0 0' }}>Comprobante sin valor fiscal: no se ha remitido a la AEAT.</p>
+          </div>
+        </Hoja>
+      ) : null}
+    </>
   );
 }

@@ -12,7 +12,6 @@ import { useEffect, useState } from 'react';
 import { getUserProfile } from '@/lib/auth';
 import { RegistroJornada } from '@/components/jornada/RegistroJornada.web';
 import { cargarConfigJornada, type ConfigJornada } from '@/lib/jornada';
-import { RegistroCard } from './RegistroCard';
 
 export interface ControlHorarioSectionProps {
   profesionales: Array<{ id: string; nombre: string }>;
@@ -34,30 +33,21 @@ export function ControlHorarioSection({ profesionales, isMobile = false, customI
   }, []);
 
   return (
-    <RegistroCard
-      titulo="Control horario"
-      descripcion="Registro de jornada del equipo · descargable para la nómina y para la Inspección"
-    >
-      <>
-        <p className="n-seccion-texto" style={{ marginBottom: 14 }}>
-          Este es el registro que tienes que poder enseñar si te lo piden. Cada entrada, salida y pausa
-          queda con la hora real del servidor, no se puede editar ni borrar, y se conserva cuatro años.
-          Si hay que arreglar algo, se hace con una corrección que necesita el visto bueno de la empresa
-          y de la persona trabajadora, y deja escrito quién, cuándo y por qué.
-          {config && (
-            <> Zona horaria del centro: {config.zona}. Jornada semanal de referencia: {config.jornada_semanal} h.</>
-          )}
-        </p>
-
-        <RegistroJornada
-          alcance="centro"
-          salon={salon}
-          profesionales={profesionales}
-          isMobile={isMobile}
-          customDesde={customInicio ?? undefined}
-          customHasta={customFin ?? undefined}
-        />
-      </>
-    </RegistroCard>
+    <>
+      <p className="n-seccion-texto">
+        Este es el registro que tienes que poder enseñar si te lo piden. Cada entrada, salida y pausa
+        queda con la hora real del servidor, no se puede editar ni borrar, y se conserva cuatro años.
+        Si hay que arreglar algo, se hace con una corrección que deja escrito quién, cuándo y por qué.
+        {config ? ` Zona horaria: ${config.zona}. Jornada semanal de referencia: ${config.jornada_semanal} h.` : ''}
+      </p>
+      <RegistroJornada
+        alcance="centro"
+        salon={salon}
+        profesionales={profesionales}
+        isMobile={isMobile}
+        customDesde={customInicio ?? undefined}
+        customHasta={customFin ?? undefined}
+      />
+    </>
   );
 }

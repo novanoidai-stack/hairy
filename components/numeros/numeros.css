@@ -316,3 +316,6 @@ button.n-fila:active { background: rgba(0, 0, 0, .05); }
 .n-pagina .n-entrada:focus, .n-pagina .n-selector:focus, .n-pagina .n-area:focus,
 .n-hoja .n-entrada:focus, .n-hoja .n-selector:focus, .n-hoja .n-area:focus,
 .n-dialogo .n-entrada:focus, .n-dialogo .n-selector:focus, .n-dialogo .n-area:focus { background-color: var(--m-fondo) !important; }
+
+.n-tabla-fila { cursor: pointer; transition: background .15s var(--m-curva); }
+.n-tabla-fila:hover { background: var(--m-superficie); }

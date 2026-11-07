@@ -355,7 +355,7 @@ function CajaScreen() {
             />
           </div>
 
-          <SesionCajaPanel onCambio={() => void cargar()} />
+          <SesionCajaPanel cobrosHoy={dia.cobros} onCambio={() => void cargar()} />
 
           <Seccion titulo="Por cobrar">
             {pendientes.ahora.length === 0 && pendientes.luegoHoy.length === 0 && presupuestos.length === 0 && pendientes.anteriores.length === 0 ? (

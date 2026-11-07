@@ -1,11 +1,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useResponsive } from '@/lib/hooks/useResponsive';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { formatEUR } from '@/lib/dinero';
-import { RegistroCard, RegistroEstado, RegistroVerMas, IconosRegistro } from './RegistroCard';
-import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
+import { todasLasFilas } from '@/lib/datos/todasLasFilas';
+import { mensajeDeError } from '@/lib/errores';
+import { reportarError } from '@/lib/reportarError';
+import { contar, formatEUR, formatNumero } from '@/lib/dinero';
+import { BarrasLista } from '@/components/charts/Graficas.web';
+import { Aviso, Boton, Cargando, Cifra, Cifras, Fila, Lista, Pliegue, Seccion, Vacio } from '@/components/numeros/kit.web';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Sección "Productos vendidos" para la pestaña Informes.
@@ -23,11 +25,7 @@ import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
 // ─────────────────────────────────────────────────────────────────────────────
 
 
-const fmtEur = (cents: number) => formatEUR(cents);
-const fmtFecha = (iso: string | null) => {
-  if (!iso) return '—';
-  try { return format(parseISO(iso), 'd MMM yyyy · HH:mm', { locale: es }); } catch { return iso; }
-};
+const fmtEur = (cents: number) => formatEUR(cents, { decimales: 'auto' });
 
 interface CobroConLineas {
   id: string;
@@ -44,6 +42,8 @@ interface CobroConLineas {
   }>;
 }
 
+type CobroBase = { id: string; cobrado_at: string | null; profesional_id: string | null; cliente_id: string | null; cita_id: string | null };
+
 interface Props {
   negocioId: string;
   desde: Date;
@@ -54,12 +54,9 @@ interface Props {
 }
 
 export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap, profesionalesMap }: Props) {
-  const { isMobile } = useResponsive();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [cobros, setCobros] = useState<CobroConLineas[]>([]);
-  const [expandedRow, setExpandedRow] = useState<string | null>(null);
-  // Antes se cortaba en 50 y punto: las ventas 51 en adelante no habia forma de
-  // verlas, sin decirlo en ninguna parte.
   const [visibles, setVisibles] = useState(50);
 
   useEffect(() => {
@@ -67,10 +64,9 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
     async function cargar() {
       if (!negocioId) return;
       setLoading(true);
+      setError('');
       try {
-        // 1. Cobros del periodo con al menos una línea de producto.
-        //    Traemos los campos mínimos para resolver cliente/profesional/cita.
-        const { data: cobrosBase, error } = await supabase
+        const base = await todasLasFilas<CobroBase>((a, b) => supabase
           .from('cobros')
           .select('id, cobrado_at, profesional_id, cliente_id, cita_id')
           .eq('negocio_id', negocioId)
@@ -78,60 +74,43 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
           .gte('cobrado_at', desde.toISOString())
           .lte('cobrado_at', hasta.toISOString())
           .order('cobrado_at', { ascending: false })
-          .limit(500);
+          .range(a, b) as unknown as PromiseLike<{ data: CobroBase[] | null; error: unknown }>);
+        if (base.error) throw base.error;
 
-        if (error) throw error;
-        if (!cobrosBase || cobrosBase.length === 0) {
-          if (!cancelado) setCobros([]);
-          return;
-        }
-
-        // 2. Líneas de producto de esos cobros. Cobro_lineas no tiene negocio_id:
-        //    filtramos por la lista de cobro_id (PostgREST "in").
-        const ids = cobrosBase.map((c: any) => c.id);
-        const { data: lineas, error: errLineas } = await supabase
+        // cobro_lineas no tiene negocio_id: se filtra por cobro, a tramos para no pasarse de URL.
+        const ids = base.filas.map((c) => c.id);
+        const tramos: string[][] = [];
+        for (let i = 0; i < ids.length; i += 200) tramos.push(ids.slice(i, i + 200));
+        const respuestas = await Promise.all(tramos.map((t) => supabase
           .from('cobro_lineas')
           .select('id, cobro_id, tipo, nombre, precio_cents, cantidad, ref_id')
-          .in('cobro_id', ids)
-          .eq('tipo', 'producto')
-          .order('nombre', { ascending: true });
+          .in('cobro_id', t)
+          .eq('tipo', 'producto')));
+        const fallo = respuestas.find((r) => r.error)?.error;
+        if (fallo) throw fallo;
 
-        if (errLineas) throw errLineas;
-
-        // 3. Agrupar líneas por cobro y descartar cobros sin producto.
         const lineasPorCobro = new Map<string, CobroConLineas['lineas']>();
-        for (const l of (lineas ?? [])) {
+        for (const l of respuestas.flatMap((r) => r.data ?? [])) {
           const arr = lineasPorCobro.get(l.cobro_id) ?? [];
-          arr.push({
-            id: l.id,
-            nombre: l.nombre,
-            precio_cents: l.precio_cents,
-            cantidad: l.cantidad,
-            ref_id: l.ref_id,
-          });
+          arr.push({ id: l.id, nombre: l.nombre, precio_cents: l.precio_cents, cantidad: l.cantidad, ref_id: l.ref_id });
           lineasPorCobro.set(l.cobro_id, arr);
         }
-
-        const resultado: CobroConLineas[] = cobrosBase
-          .filter((c: any) => lineasPorCobro.has(c.id))
-          .map((c: any) => ({
-            id: c.id,
-            cobrado_at: c.cobrado_at,
-            profesional_id: c.profesional_id,
-            cliente_id: c.cliente_id,
-            cita_id: c.cita_id,
-            lineas: lineasPorCobro.get(c.id) ?? [],
-          }));
-
-        if (!cancelado) setCobros(resultado);
+        if (!cancelado) {
+          setCobros(base.filas
+            .filter((c) => lineasPorCobro.has(c.id))
+            .map((c) => ({ ...c, lineas: lineasPorCobro.get(c.id) ?? [] })));
+        }
       } catch (err) {
-        console.error('Error cargando productos vendidos:', err);
-        if (!cancelado) setCobros([]);
+        reportarError(err, { origen: 'app', tipo: 'operativo' });
+        if (!cancelado) {
+          setCobros([]);
+          setError(mensajeDeError(err, 'No se han podido cargar los productos vendidos.'));
+        }
       } finally {
         if (!cancelado) setLoading(false);
       }
     }
-    cargar();
+    void cargar();
     return () => { cancelado = true; };
   }, [negocioId, desde.toISOString(), hasta.toISOString()]);
 
@@ -190,221 +169,76 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
     };
   }, [cobros, clientesMap, profesionalesMap]);
 
-  const sinDatos = !loading && cobros.length === 0;
+  const ventas = useMemo(() => cobros.flatMap((c) => c.lineas.map((l, i) => ({ c, l, clave: `${c.id}-${i}` }))), [cobros]);
+
+  if (loading) return <Cargando />;
+  if (error) return <Aviso tono="error" titulo={error} />;
+  if (cobros.length === 0) {
+    return <Vacio titulo="Sin productos vendidos en este periodo">Lo que vendas en una cita o suelto desde Caja aparecerá aquí.</Vacio>;
+  }
 
   return (
-    <RegistroCard
-      titulo="Productos vendidos"
-      descripcion="Registro de venta de productos (en cita o sueltos) del periodo."
-      icono={IconosRegistro.producto}
-      acento={TOKENS.success}
-    >
-      <>
-        {loading ? (
-          <RegistroEstado tipo="cargando">Cargando productos vendidos…</RegistroEstado>
-        ) : sinDatos ? (
-          <RegistroEstado tipo="vacio">
-            No se han vendido productos en este periodo.
-            <br />
-            <span style={{ fontSize: 11, color: TOKENS.textTer }}>
-              Las ventas de productos desde Caja aparecerán aquí automáticamente.
-            </span>
-          </RegistroEstado>
-        ) : (
-          <>
-            {/* KPIs */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)',
-              gap: 10, marginBottom: 16,
-            }}>
-              <KPI label="Ingresos" value={fmtEur(stats.ingresosCents)} color={TOKENS.success} />
-              <KPI label="Unidades" value={String(stats.unidades)} color={TOKENS.primary} />
-              <KPI label="Tickets c/producto" value={String(stats.numCobrosConProducto)} color={TOKENS.text} />
-              <KPI label="Ticket medio" value={fmtEur(stats.ticketMedioCents)} color={TOKENS.warning} />
-            </div>
+    <>
+      <Cifras>
+        <Cifra grande etiqueta="Vendido" valor={fmtEur(stats.ingresosCents)} />
+        <Cifra grande etiqueta="Unidades" valor={formatNumero(stats.unidades)} />
+        <Cifra grande etiqueta="Por ticket" valor={fmtEur(stats.ticketMedioCents)} nota={contar(stats.numCobrosConProducto, 'ticket')} />
+      </Cifras>
 
-            {/* Ranking de productos + por profesional (2 columnas en desktop) */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-              gap: 16, marginBottom: 16,
-            }}>
-              <RankingTabla
-                titulo="Top productos"
-                filas={stats.rankingProductos.slice(0, 8).map(p => ({
-                  nombre: p.nombre,
-                  detalle: `${p.unidades} u.`,
-                  valor: fmtEur(p.ingresosCents),
-                }))}
-                vacio="Sin productos."
-              />
-              <RankingTabla
-                titulo="Por profesional"
-                filas={stats.rankingProfesionales.slice(0, 8).map(p => ({
-                  nombre: p.nombre,
-                  detalle: `${p.unidades} u.`,
-                  valor: fmtEur(p.ingresosCents),
-                }))}
-                vacio="Sin ventas asignadas."
-              />
-            </div>
+      <Seccion titulo="Más vendidos">
+        <BarrasLista
+          filas={stats.rankingProductos.slice(0, 8).map((p, i) => ({ id: String(i), etiqueta: p.nombre, nota: `${p.unidades} u.`, valor: p.ingresosCents }))}
+          formato={fmtEur}
+        />
+      </Seccion>
 
-            {/* Registro detallado */}
-            <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 700, color: TOKENS.textSec, textTransform: 'uppercase', letterSpacing: 0.3 }}>
-              Registro detallado
-            </div>
-            <div style={{
-              border: `1px solid ${TOKENS.border}`, borderRadius: 10, overflow: 'hidden',
-            }}>
-              {/* Cabecera */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: isMobile ? '1fr 70px' : '2fr 1.4fr 1fr 1fr 80px',
-                background: TOKENS.bgCardHi, padding: '9px 12px', fontSize: 11, fontWeight: 700,
-                color: TOKENS.textSec, textTransform: 'uppercase', letterSpacing: 0.3, gap: 8,
-              }}>
-                <div>Producto</div>
-                {!isMobile && <div>Cliente</div>}
-                {!isMobile && <div>Profesional</div>}
-                <div>{isMobile ? 'Fecha' : 'Fecha'}</div>
-                <div style={{ textAlign: 'right' }}>Importe</div>
-              </div>
-              {cobros.slice(0, visibles).map((cobro) => (
-                cobro.lineas.map((l, idx) => {
-                  const cliente = cobro.cliente_id ? clientesMap?.get(cobro.cliente_id) : null;
-                  const prof = cobro.profesional_id ? profesionalesMap?.get(cobro.profesional_id) : null;
-                  const esEnCita = !!cobro.cita_id;
-                  const isExpanded = expandedRow === `${cobro.id}-${idx}`;
-                  return (
-                    <div key={`${cobro.id}-${idx}`} style={{
-                      borderTop: idx === 0 ? `1px solid ${TOKENS.border}` : 'none',
-                    }}>
-                      <div 
-                        onClick={() => setExpandedRow(isExpanded ? null : `${cobro.id}-${idx}`)}
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: isMobile ? '1fr 70px' : '2fr 1.4fr 1fr 1fr 80px',
-                          padding: '9px 12px', fontSize: 12, color: TOKENS.text,
-                          gap: 8, alignItems: 'center', cursor: 'pointer',
-                          background: isExpanded ? 'rgba(216,58,0,0.03)' : 'transparent',
-                        }}>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {l.nombre} <span style={{ color: TOKENS.textTer, fontWeight: 400 }}>×{l.cantidad}</span>
-                          </div>
-                          {isMobile && (
-                            <div style={{ fontSize: 10.5, color: TOKENS.textTer, marginTop: 1 }}>
-                              {cliente?.nombre ?? 'Sin cliente'}
-                              {esEnCita ? ' · en cita' : ' · suelto'}
-                            </div>
-                          )}
-                        </div>
-                        {!isMobile && (
-                          <div style={{ color: TOKENS.textSec, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {cliente?.nombre ?? '—'}
-                            <span style={{ color: TOKENS.textTer, fontSize: 10.5 }}> {esEnCita ? '(en cita)' : '(suelto)'}</span>
-                          </div>
-                        )}
-                        {!isMobile && (
-                          <div style={{ color: TOKENS.textSec, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {prof?.nombre ?? '—'}
-                          </div>
-                        )}
-                        <div style={{ color: TOKENS.textTer, fontSize: isMobile ? 10.5 : 11 }}>
-                          {cobro.cobrado_at ? format(parseISO(cobro.cobrado_at), isMobile ? 'd MMM' : 'd MMM HH:mm', { locale: es }) : '—'}
-                        </div>
-                        <div style={{ textAlign: 'right', fontWeight: 700, color: TOKENS.success }}>
-                          {fmtEur(l.precio_cents * l.cantidad)}
-                        </div>
-                      </div>
-                      
-                      {isExpanded && (
-                        <div style={{ padding: '12px', background: TOKENS.bgPanel, borderTop: `1px dashed ${TOKENS.borderHi}`, fontSize: 12, color: TOKENS.textSec, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          <div><strong>Vendido por:</strong> {prof?.nombre ?? 'No especificado'}</div>
-                          <div><strong>Comprado por:</strong> {cliente?.nombre ?? 'Cliente genérico'}</div>
-                          {esEnCita ? (
-                            <div><strong>Contexto:</strong> Venta cruzada durante una cita. <span style={{ color: TOKENS.textTer, fontSize: 10 }}>(Ref cita: {cobro.cita_id?.substring(0, 8)})</span></div>
-                          ) : (
-                            <div><strong>Contexto:</strong> Venta directa (walk-in).</div>
-                          )}
-                          <div><strong>Fecha exacta:</strong> {cobro.cobrado_at ? format(parseISO(cobro.cobrado_at), "dd/MM/yyyy 'a las' HH:mm:ss") : '—'}</div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })
+      {stats.rankingProfesionales.length > 0 ? (
+        <Seccion titulo="Quién los vende">
+          <BarrasLista
+            filas={stats.rankingProfesionales.slice(0, 8).map((p) => ({ id: p.id, etiqueta: p.nombre, nota: `${p.unidades} u.`, valor: p.ingresosCents }))}
+            formato={fmtEur}
+          />
+        </Seccion>
+      ) : null}
+
+      <Seccion titulo="Registro de ventas">
+        <Lista>
+          {ventas.slice(0, visibles).map(({ c, l, clave }) => {
+            const cliente = c.cliente_id ? clientesMap?.get(c.cliente_id)?.nombre : null;
+            const prof = c.profesional_id ? profesionalesMap?.get(c.profesional_id)?.nombre : null;
+            return (
+              <Fila
+                key={clave}
+                titulo={`${l.cantidad > 1 ? `${l.cantidad} × ` : ''}${l.nombre}`}
+                detalle={[
+                  c.cobrado_at ? format(parseISO(c.cobrado_at), 'd MMM · H:mm', { locale: es }) : '',
+                  cliente ?? 'Sin clienta',
+                  prof,
+                  c.cita_id ? 'En cita' : 'Suelto',
+                ].filter(Boolean).join(' · ')}
+                valor={fmtEur(l.precio_cents * l.cantidad)}
+              />
+            );
+          })}
+        </Lista>
+        {ventas.length > visibles ? (
+          <div style={{ marginTop: 12 }}>
+            <Boton ancho onClick={() => setVisibles((v) => v + 50)}>Ver más ({ventas.length - visibles})</Boton>
+          </div>
+        ) : null}
+      </Seccion>
+
+      {stats.rankingClientes.length > 0 ? (
+        <div style={{ marginTop: 24 }}>
+          <Pliegue titulo="Clientas que más compran">
+            <Lista>
+              {stats.rankingClientes.slice(0, 8).map((c) => (
+                <Fila key={c.id} titulo={c.nombre} detalle={`${c.unidades} u.`} valor={fmtEur(c.ingresosCents)} />
               ))}
-            </div>
-            <RegistroVerMas
-              restantes={Math.max(0, cobros.length - visibles)}
-              onClick={() => setVisibles((v) => v + 50)}
-            />
-
-            {/* Top clientes (colapsable visualmente debajo) */}
-            {stats.rankingClientes.length > 0 && (
-              <div style={{ marginTop: 16 }}>
-                <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 700, color: TOKENS.textSec, textTransform: 'uppercase', letterSpacing: 0.3 }}>
-                  Clientes que más compran productos
-                </div>
-                <RankingTabla
-                  filas={stats.rankingClientes.slice(0, 6).map(c => ({
-                    nombre: c.nombre,
-                    detalle: `${c.unidades} u.`,
-                    valor: fmtEur(c.ingresosCents),
-                  }))}
-                  vacio="Sin clientes."
-                />
-              </div>
-            )}
-          </>
-        )}
-      </>
-    </RegistroCard>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Subcomponentes
-// ─────────────────────────────────────────────────────────────────────────────
-function KPI({ label, value, color }: { label: string; value: string; color: string }) {
-  return (
-    <div style={{
-      background: '#fff', border: `1px solid ${TOKENS.border}`, borderRadius: 10, padding: '10px 12px',
-    }}>
-      <div style={{ fontSize: 10.5, color: TOKENS.textSec, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</div>
-      <div style={{ fontSize: 17, fontWeight: 800, color, marginTop: 2 }}>{value}</div>
-    </div>
-  );
-}
-
-function RankingTabla({ titulo, filas, vacio }: { titulo?: string; filas: Array<{ nombre: string; detalle: string; valor: string }>; vacio: string }) {
-  return (
-    <div>
-      {titulo && (
-        <div style={{ marginBottom: 8, fontSize: 12, fontWeight: 700, color: TOKENS.textSec, textTransform: 'uppercase', letterSpacing: 0.3 }}>
-          {titulo}
+            </Lista>
+          </Pliegue>
         </div>
-      )}
-      {filas.length === 0 ? (
-        <div style={{ fontSize: 12, color: TOKENS.textTer, padding: '8px 0' }}>{vacio}</div>
-      ) : (
-        <div style={{ border: `1px solid ${TOKENS.border}`, borderRadius: 10, overflow: 'hidden' }}>
-          {filas.map((f, i) => (
-            <div key={i} style={{
-              display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: 8,
-              padding: '8px 11px', fontSize: 12, color: TOKENS.text,
-              borderTop: i === 0 ? 'none' : `1px solid ${TOKENS.border}`,
-            }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.nombre}</div>
-                <div style={{ fontSize: 10.5, color: TOKENS.textTer }}>{f.detalle}</div>
-              </div>
-              <div style={{ fontWeight: 700, color: TOKENS.success, textAlign: 'right' }}>{f.valor}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+      ) : null}
+    </>
   );
 }

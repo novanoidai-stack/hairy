@@ -546,6 +546,7 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
           clientes={crudo.clientes}
           profesionales={crudo.profesionales}
           isMobile={isMobile}
+          onAjustes={() => router.push('/(tabs)/configuracion' as never)}
         />
       ) : null}
 

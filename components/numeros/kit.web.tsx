@@ -411,11 +411,20 @@ export function Hoja({ titulo, detalle, onCerrar, pie, tamano, alta, velo = true
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onCerrar(); }
+      if (e.key === 'Escape') { e.stopPropagation(); onCerrar(); return; }
+      // Con velo, el foco no se sale de la hoja: el teclado no debe acabar detras de ella.
+      if (e.key !== 'Tab' || !velo || !marco.current) return;
+      const foco = marco.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])');
+      if (foco.length === 0) return;
+      const primero = foco[0];
+      const ultimo = foco[foco.length - 1];
+      const activo = document.activeElement;
+      if (e.shiftKey && (activo === primero || activo === marco.current)) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && activo === ultimo) { e.preventDefault(); primero.focus(); }
     };
     document.addEventListener('keydown', tecla);
     return () => document.removeEventListener('keydown', tecla);
-  }, [onCerrar]);
+  }, [onCerrar, velo]);
 
   return createPortal(
     <>

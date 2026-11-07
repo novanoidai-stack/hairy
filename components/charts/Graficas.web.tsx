@@ -6,11 +6,13 @@
 // texto del eje se deforma en cuanto cambia el ancho.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-const TINTA = '#1d1d1f';
-const TINTA_2 = '#6e6e73';
+// Con variables: cuando llegue el tema oscuro, las graficas no hay que tocarlas.
+const TINTA = 'var(--m-tinta)';
+const TINTA_2 = 'var(--m-tinta-2)';
 const GRIS = '#c7c7cc';
-const LINEA = 'rgba(0,0,0,.08)';
-const ACENTO = '#d83a00';
+const LINEA = 'var(--m-linea)';
+const ACENTO = 'var(--m-acento)';
+const FONDO = 'var(--m-fondo)';
 
 function useAncho<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
@@ -115,13 +117,13 @@ export function GraficaLinea({ puntos, formato, alto = 220, etiquetaValor, etiqu
           {hayReferencia ? <path d={trazar('referencia')} fill="none" stroke={GRIS} strokeWidth={2} strokeDasharray="3 4" strokeLinecap="round" strokeLinejoin="round" /> : null}
           <path d={trazar('valor')} fill="none" stroke={TINTA} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           {ultimo >= 0 && activo == null ? (
-            <circle cx={x(ultimo)} cy={y(puntos[ultimo].valor ?? 0)} r={4} fill={ACENTO} stroke="#fff" strokeWidth={2} />
+            <circle cx={x(ultimo)} cy={y(puntos[ultimo].valor ?? 0)} r={4} fill={ACENTO} stroke={FONDO} strokeWidth={2} />
           ) : null}
           {activo != null ? (
             <>
               <line x1={x(activo)} x2={x(activo)} y1={margen.arriba} y2={alto - margen.abajo} stroke={GRIS} />
-              {elegido?.valor != null ? <circle cx={x(activo)} cy={y(elegido.valor)} r={4} fill={TINTA} stroke="#fff" strokeWidth={2} /> : null}
-              {elegido?.referencia != null ? <circle cx={x(activo)} cy={y(elegido.referencia)} r={4} fill={GRIS} stroke="#fff" strokeWidth={2} /> : null}
+              {elegido?.valor != null ? <circle cx={x(activo)} cy={y(elegido.valor)} r={4} fill={TINTA} stroke={FONDO} strokeWidth={2} /> : null}
+              {elegido?.referencia != null ? <circle cx={x(activo)} cy={y(elegido.referencia)} r={4} fill={GRIS} stroke={FONDO} strokeWidth={2} /> : null}
             </>
           ) : null}
         </svg>
@@ -129,8 +131,8 @@ export function GraficaLinea({ puntos, formato, alto = 220, etiquetaValor, etiqu
 
       {elegido ? (
         <div style={{
-          position: 'absolute', top: 0, left: izquierdaTip, width: 180, padding: '8px 11px', borderRadius: 12, background: '#fff',
-          boxShadow: '0 8px 30px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.06)', fontSize: 13, lineHeight: 1.35, pointerEvents: 'none',
+          position: 'absolute', top: 0, left: izquierdaTip, width: 180, padding: '8px 11px', borderRadius: 12, background: FONDO,
+          boxShadow: 'var(--m-flota), 0 0 0 1px var(--m-linea)', fontSize: 13, lineHeight: 1.35, pointerEvents: 'none',
         }}>
           <div style={{ color: TINTA_2 }}>{elegido.titulo}</div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
@@ -226,7 +228,7 @@ export function BarrasLista({ filas, formato }: {
               {formato(f.valor)}
             </span>
           </div>
-          <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: '#f5f5f7' }}>
+          <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: 'var(--m-superficie)' }}>
             <div style={{ width: `${(f.valor / max) * 100}%`, height: '100%', borderRadius: 2, background: TINTA }} />
           </div>
         </div>
