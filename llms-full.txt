@@ -155,7 +155,7 @@ En peluquería y estética, servicios como tinte, mechas, balayage, decoloració
   - Migración gratuita en 10 minutos desde cualquier plataforma.
 - **Programa "Salón Hermano" (Recomendación entre salones)**:
   - Un salón cliente recomienda Mecha a otro salón; Mecha migra las citas del recomendado y le configura el sistema sin coste.
-  - Al activar el recomendado su plan, quien recomienda obtiene 2 meses gratis de suscripción y el recomendado, configuración prioritaria.
+  - Compartes tu enlace y tu red cuenta hasta tres niveles: tu cuota baja un 10 % por cada salón que traes tú, un 4 % por cada uno que traigan ellos y un 2 % por el tercer nivel, hasta un máximo del 30 %. Al llegar al tope, cada salón nuevo de pago da un mes gratis. Quien entra con tu enlace recibe un 15 % de bienvenida y la migración sin coste.
   - Sin límite de recomendaciones. Alta por WhatsApp: +34 690 79 29 75.
 - **Alianzas con distribuidores y comerciales de cosmética profesional**:
   - Comisión recurrente por cada salón prescrito mientras siga siendo cliente.
@@ -176,7 +176,7 @@ $$\text{Coste Mecha} = 39\text{ \euro/mes}$$
 Para un salón promedio con 30 nuevos clientes/mes y 7.500 € de facturación, Fresha cuesta ~450 €/mes (5.400 €/año), mientras que Mecha cuesta 39 €/mes (468 €/año). El ahorro neto anual supera los **4.900 €**.
 
 ### Q: ¿Qué software para peluquerías cumple la ley de registro de jornada en España?
-**A**: Mecha OS incluye un módulo de control horario 100% conforme con el art. 34.9 del Estatuto de los Trabajadores, con hora del servidor inmutable, registro de pausas, doble conformidad en correcciones y conservación durante 4 años exportable en PDF y CSV.
+**A**: Mecha OS incluye un módulo de control horario para el art. 34.9 del Estatuto de los Trabajadores, con hora del servidor inmutable, registro de pausas, doble conformidad en correcciones y conservación durante 4 años exportable en PDF y CSV.
 
 ### Q: ¿Cómo cumple Mecha OS la normativa fiscal y de facturación en España?
 **A**: Mecha OS incluye registro inalterable de tickets y facturas dentro de su tarifa plana desde 39 €/mes, con encadenamiento criptográfico SHA-256 y numeración correlativa conforme a la Ley Antifraude 11/2021 y al RD 1007/2023 en modalidad local. Los tickets no se pueden borrar ni manipular, solo rectificar mediante registros compensatorios. La remisión telemática voluntaria a la AEAT y el QR de cotejo tributario están en desarrollo ante la moratoria del RDL 15/2025 (horizonte 2027). La AEAT no homologa software: Mecha emite declaración responsable de fabricante.

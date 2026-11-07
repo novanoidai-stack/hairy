@@ -161,10 +161,10 @@ test('Pilar 2 — Prevención de Doble Reserva & Bloqueos Temporales (15 min)', 
 });
 
 // ---------------------------------------------------------------------------
-// PILAR 3: SOFTWARE SPA 17 PANTALLAS, SILENCIOS Y SUPABASE REALTIME
+// PILAR 3: SOFTWARE SPA 18 PANTALLAS, SILENCIOS Y SUPABASE REALTIME
 // ---------------------------------------------------------------------------
 
-test('Pilar 3 — Inventario Completo de 17 Pantallas en tests/smoke/pantallas.ts', () => {
+test('Pilar 3 — Inventario Completo de 18 Pantallas en tests/smoke/pantallas.ts', () => {
   const pantallasTs = readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts'), 'utf8');
   const nombresMatches = [...pantallasTs.matchAll(/nombre:\s*'([a-z0-9_-]+)'/g)].map((m) => m[1]);
   
@@ -176,12 +176,12 @@ test('Pilar 3 — Inventario Completo de 17 Pantallas en tests/smoke/pantallas.t
     // Gestión (4)
     'caja', 'presupuestos', 'equipo', 'inventario',
     // Análisis y soporte (4)
-    'resenas', 'informes', 'ayuda', 'configuracion',
+    'resenas', 'informes', 'ayuda', 'salon', 'configuracion',
     // Portales públicos (2)
     'portal-reserva', 'portal-resena',
   ];
 
-  assert.equal(nombresMatches.length, 17, 'Deben existir exactamente 17 pantallas en el inventario del smoke');
+  assert.equal(nombresMatches.length, 18, 'Deben existir exactamente 18 pantallas en el inventario del smoke');
   assert.deepEqual(nombresMatches.sort(), nombresEsperados.sort());
 });
 

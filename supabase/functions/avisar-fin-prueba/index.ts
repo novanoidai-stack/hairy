@@ -51,12 +51,12 @@ function contenido(etapa: number, restantes: number, nombre: string | null) {
 }
 
 function html(titulo: string, cuerpo: string, cta: string): string {
-  return `<div style='max-width:520px;margin:0 auto;padding:28px 22px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1c1814;'>`
-    + `<div style='font-size:20px;font-weight:800;color:#f4501e;'>Mecha</div>`
-    + `<div style='background:#fffdfb;border:1px solid rgba(40,30,24,0.10);border-radius:14px;padding:24px;margin-top:16px;'>`
+  return `<div style='max-width:520px;margin:0 auto;padding:28px 22px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1D1D1F;'>`
+    + `<div style='font-size:20px;font-weight:600;color:#1D1D1F;'>Mecha</div>`
+    + `<div style='background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:24px;margin-top:16px;'>`
     + `<h1 style='font-size:18px;margin:0 0 10px;'>${titulo}</h1>`
-    + `<p style='font-size:14px;line-height:1.6;color:#5c5249;margin:0 0 20px;'>${cuerpo}</p>`
-    + `<a href='${cta}' style='display:inline-block;background:#f4501e;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;'>Ir a Configuracion</a>`
+    + `<p style='font-size:14px;line-height:1.6;color:#6E6E73;margin:0 0 20px;'>${cuerpo}</p>`
+    + `<a href='${cta}' style='display:inline-block;background:#D83A00;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;'>Ir a Ajustes</a>`
     + `</div></div>`;
 }
 
