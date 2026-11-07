@@ -166,7 +166,7 @@ export function GateFichaje() {
         type="button" className="j-gate-cerrar" aria-label="Cerrar aviso"
         onClick={() => { marcar(CLAVE_CERRADO, profesionalId); setCerrado(true); }}
       >
-        <Ionicons name="close" size={20} />
+        <Ionicons color="currentColor" name="close" size={20} />
       </button>
       <div className="j-gate-texto">
         <strong>Aún no has empezado la jornada</strong>

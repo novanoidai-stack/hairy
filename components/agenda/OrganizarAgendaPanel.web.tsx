@@ -736,7 +736,7 @@ export default function OrganizarAgendaPanel({
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: isMobile ? 'flex-end' : 'center', justifyContent: 'center', padding: isMobile ? 0 : 16 }}>
-      <div
+      <div className="m-flotante"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, maxHeight: isMobile ? '86vh' : '85vh', overflowY: 'auto',

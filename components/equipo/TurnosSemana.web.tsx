@@ -86,8 +86,8 @@ export function TurnosSemana({ datos, isMobile, puedeAjustes, onAjustes, onAbrir
 
   const nav = (
     <div className="eq-semana-nav">
-      <button type="button" className="eq-flecha" aria-label="Semana anterior" onClick={() => irA(-1)}><Ionicons name="chevron-back" size={18} /></button>
-      <button type="button" className="eq-flecha" aria-label="Semana siguiente" onClick={() => irA(1)}><Ionicons name="chevron-forward" size={18} /></button>
+      <button type="button" className="eq-flecha" aria-label="Semana anterior" onClick={() => irA(-1)}><Ionicons color="currentColor" name="chevron-back" size={18} /></button>
+      <button type="button" className="eq-flecha" aria-label="Semana siguiente" onClick={() => irA(1)}><Ionicons color="currentColor" name="chevron-forward" size={18} /></button>
       <strong>{textoRango(dias[0], dias[6])}</strong>
       {lunes !== lunesDe(hoy) ? <Boton tipo="quieto" compacto onClick={() => { setLunes(lunesDe(hoy)); setSel(hoy); }}>Hoy</Boton> : null}
       {puedeAjustes && !isMobile ? <span className="eq-empuja"><Enlace neutro onClick={onAjustes}>Horario del salón</Enlace></span> : null}

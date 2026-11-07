@@ -861,7 +861,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
       zIndex: 100,
       padding: isMobile ? 16 : 0,
     }} onClick={onClose}>
-      <div
+      <div className="m-flotante"
         style={{
           background: T.bgCard,
           borderRadius: 16,
@@ -1088,7 +1088,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
       zIndex: 100,
       padding: isMobile ? 16 : 0,
     }} onClick={onClose}>
-      <div
+      <div className="m-flotante"
         style={{
           background: T.bgCard,
           borderRadius: 16,
@@ -1291,7 +1291,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
       zIndex: 100,
       padding: isMobile ? 16 : 0,
     }} onClick={onClose}>
-      <div
+      <div className="m-flotante"
         style={{
           background: T.bgCard,
           borderRadius: 16,

@@ -231,7 +231,7 @@ function InventarioScreen() {
         acciones={(
           <>
             <Boton tipo="quieto" aria-label="Manual de esta pantalla" title="Manual de esta pantalla" onClick={() => setManual(true)}>
-              <Ionicons name="help-circle-outline" size={20} />
+              <Ionicons color="currentColor" name="help-circle-outline" size={20} />
             </Boton>
             {gestor ? <Boton tipo="principal" onClick={() => setNuevo({})}>Nuevo producto</Boton> : null}
           </>

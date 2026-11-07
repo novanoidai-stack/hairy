@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from './nucleo.mjs';
 
@@ -93,6 +93,18 @@ test('designTokens en web y en nativo tienen las mismas claves', () => {
   const claves = (t) => new Set([...t.matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]));
   const base = claves(leer('lib/tokensClaro.ts'));
   for (const k of claves(leer('lib/designTokens.web.ts'))) assert.ok(base.has(k), `${k} esta en designTokens.web.ts y no en tokensClaro.ts`);
+});
+
+test('ningun icono se queda en el negro por defecto', () => {
+  // Ionicons sin color pinta negro: en claro ni se nota y en oscuro el icono desaparece.
+  const malos = [];
+  for (const f of DE_LA_APP.filter((x) => x.endsWith('.tsx'))) {
+    if (existsSync(path.join(RAIZ, f.replace(/\.tsx$/, '.web.tsx')))) continue; // solo nativo
+    for (const m of leer(f).matchAll(/<Ionicons\b[^>]*?\/>/gs)) {
+      if (!/color=|\{\.\.\./.test(m[0])) malos.push(`${f}: ${m[0].slice(0, 60)}`);
+    }
+  }
+  assert.deepEqual(malos, []);
 });
 
 // Colores a mano que se quedan, con su motivo. No es una lista de deuda: el que quiera anadir uno

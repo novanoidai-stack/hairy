@@ -519,10 +519,10 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
         {tipo !== 'rango' ? (
           <span style={{ display: 'inline-flex', gap: 2 }}>
             <button type="button" className="n-hoja-cerrar" style={{ margin: 0 }} aria-label="Periodo anterior" onClick={() => setPasos((n) => n - 1)}>
-              <Ionicons name="chevron-back" size={18} />
+              <Ionicons color="currentColor" name="chevron-back" size={18} />
             </button>
             <button type="button" className="n-hoja-cerrar" style={{ margin: 0, opacity: pasos >= 0 ? 0.3 : 1 }} aria-label="Periodo siguiente" disabled={pasos >= 0} onClick={() => setPasos((n) => Math.min(0, n + 1))}>
-              <Ionicons name="chevron-forward" size={18} />
+              <Ionicons color="currentColor" name="chevron-forward" size={18} />
             </button>
           </span>
         ) : (

@@ -305,11 +305,12 @@ body, html {
 
   /* Lo que flota sube un peldano entero. Se reasignan los tokens y no cada regla: dentro de un menu
      u hoja, «fondo» es el del panel y «superficie» el gris que va encima, y las tintas suben con
-     ellos para que el texto secundario siga pasando AA sobre ese gris. */
+     ellos para que el texto secundario siga pasando AA sobre ese gris. Un modal con estilos en linea
+     entra con la clase m-flotante. */
   :root[data-tema="oscuro"] :is(
     .m-menu, .ag-flotante, .ag-hoja, .ag-dialogo, .ag-navegador,
     .n-hoja, .n-dialogo, .ci-panel, .ci-hoja, .ci-menu, .ci-compositor,
-    .m-bp, .a-hoja, .aj-panel, .j-gate-aviso, .j-gate-tarjeta, .i-panel, .i-ma
+    .m-bp, .a-hoja, .aj-panel, .j-gate-aviso, .j-gate-tarjeta, .i-panel, .i-ma, .m-flotante
   ) {
     --m-fondo: #161617;
     --m-fondo-rgb: 22 22 23;

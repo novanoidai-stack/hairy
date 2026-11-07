@@ -165,7 +165,7 @@ export function ClienteHistorialModal({
       }}
       onClick={onClose}
     >
-      <div
+      <div className="m-flotante"
         onClick={(e) => e.stopPropagation()}
         style={{
           background: TOKENS.bgCard,

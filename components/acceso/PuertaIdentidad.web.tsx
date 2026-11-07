@@ -237,7 +237,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
             )}
           </>
         ) : (
-          <div
+          <div className="m-flotante"
             style={{
               maxWidth: 340,
               margin: '0 auto',

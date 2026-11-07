@@ -844,7 +844,7 @@ export function CobroSheet(props: CobroSheetProps) {
               onChange={(e) => cambiarPrecioLinea(idx, e.target.value)}
             />
             <button type="button" className="n-hoja-cerrar" style={{ margin: 0 }} aria-label={`Quitar ${l.nombre}`} onClick={() => quitarLinea(idx)}>
-              <Ionicons name="close" size={18} />
+              <Ionicons color="currentColor" name="close" size={18} />
             </button>
           </div>
         ))}

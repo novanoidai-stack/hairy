@@ -273,7 +273,7 @@ export function ModalTecnificarCatalogo({
         padding: isMobile ? 12 : 24,
       }}
     >
-      <div
+      <div className="m-flotante"
         style={{
           width: '100%',
           maxWidth: paso === 'revision' ? 860 : 540,

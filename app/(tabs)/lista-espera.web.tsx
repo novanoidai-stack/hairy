@@ -426,7 +426,7 @@ function AddModal({ negocioId, servicios, profesionales, clientes, onClose, onSa
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16, animation: 'leFade 0.2s ease both' }}>
-      <div onClick={e => e.stopPropagation()} style={{ width: 460, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: T.panel, borderRadius: 18, padding: 24, boxShadow: '0 24px 60px rgba(28,24,20,0.25)' }}>
+      <div className="m-flotante" onClick={e => e.stopPropagation()} style={{ width: 460, maxWidth: '100%', maxHeight: 'calc(90vh / var(--mecha-zoom, 1))', overflowY: 'auto', background: T.panel, borderRadius: 18, padding: 24, boxShadow: '0 24px 60px rgba(28,24,20,0.25)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h2 style={{ fontSize: 18, fontWeight: 800, color: T.text, margin: 0 }}>Añadir a la lista de espera</h2>
           <button className="le-btn" onClick={onClose} style={{ ...iconBtn(T.textTer), border: 'none' }}><Icon name="x" size={18} color={T.textSec} /></button>
@@ -438,7 +438,7 @@ function AddModal({ negocioId, servicios, profesionales, clientes, onClose, onSa
             <div style={{ position: 'relative' }}>
               <STextInput value={nombre} onChange={(v) => { setNombre(v); setClienteId(''); }} placeholder="Busca por nombre o teléfono, o escribe uno nuevo" leadingIcon="search" />
               {matchesClientes.length > 0 && (
-                <div style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, background: T.panel, border: `1px solid ${T.borderHi}`, borderRadius: 10, boxShadow: '0 16px 40px rgba(28,24,20,0.18)', padding: 4, zIndex: 60, maxHeight: 220, overflowY: 'auto' }}>
+                <div className="m-flotante" style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, background: T.panel, border: `1px solid ${T.borderHi}`, borderRadius: 10, boxShadow: '0 16px 40px rgba(28,24,20,0.18)', padding: 4, zIndex: 60, maxHeight: 220, overflowY: 'auto' }}>
                   {matchesClientes.map(c => (
                     <button key={c.id} className="le-opt" onClick={() => { setClienteId(c.id); setNombre(c.nombre); setTelefono(c.telefono || ''); }}
                       style={{ width: '100%', textAlign: 'left', padding: '8px 10px', borderRadius: 7, background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 1 }}>

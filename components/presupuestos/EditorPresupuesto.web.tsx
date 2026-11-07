@@ -249,7 +249,7 @@ export function EditorPresupuesto({ negocioId, profesionales, servicios, concept
           <div className="p-linea-fila">
             <Entrada aria-label="Concepto" value={l.nombre} onChange={(e) => poner(i, { nombre: e.target.value, concepto_id: null, libre: true })} placeholder="Concepto" />
             <button type="button" className="p-quitar" aria-label={`Quitar ${l.nombre || 'esta línea'}`} onClick={() => setLineas((v) => v.filter((_, x) => x !== i))}>
-              <Ionicons name="close" size={18} />
+              <Ionicons color="currentColor" name="close" size={18} />
             </button>
           </div>
           <div className="p-linea-fila">

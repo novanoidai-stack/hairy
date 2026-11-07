@@ -37,9 +37,9 @@ export function Mes({ mes, onMes, celda, onDia, seleccion }: {
   return (
     <div className="eq-bloque">
       <div className="eq-cal-cabeza">
-        <button type="button" className="eq-flecha" aria-label="Mes anterior" onClick={() => onMes(sumarMeses(mes, -1))}><Ionicons name="chevron-back" size={18} /></button>
+        <button type="button" className="eq-flecha" aria-label="Mes anterior" onClick={() => onMes(sumarMeses(mes, -1))}><Ionicons color="currentColor" name="chevron-back" size={18} /></button>
         <span className="eq-cal-titulo">{mayuscula(textoMes(mes))}</span>
-        <button type="button" className="eq-flecha" aria-label="Mes siguiente" onClick={() => onMes(sumarMeses(mes, 1))}><Ionicons name="chevron-forward" size={18} /></button>
+        <button type="button" className="eq-flecha" aria-label="Mes siguiente" onClick={() => onMes(sumarMeses(mes, 1))}><Ionicons color="currentColor" name="chevron-forward" size={18} /></button>
       </div>
       <div className="eq-cal">
         {DIAS_LUNES_PRIMERO.map((d) => <span key={d} className="eq-cal-dia">{INICIALES_DIA[d]}</span>)}

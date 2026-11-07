@@ -300,11 +300,11 @@ export function ComisionesEquipo({ isMobile, negocioId }: { isMobile: boolean; n
       <div className="c-periodo">
         <span className="c-pasos">
           <Boton tipo="quieto" compacto aria-label="Periodo anterior" onClick={() => setPeriodo(periodoVecino(periodo, -1))}>
-            <Ionicons name="chevron-back" size={18} />
+            <Ionicons color="currentColor" name="chevron-back" size={18} />
           </Boton>
           <span className="c-pasos-texto">{etiquetaPeriodo(periodo)}</span>
           <Boton tipo="quieto" compacto aria-label="Periodo siguiente" onClick={() => setPeriodo(periodoVecino(periodo, 1))}>
-            <Ionicons name="chevron-forward" size={18} />
+            <Ionicons color="currentColor" name="chevron-forward" size={18} />
           </Boton>
         </span>
         <Enlace neutro onClick={() => setVerFechas((v) => !v)}>{verFechas ? 'Volver a los periodos' : 'Otras fechas'}</Enlace>
@@ -662,7 +662,7 @@ function QuePasaSi({ lineas, gastosCents, sinAsignarCents, isMobile }: {
                 tipo="quieto" compacto aria-label={`Quitar el tramo ${i + 1}`} disabled={tramos.length === 1}
                 onClick={() => setTramos((prev) => prev.filter((_, j) => j !== i))}
               >
-                <Ionicons name="close" size={18} />
+                <Ionicons color="currentColor" name="close" size={18} />
               </Boton>
             </div>
           ))}

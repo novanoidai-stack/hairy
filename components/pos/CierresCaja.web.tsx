@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { contar, formatEUR } from '@/lib/dinero';
 import { textoDescuadre } from '@/lib/caja/sesionCaja';
-import { Aviso, Cargando, Cifra, Cifras, Fila, Hoja, Lista, Seccion, Vacio } from '@/components/numeros/kit.web';
+import { Aviso, Cargando, Cifra, Cifras, Fila, Hoja, Lista, Marca, Seccion, Vacio } from '@/components/numeros/kit.web';
 
 type Cierre = {
   id: string;
@@ -86,7 +86,9 @@ export function CierresCaja() {
               key={c.id}
               titulo={`${c.cerrada_at ? format(parseISO(c.cerrada_at), "EEEE d 'de' MMMM", { locale: es }) : ''}`}
               detalle={`Z ${c.numero_z ?? '—'}${c.notas ? ` · ${c.notas}` : ''}`}
-              valor={<>{c.descuadre_cents ? formatEUR(c.descuadre_cents, { signo: true }) : 'Cuadra'}</>}
+              cifra={c.descuadre_cents ? formatEUR(c.descuadre_cents, { signo: true }) : undefined}
+              tono="aviso"
+              valor={c.descuadre_cents ? undefined : <Marca tono="bien">Cuadra</Marca>}
               flecha
               onPress={() => abrir(c)}
             />

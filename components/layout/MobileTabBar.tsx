@@ -389,7 +389,7 @@ const s = StyleSheet.create({
   temaTexto: {
     fontSize: 14,
     fontWeight: '500',
-    color: tokens.textSecondary,
+    color: tokens.text,
   },
   temaTextoActivo: {
     fontWeight: '600',

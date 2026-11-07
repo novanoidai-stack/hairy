@@ -382,7 +382,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
         detalle={[resumen?.profesional.nombre, rolTexto].filter(Boolean).join(' · ') || undefined}
         acciones={(
           <Boton tipo="quieto" compacto aria-label="Manual de esta página" title="Manual de esta página" onClick={() => setVerManual(true)}>
-            <Ionicons name="help-circle-outline" size={20} />
+            <Ionicons color="currentColor" name="help-circle-outline" size={20} />
           </Boton>
         )}
       /></div>
