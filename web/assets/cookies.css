@@ -1,0 +1,35 @@
+/* Mecha · aviso de cookies. Hoja propia porque cookies.js lo enlaza en cualquier pagina publica. */
+.mck-aviso {
+  position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70;
+  width: min(400px, 100vw - 32px); padding: 18px 18px 16px; border-radius: 18px; background: #fff; color: #1D1D1F;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .08);
+  font: 400 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.016em;
+}
+.mck-aviso p { margin: 0; }
+.mck-aviso a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+.mck-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.mck-boton {
+  min-height: 44px; padding: 8px 14px; border: 1px solid rgba(0, 0, 0, .16); border-radius: 980px; background: #fff; color: #1D1D1F;
+  font: inherit; cursor: pointer; transition: background-color 150ms cubic-bezier(.28, .11, .32, 1);
+}
+.mck-boton:hover { background: #F5F5F7; }
+.mck-boton-tinta { background: #1D1D1F; border-color: #1D1D1F; color: #fff; }
+.mck-boton-tinta:hover { background: #000; }
+.mck-boton:focus-visible, .mck-enlace:focus-visible { outline: 3px solid rgba(216, 58, 0, .55); outline-offset: 2px; }
+.mck-enlace { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.mck-panel { width: min(440px, 100% - 32px); margin: auto; padding: 26px 26px 22px; border: 0; border-radius: 18px; background: #fff; color: #1D1D1F; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); font: 400 15px/1.42 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.016em; }
+.mck-panel::backdrop { background: rgba(0, 0, 0, .48); }
+.mck-panel h2 { margin: 0 0 6px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.mck-panel > p { margin: 0 0 10px; color: #6E6E73; }
+.mck-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, .08); }
+.mck-fila b { display: block; font-weight: 600; }
+.mck-fila span { display: block; color: #6E6E73; font-size: 13px; }
+.mck-interruptor { position: relative; flex: none; width: 44px; height: 26px; margin-top: 2px; }
+.mck-interruptor input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mck-interruptor i { position: absolute; inset: 0; border-radius: 980px; background: rgba(0, 0, 0, .16); pointer-events: none; transition: background-color 150ms cubic-bezier(.28, .11, .32, 1); }
+.mck-interruptor i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 150ms cubic-bezier(.28, .11, .32, 1); }
+.mck-interruptor input:checked + i { background: #1D1D1F; }
+.mck-interruptor input:checked + i::after { transform: translateX(18px); }
+.mck-interruptor input:disabled + i { opacity: .45; }
+.mck-interruptor input:focus-visible + i { outline: 3px solid rgba(216, 58, 0, .55); outline-offset: 2px; }
+@media (max-width: 480px) { .mck-aviso { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; } }

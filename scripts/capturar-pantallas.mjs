@@ -36,7 +36,6 @@ pagina.on('pageerror', (e) => errores.push(e.message.slice(0, 160)));
 
 await pagina.goto(`${BASE}/demo.html?share=1`, { waitUntil: 'domcontentloaded' });
 await pagina.waitForTimeout(2500);
-await pagina.getByText('Prefiero explorar por libre').click({ timeout: 15000 }).catch(() => {});
 await pagina.getByRole('button', { name: 'Rechazar' }).first().click({ timeout: 3000 }).catch(() => {});
 await pagina.waitForTimeout(5000);
 // Fuera el marco de la demo: solo interesa la app.

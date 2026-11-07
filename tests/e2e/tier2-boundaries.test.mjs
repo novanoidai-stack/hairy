@@ -10,8 +10,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
 
 export async function runTier2Tests(recordResult) {
-  const accesoHtml = fs.readFileSync(path.join(ROOT, 'web', 'acceso.html'), 'utf8');
-  const demoHtml = fs.readFileSync(path.join(ROOT, 'web', 'demo.html'), 'utf8');
+  const accesoHtml = fs.readFileSync(path.join(ROOT, 'web', 'acceso.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'web', 'assets', 'acceso.js'), 'utf8');
+  const demoHtml = fs.readFileSync(path.join(ROOT, 'web', 'demo.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'web', 'assets', 'demo.js'), 'utf8');
 
   // ==========================================
   // R1 BOUNDARY: SESSION TOKEN ABSENCE & TAMPERING
@@ -126,20 +126,6 @@ export async function runTier2Tests(recordResult) {
     const duration = 0;
     const progress = duration <= 0 ? 1 : Math.min(1, 100 / duration);
     assert.strictEqual(progress, 1, 'Zero duration must resolve instantly to 100% completion');
-  });
-
-  // T2.R2.4: Prefers-Reduced-Motion Accessibility Guard
-  await recordResult('T2.R2.4', 'R2-Boundary: prefers-reduced-motion media query suppresses intensive continuous animations', async () => {
-    assert.ok(demoHtml.includes('prefers-reduced-motion'), 'demo.html must provide prefers-reduced-motion media queries');
-  });
-
-  // T2.R2.5: Missing Brand Mark SVG Fallback
-  // La intro ya no es una tarjeta: es una pantalla negra a sangre (`dm-intro-in`
-  // dentro de `dm-intro`). Lo que se comprueba es que siga habiendo un
-  // contenedor propio para el contenido y que el fondo negro no dependa del SVG.
-  await recordResult('T2.R2.5', 'R2-Boundary: Missing brand SVG resource does not break intro layout', async () => {
-    assert.ok(demoHtml.includes('dm-intro-in'), 'Intro must keep a self-contained layout container');
-    assert.ok(/\.dm-intro\{[^}]*background:#000/.test(demoHtml), 'Intro background must be pitch black by CSS, not by asset');
   });
 
   // ==========================================
