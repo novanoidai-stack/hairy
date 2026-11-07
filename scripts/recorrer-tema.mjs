@@ -28,6 +28,7 @@ const TEMA = claro ? 'claro' : 'oscuro';
 const t = (texto) => ({ texto });
 const ev = (nombre) => ({ evento: nombre });
 const segun = (escritorio, enMovil) => (movil ? enMovil : escritorio);
+const bajar = (px) => ({ bajar: px });
 const ESCENAS = [
   ['agenda', ''],
   ['persona', '', segun('.m-barra-avatar', '[aria-label="Más opciones"]')],
@@ -73,6 +74,9 @@ const ESCENAS = [
   ['ajustes-equipo', 'configuracion', t('Equipo y accesos')],
   ['ajustes-cuenta', 'configuracion', t('Tu cuenta')],
   ['ayuda', 'ayuda'],
+  ['bajando-numeros', 'informes', bajar(760)],
+  ['bajando-stock', 'inventario', bajar(900)],
+  ['bajando-caja', 'caja', bajar(560)],
   ['hoja-organizar', '', segun(t('Organizar'), '[aria-label="Más opciones de la agenda"]')],
   ['hoja-manual', 'citas', '[aria-label="Cómo funciona esta pantalla"]'],
   ['hoja-cobro', 'caja', t('Carmen Ruiz')],
@@ -202,6 +206,8 @@ async function hacer(paso) {
     await f.getByText(paso.texto, { exact: true }).first().click({ timeout: 6000, force: true });
   } else if (paso.evento) {
     await f.evaluate((e) => window.dispatchEvent(new CustomEvent(e)), paso.evento);
+  } else if (paso.bajar) {
+    await f.evaluate((px) => { const p = document.querySelector('.n-pagina'); if (p) p.scrollTop = px; }, paso.bajar);
   }
   await pagina.waitForTimeout(1300);
 }
