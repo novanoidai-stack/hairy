@@ -25,8 +25,6 @@ const es: Dict = {
   nav_salon: 'Salón',
   nav_agenda: 'Agenda',
   nav_citas: 'Citas',
-  nav_hoy: 'Hoy',
-  nav_salon: 'Salón',
   nav_clientes: 'Clientes',
   nav_equipo: 'Equipo',
   nav_informes: 'Informes',
