@@ -238,14 +238,15 @@ export function BarrasLista({ filas, formato }: {
 }
 
 /** Dias por franjas: cuanto mas oscuro, mas lleno. Un solo tono, de claro a oscuro. */
-export function MapaCalor({ columnas, filas, valor, formato }: {
+export function MapaCalor({ columnas, filas, valor, texto, titulo }: {
   columnas: string[];
   filas: string[];
-  /** Entre 0 y 100, o null si esa celda no existe (cerrado). */
-  valor: (fila: number, columna: number) => number | null;
-  formato: (v: number) => string;
+  /** Entre 0 y 100. */
+  valor: (fila: number, columna: number) => number;
+  /** Lo que se lee dentro de la celda. */
+  texto: (fila: number, columna: number) => string;
+  titulo: (fila: number, columna: number) => string;
 }) {
-  const [activa, setActiva] = useState<string | null>(null);
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `52px repeat(${columnas.length}, minmax(0, 1fr))`, gap: 3, fontSize: 12, color: TINTA_2 }}>
       <span />
@@ -255,22 +256,17 @@ export function MapaCalor({ columnas, filas, valor, formato }: {
           <span style={{ alignSelf: 'center' }}>{f}</span>
           {columnas.map((c, j) => {
             const v = valor(i, j);
-            const clave = `${i}-${j}`;
             return (
               <div
-                key={clave}
-                title={v == null ? `${c} ${f}: cerrado` : `${c} ${f}: ${formato(v)}`}
-                onMouseEnter={() => setActiva(clave)}
-                onMouseLeave={() => setActiva(null)}
+                key={c}
+                title={titulo(i, j)}
                 style={{
-                  height: 28, borderRadius: 6, display: 'grid', placeItems: 'center', fontVariantNumeric: 'tabular-nums',
-                  background: v == null ? 'transparent' : `rgba(29,29,31,${0.04 + (Math.min(v, 100) / 100) * 0.86})`,
-                  border: v == null ? `1px dashed ${LINEA}` : 'none',
-                  color: v != null && v > 55 ? '#fff' : TINTA,
-                  fontSize: 12,
+                  height: 30, borderRadius: 6, display: 'grid', placeItems: 'center', fontVariantNumeric: 'tabular-nums',
+                  background: `rgba(29,29,31,${0.04 + (Math.min(v, 100) / 100) * 0.86})`,
+                  color: v > 50 ? '#fff' : TINTA,
                 }}
               >
-                {v != null && activa === clave ? formato(v) : ''}
+                {texto(i, j)}
               </div>
             );
           })}

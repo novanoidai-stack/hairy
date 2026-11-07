@@ -265,6 +265,8 @@ button.n-fila:active { background: rgba(0, 0, 0, .05); }
   .n-cabeza { margin-bottom: 22px; }
   .n-cabeza-acciones { width: 100%; }
   .n-seccion { margin-top: 36px; }
+  .n-seccion-cabeza { flex-wrap: wrap; gap: 2px 12px; }
+  .n-seccion-cabeza .n-seccion-nota { flex-basis: 100%; order: 3; }
   .n-cifras { gap: 20px 32px; }
   .n-fila { min-height: 56px; }
   .n-hoja, .n-hoja.ancha, .n-hoja.muy-ancha {

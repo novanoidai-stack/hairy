@@ -83,6 +83,7 @@ export type CobroInforme = {
   estado?: string | null;
   profesional_id?: string | null;
   cliente_id?: string | null;
+  cita_id?: string | null;
 };
 
 export type CitaInforme = {
@@ -101,6 +102,12 @@ export type CitaInforme = {
   cancelado_por?: string | null;
   motivo_cancelacion?: string | null;
 };
+
+/** Marca como cobradas las citas que tienen un cobro en el libro, diga lo que diga citas.cobrada. */
+export function conCobroDelLibro<C extends { id: string; cobrada?: boolean | null }>(citas: C[], cobros: CobroInforme[]): C[] {
+  const conCobro = new Set(cobros.map((c) => c.cita_id).filter(Boolean));
+  return citas.map((c) => (c.cobrada || !conCobro.has(c.id) ? c : { ...c, cobrada: true }));
+}
 
 export type Medidas = {
   ingresosCents: number;

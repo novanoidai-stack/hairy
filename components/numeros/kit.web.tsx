@@ -40,7 +40,7 @@ export function Cabecera({ titulo, detalle, atras, acciones }: {
     <>
       {atras ? (
         <button type="button" className="n-atras" onClick={atras.onPress}>
-          <Ionicons name="chevron-back" size={18} />
+          <Ionicons name="chevron-back" size={18} color="currentColor" />
           {atras.etiqueta}
         </button>
       ) : null}
@@ -103,7 +103,7 @@ export function Fila({ titulo, detalle, valor, inicio, onPress, flecha, marcada,
       </span>
       {valor !== undefined && valor !== null ? <span className="n-fila-valor">{valor}</span> : null}
       {accion}
-      {flecha ? <span className="n-fila-flecha"><Ionicons name="chevron-forward" size={17} /></span> : null}
+      {flecha ? <span className="n-fila-flecha"><Ionicons name="chevron-forward" size={17} color="currentColor" /></span> : null}
     </>
   );
   const clase = clases('n-fila', marcada && 'marcada');
@@ -294,7 +294,7 @@ export function Buscador({ valor, onCambio, placeholder = 'Buscar', etiqueta }: 
 }) {
   return (
     <label className="n-buscador">
-      <Ionicons name="search-outline" size={16} />
+      <Ionicons name="search-outline" size={16} color="currentColor" />
       <input
         className="n-entrada" type="search" value={valor} placeholder={placeholder} aria-label={etiqueta ?? placeholder}
         onChange={(e) => onCambio(e.target.value)}
@@ -440,7 +440,7 @@ export function Hoja({ titulo, detalle, onCerrar, pie, tamano, alta, velo = true
             {detalle ? <div className="n-hoja-detalle">{detalle}</div> : null}
           </div>
           <button type="button" className="n-hoja-cerrar" aria-label="Cerrar" onClick={onCerrar}>
-            <Ionicons name="close" size={21} />
+            <Ionicons name="close" size={21} color="currentColor" />
           </button>
         </div>
         <div className="n-hoja-cuerpo">{children}</div>

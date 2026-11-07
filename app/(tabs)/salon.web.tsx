@@ -67,8 +67,9 @@ export default function SalonWeb() {
     }
     if (IS_DEMO_MODE || incluyePlan(profile, 'inventario')) {
       void supabase.rpc('productos_stock_bajo').then(({ data, error }) => {
-        if (error || !Array.isArray(data)) return;
-        poner('stock', data.length === 0 ? 'Nada por debajo del mínimo.' : `${contar(data.length, 'producto')} por debajo del mínimo.`);
+        const total = (data as { ok?: boolean; total?: number } | null);
+        if (error || !total?.ok) return;
+        poner('stock', !total.total ? 'Nada por debajo del mínimo.' : `${contar(total.total, 'producto')} por debajo del mínimo.`);
       });
     }
     if (IS_DEMO_MODE || incluyePlan(profile, 'resenas')) {

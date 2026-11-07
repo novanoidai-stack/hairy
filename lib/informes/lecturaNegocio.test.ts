@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@0.224.0';
 import {
-  accionesDelPeriodo, clientasEnRiesgo, descomponerIngresos, huecoMedioMin, mayoresCambios, medir, periodoDe,
+  accionesDelPeriodo, clientasEnRiesgo, conCobroDelLibro, descomponerIngresos, huecoMedioMin, mayoresCambios, medir, periodoDe,
   reposoAprovechado, reservasSolas, serieAcumulada, variacion, type CitaInforme, type CobroInforme, type Medidas,
 } from './lecturaNegocio.ts';
 
@@ -94,6 +94,12 @@ Deno.test('medir: las hechas sin cobrar se valoran a catalogo', () => {
   const m = medir(p.visto, [], [cita({ cobrada: false }), cita({ cobrada: false, estado: 'confirmada' })], () => 2500);
   assertEquals(m.sinCobrar, 1);
   assertEquals(m.sinCobrarCents, 2500);
+});
+
+Deno.test('conCobroDelLibro: un cobro en el libro vale aunque citas.cobrada diga que no', () => {
+  const [a, b] = conCobroDelLibro([cita({ id: 'a', cobrada: false }), cita({ id: 'b', cobrada: false })], [{ cita_id: 'a' }]);
+  assertEquals(a.cobrada, true);
+  assertEquals(b.cobrada, false);
 });
 
 Deno.test('variacion no compara contra cero ni contra nada', () => {

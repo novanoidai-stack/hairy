@@ -22,11 +22,11 @@ import { ocupacion, type CitaMes } from '@/lib/equipo/numeros';
 import type { FilaBloqueo } from '@/lib/equipo/ausencias';
 import type { FilaCierre, FilaHorario } from '@/lib/equipo/turnos';
 import {
-  accionesDelPeriodo, clientasEnRiesgo, huecoMedioMin, medir, periodoDe, reposoAprovechado, reservasSolas, serieAcumulada,
+  accionesDelPeriodo, clientasEnRiesgo, conCobroDelLibro, huecoMedioMin, medir, periodoDe, reposoAprovechado, reservasSolas, serieAcumulada,
   type CitaInforme, type CobroInforme, type Periodos, type Rango, type TipoPeriodo,
 } from '@/lib/informes/lecturaNegocio';
 import {
-  cohortesRetencion, embudoFidelizacion, fraseFrecuencia, frasesCohortes, frecuenciaRetorno, serieBaseFidelizada, type VisitaHistorica,
+  cohortesRetencion, embudoFidelizacion, frasesCohortes, frecuenciaRetorno, serieBaseFidelizada, type VisitaHistorica,
 } from '@/lib/informes/retencionClientes';
 import { manualInformes } from '@/lib/manuals/informes';
 import { withClientDataGate } from '@/components/PrivacyGateOverlay';
@@ -153,7 +153,7 @@ function InformesScreen() {
 
       const [cobros, citas, historico, clientes, profs, srvs, gastos, resenas, futuras, bloqueos, cierres, stock, cfg] = await Promise.all([
         todasLasFilas<CobroInforme & { id: string }>((a, b) => supabase.from('cobros')
-          .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, estado, profesional_id, cliente_id')
+          .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, estado, profesional_id, cliente_id, cita_id')
           .eq('negocio_id', negocio).eq('estado', 'completado').gte('cobrado_at', desde).lte('cobrado_at', hasta)
           .order('cobrado_at').range(a, b) as unknown as PromiseLike<{ data: Array<CobroInforme & { id: string }> | null; error: unknown }>),
         todasLasFilas<Crudo['citas'][number]>((a, b) => supabase.from('citas')
@@ -173,7 +173,7 @@ function InformesScreen() {
         supabase.from('citas').select('cliente_id').eq('negocio_id', negocio).gt('inicio', ahora).in('estado', ['pendiente', 'confirmada']).not('cliente_id', 'is', null).limit(1000),
         supabase.from('bloqueos_profesional').select('profesional_id, tipo, inicio, fin, motivo').eq('negocio_id', negocio).lte('inicio', hasta).gte('fin', desde).limit(1000),
         supabase.from('cierres_negocio').select('fecha, motivo').eq('negocio_id', negocio),
-        conStock ? supabase.rpc('productos_stock_bajo') : Promise.resolve({ data: [] as unknown[], error: null }),
+        conStock ? supabase.rpc('productos_stock_bajo') : Promise.resolve({ data: null, error: null }),
         supabase.from('negocio_config').select('config').eq('negocio_id', negocio).maybeSingle(),
       ]);
 
@@ -196,7 +196,8 @@ function InformesScreen() {
 
       setCrudo({
         cobros: cobros.filas,
-        citas: citas.filas,
+        // El libro de cobros manda: citas.cobrada puede quedar en false con el cobro hecho.
+        citas: conCobroDelLibro(citas.filas, cobros.filas),
         lineas,
         profesionales: (profs.data ?? []) as Crudo['profesionales'],
         servicios: (srvs.data ?? []) as Servicio[],
@@ -209,7 +210,7 @@ function InformesScreen() {
         bloqueos: (bloqueos.data ?? []) as unknown as FilaBloqueo[],
         cierres: (cierres.data ?? []) as FilaCierre[],
         conCita: new Set((futuras.data ?? []).map((c: { cliente_id: string }) => c.cliente_id)),
-        stockBajo: Array.isArray(stock.data) ? stock.data.length : 0,
+        stockBajo: Number((stock.data as { total?: number } | null)?.total ?? 0),
         config: ((cfg.data as { config?: Record<string, unknown> } | null)?.config) ?? {},
       });
     } catch (err) {
@@ -394,7 +395,6 @@ function InformesScreen() {
       baseFidelizada: serieBaseFidelizada(visitas, { meses: 12, hasta: new Date() }),
       embudo,
       frecuencia,
-      fraseFrecuencia: fraseFrecuencia(frecuencia, (id) => nSrv.get(id)),
       cohortes,
       fraseCohortes: frasesCohortes(cohortes),
       enRiesgo,

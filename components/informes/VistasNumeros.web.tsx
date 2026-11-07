@@ -61,7 +61,6 @@ export type DatosNumeros = {
   baseFidelizada: Array<{ fecha: Date; valor: number }>;
   embudo: EmbudoFidelizacion;
   frecuencia: FrecuenciaRetorno;
-  fraseFrecuencia: string;
   cohortes: Cohortes;
   fraseCohortes: string;
   enRiesgo: ClientaEnRiesgo[];
@@ -269,6 +268,7 @@ export function VistaIngresos({ d }: { d: DatosNumeros }) {
 
 const FRANJAS = ['9–11', '11–13', '13–15', '15–17', '17–20'];
 const DIAS_MAPA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const DIAS_LARGOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 export function VistaAgenda({ d }: { d: DatosNumeros }) {
   const { m, mAnt } = d;
@@ -306,7 +306,8 @@ export function VistaAgenda({ d }: { d: DatosNumeros }) {
           columnas={DIAS_MAPA}
           filas={FRANJAS}
           valor={(f, c) => (d.mapa[f][c] / maxMapa) * 100}
-          formato={() => ''}
+          texto={(f, c) => (d.mapa[f][c] > 0 ? String(d.mapa[f][c]) : '')}
+          titulo={(f, c) => `${DIAS_LARGOS[c]}, de ${FRANJAS[f]}: ${contar(d.mapa[f][c], 'cita')}`}
         />
       </Seccion>
 
@@ -388,7 +389,17 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
         )}
       </Seccion>
 
-      {frecuencia.global.intervalos > 0 ? <p className="n-parrafo" style={{ marginTop: 16 }}>{d.fraseFrecuencia}</p> : null}
+      {frecuencia.global.intervalos > 0 ? (
+        <Seccion titulo="Cada cuánto vuelven" texto={`Con ese ciclo, quien lleva más de ${formatNumero(frecuencia.global.medianaDias * 1.4)} días sin aparecer ya se está yendo.`}>
+          <Lista>
+            {frecuencia.fieles.intervalos > 0 ? <Fila titulo="Las que ya son del salón" valor={`${formatNumero(frecuencia.fieles.medianaDias)} días`} /> : null}
+            {frecuencia.ocasionales.intervalos > 0 ? <Fila titulo="Las que han venido dos veces" valor={`${formatNumero(frecuencia.ocasionales.medianaDias)} días`} /> : null}
+            {frecuencia.porServicio.slice(0, 4).map((f) => (
+              <Fila key={f.servicioId} titulo={d.nombreServicio(f.servicioId)} valor={`${formatNumero(f.medianaDias)} días`} />
+            ))}
+          </Lista>
+        </Seccion>
+      ) : null}
 
       <div style={{ marginTop: 24 }}>
         <Pliegue titulo="Análisis por cohortes">
