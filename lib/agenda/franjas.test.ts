@@ -1,5 +1,6 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { cierreDe, franjaEn, franjasDeProfesional, horarioSalonDe, turnosDe } from './franjas.ts';
+import { fueraDeHorario } from './franjas.ts';
 import { DIA, iso } from './fixturesAgenda.ts';
 
 const rango = { iniMin: 480, finMin: 1320 };
@@ -132,4 +133,12 @@ Deno.test('franjaEn: lo mas concreto gana', () => {
   });
   assertEquals(franjaEn(f, 570, 600)?.id, 'b');
   assertEquals(franjaEn(f, 700, 720), null);
+});
+
+Deno.test('fuera de horario: basta con que una parte caiga en lo cerrado', () => {
+  const f = [{ clase: 'cerrado', iniMin: 1200, finMin: 1260 }, { clase: 'bloqueo', iniMin: 840, finMin: 900 }] as any;
+  assertEquals(fueraDeHorario(1170, 1230, f), true);
+  assertEquals(fueraDeHorario(1140, 1200, f), false);
+  // Un bloqueo no es horas cerradas: tiene su propio aviso al soltar.
+  assertEquals(fueraDeHorario(840, 900, f), false);
 });

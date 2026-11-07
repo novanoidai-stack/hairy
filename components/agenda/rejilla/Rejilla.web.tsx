@@ -13,7 +13,7 @@ import { esReservaGrupo, eslabonesParaPintar } from '@/lib/agenda/cadena';
 import { trazarCadena, type RectEslabon } from '@/lib/agenda/trazoCadena';
 import { COLUMNA_SIN_ASIGNAR, nombreCorto } from '@/lib/agenda/columnas';
 import { enDia, horaDe, minutosAHora, minutosDelDia, minutosEnDia, mismoDia } from '@/lib/agenda/tiempo';
-import type { Franja } from '@/lib/agenda/franjas';
+import { fueraDeHorario, type Franja } from '@/lib/agenda/franjas';
 import type { PicoReposos } from '@/lib/agenda/resumen';
 import type { DecisionSuelta } from '@/lib/agenda/soltar';
 import type { Solapamiento } from '@/lib/agenda/ajustes';
@@ -264,6 +264,7 @@ export const Columna = memo(function Columna({
             enCadena={enCadena}
             cadenaTexto={cadenaTexto}
             solapeCon={solapa ? (clienteMap.get(solapa.cita.cliente_id)?.nombre || 'otra').split(' ')[0] : null}
+            fueraHorario={fueraDeHorario(minutosEnDia(c.inicio, dia), minutosEnDia(c.fin, dia), franjas)}
             propuestaHora={propuesta ? horaDe(propuesta.inicio_propuesto) : null}
             huecosOcupados={dentro}
             seleccionada={seleccionadaId === b.id}
@@ -527,6 +528,14 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
   const n = Math.max(1, columnas.length);
 
   return (
+    <>
+    {/* Fuera del scroll: en el movil la rejilla mide cinco columnas y se quedaba sin ver. */}
+    {diaCerrado ? (
+      <div className="ag-dia-cerrado" style={{ left: gutterPx }}>
+        <strong>{diaCerrado.titulo}</strong>
+        <span>{diaCerrado.detalle}</span>
+      </div>
+    ) : null}
     <div className="ag-lienzo" ref={lienzoRef}>
       <div className="ag-ancho" style={{ ['--ag-cols' as any]: n, ['--ag-col-min' as any]: `${colMinPx}px`, ['--ag-gutter' as any]: `${gutterPx}px` }}>
         <div className="ag-cabeza">
@@ -620,13 +629,6 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
           <LineaAhora dia={dia} escala={escala} ahoraMs={ahoraMs} />
 
           <DestinoArrastrado destino={destino} />
-
-          {diaCerrado ? (
-            <div className="ag-dia-cerrado">
-              <strong>{diaCerrado.titulo}</strong>
-              <span>{diaCerrado.detalle}</span>
-            </div>
-          ) : null}
         </div>
         <div className="ag-pie" />
       </div>
@@ -643,6 +645,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
         </div>
       ) : null}
     </div>
+    </>
   );
 });
 

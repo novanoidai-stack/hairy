@@ -40,6 +40,8 @@ interface Props {
   cadenaTexto: string | null;
   /** Con quien coincide una cita puesta encima a proposito. */
   solapeCon: string | null;
+  /** Cae en horas cerradas o fuera del turno. */
+  fueraHorario: boolean;
   propuestaHora: string | null;
   huecosOcupados: string;
   seleccionada: boolean;
@@ -314,6 +316,7 @@ export const TarjetaCita = memo(function TarjetaCita({
   enCadena,
   cadenaTexto,
   solapeCon,
+  fueraHorario,
   propuestaHora,
   huecosOcupados,
   seleccionada,
@@ -336,7 +339,7 @@ export const TarjetaCita = memo(function TarjetaCita({
   const ahoraMs = enDia(dia, ahoraMin).getTime();
   const titulo = `${hora} ${nombre}`;
 
-  const etiquetaAria = [hora, nombre, servicio, forma.etiqueta, llegada.texto].filter(Boolean).join(', ');
+  const etiquetaAria = [hora, nombre, servicio, forma.etiqueta, llegada.texto, fueraHorario ? 'Fuera de horario' : ''].filter(Boolean).join(', ');
 
   const marcas = (
     <span className="ag-marcas">
@@ -368,7 +371,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       role="button"
       tabIndex={0}
       aria-label={etiquetaAria}
-      title={bloque.arrinconada ? `${hora} ${nombre} · ${forma.etiqueta}` : cita.solape_forzado ? `Puesta a propósito a la vez que ${solapeCon ?? 'otra'}, aceptando el aviso.` : undefined}
+      title={bloque.arrinconada ? `${hora} ${nombre} · ${forma.etiqueta}` : cita.solape_forzado ? `Puesta a propósito a la vez que ${solapeCon ?? 'otra'}, aceptando el aviso.` : fueraHorario ? 'Fuera de horario' : undefined}
       // Ganchos de tests/agenda-demo.spec.ts: no entran en ninguna decision de render.
       data-mecha-cita={cita.id}
       data-mecha-estado={cita.estado}
@@ -377,6 +380,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       data-mecha-solape-forzado={cita.solape_forzado ? 'si' : 'no'}
       data-forma={forma.forma}
       data-cobro={forma.pendienteCobro ? 'pendiente' : 'no'}
+      data-fuera={fueraHorario ? 'si' : 'no'}
       data-llegada={llegada.estado}
       data-anidada={bloque.anidada ? 'si' : 'no'}
       data-arrinconada={bloque.arrinconada ? 'si' : 'no'}
@@ -451,6 +455,7 @@ export const TarjetaCita = memo(function TarjetaCita({
         ),
       )}
 
+      {bloque.arrinconada ? <span className="ag-arrinconada" aria-hidden>×</span> : null}
       {!bloque.arrinconada ? (
         <div className="ag-texto" data-nivel={nivel} style={{ height: bloque.altoTextoPx }}>
           {nivel === 'nombre' || nivel === 'nombre_hora' ? (

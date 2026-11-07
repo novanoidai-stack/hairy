@@ -531,6 +531,8 @@ export default function AgendaCalendar() {
           sinRetrasos: !usaCheckIn(citas, Date.now()),
           bloqueos,
           horarios,
+          // Sin esto el boton y el panel contaban cosas distintas un dia de fiesta.
+          cierres,
           horariosProfesional: horariosProf as any,
           maxAdelantoMin: config.limites.maxAdelantoMin,
           umbralHuecoMin: config.limites.umbralHuecoMin,
@@ -541,7 +543,7 @@ export default function AgendaCalendar() {
       console.warn('[organizador] fallo el analisis:', e);
       return [];
     }
-  }, [ahoraOverrideMs, bloqueos, citas, clientes, config.limites, fecha, horarios, horariosProf, profesionales, servicios]);
+  }, [ahoraOverrideMs, bloqueos, cierres, citas, clientes, config.limites, fecha, horarios, horariosProf, profesionales, servicios]);
 
   const resumenProblemas = useMemo(() => resumenOrganizar(problemas), [problemas]);
 

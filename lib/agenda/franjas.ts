@@ -219,3 +219,11 @@ export function franjaEn(franjas: Franja[], iniMin: number, finMin: number): Fra
   }
   return null;
 }
+
+/**
+ * La cita cae, aunque sea en parte, en horas cerradas o fuera del turno de su profesional.
+ * Hay que verla: es una clienta citada a una hora en la que nadie la va a atender.
+ */
+export function fueraDeHorario(iniMin: number, finMin: number, franjas: Franja[]): boolean {
+  return franjas.some((f) => (f.clase === 'cerrado' || f.clase === 'fuera') && f.iniMin < finMin && f.finMin > iniMin);
+}

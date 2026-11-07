@@ -689,15 +689,36 @@ if (escenas.includes('casos')) {
   await v.contexto.close();
   estado.extra = [];
 
-  // Festivo con el dia entero cerrado.
-  estado.cierres = [{ fecha: `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`, motivo: 'Fiesta local' }];
+  // Festivo con el dia entero cerrado. Mañana y no hoy: la demo salta los dias cerrados al
+  // abrir. Lleva una cita: en un dia cerrado no puede desaparecer.
   const guardadas = estado.citas;
-  // Una sola cita ese dia: tambien se comprueba que una cita en dia cerrado no desaparece.
-  estado.citas = [cita('z1', 'p1', 'c0', 's2', '11:00', '12:00')];
+  const delFestivo = cita('z1', 'p1', 'c0', 's2', '11:00', '12:00');
+  const mas1 = (t) => new Date(new Date(t).getTime() + 86400000).toISOString();
+  estado.cierres = [{ fecha: '2026-11-07', motivo: 'Fiesta local' }];
+  estado.citas = [...guardadas, { ...delFestivo, inicio: mas1(delFestivo.inicio), fin: mas1(delFestivo.fin), fin_activa: mas1(delFestivo.fin_activa), fin_espera: mas1(delFestivo.fin_espera), cita_fases: delFestivo.cita_fases.map((f) => ({ ...f, inicio: mas1(f.inicio), fin: mas1(f.fin) })) }];
   v = await abrir(navegador);
+  await marco(v.pagina).getByRole('button', { name: 'Siguiente' }).click();
+  await v.pagina.waitForTimeout(500);
   await foto(v.pagina, 'caso-dia-cerrado');
+  informe.push(`dia cerrado: citas visibles ${await marco(v.pagina).locator('[data-mecha-cita]').count()}`);
   await v.contexto.close();
-  estado.citas = guardadas;
+  estado.citas = guardadas.filter((c) => c.id !== 'z1');
+  const vacio = estado.citas;
+  // Y sin ninguna cita.
+  estado.citas = vacio;
+  v = await abrir(navegador);
+  await marco(v.pagina).getByRole('button', { name: 'Siguiente' }).click();
+  await v.pagina.waitForTimeout(500);
+  await foto(v.pagina, 'caso-dia-cerrado-vacio');
+  await marco(v.pagina).getByRole('button', { name: 'Semana', exact: true }).click();
+  await v.pagina.waitForTimeout(600);
+  await foto(v.pagina, 'caso-semana-festivo');
+  await v.contexto.close();
+  let m0 = await abrir(navegador, { movil: true });
+  await marco(m0.pagina).locator('.ag-tira button').nth(5).click();
+  await m0.pagina.waitForTimeout(500);
+  await foto(m0.pagina, 'caso-dia-cerrado-390');
+  await m0.contexto.close();
   estado.cierres = [];
 
   // Horas comprimidas, nunca, alerta de reposo y paso de 30.
