@@ -13,20 +13,23 @@ export interface SenalStaffOverrides {
   senal_enviada: false;
 }
 
-export async function resolverSenalStaff(
+// Cuanta señal pide este salon a esta clienta por este servicio. 0 = ninguna. El
+// compositor lo pregunta en cuanto hay clienta y servicio, para enseñarlo como una
+// opcion mas en vez de interrumpir con un dialogo al guardar.
+export async function senalStaffCents(
   negocioId: string,
   clienteId: string | null | undefined,
   servicioId: string | null | undefined,
-): Promise<SenalStaffOverrides | null> {
-  if (!clienteId || !servicioId) return null;
+): Promise<number> {
+  if (!clienteId || !servicioId) return 0;
 
   const { data: cfg, error: e1 } = await supabase
     .from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle();
   if (e1) {
     reportarError(e1, { origen: 'app', tipo: 'operativo' });
-    return null;
+    return 0;
   }
-  if (!cfg?.config?.depositoStaffExigir) return null;
+  if (!cfg?.config?.depositoStaffExigir) return 0;
 
   const { data: cents, error: e2 } = await supabase.rpc('deposito_dinamico_cents', {
     p_cliente_id: clienteId,
@@ -34,9 +37,17 @@ export async function resolverSenalStaff(
   });
   if (e2) {
     reportarError(e2, { origen: 'app', tipo: 'operativo' });
-    return null;
+    return 0;
   }
-  const c = Number(cents) || 0;
+  return Number(cents) || 0;
+}
+
+export async function resolverSenalStaff(
+  negocioId: string,
+  clienteId: string | null | undefined,
+  servicioId: string | null | undefined,
+): Promise<SenalStaffOverrides | null> {
+  const c = await senalStaffCents(negocioId, clienteId, servicioId);
   if (c <= 0) return null;
 
   const eur = (c / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
