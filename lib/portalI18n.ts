@@ -57,6 +57,7 @@ const es = {
   extras_anadir: 'Añadir {s}',
   extras_quitar: 'Quitar {s}',
   anadir_otro: 'Añadir otro servicio',
+  anadir_no: 'Volver sin añadir',
   // Profesional
   p_profesional: '¿Con quién?',
   cualquiera: 'Me da igual',
@@ -462,6 +463,7 @@ const en: Record<ClaveTexto, string> = {
   extras_anadir: 'Add {s}',
   extras_quitar: 'Remove {s}',
   anadir_otro: 'Add another service',
+  anadir_no: 'Go back without adding',
   p_profesional: 'Who with?',
   cualquiera: 'Anyone',
   cualquiera_sub: 'More times available',

@@ -4,7 +4,7 @@
 // cien veces al dia; lo demas esta a un gesto: el calendario y las cifras al pulsar la
 // fecha, los filtros en su boton, y densidad, cerrar el salon y el manual en los tres
 // puntos. Crear un grupo o un bloqueo cuelga de Nueva cita, que es donde se busca.
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Flotante } from '../ui/Flotante.web';
 import { Trazo } from '../ui/Trazo.web';
 import { AvatarProfesional } from '../ui/AvatarProfesional.web';
@@ -147,6 +147,13 @@ export function BarraAgenda(p: BarraAgendaProps) {
   const nFiltros =
     (p.filtros.servicio !== 'todos' ? 1 : 0) + (p.filtros.estado !== 'todos' ? 1 : 0) + (p.verCanceladas ? 1 : 0);
   const esHoy = useMemo(() => mismoDia(p.fecha, new Date()), [p.fecha]);
+
+  // La hora siempre a la vista: la linea de ahora desaparece si el salon ya ha cerrado.
+  const [reloj, setReloj] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setReloj(new Date()), 20_000);
+    return () => clearInterval(id);
+  }, []);
 
   const contenidoFiltros = (
     <div style={{ padding: 4 }}>
@@ -347,6 +354,9 @@ export function BarraAgenda(p: BarraAgendaProps) {
             <Trazo nombre="derecha" />
           </button>
         ) : null}
+        <span className="ag-ahora-barra" title="Hora actual">
+          {reloj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+        </span>
         <button type="button" className="ag-boton" onClick={p.onHoy} disabled={esHoy && p.vista === 'day'} title="Ir a hoy (T)">Hoy</button>
 
         {!p.esMovil ? (

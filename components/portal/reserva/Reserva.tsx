@@ -346,8 +346,11 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const profNombre = f.prof ? pros.find((p) => p.id === f.prof)?.nombre ?? null : null;
   const lineaResumen = [nombreVisita(f.cesta), f.cesta.length ? fmtDuracion(duracionTotal(f.cesta)) : '', precioEnResumen && f.cesta.length ? fmtPrecio(precioTotal(f.cesta), loc) : ''].filter(Boolean).join(' · ');
 
+  // Al añadir otro servicio se vuelve a la lista: tambien ahi hay que poder volver.
+  const conVuelta = f.paso !== 'servicios' || f.anadiendo;
+
   return (
-    <div className="marco" data-paso={f.paso}>
+    <div className="marco" data-paso={f.anadiendo ? 'anadir' : f.paso}>
       <aside className="salon-lado">
         {n.fondo_portal_url ? <img className="salon-portada" src={n.fondo_portal_url} alt="" /> : null}
         <div className="salon-datos">
@@ -380,7 +383,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
       </aside>
 
       <div className="columna">
-        {f.paso !== 'servicios' ? (
+        {conVuelta ? (
           <header className={f.paso === 'listo' ? 'barra barra-final' : 'barra'}>
             {f.paso !== 'listo' ? <button type="button" className="boton-icono" aria-label={t('atras')} onClick={() => history.back()}><Icono nombre="izquierda" /></button> : null}
             <Logo src={n.logo_url} />
@@ -391,7 +394,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
         {f.cesta.length > 0 && !['servicios', 'listo', 'datos', 'grupo'].includes(f.paso) ? <p className="resumen-linea">{lineaResumen}</p> : null}
 
         <main className="pregunta pregunta-entra" key={f.paso}>
-          {f.paso !== 'servicios' && f.paso !== 'listo' ? (
+          {conVuelta && f.paso !== 'listo' ? (
             <button type="button" className="volver" onClick={() => history.back()}><Icono nombre="izquierda" tam={18} />{t('atras')}</button>
           ) : null}
 
@@ -400,6 +403,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
               info={info} anadiendo={f.anadiendo} cesta={f.cesta} pensando={pensando} precioEnLista={precioEnLista}
               aviso={fallo === 'catalogo' ? t('e_catalogo') : null} refTitulo={titulo}
               alElegir={elegirServicio}
+              alVolver={() => history.back()}
               alGrupo={pros.length > 1 ? () => ir('grupo') : null}
             />
           ) : null}
@@ -515,7 +519,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   );
 }
 
-function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso, refTitulo, alElegir, alGrupo }: {
+function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso, refTitulo, alElegir, alVolver, alGrupo }: {
   info: PortalInfo;
   anadiendo: boolean;
   cesta: ServicioCesta[];
@@ -524,6 +528,7 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
   aviso: string | null;
   refTitulo: { current: HTMLHeadingElement | null };
   alElegir: (s: PortalServicio) => void;
+  alVolver: () => void;
   alGrupo: (() => void) | null;
 }) {
   const { t, loc } = useAjustes();
@@ -596,6 +601,7 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
         ))}
       </div>
       {alGrupo && !anadiendo ? <button type="button" className="enlace-espera" onClick={alGrupo}>{t('grupo_enlace')}</button> : null}
+      {anadiendo ? <div className="acciones"><Boton variante="secundario" onClick={alVolver}>{t('anadir_no')}</Boton></div> : null}
     </>
   );
 }

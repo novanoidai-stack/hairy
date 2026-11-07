@@ -5,6 +5,9 @@
 .ag-raiz {
   --ag-gutter: 52px;
   --ag-px-hora: 96px;
+  --ag-cita: #e9e9ee;
+  --ag-cita-pasada: #f1f1f4;
+  --ag-borde-cita: rgba(0, 0, 0, .13);
   --ag-linea-hora: rgba(0, 0, 0, .07);
   --ag-linea-media: rgba(0, 0, 0, .035);
   --ag-linea-col: rgba(0, 0, 0, .06);
@@ -46,6 +49,7 @@
 .ag-boton[data-aviso="si"] small { color: var(--m-tinta); font-weight: 600; }
 .ag-fecha { height: 36px; display: inline-flex; align-items: center; gap: .25em; padding: 0 6px !important; border-radius: 8px; font-size: 21px !important; font-weight: 600; letter-spacing: -.015em; color: var(--m-tinta) !important; white-space: nowrap; transition: background-color .15s var(--m-curva); }
 .ag-fecha:hover, .ag-fecha[aria-expanded="true"] { background: var(--m-superficie) !important; }
+.ag-ahora-barra { flex-shrink: 0; padding: 0 6px; font-size: 15px; font-weight: 600; color: var(--m-acento); font-variant-numeric: tabular-nums; }
 .ag-fecha small { font-size: 21px; font-weight: 400; color: var(--m-tinta-2); letter-spacing: -.015em; }
 .ag-vistas { display: flex; align-items: center; gap: 2px; margin-left: 14px; }
 .ag-vistas button { height: 32px; padding: 0 11px !important; border-radius: 8px; font-size: 15px !important; font-weight: 500; color: var(--m-tinta-2) !important; transition: background-color .15s var(--m-curva), color .15s var(--m-curva); }
@@ -109,7 +113,7 @@
 .ag-dia-cerrado span { display: block; margin-top: 4px; font-size: 15px; color: var(--m-tinta-2); }
 
 /* --- La cita, por forma -------------------------------------------------------- */
-.ag-cita { position: absolute; box-sizing: border-box; border-radius: 8px; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; z-index: 3; container-type: inline-size; --ag-fondo: var(--m-superficie); --ag-texto: var(--m-tinta); --ag-texto-2: var(--m-tinta-2); --ag-raya: rgba(0, 0, 0, .15); --ag-fondo-reposo: #fbfbfc; transition: opacity .15s var(--m-curva); }
+.ag-cita { position: absolute; box-sizing: border-box; border-radius: 8px; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; z-index: 3; container-type: inline-size; box-shadow: 0 0 0 1px var(--ag-borde-cita), 0 1px 2px rgba(0, 0, 0, .08); --ag-fondo: var(--ag-cita); --ag-texto: var(--m-tinta); --ag-texto-2: var(--m-tinta-2); --ag-raya: rgba(0, 0, 0, .15); --ag-fondo-reposo: #fbfbfc; transition: opacity .15s var(--m-curva); }
 .ag-cita:focus-visible { outline: 2px solid var(--m-acento); outline-offset: 1px; z-index: 8; }
 .ag-cita[data-grande="si"] { border-radius: 10px; }
 /* Puesta encima a proposito: contorno doble, porque son dos a la vez. El discontinuo ya
@@ -123,8 +127,8 @@
 .ag-cita[data-entra="si"] { animation: agEntra .4s var(--m-curva) both; }
 @keyframes agEntra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-.ag-cita[data-forma="sin_confirmar"] { --ag-fondo: var(--m-fondo); --ag-fondo-reposo: var(--m-fondo); }
-.ag-cita[data-forma="sin_confirmar"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px dashed rgba(0, 0, 0, .38); pointer-events: none; z-index: 6; }
+.ag-cita[data-forma="sin_confirmar"] { --ag-fondo: var(--m-fondo); --ag-fondo-reposo: var(--m-fondo); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.ag-cita[data-forma="sin_confirmar"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px dashed rgba(0, 0, 0, .5); pointer-events: none; z-index: 6; }
 .ag-cita[data-forma="en_salon"] { --ag-fondo: var(--m-tinta); --ag-texto: #fff; --ag-texto-2: rgba(255, 255, 255, .72); --ag-raya: rgba(29, 29, 31, .36); --ag-fondo-reposo: #f5f5f7; }
 /* En horas cerradas el gris de la tarjeta y el de la franja eran el mismo: la cita no se
    veia, y es justo la que hay que ver. Un paso mas oscura se despega de lo cerrado. */
@@ -135,10 +139,8 @@
 .ag-cita[data-cobro="pendiente"] .ag-texto { padding-left: 12px; }
 .ag-texto .ag-por-cobrar { padding-left: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--m-tinta); white-space: nowrap; }
 /* Lo pasado en un salon que no cobra aqui: ya no pide nada. */
-.ag-cita[data-forma="terminada"][data-cobro="no"] { --ag-fondo: var(--m-fondo); --ag-texto: var(--m-tinta-3); --ag-texto-2: var(--m-tinta-3); --ag-raya: rgba(0, 0, 0, .07); --ag-fondo-reposo: var(--m-fondo); }
-.ag-cita[data-forma="terminada"][data-cobro="no"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(0, 0, 0, .07); pointer-events: none; z-index: 6; }
-.ag-cita[data-forma="cobrada"] { --ag-fondo: var(--m-fondo); --ag-texto: var(--m-tinta-3); --ag-texto-2: var(--m-tinta-3); --ag-raya: rgba(0, 0, 0, .07); --ag-fondo-reposo: var(--m-fondo); }
-.ag-cita[data-forma="cobrada"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(0, 0, 0, .07); pointer-events: none; z-index: 6; }
+.ag-cita[data-forma="terminada"][data-cobro="no"] { --ag-fondo: var(--ag-cita-pasada); --ag-texto: var(--m-tinta-2); --ag-texto-2: var(--m-tinta-2); --ag-raya: rgba(0, 0, 0, .09); --ag-fondo-reposo: var(--m-fondo); }
+.ag-cita[data-forma="cobrada"] { --ag-fondo: var(--ag-cita-pasada); --ag-texto: var(--m-tinta-2); --ag-texto-2: var(--m-tinta-2); --ag-raya: rgba(0, 0, 0, .09); --ag-fondo-reposo: var(--m-fondo); }
 .ag-cita[data-forma="no_vino"] { --ag-fondo: var(--m-fondo); --ag-texto: var(--m-tinta-2); --ag-texto-2: var(--m-tinta-3); }
 .ag-cita[data-forma="no_vino"] .ag-tramo { background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 9px), var(--m-fondo); }
 .ag-cita[data-forma="no_vino"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(0, 0, 0, .12); pointer-events: none; z-index: 6; }
