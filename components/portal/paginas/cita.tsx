@@ -47,13 +47,29 @@ function Cita() {
   const [tel, setTel] = useState(guardado ?? '');
   const [errorTel, setErrorTel] = useState('');
   const [cita, setCita] = useState<CitaPublica | null>(null);
-  const [ocupado, setOcupado] = useState(false);
+  const enlaceValido = !!citaId && !!slug;
+  // Viene de reservar: se entra directa, sin ensenar un formulario que se va a saltar.
+  const [ocupado, setOcupado] = useState(!!guardado && enlaceValido);
   const [fallo, setFallo] = useState('');
   const [dias, setDias] = useState<string[] | null>(null);
   const [elegido, setElegido] = useState<Hueco | null>(null);
   const [inicioPropuesto, setInicioPropuesto] = useState<string | null>(null);
-  const enlaceValido = !!citaId && !!slug;
   const numero = normalizarTelefonoE164(tel).e164;
+
+  // Cancelar y cambiar son pantallas: el gesto de atras vuelve a la cita, no se sale de la pagina.
+  const abrir = (v: Vista) => {
+    setFallo('');
+    history.pushState({ vista: v }, '');
+    setVista(v);
+  };
+  useEffect(() => {
+    const alVolver = (e: PopStateEvent) => {
+      const previa = (e.state as { vista?: Vista } | null)?.vista;
+      setVista((actual) => (actual === 'cancelar' || actual === 'cambiar' ? previa ?? 'ver' : actual));
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, []);
 
   const cargar = useCallback(async (telefono: string) => {
     setFallo('');
@@ -250,7 +266,7 @@ function Cita() {
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
         <div className="acciones">
           <Boton variante="peligro" cargando={ocupado} onClick={cancelar}>{ocupado ? t('c_cancelando') : t('c_cancelar_si')}</Boton>
-          <Boton variante="enlace" onClick={() => setVista('ver')}>{t('c_volver')}</Boton>
+          <Boton variante="enlace" onClick={() => history.back()}>{t('c_volver')}</Boton>
         </div>
       </>
     );
@@ -269,7 +285,7 @@ function Cita() {
         {elegido ? <p className="nota">{t('c_cambio_con', { pro: elegido.profesional_nombre })}</p> : null}
         <div className="acciones">
           <Boton disabled={!elegido} cargando={ocupado} onClick={cambiar}>{ocupado ? t('c_cambio_guardando') : t('c_cambio_cta')}</Boton>
-          <Boton variante="enlace" onClick={() => setVista('ver')}>{t('c_volver')}</Boton>
+          <Boton variante="enlace" onClick={() => history.back()}>{t('c_volver')}</Boton>
         </div>
       </>
     );
@@ -285,7 +301,7 @@ function Cita() {
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
         <div className="acciones">
           <Boton cargando={ocupado} onClick={confirmarOferta}>{ocupado ? t('c_confirmando') : cita.deposito_requerido && !cita.deposito_pagado ? t('c_oferta_cta_senal') : t('c_oferta_cta')}</Boton>
-          <Boton variante="secundario" onClick={() => setVista('cancelar')}>{t('c_oferta_no')}</Boton>
+          <Boton variante="secundario" onClick={() => abrir('cancelar')}>{t('c_oferta_no')}</Boton>
         </div>
       </>
     );
@@ -309,9 +325,9 @@ function Cita() {
           {estado === 'senal' && cita.pago_token ? <BotonEnlace variante="principal" href={`/app/pago/${cita.pago_token}`}>{t('ok_pagar_sin_importe')}</BotonEnlace> : null}
           {/* Mover solo un tramo romperia la visita: hasta que el servidor sepa mover la cadena entera, no se ofrece. */}
           {(cita.tramos?.length ?? 0) > 1 ? <p className="nota">{t('c_cadena_cambio')}</p> : (
-            <Boton variante={estado === 'senal' && cita.pago_token ? 'secundario' : 'principal'} onClick={() => { setFallo(''); setElegido(null); setVista('cambiar'); }}>{t('c_cambiar')}</Boton>
+            <Boton variante={estado === 'senal' && cita.pago_token ? 'secundario' : 'principal'} onClick={() => { setElegido(null); abrir('cambiar'); }}>{t('c_cambiar')}</Boton>
           )}
-          <Boton variante="secundario" onClick={() => { setFallo(''); setVista('cancelar'); }}>{t('c_cancelar')}</Boton>
+          <Boton variante="secundario" onClick={() => abrir('cancelar')}>{t('c_cancelar')}</Boton>
         </div>
       ) : ['cancelada', 'completada', 'no_presentada', 'pasada'].includes(estado) ? (
         <div className="acciones">{reservarOtra}</div>

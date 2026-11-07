@@ -49,7 +49,7 @@ export function fmtFechaLarga(iso: string, loc: string, zona: string = ZONA_POR_
 }
 
 export function fmtDiaClave(clave: string, loc: string, opciones: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(loc, { timeZone: 'UTC', ...opciones }).format(fechaDeClave(clave)).replace('.', '');
+  return new Intl.DateTimeFormat(loc, { timeZone: 'UTC', ...opciones }).format(fechaDeClave(clave)).replace('.', '').replace(',', '');
 }
 
 // Hora dentro del dia en la zona del salon. Las franjas son las de siempre del portal.

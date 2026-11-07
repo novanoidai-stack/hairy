@@ -100,6 +100,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const [recarga, setRecarga] = useState(0);
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<MotivoReserva | 'quiza_guardada' | null>(null);
+  const [pideCasilla, setPideCasilla] = useState(false);
   const quizaGuardada = useRef(false);
   const ultimoPedido = useRef('');
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -273,7 +274,8 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     setEnviando(true);
     setFallo(null);
     try {
-      const captchaToken = await obtenerTokenCaptcha(n.captcha_site_key);
+      const captchaToken = await obtenerTokenCaptcha(n.captcha_site_key, () => setPideCasilla(true));
+      setPideCasilla(false);
       const comun = {
         slug,
         profesionalId: f.hueco.profesional_id,
@@ -394,7 +396,8 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
             <Dato etiqueta={f.cesta.length > 1 ? t('c_servicios') : t('c_servicio')}>{nombreVisita(f.cesta)}</Dato>
             {f.hueco || profNombre ? <Dato etiqueta={t('c_profesional')}>{profNombre ?? f.hueco?.profesional_nombre}</Dato> : null}
             {f.hueco ? <Dato etiqueta={t('pg_cuando')}>{mayusculaInicial(fmtFechaLarga(f.hueco.slot, loc, zona))}, {fmtHora(f.hueco.slot, loc, zona)}</Dato> : null}
-            <Dato etiqueta={fmtDuracion(duracionTotal(f.cesta))} fuerte={precioEnResumen}>{precioEnResumen ? fmtPrecio(precioTotal(f.cesta), loc) : ''}</Dato>
+            <Dato etiqueta={t('duracion')}>{fmtDuracion(duracionTotal(f.cesta))}</Dato>
+            {precioEnResumen ? <Dato etiqueta={t('total')} fuerte>{fmtPrecio(precioTotal(f.cesta), loc)}</Dato> : null}
           </div>
         ) : null}
       </aside>
@@ -444,7 +447,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
                 })}
               </div>
               {cabeOtro(f.cesta) ? <button type="button" className="enlace-espera" onClick={() => { poner({ anadiendo: true }); ir('servicios'); }}>{t('anadir_otro')}</button> : <p className="nota">{t('extras_tope')}</p>}
-              <div className="acciones"><Boton onClick={() => ir(trasExtras())}>{t('continuar')}</Boton></div>
+              <div className="acciones"><Boton onClick={() => ir(trasExtras())}>{f.cesta.length > 1 ? t('continuar') : t('extras_sin_nada')}</Boton></div>
             </>
           ) : null}
 
@@ -504,7 +507,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
           {f.paso === 'datos' && f.hueco ? (
             <PasoDatos
-              f={f} poner={poner} refTitulo={titulo} enviando={enviando} precioEnResumen={precioEnResumen}
+              f={f} poner={poner} refTitulo={titulo} enviando={enviando} pideCasilla={pideCasilla} precioEnResumen={precioEnResumen}
               textoFallo={textoFallo(fallo)} quizaGuardada={fallo === 'quiza_guardada'}
               telefonoSalon={fallo && ['limite', 'max_citas', 'saturado', 'bloqueado', 'cerrado', 'quiza_guardada'].includes(fallo) ? telefonoSalon : null}
               profElegida={!!f.prof}
@@ -588,6 +591,7 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
   return (
     <>
       <h2 className="titular" ref={refTitulo} tabIndex={-1}>{anadiendo ? t('p_servicio_mas') : t('p_servicio')}</h2>
+      {anadiendo ? null : <p className="entradilla">{t('s_nota')}</p>}
       {aviso ? <MensajeError>{aviso}</MensajeError> : null}
       {servicios.length > 8 ? (
         <div className="buscador">
@@ -623,11 +627,12 @@ function fmtDuracionServicio(min: number): string {
   return fmtDuracion(min);
 }
 
-function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo, quizaGuardada, telefonoSalon, profElegida, alCambiar, alEnviar }: {
+function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen, textoFallo, quizaGuardada, telefonoSalon, profElegida, alCambiar, alEnviar }: {
   f: Flujo;
   poner: (c: Partial<Flujo>) => void;
   refTitulo: { current: HTMLHeadingElement | null };
   enviando: boolean;
+  pideCasilla: boolean;
   precioEnResumen: boolean;
   textoFallo: string | null;
   quizaGuardada: boolean;
@@ -674,13 +679,13 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
           {nombreVisita(f.cesta)} · {fmtDuracion(duracionTotal(f.cesta))}{precioEnResumen ? ` · ${fmtPrecio(precioTotal(f.cesta), loc)}` : ''}
         </p>
         <p className="cita-que">{profElegida ? t('con_pro', { pro: hueco.profesional_nombre }) : t('con_pro', { pro: hueco.profesional_nombre.split(' ')[0] })}</p>
-        {hueco.en_reposo ? <p className="cita-que">{t('express_recap', { min: hueco.reposo_disponible_min ?? 0 })}</p> : null}
+        {hueco.en_reposo ? <p className="cita-que">{t('express_recap')}</p> : null}
         <Boton variante="enlace" onClick={alCambiar}>{t('cambiar')}</Boton>
       </div>
 
       <form className="formulario" ref={nombreRef} onSubmit={comprobar} noValidate>
         <Campo
-          etiqueta={t('f_nombre')} value={f.nombre} autoComplete="name" error={errores.nombre}
+          etiqueta={t('f_nombre')} value={f.nombre} autoComplete="name" autoCapitalize="words" enterKeyHint="next" error={errores.nombre}
           onInput={(e) => poner({ nombre: e.currentTarget.value })}
         />
         <CampoTelefono
@@ -706,6 +711,8 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
         </Casilla>
 
         {textoFallo ? <MensajeError>{textoFallo}</MensajeError> : null}
+        {pideCasilla ? <p className="aviso">{t('captcha_pulsa')}</p> : null}
+        <div id="captcha-sitio" className="captcha-sitio" />
         <Boton type="submit" cargando={enviando}>{enviando ? t('cta_confirmando') : t('cta_confirmar')}</Boton>
         {quizaGuardada ? <Boton variante="secundario" onClick={alCambiar}>{t('elegir_otra_hora')}</Boton> : null}
         {telefonoSalon ? <BotonEnlace href={telefonoSalon}>{t('llamar_salon')}</BotonEnlace> : null}

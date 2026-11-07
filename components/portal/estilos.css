@@ -97,7 +97,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .fila-flecha.girada { transform: rotate(90deg); }
 .salon-portada { display: block; width: 100%; height: 132px; object-fit: cover; background: var(--superficie); }
 .salon-identidad { display: flex; align-items: center; gap: 12px; padding-top: 20px; }
-.logo { width: 44px; height: 44px; border-radius: 12px; object-fit: contain; flex: none; }
+.logo { width: auto; height: 44px; max-width: 132px; border-radius: 12px; object-fit: contain; flex: none; }
 .salon-nombre { font-size: 21px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .salon-info {
   display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; text-align: left;
@@ -113,11 +113,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 .barra-final { padding-left: var(--lateral); gap: 10px; }
 .barra-nombre { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.barra .logo { width: 28px; height: 28px; border-radius: 8px; }
+.barra .logo { height: 28px; max-width: 84px; border-radius: 8px; }
 .progreso { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--acento); transition: width 240ms var(--curva); }
 
 .resumen-linea { padding: 12px var(--lateral) 0; font-size: 15px; color: var(--tinta-2); }
 .pregunta { padding: 24px var(--lateral) calc(40px + env(safe-area-inset-bottom)); max-width: 640px; }
+.volver { display: none; align-items: center; gap: 2px; min-height: 44px; margin: -12px 0 12px -6px; color: var(--tinta-2); font-size: 15px; }
 .pregunta-entra { animation: entra 240ms var(--curva) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
 .pregunta > .titular { margin-bottom: 8px; }
@@ -167,14 +168,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 /* ------------------------------------------------------------- dia y hora */
 /* La tira llega hasta el borde de la pantalla: su contenedor tiene que abarcarla para no desbordar. */
 .selector-hora { margin-inline: calc(var(--lateral) * -1); padding-inline: var(--lateral); }
-.mes { font-size: 15px; color: var(--tinta-2); margin-top: 16px; }
-.tira-marco { position: relative; margin: 8px calc(var(--lateral) * -1) 0; }
+.dia-elegido { font-size: 17px; font-weight: 600; margin-top: 20px; }
+.tira-marco { position: relative; margin: 20px calc(var(--lateral) * -1) 0; }
 .tira {
   display: flex; gap: 6px; overflow-x: auto; padding: 0 var(--lateral);
   scrollbar-width: none; scroll-padding: 0 var(--lateral); -webkit-overflow-scrolling: touch; position: relative;
 }
 .tira::-webkit-scrollbar { display: none; }
 .tira-flecha { display: none; }
+.tira-mes { flex: none; align-self: center; padding: 0 6px; font-size: 13px; color: var(--tinta-2); text-transform: capitalize; }
 .dia {
   flex: none; width: 56px; height: 72px; border-radius: 12px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; background: var(--superficie);
@@ -185,9 +187,9 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .dia-semana { font-size: 13px; line-height: 1.1; white-space: nowrap; text-transform: capitalize; }
 .dia-numero { font-size: 21px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.franja { margin-top: 24px; }
+.franja { margin-top: 16px; }
 .franja h3 { font-size: 15px; font-weight: 600; color: var(--tinta-2); margin-bottom: 10px; }
-.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 8px; margin-top: 8px; }
+.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-top: 8px; }
 .franja .horas { margin-top: 0; }
 .hora {
   min-height: 54px; border-radius: 12px; background: var(--superficie); font-size: 17px; font-weight: 500;
@@ -333,7 +335,8 @@ details.plegable summary::-webkit-details-marker { display: none; }
 .esq { display: block; height: 68px; border-radius: 12px; background: var(--superficie); margin-top: 10px; }
 .esq-titulo { height: 44px; width: 70%; margin: 0 0 24px; }
 .esq-hora { height: 54px; margin: 0; }
-.captcha { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; }
+.pregunta .esqueleto { padding: 24px 0 0; }
+.captcha-sitio { width: 100%; }
 
 /* Pantallas bajas (movil en horizontal): la portada se quita para que se vea el formulario. */
 @media (max-height: 480px) { .salon-portada { display: none; } }
@@ -347,7 +350,7 @@ details.plegable summary::-webkit-details-marker { display: none; }
   .salon-portada { height: 38vh; flex: none; }
   .salon-datos { padding: 40px 56px 0; }
   .salon-identidad { display: block; padding: 0; }
-  .logo { width: 56px; height: 56px; margin-bottom: 20px; }
+  .salon-identidad .logo { height: 56px; max-width: 200px; margin-bottom: 20px; }
   .salon-nombre { font-size: 40px; line-height: 1.08; }
   .salon-info { margin-top: 12px; font-size: 17px; }
   .salon-resumen { display: block; padding: 0 56px 40px; margin-top: auto; }
@@ -373,7 +376,6 @@ details.plegable summary::-webkit-details-marker { display: none; }
   .cookies { left: auto; right: 24px; bottom: 24px; max-width: 420px; }
 }
 @keyframes entra-lado { from { transform: translateX(24px); opacity: 0; } }
-.volver { display: none; align-items: center; gap: 2px; min-height: 44px; margin: -12px 0 12px -6px; color: var(--tinta-2); font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -56,8 +56,8 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
       <div className="cita">
         <Dato etiqueta={cesta.length > 1 ? t('c_servicios') : t('c_servicio')}>{nombreVisita(cesta)}</Dato>
         <Dato etiqueta={t('c_profesional')}>{hueco.profesional_nombre}</Dato>
-        <Dato etiqueta={fmtDuracion(duracionTotal(cesta))}>{hora}</Dato>
-        {n.direccion ? <Dato etiqueta={salon}><Enlace href={enlaceMapa(n.direccion, n.ciudad)}>{t('como_llegar')}</Enlace></Dato> : null}
+        <Dato etiqueta={t('duracion')}>{fmtDuracion(duracionTotal(cesta))}</Dato>
+        {n.direccion ? <Dato etiqueta={n.direccion}><Enlace href={enlaceMapa(n.direccion, n.ciudad)}>{t('como_llegar')}</Enlace></Dato> : null}
       </div>
 
       {desenlace === 'senal' ? (
@@ -74,8 +74,13 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
         <>
           {desenlace === 'confirmada' ? <p className="nota">{t('ok_whatsapp')}</p> : null}
           <div className="acciones">
-            <BotonEnlace href={enlaceGoogle(evento)} target="_blank" rel="noopener noreferrer">{t('cal_google')}</BotonEnlace>
-            <Boton variante="secundario" onClick={() => descargarIcs(evento, salon)}>{t('cal_apple')}</Boton>
+            {/* Una solicitud todavia no es una cita: al calendario, cuando el salon la confirme. */}
+            {desenlace === 'confirmada' ? (
+              <>
+                <BotonEnlace href={enlaceGoogle(evento)} target="_blank" rel="noopener noreferrer">{t('cal_google')}</BotonEnlace>
+                <Boton variante="secundario" onClick={() => descargarIcs(evento, salon)}>{t('cal_apple')}</Boton>
+              </>
+            ) : null}
             <BotonEnlace href={gestionar}>{t('gestionar')}</BotonEnlace>
           </div>
         </>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from './nucleo.mjs';
-import { comprobarPlantilla, comprobarReescrituras, RUTAS_PUBLICAS, textosConMarca } from './portal-ligero.mjs';
+import { comprobarCsp, comprobarPlantilla, comprobarReescrituras, RUTAS_PUBLICAS, textosConMarca } from './portal-ligero.mjs';
 
 const vercel = () => JSON.parse(readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
 
@@ -28,6 +28,27 @@ test('una ruta que apunta a otra pagina se detecta', () => {
   const v = vercel();
   v.rewrites.find((r) => r.source === '/app/pagar/:token').destination = '/portal/pago.html';
   assert.equal(comprobarReescrituras(v).length, 1);
+});
+
+test('hoy el portal tiene su CSP estricta y la general no le cae encima', () => {
+  assert.deepEqual(comprobarCsp(vercel()), []);
+});
+
+test('una CSP del portal con unsafe-inline se detecta', () => {
+  const v = vercel();
+  const h = v.headers.find((x) => x.source.startsWith('/app/(r|')).headers[0];
+  h.value = h.value.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'");
+  assert.deepEqual(comprobarCsp(v), ['la CSP del portal permite unsafe-inline']);
+});
+
+test('sin CSP propia se detecta, y si la general vuelve a cubrir una ruta tambien', () => {
+  const v = vercel();
+  v.headers = v.headers.filter((x) => !x.source.startsWith('/app/(r|'));
+  assert.deepEqual(comprobarCsp(v), ['las paginas publicas no tienen CSP propia']);
+  const w = vercel();
+  const floja = w.headers.find((x) => x.source.startsWith('/((?!'));
+  floja.source = floja.source.replace('app/cita/|', '');
+  assert.deepEqual(comprobarCsp(w), ['la CSP general tambien cae sobre /app/cita']);
 });
 
 test('la plantilla de hoy esta limpia', () => {

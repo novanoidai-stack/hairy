@@ -21,15 +21,15 @@ const APP_INDEX = path.join(ROOT, 'app', 'index.html');
 const PORT = Number(process.env.PORT) || 8080;
 
 // Las paginas publicas se reescriben igual que en produccion, leyendolo de vercel.json: asi el
-// espejo no puede contar otra cosa que el despliegue. Con ESPEJO_CSP=1 sirve tambien la CSP real,
+// espejo no puede contar otra cosa que el despliegue. Con ESPEJO_CSP=1 sirve tambien su CSP real,
 // para comprobar que nada de lo que carga el portal se queda fuera.
 const VERCEL = JSON.parse(readFileSync(path.resolve(__dirname, '..', 'vercel.json'), 'utf8'));
 const REESCRITURAS_PORTAL = VERCEL.rewrites
   .filter((r) => r.destination.startsWith('/portal/'))
   .map((r) => ({ patron: new RegExp(`^${r.source.replace(/:[a-z]+/g, '[^/]+')}/?$`), destino: r.destination }));
-const CABECERAS_CSP = process.env.ESPEJO_CSP
-  ? Object.fromEntries(VERCEL.headers.find((h) => h.source === '/(.*)').headers.map((h) => [h.key, h.value]))
-  : {};
+const CSP_PORTAL = VERCEL.headers
+  .find((h) => h.source.startsWith('/app/(r|'))
+  ?.headers.find((h) => h.key === 'Content-Security-Policy')?.value;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -157,7 +157,10 @@ const server = http.createServer(async (req, res) => {
     const pathname = decodeURIComponent((req.url || '/').split('?')[0]);
     const type = contentType(file);
     const enc = encoding(req, type);
-    const headers = { ...CABECERAS_CSP, 'Content-Type': type, 'Cache-Control': cacheControl(pathname) };
+    const headers = { 'Content-Type': type, 'Cache-Control': cacheControl(pathname) };
+    if (process.env.ESPEJO_CSP && CSP_PORTAL && REESCRITURAS_PORTAL.some((r) => r.patron.test(pathname))) {
+      headers['Content-Security-Policy'] = CSP_PORTAL;
+    }
     if (enc) {
       headers['Content-Encoding'] = enc;
       headers['Vary'] = 'Accept-Encoding';

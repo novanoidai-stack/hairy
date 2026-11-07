@@ -2,7 +2,7 @@
 // cambio de cita y la reserva de grupo. Que dia y que hora son validos lo dice el servidor: aqui
 // no se aplica ninguna regla de antelacion ni de horario.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useAjustes } from './base';
 import { Boton, Icono, MensajeError } from './ui';
 import { agruparPorFranja, horasCercanas, horasUnicas, mismoHueco, type Hueco } from '@/lib/portal/huecos';
@@ -73,6 +73,7 @@ export function SelectorHora({ dias, horasDe, diaInicial, elegido, perdido, avis
   };
 
   const dentro = useMemo(() => new Set(dias), [dias]);
+  const fechaCompleta = (d: string) => mayusculaInicial(fmtDiaClave(d, loc, { weekday: 'long', day: 'numeric', month: 'long' }));
   const mover = (sentido: number) => tira.current?.scrollBy({ left: sentido * 320, behavior: 'smooth' });
   const siguiente = dias.find((d) => d > dia);
   const hayExpress = !!horas?.some((h) => h.en_reposo);
@@ -96,22 +97,28 @@ export function SelectorHora({ dias, horasDe, diaInicial, elegido, perdido, avis
       {perdido && avisoPerdido ? <MensajeError>{avisoPerdido}</MensajeError> : null}
       {yaNoCabe ? <MensajeError>{t('hora_no_cabe')}</MensajeError> : null}
 
-      <p className="mes">{mayusculaInicial(fmtDiaClave(dia, loc, { month: 'long', year: 'numeric' }))}</p>
       <div className="tira-marco">
         <button type="button" className="tira-flecha" aria-label={t('dias_anteriores')} onClick={() => mover(-1)}><Icono nombre="izquierda" /></button>
         <div className="tira" ref={tira}>
-          {diasDeLaTira(dias, hoy).map((d) => {
+          {diasDeLaTira(dias, hoy).map((d, i) => {
             const libre = dentro.has(d);
+            // Al pasar de mes se dice: un 3 detras de un 30 no se explica solo.
+            const mesNuevo = i > 0 && d.endsWith('-01');
             return (
-              <button key={d} type="button" className="dia" aria-pressed={d === dia} disabled={!libre} onClick={() => cambiarDia(d)}>
-                <span className="dia-semana">{etiquetaDia(d, hoy, t, loc)}</span>
-                <span className="dia-numero">{Number(d.slice(8))}</span>
-              </button>
+              <Fragment key={d}>
+                {mesNuevo ? <span className="tira-mes">{fmtDiaClave(d, loc, { month: 'short' })}</span> : null}
+                <button type="button" className="dia" aria-pressed={d === dia} aria-label={fechaCompleta(d)} disabled={!libre} onClick={() => cambiarDia(d)}>
+                  <span className="dia-semana">{etiquetaDia(d, hoy, t, loc)}</span>
+                  <span className="dia-numero">{Number(d.slice(8))}</span>
+                </button>
+              </Fragment>
             );
           })}
         </div>
         <button type="button" className="tira-flecha" aria-label={t('dias_siguientes')} onClick={() => mover(1)}><Icono nombre="derecha" /></button>
       </div>
+
+      <p className="dia-elegido">{fechaCompleta(dia)}</p>
 
       {fallo ? (
         <div className="sin-horas">

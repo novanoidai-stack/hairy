@@ -69,7 +69,7 @@ function Pagina() {
   else if (enviada) {
     cuerpo = (
       <Pantalla titulo={t('rs_ok')} texto={t('rs_ok_texto')} bien>
-        {info.negocio.link_resena_google && nota >= 4 ? <BotonEnlace variante="principal" href={info.negocio.link_resena_google} target="_blank" rel="noopener noreferrer">{t('rs_google')}</BotonEnlace> : null}
+        {/^https?:\/\//i.test(info.negocio.link_resena_google ?? '') && nota >= 4 ? <BotonEnlace variante="principal" href={info.negocio.link_resena_google ?? ''} target="_blank" rel="noopener noreferrer">{t('rs_google')}</BotonEnlace> : null}
         <BotonEnlace href={`/app/r/${encodeURIComponent(slug)}`}>{t('rs_reservar')}</BotonEnlace>
       </Pantalla>
     );

@@ -5,8 +5,8 @@
 //
 // Mira cuatro cosas:
 //   1. Toda ruta publica se reescribe a su pagina ANTES del comodin de la app.
-//   2. La plantilla no lleva scripts ni estilos en linea (LENGUAJE.md: para poder quitar
-//      `unsafe-inline` de la CSP).
+//   2. La plantilla no lleva scripts ni estilos en linea, y su CSP no admite `unsafe-inline`
+//      (LENGUAJE.md).
 //   3. En los textos no se nombra a Mecha: en el portal manda el salon.
 //   4. Si hay build, el peso no pasa del presupuesto y no lleva claves heredadas.
 
@@ -45,6 +45,22 @@ export function comprobarReescrituras(vercel) {
   return fallos;
 }
 
+// Sin nada en linea, y sin que la politica floja del resto de la web le caiga encima.
+export function comprobarCsp(vercel) {
+  const regla = vercel.headers.find((h) => h.source.startsWith('/app/(r|'));
+  const csp = regla?.headers.find((h) => h.key === 'Content-Security-Policy')?.value;
+  if (!csp) return ['las paginas publicas no tienen CSP propia'];
+  const fallos = [];
+  if (csp.includes('unsafe-inline')) fallos.push('la CSP del portal permite unsafe-inline');
+  if (csp.includes('unsafe-eval')) fallos.push('la CSP del portal permite unsafe-eval');
+  const floja = vercel.headers.find((h) => h.source.startsWith('/((?!'));
+  for (const ruta of Object.keys(RUTAS_PUBLICAS)) {
+    const prefijo = ruta.split('/').slice(1, 3).join('/');
+    if (floja && !floja.source.includes(`${prefijo}/`)) fallos.push(`la CSP general tambien cae sobre /${prefijo}`);
+  }
+  return fallos;
+}
+
 export function comprobarPlantilla(html) {
   const fallos = [];
   if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) fallos.push('script en linea');
@@ -75,6 +91,9 @@ async function ejecutar() {
 
   for (const fallo of comprobarReescrituras(JSON.parse(leer('vercel.json')))) {
     bloquear(`reescritura:${fallo}`, `Ruta publica mal reescrita: ${fallo}`, 'Sin esta reescritura la clienta descarga la app de gestion entera. Revisa `rewrites` en vercel.json.', 'vercel.json');
+  }
+  for (const fallo of comprobarCsp(JSON.parse(leer('vercel.json')))) {
+    bloquear(`csp:${fallo}`, `CSP de las paginas publicas: ${fallo}`, 'LENGUAJE.md: las publicas nuevas van sin unsafe-inline. Revisa `headers` en vercel.json.', 'vercel.json');
   }
   for (const fallo of comprobarPlantilla(leer(PLANTILLA))) {
     bloquear(`plantilla:${fallo}`, `La plantilla de las paginas publicas tiene ${fallo}`, 'LENGUAJE.md: nada en linea, para poder quitar unsafe-inline de la CSP. Y en el portal manda el salon.', PLANTILLA);

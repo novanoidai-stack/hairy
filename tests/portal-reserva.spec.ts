@@ -262,7 +262,7 @@ test.describe('Portal de reservas — Public Booking E2E Suite', () => {
     const boton = page.getByTitle(/hueco entre servicios.*30 min libres/i).first();
     await expect(boton).toBeVisible({ timeout: 20000 });
     await expect(boton).toHaveAttribute('title', /Hueco Express/);
-    await expect(page.getByText(/Hueco Express: entras entre dos servicios/)).toBeVisible();
+    await expect(page.getByText(/Hueco Express: una hora libre entre dos citas/)).toBeVisible();
   });
 
   test('8b. A la misma hora gana quien esta libre, no el reposo', async ({ page }) => {
@@ -339,6 +339,18 @@ test.describe('Portal de reservas — Public Booking E2E Suite', () => {
     await expect(page.getByRole('heading', { name: 'Solicitud enviada' })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/El salón te la confirma por WhatsApp/)).toBeVisible();
     await expect(page.locator('body')).not.toContainText('confirmada');
+  });
+
+  test('11b. Una solicitud sin confirmar no se apunta aun en el calendario', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await conHoras(page);
+    await json(page, '**/rest/v1/rpc/crear_cita_publica*', citaCreada({ estado: 'pendiente' }));
+    await hastaDatos(page);
+    await rellenar(page);
+    await confirmar(page);
+    await expect(page.getByRole('heading', { name: 'Solicitud enviada' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Añadir a Google Calendar')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Gestionar o cancelar mi cita' })).toBeVisible();
   });
 
   test('12. Con senal pendiente se paga desde aqui y no se dice «confirmada»', async ({ page }) => {
@@ -450,6 +462,25 @@ test.describe('Portal de reservas — Public Booking E2E Suite', () => {
     await page.locator('.hora').first().click();
     await expect(page.getByLabel('Nombre y apellidos')).toHaveValue('Laura Gómez');
     await expect(page.getByLabel('Móvil')).toHaveValue('612 345 678');
+  });
+
+  test('19a. Si una hora desaparece mientras mira otra app, al volver ya no se ofrece', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const hoy = await conHoras(page);
+    await abrirYElegirServicio(page);
+    await expect(page.locator('.hora')).toHaveCount(3);
+    await page.unroute('**/rest/v1/rpc/disponibilidad_publica*');
+    await json(page, '**/rest/v1/rpc/disponibilidad_publica*', [hueco(`${hoy}T10:30:00.000Z`)]);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.locator('.hora')).toHaveCount(1);
+  });
+
+  test('19a2. Se ve la fecha entera del dia elegido', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const hoy = await conHoras(page);
+    await abrirYElegirServicio(page);
+    const fecha = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${hoy}T12:00:00Z`)).replace(',', '');
+    await expect(page.locator('.dia-elegido')).toHaveText(fecha.charAt(0).toUpperCase() + fecha.slice(1));
   });
 
   test('19b. Doble pulsacion: solo sale una reserva', async ({ page }) => {
@@ -584,6 +615,33 @@ test.describe('Portal de reservas — Public Booking E2E Suite', () => {
     await page.goBack();
     await expect(page.getByRole('heading', { name: /Cuándo/ })).toBeVisible();
     await expect(page.locator('.hora[aria-pressed="true"]')).toHaveCount(1);
+  });
+
+  test('23b. En escritorio tambien hay un boton para volver', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await conHoras(page);
+    await hastaDatos(page);
+    await page.getByRole('button', { name: 'Atrás' }).filter({ visible: true }).click();
+    await expect(page.getByRole('heading', { name: /Cuándo/ })).toBeVisible();
+  });
+
+  test('23c. Si Cloudflare pide la casilla se explica que hacer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      (window as any).turnstile = {
+        render: (_c: unknown, params: Record<string, () => void>) => {
+          (window as any).__retoTurnstile = params['before-interactive-callback'];
+          return 'widget';
+        },
+        execute: () => setTimeout(() => (window as any).__retoTurnstile(), 10),
+        reset: () => {},
+      };
+    });
+    await conHoras(page);
+    await hastaDatos(page);
+    await rellenar(page);
+    await confirmar(page);
+    await expect(page.getByText(/marca la casilla de abajo/)).toBeVisible();
   });
 
   test('24. Recargar a medias no pierde lo elegido', async ({ page }) => {

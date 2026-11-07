@@ -22,6 +22,8 @@ interface Persona {
 
 const MAX_GRUPO = 6; // lo que acepta crear_cita_publica_grupo
 
+type Fase = 'quienes' | 'cuando' | 'datos' | 'listo';
+
 export function Grupo({ info, slug, refTitulo, alTerminar }: {
   info: PortalInfo;
   slug: string;
@@ -36,7 +38,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
     { nombre: '', servicioId: primerServicio, profesionalId: null },
     { nombre: '', servicioId: primerServicio, profesionalId: null },
   ]);
-  const [fase, setFase] = useState<'quienes' | 'cuando' | 'datos' | 'listo'>('quienes');
+  const [fase, setFase] = useState<Fase>('quienes');
   const [error, setError] = useState('');
   const [dias, setDias] = useState<string[] | null>(null);
   const [eleccion, setEleccion] = useState<{ hueco: Hueco; profesionales: string[] } | null>(null);
@@ -46,7 +48,22 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
   const [acepta, setAcepta] = useState(false);
   const [errores, setErrores] = useState<{ nombre?: string; telefono?: string; acepta?: string }>({});
   const [enviando, setEnviando] = useState(false);
+  const [pideCasilla, setPideCasilla] = useState(false);
   const claves = personas.map((p) => `${p.servicioId}|${p.profesionalId}`).join(',');
+
+  // Cada paso del grupo es una entrada del historial: el gesto de atras no saca del flujo.
+  const irFase = (nueva: Fase) => {
+    history.pushState({ paso: 'grupo', fase: nueva }, '');
+    setFase(nueva);
+  };
+  useEffect(() => {
+    const alVolver = (e: PopStateEvent) => {
+      const previa = (e.state as { fase?: Fase } | null)?.fase;
+      setFase((actual) => (actual === 'listo' ? actual : previa ?? 'quienes'));
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, []);
 
   const cambiar = (i: number, c: Partial<Persona>) => setPersonas((l) => l.map((p, j) => (j === i ? { ...p, ...c } : p)));
 
@@ -87,7 +104,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
       return;
     }
     setError('');
-    setFase('cuando');
+    irFase('cuando');
   }
 
   async function reservar(e: { preventDefault(): void }) {
@@ -102,7 +119,8 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
     setEnviando(true);
     setError('');
     try {
-      const captchaToken = await obtenerTokenCaptcha(info.negocio.captcha_site_key);
+      const captchaToken = await obtenerTokenCaptcha(info.negocio.captcha_site_key, () => setPideCasilla(true));
+      setPideCasilla(false);
       await crearGrupoPublico({
         slug, inicioISO: eleccion.hueco.slot, reservanteNombre: nombre.trim(), reservanteTelefono: tel.e164,
         reservanteEmail: email.trim() || undefined, consentimientoDatos: acepta, captchaToken,
@@ -114,7 +132,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
       if (motivo === 'hueco') {
         setEleccion(null);
         setError(t('hora_perdida'));
-        setFase('cuando');
+        irFase('cuando');
       } else {
         setError(motivo === 'captcha' ? t('e_captcha') : motivo === 'limite' ? t('e_limite') : motivo === 'saturado' ? t('e_saturado') : t('e_generico'));
       }
@@ -139,7 +157,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
         {dias === null ? <Cargando /> : dias.length === 0 ? (
           <div className="bloque-vacio">
             <p className="entradilla">{t('grupo_sin_horas')}</p>
-            <div className="acciones"><Boton variante="secundario" onClick={() => setFase('quienes')}>{t('c_volver')}</Boton></div>
+            <div className="acciones"><Boton variante="secundario" onClick={() => history.back()}>{t('c_volver')}</Boton></div>
           </div>
         ) : (
           <SelectorHora
@@ -147,7 +165,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
             alElegir={(h) => {
               setEleccion({ hueco: h, profesionales: repartos.get(h.slot) ?? [] });
               setError('');
-              setFase('datos');
+              irFase('datos');
             }}
           />
         )}
@@ -162,7 +180,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
         <div className="cita">
           <p className="cita-cuando">{fmtFechaLarga(eleccion.hueco.slot, loc, zona)}, {fmtHora(eleccion.hueco.slot, loc, zona)}</p>
           <p className="cita-que">{personas.map((p) => p.nombre.trim()).join(', ')}</p>
-          <Boton variante="enlace" onClick={() => setFase('cuando')}>{t('cambiar')}</Boton>
+          <Boton variante="enlace" onClick={() => history.back()}>{t('cambiar')}</Boton>
         </div>
         <form className="formulario" onSubmit={reservar} noValidate>
           <Campo etiqueta={t('f_nombre')} value={nombre} autoComplete="name" error={errores.nombre} onInput={(e) => setNombre(e.currentTarget.value)} />
@@ -172,6 +190,8 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
             {t('consent_a')}<Enlace href="/privacidad.html">{t('consent_link')}</Enlace>{t('consent_b')}
           </Casilla>
           {error ? <MensajeError>{error}</MensajeError> : null}
+          {pideCasilla ? <p className="aviso">{t('captcha_pulsa')}</p> : null}
+          <div id="captcha-sitio" className="captcha-sitio" />
           <Boton type="submit" cargando={enviando}>{enviando ? t('cta_confirmando') : t('grupo_cta')}</Boton>
         </form>
       </>

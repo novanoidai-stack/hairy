@@ -10,6 +10,7 @@ interface Turnstile {
   render(contenedor: HTMLElement, opciones: Record<string, unknown>): string;
   execute(id: string): void;
   reset(id: string): void;
+  remove(id: string): void;
 }
 
 // Publica y global: un dominio, una clave. El secreto vive en Supabase (TURNSTILE_SECRET_KEY).
@@ -21,6 +22,7 @@ let script: Promise<Turnstile | null> | null = null;
 let widget: string | null = null;
 let resolver: ((token: string) => void) | null = null;
 let reloj: ReturnType<typeof setTimeout> | null = null;
+let avisarInteraccion: (() => void) | undefined;
 
 function turnstile(): Turnstile | undefined {
   return (window as { turnstile?: Turnstile }).turnstile;
@@ -60,21 +62,35 @@ function armarReloj(ms: number): void {
   reloj = setTimeout(() => acabar(''), ms);
 }
 
-function asegurarWidget(ts: Turnstile, claveSitio?: string | null): string | null {
-  if (widget) return widget;
+// Va dentro del formulario, encima del boton: si Cloudflare pide la casilla, sale donde esta mirando
+// la clienta y no tapa nada. El formulario se monta y desmonta con cada paso, asi que el widget se
+// crea de nuevo en cada intento: uno antiguo apuntaria a un sitio que ya no existe.
+function crearWidget(ts: Turnstile, claveSitio?: string | null): string | null {
   try {
-    const contenedor = document.createElement('div');
-    contenedor.className = 'captcha';
-    document.body.appendChild(contenedor);
-    widget = ts.render(contenedor, {
+    if (widget) ts.remove(widget);
+  } catch {
+    // Si ya no existe, mejor.
+  }
+  widget = null;
+  try {
+    const sitio = document.getElementById('captcha-sitio');
+    if (!sitio) return null;
+    sitio.textContent = '';
+    widget = ts.render(sitio, {
       sitekey: claveSitio || CLAVE_SITIO,
       execution: 'execute',
       appearance: 'interaction-only',
+      size: 'flexible',
       callback: (token: string) => acabar(token),
       'error-callback': () => acabar(''),
       'timeout-callback': () => acabar(''),
       // Si hay que pulsar la casilla, 8 segundos no llegan.
-      'before-interactive-callback': () => armarReloj(ESPERA_INTERACCION_MS),
+      'before-interactive-callback': () => {
+        armarReloj(ESPERA_INTERACCION_MS);
+        avisarInteraccion?.();
+        // El aviso y la casilla empujan el boton: que no queden por debajo del borde de la pantalla.
+        setTimeout(() => document.getElementById('captcha-sitio')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+      },
     });
     return widget;
   } catch {
@@ -84,10 +100,11 @@ function asegurarWidget(ts: Turnstile, claveSitio?: string | null): string | nul
 
 // Devuelve el token de un solo uso, o undefined si no se ha podido. No se lanza nada: es la RPC la
 // que decide si lo exige, y un salon sin captcha no tiene por que quedarse sin reservas.
-export async function obtenerTokenCaptcha(claveSitio?: string | null): Promise<string | undefined> {
+export async function obtenerTokenCaptcha(claveSitio?: string | null, alPedirInteraccion?: () => void): Promise<string | undefined> {
+  avisarInteraccion = alPedirInteraccion;
   const ts = await cargar();
   if (!ts) return undefined;
-  const id = asegurarWidget(ts, claveSitio);
+  const id = crearWidget(ts, claveSitio);
   if (!id) return undefined;
   const token = await new Promise<string>((listo) => {
     resolver = listo;
