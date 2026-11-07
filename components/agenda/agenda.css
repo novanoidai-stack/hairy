@@ -317,6 +317,18 @@
 .ag-enlace:hover { color: var(--m-tinta) !important; }
 
 /* --- Semana ---------------------------------------------------------------------- */
+/* --- Movil: a quien se mira ---------------------------------------------------------- */
+.ag-tira-prof-marco { flex-shrink: 0; height: 48px; display: flex; align-items: center; gap: 4px; padding-right: 6px; border-bottom: 1px solid var(--m-linea); background: var(--m-fondo); }
+.ag-tira-prof { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 4px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ag-tira-prof::-webkit-scrollbar { display: none; }
+.ag-tira-prof button { flex-shrink: 0; height: 34px; padding: 0 12px !important; border-radius: 980px; font-size: 15px !important; font-weight: 500; color: var(--m-tinta-2) !important; white-space: nowrap; transition: background-color .15s var(--m-curva), color .15s var(--m-curva); }
+.ag-tira-prof button[aria-pressed="true"] { background: var(--m-tinta) !important; color: #fff !important; font-weight: 600; }
+.ag-tira-prof button:disabled { color: var(--m-tinta-3) !important; text-decoration: line-through; cursor: default; }
+.ag-tira-prof-aviso { flex-shrink: 0; font-size: 12px; color: var(--ag-aviso); white-space: nowrap; }
+.ag-tira-prof-mas { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--m-tinta-2) !important; }
+/* La tira sustituye a la cabecera de columnas: ocupa lo mismo y dice mas. */
+.ag-raiz[data-tira="si"] .ag-lienzo:not([data-vista="semana"]) .ag-cabeza { display: none; }
+
 /* --- Semana: la rejilla de tiempo. Dia con calles, una por persona. ------------------ */
 .ag-sem-rejilla { grid-template-columns: var(--ag-gutter) var(--ag-plantilla); }
 .ag-sem-cabeza { min-width: 0; background: var(--m-fondo); border-left: 1px solid var(--m-linea); }

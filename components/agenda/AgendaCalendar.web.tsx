@@ -47,6 +47,7 @@ import { useDeshacerAgenda } from './hooks/useDeshacerAgenda';
 import { useAccionesCita } from './hooks/useAccionesCita';
 import { useOnboardingAgenda } from './hooks/useOnboardingAgenda';
 import { BarraAgenda, TiraSemana, type DensidadAgenda } from './cabecera/BarraAgenda.web';
+import { TiraProfesionales } from './cabecera/TiraProfesionales.web';
 import { Rejilla } from './rejilla/Rejilla.web';
 import { RejillaSemana } from './rejilla/RejillaSemana.web';
 import { MonthView, ClienteHistorialModal } from './views/VistasSemanaMes.web';
@@ -168,6 +169,7 @@ export default function AgendaCalendar() {
   const [menuCita, setMenuCita] = useState<{ cita: any; punto: { x: number; y: number } } | null>(null);
   const [menuProf, setMenuProf] = useState<{ prof: any; boton: HTMLElement } | null>(null);
   const [menuPuesta, setMenuPuesta] = useState(false);
+  const [columnaVisible, setColumnaVisible] = useState<string | null>(null);
   const botonPuesta = useRef<HTMLButtonElement>(null);
   const [demoFocus, setDemoFocus] = useState<string | null>(null);
   const notifRef = useRef<HTMLElement | null>(null);
@@ -720,6 +722,21 @@ export default function AgendaCalendar() {
     return () => window.removeEventListener('keydown', alPulsar);
   }, [colaAbierta, foco, hayCapaEncima, irHoy, moverFecha, nuevaCita, setFoco, setVista]);
 
+  // Movil: la tira sabe a quien se esta mirando aunque se llegue deslizando la agenda.
+  useEffect(() => {
+    if (!isMobile || vista !== 'day' || listaDia) return;
+    const l = raizRef.current?.querySelector<HTMLElement>('.ag-lienzo');
+    if (!l) return;
+    const alMover = () => {
+      const col = l.querySelector<HTMLElement>('.ag-col');
+      if (!col || col.offsetWidth === 0) return;
+      setColumnaVisible(columnas[Math.round(l.scrollLeft / col.offsetWidth)]?.id ?? null);
+    };
+    alMover();
+    l.addEventListener('scroll', alMover, { passive: true });
+    return () => l.removeEventListener('scroll', alMover);
+  }, [columnas, fecha, isMobile, listaDia, vista, cargando]);
+
   // Resumen, cola y busqueda.
   const ahoraMs = Date.now();
   // Como trabaja este salon: sale de lo que ha hecho, no de un ajuste que nadie miraria.
@@ -826,10 +843,29 @@ export default function AgendaCalendar() {
 
   const cambiarOrden = (id: string, dir: -1 | 1) => guardarOrden(moverColumna(profesionales.map((p: any) => p.id), id, dir));
 
+  // Movil: a quien se mira. En el dia salta a su columna; en semana y mes, filtra.
+  const equipoDia = useMemo(
+    () => columnasDelDia({ dia: fecha, rango, profesionales, foco: 'todos', citasDelDia: citasDia, bloqueos }),
+    [bloqueos, citasDia, fecha, profesionales, rango],
+  );
+  const filtraPorTira = vista !== 'day' || foco !== 'todos' || listaDia;
+  const conTira = isMobile && vista !== 'month' ? equipoDia.columnas.length > 1 : isMobile && profesionales.length > 1;
+  const irAProfesional = (id: string) => {
+    if (filtraPorTira) {
+      setFoco(id);
+      return;
+    }
+    const l = raizRef.current?.querySelector<HTMLElement>('.ag-lienzo');
+    const c = l?.querySelector<HTMLElement>(`.ag-col[data-prof="${id}"]`);
+    if (!l || !c) return;
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    l.scrollTo({ left: c.offsetLeft - gutterPx, behavior: quieto ? 'auto' : 'smooth' });
+  };
+
   return (
     // data-inspector reserva el sitio del inspector del frente Cita, que es un panel fijo:
     // abrir una cita encoge la rejilla en vez de taparle las columnas de la derecha.
-    <div className="ag-raiz" ref={raizRef} data-inspector={showEditCita && !isMobile ? 'si' : 'no'}>
+    <div className="ag-raiz" ref={raizRef} data-inspector={showEditCita && !isMobile ? 'si' : 'no'} data-tira={conTira ? 'si' : 'no'}>
       <BarraAgenda
         esMovil={isMobile}
         compacta={compacta}
@@ -898,6 +934,26 @@ export default function AgendaCalendar() {
       />
 
       {isMobile && vista === 'day' ? <TiraSemana fecha={fecha} primerDia={ajustes.primerDiaSemana} onElegir={irA} /> : null}
+
+      {conTira ? (
+        <TiraProfesionales
+          profesionales={vista === 'month' ? profesionales.filter((p: any) => p.activo !== false) : equipoDia.columnas}
+          ausentes={vista === 'day' ? equipoDia.ausentes : []}
+          activoId={filtraPorTira ? (foco === 'todos' ? null : foco) : columnaVisible}
+          conTodos={filtraPorTira}
+          onElegir={irAProfesional}
+          onTodos={() => setFoco('todos')}
+          onMenu={
+            vista === 'day' && !listaDia
+              ? (boton) => {
+                  const prof = columnas.find((c) => c.id === (foco !== 'todos' ? foco : columnaVisible));
+                  if (prof && prof.id !== COLUMNA_SIN_ASIGNAR) setMenuProf({ prof, boton });
+                }
+              : undefined
+          }
+          aviso={vista === 'day' && columnaVisible && alertasReposo.get(columnaVisible) ? `${alertasReposo.get(columnaVisible)?.clientas} en reposo` : null}
+        />
+      ) : null}
 
       {!paginaManual.loading && !paginaManual.visto ? (
         <AvisoPrimeraVisita
