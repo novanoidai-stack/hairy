@@ -22,6 +22,7 @@ import { aplicarTamanoTexto, leerTamanoTexto, esTamanoTexto, normalizarTamanoTex
 import { ChispaLauncher } from '@/components/chispa/ChispaLauncher';
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary';
 import { DemoZonaGlobal } from '@/components/ui/DemoZonaGlobal';
+import { AyudaPantalla } from '@/components/ayuda/AyudaPantalla';
 import { GuardaInicio } from '@/components/inicio/GuardaInicio';
 import { ListaInicio } from '@/components/inicio/ListaInicio';
 import { esRutaVistaPrevia } from '@/lib/inicio/vistaPrevia';
@@ -95,6 +96,7 @@ function ThemedRoot({ children, isPublicRoute, enInicio }: { children: React.Rea
       {/* Quien tiene que pasar por la puesta en marcha, y lo que le falta despues. */}
       {conApp && <GuardaInicio />}
       {conApp && <ListaInicio />}
+      {conApp && <AyudaPantalla />}
       {children}
     </GestureHandlerRootView>
   );

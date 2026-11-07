@@ -8,6 +8,7 @@ export const manualConfiguracion: ManualContent = {
     {
       titulo: 'Cómo se organiza',
       texto: 'El menú lateral agrupa los ajustes en cuatro bloques (Negocio, Operativa, Comunicación y Cuenta) con sus apartados dentro: General, Horarios, Servicios, Agenda, Comisiones, Notificaciones, Reserva online, Accesos y roles... Elige uno para ver y editar sus opciones. En móvil el menú ocupa la pantalla y se abre el apartado al tocarlo.',
+      captura: '/manuals/configuracion/menu.png',
     },
     {
       titulo: 'Guardar cambios',
@@ -16,6 +17,8 @@ export const manualConfiguracion: ManualContent = {
     {
       titulo: 'Datos del negocio y horarios',
       texto: 'En "General" están el nombre, dirección y contacto del salón. En "Horarios" defines los días y franjas en que el salón abre, más los festivos y cierres: la reserva online no ofrece huecos esos días.',
+      captura: '/manuals/configuracion/general.png',
+      highlight: { top: '33%', left: '33%', width: '65%', height: '44%' },
     },
     {
       titulo: 'Servicios y precios',

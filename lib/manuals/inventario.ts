@@ -8,6 +8,8 @@ export const manualInventario: ManualContent = {
     {
       titulo: 'Añadir un producto',
       texto: 'Pulsa "Nuevo Producto" (arriba a la derecha) y rellena nombre, categoría, precio PVP, inventario inicial y, sobre todo, el stock mínimo de alerta: ese mínimo es el que dispara los avisos de reposición. Confirma con "Crear Referencia" y a partir de ahí el sistema lleva la cuenta sola.',
+      captura: '/manuals/inventario/kpis.png',
+      highlight: { top: '63%', left: '71%', width: '14%', height: '6%' },
     },
     {
       titulo: 'Registrar un movimiento',

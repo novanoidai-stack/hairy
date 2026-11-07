@@ -49,10 +49,13 @@ export const manualChispa: ManualContent = {
     {
       titulo: 'Configuración guiada',
       texto: 'Si eres gestor, Chispa puede configurar tu salón paso a paso. Di "configúrame el salón" o pulsa el botón "Poner en marcha tu salón" desde Avisos. Chispa te guiará por datos del negocio, servicios, equipo, horarios y notificaciones con formularios pre‑rellenados. Si ya tienes cosas hechas, retoma justo donde lo dejaste (salta lo ya configurado, no empieza de cero), y no para en lo mínimo: te acompaña hasta dejar el salón al 100%.',
+      captura: '/manuals/chispa/config-guiada.png',
     },
     {
       titulo: 'Organizador de agenda',
       texto: 'Desde la Agenda, pulsa "Organizar mi agenda" (icono de chispa en la toolbar). Chispa analizará tu día detectando retrasos, huecos muertos y solapes, y propondrá arreglos de un clic: retrasar citas, compactar huecos o pedir citas para llenarlos.',
+      captura: '/manuals/chispa/organizador-agenda.png',
+      highlight: { top: '10%', left: '80%', width: '15%', height: '8%' },
     },
     {
       titulo: 'Mi Jornada - Coaching de huecos',

@@ -8,6 +8,8 @@ import { ejecutarAccion, deshacerAccion, type AccionPropuesta } from '@/lib/agen
 import { normalizarRespuesta, CHISPA_RUTAS, CHISPA_CONFIG_GUIADA_EVENT, CHISPA_ORGANIZAR_EVENT, CHISPA_ORGANIZAR_FLAG, CHISPA_WAKE_EVENT, CHISPA_ASK_EVENT, type Bloque } from '@/lib/chispaBloques';
 import { estructurarBloques } from '@/lib/chispaEstructura';
 import { elegirFormatoDatos } from '@/lib/chispaFormato';
+import { lanzarCoach } from '@/lib/coachGuias';
+import { TOURS, lanzarTour, reanudarTour, leerProgresoTour, tourPorId } from '@/lib/tours';
 import { BloqueRenderer, type AccionEstado } from '@/components/chispa/BloqueRenderer.web';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { MotionStyles } from '@/lib/motion';
@@ -1507,6 +1509,18 @@ export default function ChispaPanel({
                 }}>
                 <IconoConversacion size={15} color={modoConversacion ? T.primaryHi : T.textSecondary} activo={modoConversacion} />
               </button>
+              {/* Coach intra-pagina (S16): cierra el panel y resalta los
+                  elementos de la pantalla actual explicandolos in-situ. */}
+              <button
+                onClick={() => { cerrarPanel(); setTimeout(() => lanzarCoach(), DRAWER_CLOSE_MS + 40); }}
+                aria-label="Ensename esta pantalla"
+                title="Que Chispa te ensene esta pantalla"
+                style={{ width: 30, height: 30, borderRadius: 8, border: `1px solid ${T.border}`, background: T.bgCard, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke={T.textSecondary} strokeWidth="1.7" />
+                  <circle cx="12" cy="12" r="3.2" fill={T.primary} />
+                </svg>
+              </button>
               {/* Nueva conversacion: solo con historial y fuera de la config
                   guiada (no tiene sentido borrar a mitad de la puesta en marcha). */}
               {mensajes.length > 0 && !configGuiada && (
@@ -1535,6 +1549,34 @@ export default function ChispaPanel({
                     <BriefingAgenda negocioId={negocioId} profile={profile} onClose={cerrarPanel} />
                   </div>
                 )}
+                {/* Tours guiados (S17): entrada determinista a los recorridos
+                    multi-pantalla. Solo al inicio de la conversacion, para no
+                    estorbar en un chat en curso ni durante la config guiada. */}
+                {!configGuiada && !soloOnboarding && mensajes.length <= 2 && (() => {
+                  const prog = leerProgresoTour();
+                  const tourEnCurso = prog ? tourPorId(prog.id) : undefined;
+                  const pill = { padding: '7px 11px', borderRadius: 999, border: `1px solid ${T.border}`, background: T.bgCard, color: T.textSecondary, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' } as const;
+                  return (
+                    <div className="animate-fade-in-up" style={{ marginBottom: 10, padding: '11px 12px', background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+                      <div style={{ fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase', color: T.textTertiary, fontWeight: 700, marginBottom: 8 }}>Tours guiados</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {tourEnCurso && (
+                          <button type="button" className="btn-interactive" onClick={() => { cerrarPanel(); setTimeout(() => reanudarTour(), DRAWER_CLOSE_MS + 40); }}
+                            style={{ ...pill, border: 'none', background: T.primary, color: '#fff' }}>
+                            Reanudar: {tourEnCurso.titulo}
+                          </button>
+                        )}
+                        {TOURS.map((tr) => (
+                          <button key={tr.id} type="button" title={tr.descripcion} className="btn-interactive"
+                            onClick={() => { cerrarPanel(); setTimeout(() => lanzarTour(tr.id), DRAWER_CLOSE_MS + 40); }} style={pill}>
+                            {tr.titulo}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* S23: Empty state con biblioteca de prompts cuando no hay mensajes */}
                 {!configGuiada && mensajes.length === 0 && (
                   <div className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', padding: '16px 4px 24px' }}>

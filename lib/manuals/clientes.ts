@@ -12,14 +12,20 @@ export const manualClientes: ManualContent = {
     {
       titulo: 'Buscar y filtrar',
       texto: 'El buscador filtra por nombre, teléfono o email. Los chips (Todos, VIP, Habitual, Nuevo, Inactivas, Riesgo, Fuga, Recompra) acotan la lista según el comportamiento real de cada clienta, calculado solo.',
+      captura: '/manuals/clientes/lista.png',
+      highlight: { top: '24%', left: '20%', width: '78%', height: '13%' },
     },
     {
       titulo: 'La ficha del cliente',
       texto: 'Al abrir una clienta, cuatro pestañas: "Resumen" (datos y estadísticas), "Alergias" (notas y alergias registradas), "Color/Quimica" (fichas técnicas de tinte) e "Historial" (todas sus citas pasadas). Con el botón de expandir ves todos los bloques a la vez, incluidos Consentimientos, Fidelización y Bonos.',
+      captura: '/manuals/clientes/ficha.png',
+      highlight: { top: '21%', left: '67%', width: '31%', height: '60%' },
     },
     {
       titulo: 'Ficha de color y química',
       texto: 'Registra la fórmula completa de cada proceso: marca y producto, tonos y gramos de la mezcla, oxidante, tiempo de exposición y técnica. Cada ficha queda fechada y puedes asociarla a la cita en la que se hizo, para repetir el mismo resultado sin depender de la memoria.',
+      captura: '/manuals/clientes/color.png',
+      highlight: { top: '21%', left: '67%', width: '31%', height: '77%' },
     },
     {
       titulo: 'Acciones rápidas de la ficha',

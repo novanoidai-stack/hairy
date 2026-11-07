@@ -8,6 +8,7 @@ export const manualMiJornada: ManualContent = {
     {
       titulo: 'Fichar entrada y salida',
       texto: 'En la tarjeta "Tu fichaje de hoy" el botón cambia entre "Fichar entrada" y "Fichar salida" según tu estado, y mientras trabajas tienes "Pausa" y "Reanudar" para los descansos. Antes de fichar la entrada eliges si trabajas "Presencial" o "Remoto". La hora la pone el servidor, no tu dispositivo, y cada marca queda listada debajo.',
+      captura: '/manuals/mi-jornada/fichar.png',
     },
     {
       titulo: 'Mi registro de jornada',
@@ -28,6 +29,8 @@ export const manualMiJornada: ManualContent = {
     {
       titulo: 'Tu actividad y comisión',
       texto: '"Tu actividad" resume citas completadas, tintes, horas trabajadas, cobrado, propinas y ticket medio del periodo. La "Comisión estimada" y los importes cobrados solo se muestran si el propietario ha activado que el equipo los vea, aunque tengas tu porcentaje asignado en la ficha. Tus objetivos, si los hay, van siempre por mes.',
+      captura: '/manuals/mi-jornada/actividad.png',
+      highlight: { top: '31%', left: '20%', width: '78%', height: '27%' },
     },
     {
       titulo: 'Cambios de turno',
@@ -36,6 +39,7 @@ export const manualMiJornada: ManualContent = {
     {
       titulo: 'Pedir una ausencia',
       texto: 'Pulsa "Pedir Ausencia" e indica las fechas, el motivo y notas si quieres. La solicitud queda pendiente de aprobación en Bandeja y bloquea esas fechas en la Agenda. En "Mis bloqueos y ausencias" ves también los descansos y demás bloqueos de tu profesional; solo puedes retirar tus solicitudes pendientes. La gestión completa está en Equipo.',
+      captura: '/manuals/mi-jornada/ausencia.png',
     },
     {
       titulo: 'Si no ves tus datos',

@@ -10,6 +10,7 @@ import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { suscribirIdentidad } from '@/lib/identidadActiva';
 import { useCalendarRefresh } from '@/lib/calendarContext';
+import { useOnboardingStatus } from '@/lib/hooks/useOnboardingStatus';
 import { escanearHallazgosAhora } from '@/lib/hallazgos';
 import { incluyePlan } from '@/lib/planes';
 import ChispaPanel from '@/components/chispa/ChispaPanel.web';
@@ -89,10 +90,20 @@ export function ChispaLauncher() {
     return () => { cancel = true; sub.subscription.unsubscribe(); unsub(); };
   }, []);
 
+  // El asistente general es opt-in (asistenteAgendaActivo, default false), pero
+  // la puesta en marcha del salon SIEMPRE debe ser alcanzable para un gestor con
+  // el nucleo pendiente (antes vivia en OnboardingAgentOverlay, montado sin
+  // depender de este toggle). Se mantiene ese mismo criterio aqui: si el negocio
+  // aun necesita onboarding, Chispa se monta igualmente, pero SOLO para eso
+  // (ver soloOnboarding en ChispaPanel) — no se convierte en el chat general.
+  const esGestor = perfil?.role === 'owner' || perfil?.role === 'admin';
+  const elegibleOnboarding = !!perfil && esGestor && !IS_DEMO_MODE && perfil.negocio_id !== 'demo_salon_001';
+  const onboarding = useOnboardingStatus(elegibleOnboarding ? perfil!.negocio_id : null, elegibleOnboarding);
+  const necesitaOnboarding = elegibleOnboarding && onboarding.ready && !onboarding.coreDone;
+
   if (Platform.OS !== 'web') return null;
   if (isPublicRoute || isLogin) return null;
-  // La puesta en marcha ya no pasa por Chispa (components/inicio): sin el addon, no se monta.
-  if (!perfil || !activo) return null;
+  if (!perfil || (!activo && !necesitaOnboarding)) return null;
 
   return (
     <ChispaPanel
@@ -100,6 +111,7 @@ export function ChispaLauncher() {
       profile={perfil}
       onAgendaChanged={triggerRefresh}
       briefingActivo={briefingActivo}
+      soloOnboarding={!activo}
       nombreNegocio={perfil.nombreNegocio}
       codigoPostal={perfil.codigoPostal}
       chispaVozId={chispaVozId}

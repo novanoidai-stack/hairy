@@ -8,14 +8,19 @@ export const manualCaja: ManualContent = {
     {
       titulo: 'Cobrar una cita',
       texto: 'Marca una o varias citas de la lista con la casilla de selección y pulsa "Cobrar". El importe ya descuenta cualquier señal pagada por adelantado. Cobrar desde Caja está reservado al propietario y a dirección.',
+      captura: '/manuals/caja/cobrar.png',
     },
     {
       titulo: 'Cobros que no vienen de una cita',
       texto: 'Arriba a la derecha: "Cobro rápido" (un cliente sin reserva), "Vender producto", "Vender bono" y "Vender tarjeta regalo".',
+      captura: '/manuals/caja/cobro-rapido.png',
+      highlight: { top: '10%', left: '74%', width: '25%', height: '6%' },
     },
     {
       titulo: 'Arqueo del día',
       texto: 'Las tarjetas resumen ("Cobrado hoy", "Efectivo", "Datáfono", "Propinas" e "IVA estim.") muestran lo cobrado hoy en tiempo real. Solo las ve el propietario o dirección del salón.',
+      captura: '/manuals/caja/arqueo.png',
+      highlight: { top: '21%', left: '36%', width: '47%', height: '13%' },
     },
     {
       titulo: 'Presupuestos y cobros online',
