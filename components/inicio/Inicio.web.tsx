@@ -95,7 +95,7 @@ function useArranque(soloPaso: PasoId | null): Arranque {
         puerto,
         carga: {
           negocioId: p.negocio_id,
-          nombrePila: nombreDePila(p.nombre),
+          nombrePila: nombreDePila(p.nombre, p.email),
           borrador,
           vuelve,
           privacidadPendiente: !(p.privacy_accepted_at && p.privacy_policy_version === CURRENT_PRIVACY_POLICY_VERSION),
@@ -140,6 +140,8 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
   const [saliendo, setSaliendo] = useState(false);
   const ultimo = useRef(b);
   ultimo.current = b;
+  const raiz = useRef<HTMLDivElement>(null);
+  const preparando = useRef(false);
   // El saludo solo en la pregunta por la que se entra: repetirlo en cada una cansa.
   const primerPaso = useRef(carga.borrador.paso);
 
@@ -163,7 +165,28 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
     return () => window.removeEventListener('popstate', alVolver);
   }, []);
 
+  // En el movil, el teclado no encoge la pagina: la tapa. La pantalla se ajusta al trozo que
+  // de verdad se ve, para que el boton quede justo encima del teclado y no debajo.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const ajustar = () => {
+      raiz.current?.style.setProperty('--i-alto', `${vv.height}px`);
+      raiz.current?.style.setProperty('--i-arriba', `${vv.offsetTop}px`);
+    };
+    ajustar();
+    vv.addEventListener('resize', ajustar);
+    vv.addEventListener('scroll', ajustar);
+    return () => {
+      vv.removeEventListener('resize', ajustar);
+      vv.removeEventListener('scroll', ajustar);
+    };
+  }, []);
+
   const preparar = useCallback(async () => {
+    // Un doble toque o una vuelta de la red a la vez no pueden lanzar dos guardados.
+    if (preparando.current) return;
+    preparando.current = true;
     const actual = ultimo.current;
     setFase('preparando');
     setFallo('');
@@ -183,6 +206,8 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
     } catch (e) {
       // Pase lo que pase al cerrar, nadie se queda mirando una lista que no avanza.
       setFallo(mensajeDeError(e, 'No se ha podido terminar. Vuelve a intentarlo.'));
+    } finally {
+      preparando.current = false;
     }
   }, [puerto, alTerminar]);
 
@@ -239,7 +264,7 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
   const textoSeguir = soloPaso ? 'Guardar' : ultimoPaso ? 'Preparar mi salón' : 'Seguir';
 
   return (
-    <div className="i-raiz">
+    <div className="i-raiz" ref={raiz}>
       <div className="i-lado">
         <header className="i-cabeza">
           {!soloPaso ? <div className="i-progreso" style={{ width: `${((indice + 1) / PASOS.length) * 100}%` }} aria-hidden="true" /> : null}
@@ -377,7 +402,8 @@ export function Inicio() {
     // Se llega a la agenda con lo recien guardado, no con lo que hubiera en memoria.
     await cola.invalidateQueries();
     if (!soloPaso) {
-      await a.puerto.terminar().catch(() => {});
+      // Si esto no llega, la proxima vez saldria Inicio otra vez: merece un segundo intento.
+      await a.puerto.terminar().catch(() => a.puerto.terminar()).catch(() => {});
       if (b.privacidadAceptada && !privacidad.accepted) await privacidad.accept().catch(() => {});
       borrarLocal(a.carga.negocioId, almacen());
       sesion()?.setItem(SESION_LISTO, JSON.stringify({ slug, descartadas }));

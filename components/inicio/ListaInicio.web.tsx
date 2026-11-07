@@ -2,8 +2,10 @@
 // flotando sobre la agenda. Sale de los datos reales, asi que cada cosa desaparece sola al
 // hacerse, y el panel entero se va cuando no queda nada.
 //
-// No se sondea: se vuelve a leer al escribir en una tabla que importa y al volver a la
-// pestana, con un minimo entre lecturas (CLAUDE.md, 7bis). Cerrada la lista, no lee nada.
+// No se sondea (CLAUDE.md, 7bis): se lee al entrar en Hoy, al escribir en una tabla que
+// importa y al volver a la pestana, con un minimo entre lecturas. Y cuando ya no hay nada
+// que decir, se duerme: en ese navegador no vuelve a hacer ni una consulta. Es lo que pasa
+// tambien con los salones que ya trabajaban antes de Inicio, desde su primera carga.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useGlobalSearchParams } from 'expo-router';
 import { alEscribirEnTabla, IS_DEMO_MODE, supabaseTipado } from '@/lib/supabase';
@@ -18,11 +20,14 @@ import { PanelLista } from './PanelLista.web';
 
 const TABLAS = new Set(['citas', 'clientes', 'servicios', 'profesionales', 'horarios_profesional', 'negocio_horarios', 'negocio_config', 'negocio_portal', 'config_fiscal']);
 const MIN_ENTRE_LECTURAS_MS = 8000;
+const CLAVE_DORMIDA = 'mecha-inicio-lista-dormida';
 
-const CLAVE_CERRADA = 'mecha-inicio-lista-cerrada';
+function dormidaAqui(uid: string): boolean {
+  try { return window.localStorage.getItem(CLAVE_DORMIDA) === uid; } catch { return false; }
+}
 
-function cerradaAqui(uid: string): boolean {
-  try { return window.localStorage.getItem(CLAVE_CERRADA) === uid; } catch { return false; }
+function dormir(uid: string) {
+  try { window.localStorage.setItem(CLAVE_DORMIDA, uid); } catch { /* sin almacen, se decide en cada carga */ }
 }
 
 export function ListaInicio() {
@@ -34,7 +39,7 @@ export function ListaInicio() {
   const [abierto, setAbierto] = useState(false);
   const [recien, setRecien] = useState(false);
   const [compartidoAqui, setCompartidoAqui] = useState(false);
-  // Pedida a proposito desde Ayuda o Ajustes: sale aunque el salon sea anterior a Inicio.
+  // Pedida a proposito desde Ayuda o Ajustes: sale aunque este dormida.
   const [pedida, setPedida] = useState(false);
   const ultimaLectura = useRef(0);
 
@@ -45,7 +50,7 @@ export function ListaInicio() {
       getUserProfile().then((p) => {
         if (!vivo) return;
         const gestor = p?.role === 'owner' || p?.role === 'admin';
-        const ok = p?.negocio_id && p.negocio_id !== 'demo_salon_001' && gestor && !cerradaAqui(p.id);
+        const ok = p?.negocio_id && p.negocio_id !== 'demo_salon_001' && gestor;
         setPerfil(ok ? { id: (p as { id: string }).id, negocioId: (p as { negocio_id: string }).negocio_id } : null);
       }).catch(() => {});
     };
@@ -56,10 +61,15 @@ export function ListaInicio() {
 
   const leer = useCallback(async (forzar = false) => {
     if (!perfil) return;
+    if (!forzar && dormidaAqui(perfil.id)) return;
     if (!forzar && Date.now() - ultimaLectura.current < MIN_ENTRE_LECTURAS_MS) return;
     ultimaLectura.current = Date.now();
     try {
-      setHechos(await leerHechos(supabaseTipado, perfil.negocioId, perfil.id));
+      const h = await leerHechos(supabaseTipado, perfil.negocioId, perfil.id);
+      setHechos(h);
+      const anterior = !h.inicio.estado && nucleoListo(h);
+      const acabada = h.inicio.estado === 'terminado' && calcularFalta(h).length === 0;
+      if (anterior || acabada || h.inicio.listaCerrada) dormir(perfil.id);
     } catch {
       /* Si no se puede leer, se queda lo ultimo: esta lista no merece un error en pantalla. */
     }
@@ -68,15 +78,22 @@ export function ListaInicio() {
   // Al llegar desde Inicio el panel sale abierto, una vez.
   useEffect(() => {
     if (!perfil) return;
-    void leer(true);
+    let llega = false;
     try {
-      if (window.sessionStorage.getItem(SESION_LISTO)) {
-        window.sessionStorage.removeItem(SESION_LISTO);
-        setRecien(true);
-        setAbierto(true);
-      }
+      llega = !!window.sessionStorage.getItem(SESION_LISTO);
+      if (llega) window.sessionStorage.removeItem(SESION_LISTO);
     } catch { /* Sin almacen, la pastilla sigue llevando al panel. */ }
-  }, [perfil, leer, pathname]);
+    if (llega) {
+      setRecien(true);
+      setAbierto(true);
+    }
+    void leer(llega);
+  }, [perfil, leer]);
+
+  // Solo se pinta en Hoy: leer en cualquier otra pantalla seria gastar para no ensenar nada.
+  useEffect(() => {
+    if (pathname === '/') void leer();
+  }, [pathname, leer]);
 
   useEffect(() => {
     if (!perfil) return;
@@ -97,22 +114,21 @@ export function ListaInicio() {
 
   // Enlace antiguo de Ajustes para reabrir la lista.
   useEffect(() => {
-    if (onboarding === '1') { setPedida(true); setAbierto(true); }
-  }, [onboarding]);
+    if (onboarding === '1' && perfil) {
+      void leer(true);
+      setPedida(true);
+      setAbierto(true);
+    }
+  }, [onboarding, perfil, leer]);
 
-  if (!perfil || !hechos) return null;
-  if (hechos.inicio.listaCerrada && !pedida) return null;
-  // Un salon que ya trabajaba antes de Inicio no se encuentra de golpe una lista nueva.
-  if (!hechos.inicio.estado && nucleoListo(hechos) && !pedida) return null;
-  if (pathname !== '/') return null;
+  if (!perfil || !hechos || pathname !== '/') return null;
+  if (dormidaAqui(perfil.id) && !pedida && !recien) return null;
 
   const puerto = () => crearPuertoReal({ cliente: supabaseTipado, negocioId: perfil.negocioId, usuarioId: perfil.id });
   const items = calcularFalta({ ...hechos, enlaceCompartido: hechos.enlaceCompartido || compartidoAqui });
-  const enCurso = hechos.inicio.estado === 'en_curso';
-  const visibles: ItemFalta[] = enCurso
+  const visibles: ItemFalta[] = hechos.inicio.estado === 'en_curso'
     ? [{ id: 'servicios', titulo: 'Termina de preparar tu salón', destino: { tipo: 'ruta', pathname: '/inicio' } }]
     : items;
-  if (visibles.length === 0 && !hechos.slug) return null;
   if (visibles.length === 0 && !recien) return null;
 
   const alItem = (i: ItemFalta) => {
@@ -139,15 +155,17 @@ export function ListaInicio() {
       items={visibles}
       abierto={abierto}
       onAbrir={() => setAbierto(true)}
-      onCerrar={() => setAbierto(false)}
+      onCerrar={() => { setAbierto(false); setRecien(false); }}
       onItem={alItem}
       onCompartido={() => {
         setCompartidoAqui(true);
         void puerto().marcarEnlaceCompartido().catch(() => {});
       }}
       onNoRecordar={() => {
-        try { window.localStorage.setItem(CLAVE_CERRADA, perfil.id); } catch { /* sigue en el servidor */ }
-        setPerfil(null);
+        dormir(perfil.id);
+        setPedida(false);
+        setRecien(false);
+        setAbierto(false);
         void puerto().cerrarLista().catch(() => {});
       }}
     />

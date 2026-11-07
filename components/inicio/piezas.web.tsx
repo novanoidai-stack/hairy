@@ -34,9 +34,9 @@ export function Iniciales({ nombre }: { nombre: string }) {
 
 // El titulo se enfoca al cambiar de pregunta: quien usa lector de pantalla oye la
 // pregunta nueva, y el teclado sigue desde ahi.
-export function Titulo({ antes, children }: { antes?: string; children: ReactNode }) {
+export function Titulo({ antes, children, sinFoco }: { antes?: string; children: ReactNode; sinFoco?: boolean }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (!sinFoco) ref.current?.focus({ preventScroll: true }); }, [sinFoco]);
   return (
     <h1 ref={ref} tabIndex={-1} className="i-titulo">
       {antes ? <span>{antes}</span> : null}
@@ -62,6 +62,9 @@ export function Pie({ texto, onClick, desactivado, secundario, legal }: {
     </div>
   );
 }
+
+// Quien tiene una camara a mano hace la foto; quien esta en el ordenador, la sube.
+export const esTactil = () => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 
 export const ACEPTA_ARCHIVOS = 'image/*,.pdf,.xlsx,.xls,.csv,.tsv,.docx,.txt';
 

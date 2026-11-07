@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { aplicarSugerencia, direccionCompleta, telefonoLegible, telefonoValido } from '@/lib/inicio/salon';
 import { conTramos, propuestaATramos } from '@/lib/inicio/reposo';
-import { cartaDe, TIPOS_SALON, tipoProbable } from '@/lib/inicio/plantillas';
+import { cartaDe, tipoProbable, tiposEnOrden } from '@/lib/inicio/plantillas';
 import {
   clientaNueva, encontrarPorNombre, fusionarCitas, fusionarClientas, fusionarPersonas, fusionarServicios, LIMITE_EQUIPO,
   nombresDeTexto, personaNueva, porCategoria, servicioNuevo, serviciosSinPrecio,
 } from '@/lib/inicio/lectura';
 import type { PuertoInicio } from '@/lib/inicio/puerto';
 import type { Borrador, CitaBorrador, ClientaBorrador, LecturaDocumento, ServicioBorrador, SugerenciaSalon } from '@/lib/inicio/tipos';
-import { BarraTiempo, Cruz, Flecha, Iniciales, Leyendo, Pie, SubirArchivo, Titulo, useLectura } from './piezas.web';
+import { BarraTiempo, Cruz, esTactil, Flecha, Iniciales, Leyendo, Pie, SubirArchivo, Titulo, useLectura } from './piezas.web';
 import { RejillaHorario } from './RejillaHorario.web';
 
 export interface PropsPaso {
@@ -30,7 +30,12 @@ export function PasoSalon({ b, cambiar, seguir, puerto, textoSeguir, saludo, pri
   const [sugerencias, setSugerencias] = useState<SugerenciaSalon[]>([]);
   const [elegida, setElegida] = useState(false);
   const turno = useRef(0);
+  const campo = useRef<HTMLInputElement>(null);
   const nombre = b.salon.nombre;
+
+  // Con teclado de verdad se escribe directamente. En el movil no: abrir el teclado solo
+  // taparia la mitad de la primera pantalla antes de haberla visto.
+  useEffect(() => { if (!esTactil()) campo.current?.focus(); }, []);
 
   // La busqueda es una ayuda: si falla o no encuentra, simplemente no aparece nada.
   useEffect(() => {
@@ -56,8 +61,9 @@ export function PasoSalon({ b, cambiar, seguir, puerto, textoSeguir, saludo, pri
 
   return (
     <div className="i-paso" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') continuar(); }}>
-      <Titulo antes={saludo}>¿Cómo se llama tu salón?</Titulo>
+      <Titulo antes={saludo} sinFoco={!esTactil()}>¿Cómo se llama tu salón?</Titulo>
       <input
+        ref={campo}
         className="i-grande"
         aria-label="Nombre del salón"
         autoComplete="organization"
@@ -377,12 +383,16 @@ export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir, saludo 
       <div className="i-paso">
         <Titulo antes={saludo}>¿Qué haces y cuánto cobras?</Titulo>
         <div className="i-opciones">
-          <SubirArchivo titulo="Haz una foto a tu carta" detalle="También vale un PDF, un Excel o una captura." onArchivo={leerCarta} />
+          <SubirArchivo
+            titulo={esTactil() ? 'Haz una foto a tu carta' : 'Sube una foto de tu carta'}
+            detalle={esTactil() ? 'También vale un PDF, un Excel o una captura.' : 'También vale un PDF o un Excel. Puedes soltarlo aquí.'}
+            onArchivo={leerCarta}
+          />
         </div>
         {lectura.error ? <p className="i-error" role="alert">{lectura.error}</p> : null}
         <p className="i-seccion">O empieza con una carta de ejemplo</p>
         <div className="i-pildoras">
-          {TIPOS_SALON.map((t) => (
+          {tiposEnOrden(b.salon.tipo).map((t) => (
             <button key={t.id} type="button" className="i-pildora" onClick={() => plantilla(t.id)}>{t.nombre}</button>
           ))}
         </div>
@@ -428,7 +438,10 @@ export function PasoServicios({ b, cambiar, seguir, puerto, textoSeguir, saludo 
       ))}
       <div className="i-mas-linea">
         <button type="button" className="i-mas" onClick={anadir}>Añadir servicio</button>
-        <button type="button" className="i-enlace" onClick={empezarDeOtraForma}>Empezar de otra forma</button>
+        {/* En un salon que ya tenia carta esto apagaria sus servicios: ahi no se ofrece. */}
+        {b.origenServicios !== 'existente' ? (
+          <button type="button" className="i-enlace" onClick={empezarDeOtraForma}>Empezar de otra forma</button>
+        ) : null}
       </div>
       {hayReposo ? <p className="i-pista">Las rayas son el reposo: en ese hueco te cabe otra cita.</p> : null}
       {intento && faltan > 0 ? (
@@ -526,7 +539,11 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }
         <Titulo antes={saludo}>{titulo}</Titulo>
         {b.clientasGuardadas > 0 ? <p className="i-nota">{b.clientasGuardadas} ya están en tu salón.</p> : null}
         <div className="i-opciones">
-          <SubirArchivo titulo="Haz una foto a tu agenda" detalle="O a la libreta donde apuntas las citas." onArchivo={leer} />
+          <SubirArchivo
+            titulo={esTactil() ? 'Haz una foto a tu agenda' : 'Sube una foto de tu agenda'}
+            detalle="O de la libreta donde apuntas las citas."
+            onArchivo={leer}
+          />
           <SubirArchivo titulo="Sube un archivo" detalle="Lo que exporta tu programa, o un Excel." onArchivo={leer} />
           <button type="button" className="i-opcion" onClick={() => { cambiar({ clientasModo: 'sin' }); seguir(); }}>
             <span>
