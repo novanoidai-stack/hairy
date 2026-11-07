@@ -15,8 +15,8 @@ import { usePaginaManualVista } from '@/lib/hooks/usePaginaManualVista';
 import { manualListaEspera } from '@/lib/manuals/lista-espera';
 import { AvisoPrimeraVisita } from '@/components/manuals/AvisoPrimeraVisita.web';
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
-import { AvisosBell } from '@/components/avisos/AvisosBell';
 import { withPlanGate } from '@/components/PlanGateOverlay';
+import '@/components/agenda/agenda.css';
 
 // ---------------------------------------------------------------------------
 // Tokens (consistentes con el resto de .web.tsx)
@@ -222,256 +222,91 @@ function ListaEsperaScreen() {
     return <div style={{ minHeight: 'calc(100vh / var(--mecha-zoom, 1))', background: T.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.textSec, padding: 24, textAlign: 'center' }}>No tienes permiso para ver la lista de espera.</div>;
   }
 
+  const agendar = (item: ListaItem) => {
+    window.dispatchEvent(new CustomEvent('agenda-nueva-cita', { detail: { clienteId: item.cliente_id, servicioId: item.servicio_id, notas: item.nota, profId: item.profesional_id, waitlistId: item.id } }));
+    router.push('/(tabs)');
+  };
+
   return (
-    <div style={{ height: '100%', flex: 1, minHeight: '100%', background: T.bg, padding: isMobile ? '16px 12px 96px' : '28px 32px', fontFamily: 'Inter, system-ui, sans-serif', overflowY: 'auto' }}>
+    <div className="ag-raiz">
       <style dangerouslySetInnerHTML={{ __html: ANIM }} />
-      <div style={{ maxWidth: 980, margin: '0 auto' }}>
-        {/* Cabecera */}
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h1 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 700, color: T.text, letterSpacing: -0.4, margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-              Lista de espera
-              <button
-                onClick={() => setShowManualPanel(true)}
-                title="Manual de esta pagina"
-                className="le-btn"
-                style={{ display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 8, background: T.card, border: `1px solid ${T.borderHi}`, color: T.textSec, cursor: 'pointer', flexShrink: 0 }}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                  <line x1="12" y1="17" x2="12.01" y2="17" />
-                </svg>
-              </button>
-              <AvisosBell mode="header" />
-            </h1>
-            <p style={{ fontSize: 14, color: T.textTer, margin: '4px 0 0' }}>
-              Apunta a quien quiere un hueco lleno y avísale cuando se libere uno.
-            </p>
-          </div>
-          <button className="le-btn" onClick={() => setShowAdd(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 10, border: 'none', background: T.primary, color: '#fff', fontSize: 14, fontWeight: 700 }}>
-            <Icon name="plus" size={16} color="#fff" /> Añadir a la lista
-          </button>
+      <div className="ag-barra">
+        <span className="ag-fecha" style={{ marginLeft: 6 }}>Lista de espera</span>
+        <div className="ag-barra-hueco" />
+        <button type="button" className="ag-boton ag-boton-icono" onClick={() => setShowManualPanel(true)} aria-label="Cómo funciona esta pantalla" title="Cómo funciona esta pantalla">?</button>
+        <div className="ag-primario">
+          <button type="button" className="ag-primario-accion" style={{ paddingRight: 16 }} onClick={() => setShowAdd(true)}>Añadir</button>
         </div>
+      </div>
 
-        {!paginaManual.loading && !paginaManual.visto && (
-          <div style={{ marginBottom: 16 }}>
-            <AvisoPrimeraVisita
-              content={manualListaEspera}
-              isMobile={isMobile}
-              onVerManual={() => { paginaManual.marcarVisto(); setShowManualPanel(true); }}
-              onCerrar={paginaManual.marcarVisto}
-            />
-          </div>
-        )}
-
-        {/* Filtros */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div role="tablist" aria-label="Estado de la lista de espera" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {([
-              { k: 'activas', label: `Activas (${conteo.esperando + conteo.avisado})` },
-              { k: 'esperando', label: `Esperando (${conteo.esperando})` },
-              { k: 'avisado', label: `Avisadas (${conteo.avisado})` },
-              { k: 'todas', label: 'Todas' },
-            ] as { k: FiltroEstado; label: string }[]).map(f => {
-              const on = filtro === f.k;
-              return (
-                <button key={f.k} type="button" role="tab" aria-selected={on} className={on ? "le-chip is-active" : "le-chip"} onClick={() => setFiltro(f.k)} style={{
-                  padding: '7px 14px', borderRadius: 999, fontSize: 13, fontWeight: 600,
-                  border: `1.5px solid ${on ? T.primary : T.border}`, background: on ? T.primary : T.card, color: on ? '#fff' : T.textSec,
-                }}>{f.label}</button>
-              );
-            })}
-          </div>
-          <div style={{ width: isMobile ? '100%' : 220 }}>
-            <STextInput
-              value={busqueda}
-              onChange={setBusqueda}
-              placeholder="Buscar por nombre o teléfono..."
-              leadingIcon="search"
-            />
-          </div>
+      {!paginaManual.loading && !paginaManual.visto && (
+        <div style={{ flexShrink: 0 }}>
+          <AvisoPrimeraVisita
+            content={manualListaEspera}
+            isMobile={isMobile}
+            onVerManual={() => { paginaManual.marcarVisto(); setShowManualPanel(true); }}
+            onCerrar={paginaManual.marcarVisto}
+          />
         </div>
+      )}
 
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: T.text }}>Personas en espera</div>
-          <div style={{ fontSize: 12, color: T.textSec }}>{visibles.length} en esta vista</div>
+      <div className="ag-tabla-filtros" style={{ borderBottom: '1px solid var(--m-linea)' }}>
+        <div className="ag-vistas" role="tablist" aria-label="Estado de la lista de espera" style={{ marginLeft: 0 }}>
+          {([
+            { k: 'activas', label: `Activas ${conteo.esperando + conteo.avisado}` },
+            { k: 'esperando', label: `Esperando ${conteo.esperando}` },
+            { k: 'avisado', label: `Avisadas ${conteo.avisado}` },
+            { k: 'todas', label: 'Todas' },
+          ] as { k: FiltroEstado; label: string }[]).map((f) => (
+            <button key={f.k} type="button" role="tab" aria-selected={filtro === f.k} aria-pressed={filtro === f.k} onClick={() => setFiltro(f.k)}>{f.label}</button>
+          ))}
         </div>
+        <div style={{ flex: 1 }} />
+        <input className="ag-campo" style={{ width: isMobile ? '100%' : 240, flexShrink: 0 }} placeholder="Buscar por nombre o teléfono" aria-label="Buscar" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+      </div>
 
-        {/* Lista
-            `data-demo` va AQUI, en la lista, no en los filtros de arriba: el paso
-            del recorrido que usa esta zona dice "quien no encuentra sitio entra en
-            la lista" y enfocando la fila de filtros no se veia ni una sola
-            persona apuntada. */}
+      <div className="ag-tabla-lienzo">
+        {/* `data-demo` va en la lista: el paso del recorrido habla de quien esta apuntado. */}
         {visibles.length === 0 ? (
-          <div data-demo="espera-lista" style={{ padding: 40, textAlign: 'center', color: T.textTer, fontSize: 14, border: `1px dashed ${T.borderHi}`, borderRadius: 14, background: T.panel }}>
-            No hay nadie en esta vista de la lista de espera.
-          </div>
+          <div data-demo="espera-lista" className="ag-vacio" style={{ padding: 48, textAlign: 'center' }}>Nadie en esta vista.</div>
         ) : (
-          <div data-demo="espera-lista" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {visibles.map(item => {
+          <div data-demo="espera-lista">
+            {visibles.map((item) => {
               const prof = item.profesional_id ? profMap.get(item.profesional_id) : null;
-              const resueltaOCancelada = item.estado === 'resuelta' || item.estado === 'cancelada';
-              
-              if (isMobile) {
-                return (
-                  <div key={item.id} className="le-row" style={{
-                    display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 16px',
-                    background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, opacity: resueltaOCancelada ? 0.6 : 1,
-                  }}>
-                    {/* Cabecera de la tarjeta: Avatar + Nombre + Estado */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 36, height: 36, borderRadius: '50%', background: T.primarySoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Icon name="user" size={16} color={T.primary} />
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 14.5, fontWeight: 700, color: T.text }}>{item.nombre || 'Sin nombre'}</span>
-                          <EstadoBadge estado={item.estado} />
-                          {(() => { const niv = nivelParaPrioridad(item.prioridad); return niv ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: niv.color + '22', color: niv.color }}>{niv.nombre}</span>
-                          ) : null; })()}
-                        </div>
-                        {item.telefono && (
-                          <div style={{ fontSize: 12, color: T.textSec, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Icon name="phone" size={12} color={T.textTer} />
-                            <span>{item.telefono}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Caja de Detalles */}
-                    <div style={{ background: T.panel, borderRadius: 10, padding: '10px 12px', fontSize: 12.5, color: T.textSec, display: 'flex', flexDirection: 'column', gap: 5, border: `1px solid ${T.border}` }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: T.textTer }}>Servicio:</span>
-                        <span style={{ fontWeight: 600, color: T.text }}>
-                          {item.servicio_id && srvMap.get(item.servicio_id) ? srvMap.get(item.servicio_id) : 'Cualquier servicio'}
-                        </span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: T.textTer }}>Profesional:</span>
-                        <span style={{ fontWeight: 600, color: T.text }}>
-                          {prof ? prof.nombre : 'Cualquier profesional'}
-                        </span>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: T.textTer }}>Preferencia:</span>
-                        <span style={{ fontWeight: 600, color: T.text }}>
-                          {FRANJA_LABEL[item.franja] || 'Cualquier hora'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {item.nota && (
-                      <div style={{ fontSize: 12, color: T.textSec, background: 'rgba(216,58,0,0.03)', borderLeft: `3px solid ${T.primary}`, padding: '6px 10px', borderRadius: '0 8px 8px 0', fontStyle: 'italic' }}>
-                        {item.nota}
-                      </div>
-                    )}
-
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11, color: T.textTer, borderTop: `1px solid ${T.border}`, paddingTop: 10, marginTop: 2 }}>
-                      <span>Apuntado {format(parseISO(item.created_at), "d MMM 'a las' HH:mm", { locale: es })}</span>
-                      {item.estado === 'avisado' && item.avisado_at && (
-                        <span style={{ color: T.warning, fontWeight: 600 }}>
-                          Avisado {format(parseISO(item.avisado_at), "d MMM 'a las' HH:mm", { locale: es })}
-                        </span>
-                      )}
-                    </div>
-
-                    {!resueltaOCancelada && (
-                      <div data-demo="espera-acciones" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
-                        <button className="le-btn" onClick={() => {
-                          window.dispatchEvent(new CustomEvent('agenda-nueva-cita', { detail: { clienteId: item.cliente_id, servicioId: item.servicio_id, notas: item.nota, profId: item.profesional_id, waitlistId: item.id } }));
-                          router.push('/(tabs)');
-                        }} style={{ ...pillBtn(T.primary, T.primarySoft), flex: 2, justifyContent: 'center' }}>
-                          <Icon name="plus" size={14} color={T.primary} /> Agendar
-                        </button>
-                        {item.telefono && (
-                          <button className="le-btn" title="Abrir WhatsApp" onClick={() => abrirWhatsApp(item.telefono)} style={{ ...iconBtn(T.success), flex: 1, minWidth: 40 }}>
-                            <Icon name="phone" size={15} color={T.success} />
-                          </button>
-                        )}
-                        {item.estado === 'esperando' && (
-                          <button className="le-btn" onClick={() => marcarAvisado(item)} style={{ ...pillBtn(T.warning, T.warningSoft), flex: 2, justifyContent: 'center' }}>
-                            <Icon name="bell" size={14} color={T.warning} /> Avisar
-                          </button>
-                        )}
-                        <button className="le-btn" onClick={() => marcarResuelta(item)} style={{ ...pillBtn(T.success, T.successSoft), flex: 2, justifyContent: 'center' }}>
-                          <Icon name="check" size={14} color={T.success} /> Resuelta
-                        </button>
-                        <button className="le-btn" title="Quitar" onClick={() => quitar(item)} style={{ ...iconBtn(T.danger), flex: 1, minWidth: 40 }}>
-                          <Icon name="x" size={15} color={T.danger} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
+              const cerrada = item.estado === 'resuelta' || item.estado === 'cancelada';
+              const niv = nivelParaPrioridad(item.prioridad);
+              const detalle = [
+                item.servicio_id ? srvMap.get(item.servicio_id) : 'Cualquier servicio',
+                prof ? `con ${prof.nombre.split(' ')[0]}` : null,
+                FRANJA_LABEL[item.franja] || 'Cualquier hora',
+                niv?.nombre,
+              ].filter(Boolean).join(' · ');
+              const cuando = [
+                `Apuntada ${format(parseISO(item.created_at), "d MMM 'a las' HH:mm", { locale: es })}`,
+                item.telefono,
+                item.estado === 'avisado' && item.avisado_at ? `Avisada ${format(parseISO(item.avisado_at), "d MMM 'a las' HH:mm", { locale: es })}` : null,
+                item.estado === 'resuelta' ? 'Resuelta' : null,
+                item.estado === 'cancelada' ? 'Cancelada' : null,
+              ].filter(Boolean).join(' · ');
               return (
-                <div key={item.id} className="le-row" style={{
-                  display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px',
-                  background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, opacity: resueltaOCancelada ? 0.6 : 1,
-                }}>
-                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: T.primarySoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Icon name="user" size={18} color={T.primary} />
+                <div key={item.id} className="ag-espera-fila" data-cerrada={cerrada ? 'si' : 'no'}>
+                  <div className="ag-espera-datos">
+                    <strong>{item.nombre || 'Sin nombre'}</strong>
+                    <span>{detalle}</span>
+                    <span>{cuando}</span>
+                    {item.nota ? <span>{item.nota}</span> : null}
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 15, fontWeight: 700, color: T.text }}>{item.nombre || 'Sin nombre'}</span>
-                      <EstadoBadge estado={item.estado} />
-                      {(() => { const niv = nivelParaPrioridad(item.prioridad); return niv ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 700, background: niv.color + '22', color: niv.color }}>{niv.nombre}</span>
-                      ) : null; })()}
+                  {!cerrada ? (
+                    <div className="ag-espera-acciones" data-demo="espera-acciones">
+                      <button type="button" className="ag-boton ag-boton-icono" title="Subir prioridad" aria-label="Subir prioridad" onClick={() => ajustarPrioridad(item, 1)}>↑</button>
+                      <button type="button" className="ag-boton ag-boton-icono" title="Bajar prioridad" aria-label="Bajar prioridad" onClick={() => ajustarPrioridad(item, -1)}>↓</button>
+                      {item.telefono ? <button type="button" className="ag-mini" onClick={() => abrirWhatsApp(item.telefono)}>WhatsApp</button> : null}
+                      {item.estado === 'esperando' ? <button type="button" className="ag-mini" onClick={() => marcarAvisado(item)}>Avisada</button> : null}
+                      <button type="button" className="ag-mini" onClick={() => marcarResuelta(item)}>Resuelta</button>
+                      <button type="button" className="ag-mini" onClick={() => quitar(item)}>Quitar</button>
+                      <button type="button" className="ag-mini" data-principal="si" onClick={() => agendar(item)}>Agendar</button>
                     </div>
-                    <div style={{ fontSize: 13, color: T.textSec, marginTop: 3 }}>
-                      {item.servicio_id && srvMap.get(item.servicio_id) ? srvMap.get(item.servicio_id) : 'Cualquier servicio'}
-                      {prof ? ` · con ${prof.nombre}` : ' · cualquier profesional'}
-                      {` · ${FRANJA_LABEL[item.franja] || 'Cualquier hora'}`}
-                    </div>
-                    {item.nota && <div style={{ fontSize: 12.5, color: T.textTer, marginTop: 3, fontStyle: 'italic' }}>{item.nota}</div>}
-                    <div style={{ fontSize: 11.5, color: T.textTer, marginTop: 3 }}>
-                      Apuntado {format(parseISO(item.created_at), "d MMM 'a las' HH:mm", { locale: es })}
-                      {item.telefono ? ` · ${item.telefono}` : ''}
-                      {item.estado === 'avisado' && item.avisado_at && (
-                        <span style={{ color: T.warning, fontWeight: 600 }}>
-                          · Avisado {format(parseISO(item.avisado_at), "d MMM 'a las' HH:mm", { locale: es })}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  {!resueltaOCancelada && (
-                    <div data-demo="espera-acciones" style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      <button className="le-btn" title="Subir prioridad" onClick={() => ajustarPrioridad(item, 1)} style={iconBtn(T.textSec)}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-                      </button>
-                      <button className="le-btn" title="Bajar prioridad" onClick={() => ajustarPrioridad(item, -1)} style={iconBtn(T.textSec)}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                      </button>
-                      <button className="le-btn" onClick={() => {
-                        window.dispatchEvent(new CustomEvent('agenda-nueva-cita', { detail: { clienteId: item.cliente_id, servicioId: item.servicio_id, notas: item.nota, profId: item.profesional_id, waitlistId: item.id } }));
-                        router.push('/(tabs)');
-                      }} style={pillBtn(T.primary, T.primarySoft)}>
-                        <Icon name="plus" size={14} color={T.primary} /> Agendar
-                      </button>
-                      {item.telefono && (
-                        <button className="le-btn" title="Abrir WhatsApp" onClick={() => abrirWhatsApp(item.telefono)} style={iconBtn(T.success)}>
-                          <Icon name="phone" size={15} color={T.success} />
-                        </button>
-                      )}
-                      {item.estado === 'esperando' && (
-                        <button className="le-btn" onClick={() => marcarAvisado(item)} style={pillBtn(T.warning, T.warningSoft)}>
-                          <Icon name="bell" size={14} color={T.warning} /> Avisar
-                        </button>
-                      )}
-                      <button className="le-btn" onClick={() => marcarResuelta(item)} style={pillBtn(T.success, T.successSoft)}>
-                        <Icon name="check" size={14} color={T.success} /> Resuelta
-                      </button>
-                      <button className="le-btn" title="Quitar" onClick={() => quitar(item)} style={iconBtn(T.danger)}>
-                        <Icon name="x" size={15} color={T.danger} />
-                      </button>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               );
             })}
@@ -500,22 +335,8 @@ function ListaEsperaScreen() {
   );
 }
 
-function EstadoBadge({ estado }: { estado: ListaItem['estado'] }) {
-  const map: Record<string, { label: string; color: string; soft: string }> = {
-    esperando: { label: 'Esperando', color: T.primary, soft: T.primarySoft },
-    avisado: { label: 'Avisada', color: T.warning, soft: T.warningSoft },
-    resuelta: { label: 'Resuelta', color: T.success, soft: T.successSoft },
-    cancelada: { label: 'Cancelada', color: T.textTer, soft: 'rgba(138,125,112,0.12)' },
-  };
-  const m = map[estado];
-  return <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, color: m.color, background: m.soft, padding: '2px 8px', borderRadius: 999 }}>{m.label}</span>;
-}
-
 function iconBtn(color: string): React.CSSProperties {
   return { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, borderRadius: 9, border: `1px solid ${color}33`, background: 'transparent' };
-}
-function pillBtn(color: string, soft: string): React.CSSProperties {
-  return { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 9, border: `1px solid ${color}33`, background: soft, color, fontSize: 13, fontWeight: 600 };
 }
 
 // ---------------------------------------------------------------------------
