@@ -303,10 +303,11 @@ function CitasCRMScreen() {
                     <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
                     <span className="ag-lista-datos">
                       <strong>{cli?.nombre || 'Sin clienta'}</strong>
-                      <span>{[srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
+                      {/* En el movil el estado baja aqui: en su columna dejaba los nombres en «Sara Domíng…». */}
+                      <span>{[isMobile ? v.etiqueta : null, srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
                     </span>
                     {!isMobile ? <span className="ag-tabla-canal">{c.canal ? (CANAL_LABEL[c.canal] || c.canal) : ''}</span> : null}
-                    <span className="ag-lista-estado" data-pide={v.pendienteCobro || v.forma === 'sin_confirmar' ? 'si' : undefined}>{v.etiqueta || 'Confirmada'}</span>
+                    {!isMobile ? <span className="ag-lista-estado" data-pide={v.pendienteCobro || v.forma === 'sin_confirmar' ? 'si' : undefined}>{v.etiqueta || 'Confirmada'}</span> : null}
                     <span className="ag-tabla-importe">{importe(c)}</span>
                   </button>
                 );

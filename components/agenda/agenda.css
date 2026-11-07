@@ -517,6 +517,7 @@
   .ag-espera-acciones { width: 100%; justify-content: flex-start; margin-left: 0; }
   .ag-espera-acciones .ag-boton-icono { margin-left: auto; }
   .ag-tabla-filtros { flex-wrap: nowrap; overflow-x: auto; }
+  .ag-tabla-filtros .ag-vistas button { white-space: nowrap; }
   .ag-velo { place-items: end stretch; padding: 0; }
   .ag-dialogo { max-width: none; border-radius: 18px 18px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   .ag-sem-dia-boton { padding: 0 !important; flex-direction: column; justify-content: center; gap: 0; }

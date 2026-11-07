@@ -331,6 +331,10 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-resena-nota b { display: block; font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.022em; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
 .mc-resena[data-baja="si"] .mc-resena-nota b { color: var(--mc-aviso); }
 .mc-resena-cuerpo { flex: 1; min-width: 0; }
+@media (max-width: 767px) {
+  .mc-resena { flex-direction: column; gap: 4px; }
+  .mc-resena-nota { width: auto; display: flex; align-items: baseline; gap: 8px; }
+}
 .mc-resena-linea { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .mc-resena-linea strong { font-size: 15px; font-weight: 500; }
 .mc-resena-linea small { flex-shrink: 0; font-size: 13px; color: var(--m-tinta-2); }
