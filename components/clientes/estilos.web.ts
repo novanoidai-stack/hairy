@@ -3,11 +3,13 @@
 // clases da lo que los estilos en linea no dan: hover, foco, media queries y pseudo-elementos.
 export const CSS_CLIENTES = `
 .mc {
-  --mc-bien: var(--m-bien); --mc-aviso: var(--m-aviso); --mc-error: var(--m-error); --mc-superficie-2: var(--m-superficie);
+  --mc-bien: var(--m-bien); --mc-aviso: var(--m-aviso); --mc-error: var(--m-error); --mc-superficie-2: rgb(var(--m-contra-rgb) / .05);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px; line-height: 1.4; letter-spacing: -.012em; color: var(--m-tinta);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
+/* Sobre negro un 5% no se ve: el circulo de las iniciales desaparecia. */
+@media screen { :root[data-tema="oscuro"] .mc { --mc-superficie-2: rgb(var(--m-contra-rgb) / .1); } }
 /* :where deja la especificidad a cero: el reseteo no puede pisar a las clases de abajo. */
 :where(.mc) *, :where(.mc) *::before, :where(.mc) *::after { box-sizing: border-box; }
 :where(.mc button) { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
@@ -92,6 +94,8 @@ export const CSS_CLIENTES = `
 .mc-clienta-lado[data-momento="le_toca"] { color: var(--m-tinta); font-weight: 500; }
 .mc-clienta-lado[data-momento="se_va"] { color: var(--mc-aviso); font-weight: 500; }
 .mc-avatar { flex-shrink: 0; border-radius: 50%; background: var(--mc-superficie-2); color: var(--m-tinta-2); display: grid; place-items: center; font-weight: 600; letter-spacing: 0; }
+.mc-clienta[aria-current="true"] .mc-avatar { color: var(--m-tinta); }
+@media (hover: hover) { .mc-clienta:hover .mc-avatar { color: var(--m-tinta); } }
 .mc-pista { padding: 40px 24px; text-align: center; color: var(--m-tinta-2); font-size: 15px; }
 .mc-esqueleto { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
 .mc-esqueleto i { display: block; border-radius: 6px; background: var(--m-superficie); }
