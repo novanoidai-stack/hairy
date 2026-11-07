@@ -2,50 +2,40 @@ import type { ManualContent } from './types';
 
 export const manualInformes: ManualContent = {
   pageKey: 'informes',
-  tituloPagina: 'Informes',
-  avisoTexto: 'Aquí ves cómo va el salón: ingresos, citas, fidelización de clientes y comisiones. Cada gráfica se explica sola debajo, y todo se exporta a PDF o CSV.',
+  tituloPagina: 'Números',
+  avisoTexto: 'Aquí ves cómo va el salón: qué ha pasado, por qué y qué hacer. Los registros legales están aparte, en Registros.',
   secciones: [
     {
-      titulo: 'Moverte por el informe',
-      texto: 'Arriba eliges entre "Análisis Visual" y "Registros Legales". En Análisis Visual, la barra de secciones te lleva directamente a Resumen, Evolución, Ocupación, Ingresos, Servicios, Clientes o Comisiones sin recorrer toda la página.',
-    },
-    {
       titulo: 'Elegir el periodo',
-      texto: 'Los botones de arriba a la derecha ("Hoy", "Semana", "Mes", "3 Meses" y "Anual") cambian el rango: los KPIs y las gráficas se recalculan sobre él. El eje de tiempo de las gráficas se ajusta solo. Liquidaciones trabaja por meses con su propio selector, y fidelización usa 13 meses de historial para cubrir el ciclo de visitas.',
-      captura: '/manuals/informes/kpis.png',
-      highlight: { top: '11%', left: '57%', width: '40%', height: '5%' },
+      texto: 'Arriba eliges semana, mes, trimestre, año o unas fechas a medida. Las flechas van a periodos anteriores. Si el periodo no ha terminado, se compara con el mismo tramo del anterior: el día 6 de este mes contra el día 6 del mes pasado, no contra el mes entero.',
     },
     {
-      titulo: 'Ingresos estimados y cobrado real',
-      texto: '"Ingresos" suma el precio de catálogo de todas las citas vivas del periodo (pendientes, confirmadas y completadas), sin contar cancelaciones ni no-shows, y se desglosa por profesional, servicio y cliente. Si registras cobros en Caja verás además "Cobrado (real)", que es la cifra buena, y el margen aproximado tras los gastos.',
+      titulo: 'Resumen',
+      texto: 'La cifra grande es lo cobrado de verdad, sin propinas. La línea es ese dinero acumulado, y la de puntos, el periodo anterior: si la negra va por encima, vas por delante. Debajo, lo que explica la diferencia y lo que puedes hacer hoy, con un botón que te lleva al sitio.',
     },
     {
-      titulo: 'Distribución de citas',
-      texto: 'Reparte tus citas por profesional, franja horaria y día de la semana. Los porcentajes son sobre el total de citas del periodo, no sobre las horas que tienes disponibles.',
+      titulo: 'Ingresos',
+      texto: 'Cuánto has ganado (cobros menos gastos apuntados), qué se vende, quién factura, qué día se cobra, cómo pagan y en qué se gasta. Todo sale de los cobros de Caja: nada se estima con precios de catálogo.',
     },
     {
-      titulo: 'Leer las gráficas sin pelearte con ellas',
-      texto: 'Cada gráfica lleva dos ayudas distintas y conviene no confundirlas. El icono "i" del título explica QUÉ mide y para qué sirve, y no cambia nunca. La banda de debajo dice qué está diciendo ESA gráfica con tus datos: el mejor día con su cifra, el más flojo, tu nivel normal y si la segunda mitad del periodo va por encima o por debajo de la primera. La línea de puntos gris que cruza la gráfica es tu media del periodo, para saber si un pico fue un buen día o un milagro. Si pasas el cursor o tocas un punto sale la fecha exacta, la cifra y la variación respecto al punto anterior.',
+      titulo: 'Agenda',
+      texto: 'La ocupación son los minutos con clienta sobre los minutos de horario de cada persona, descontando ausencias y cierres. "Cuándo se llena" enseña de un vistazo los días y franjas fuertes. Las ausencias se valoran a precio de catálogo, y "por dónde entran las citas" dice cuántas no ha tenido que apuntar nadie.',
     },
     {
-      titulo: 'Fidelización: si el salón mejora o no',
-      texto: 'Es la sección que responde a la pregunta de verdad: no cuánta gente entra, sino cuánta se queda. La línea de "base fidelizada" cuenta, al cierre de cada mes, los clientes que ya habían venido dos veces o más y seguían vivos (con visita en los últimos 90 días); si esa línea sube, el salón va bien. Debajo, "cada cuánto vuelven" da la mediana de días entre visitas, separando a los fieles de los que solo vinieron dos veces, y por servicio, porque un color y un corte tienen ciclos distintos. Se da la mediana y no la media porque un cliente que reaparece al año y medio infla la media. El embudo enseña cuántos de los clientes nuevos del periodo volvieron una segunda vez y cuántos llegaron a tres. Y plegado abajo está el análisis por cohortes, para cuando quieras entrar al detalle.',
+      titulo: 'Clientas',
+      texto: 'La línea de clientas fieles cuenta, al cierre de cada mes, a las que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son las fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada una, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.',
     },
     {
       titulo: 'Comisiones y liquidaciones',
-      texto: 'Hay tres escenarios. "Como lo tienes" aplica a cada profesional el porcentaje de su ficha de Equipo, y marca con "sin config." a quien no lo tenga puesto (a ese se le aplica el general). "Simular un % único" y "Simular por tramos" no cambian nada: solo te dicen qué pasaría, y comparan contra lo que tienes hoy en euros y en puntos de margen. Todo se calcula sobre la base SIN IVA, porque el IVA es de Hacienda y no del salón. Además del bruto verás "te cuesta", que le suma la cuota patronal de la Seguridad Social: un empleado no cuesta su sueldo, cuesta un 32 % más. La etiqueta "real" indica que la cifra salió de cobros de Caja y "estim." que se estimó con los precios del catálogo. Más abajo, "Liquidaciones de comisiones" trabaja mes a mes: genera el cierre, expórtalo a CSV y márcalo como pagado.',
+      texto: 'Viven en Equipo, en la pestaña Comisiones: lo que se debe a cada persona, la simulación de otros porcentajes y las liquidaciones.',
     },
     {
-      titulo: 'Gastos del negocio',
-      texto: 'El resultado del periodo descuenta los gastos registrados en Caja › Gastos. Desde aquí puedes ver el total y abrir esa pestaña para añadir o consultar los costes; solo hay un lugar de edición.',
+      titulo: 'Registros',
+      texto: 'Lo que tienes que poder enseñar: los tickets, la caja día a día, los productos vendidos, el control horario y quién tocó qué. El registro de jornada lleva la hora del servidor, no se puede editar ni borrar y se conserva cuatro años; si hay que arreglar algo se hace con una corrección, que deja escrito quién, cuándo y por qué.',
     },
     {
-      titulo: 'Control horario',
-      texto: 'Es el registro de jornada del equipo, el que tienes que poder enseñar si te lo piden. Eliges el mes, filtras por persona si quieres, y ves entrada, salida, pausas y horas totalizadas de cada día, más el resumen por persona que se adjunta al recibo de salarios. Se descarga en PDF (informe completo con el detalle de asientos) o en CSV. Los fichajes llevan la hora del servidor, no se pueden editar ni borrar y se conservan cuatro años; si hay que arreglar algo se hace con una corrección que necesita el visto bueno de la empresa y de la persona trabajadora, y deja escrito quién, cuándo y por qué. Los días marcados como incidencia son aquellos en los que falta la marca de salida: conviene regularizarlos. "Verificar integridad" recalcula la cadena de huellas y confirma que nadie ha tocado el registro por fuera de la aplicación.',
-    },
-    {
-      titulo: 'Exportar',
-      texto: 'Los botones "CSV" y "Descargar PDF" arriba a la derecha generan un informe descargable del periodo seleccionado. El PDF se abre en una pestaña nueva lista para imprimir o guardar: necesitas permitir las ventanas emergentes.',
+      titulo: 'Descargar',
+      texto: '"CSV" baja las citas del periodo y "PDF" abre un informe listo para imprimir o guardar: necesitas permitir las ventanas emergentes.',
     },
   ],
 };

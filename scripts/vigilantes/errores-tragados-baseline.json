@@ -1,7 +1,4 @@
 {
-  "app/(tabs)/caja.web.tsx": {
-    "handler-async-sin-catch": 1
-  },
   "app/(tabs)/clientes.tsx": {
     "fuego-y-olvido": 1
   },
@@ -16,10 +13,6 @@
     "supabase-sin-comprobar": 7
   },
   "app/(tabs)/equipo.tsx": {
-    "supabase-sin-comprobar": 1
-  },
-  "app/(tabs)/equipo.web.tsx": {
-    "handler-async-sin-catch": 1,
     "supabase-sin-comprobar": 1
   },
   "app/(tabs)/lista-espera.web.tsx": {

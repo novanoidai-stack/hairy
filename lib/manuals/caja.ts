@@ -3,36 +3,36 @@ import type { ManualContent } from './types';
 export const manualCaja: ManualContent = {
   pageKey: 'caja',
   tituloPagina: 'Caja',
-  avisoTexto: 'En Cobros cobras citas y controlas el arqueo. En Gastos apuntas y consultas los costes del salón.',
+  avisoTexto: 'En Hoy cobras y controlas el cajón. En Gastos apuntas los costes del salón. En Cierres ves cada arqueo.',
   secciones: [
     {
       titulo: 'Cobrar una cita',
-      texto: 'Marca una o varias citas de la lista con la casilla de selección y pulsa "Cobrar". El importe ya descuenta cualquier señal pagada por adelantado. Cobrar desde Caja está reservado al propietario y a dirección.',
+      texto: 'Pulsa la clienta en "Por cobrar", elige el método y pulsa el botón de cobrar: el importe ya descuenta la señal pagada por adelantado. Lo de otros días está en una línea, "De días anteriores", donde puedes elegir varias. Cobrar desde Caja está reservado al propietario y a dirección.',
       captura: '/manuals/caja/cobrar.png',
     },
     {
       titulo: 'Cobros que no vienen de una cita',
-      texto: 'Arriba a la derecha: "Cobro rápido" (un cliente sin reserva), "Vender producto", "Vender bono" y "Vender tarjeta regalo".',
+      texto: 'Arriba a la derecha: "Nueva venta" (una clienta sin reserva, un producto o lo que sea), "Vender bono" y "Tarjeta regalo".',
       captura: '/manuals/caja/cobro-rapido.png',
       highlight: { top: '10%', left: '74%', width: '25%', height: '6%' },
     },
     {
       titulo: 'Arqueo del día',
-      texto: 'Las tarjetas resumen ("Cobrado hoy", "Efectivo", "Datáfono", "Propinas" e "IVA estim.") muestran lo cobrado hoy en tiempo real. Solo las ve el propietario o dirección del salón.',
+      texto: 'Arriba ves lo cobrado hoy y por dónde ha entrado. Con la caja abierta, la línea del cajón dice lo que debería haber: cambio, más lo cobrado en efectivo, menos lo gastado de ahí. Al cerrar cuentas el dinero, y el resultado queda en Cierres.',
       captura: '/manuals/caja/arqueo.png',
       highlight: { top: '21%', left: '36%', width: '47%', height: '13%' },
     },
     {
       titulo: 'Presupuestos y cobros online',
-      texto: 'Los presupuestos aceptados aparecen aquí como pendientes, con su propio botón "Cobrar". En "Cobros online de hoy" ves lo pagado por enlace o señal, con la opción de "Reembolsar" si hace falta.',
+      texto: 'Los presupuestos aceptados salen en "Por cobrar". Pulsa cualquier cobro de "Cobrado hoy" para ver lo que se cobró y anularlo o, si se pagó por enlace, reembolsarlo.',
     },
     {
       titulo: 'Gastos del salón',
-      texto: 'La pestaña "Gastos" es el lugar para registrar alquiler, compras y otros costes. Puedes consultar meses anteriores y añadir un gasto fijo o variable. Informes utiliza esos mismos datos para calcular el resultado del periodo, sin un segundo formulario de edición.',
+      texto: 'La pestaña "Gastos" es el lugar para apuntar alquiler, compras y otros costes. Los que marcas como fijos se te proponen el mes siguiente. Lo pagado en efectivo se resta del cajón en el arqueo, y Números usa estos datos para decirte cuánto has ganado.',
     },
     {
       titulo: 'Registros descargables',
-      texto: 'El botón "Cobros (CSV)", en el bloque "Exportar registros del día", descarga los cobros completados hoy, listo para llevar a gestoría. Los fichajes del equipo se descargan desde "Mi jornada".',
+      texto: '"Descargar", junto a "Cobrado hoy", baja los cobros del día, listos para gestoría. La caja día a día y los tickets están en Números, en Registros.',
     },
   ],
 };

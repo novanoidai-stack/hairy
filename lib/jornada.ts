@@ -46,6 +46,14 @@ function desempaquetar<T>(data: any, error: any, vacio: T): T {
   return (data as T) ?? vacio;
 }
 
+// Quien ficha en un sitio (el aviso de entrada, Mi jornada) tiene que verse en el otro sin recargar.
+const oyentesFichaje = new Set<() => void>();
+
+export function suscribirFichaje(oyente: () => void): () => void {
+  oyentesFichaje.add(oyente);
+  return () => { oyentesFichaje.delete(oyente); };
+}
+
 export async function fichar(
   tipo: TipoMarca,
   opts: { modalidad?: Modalidad; profesionalId?: string | null; nota?: string; origen?: string } = {}
@@ -62,6 +70,7 @@ export async function fichar(
     reportarError(error, { origen: 'app', tipo: 'operativo' });
     throw error;
   }
+  if ((data as { ok?: boolean } | null)?.ok) oyentesFichaje.forEach((oyente) => oyente());
   return data as any;
 }
 

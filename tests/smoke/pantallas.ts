@@ -49,7 +49,7 @@ export const PANTALLAS: Pantalla[] = [
   { nombre: 'campanas', ruta: '/app/campanas', ancla: /campañ|campan/i, tipo: 'software' },
 
   // --- Gestion ---
-  { nombre: 'caja', ruta: '/app/caja', ancla: /Vender producto|Cobro rápido/i, tipo: 'software' },
+  { nombre: 'caja', ruta: '/app/caja', ancla: /Nueva venta|Cobrado hoy/i, tipo: 'software' },
   { nombre: 'presupuestos', ruta: '/app/presupuestos', ancla: /presupuesto/i, tipo: 'software' },
   { nombre: 'equipo', ruta: '/app/equipo', ancla: /profesionales|Añadir profesional/i, tipo: 'software' },
   { nombre: 'inventario', ruta: '/app/inventario', ancla: /inventario|producto|stock/i, tipo: 'software', lenta: true },
