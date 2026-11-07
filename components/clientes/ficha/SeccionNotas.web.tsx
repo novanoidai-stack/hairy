@@ -1,5 +1,5 @@
 // Notas que ve todo el equipo y notas internas, que solo ve la direccion del salon.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { guardarCliente } from '@/lib/datos/cartera';
@@ -13,6 +13,15 @@ export function SeccionNotas({ negocioId, clienteId, notas, plantillas, verInter
   const [estado, setEstado] = useState('');
   const avisar = useTostada();
   useEffect(() => { setTexto(notas); }, [clienteId, notas]);
+
+  // La nota crece con lo escrito: una linea cortada a la mitad es justo lo que se deja de leer.
+  const caja = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const t = caja.current;
+    if (!t) return;
+    t.style.height = 'auto';
+    if (t.scrollHeight) t.style.height = `${Math.min(t.scrollHeight + 2, 360)}px`;
+  }, [texto]);
 
   async function guardar(valor: string) {
     if (valor.trim() === notas.trim()) return;
@@ -67,6 +76,7 @@ export function SeccionNotas({ negocioId, clienteId, notas, plantillas, verInter
       ) : null}
     >
       <textarea
+        ref={caja}
         className="mc-entrada"
         style={{ marginTop: 12 }}
         rows={4}

@@ -134,6 +134,7 @@ function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () 
 
   const whatsapp = enlaceWhatsapp(conv.contacto_telefono, respuesta);
   const tieneCorreo = !!conv.contacto_email || !!conv.cliente_id;
+  const contacto = [origenTexto(conv), telefonoLegible(conv.contacto_telefono), conv.contacto_email, tema].filter(Boolean) as string[];
 
   return (
     <div className="mc-conversacion">
@@ -141,9 +142,9 @@ function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () 
         <div style={{ minWidth: 0 }}>
           {onVolver ? <button type="button" className="mc-volver" onClick={onVolver}><Icono nombre="atras" /> Mensajes</button> : null}
           <h2>{conv.contacto_nombre || 'Sin nombre'}</h2>
-          <p>{[origenTexto(conv), telefonoLegible(conv.contacto_telefono), conv.contacto_email, tema].filter(Boolean).join(' · ') || 'Sin datos de contacto'}</p>
+          <p>{contacto.length ? contacto.map((t, i) => <span key={t} className="mc-trozo">{t}{i < contacto.length - 1 ? ' · ' : ''}</span>) : 'Sin datos de contacto'}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+        <div className="mc-conversacion-acciones">
           {conv.cliente_id ? <Boton tipo="texto" pequeno onClick={() => router.push(`/(tabs)/clientes?clienteId=${conv.cliente_id}` as never)}>Ver ficha</Boton> : null}
           <Boton pequeno onClick={() => void cambiarEstado()}>{conv.estado === 'abierta' ? 'Resolver' : 'Reabrir'}</Boton>
         </div>
@@ -201,6 +202,11 @@ function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () 
 
 type Vista = 'abiertas' | 'todas' | 'ausencias';
 
+// Si una clienta vuelve a escribir en una conversacion resuelta, la BD le quita el leido pero no la
+// reabre. Mirando solo el estado, ese mensaje no saldria en la vista por defecto aunque el numero
+// de arriba lo contara.
+const pendiente = (c: Conversacion) => c.estado === 'abierta' || !c.leido_at;
+
 function Pantalla() {
   const { isMobile } = useResponsive();
   const params = useLocalSearchParams<{ seccion?: string; conversacion?: string }>();
@@ -236,10 +242,12 @@ function Pantalla() {
   useFocusEffect(useCallback(() => { void cargar(); }, [cargar]));
 
   const sinLeer = conversaciones.filter((c) => !c.leido_at).length;
+  const pendientes = conversaciones.filter(pendiente).length;
   const lista = useMemo(() => {
-    const base = vista === 'abiertas' ? conversaciones.filter((c) => c.estado === 'abierta') : conversaciones;
+    // La que se esta leyendo se queda en la lista aunque al abrirla deje de estar pendiente.
+    const base = vista === 'abiertas' ? conversaciones.filter((c) => pendiente(c) || c.id === abierta) : conversaciones;
     return buscar(base, q, (c) => indexar({ nombre: c.contacto_nombre, telefono: c.contacto_telefono, email: c.contacto_email }));
-  }, [conversaciones, vista, q]);
+  }, [conversaciones, vista, q, abierta]);
   const conv = conversaciones.find((c) => c.id === abierta) ?? null;
 
   const abrir = (c: Conversacion) => {
@@ -273,7 +281,7 @@ function Pantalla() {
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, teléfono o correo" aria-label="Buscar mensajes" />
             </label>
             <div className="mc-filtros" data-demo="bandeja-filtros" role="group" aria-label="Filtrar mensajes" style={{ width: 'fit-content', maxWidth: '100%' }}>
-              <button type="button" className="mc-filtro" aria-pressed={vista === 'abiertas'} onClick={() => setVista('abiertas')}>Abiertas <span>{conversaciones.filter((c) => c.estado === 'abierta').length}</span></button>
+              <button type="button" className="mc-filtro" aria-pressed={vista === 'abiertas'} onClick={() => setVista('abiertas')}>Abiertas <span>{pendientes}</span></button>
               <button type="button" className="mc-filtro" aria-pressed={vista === 'todas'} onClick={() => setVista('todas')}>Todas <span>{conversaciones.length}</span></button>
               <button type="button" className="mc-filtro" aria-pressed={vista === 'ausencias'} onClick={() => { setVista('ausencias'); setAbierta(null); }}>Ausencias del equipo <span>{ausencias.length}</span></button>
             </div>

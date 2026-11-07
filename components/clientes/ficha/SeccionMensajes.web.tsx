@@ -31,6 +31,9 @@ export function SeccionMensajes({ negocioId, clienteId, telefono, puedeVerEnvios
       l.push({ id: `c-${c.id}`, fecha: c.ultimo_mensaje_at, titulo: c.origen === 'presupuesto' ? `Presupuesto${c.presupuestos?.numero ? ` P-${c.presupuestos.numero}` : ''}` : 'Conversación', detalle: c.estado === 'resuelta' ? 'Resuelta' : 'Abierta', ruta: `/(tabs)/bandeja?conversacion=${c.id}` });
     }
     for (const m of envios.data?.items ?? []) {
+      // Un aviso que no llego de una cita ya borrada no deja nada por hacer y en la ficha solo tapa
+      // lo que importa. Sigue en Campanas, en lo que ha salido del salon.
+      if (m.estado === 'fallido' && !m.cita_inicio && m.tipo !== 'campana' && m.tipo !== 'lista_espera') continue;
       l.push({ id: m.id, fecha: m.fecha, titulo: resumenMensaje(m), detalle: ESTADO_MENSAJE_META[m.estado].label });
     }
     for (const c of contactos) {

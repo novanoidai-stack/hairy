@@ -15,7 +15,7 @@ export const manualBandeja: ManualContent = {
     },
     {
       titulo: 'Resolver',
-      texto: 'Cuando ya no haya nada que hacer, pulsa «Resolver» y saldrá de «Abiertas». El mismo botón pasa a ser «Reabrir».',
+      texto: 'Cuando ya no haya nada que hacer, pulsa «Resolver» y saldrá de «Abiertas». El mismo botón pasa a ser «Reabrir». Si la clienta vuelve a escribir, reaparece en «Abiertas» sin que hagas nada.',
     },
     {
       titulo: 'Ausencias del equipo',
