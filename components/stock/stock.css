@@ -1,0 +1,45 @@
+/* Lo propio de Stock. Lo comun esta en components/numeros/numeros.css. */
+.s-bloque { margin-top: 44px; }
+.s-fila { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--m-linea); }
+.s-abrir {
+  flex: 1; min-width: 0; min-height: 52px; padding: 11px 2px; display: flex; align-items: center; gap: 14px;
+  background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background .15s var(--m-curva);
+}
+.s-abrir:hover { background: var(--m-superficie); }
+.s-pasos { display: inline-flex; gap: 4px; flex-shrink: 0; visibility: hidden; }
+.s-fila:hover .s-pasos, .s-fila:focus-within .s-pasos { visibility: visible; }
+.s-paso {
+  width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--m-superficie);
+  color: var(--m-tinta); font: inherit; font-size: 17px; cursor: pointer; transition: background .15s var(--m-curva);
+}
+.s-paso:hover:not(:disabled) { background: #ececf0; }
+.s-paso:disabled { opacity: .4; cursor: default; }
+.s-paso.grande { width: 44px; height: 44px; border-radius: 12px; font-size: 21px; }
+
+.s-barra { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.s-barra .n-buscador { flex: 1; min-width: 0; }
+.s-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; margin-bottom: 4px; }
+.s-acciones { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; }
+.s-pie-lista { margin-top: 12px; }
+.s-linea-pedido { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 2px; border-bottom: 1px solid var(--m-linea); }
+.s-linea-pedido:last-child { border-bottom: 0; }
+.s-coste { flex-shrink: 0; width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+.s-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 48px; margin-top: 24px; }
+.s-dos h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--m-tinta); }
+.s-sin-coste { margin: 14px 0 0; color: var(--m-tinta-2); font-size: 13px; }
+
+.s-stock { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 0 16px; }
+.s-stock-cifra { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.022em; font-variant-numeric: tabular-nums; }
+.s-stock-pasos { display: inline-flex; gap: 8px; flex-shrink: 0; }
+.s-movimiento { font-variant-numeric: tabular-nums; }
+
+@media (hover: none) { .s-pasos { display: none; } }
+@media (max-width: 767px) {
+  .s-bloque { margin-top: 36px; }
+  .s-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .s-dos { grid-template-columns: minmax(0, 1fr); }
+  .s-coste { width: 64px; }
+  .s-linea-pedido { flex-wrap: wrap; }
+  .s-linea-pedido .n-fila-principal { flex-basis: 100%; }
+  .s-linea-pedido .s-coste { margin-left: auto; }
+}

@@ -1,0 +1,36 @@
+/* Lo propio de Presupuestos. Lo comun esta en components/numeros/numeros.css. */
+.p-fila { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--m-linea); }
+.p-abrir {
+  flex: 1; min-width: 0; min-height: 56px; padding: 10px 2px; display: flex; align-items: center; gap: 14px;
+  background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background .15s var(--m-curva);
+}
+.p-abrir:hover { background: var(--m-superficie); }
+.p-grupo { margin: 28px 0 6px; font-size: 15px; font-weight: 600; color: var(--m-tinta); display: flex; justify-content: space-between; gap: 12px; }
+.p-grupo small { font-size: 13px; font-weight: 400; color: var(--m-tinta-2); }
+.p-grupo:first-child { margin-top: 8px; }
+.p-barra { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 32px 0 4px; }
+.p-barra .n-buscador { flex: 1; min-width: 200px; }
+.p-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.p-total strong { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.022em; font-variant-numeric: tabular-nums; }
+.p-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.p-pie { display: flex; flex-wrap: wrap; gap: 8px; }
+.p-pie .n-btn { flex: 1 1 auto; }
+.p-linea { padding: 10px 0; border-bottom: 1px solid var(--m-linea); }
+.p-linea-fila { display: flex; align-items: center; gap: 8px; }
+.p-linea-fila + .p-linea-fila { margin-top: 8px; }
+.p-linea .n-entrada { flex: 1; min-width: 0; }
+.p-linea .importe { flex: 0 0 96px; }
+.p-quitar { flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--m-tinta-2); cursor: pointer; }
+.p-quitar:hover { background: var(--m-superficie); color: var(--m-tinta); }
+.p-resultados { margin: 4px 0 10px; max-height: 260px; overflow-y: auto; }
+.p-etiqueta { margin: 18px 0 6px; font-size: 15px; font-weight: 600; color: var(--m-tinta); }
+.p-etiqueta:first-child { margin-top: 0; }
+.p-mensaje { padding: 8px 0; border-bottom: 1px solid var(--m-linea); font-size: 15px; }
+.p-mensaje small { display: block; font-size: 13px; color: var(--m-tinta-2); }
+.p-frase { display: flex; gap: 8px; margin-bottom: 8px; }
+.p-frase .n-entrada { flex: 1; min-width: 0; }
+
+@media (max-width: 767px) {
+  .p-fila .n-btn { display: none; }
+  .p-barra { margin-top: 24px; }
+}

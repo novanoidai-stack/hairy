@@ -1,0 +1,46 @@
+/* Aviso y bloqueo de fichaje. Lo comun viene del kit de numeros; aqui solo lo que flota por encima
+   de cualquier pantalla. El aviso va abajo: arriba tapaba la barra y, en movil, el titulo. */
+.j-gate, .j-gate * { box-sizing: border-box; }
+.j-gate { font-family: var(--n-letra); font-size: 15px; line-height: 1.45; letter-spacing: -.011em; color: var(--m-tinta); -webkit-font-smoothing: antialiased; }
+.j-gate .n-segmento button { height: 40px; }
+
+.j-gate-aviso {
+  position: fixed; z-index: 900; left: 50%; bottom: 24px; transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 24px); padding: 12px 52px 12px 18px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-radius: 18px;
+  background: var(--m-fondo); box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea);
+  animation: j-gate-sube .24s var(--m-curva) both;
+}
+.j-gate-texto { min-width: 0; }
+.j-gate-texto strong { display: block; font-weight: 600; }
+.j-gate-texto small { display: block; margin-top: 1px; font-size: 13px; color: var(--m-tinta-2); }
+.j-gate-acciones { display: flex; align-items: center; gap: 8px; }
+.j-gate-cerrar {
+  position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--m-tinta-2); cursor: pointer;
+}
+.j-gate-cerrar:hover { color: var(--m-tinta); }
+.j-gate-error { width: 100%; margin: 0; }
+
+.j-gate-velo { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); animation: n-aparece .24s var(--m-curva) both; }
+.j-gate-tarjeta { width: 100%; max-width: 420px; padding: 28px; border-radius: 18px; background: var(--m-fondo); box-shadow: var(--m-flota); animation: n-entra-centro .24s var(--m-curva) both; }
+.j-gate-tarjeta h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -.018em; }
+.j-gate-tarjeta p { margin: 0 0 20px; color: var(--m-tinta-2); }
+.j-gate-tarjeta p.n-error-texto { margin: 12px 0 0; }
+.j-gate-modalidad { display: flex; justify-content: center; margin-bottom: 12px; }
+.j-gate-consultar { display: block; margin: 16px auto 0; min-height: 44px; font-size: 13px; text-align: center; }
+
+@keyframes j-gate-sube { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+@media (max-width: 767px) {
+  /* Por encima de la barra de destinos, que en movil va abajo. */
+  .j-gate-aviso { bottom: calc(76px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); padding: 12px 14px; }
+  .j-gate-texto { padding-right: 36px; }
+  .j-gate-acciones { width: 100%; }
+  .j-gate-acciones .n-btn { flex: 1; min-width: 0; padding: 0 10px; }
+  .j-gate-tarjeta { padding: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .j-gate-aviso, .j-gate-velo, .j-gate-tarjeta { animation: none; }
+}
