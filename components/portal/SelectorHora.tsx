@@ -1,9 +1,8 @@
-/** @jsxImportSource preact */
 // Dia y hora en una sola pantalla: una tira de dias y las horas debajo. Lo usan la reserva, el
 // cambio de cita y la reserva de grupo. Que dia y que hora son validos lo dice el servidor: aqui
 // no se aplica ninguna regla de antelacion ni de horario.
 
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAjustes } from './base';
 import { Boton, Icono, MensajeError } from './ui';
 import { agruparPorFranja, horasCercanas, horasUnicas, mismoHueco, type Hueco } from '@/lib/portal/huecos';
@@ -85,62 +84,62 @@ export function SelectorHora({ dias, horasDe, diaInicial, elegido, perdido, avis
     const express = !!h.en_reposo;
     const titulo = express ? (h.reposo_disponible_min ? t('express_titulo_min', { min: h.reposo_disponible_min }) : t('express_titulo')) : undefined;
     return (
-      <button key={clave} type="button" class={express ? 'hora hora-express' : 'hora'} title={titulo} aria-pressed={mismoHueco(h, elegido) || h.slot === elegido?.slot} onClick={() => alElegir(h, dia)}>
+      <button key={clave} type="button" className={express ? 'hora hora-express' : 'hora'} title={titulo} aria-pressed={mismoHueco(h, elegido) || h.slot === elegido?.slot} onClick={() => alElegir(h, dia)}>
         <span>{fmtHora(h.slot, loc, zona)}</span>
-        {express ? <span class="hora-etiqueta">{t('express')}</span> : null}
+        {express ? <span className="hora-etiqueta">{t('express')}</span> : null}
       </button>
     );
   };
 
   return (
-    <div class="selector-hora" data-demo="portal-hora">
+    <div className="selector-hora" data-demo="portal-hora">
       {perdido && avisoPerdido ? <MensajeError>{avisoPerdido}</MensajeError> : null}
       {yaNoCabe ? <MensajeError>{t('hora_no_cabe')}</MensajeError> : null}
 
-      <p class="mes">{mayusculaInicial(fmtDiaClave(dia, loc, { month: 'long', year: 'numeric' }))}</p>
-      <div class="tira-marco">
-        <button type="button" class="tira-flecha" aria-label={t('dias_anteriores')} onClick={() => mover(-1)}><Icono nombre="izquierda" /></button>
-        <div class="tira" ref={tira}>
+      <p className="mes">{mayusculaInicial(fmtDiaClave(dia, loc, { month: 'long', year: 'numeric' }))}</p>
+      <div className="tira-marco">
+        <button type="button" className="tira-flecha" aria-label={t('dias_anteriores')} onClick={() => mover(-1)}><Icono nombre="izquierda" /></button>
+        <div className="tira" ref={tira}>
           {diasDeLaTira(dias, hoy).map((d) => {
             const libre = dentro.has(d);
             return (
-              <button key={d} type="button" class="dia" aria-pressed={d === dia} disabled={!libre} onClick={() => cambiarDia(d)}>
-                <span class="dia-semana">{etiquetaDia(d, hoy, t, loc)}</span>
-                <span class="dia-numero">{Number(d.slice(8))}</span>
+              <button key={d} type="button" className="dia" aria-pressed={d === dia} disabled={!libre} onClick={() => cambiarDia(d)}>
+                <span className="dia-semana">{etiquetaDia(d, hoy, t, loc)}</span>
+                <span className="dia-numero">{Number(d.slice(8))}</span>
               </button>
             );
           })}
         </div>
-        <button type="button" class="tira-flecha" aria-label={t('dias_siguientes')} onClick={() => mover(1)}><Icono nombre="derecha" /></button>
+        <button type="button" className="tira-flecha" aria-label={t('dias_siguientes')} onClick={() => mover(1)}><Icono nombre="derecha" /></button>
       </div>
 
       {fallo ? (
-        <div class="sin-horas">
+        <div className="sin-horas">
           <p>{t('fallo_horas')}</p>
           <Boton variante="secundario" onClick={() => setIntento((n) => n + 1)}>{t('reintentar')}</Boton>
         </div>
       ) : horas === null ? (
-        <div class="horas" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} class="esq esq-hora" />)}</div>
+        <div className="horas" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} className="esq esq-hora" />)}</div>
       ) : horas.length === 0 ? (
-        <div class="sin-horas">
+        <div className="sin-horas">
           <p>{t('sin_horas_dia')}</p>
           {siguiente ? <Boton variante="secundario" onClick={() => cambiarDia(siguiente)}>{t('ver_dia', { dia: fmtDiaClave(siguiente, loc, { weekday: 'long', day: 'numeric' }) })}</Boton> : null}
         </div>
       ) : (
         <>
           {cercanas.length > 0 ? (
-            <div class="franja">
+            <div className="franja">
               <h3>{t('hora_cercana')}</h3>
-              <div class="horas">{cercanas.map((h) => botonHora(h, `c${h.slot}`))}</div>
+              <div className="horas">{cercanas.map((h) => botonHora(h, `c${h.slot}`))}</div>
             </div>
           ) : null}
           {agruparPorFranja(horas, zona).map((g) => (
-            <div class="franja" key={g.franja}>
+            <div className="franja" key={g.franja}>
               <h3>{t(g.franja === 'manana' ? 'franja_manana' : g.franja === 'tarde' ? 'franja_tarde' : 'franja_noche')}</h3>
-              <div class="horas">{g.horas.map((h) => botonHora(h, h.slot))}</div>
+              <div className="horas">{g.horas.map((h) => botonHora(h, h.slot))}</div>
             </div>
           ))}
-          {hayExpress ? <p class="nota leyenda"><i class="muestra-express" aria-hidden="true" />{t('express_leyenda')}</p> : null}
+          {hayExpress ? <p className="nota leyenda"><i className="muestra-express" aria-hidden="true" />{t('express_leyenda')}</p> : null}
         </>
       )}
     </div>

@@ -1,12 +1,11 @@
-/** @jsxImportSource preact */
 // Lo comun a todas las paginas publicas: idioma, zona, la marca del salon y el arranque.
 //
-// Estas paginas NO son la app: van con Preact y su propio bundle (scripts/build-portal.mjs), sin
-// React Native ni supabase-js. En Preact sin compat, `onChange` en un texto salta al perder el
-// foco: para escribir se usa `onInput`.
+// Estas paginas NO son la app: tienen su propio bundle (scripts/build-portal.mjs), sin React Native
+// ni supabase-js. Se escriben en React normal; al compilar, `react` se sustituye por preact/compat,
+// que pesa 40 veces menos. Para el compilador de tipos y para quien las lee son React y punto.
 
-import { createContext, render, type VNode } from 'preact';
-import { useContext } from 'preact/hooks';
+import { createContext, useContext, type ReactElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { localeOf, makeT, normLang, type TFn } from '@/lib/portalI18n';
 import { coloresDeAcento } from '@/lib/portal/acento';
 import { ZONA_POR_DEFECTO } from '@/lib/portal/tiempo';
@@ -70,12 +69,12 @@ function metricasVercel(): void {
   }
 }
 
-export function arrancar(Pagina: () => VNode): void {
+export function arrancar(Pagina: () => ReactElement): void {
   vigilarErrores();
   const raiz = document.getElementById('portal');
   if (!raiz) return;
   raiz.textContent = '';
   raiz.removeAttribute('aria-busy');
-  render(<Pagina />, raiz);
+  createRoot(raiz).render(<Pagina />);
   metricasVercel();
 }

@@ -1,8 +1,7 @@
-/** @jsxImportSource preact */
 // /app/presupuesto/<token>: ver, aceptar, pedir un cambio o escribir al salon. El generador de PDF
 // pesa mucho y casi nadie lo pulsa: solo se descarga al pedirlo.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
 import { Area, Boton, BotonEnlace, Cargando, Dato, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import {
@@ -110,41 +109,41 @@ function Pagina() {
     const placeholders: Record<TipoMensaje, string> = { rechazo: t('pr_ph_rechazo'), cambio: t('pr_ph_cambio'), mensaje: t('pr_ph_mensaje') };
     cuerpo = (
       <>
-        <p class="nota">{t('pr_numero', { n: datos.numero ?? '' })}{datos.created_at ? ` · ${fecha(datos.created_at)}` : ''}</p>
-        <h1 class="titular" tabIndex={-1}>{datos.titulo || (datos.contacto_nombre ? t('pr_para', { nombre: datos.contacto_nombre }) : t('pr_total'))}</h1>
-        {datos.titulo && datos.contacto_nombre ? <p class="entradilla">{t('pr_para', { nombre: datos.contacto_nombre })}</p> : null}
-        <div class="cita">
+        <p className="nota">{t('pr_numero', { n: datos.numero ?? '' })}{datos.created_at ? ` · ${fecha(datos.created_at)}` : ''}</p>
+        <h1 className="titular" tabIndex={-1}>{datos.titulo || (datos.contacto_nombre ? t('pr_para', { nombre: datos.contacto_nombre }) : t('pr_total'))}</h1>
+        {datos.titulo && datos.contacto_nombre ? <p className="entradilla">{t('pr_para', { nombre: datos.contacto_nombre })}</p> : null}
+        <div className="cita">
           {datos.lineas.map((l, i) => (
             <Dato key={i} etiqueta={l.cantidad > 1 ? `${l.nombre} ×${l.cantidad}` : l.nombre}>{fmtCentimos((l.precio_cents || 0) * Math.max(1, l.cantidad || 1), loc)}</Dato>
           ))}
           <Dato etiqueta={t('pr_total')} fuerte>{fmtCentimos(datos.total_cents, loc)}</Dato>
         </div>
-        {datos.notas ? <p class="nota mensaje-libre">{datos.notas}</p> : null}
-        {datos.valido_hasta ? <p class="nota">{t('pr_valido', { fecha: fecha(datos.valido_hasta) })}</p> : null}
+        {datos.notas ? <p className="nota mensaje-libre">{datos.notas}</p> : null}
+        {datos.valido_hasta ? <p className="nota">{t('pr_valido', { fecha: fecha(datos.valido_hasta) })}</p> : null}
 
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-        <div class="acciones">
-          {datos.cobrado ? <p class="aviso">{t('pr_cobrado')}</p>
+        <div className="acciones">
+          {datos.cobrado ? <p className="aviso">{t('pr_cobrado')}</p>
             : aceptado ? (
               <>
-                <p class="aviso">{t('pr_aceptado')}</p>
+                <p className="aviso">{t('pr_aceptado')}</p>
                 {datos.salon.slug ? <BotonEnlace variante="principal" href={`/app/r/${datos.salon.slug}`}>{t('pr_pedir_cita')}</BotonEnlace> : null}
               </>
-            ) : datos.caducado ? <p class="aviso">{t('pr_caducado')}</p>
-            : rechazado ? <p class="aviso">{t('pr_rechazado')}</p>
+            ) : datos.caducado ? <p className="aviso">{t('pr_caducado')}</p>
+            : rechazado ? <p className="aviso">{t('pr_rechazado')}</p>
             : datos.aceptable ? <Boton cargando={aceptando} onClick={aceptar}>{aceptando ? t('pr_aceptando') : t('pr_aceptar')}</Boton> : null}
           <Boton variante="secundario" cargando={generando} onClick={descargar}>{generando ? t('pr_pdf_generando') : t('pr_pdf')}</Boton>
         </div>
 
         {!datos.cobrado && !datos.caducado ? (
-          <div class="conversacion">
+          <div className="conversacion">
             <h2>{t('pr_conversacion')}</h2>
-            {mensajes.length === 0 ? <p class="nota">{t('pr_dudas')}</p> : (
-              <div class="mensajes">
+            {mensajes.length === 0 ? <p className="nota">{t('pr_dudas')}</p> : (
+              <div className="mensajes">
                 {mensajes.map((m, i) => (
                   <>
-                    {m.autor === 'cliente' && m.tipo !== 'mensaje' ? <span key={`t${i}`} class="mensaje-tipo">{m.tipo === 'rechazo' ? t('pr_tipo_rechazo') : t('pr_tipo_cambio')}</span> : null}
-                    <div key={i} class={m.autor === 'cliente' ? 'mensaje mensaje-cliente' : 'mensaje mensaje-salon'}>{m.cuerpo}</div>
+                    {m.autor === 'cliente' && m.tipo !== 'mensaje' ? <span key={`t${i}`} className="mensaje-tipo">{m.tipo === 'rechazo' ? t('pr_tipo_rechazo') : t('pr_tipo_cambio')}</span> : null}
+                    <div key={i} className={m.autor === 'cliente' ? 'mensaje mensaje-cliente' : 'mensaje mensaje-salon'}>{m.cuerpo}</div>
                   </>
                 ))}
               </div>
@@ -152,13 +151,13 @@ function Pagina() {
             {modo ? (
               <>
                 <Area etiqueta={placeholders[modo]} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} />
-                <div class="fila-botones">
+                <div className="fila-botones">
                   <Boton cargando={enviando} onClick={enviar}>{enviando ? t('pr_enviando') : modo === 'rechazo' ? t('pr_confirmar_rechazo') : t('pr_enviar')}</Boton>
                   <Boton variante="secundario" disabled={enviando} onClick={() => { setModo(null); setTexto(''); setFallo(''); }}>{t('cancelar')}</Boton>
                 </div>
               </>
             ) : (
-              <div class="fila-botones">
+              <div className="fila-botones">
                 {datos.aceptable && !rechazado ? <Boton variante="secundario" onClick={() => setModo('rechazo')}>{t('pr_rechazar')}</Boton> : null}
                 <Boton variante="secundario" onClick={() => setModo('cambio')}>{t('pr_pedir_cambio')}</Boton>
                 <Boton variante="secundario" onClick={() => setModo('mensaje')}>{t('pr_mensaje')}</Boton>
@@ -166,7 +165,7 @@ function Pagina() {
             )}
           </div>
         ) : null}
-        <p class="nota">{t('pr_pie')}</p>
+        <p className="nota">{t('pr_pie')}</p>
       </>
     );
   }

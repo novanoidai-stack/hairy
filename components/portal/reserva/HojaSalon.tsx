@@ -1,4 +1,3 @@
-/** @jsxImportSource preact */
 // Todo lo que no es reservar: donde esta el salon, como llamarle y que dicen de el. Va en una hoja
 // para no competir con la pregunta, que es a lo que ha venido la clienta.
 
@@ -28,16 +27,16 @@ function Opinion({ r }: { r: ResenaItem }) {
   const { t, loc } = useAjustes();
   const meta = [r.servicio, hace(r.fecha, t, loc), r.verificada ? t('verificada') : null].filter(Boolean).join(' · ');
   return (
-    <div class="opinion">
-      <div class="opinion-cabeza">
-        <span class="opinion-autor">{r.autor || t('anonimo')}</span>
-        <span class="opinion-estrellas" role="img" aria-label={t('rs_estrellas', { n: r.puntuacion })}>
-          {[1, 2, 3, 4, 5].map((n) => <span key={n} class={n <= Math.round(r.puntuacion) ? '' : 'apagada'}><Estrella tam={13} /></span>)}
+    <div className="opinion">
+      <div className="opinion-cabeza">
+        <span className="opinion-autor">{r.autor || t('anonimo')}</span>
+        <span className="opinion-estrellas" role="img" aria-label={t('rs_estrellas', { n: r.puntuacion })}>
+          {[1, 2, 3, 4, 5].map((n) => <span key={n} className={n <= Math.round(r.puntuacion) ? '' : 'apagada'}><Estrella tam={13} /></span>)}
         </span>
       </div>
-      <p class="opinion-meta">{meta}</p>
-      {r.profesional ? <p class="opinion-meta">{t('atendido_por', { pro: r.profesional })}</p> : null}
-      {r.comentario ? <p class="opinion-texto">{r.comentario}</p> : null}
+      <p className="opinion-meta">{meta}</p>
+      {r.profesional ? <p className="opinion-meta">{t('atendido_por', { pro: r.profesional })}</p> : null}
+      {r.comentario ? <p className="opinion-texto">{r.comentario}</p> : null}
     </div>
   );
 }
@@ -56,30 +55,30 @@ export function HojaSalon({ abierta, alCerrar, info, resenas, slug, conResenas }
   return (
     <Hoja abierta={abierta} alCerrar={alCerrar} titulo={n.nombre || t('salon_generico')}>
       {n.direccion ? (
-        <div class="linea-info">
+        <div className="linea-info">
           <span>{[n.direccion, n.ciudad].filter(Boolean).join(', ')}</span>
           <Enlace href={enlaceMapa(n.direccion, n.ciudad)}>{t('como_llegar')}</Enlace>
         </div>
       ) : null}
-      {telefono ? <div class="linea-info"><span>{n.telefono}</span><a href={`tel:${telefono}`}>{t('llamar')}</a></div> : null}
-      {n.web ? <div class="linea-info"><span>{n.web.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</span><Enlace href={/^https?:/i.test(n.web) ? n.web : `https://${n.web}`}>{t('abrir_web')}</Enlace></div> : null}
-      <div class="linea-info"><span>{t('contactar')}</span><a href={`/app/contacto/${encodeURIComponent(slug)}`}>{t('escribir')}</a></div>
+      {telefono ? <div className="linea-info"><span>{n.telefono}</span><a href={`tel:${telefono}`}>{t('llamar')}</a></div> : null}
+      {n.web ? <div className="linea-info"><span>{n.web.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}</span><Enlace href={/^https?:/i.test(n.web) ? n.web : `https://${n.web}`}>{t('abrir_web')}</Enlace></div> : null}
+      <div className="linea-info"><span>{t('contactar')}</span><a href={`/app/contacto/${encodeURIComponent(slug)}`}>{t('escribir')}</a></div>
 
       {resenas && resenas.total > 0 ? (
-        <div class="hoja-bloque">
+        <div className="hoja-bloque">
           <h3>{t('opiniones')}</h3>
-          <div class="nota-media">
+          <div className="nota-media">
             <b>{String(resenas.media).replace('.', loc.startsWith('es') ? ',' : '.')}</b>
-            <div class="barras" aria-hidden="true">
+            <div className="barras" aria-hidden="true">
               {barrasDistribucion(resenas.distribucion, resenas.total).map((b) => (
-                <div class="barra-nota" key={b.star}><span>{b.star}</span><i><span style={{ width: `${b.pct}%` }} /></i></div>
+                <div className="barra-nota" key={b.star}><span>{b.star}</span><i><span style={{ width: `${b.pct}%` }} /></i></div>
               ))}
             </div>
           </div>
           {resenas.ultimas.map((r, i) => <Opinion key={i} r={r} />)}
         </div>
       ) : null}
-      {conResenas ? <div class="acciones"><BotonEnlace href={`/app/resena/${encodeURIComponent(slug)}`}>{t('escribir_opinion')}</BotonEnlace></div> : null}
+      {conResenas ? <div className="acciones"><BotonEnlace href={`/app/resena/${encodeURIComponent(slug)}`}>{t('escribir_opinion')}</BotonEnlace></div> : null}
     </Hoja>
   );
 }

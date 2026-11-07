@@ -1,7 +1,6 @@
-/** @jsxImportSource preact */
 // /app/contacto/<slug>: llamar, WhatsApp o dejar un mensaje, que cae en la Bandeja del salon.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
 import { Area, Boton, BotonEnlace, Campo, Cargando, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { enviarMensajeContacto, getNegocioContacto, notificarBandeja, type NegocioContacto } from '@/lib/reservaPublica';
@@ -34,7 +33,7 @@ function Pagina() {
     );
   }, [slug]);
 
-  async function enviar(e: Event) {
+  async function enviar(e: { preventDefault(): void }) {
     e.preventDefault();
     setFallo('');
     if (nombre.trim().length < 2) return setFallo(t('ct_err_nombre'));
@@ -65,18 +64,18 @@ function Pagina() {
           <Pantalla titulo={t('ct_ok')} texto={t('ct_ok_texto')} bien />
         ) : (
           <>
-            <h1 class="titular" tabIndex={-1}>{t('ct_titulo')}</h1>
-            <p class="entradilla">{t('ct_texto')}</p>
+            <h1 className="titular" tabIndex={-1}>{t('ct_titulo')}</h1>
+            <p className="entradilla">{t('ct_texto')}</p>
             {numero ? (
-              <div class="fila-botones">
+              <div className="fila-botones">
                 <BotonEnlace variante="principal" href={`tel:${numero}`}>{t('llamar')}</BotonEnlace>
                 <BotonEnlace href={`https://wa.me/${numero.replace('+', '')}`} target="_blank" rel="noopener noreferrer">{t('whatsapp')}</BotonEnlace>
               </div>
             ) : null}
-            <form class="formulario" onSubmit={enviar} noValidate>
-              <Campo etiqueta={t('ct_nombre')} value={nombre} autocomplete="name" onInput={(e) => setNombre(e.currentTarget.value)} />
-              <Campo etiqueta={t('ct_tel')} type="tel" inputMode="tel" autocomplete="tel" value={telefono} onInput={(e) => setTelefono(e.currentTarget.value)} />
-              <Campo etiqueta={t('ct_email')} type="email" inputMode="email" autocomplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+            <form className="formulario" onSubmit={enviar} noValidate>
+              <Campo etiqueta={t('ct_nombre')} value={nombre} autoComplete="name" onInput={(e) => setNombre(e.currentTarget.value)} />
+              <Campo etiqueta={t('ct_tel')} type="tel" inputMode="tel" autoComplete="tel" value={telefono} onInput={(e) => setTelefono(e.currentTarget.value)} />
+              <Campo etiqueta={t('ct_email')} type="email" inputMode="email" autoComplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
               <Area etiqueta={t('ct_mensaje')} value={mensaje} maxLength={1000} onInput={(e) => setMensaje(e.currentTarget.value)} />
               {fallo ? <MensajeError>{fallo}</MensajeError> : null}
               <Boton type="submit" cargando={enviando}>{enviando ? t('ct_enviando') : t('ct_enviar')}</Boton>

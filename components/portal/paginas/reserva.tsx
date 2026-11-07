@@ -1,7 +1,6 @@
-/** @jsxImportSource preact */
 // /app/r/<slug>: el portal de reservas del salon.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
 import { BotonEnlace, Boton, Cargando, MarcoSimple, Pantalla } from '../ui';
 import { Reserva } from '../reserva/Reserva';

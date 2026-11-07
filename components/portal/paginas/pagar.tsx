@@ -1,8 +1,7 @@
-/** @jsxImportSource preact */
 // /app/pagar/<token>: pagar el total de una cita. Destino del QR de mostrador. Si es una clienta
 // sin ficha, pide un par de datos; si el salon acepta propina, la ofrece.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta, useAjustes } from '../base';
 import { Boton, Campo, CampoTelefono, Cargando, Casilla, Dato, Enlace, Icono, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { completarDatosPago, crearCheckoutCobro, getPagoInfo, type PagoInfo } from '@/lib/reservaPublica';
@@ -104,8 +103,8 @@ function Pagar({ token, alMarca }: { token: string; alMarca: (m: { nombre?: stri
 
   return (
     <>
-      <h1 class="titular" tabIndex={-1}>{t('pt_titulo')}</h1>
-      <div class="cita">
+      <h1 className="titular" tabIndex={-1}>{t('pt_titulo')}</h1>
+      <div className="cita">
         {info.servicio ? <Dato etiqueta={t('pg_servicio')}>{info.servicio}</Dato> : null}
         {propinaCents > 0 ? <Dato etiqueta={t('pt_subtotal')}>{fmtCentimos(base, loc)}</Dato> : null}
         {propinaCents > 0 ? <Dato etiqueta={t('pt_propina')}>{fmtCentimos(propinaCents, loc)}</Dato> : null}
@@ -114,13 +113,13 @@ function Pagar({ token, alMarca }: { token: string; alMarca: (m: { nombre?: stri
 
       {conPropina ? (
         <>
-          <p class="subtitulo">{t('pt_propina_q')}</p>
-          <div class="propinas">
-            <button type="button" class="propina" aria-pressed={propina === null || propina === 0} onClick={() => setPropina(0)}>{t('pt_sin_propina')}</button>
+          <p className="subtitulo">{t('pt_propina_q')}</p>
+          <div className="propinas">
+            <button type="button" className="propina" aria-pressed={propina === null || propina === 0} onClick={() => setPropina(0)}>{t('pt_sin_propina')}</button>
             {(info.propinas_sugeridas ?? [5, 10, 15]).map((p) => (
-              <button key={p} type="button" class="propina" aria-pressed={propina === p} onClick={() => setPropina(p)}>{p}%<small>{fmtCentimos(Math.round((base * p) / 100), loc)}</small></button>
+              <button key={p} type="button" className="propina" aria-pressed={propina === p} onClick={() => setPropina(p)}>{p}%<small>{fmtCentimos(Math.round((base * p) / 100), loc)}</small></button>
             ))}
-            <button type="button" class="propina" aria-pressed={propina === 'otra'} onClick={() => setPropina('otra')}>{t('pt_otra')}</button>
+            <button type="button" className="propina" aria-pressed={propina === 'otra'} onClick={() => setPropina('otra')}>{t('pt_otra')}</button>
           </div>
           {propina === 'otra' ? <Campo etiqueta={t('pt_propina_importe')} inputMode="decimal" value={otra} onInput={(e) => setOtra(e.currentTarget.value.replace(/[^0-9.,]/g, ''))} /> : null}
         </>
@@ -128,17 +127,17 @@ function Pagar({ token, alMarca }: { token: string; alMarca: (m: { nombre?: stri
 
       {info.requiere_datos ? (
         <>
-          <p class="subtitulo">{t('pt_datos')}</p>
-          <Campo etiqueta={t('f_nombre')} value={nombre} autocomplete="name" onInput={(e) => setNombre(e.currentTarget.value)} />
+          <p className="subtitulo">{t('pt_datos')}</p>
+          <Campo etiqueta={t('f_nombre')} value={nombre} autoComplete="name" onInput={(e) => setNombre(e.currentTarget.value)} />
           <CampoTelefono etiqueta={t('f_tel')} valor={telefono} alCambiar={setTelefono} />
-          <Campo etiqueta={t('f_email')} type="email" inputMode="email" autocomplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+          <Campo etiqueta={t('f_email')} type="email" inputMode="email" autoComplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
           <Casilla marcada={acepto} alCambiar={setAcepto}>{t('pt_acepto_a')}<Enlace href="/privacidad.html">{t('pt_acepto_link')}</Enlace>{t('pt_acepto_b')}</Casilla>
         </>
       ) : null}
 
       {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-      <div class="acciones"><Boton cargando={ocupado} onClick={pagar}>{ocupado ? t('pg_redirigiendo') : t('pg_pagar', { imp: fmtCentimos(total, loc) })}</Boton></div>
-      <p class="pago-seguro"><Icono nombre="candado" tam={14} />{t('pg_seguro')}</p>
+      <div className="acciones"><Boton cargando={ocupado} onClick={pagar}>{ocupado ? t('pg_redirigiendo') : t('pg_pagar', { imp: fmtCentimos(total, loc) })}</Boton></div>
+      <p className="pago-seguro"><Icono nombre="candado" tam={14} />{t('pg_seguro')}</p>
     </>
   );
 }

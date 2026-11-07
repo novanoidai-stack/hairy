@@ -1,11 +1,10 @@
-/** @jsxImportSource preact */
 // El flujo de reserva: una pregunta cada vez. Qué, con quién, cuándo, a nombre de quién, listo.
 //
 // El estado vive aqui y se guarda en la sesion: en iOS la pestaña se recarga a menudo al volver de
 // WhatsApp, y perder lo elegido a medias es perder la reserva. Cada paso es una entrada del
 // historial, asi que el gesto de atras del movil vuelve al paso anterior y no se sale del portal.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAjustes } from '../base';
 import { Boton, BotonEnlace, Campo, CampoTelefono, Area, Casilla, Cargando, Dato, Enlace, Estrella, Icono, Logo, MensajeError } from '../ui';
 import { SelectorHora } from '../SelectorHora';
@@ -369,29 +368,29 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const lineaResumen = [nombreVisita(f.cesta), f.cesta.length ? fmtDuracion(duracionTotal(f.cesta)) : '', precioEnResumen && f.cesta.length ? fmtPrecio(precioTotal(f.cesta), loc) : ''].filter(Boolean).join(' · ');
 
   return (
-    <div class="marco" data-paso={f.paso}>
-      <aside class="salon-lado" data-demo="portal-cabecera">
-        {n.fondo_portal_url ? <img class="salon-portada" src={n.fondo_portal_url} alt="" /> : null}
-        <div class="salon-datos">
-          <div class="salon-identidad">
+    <div className="marco" data-paso={f.paso}>
+      <aside className="salon-lado" data-demo="portal-cabecera">
+        {n.fondo_portal_url ? <img className="salon-portada" src={n.fondo_portal_url} alt="" /> : null}
+        <div className="salon-datos">
+          <div className="salon-identidad">
             <Logo src={n.logo_url} />
-            <h1 class="salon-nombre" data-testid="nombre-salon">{nombreSalon}</h1>
+            <h1 className="salon-nombre" data-testid="nombre-salon">{nombreSalon}</h1>
           </div>
-          <button type="button" class="salon-info" onClick={() => setVerSalon(true)} aria-label={t('salon_info')}>
+          <button type="button" className="salon-info" onClick={() => setVerSalon(true)} aria-label={t('salon_info')}>
             {conResenas && resenas && resenas.total > 0 ? (
               <>
                 <b>{String(resenas.media).replace('.', loc.startsWith('es') ? ',' : '.')}</b>
-                <span class="estrella"><Estrella tam={14} /></span>
+                <span className="estrella"><Estrella tam={14} /></span>
                 <span>{resenas.total === 1 ? t('opinion_1') : t('opinion_n', { n: resenas.total })}</span>
                 {n.ciudad ? <span>· {n.ciudad}</span> : null}
               </>
             ) : (
-              <span class="enlace-suave">{n.direccion || n.ciudad || t('salon_info')}</span>
+              <span className="enlace-suave">{n.direccion || n.ciudad || t('salon_info')}</span>
             )}
           </button>
         </div>
         {f.cesta.length > 0 && f.paso !== 'listo' ? (
-          <div class="salon-resumen">
+          <div className="salon-resumen">
             <Dato etiqueta={f.cesta.length > 1 ? t('c_servicios') : t('c_servicio')}>{nombreVisita(f.cesta)}</Dato>
             {f.hueco || profNombre ? <Dato etiqueta={t('c_profesional')}>{profNombre ?? f.hueco?.profesional_nombre}</Dato> : null}
             {f.hueco ? <Dato etiqueta={t('pg_cuando')}>{mayusculaInicial(fmtFechaLarga(f.hueco.slot, loc, zona))}, {fmtHora(f.hueco.slot, loc, zona)}</Dato> : null}
@@ -400,20 +399,20 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
         ) : null}
       </aside>
 
-      <div class="columna">
+      <div className="columna">
         {f.paso !== 'servicios' ? (
-          <header class={f.paso === 'listo' ? 'barra barra-final' : 'barra'}>
-            {f.paso !== 'listo' ? <button type="button" class="boton-icono" aria-label={t('atras')} onClick={() => history.back()}><Icono nombre="izquierda" /></button> : null}
+          <header className={f.paso === 'listo' ? 'barra barra-final' : 'barra'}>
+            {f.paso !== 'listo' ? <button type="button" className="boton-icono" aria-label={t('atras')} onClick={() => history.back()}><Icono nombre="izquierda" /></button> : null}
             <Logo src={n.logo_url} />
-            <span class="barra-nombre">{nombreSalon}</span>
-            {indice > 0 ? <i class="progreso" style={{ width: `${((indice + 1) / PASOS_PRINCIPALES.length) * 100}%` }} /> : null}
+            <span className="barra-nombre">{nombreSalon}</span>
+            {indice > 0 ? <i className="progreso" style={{ width: `${((indice + 1) / PASOS_PRINCIPALES.length) * 100}%` }} /> : null}
           </header>
         ) : null}
-        {f.cesta.length > 0 && !['servicios', 'listo', 'datos', 'grupo'].includes(f.paso) ? <p class="resumen-linea">{lineaResumen}</p> : null}
+        {f.cesta.length > 0 && !['servicios', 'listo', 'datos', 'grupo'].includes(f.paso) ? <p className="resumen-linea">{lineaResumen}</p> : null}
 
-        <main class="pregunta pregunta-entra" key={f.paso}>
+        <main className="pregunta pregunta-entra" key={f.paso}>
           {f.paso !== 'servicios' && f.paso !== 'listo' ? (
-            <button type="button" class="volver" onClick={() => history.back()}><Icono nombre="izquierda" tam={18} />{t('atras')}</button>
+            <button type="button" className="volver" onClick={() => history.back()}><Icono nombre="izquierda" tam={18} />{t('atras')}</button>
           ) : null}
 
           {f.paso === 'servicios' ? (
@@ -427,47 +426,47 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
           {f.paso === 'extras' ? (
             <>
-              <h2 class="titular" ref={titulo} tabIndex={-1}>{t('p_extras')}</h2>
-              <p class="entradilla">{t('extras_nota')}</p>
-              <div class="grupo-filas" data-demo="portal-extras">
+              <h2 className="titular" ref={titulo} tabIndex={-1}>{t('p_extras')}</h2>
+              <p className="entradilla">{t('extras_nota')}</p>
+              <div className="grupo-filas" data-demo="portal-extras">
                 {sugerencias.map((s) => {
                   const puesto = f.cesta.some((c) => c.id === s.id);
                   const lleno = !puesto && !cabeOtro(f.cesta);
                   return (
-                    <button key={s.id} type="button" class="fila" aria-pressed={puesto} disabled={lleno} title={lleno ? t('extras_tope') : undefined} aria-label={t(puesto ? 'extras_quitar' : 'extras_anadir', { s: s.nombre })} onClick={() => alternarExtra(s)}>
-                      <span class="fila-texto">
-                        <span class="fila-titulo">{s.nombre}</span>
-                        <span class="fila-sub">+{fmtDuracion(s.duracion_min)}{precioEnLista && s.precio ? ` · +${fmtPrecio(s.precio, loc)}` : ''}</span>
+                    <button key={s.id} type="button" className="fila" aria-pressed={puesto} disabled={lleno} title={lleno ? t('extras_tope') : undefined} aria-label={t(puesto ? 'extras_quitar' : 'extras_anadir', { s: s.nombre })} onClick={() => alternarExtra(s)}>
+                      <span className="fila-texto">
+                        <span className="fila-titulo">{s.nombre}</span>
+                        <span className="fila-sub">+{fmtDuracion(s.duracion_min)}{precioEnLista && s.precio ? ` · +${fmtPrecio(s.precio, loc)}` : ''}</span>
                       </span>
-                      <span class="conmutador"><Icono nombre={puesto ? 'check' : 'mas'} tam={18} /></span>
+                      <span className="conmutador"><Icono nombre={puesto ? 'check' : 'mas'} tam={18} /></span>
                     </button>
                   );
                 })}
               </div>
-              {cabeOtro(f.cesta) ? <button type="button" class="enlace-espera" onClick={() => { poner({ anadiendo: true }); ir('servicios'); }}>{t('anadir_otro')}</button> : <p class="nota">{t('extras_tope')}</p>}
-              <div class="acciones"><Boton onClick={() => ir(trasExtras())}>{t('continuar')}</Boton></div>
+              {cabeOtro(f.cesta) ? <button type="button" className="enlace-espera" onClick={() => { poner({ anadiendo: true }); ir('servicios'); }}>{t('anadir_otro')}</button> : <p className="nota">{t('extras_tope')}</p>}
+              <div className="acciones"><Boton onClick={() => ir(trasExtras())}>{t('continuar')}</Boton></div>
             </>
           ) : null}
 
           {f.paso === 'profesional' ? (
             <>
-              <h2 class="titular" ref={titulo} tabIndex={-1}>{t('p_profesional')}</h2>
-              <div class="grupo-filas" data-demo="portal-profesional">
-                <button type="button" class="fila fila-principal" onClick={() => elegirProfesional(null)}>
-                  <span class="fila-texto">
-                    <span class="fila-titulo">{t('cualquiera')}</span>
-                    <span class="fila-sub">{t('cualquiera_sub')}</span>
+              <h2 className="titular" ref={titulo} tabIndex={-1}>{t('p_profesional')}</h2>
+              <div className="grupo-filas" data-demo="portal-profesional">
+                <button type="button" className="fila fila-principal" onClick={() => elegirProfesional(null)}>
+                  <span className="fila-texto">
+                    <span className="fila-titulo">{t('cualquiera')}</span>
+                    <span className="fila-sub">{t('cualquiera_sub')}</span>
                   </span>
-                  <span class="fila-flecha"><Icono nombre="derecha" /></span>
+                  <span className="fila-flecha"><Icono nombre="derecha" /></span>
                 </button>
                 {pros.filter((p) => !primeros || primeros[p.id] !== null).map((p) => (
-                  <button key={p.id} type="button" class="fila" onClick={() => elegirProfesional(p.id)}>
-                    <span class="avatar" aria-hidden="true">{iniciales(p.nombre)}</span>
-                    <span class="fila-texto">
-                      <span class="fila-titulo">{p.nombre}</span>
-                      {primeros?.[p.id] ? <span class="fila-sub">{t('primer_hueco', { cuando: cuandoCorto(primeros[p.id] as string) })}</span> : null}
+                  <button key={p.id} type="button" className="fila" onClick={() => elegirProfesional(p.id)}>
+                    <span className="avatar" aria-hidden="true">{iniciales(p.nombre)}</span>
+                    <span className="fila-texto">
+                      <span className="fila-titulo">{p.nombre}</span>
+                      {primeros?.[p.id] ? <span className="fila-sub">{t('primer_hueco', { cuando: cuandoCorto(primeros[p.id] as string) })}</span> : null}
                     </span>
-                    <span class="fila-flecha"><Icono nombre="derecha" /></span>
+                    <span className="fila-flecha"><Icono nombre="derecha" /></span>
                   </button>
                 ))}
               </div>
@@ -476,14 +475,14 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
           {f.paso === 'cuando' ? (
             <>
-              <h2 class="titular" ref={titulo} tabIndex={-1}>{t('p_cuando')}</h2>
+              <h2 className="titular" ref={titulo} tabIndex={-1}>{t('p_cuando')}</h2>
               {dias === null ? (
                 <Cargando />
               ) : dias.length === 0 ? (
-                <div class="bloque-vacio" data-demo="portal-hora">
-                  <p class="subtitulo">{t('sin_horas_titulo')}</p>
-                  <p class="entradilla">{profNombre ? t('sin_horas_pro', { pro: profNombre }) : t('sin_horas_todas')}</p>
-                  <div class="acciones">
+                <div className="bloque-vacio" data-demo="portal-hora">
+                  <p className="subtitulo">{t('sin_horas_titulo')}</p>
+                  <p className="entradilla">{profNombre ? t('sin_horas_pro', { pro: profNombre }) : t('sin_horas_todas')}</p>
+                  <div className="acciones">
                     {profNombre ? <Boton variante="secundario" onClick={() => poner({ prof: null })}>{t('ver_con_cualquiera')}</Boton> : null}
                     {conEspera ? <Boton onClick={() => ir('espera')}>{t('espera_cta')}</Boton> : null}
                     {telefonoSalon ? <BotonEnlace href={telefonoSalon}>{t('llamar_salon')}</BotonEnlace> : null}
@@ -497,7 +496,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
                     avisoPerdido={t('hora_perdida')} recargar={recarga}
                     alElegir={elegirHora} alCambiarDia={(dia) => poner({ dia })}
                   />
-                  {conEspera ? <button type="button" class="enlace-espera" onClick={() => ir('espera')}>{t('espera_enlace')}</button> : null}
+                  {conEspera ? <button type="button" className="enlace-espera" onClick={() => ir('espera')}>{t('espera_enlace')}</button> : null}
                 </>
               )}
             </>
@@ -526,7 +525,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
           {f.paso === 'grupo' ? <Grupo info={info} slug={slug} refTitulo={titulo} alTerminar={reiniciar} /> : null}
 
-          {f.paso === 'servicios' ? <p class="pie-legal"><a href="/privacidad.html" target="_blank" rel="noopener noreferrer">{t('privacidad')}</a></p> : null}
+          {f.paso === 'servicios' ? <p className="pie-legal"><a href="/privacidad.html" target="_blank" rel="noopener noreferrer">{t('privacidad')}</a></p> : null}
         </main>
       </div>
 
@@ -575,47 +574,47 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
   const plegado = servicios.length > 12 && grupos.length > 1;
 
   const fila = (s: PortalServicio) => (
-    <button key={s.id} type="button" class={pensando === s.id ? 'fila fila-pensando' : 'fila'} disabled={!!pensando} onClick={() => alElegir(s)}>
-      {s.foto_url ? <img class="fila-foto" src={s.foto_url} alt="" loading="lazy" /> : null}
-      <span class="fila-texto">
-        <span class="fila-titulo">{s.nombre}</span>
-        <span class="fila-sub">{fmtDuracionServicio(s.duracion)}</span>
-        {s.descripcion ? <span class="fila-desc">{s.descripcion}</span> : null}
+    <button key={s.id} type="button" className={pensando === s.id ? 'fila fila-pensando' : 'fila'} disabled={!!pensando} onClick={() => alElegir(s)}>
+      {s.foto_url ? <img className="fila-foto" src={s.foto_url} alt="" loading="lazy" /> : null}
+      <span className="fila-texto">
+        <span className="fila-titulo">{s.nombre}</span>
+        <span className="fila-sub">{fmtDuracionServicio(s.duracion)}</span>
+        {s.descripcion ? <span className="fila-desc">{s.descripcion}</span> : null}
       </span>
-      {precioEnLista ? <span class="fila-valor">{fmtPrecio(s.precio, loc)}</span> : null}
+      {precioEnLista ? <span className="fila-valor">{fmtPrecio(s.precio, loc)}</span> : null}
     </button>
   );
 
   return (
     <>
-      <h2 class="titular" ref={refTitulo} tabIndex={-1}>{anadiendo ? t('p_servicio_mas') : t('p_servicio')}</h2>
+      <h2 className="titular" ref={refTitulo} tabIndex={-1}>{anadiendo ? t('p_servicio_mas') : t('p_servicio')}</h2>
       {aviso ? <MensajeError>{aviso}</MensajeError> : null}
       {servicios.length > 8 ? (
-        <div class="buscador">
-          <span class="buscador-icono"><Icono nombre="buscar" /></span>
+        <div className="buscador">
+          <span className="buscador-icono"><Icono nombre="buscar" /></span>
           <input type="search" value={q} placeholder={t('buscar')} aria-label={t('buscar')} onInput={(e) => setQ(e.currentTarget.value)} />
-          {q ? <button type="button" class="boton-icono" aria-label={t('buscar_borrar')} onClick={() => setQ('')}><Icono nombre="cerrar" tam={18} /></button> : null}
+          {q ? <button type="button" className="boton-icono" aria-label={t('buscar_borrar')} onClick={() => setQ('')}><Icono nombre="cerrar" tam={18} /></button> : null}
         </div>
       ) : null}
       <div data-demo="portal-servicios">
         {consulta ? (
-          encontrados.length === 0 ? <p class="entradilla">{t('buscar_nada', { q })}</p> : <div class="grupo-filas">{encontrados.map(fila)}</div>
+          encontrados.length === 0 ? <p className="entradilla">{t('buscar_nada', { q })}</p> : <div className="grupo-filas">{encontrados.map(fila)}</div>
         ) : grupos.map((g) => (
-          <div class={plegado ? 'grupo-plegado' : 'grupo-filas'} key={g.id}>
+          <div className={plegado ? 'grupo-plegado' : 'grupo-filas'} key={g.id}>
             {plegado ? (
-              <button type="button" class="fila" aria-expanded={abierta === g.id} onClick={() => setAbierta(abierta === g.id ? null : g.id)}>
-                <span class="fila-texto">
-                  <span class="fila-titulo">{g.nombre}</span>
-                  <span class="fila-sub">{t('n_servicios', { n: g.servicios.length })}</span>
+              <button type="button" className="fila" aria-expanded={abierta === g.id} onClick={() => setAbierta(abierta === g.id ? null : g.id)}>
+                <span className="fila-texto">
+                  <span className="fila-titulo">{g.nombre}</span>
+                  <span className="fila-sub">{t('n_servicios', { n: g.servicios.length })}</span>
                 </span>
-                <span class={abierta === g.id ? 'fila-flecha girada' : 'fila-flecha'}><Icono nombre="derecha" /></span>
+                <span className={abierta === g.id ? 'fila-flecha girada' : 'fila-flecha'}><Icono nombre="derecha" /></span>
               </button>
-            ) : grupos.length > 1 ? <h3 class="grupo-titulo">{g.nombre}</h3> : null}
+            ) : grupos.length > 1 ? <h3 className="grupo-titulo">{g.nombre}</h3> : null}
             {!plegado || abierta === g.id ? g.servicios.map(fila) : null}
           </div>
         ))}
       </div>
-      {alGrupo && !anadiendo ? <button type="button" class="enlace-espera" onClick={alGrupo}>{t('grupo_enlace')}</button> : null}
+      {alGrupo && !anadiendo ? <button type="button" className="enlace-espera" onClick={alGrupo}>{t('grupo_enlace')}</button> : null}
     </>
   );
 }
@@ -645,7 +644,7 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
   const tel = normalizarTelefonoE164(f.telefono);
   const conNota = f.notas.trim().length > 0;
 
-  function comprobar(e: Event) {
+  function comprobar(e: { preventDefault(): void }) {
     e.preventDefault();
     const nuevos: typeof errores = {};
     if (f.nombre.trim().length < 2) nuevos.nombre = t('err_nombre');
@@ -667,21 +666,21 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
 
   return (
     <>
-      <h2 class="titular" ref={refTitulo} tabIndex={-1}>{t('p_datos')}</h2>
+      <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_datos')}</h2>
 
-      <div class="cita">
-        <p class="cita-cuando">{mayusculaInicial(fmtFechaLarga(hueco.slot, loc, zona))}, {fmtHora(hueco.slot, loc, zona)}</p>
-        <p class="cita-que">
+      <div className="cita">
+        <p className="cita-cuando">{mayusculaInicial(fmtFechaLarga(hueco.slot, loc, zona))}, {fmtHora(hueco.slot, loc, zona)}</p>
+        <p className="cita-que">
           {nombreVisita(f.cesta)} · {fmtDuracion(duracionTotal(f.cesta))}{precioEnResumen ? ` · ${fmtPrecio(precioTotal(f.cesta), loc)}` : ''}
         </p>
-        <p class="cita-que">{profElegida ? t('con_pro', { pro: hueco.profesional_nombre }) : t('con_pro', { pro: hueco.profesional_nombre.split(' ')[0] })}</p>
-        {hueco.en_reposo ? <p class="cita-que">{t('express_recap', { min: hueco.reposo_disponible_min ?? 0 })}</p> : null}
+        <p className="cita-que">{profElegida ? t('con_pro', { pro: hueco.profesional_nombre }) : t('con_pro', { pro: hueco.profesional_nombre.split(' ')[0] })}</p>
+        {hueco.en_reposo ? <p className="cita-que">{t('express_recap', { min: hueco.reposo_disponible_min ?? 0 })}</p> : null}
         <Boton variante="enlace" onClick={alCambiar}>{t('cambiar')}</Boton>
       </div>
 
-      <form class="formulario" ref={nombreRef} onSubmit={comprobar} noValidate>
+      <form className="formulario" ref={nombreRef} onSubmit={comprobar} noValidate>
         <Campo
-          etiqueta={t('f_nombre')} value={f.nombre} autocomplete="name" error={errores.nombre}
+          etiqueta={t('f_nombre')} value={f.nombre} autoComplete="name" error={errores.nombre}
           onInput={(e) => poner({ nombre: e.currentTarget.value })}
         />
         <CampoTelefono
@@ -689,10 +688,10 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
           error={errores.telefono} pista={fijo ? t('f_tel_fijo') : t('f_tel_pista')}
         />
 
-        <details class="plegable" open={!!f.email || conNota}>
+        <details className="plegable" open={!!f.email || conNota}>
           <summary>{t('mas_opciones')}</summary>
           <Campo
-            etiqueta={t('f_email')} type="email" inputMode="email" autocomplete="email" value={f.email} error={errores.email}
+            etiqueta={t('f_email')} type="email" inputMode="email" autoComplete="email" value={f.email} error={errores.email}
             onInput={(e) => poner({ email: e.currentTarget.value })}
           />
           <Area etiqueta={t('f_notas')} value={f.notas} placeholder={t('f_notas_ph')} maxLength={500} onInput={(e) => poner({ notas: e.currentTarget.value })} />
@@ -710,7 +709,7 @@ function PasoDatos({ f, poner, refTitulo, enviando, precioEnResumen, textoFallo,
         <Boton type="submit" cargando={enviando}>{enviando ? t('cta_confirmando') : t('cta_confirmar')}</Boton>
         {quizaGuardada ? <Boton variante="secundario" onClick={alCambiar}>{t('elegir_otra_hora')}</Boton> : null}
         {telefonoSalon ? <BotonEnlace href={telefonoSalon}>{t('llamar_salon')}</BotonEnlace> : null}
-        <p class="nota-final">{pideSenal(f.cesta) ? t('pago_senal') : t('pago_salon')}</p>
+        <p className="nota-final">{pideSenal(f.cesta) ? t('pago_senal') : t('pago_salon')}</p>
       </form>
     </>
   );

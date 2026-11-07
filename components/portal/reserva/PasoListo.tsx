@@ -1,4 +1,3 @@
-/** @jsxImportSource preact */
 // El final del flujo. Una cita `pendiente` no se vende como confirmada: hay tres finales posibles.
 
 import { useAjustes } from '../base';
@@ -51,10 +50,10 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
 
   return (
     <>
-      <h2 class="titular" ref={refTitulo} tabIndex={-1}>{titular}</h2>
-      <p class="entradilla">{texto}</p>
+      <h2 className="titular" ref={refTitulo} tabIndex={-1}>{titular}</h2>
+      <p className="entradilla">{texto}</p>
 
-      <div class="cita">
+      <div className="cita">
         <Dato etiqueta={cesta.length > 1 ? t('c_servicios') : t('c_servicio')}>{nombreVisita(cesta)}</Dato>
         <Dato etiqueta={t('c_profesional')}>{hueco.profesional_nombre}</Dato>
         <Dato etiqueta={fmtDuracion(duracionTotal(cesta))}>{hora}</Dato>
@@ -63,18 +62,18 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
 
       {desenlace === 'senal' ? (
         <>
-          <p class="nota">{t('ok_senal_plazo')}</p>
-          <div class="acciones">
+          <p className="nota">{t('ok_senal_plazo')}</p>
+          <div className="acciones">
             {resultado.pago_token ? (
               <BotonEnlace variante="principal" href={`/app/pago/${resultado.pago_token}`}>{importe ? t('ok_pagar', { imp: importe }) : t('ok_pagar_sin_importe')}</BotonEnlace>
-            ) : <p class="aviso">{t('ok_senal_whatsapp')}</p>}
+            ) : <p className="aviso">{t('ok_senal_whatsapp')}</p>}
             <BotonEnlace href={gestionar}>{t('gestionar')}</BotonEnlace>
           </div>
         </>
       ) : (
         <>
-          {desenlace === 'confirmada' ? <p class="nota">{t('ok_whatsapp')}</p> : null}
-          <div class="acciones">
+          {desenlace === 'confirmada' ? <p className="nota">{t('ok_whatsapp')}</p> : null}
+          <div className="acciones">
             <BotonEnlace href={enlaceGoogle(evento)} target="_blank" rel="noopener noreferrer">{t('cal_google')}</BotonEnlace>
             <Boton variante="secundario" onClick={() => descargarIcs(evento, salon)}>{t('cal_apple')}</Boton>
             <BotonEnlace href={gestionar}>{t('gestionar')}</BotonEnlace>
@@ -82,7 +81,7 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
         </>
       )}
 
-      <div class="acciones">
+      <div className="acciones">
         <Boton variante="enlace" onClick={alOtra}>{t('otra')}</Boton>
         {conResenas ? <BotonEnlace variante="enlace" href={`/app/resena/${encodeURIComponent(slug)}`}>{t('opinion_invitar')}</BotonEnlace> : null}
       </div>

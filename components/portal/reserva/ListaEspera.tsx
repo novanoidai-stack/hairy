@@ -1,7 +1,6 @@
-/** @jsxImportSource preact */
 // Apuntarse a la lista de espera sin salir del flujo: una pantalla, no un modal encima de otro.
 
-import { useState } from 'preact/hooks';
+import { useState } from 'react';
 import { useAjustes } from '../base';
 import { Boton, Campo, CampoTelefono, Casilla, Enlace, MensajeError, Pantalla } from '../ui';
 import { unirseListaEsperaPublica } from '@/lib/reservaPublica';
@@ -30,7 +29,7 @@ export function ListaEspera({ slug, servicioId, profesionalId, dia, nombre, tele
   const [fallo, setFallo] = useState('');
   const [listo, setListo] = useState(false);
 
-  async function enviar(e: Event) {
+  async function enviar(e: { preventDefault(): void }) {
     e.preventDefault();
     const tel = normalizarTelefonoE164(telefono);
     const nuevos: typeof errores = {};
@@ -67,23 +66,23 @@ export function ListaEspera({ slug, servicioId, profesionalId, dia, nombre, tele
 
   return (
     <>
-      <h2 class="titular" ref={refTitulo} tabIndex={-1}>{t('p_espera')}</h2>
-      <p class="entradilla">{t('espera_nota')}</p>
-      <form class="formulario" onSubmit={enviar} noValidate>
+      <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_espera')}</h2>
+      <p className="entradilla">{t('espera_nota')}</p>
+      <form className="formulario" onSubmit={enviar} noValidate>
         {dia ? (
           <>
-            <p class="subtitulo">{t('espera_dia')}</p>
-            <div class="pildoras">
-              <button type="button" class="pildora" aria-pressed={!soloDia} onClick={() => setSoloDia(false)}>{t('espera_cualquier_dia')}</button>
-              <button type="button" class="pildora" aria-pressed={soloDia} onClick={() => setSoloDia(true)}>{t('espera_solo_dia', { dia: fmtDiaClave(dia, loc, { weekday: 'long', day: 'numeric' }) })}</button>
+            <p className="subtitulo">{t('espera_dia')}</p>
+            <div className="pildoras">
+              <button type="button" className="pildora" aria-pressed={!soloDia} onClick={() => setSoloDia(false)}>{t('espera_cualquier_dia')}</button>
+              <button type="button" className="pildora" aria-pressed={soloDia} onClick={() => setSoloDia(true)}>{t('espera_solo_dia', { dia: fmtDiaClave(dia, loc, { weekday: 'long', day: 'numeric' }) })}</button>
             </div>
           </>
         ) : null}
-        <p class="subtitulo">{t('espera_franja')}</p>
-        <div class="pildoras">
-          {franjas.map(([valor, texto]) => <button key={valor} type="button" class="pildora" aria-pressed={franja === valor} onClick={() => setFranja(valor)}>{texto}</button>)}
+        <p className="subtitulo">{t('espera_franja')}</p>
+        <div className="pildoras">
+          {franjas.map(([valor, texto]) => <button key={valor} type="button" className="pildora" aria-pressed={franja === valor} onClick={() => setFranja(valor)}>{texto}</button>)}
         </div>
-        <Campo etiqueta={t('f_nombre')} value={nombre} autocomplete="name" error={errores.nombre} onInput={(e) => alCambiar({ nombre: e.currentTarget.value })} />
+        <Campo etiqueta={t('f_nombre')} value={nombre} autoComplete="name" error={errores.nombre} onInput={(e) => alCambiar({ nombre: e.currentTarget.value })} />
         <CampoTelefono etiqueta={t('f_tel')} valor={telefono} alCambiar={(v) => alCambiar({ telefono: v })} error={errores.telefono} />
         <Casilla marcada={acepta} alCambiar={setAcepta} error={errores.acepta}>
           {t('consent_a')}<Enlace href="/privacidad.html">{t('consent_link')}</Enlace>.

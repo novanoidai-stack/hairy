@@ -4,7 +4,11 @@
 // POR QUE ESTAN FUERA DE LA APP. Dentro del export de Expo, abrir /app/r/<slug> descargaba 969 KB
 // comprimidos de JavaScript (5,2 MB en claro) de la app de gestion: medido en 4G lento con CPU
 // x4, 10,9 s hasta ver la primera pregunta (H-8.2). Una clienta que llega desde Instagram se va
-// antes. Aqui hay una pagina por ruta, con Preact y solo lo que usa esa pagina.
+// antes. Aqui hay una pagina por ruta y solo lo que usa esa pagina.
+//
+// Se escriben en React normal y `react` se sustituye aqui por preact/compat, el alias de siempre de
+// Preact: 4 KB en vez de 150. El compilador de tipos sigue viendo React, asi que `tsc` no depende
+// de nada de esto.
 //
 // Las URL no cambian: vercel.json y scripts/serve-web.mjs reescriben /app/r/*, /app/cita/*... hacia
 // web/portal/. Lo generado queda gitignorado, como web/app. La clave es la publishable (publica
@@ -46,7 +50,7 @@ const sinApp = {
   setup(b) {
     b.onResolve({ filter: /^\.\/presupuestos$/ }, (a) =>
       a.importer.endsWith('presupuestoPdf.web.ts') ? { path: path.join(RAIZ, 'lib/portal/eurPdf.ts') } : undefined);
-    b.onResolve({ filter: /^(react|react-dom|react-native|expo|expo-.*|@supabase\/.*)(\/.*)?$/ }, (a) => ({
+    b.onResolve({ filter: /^(react-native|expo|expo-.*|@supabase\/.*)(\/.*)?$/ }, (a) => ({
       errors: [{ text: `Las paginas publicas no pueden importar "${a.path}" (desde ${path.relative(RAIZ, a.importer)})` }],
     }));
   },
@@ -69,6 +73,11 @@ const resultado = await build({
   chunkNames: 'c-[hash]',
   jsx: 'automatic',
   jsxImportSource: 'preact',
+  alias: {
+    react: 'preact/compat',
+    'react-dom': 'preact/compat',
+    'react-dom/client': 'preact/compat/client',
+  },
   define: {
     'process.env.EXPO_PUBLIC_SUPABASE_URL': JSON.stringify(url),
     'process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY': JSON.stringify(clave),

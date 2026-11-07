@@ -1,9 +1,8 @@
-/** @jsxImportSource preact */
 // Reserva de grupo: varias personas, a la misma hora, cada una con su profesional. La entrada a
 // esto se perdio en un rediseño anterior y, aunque se abriera, no mandaba el captcha que la RPC
 // exige. Aqui vuelve a existir y funciona de principio a fin.
 
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAjustes } from '../base';
 import { Boton, Campo, CampoTelefono, Cargando, Casilla, Enlace, Icono, MensajeError, Pantalla } from '../ui';
 import { SelectorHora } from '../SelectorHora';
@@ -91,7 +90,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
     setFase('cuando');
   }
 
-  async function reservar(e: Event) {
+  async function reservar(e: { preventDefault(): void }) {
     e.preventDefault();
     const tel = normalizarTelefonoE164(telefono);
     const nuevos: typeof errores = {};
@@ -135,12 +134,12 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
   if (fase === 'cuando') {
     return (
       <>
-        <h2 class="titular" ref={refTitulo} tabIndex={-1}>{t('p_cuando')}</h2>
+        <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_cuando')}</h2>
         {error ? <MensajeError>{error}</MensajeError> : null}
         {dias === null ? <Cargando /> : dias.length === 0 ? (
-          <div class="bloque-vacio">
-            <p class="entradilla">{t('grupo_sin_horas')}</p>
-            <div class="acciones"><Boton variante="secundario" onClick={() => setFase('quienes')}>{t('c_volver')}</Boton></div>
+          <div className="bloque-vacio">
+            <p className="entradilla">{t('grupo_sin_horas')}</p>
+            <div className="acciones"><Boton variante="secundario" onClick={() => setFase('quienes')}>{t('c_volver')}</Boton></div>
           </div>
         ) : (
           <SelectorHora
@@ -159,16 +158,16 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
   if (fase === 'datos' && eleccion) {
     return (
       <>
-        <h2 class="titular" ref={refTitulo} tabIndex={-1}>{t('p_datos')}</h2>
-        <div class="cita">
-          <p class="cita-cuando">{fmtFechaLarga(eleccion.hueco.slot, loc, zona)}, {fmtHora(eleccion.hueco.slot, loc, zona)}</p>
-          <p class="cita-que">{personas.map((p) => p.nombre.trim()).join(', ')}</p>
+        <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_datos')}</h2>
+        <div className="cita">
+          <p className="cita-cuando">{fmtFechaLarga(eleccion.hueco.slot, loc, zona)}, {fmtHora(eleccion.hueco.slot, loc, zona)}</p>
+          <p className="cita-que">{personas.map((p) => p.nombre.trim()).join(', ')}</p>
           <Boton variante="enlace" onClick={() => setFase('cuando')}>{t('cambiar')}</Boton>
         </div>
-        <form class="formulario" onSubmit={reservar} noValidate>
-          <Campo etiqueta={t('f_nombre')} value={nombre} autocomplete="name" error={errores.nombre} onInput={(e) => setNombre(e.currentTarget.value)} />
+        <form className="formulario" onSubmit={reservar} noValidate>
+          <Campo etiqueta={t('f_nombre')} value={nombre} autoComplete="name" error={errores.nombre} onInput={(e) => setNombre(e.currentTarget.value)} />
           <CampoTelefono etiqueta={t('f_tel')} valor={telefono} alCambiar={setTelefono} error={errores.telefono} pista={t('f_tel_pista')} />
-          <Campo etiqueta={t('f_email')} type="email" inputMode="email" autocomplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+          <Campo etiqueta={t('f_email')} type="email" inputMode="email" autoComplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
           <Casilla marcada={acepta} alCambiar={setAcepta} error={errores.acepta}>
             {t('consent_a')}<Enlace href="/privacidad.html">{t('consent_link')}</Enlace>{t('consent_b')}
           </Casilla>
@@ -181,23 +180,23 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
 
   return (
     <>
-      <h2 class="titular" ref={refTitulo} tabIndex={-1}>{t('p_grupo')}</h2>
-      <p class="entradilla">{t('grupo_nota')}</p>
+      <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_grupo')}</h2>
+      <p className="entradilla">{t('grupo_nota')}</p>
       {personas.map((p, i) => (
-        <div class="persona" key={i}>
-          <div class="persona-cabeza">
+        <div className="persona" key={i}>
+          <div className="persona-cabeza">
             <h3>{t('grupo_persona', { n: i + 1 })}</h3>
-            {personas.length > 2 ? <button type="button" class="boton-icono" aria-label={t('grupo_quitar', { n: i + 1 })} onClick={() => setPersonas((l) => l.filter((_, j) => j !== i))}><Icono nombre="cerrar" tam={18} /></button> : null}
+            {personas.length > 2 ? <button type="button" className="boton-icono" aria-label={t('grupo_quitar', { n: i + 1 })} onClick={() => setPersonas((l) => l.filter((_, j) => j !== i))}><Icono nombre="cerrar" tam={18} /></button> : null}
           </div>
           <Campo etiqueta={t('grupo_nombre')} value={p.nombre} onInput={(e) => cambiar(i, { nombre: e.currentTarget.value })} />
-          <div class="campo">
-            <label for={`grupo-s-${i}`}>{t('grupo_servicio')}</label>
+          <div className="campo">
+            <label htmlFor={`grupo-s-${i}`}>{t('grupo_servicio')}</label>
             <select id={`grupo-s-${i}`} value={p.servicioId} onChange={(e) => cambiar(i, { servicioId: e.currentTarget.value })}>
               {info.servicios.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
             </select>
           </div>
-          <div class="campo">
-            <label for={`grupo-p-${i}`}>{t('grupo_profesional')}</label>
+          <div className="campo">
+            <label htmlFor={`grupo-p-${i}`}>{t('grupo_profesional')}</label>
             <select id={`grupo-p-${i}`} value={p.profesionalId ?? ''} onChange={(e) => cambiar(i, { profesionalId: e.currentTarget.value || null })}>
               <option value="">{t('cualquiera')}</option>
               {info.profesionales.map((pr) => <option key={pr.id} value={pr.id}>{pr.nombre}</option>)}
@@ -206,10 +205,10 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
         </div>
       ))}
       {personas.length < tope ? (
-        <button type="button" class="enlace-espera" onClick={() => setPersonas((l) => [...l, { nombre: '', servicioId: primerServicio, profesionalId: null }])}>{t('grupo_anadir')}</button>
-      ) : <p class="nota">{t('grupo_tope', { n: tope })}</p>}
+        <button type="button" className="enlace-espera" onClick={() => setPersonas((l) => [...l, { nombre: '', servicioId: primerServicio, profesionalId: null }])}>{t('grupo_anadir')}</button>
+      ) : <p className="nota">{t('grupo_tope', { n: tope })}</p>}
       {error ? <MensajeError>{error}</MensajeError> : null}
-      <div class="acciones"><Boton onClick={continuar}>{t('continuar')}</Boton></div>
+      <div className="acciones"><Boton onClick={continuar}>{t('continuar')}</Boton></div>
     </>
   );
 }

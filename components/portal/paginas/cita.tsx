@@ -1,9 +1,8 @@
-/** @jsxImportSource preact */
 // /app/cita/<id>?s=<slug>: ver, cambiar o cancelar la cita. Destino del enlace de los WhatsApp.
 // Anonima: el movil es la prueba de que la cita es suya. Si viene de reservar en esta misma
 // pestaña, entra directa: el movil viaja en la sesion, nunca en la URL.
 
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta, useAjustes } from '../base';
 import { Boton, BotonEnlace, Cargando, CampoTelefono, Casilla, Dato, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { SelectorHora } from '../SelectorHora';
@@ -26,9 +25,9 @@ function DatosCita({ cita, inicio }: { cita: CitaPublica; inicio?: string }) {
   const cuando = inicio ?? cita.inicio;
   const tramos = cita.tramos ?? [];
   return (
-    <div class="cita">
-      <p class="cita-cuando">{mayusculaInicial(fmtFechaLarga(cuando, loc, zona))}, {fmtHora(cuando, loc, zona)}</p>
-      <div class="cita-datos">
+    <div className="cita">
+      <p className="cita-cuando">{mayusculaInicial(fmtFechaLarga(cuando, loc, zona))}, {fmtHora(cuando, loc, zona)}</p>
+      <div className="cita-datos">
         <Dato etiqueta={tramos.length > 1 ? t('c_servicios') : t('c_servicio')}>{tramos.length > 1 ? tramos.map((x) => x.servicio).join(' + ') : cita.servicio}</Dato>
         {cita.profesional ? <Dato etiqueta={t('c_profesional')}>{cita.profesional}</Dato> : null}
       </div>
@@ -100,7 +99,7 @@ function Cita() {
 
   const horasDe = useCallback((dia: string) => horasLibres(slug, ids, null, dia), [slug, ids]);
 
-  async function enviarTelefono(e: Event) {
+  async function enviarTelefono(e: { preventDefault(): void }) {
     e.preventDefault();
     if (!normalizarTelefonoE164(tel).esValido) {
       setErrorTel(t('err_tel'));
@@ -206,12 +205,12 @@ function Cita() {
   if (vista === 'telefono') {
     if (guardado && ocupado) return <Cargando />;
     return (
-      <form class="formulario" onSubmit={enviarTelefono} noValidate>
-        <h1 class="titular" tabIndex={-1}>{propuestaId ? t('c_tel_propuesta_titulo') : t('c_tel_titulo')}</h1>
-        <p class="entradilla">{propuestaId ? t('c_tel_propuesta_texto') : t('c_tel_texto')}</p>
+      <form className="formulario" onSubmit={enviarTelefono} noValidate>
+        <h1 className="titular" tabIndex={-1}>{propuestaId ? t('c_tel_propuesta_titulo') : t('c_tel_titulo')}</h1>
+        <p className="entradilla">{propuestaId ? t('c_tel_propuesta_texto') : t('c_tel_texto')}</p>
         <CampoTelefono etiqueta={t('f_tel')} valor={tel} alCambiar={setTel} error={errorTel} autoFocus />
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-        <div class="acciones"><Boton type="submit" cargando={ocupado}>{ocupado ? t('c_buscando') : t('c_ver')}</Boton></div>
+        <div className="acciones"><Boton type="submit" cargando={ocupado}>{ocupado ? t('c_buscando') : t('c_ver')}</Boton></div>
       </form>
     );
   }
@@ -227,11 +226,11 @@ function Cita() {
   if (vista === 'propuesta') {
     return (
       <>
-        <h1 class="titular" tabIndex={-1}>{t('c_prop_titulo')}</h1>
-        <p class="entradilla">{t('c_prop_texto')}</p>
+        <h1 className="titular" tabIndex={-1}>{t('c_prop_titulo')}</h1>
+        <p className="entradilla">{t('c_prop_texto')}</p>
         <DatosCita cita={cita} />
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-        <div class="acciones">
+        <div className="acciones">
           <Boton cargando={ocupado} onClick={() => responder(true)}>{ocupado ? t('c_prop_procesando') : t('c_prop_si')}</Boton>
           <Boton variante="secundario" disabled={ocupado} onClick={() => responder(false)}>{t('c_prop_no')}</Boton>
         </div>
@@ -243,13 +242,13 @@ function Cita() {
     const varios = (cita.tramos?.length ?? 0) > 1;
     return (
       <>
-        <h1 class="titular" tabIndex={-1}>{t('c_cancelar_titulo')}</h1>
-        <p class="entradilla">{t('c_cancelar_texto')}</p>
+        <h1 className="titular" tabIndex={-1}>{t('c_cancelar_titulo')}</h1>
+        <p className="entradilla">{t('c_cancelar_texto')}</p>
         <DatosCita cita={cita} />
-        {varios ? <p class="nota">{t('c_cancelar_tramos', { servicios: cita.tramos!.map((x) => x.servicio).join(', ') })}</p> : null}
-        {cita.fuera_de_plazo ? <p class="aviso">{t('c_cancelar_tarde', { h: cita.cancelacion_horas })}</p> : null}
+        {varios ? <p className="nota">{t('c_cancelar_tramos', { servicios: cita.tramos!.map((x) => x.servicio).join(', ') })}</p> : null}
+        {cita.fuera_de_plazo ? <p className="aviso">{t('c_cancelar_tarde', { h: cita.cancelacion_horas })}</p> : null}
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-        <div class="acciones">
+        <div className="acciones">
           <Boton variante="peligro" cargando={ocupado} onClick={cancelar}>{ocupado ? t('c_cancelando') : t('c_cancelar_si')}</Boton>
           <Boton variante="enlace" onClick={() => setVista('ver')}>{t('c_volver')}</Boton>
         </div>
@@ -260,15 +259,15 @@ function Cita() {
   if (vista === 'cambiar') {
     return (
       <>
-        <h1 class="titular" tabIndex={-1}>{t('c_cambio_titulo')}</h1>
+        <h1 className="titular" tabIndex={-1}>{t('c_cambio_titulo')}</h1>
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
         {dias === null ? <Cargando /> : dias.length === 0 ? (
-          <p class="entradilla">{t('sin_horas_todas')}</p>
+          <p className="entradilla">{t('sin_horas_todas')}</p>
         ) : (
           <SelectorHora dias={dias} horasDe={horasDe} elegido={elegido} alElegir={(h) => setElegido(h)} />
         )}
-        {elegido ? <p class="nota">{t('c_cambio_con', { pro: elegido.profesional_nombre })}</p> : null}
-        <div class="acciones">
+        {elegido ? <p className="nota">{t('c_cambio_con', { pro: elegido.profesional_nombre })}</p> : null}
+        <div className="acciones">
           <Boton disabled={!elegido} cargando={ocupado} onClick={cambiar}>{ocupado ? t('c_cambio_guardando') : t('c_cambio_cta')}</Boton>
           <Boton variante="enlace" onClick={() => setVista('ver')}>{t('c_volver')}</Boton>
         </div>
@@ -280,11 +279,11 @@ function Cita() {
   if (cita.es_oferta_espera && cita.estado === 'pendiente') {
     return (
       <>
-        <h1 class="titular" tabIndex={-1}>{t('c_oferta_titulo')}</h1>
-        <p class="entradilla">{t('c_oferta_texto')}</p>
+        <h1 className="titular" tabIndex={-1}>{t('c_oferta_titulo')}</h1>
+        <p className="entradilla">{t('c_oferta_texto')}</p>
         <DatosCita cita={cita} />
         {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-        <div class="acciones">
+        <div className="acciones">
           <Boton cargando={ocupado} onClick={confirmarOferta}>{ocupado ? t('c_confirmando') : cita.deposito_requerido && !cita.deposito_pagado ? t('c_oferta_cta_senal') : t('c_oferta_cta')}</Boton>
           <Boton variante="secundario" onClick={() => setVista('cancelar')}>{t('c_oferta_no')}</Boton>
         </div>
@@ -301,29 +300,29 @@ function Cita() {
 
   return (
     <>
-      <h1 class="titular" tabIndex={-1}>{titulos[estado]}</h1>
-      {textos[estado] ? <p class="entradilla">{textos[estado]}</p> : null}
+      <h1 className="titular" tabIndex={-1}>{titulos[estado]}</h1>
+      {textos[estado] ? <p className="entradilla">{textos[estado]}</p> : null}
       <DatosCita cita={cita} />
       {fallo ? <MensajeError>{fallo}</MensajeError> : null}
       {cita.cancelable ? (
-        <div class="acciones">
+        <div className="acciones">
           {estado === 'senal' && cita.pago_token ? <BotonEnlace variante="principal" href={`/app/pago/${cita.pago_token}`}>{t('ok_pagar_sin_importe')}</BotonEnlace> : null}
           {/* Mover solo un tramo romperia la visita: hasta que el servidor sepa mover la cadena entera, no se ofrece. */}
-          {(cita.tramos?.length ?? 0) > 1 ? <p class="nota">{t('c_cadena_cambio')}</p> : (
+          {(cita.tramos?.length ?? 0) > 1 ? <p className="nota">{t('c_cadena_cambio')}</p> : (
             <Boton variante={estado === 'senal' && cita.pago_token ? 'secundario' : 'principal'} onClick={() => { setFallo(''); setElegido(null); setVista('cambiar'); }}>{t('c_cambiar')}</Boton>
           )}
           <Boton variante="secundario" onClick={() => { setFallo(''); setVista('cancelar'); }}>{t('c_cancelar')}</Boton>
         </div>
       ) : ['cancelada', 'completada', 'no_presentada', 'pasada'].includes(estado) ? (
-        <div class="acciones">{reservarOtra}</div>
-      ) : <p class="nota">{t('c_no_modificable')}</p>}
+        <div className="acciones">{reservarOtra}</div>
+      ) : <p className="nota">{t('c_no_modificable')}</p>}
 
       {cita.cliente_id ? (
-        <div class="hoja-bloque">
+        <div className="hoja-bloque">
           <Casilla marcada={!!cita.consiente_ia} alCambiar={alternarIa}><b>{t('c_ia_titulo')}.</b> {t('c_ia_texto')}</Casilla>
         </div>
       ) : null}
-      <p class="pie-legal"><a href={`/app/contacto/${encodeURIComponent(slug)}`}>{t('c_dudas')}</a></p>
+      <p className="pie-legal"><a href={`/app/contacto/${encodeURIComponent(slug)}`}>{t('c_dudas')}</a></p>
     </>
   );
 }

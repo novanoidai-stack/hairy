@@ -1,7 +1,6 @@
-/** @jsxImportSource preact */
 // Solo si el salon mide con GA4. Sin cookies que pedir, no hay aviso que tape la primera pregunta.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useState } from 'react';
 import { useAjustes } from '../base';
 import type { PortalInfo } from '@/lib/reservaPublica';
 import { activarAnalitica, analiticaConfigurada, decisionGuardada, guardarDecision } from '@/lib/portal/analitica';
@@ -28,11 +27,11 @@ export function AvisoCookies({ info, slug }: { info: PortalInfo; slug: string })
   };
 
   return (
-    <div class="cookies" role="region" aria-label={t('cookies_mas')}>
+    <div className="cookies" role="region" aria-label={t('cookies_mas')}>
       <p>{t('cookies_texto')} <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">{t('cookies_mas')}</a></p>
-      <div class="cookies-botones">
+      <div className="cookies-botones">
         <button type="button" onClick={() => decidir(false)}>{t('cookies_rechazar')}</button>
-        <button type="button" class="aceptar" onClick={() => decidir(true)}>{t('cookies_aceptar')}</button>
+        <button type="button" className="aceptar" onClick={() => decidir(true)}>{t('cookies_aceptar')}</button>
       </div>
     </div>
   );

@@ -1,10 +1,9 @@
-/** @jsxImportSource preact */
 // /app/pago/<token>: pagar la senal. Destino del boton de WhatsApp y de la pantalla final de la
 // reserva. Una pantalla sin datos a la que se llega desde un mensaje parece un fraude: aqui se ve
 // salon, servicio, fecha, importe y hasta cuando se puede cancelar (H-10.6) antes de pagar.
 // Tambien pinta /app/pago/ok y /app/pago/cancelado, a donde vuelve la pasarela.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta, useAjustes } from '../base';
 import { Boton, Cargando, Dato, Icono, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { crearCheckoutSenal, getPagoInfo, type PagoInfo } from '@/lib/reservaPublica';
@@ -89,22 +88,22 @@ function Pago({ token, alMarca }: { token: string; alMarca: (m: { nombre?: strin
 
   return (
     <>
-      <h1 class="titular" tabIndex={-1}>{t('pg_titulo')}</h1>
-      <div class="cita">
+      <h1 className="titular" tabIndex={-1}>{t('pg_titulo')}</h1>
+      <div className="cita">
         {info.servicio ? <Dato etiqueta={t('pg_servicio')}>{info.servicio}</Dato> : null}
         {inicio ? <Dato etiqueta={t('pg_cuando')}>{mayusculaInicial(fmtFechaLarga(inicio, loc, zona))}, {fmtHora(inicio, loc, zona)}</Dato> : null}
         <Dato etiqueta={info.fianza ? t('pg_fianza') : t('pg_senal')} fuerte>{fmtCentimos(importe, loc)}</Dato>
       </div>
-      <p class="nota">{info.fianza ? t('pg_fianza_nota') : t('pg_senal_nota')}</p>
-      <p class="nota">
+      <p className="nota">{info.fianza ? t('pg_fianza_nota') : t('pg_senal_nota')}</p>
+      <p className="nota">
         {aTiempo && limite ? t('pg_plazo', { fecha: fmtFechaLarga(limite, loc, zona), hora: fmtHora(limite, loc, zona) }) : t('pg_plazo_pasado', { h: horas })}
         {aTiempo && !info.fianza ? ` ${t('pg_plazo_devolucion')}` : ''}
       </p>
       {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-      <div class="acciones">
+      <div className="acciones">
         <Boton cargando={ocupado} onClick={pagar}>{ocupado ? t('pg_redirigiendo') : t('pg_pagar', { imp: fmtCentimos(importe, loc) })}</Boton>
       </div>
-      <p class="pago-seguro"><Icono nombre="candado" tam={14} />{t('pg_seguro')}</p>
+      <p className="pago-seguro"><Icono nombre="candado" tam={14} />{t('pg_seguro')}</p>
     </>
   );
 }

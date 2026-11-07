@@ -1,7 +1,6 @@
-/** @jsxImportSource preact */
 // /app/resena/<slug>: dejar una opinion. Una pregunta y un comentario; lo demas, a un gesto.
 
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
 import { Area, Boton, BotonEnlace, Campo, Cargando, EntradaEstrellas, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { crearResenaPublica, getPortalInfo, type PortalInfo } from '@/lib/reservaPublica';
@@ -40,7 +39,7 @@ function Pagina() {
     );
   }, [slug]);
 
-  async function enviar(e: Event) {
+  async function enviar(e: { preventDefault(): void }) {
     e.preventDefault();
     setEnviando(true);
     setFallo('');
@@ -61,7 +60,7 @@ function Pagina() {
   }
 
   const linea = (etiqueta: string, valor: number, alCambiar: (n: number) => void) => (
-    <div class="nota-linea"><span>{etiqueta}</span><EntradaEstrellas valor={valor} alCambiar={alCambiar} etiqueta={etiqueta} tam={22} /></div>
+    <div className="nota-linea"><span>{etiqueta}</span><EntradaEstrellas valor={valor} alCambiar={alCambiar} etiqueta={etiqueta} tam={22} /></div>
   );
 
   let cuerpo;
@@ -77,25 +76,25 @@ function Pagina() {
   } else {
     cuerpo = (
       <form onSubmit={enviar} noValidate>
-        <h1 class="titular" tabIndex={-1}>{t('rs_q')}</h1>
+        <h1 className="titular" tabIndex={-1}>{t('rs_q')}</h1>
         <EntradaEstrellas valor={nota} alCambiar={setNota} etiqueta={t('rs_q')} tam={36} />
-        <p class="etiqueta-nota">{nota ? t(`et_${nota}` as ClaveTexto) : ''}</p>
+        <p className="etiqueta-nota">{nota ? t(`et_${nota}` as ClaveTexto) : ''}</p>
         {nota > 0 ? (
-          <div class="pregunta-entra">
+          <div className="pregunta-entra">
             <Area etiqueta={t('rs_comentario')} value={comentario} placeholder={t('rs_comentario_ph')} maxLength={1000} onInput={(e) => setComentario(e.currentTarget.value)} />
-            <Campo etiqueta={t('rs_nombre')} value={autor} autocomplete="name" onInput={(e) => setAutor(e.currentTarget.value)} />
-            <details class="plegable">
+            <Campo etiqueta={t('rs_nombre')} value={autor} autoComplete="name" onInput={(e) => setAutor(e.currentTarget.value)} />
+            <details className="plegable">
               <summary>{t('rs_mas')}</summary>
               {linea(t('rs_trato'), trato, setTrato)}
               {linea(t('rs_productos'), productos, setProductos)}
-              <p class="subtitulo">{t('rs_quien')}</p>
-              <div class="pildoras">
+              <p className="subtitulo">{t('rs_quien')}</p>
+              <div className="pildoras">
                 {[{ id: '', nombre: t('rs_prefiero_no') }, ...info.profesionales].map((p) => (
-                  <button key={p.id} type="button" class="pildora" aria-pressed={profesional === p.id} onClick={() => setProfesional(p.id)}>{p.nombre}</button>
+                  <button key={p.id} type="button" className="pildora" aria-pressed={profesional === p.id} onClick={() => setProfesional(p.id)}>{p.nombre}</button>
                 ))}
               </div>
               {profesional ? linea(t('rs_su_atencion'), notaProfesional, setNotaProfesional) : null}
-              <p class="subtitulo">{t('rs_reserva')}</p>
+              <p className="subtitulo">{t('rs_reserva')}</p>
               {linea(t('rs_reserva'), reserva, setReserva)}
               {linea(t('rs_facilidad'), facilidad, setFacilidad)}
               {linea(t('rs_disponibilidad'), disponibilidad, setDisponibilidad)}
@@ -103,7 +102,7 @@ function Pagina() {
               <Area etiqueta={t('rs_mejora')} value={mejora} maxLength={1000} onInput={(e) => setMejora(e.currentTarget.value)} />
             </details>
             {fallo ? <MensajeError>{fallo}</MensajeError> : null}
-            <div class="acciones"><Boton type="submit" cargando={enviando}>{enviando ? t('rs_enviando') : t('rs_enviar')}</Boton></div>
+            <div className="acciones"><Boton type="submit" cargando={enviando}>{enviando ? t('rs_enviando') : t('rs_enviar')}</Boton></div>
           </div>
         ) : null}
       </form>
