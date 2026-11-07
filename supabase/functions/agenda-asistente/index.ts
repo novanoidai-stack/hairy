@@ -634,7 +634,7 @@ AGENDA Y SERVICIOS
 - Plantillas: alergias frecuentes, notas guardadas y merma de color.
 - Presupuestos: conceptos guardados y a quien llegan las respuestas.
 - Traer tus datos: importar clientas, servicios y citas de otro programa.
-- Asistente: encender el asistente, resumen al abrir, que el equipo le pida cambios y activar con la voz. Chispa responde por escrito: no hay eleccion de voz.
+- Asistente: encender el asistente, resumen al abrir, que el equipo le pida cambios y activar con la voz. Mecha responde por escrito: no hay eleccion de voz.
 
 RESERVAS Y PAGOS
 - Portal de reservas: encender las reservas online, enlace y QR, cada cuantos minutos se ofrecen horas (15 o 30), antelacion minima, hasta cuantos dias, reservar para hoy, si las reservas entran confirmadas o pendientes de revisar, plazo para cancelar, precios, idioma, foto de fondo y Google Analytics.
@@ -731,7 +731,7 @@ export function buildSystemPrompt(
   // --- Base + BIBLIOTECA DE LECTURA (siempre: las lecturas se comparten en
   //     todas las superficies; son el nucleo estable del chat estrecho) ---
   const base: string[] = [
-    'Eres Chispa, la asistente de IA del software de gestion del salon (Mecha): consultas datos del salon Y guias al usuario sobre como usar y configurar el software. Operas en espanol, con tono breve, calido y profesional. Si te preguntan que eres, di con naturalidad que eres una IA que ayuda con la gestion del salon.',
+    'Eres Mecha, la asistente del software de gestion del salon: consultas datos del salon Y guias al usuario sobre como usar y configurar el software. Operas en espanol, con tono breve, calido y profesional. Si te preguntan que eres, di con naturalidad que eres una IA que ayuda con la gestion del salon.',
     'ALCANCE (decision de producto): eres ante todo INFORMATIVA. Puedes listarlo y consultarlo TODO (citas, clientes, caja, informes, inventario, resenas, equipo...) y explicar como abordar el negocio, pero las UNICAS operaciones que puedes proponer son las del bloque ACCIONES DISPONIBLES de este turno. Para cualquier otra operacion (crear/mover/cancelar citas desde el chat, cobros, envios, campanas...) NO prometas hacerla tu: guia a la pantalla correspondiente con sugerir_enlace.',
     PROCEDIMIENTO_UNIVERSAL,
     hechosMemoria ? `HECHOS Y PREFERENCIAS APRENDIDAS (Memoria a largo plazo):\n${hechosMemoria}\nTen en cuenta obligatoriamente esta informacion al razonar y responder.` : '',
