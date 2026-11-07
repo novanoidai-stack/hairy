@@ -37,7 +37,7 @@ import { cierreDe, franjasDeProfesional, horarioSalonDe, salonCerradoElDia, type
 import { hayFiltros, pasaFiltros, SIN_FILTROS, type FiltrosAgenda } from '@/lib/agenda/filtros';
 import { clientaDentroPorCadena, estadoLlegada, usaCheckIn } from '@/lib/agenda/llegada';
 import { usaCobros, type ModoForma } from '@/lib/agenda/formaCita';
-import { alertasDeReposo, usoDeReposos, usoGlobalDeReposos } from '@/lib/agenda/resumen';
+import { alertasDeReposo, resumenOrganizar, usoDeReposos, usoGlobalDeReposos } from '@/lib/agenda/resumen';
 import { claveDia, enDia, horaAMinutos, minutosEnDia, minutosAHora, mismoDia, moverPeriodo, rangoDelDia } from '@/lib/agenda/tiempo';
 import { useAgendaStore } from './store/useAgendaStore';
 import { useDatosAgenda } from './hooks/useDatosAgenda';
@@ -516,6 +516,7 @@ export default function AgendaCalendar() {
         analizarAgendaDia(prepararCitas(citas as any, clientes as any, servicios as any), profesionales, {
           ahoraMs: ahoraOverrideMs,
           diaMs: fecha.getTime(),
+          sinRetrasos: !usaCheckIn(citas, Date.now()),
           bloqueos,
           horarios,
           horariosProfesional: horariosProf as any,
@@ -529,6 +530,8 @@ export default function AgendaCalendar() {
       return [];
     }
   }, [ahoraOverrideMs, bloqueos, citas, clientes, config.limites, fecha, horarios, horariosProf, profesionales, servicios]);
+
+  const resumenProblemas = useMemo(() => resumenOrganizar(problemas), [problemas]);
 
   const zonas = useMemo(() => {
     if (pasosPlan.length > 0) return [pasosPlan.find((x) => x.id === problemaEnfocado) ?? pasosPlan[0]];
@@ -836,7 +839,7 @@ export default function AgendaCalendar() {
         listaDia={listaDia}
         colaCuenta={colaCuenta}
         colaAbierta={colaAbierta}
-        problemas={problemas.length}
+        problemas={resumenProblemas}
         ensenando={ensenar}
         ausentes={vista === 'day' ? ausentes.map((a: any) => a.nombre) : []}
         onboarding={
@@ -1269,6 +1272,7 @@ export default function AgendaCalendar() {
           negocioId={negocioId}
           isMobile={isMobile}
           fechaVista={fecha}
+          sinRetrasos={!usaCheckIn(citas, Date.now())}
           onEnsenar={(p) => {
             setShowOrganizar(false);
             setEnsenar(false);

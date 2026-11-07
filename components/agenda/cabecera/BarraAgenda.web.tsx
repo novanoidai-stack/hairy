@@ -10,7 +10,7 @@ import { Trazo } from '../ui/Trazo.web';
 import { AvatarProfesional } from '../ui/AvatarProfesional.web';
 import { celdasDeMes, claveDia, diasDeSemana, letrasDeSemana, mismoDia } from '@/lib/agenda/tiempo';
 import { ESTADOS_FILTRO, hayFiltros, type FiltrosAgenda } from '@/lib/agenda/filtros';
-import { textoAusentes } from '@/lib/agenda/resumen';
+import { textoAusentes, type ResumenOrganizar } from '@/lib/agenda/resumen';
 import type { PrimerDia } from '@/lib/agenda/ajustes';
 
 export type DensidadAgenda = 'compacta' | 'normal' | 'amplia';
@@ -88,7 +88,7 @@ export interface BarraAgendaProps {
   listaDia: boolean;
   colaCuenta: number;
   colaAbierta: boolean;
-  problemas: number;
+  problemas: ResumenOrganizar;
   ensenando: boolean;
   /** Quien falta hoy: sus columnas no estan, y es lo primero que se pregunta al telefono. */
   ausentes: string[];
@@ -259,7 +259,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
           ) : null}
           {p.esMovil ? <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onLista(); }}>Todas las citas</button> : null}
           <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onCola(); }}>Cola del día<small>{p.colaCuenta || ''}</small></button>
-          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onOrganizar(); }}>Organizar<small>{p.problemas || ''}</small></button>
+          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onOrganizar(); }}>Organizar<small>{p.problemas.corto}</small></button>
           {p.esMovil ? (
             <>
               <button type="button" className="ag-opcion" onClick={() => setMenu('filtros')}>Filtros<small>{nFiltros || ''}</small></button>
@@ -378,8 +378,8 @@ export function BarraAgenda(p: BarraAgendaProps) {
             <button type="button" className="ag-boton" aria-expanded={p.colaAbierta} data-aviso={p.colaCuenta > 0 ? 'si' : 'no'} onClick={p.onCola} title="Reservas por confirmar, clientas sin llegar, turnos y lista de espera">
               Cola {p.colaCuenta > 0 ? <small>{p.colaCuenta}</small> : null}
             </button>
-            <button type="button" className="ag-boton" data-aviso={p.problemas > 0 ? 'si' : 'no'} onClick={p.onOrganizar} title="Revisar el día y arreglar lo que no encaja">
-              Organizar {p.problemas > 0 ? <small>{p.problemas}</small> : null}
+            <button type="button" className="ag-boton" data-aviso={p.problemas.urgente ? 'si' : 'no'} onClick={p.onOrganizar} title={p.problemas.largo || 'Revisar el día y arreglar lo que no encaja'}>
+              Organizar {p.problemas.corto ? <small>{p.problemas.corto}</small> : null}
             </button>
           </>
         ) : null}

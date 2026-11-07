@@ -95,6 +95,8 @@ export interface OrganizarAgendaPanelProps {
   // Dia que se esta viendo en la agenda. Sin esto el panel analizaba siempre HOY
   // y el numero de problemas no cuadraba con lo que hay en pantalla.
   fechaVista?: Date;
+  /** El salon no marca llegadas: lo pasado sin cerrar no es un retraso. */
+  sinRetrasos?: boolean;
   onClose: () => void;
   onAplicado: (updates: UpdateRetraso[]) => void;
   // Resalta el problema en la rejilla ("Enseñamelo"). Si no se pasa, no se ofrece.
@@ -162,7 +164,7 @@ function fechaIsoLocal(ms: number): string {
 
 export default function OrganizarAgendaPanel({
   citas, profesionales, clientes, servicios, bloqueos, horarios, horariosProfesional, cierres, limites, negocioId, isMobile,
-  fechaVista, onClose, onAplicado, onEnsenar, onEnsenarPlan,
+  fechaVista, sinRetrasos, onClose, onAplicado, onEnsenar, onEnsenarPlan,
 }: OrganizarAgendaPanelProps) {
   const esDemoCompartida = IS_DEMO_MODE || negocioId === 'demo_salon_001';
   // Arnes de pruebas SOLO con ?orgnow=<ISO> en la URL (mismo espiritu que
@@ -282,6 +284,7 @@ export default function OrganizarAgendaPanel({
       const ahora = ahoraOverrideMs ?? Date.now();
       const base = {
         ahoraMs: ahora,
+        sinRetrasos,
         bloqueos,
         horarios,
         // Fixes Fase 1: horario real del profesional + cierres del salon. Sin
@@ -306,7 +309,7 @@ export default function OrganizarAgendaPanel({
       return analizarAgendaDia(citasHoy, profesionales, { ...base, diaMs });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [citasHoy, profesionales, ahoraOverrideMs, diaMs, bloqueos, horarios, horariosProfesional, cierres, limites, vista, latidoTick],
+    [citasHoy, profesionales, ahoraOverrideMs, diaMs, sinRetrasos, bloqueos, horarios, horariosProfesional, cierres, limites, vista, latidoTick],
   );
 
   // Fase 2 — motor de propuestas. Para cada cita movible evalua miles de
