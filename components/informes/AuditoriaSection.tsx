@@ -14,10 +14,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { supabase } from '@/lib/supabase';
-import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { mensajeDeError } from '@/lib/errores';
 import { metaEstadoCita } from '@/lib/citasEstadoUi';
-import { RegistroCard, RegistroEstado, RegistroVerMas, RegistroBuscador, RegistroChip, IconosRegistro } from './RegistroCard';
+import { formatEUR } from '@/lib/dinero';
+import { Aviso, Boton, Buscador, Cargando, Fila, Lista, Segmento, Vacio } from '@/components/numeros/kit.web';
 
 interface Props {
   desde: Date;
@@ -41,12 +41,12 @@ const PAGINA = 50;
 // legible, en vez de dejar un snake_case suelto en pantalla.
 const ETIQUETA_EVENTO: Record<string, string> = {
   cambio_estado: 'Cambio de estado de cita',
-  anulacion_cobro: 'Anulacion de cobro',
+  anulacion_cobro: 'Anulación de cobro',
   gasto_modificado: 'Gasto modificado',
   gasto_eliminado: 'Gasto eliminado',
 };
 
-const eur = (c: number | null | undefined) => ((c ?? 0) / 100).toFixed(2);
+const eur = (c: number | null | undefined) => formatEUR(c ?? 0);
 
 export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }: Props) {
   const [loading, setLoading] = useState(true);
@@ -71,15 +71,15 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
       if (!res?.ok) {
         setError(
           res?.error === 'no_autorizado'
-            ? 'Solo el propietario o la direccion pueden ver el registro de auditoria.'
-            : 'No se pudo cargar el registro de auditoria.',
+            ? 'Solo dirección puede ver quién cambió qué.'
+            : 'No se ha podido cargar el registro.',
         );
         setAsientos([]);
         return;
       }
       setAsientos(res.registros ?? []);
     } catch (err) {
-      setError(mensajeDeError(err, 'No se pudo cargar el registro de auditoria.'));
+      setError(mensajeDeError(err, 'No se ha podido cargar el registro.'));
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
           ? format(parseISO(d.inicio), "d MMM 'a las' HH:mm", { locale: es })
           : null;
         return {
-          titulo: `${antes} -> ${ahora}`,
+          titulo: `${antes} → ${ahora}`,
           detalle: [
             cliente ? `Cita de ${cliente}` : 'Cita',
             prof ? `con ${prof}` : null,
@@ -121,7 +121,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
 
       if (a.tipo_evento === 'anulacion_cobro') {
         return {
-          titulo: `Cobro anulado · ${eur(d.total_cents)} EUR`,
+          titulo: `Cobro anulado · ${eur(d.total_cents)}`,
           detalle: [
             d.metodo ? `Pagado por ${d.metodo}` : null,
             d.cobrado_at ? format(parseISO(d.cobrado_at), "d MMM yyyy", { locale: es }) : null,
@@ -137,10 +137,10 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
         const desp = d.despues ?? {};
         const cambios: string[] = [];
         if (antes.importe_cents !== desp.importe_cents) {
-          cambios.push(`importe ${eur(antes.importe_cents)} -> ${eur(desp.importe_cents)} EUR`);
+          cambios.push(`importe ${eur(antes.importe_cents)} → ${eur(desp.importe_cents)}`);
         }
-        if (antes.concepto !== desp.concepto) cambios.push(`concepto "${antes.concepto}" -> "${desp.concepto}"`);
-        if (antes.categoria !== desp.categoria) cambios.push(`categoria ${antes.categoria} -> ${desp.categoria}`);
+        if (antes.concepto !== desp.concepto) cambios.push(`concepto «${antes.concepto}» → «${desp.concepto}»`);
+        if (antes.categoria !== desp.categoria) cambios.push(`categoría ${antes.categoria} → ${desp.categoria}`);
         return {
           titulo: 'Gasto modificado',
           detalle: cambios.length ? cambios.join(' · ') : `${desp.concepto ?? ''}`.trim() || 'Sin cambios de importe',
@@ -149,7 +149,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
 
       if (a.tipo_evento === 'gasto_eliminado') {
         return {
-          titulo: `Gasto eliminado · ${eur(d.importe_cents)} EUR`,
+          titulo: `Gasto eliminado · ${eur(d.importe_cents)}`,
           detalle: [d.concepto, d.categoria].filter(Boolean).join(' · '),
         };
       }
@@ -173,84 +173,45 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
   }, [asientos, filtroModulo, busqueda, describir]);
 
   return (
-    <RegistroCard
-      titulo="Auditoria"
-      descripcion="Quien cambio que y cuando. Los asientos los escribe el servidor, no la app: no se pueden editar ni borrar desde aqui."
-      icono={IconosRegistro.auditoria}
-      acento={T.primary}
-      toolbar={
-        <>
-          {(['todos', 'citas', 'caja'] as const).map((m) => (
-            <RegistroChip key={m} activo={filtroModulo === m} onClick={() => setFiltroModulo(m)}>
-              {m === 'todos' ? 'Todo' : m === 'citas' ? 'Citas' : 'Caja y gastos'}
-            </RegistroChip>
-          ))}
-          <RegistroBuscador valor={busqueda} onChange={setBusqueda} placeholder="Buscar por persona, cliente o motivo" />
-        </>
-      }
-    >
-      <div style={{ maxHeight: 600, overflowY: 'auto' }}>
-        {loading ? (
-          <RegistroEstado tipo="cargando">Cargando registro...</RegistroEstado>
-        ) : error ? (
-          <RegistroEstado tipo="error">{error}</RegistroEstado>
-        ) : filtrados.length === 0 ? (
-          <RegistroEstado tipo="vacio">
-            {asientos.length === 0
-              ? 'Todavia no hay movimientos registrados en este periodo.'
-              : 'Ningun movimiento coincide con el filtro.'}
-          </RegistroEstado>
-        ) : (
-          <>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {filtrados.slice(0, visibles).map((a, i) => {
-                const { titulo, detalle } = describir(a);
-                const esCita = a.modulo === 'citas';
-                return (
-                  <div
-                    key={a.id}
-                    style={{
-                      display: 'flex',
-                      gap: 12,
-                      padding: '12px 0',
-                      borderTop: i === 0 ? 'none' : `1px solid ${T.border}`,
-                    }}
-                  >
-                    {/* Linea de tiempo */}
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 4 }}>
-                      <span
-                        style={{
-                          width: 9,
-                          height: 9,
-                          borderRadius: 999,
-                          background: esCita ? T.primary : T.success,
-                          flexShrink: 0,
-                        }}
-                      />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: T.text }}>{titulo}</div>
-                      {detalle && (
-                        <div style={{ fontSize: 12.5, color: T.textSec, marginTop: 2, lineHeight: 1.45 }}>
-                          {detalle}
-                        </div>
-                      )}
-                      <div style={{ fontSize: 11.5, color: T.textTer, marginTop: 4 }}>
-                        {format(parseISO(a.created_at), "d MMM yyyy 'a las' HH:mm", { locale: es })}
-                        {a.usuario_nombre ? ` · ${a.usuario_nombre}` : ''}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <RegistroVerMas
-              restantes={filtrados.length - visibles}
-              onClick={() => setVisibles((v) => v + PAGINA)}
-            />
-          </>
-        )}
+    <>
+      <p className="n-seccion-texto">Quién cambió qué y cuándo. Los apuntes los escribe el servidor: no se pueden editar ni borrar.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
+        <Segmento
+          etiqueta="Qué ver"
+          valor={filtroModulo}
+          onCambio={setFiltroModulo}
+          opciones={[{ valor: 'todos', etiqueta: 'Todo' }, { valor: 'citas', etiqueta: 'Citas' }, { valor: 'caja', etiqueta: 'Caja y gastos' }]}
+        />
+        <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Persona, clienta o motivo" />
       </div>
-    </RegistroCard>
+      {loading ? <Cargando /> : error ? <Aviso tono="error" titulo={error} /> : filtrados.length === 0 ? (
+        <Vacio>{asientos.length === 0 ? 'Aún no hay movimientos en este periodo.' : 'Ningún movimiento coincide con el filtro.'}</Vacio>
+      ) : (
+        <>
+          <Lista>
+            {filtrados.slice(0, visibles).map((a) => {
+              const { titulo, detalle } = describir(a);
+              return (
+                <div key={a.id} className="n-fila" style={{ alignItems: 'flex-start' }}>
+                  <span className="n-fila-principal">
+                    <span className="n-fila-titulo" style={{ whiteSpace: 'normal' }}>{titulo}</span>
+                    {detalle ? <span className="n-fila-detalle" style={{ whiteSpace: 'normal' }}>{detalle}</span> : null}
+                  </span>
+                  <span className="n-t13 n-suave n-derecha" style={{ flexShrink: 0 }}>
+                    {format(parseISO(a.created_at), 'd MMM · H:mm', { locale: es })}
+                    {a.usuario_nombre ? <div>{a.usuario_nombre}</div> : null}
+                  </span>
+                </div>
+              );
+            })}
+          </Lista>
+          {filtrados.length > visibles ? (
+            <div style={{ marginTop: 12 }}>
+              <Boton ancho onClick={() => setVisibles((v) => v + PAGINA)}>Ver más ({filtrados.length - visibles})</Boton>
+            </div>
+          ) : null}
+        </>
+      )}
+    </>
   );
 }

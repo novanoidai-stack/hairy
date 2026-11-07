@@ -44,12 +44,12 @@ export const PANTALLAS: Pantalla[] = [
   { nombre: 'citas', ruta: '/app/citas', ancla: /cita/i, tipo: 'software' },
 
   // --- CRM y marketing ---
-  { nombre: 'clientes', ruta: '/app/clientes', ancla: /clientes activos|Nuevo cliente/i, tipo: 'software' },
+  { nombre: 'clientes', ruta: '/app/clientes', ancla: /Clientas|Nueva clienta/i, tipo: 'software' },
   { nombre: 'bandeja', ruta: '/app/bandeja', ancla: /bandeja|mensaje|conversac/i, tipo: 'software' },
   { nombre: 'campanas', ruta: '/app/campanas', ancla: /campañ|campan/i, tipo: 'software' },
 
   // --- Gestion ---
-  { nombre: 'caja', ruta: '/app/caja', ancla: /Vender producto|Cobro rápido/i, tipo: 'software' },
+  { nombre: 'caja', ruta: '/app/caja', ancla: /Nueva venta|Cobrado hoy/i, tipo: 'software' },
   { nombre: 'presupuestos', ruta: '/app/presupuestos', ancla: /presupuesto/i, tipo: 'software' },
   { nombre: 'equipo', ruta: '/app/equipo', ancla: /profesionales|Añadir profesional/i, tipo: 'software' },
   { nombre: 'inventario', ruta: '/app/inventario', ancla: /inventario|producto|stock/i, tipo: 'software', lenta: true },

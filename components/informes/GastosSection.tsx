@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile, canAccessInformes } from '@/lib/auth';
-import { useResponsive } from '@/lib/hooks/useResponsive';
 import { NEGOCIO_ID_FALLBACK } from '@/lib/constants';
 import { reportarError } from '@/lib/reportarError';
 import { mensajeDeError } from '@/lib/errores';
 import { startOfMonth, endOfMonth, format, parseISO, subMonths } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
-import { RegistroCard, IconosRegistro } from './RegistroCard';
+import { BarrasLista } from '@/components/charts/Graficas.web';
+import {
+  Aviso, Boton, Campo, Cargando, Cifra, Dialogo, Entrada, Fila, Hoja, Interruptor, Lista, Seccion, Segmento, Selector, useBreve, Vacio,
+} from '@/components/numeros/kit.web';
+import { aCentimos, centimosATexto, contar, formatEUR } from '@/lib/dinero';
 import {
   CATEGORIAS_GASTO,
   METODOS_PAGO_GASTO,
@@ -18,16 +20,6 @@ import {
   type MetodoPagoGasto,
 } from '@/lib/gastos';
 
-
-const Icon = ({ name, size = 20, color = '#1D1D1F' }: { name: string; size?: number; color?: string }) => {
-  const icons: Record<string, string> = {
-    dollar: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-    plus: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-    trash: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`,
-    alert: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
-  };
-  return <div style={{ display: 'inline-flex', color }} dangerouslySetInnerHTML={{ __html: icons[name] || '' }} />;
-};
 
 interface Gasto {
   id: string;
@@ -55,13 +47,10 @@ export function GastosSection({
   customInicio?: string | null,
   customFin?: string | null 
 }) {
-  const { isMobile } = useResponsive();
   const [loading, setLoading] = useState(true);
   const [negocioId, setNegocioId] = useState(propNegocioId || '');
   const [mesSeleccionado, setMesSeleccionado] = useState<Date>(new Date());
   const [gastos, setGastos] = useState<Gasto[]>([]);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  
   // Form modal
   const [modalOpen, setModalOpen] = useState(false);
   const [formError, setFormError] = useState('');
@@ -151,243 +140,237 @@ export function GastosSection({
     }
   };
 
-  const handleBorrar = async (id: string) => {
-    if (!confirm('¿Seguro que quieres borrar este gasto?')) return;
-    const { error } = await supabase.from('gastos').delete().eq('id', id);
+  const [abierto, setAbierto] = useState<Gasto | null>(null);
+  const [borrando, setBorrando] = useState(false);
+  const [importe, setImporte] = useState('');
+  const [fijos, setFijos] = useState<Gasto[]>([]);
+  const [apuntandoFijos, setApuntandoFijos] = useState(false);
+  const breve = useBreve();
+
+  // Los gastos que se repiten cada mes: si el mes pasado estaban y este no, se apuntan de un toque.
+  // Sin esto el resultado del mes solo era real si alguien tecleaba el alquiler cada vez.
+  useEffect(() => {
+    if (!negocioId || customInicio || customFin) return;
+    let vivo = true;
+    const mesActual = startOfMonth(new Date()).getTime() === startOfMonth(mesSeleccionado).getTime();
+    if (!mesActual) { setFijos([]); return; }
+    (async () => {
+      const anterior = subMonths(mesSeleccionado, 1);
+      const { data, error } = await supabase.from('gastos').select('*')
+        .eq('negocio_id', negocioId).eq('es_recurrente', true)
+        .gte('fecha', startOfMonth(anterior).toISOString()).lte('fecha', endOfMonth(anterior).toISOString());
+      if (!vivo) return;
+      if (error) { reportarError(error, { origen: 'app', tipo: 'operativo' }); return; }
+      const yaEsteMes = new Set(gastos.map((g) => `${g.concepto}|${g.categoria}`));
+      setFijos(((data ?? []) as Gasto[]).filter((g) => !yaEsteMes.has(`${g.concepto}|${g.categoria}`)));
+    })();
+    return () => { vivo = false; };
+  }, [negocioId, mesSeleccionado, gastos, customInicio, customFin]);
+
+  const apuntarFijos = async () => {
+    setApuntandoFijos(true);
+    const { error } = await supabase.from('gastos').insert(fijos.map((g) => ({
+      negocio_id: negocioId,
+      concepto: g.concepto,
+      categoria: g.categoria,
+      importe_cents: g.importe_cents,
+      fecha: new Date().toISOString(),
+      es_recurrente: true,
+      proveedor: g.proveedor ?? null,
+      metodo_pago: g.metodo_pago ?? null,
+      notas: g.notas ?? null,
+    })));
+    setApuntandoFijos(false);
     if (error) {
-      console.error('Error borrando gasto:', error);
       reportarError(error, { origen: 'app', tipo: 'operativo' });
-      alert('Error al eliminar el gasto.');
-    } else {
-      cargarGastos();
-      if (onGastosChange) onGastosChange();
+      breve.mostrar(mensajeDeError(error, 'No se han podido apuntar.'), { error: true });
+      return;
     }
+    breve.mostrar('Gastos fijos apuntados');
+    void cargarGastos();
+    onGastosChange?.();
   };
 
-  const fmtEur = (cents: number) => (cents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2 });
+  const handleBorrar = async (id: string) => {
+    setBorrando(false);
+    setAbierto(null);
+    const { error } = await supabase.from('gastos').delete().eq('id', id);
+    if (error) {
+      reportarError(error, { origen: 'app', tipo: 'operativo' });
+      breve.mostrar(mensajeDeError(error, 'No se ha podido borrar el gasto.'), { error: true });
+      return;
+    }
+    breve.mostrar('Gasto borrado');
+    void cargarGastos();
+    onGastosChange?.();
+  };
 
-  const meses = Array.from({ length: 12 }, (_, i) => {
+  const meses = Array.from({ length: 6 }, (_, i) => {
     const d = subMonths(new Date(), i);
-    return { value: d, label: format(d, "MMMM yyyy", { locale: es }) };
+    return { fecha: d, clave: format(d, 'yyyy-MM'), etiqueta: format(d, 'MMM', { locale: es }) };
   });
 
-  const periodoLabel = customInicio && customFin 
-    ? `${format(parseISO(customInicio), 'd MMM yyyy', { locale: es })} - ${format(parseISO(customFin), 'd MMM yyyy', { locale: es })}`
-    : `${format(startOfMonth(mesSeleccionado), 'd MMM', { locale: es })} - ${format(endOfMonth(mesSeleccionado), 'd MMM yyyy', { locale: es })}`;
   const totalMes = gastos.reduce((acc, g) => acc + g.importe_cents, 0);
+  const totalFijos = fijos.reduce((acc, g) => acc + g.importe_cents, 0);
 
-  // Gasto por categoria, de mayor a menor. Solo las que tienen algo: ensenar
-  // trece filas con once ceros es como se consigue que no se lea ninguna.
   const porCategoria = (() => {
     const suma = new Map<string, number>();
-    for (const g of gastos) {
-      suma.set(g.categoria, (suma.get(g.categoria) ?? 0) + g.importe_cents);
-    }
+    for (const g of gastos) suma.set(g.categoria, (suma.get(g.categoria) ?? 0) + g.importe_cents);
     return Array.from(suma.entries())
-      .map(([categoria, cents]) => ({ categoria, cents }))
-      .sort((a, b) => b.cents - a.cents);
+      .map(([categoria, valor]) => ({ id: categoria, etiqueta: etiquetaCategoria(categoria), valor }))
+      .sort((a, b) => b.valor - a.valor);
   })();
+
+  const abrirAlta = () => {
+    setFormError('');
+    setImporte('');
+    setNuevoGasto({ categoria: 'otros', es_recurrente: false });
+    setModalOpen(true);
+  };
 
   return (
     <>
-      <RegistroCard
-        titulo="Gastos fijos y variables"
-        descripcion={periodoLabel}
-        icono={IconosRegistro.gasto}
-        acento={TOKENS.danger}
-        accion={
-          <button
-            onClick={() => { setFormError(''); setModalOpen(true); }}
-            style={{ padding: '6px 12px', borderRadius: 8, background: TOKENS.danger, color: '#fff', border: 'none', fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
-          >
-            <Icon name="plus" size={14} color="#fff" /> Añadir
-          </button>
-        }
-      >
-        <>
-          {/* Selector de mes */}
-          {!(customInicio && customFin) && (
-            <div style={{ display: 'flex', gap: 4, background: TOKENS.bgPanel, borderRadius: 10, padding: 3, border: `1px solid ${TOKENS.border}`, overflowX: 'auto', marginBottom: 16 }}>
-              {meses.slice(0, 6).map(m => (
-                <button
-                  key={m.label}
-                  onClick={() => setMesSeleccionado(m.value)}
-                  style={{
-                    padding: isMobile ? '6px 11px' : '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
-                    fontSize: isMobile ? 11.5 : 12, fontWeight: startOfMonth(mesSeleccionado).getTime() === startOfMonth(m.value).getTime() ? 600 : 400,
-                    background: startOfMonth(mesSeleccionado).getTime() === startOfMonth(m.value).getTime() ? TOKENS.dangerSoft : 'transparent',
-                    color: startOfMonth(mesSeleccionado).getTime() === startOfMonth(m.value).getTime() ? TOKENS.danger : TOKENS.textSec,
-                    transition: 'all 0.2s ease', whiteSpace: 'nowrap'
-                  }}
-                >
-                  {m.label.charAt(0).toUpperCase() + m.label.slice(1)}
-                </button>
-              ))}
-            </div>
-          )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap', marginBottom: 22 }}>
+        <Cifra grande etiqueta={`Gastado en ${format(mesSeleccionado, 'MMMM', { locale: es })}`} valor={formatEUR(totalMes)} nota={contar(gastos.length, 'gasto')} />
+        <Boton tipo="tinta" onClick={abrirAlta}>Apuntar gasto</Boton>
+      </div>
 
-          <div style={{ marginBottom: 16, padding: 14, borderRadius: 12, background: TOKENS.bgPanel, border: `1px solid ${TOKENS.border}` }}>
-            <div style={{ fontSize: 11, color: TOKENS.textTer, fontWeight: 600, textTransform: 'uppercase', marginBottom: 4 }}>Total de Gastos</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: TOKENS.danger }}>{fmtEur(totalMes)} €</div>
-
-            {/* Desglose por categoria. Un total suelto dice cuanto se fue; esto
-                dice EN QUE, que es lo unico sobre lo que se puede actuar.
-                Solo salen las categorias con gasto: una lista de trece con once
-                ceros no se lee. */}
-            {porCategoria.length > 0 && (
-              <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {porCategoria.map(({ categoria, cents }) => {
-                  const pct = totalMes > 0 ? (cents / totalMes) * 100 : 0;
-                  return (
-                    <div key={categoria}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: TOKENS.textSec, marginBottom: 3 }}>
-                        <span>{etiquetaCategoria(categoria)}</span>
-                        <span style={{ fontWeight: 600, color: TOKENS.text }}>
-                          {fmtEur(cents)} € <span style={{ color: TOKENS.textTer, fontWeight: 400 }}>({Math.round(pct)} %)</span>
-                        </span>
-                      </div>
-                      <div style={{ height: 4, borderRadius: 999, background: TOKENS.border, overflow: 'hidden' }}>
-                        <div style={{ width: `${pct}%`, height: '100%', background: TOKENS.danger, borderRadius: 999 }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {loading ? (
-             <div style={{ textAlign: 'center', padding: 20, color: TOKENS.textSec, fontSize: 13 }}>Cargando gastos...</div>
-          ) : gastos.length === 0 ? (
-            <div style={{ padding: 40, textAlign: 'center', borderRadius: 12, background: TOKENS.bgPanel, border: `1px solid ${TOKENS.border}` }}>
-              <Icon name="alert" size={32} color={TOKENS.textTer} />
-              <div style={{ marginTop: 12, fontSize: 14, color: TOKENS.textSec }}>No hay gastos registrados en este periodo.</div>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {gastos.map(g => {
-                const isExpanded = expandedId === g.id;
-                return (
-                  <div key={g.id} style={{ display: 'flex', flexDirection: 'column', borderRadius: 10, border: `1px solid ${TOKENS.border}`, background: TOKENS.bgPanel, overflow: 'hidden' }}>
-                    <div 
-                      onClick={() => setExpandedId(isExpanded ? null : g.id)}
-                      style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, cursor: 'pointer' }}
-                    >
-                      <div>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: TOKENS.text }}>{g.concepto}</div>
-                        <div style={{ fontSize: 12, color: TOKENS.textSec, display: 'flex', gap: 6, alignItems: 'center', marginTop: 4, flexWrap: 'wrap' }}>
-                          <span style={{ padding: '2px 6px', background: TOKENS.bg, borderRadius: 4 }}>{etiquetaCategoria(g.categoria)}</span>
-                          <span>{format(parseISO(g.fecha), 'd MMM yyyy', { locale: es })}</span>
-                          {g.proveedor && <span>• {g.proveedor}</span>}
-                          {g.metodo_pago && <span>• {etiquetaMetodoPago(g.metodo_pago)}</span>}
-                          {g.es_recurrente && <span style={{ color: TOKENS.warning }}>• Recurrente</span>}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ fontSize: 15, fontWeight: 700, color: TOKENS.danger }}>{fmtEur(g.importe_cents)} €</div>
-                      </div>
-                    </div>
-                    
-                    {isExpanded && (
-                      <div style={{ borderTop: `1px dashed ${TOKENS.border}`, padding: '12px 14px', background: TOKENS.bg, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {g.notas && (
-                          <div style={{ fontSize: 12, color: TOKENS.textSec }}>
-                            <strong>Notas:</strong> {g.notas}
-                          </div>
-                        )}
-                        <div style={{ fontSize: 12, color: TOKENS.textSec }}>
-                          <strong>ID:</strong> {g.id}
-                        </div>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          <button onClick={() => handleBorrar(g.id)} style={{ padding: '6px 12px', background: TOKENS.dangerSoft, color: TOKENS.danger, border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Icon name="trash" size={14} color={TOKENS.danger} /> Eliminar gasto
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      </RegistroCard>
-
-      {modalOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(28,24,20,0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setModalOpen(false)}>
-          <div style={{ background: TOKENS.bgCard, borderRadius: 14, width: '100%', maxWidth: 400, padding: 24 }} onClick={e => e.stopPropagation()}>
-            <h2 style={{ margin: '0 0 16px', fontSize: 18, color: TOKENS.text }}>Añadir Gasto</h2>
-            
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>Concepto</label>
-              <input type="text" value={nuevoGasto.concepto || ''} onChange={e => setNuevoGasto({...nuevoGasto, concepto: e.target.value})} style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }} placeholder="Ej. Alquiler Local" />
-            </div>
-            
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>Importe (€)</label>
-              <input type="number" step="0.01" value={nuevoGasto.importe_cents ? nuevoGasto.importe_cents / 100 : ''} onChange={e => setNuevoGasto({...nuevoGasto, importe_cents: Math.round(parseFloat(e.target.value) * 100)})} style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }} placeholder="0.00" />
-            </div>
-
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>Categoría</label>
-              {/* Las opciones salen de lib/gastos.ts, que es la misma lista que
-                  admite el CHECK de la tabla y la que usa el desglose. Escritas a
-                  mano aqui, anadir una categoria se olvidaba en los otros dos sitios. */}
-              <select value={nuevoGasto.categoria} onChange={e => setNuevoGasto({...nuevoGasto, categoria: e.target.value as CategoriaGasto})} style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }}>
-                {CATEGORIAS_GASTO.map(c => (
-                  <option key={c.valor} value={c.valor}>{c.etiqueta}</option>
-                ))}
-              </select>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>Proveedor</label>
-                <input type="text" value={nuevoGasto.proveedor || ''} onChange={e => setNuevoGasto({...nuevoGasto, proveedor: e.target.value})} style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }} placeholder="Ej. Wella" />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>Forma de pago</label>
-                <select value={nuevoGasto.metodo_pago || ''} onChange={e => setNuevoGasto({...nuevoGasto, metodo_pago: (e.target.value || null) as MetodoPagoGasto | null})} style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }}>
-                  <option value="">Sin indicar</option>
-                  {METODOS_PAGO_GASTO.map(m => (
-                    <option key={m.valor} value={m.valor}>{m.etiqueta}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>Fecha</label>
-              <input type="date" value={nuevoGasto.fecha ? format(parseISO(nuevoGasto.fecha), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd')} onChange={e => setNuevoGasto({...nuevoGasto, fecha: new Date(e.target.value).toISOString()})} style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }} />
-            </div>
-
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: TOKENS.textSec, marginBottom: 4 }}>
-                Notas <span style={{ fontWeight: 400, color: TOKENS.textTer }}>(nº de factura, lo que haga falta)</span>
-              </label>
-              <input type="text" value={nuevoGasto.notas || ''} onChange={e => setNuevoGasto({...nuevoGasto, notas: e.target.value})} style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', borderRadius: 8, border: `1px solid ${TOKENS.border}` }} placeholder="Ej. Factura 2026/114" />
-            </div>
-
-            {/* El gasto recurrente se PINTABA en la lista desde siempre y no habia
-                forma de marcarlo: la columna existia, el formulario no la ofrecia. */}
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, cursor: 'pointer', fontSize: 13, color: TOKENS.text }}>
-              <input type="checkbox" checked={!!nuevoGasto.es_recurrente} onChange={e => setNuevoGasto({...nuevoGasto, es_recurrente: e.target.checked})} />
-              Se repite todos los meses
-            </label>
-
-            {formError && (
-              <div style={{ fontSize: 12, color: TOKENS.danger, background: TOKENS.dangerSoft, border: `1px solid ${TOKENS.danger}44`, borderRadius: 8, padding: '8px 10px', marginBottom: 12 }}>
-                {formError}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 24 }}>
-              <button onClick={() => setModalOpen(false)} style={{ padding: '8px 16px', borderRadius: 8, border: `1px solid ${TOKENS.border}`, background: 'transparent', cursor: 'pointer', color: TOKENS.text, fontWeight: 600 }}>Cancelar</button>
-              <button onClick={handleGuardar} disabled={guardando} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: TOKENS.danger, color: '#fff', cursor: guardando ? 'default' : 'pointer', fontWeight: 600, opacity: guardando ? 0.6 : 1 }}>{guardando ? 'Guardando...' : 'Guardar'}</button>
-            </div>
-          </div>
+      {!(customInicio && customFin) ? (
+        <div style={{ marginBottom: 16 }}>
+          <Segmento
+            etiqueta="Mes"
+            valor={format(mesSeleccionado, 'yyyy-MM')}
+            onCambio={(v) => { const m = meses.find((x) => x.clave === v); if (m) setMesSeleccionado(m.fecha); }}
+            opciones={meses.map((m) => ({ valor: m.clave, etiqueta: m.etiqueta }))}
+          />
         </div>
+      ) : null}
+
+      {fijos.length > 0 ? (
+        <div style={{ marginBottom: 16 }}>
+          <Aviso
+            titulo={`Faltan ${contar(fijos.length, 'gasto fijo', 'gastos fijos')} de este mes`}
+            texto={`${fijos.slice(0, 3).map((g) => g.concepto).join(', ')} · ${formatEUR(totalFijos, { decimales: 'auto' })}`}
+            acciones={<Boton compacto onClick={apuntarFijos} disabled={apuntandoFijos}>Apuntarlos</Boton>}
+          />
+        </div>
+      ) : null}
+
+      {loading ? <Cargando /> : gastos.length === 0 ? (
+        <Vacio titulo="Sin gastos este mes">Apúntalos aquí y Números podrá decirte cuánto has ganado de verdad.</Vacio>
+      ) : (
+        <>
+          <Seccion titulo="En qué">
+            <BarrasLista filas={porCategoria} formato={(c) => formatEUR(c, { decimales: 'auto' })} />
+          </Seccion>
+          <Seccion titulo="Apuntes">
+            <Lista>
+              {gastos.map((g) => (
+                <Fila
+                  key={g.id}
+                  titulo={g.concepto}
+                  detalle={[format(parseISO(g.fecha), 'd MMM', { locale: es }), etiquetaCategoria(g.categoria), g.proveedor, g.metodo_pago ? etiquetaMetodoPago(g.metodo_pago) : '', g.es_recurrente ? 'Fijo' : ''].filter(Boolean).join(' · ')}
+                  valor={formatEUR(g.importe_cents, { decimales: 'auto' })}
+                  onPress={() => setAbierto(g)}
+                />
+              ))}
+            </Lista>
+          </Seccion>
+        </>
       )}
+
+      {abierto ? (
+        <Hoja
+          titulo={abierto.concepto}
+          detalle={format(parseISO(abierto.fecha), "d 'de' MMMM yyyy", { locale: es })}
+          onCerrar={() => setAbierto(null)}
+          pie={<Boton tipo="peligro" onClick={() => setBorrando(true)}>Borrar gasto</Boton>}
+        >
+          <Lista>
+            <Fila titulo="Importe" valor={formatEUR(abierto.importe_cents)} />
+            <Fila titulo="Categoría" valor={etiquetaCategoria(abierto.categoria)} />
+            {abierto.proveedor ? <Fila titulo="Proveedor" valor={abierto.proveedor} /> : null}
+            {abierto.metodo_pago ? <Fila titulo="Forma de pago" valor={etiquetaMetodoPago(abierto.metodo_pago)} /> : null}
+            <Fila titulo="Se repite cada mes" valor={abierto.es_recurrente ? 'Sí' : 'No'} />
+            {abierto.notas ? <Fila titulo="Notas" detalle={abierto.notas} /> : null}
+          </Lista>
+        </Hoja>
+      ) : null}
+
+      {abierto && borrando ? (
+        <Dialogo
+          titulo="Borrar este gasto"
+          texto={`${abierto.concepto}, ${formatEUR(abierto.importe_cents)}. Queda registrado quién lo ha borrado.`}
+          confirmar="Borrar gasto"
+          peligro
+          onConfirmar={() => void handleBorrar(abierto.id)}
+          onCancelar={() => setBorrando(false)}
+        />
+      ) : null}
+
+      {modalOpen ? (
+        <Hoja
+          titulo="Apuntar gasto"
+          onCerrar={() => setModalOpen(false)}
+          alta
+          pie={(
+            <>
+              {formError ? <div className="n-error-texto" role="alert" style={{ marginBottom: 8 }}>{formError}</div> : null}
+              <Boton tipo="principal" grande ancho onClick={handleGuardar} disabled={guardando}>
+                {guardando ? 'Guardando…' : nuevoGasto.importe_cents ? `Apuntar ${formatEUR(nuevoGasto.importe_cents, { decimales: 'auto' })}` : 'Apuntar'}
+              </Boton>
+            </>
+          )}
+        >
+          <Campo etiqueta="Concepto">
+            <Entrada autoFocus value={nuevoGasto.concepto || ''} placeholder="Alquiler del local" onChange={(e) => setNuevoGasto({ ...nuevoGasto, concepto: e.target.value })} />
+          </Campo>
+          <div className="n-rejilla-2">
+            <Campo etiqueta="Importe">
+              <Entrada
+                importe value={importe} placeholder="0"
+                onChange={(e) => { setImporte(e.target.value); setNuevoGasto({ ...nuevoGasto, importe_cents: aCentimos(e.target.value) ?? 0 }); }}
+                onBlur={() => { if (nuevoGasto.importe_cents) setImporte(centimosATexto(nuevoGasto.importe_cents)); }}
+              />
+            </Campo>
+            <Campo etiqueta="Fecha">
+              <Entrada
+                type="date"
+                value={nuevoGasto.fecha ? format(parseISO(nuevoGasto.fecha), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd')}
+                onChange={(e) => e.target.value && setNuevoGasto({ ...nuevoGasto, fecha: new Date(`${e.target.value}T12:00:00`).toISOString() })}
+              />
+            </Campo>
+          </div>
+          {/* Las opciones salen de lib/gastos.ts: la misma lista que admite el CHECK de la tabla. */}
+          <Campo etiqueta="Categoría">
+            <Selector value={nuevoGasto.categoria} onChange={(e) => setNuevoGasto({ ...nuevoGasto, categoria: e.target.value as CategoriaGasto })}>
+              {CATEGORIAS_GASTO.map((c) => <option key={c.valor} value={c.valor}>{c.etiqueta}</option>)}
+            </Selector>
+          </Campo>
+          <div className="n-rejilla-2">
+            <Campo etiqueta="Proveedor">
+              <Entrada value={nuevoGasto.proveedor || ''} placeholder="Opcional" onChange={(e) => setNuevoGasto({ ...nuevoGasto, proveedor: e.target.value })} />
+            </Campo>
+            <Campo etiqueta="Forma de pago" ayuda={nuevoGasto.metodo_pago === 'efectivo' ? 'Se resta del cajón en el arqueo.' : undefined}>
+              <Selector value={nuevoGasto.metodo_pago || ''} onChange={(e) => setNuevoGasto({ ...nuevoGasto, metodo_pago: (e.target.value || null) as MetodoPagoGasto | null })}>
+                <option value="">Sin indicar</option>
+                {METODOS_PAGO_GASTO.map((m) => <option key={m.valor} value={m.valor}>{m.etiqueta}</option>)}
+              </Selector>
+            </Campo>
+          </div>
+          <Campo etiqueta="Notas">
+            <Entrada value={nuevoGasto.notas || ''} placeholder="Número de factura o lo que haga falta" onChange={(e) => setNuevoGasto({ ...nuevoGasto, notas: e.target.value })} />
+          </Campo>
+          <div className="n-fila" style={{ borderBottom: 0 }}>
+            <span className="n-fila-principal">
+              <span className="n-fila-titulo">Se repite cada mes</span>
+              <span className="n-fila-detalle">El mes que viene te lo propondremos.</span>
+            </span>
+            <Interruptor etiqueta="Se repite cada mes" activo={!!nuevoGasto.es_recurrente} onCambio={(v) => setNuevoGasto({ ...nuevoGasto, es_recurrente: v })} />
+          </div>
+        </Hoja>
+      ) : null}
+      {breve.nodo}
     </>
   );
 }

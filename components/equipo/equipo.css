@@ -1,0 +1,105 @@
+/* Lo que solo tiene Equipo: la semana del equipo, el calendario y las casillas de eleccion.
+   Lo comun esta en components/numeros/numeros.css. El estado se ve por la forma, no por el color:
+   trabaja = relleno, ausente = rayas, pendiente = contorno discontinuo, libra = nada. */
+
+.eq-raiz { flex: 1; display: flex; min-width: 0; min-height: 0; height: 100%; }
+.eq-raiz .n-pagina { transition: padding-right .24s var(--m-curva); }
+/* Inspector abierto: la lista se aparta y sigue a la vista, para poder saltar de una persona a otra. */
+.eq-raiz.con-ficha .n-pagina { padding-right: 560px; }
+
+.eq-grupo { margin-top: 32px; }
+.eq-grupo:first-of-type { margin-top: 0; }
+.eq-grupo-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
+
+.eq-ficha-cabeza { display: flex; align-items: center; gap: 14px; margin: 2px 0 14px; }
+.eq-ficha-cabeza > div { flex: 1; min-width: 0; }
+.eq-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.eq-separado { margin-top: 18px; }
+.eq-volver { margin: 0 0 12px; }
+
+/* ---------- Eleccion ---------- */
+.eq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.eq-chip {
+  min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: var(--m-superficie); color: var(--m-tinta-2);
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s var(--m-curva), color .15s var(--m-curva);
+}
+.eq-chip:hover { color: var(--m-tinta); }
+.eq-chip[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-fondo); }
+.eq-chip.redondo { width: 40px; min-width: 40px; padding: 0; }
+.eq-color { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; }
+.eq-color[aria-pressed="true"] { outline: 2px solid var(--m-tinta); outline-offset: 2px; }
+.eq-casilla { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; font-size: 15px; cursor: pointer; }
+.eq-casilla input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--m-tinta); flex-shrink: 0; }
+.eq-casilla small { display: block; font-size: 13px; color: var(--m-tinta-2); }
+.eq-linea { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.eq-etiqueta { display: block; margin-bottom: 5px; font-size: 13px; color: var(--m-tinta-2); }
+.eq-bloque { margin-bottom: 14px; }
+
+/* ---------- Horario de una persona ---------- */
+.eq-editor { padding: 14px 2px 18px; border-bottom: 1px solid var(--m-linea); }
+
+/* ---------- Calendario ---------- */
+.eq-cal-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.eq-cal-titulo { font-size: 15px; font-weight: 600; }
+.eq-flecha { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--m-tinta-2); cursor: pointer; }
+.eq-flecha:hover { background: var(--m-superficie); color: var(--m-tinta); }
+.eq-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.eq-cal-dia { text-align: center; font-size: 12px; color: var(--m-tinta-2); padding: 2px 0 4px; }
+.eq-cal-celda {
+  position: relative; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--m-tinta-3);
+  font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.eq-cal-celda:hover { box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
+.eq-cal-celda.trabaja { background: var(--m-superficie); color: var(--m-tinta); }
+.eq-cal-celda.ausente { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 4px, rgba(0, 0, 0, .1) 4px 5px); }
+.eq-cal-celda.pendiente { color: var(--m-tinta); background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); border-radius: 8px; }
+.eq-cal-celda.hoy { font-weight: 700; color: var(--m-acento); }
+.eq-cal-celda[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-fondo); }
+
+/* ---------- Semana del equipo ---------- */
+.eq-semana-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
+.eq-semana-nav strong { min-width: 0; font-size: 17px; font-weight: 600; letter-spacing: -.014em; padding: 0 6px; }
+.eq-semana-nav .eq-empuja { margin-left: auto; }
+.eq-turnos { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; }
+.eq-turnos th { font-weight: 400; color: var(--m-tinta-2); text-align: left; }
+.eq-turnos thead th { padding: 2px 8px 6px; vertical-align: bottom; line-height: 1.3; }
+.eq-turnos thead strong { display: block; font-size: 15px; font-weight: 600; color: var(--m-tinta); }
+.eq-turnos thead th.hoy strong { color: var(--m-acento); }
+.eq-turnos .eq-col-persona { width: 190px; }
+.eq-turnos .eq-col-horas { width: 58px; text-align: right; }
+.eq-turnos tbody th { padding: 4px 8px 4px 0; color: var(--m-tinta); font-weight: 500; font-size: 15px; }
+.eq-turnos tfoot td, .eq-turnos tfoot th { padding: 8px 8px 0; color: var(--m-tinta-2); font-size: 13px; font-weight: 400; }
+.eq-turnos-persona { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.eq-turnos-persona span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq-turno {
+  width: 100%; min-height: 54px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; gap: 1px; border: 0; border-radius: 8px;
+  background: none; color: var(--m-tinta); font: inherit; font-size: 13px; line-height: 1.3; text-align: left; cursor: pointer;
+}
+.eq-turno small { font-size: 12px; color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq-turno.trabaja { background: var(--m-superficie); }
+.eq-turno.ausente { background: repeating-linear-gradient(135deg, var(--m-superficie) 0 5px, rgba(0, 0, 0, .09) 5px 6px); }
+.eq-turno.libra { color: var(--m-tinta-3); }
+.eq-turno.aviso { box-shadow: inset 0 0 0 1px var(--n-aviso); }
+.eq-turno.pendiente { background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
+.eq-turno:hover { box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
+/* Con el inspector abierto las columnas estrechan: que el texto no se salga de la casilla. */
+.eq-raiz.con-ficha .eq-turno { padding: 6px 5px; font-size: 12px; overflow: hidden; }
+.eq-raiz.con-ficha .eq-col-persona { width: 150px; }
+.eq-horas { text-align: right; color: var(--m-tinta-2); font-size: 13px; padding-right: 2px; }
+
+/* Movil: los dias en una tira y debajo quien hay ese dia. Siete columnas no caben con dignidad. */
+.eq-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-bottom: 16px; }
+.eq-dia {
+  min-height: 60px; padding: 6px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 0; border-radius: 10px;
+  background: var(--m-superficie); color: var(--m-tinta); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.eq-dia strong { font-size: 17px; font-weight: 600; }
+.eq-dia small { font-size: 12px; color: var(--m-tinta-2); }
+.eq-dia.cerrado { background: none; color: var(--m-tinta-3); }
+.eq-dia.hoy strong { color: var(--m-acento); }
+.eq-dia[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-fondo); }
+.eq-dia[aria-pressed="true"] strong, .eq-dia[aria-pressed="true"] small { color: var(--m-fondo); }
+
+@media (max-width: 1099px) {
+  .eq-raiz.con-ficha .n-pagina { padding-right: 0; }
+}

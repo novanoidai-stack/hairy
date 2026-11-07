@@ -1,8 +1,7 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import {
+import { efectivoEsperado,
   DENOMINACIONES_EUR,
   etiquetaDenominacion,
-  euros,
   gravedadDescuadre,
   resumenDeCierre,
   textoDescuadre,
@@ -48,8 +47,8 @@ Deno.test('hasta 5 EUR es un despiste; mas, no', () => {
 Deno.test('sobrar tambien es descuadrar', () => {
   // Que sobre dinero no es buena noticia: significa que algo no se apunto.
   assertEquals(gravedadDescuadre(1500), 'grave');
-  assertEquals(textoDescuadre(1500), 'Sobran 15,00 €.');
-  assertEquals(textoDescuadre(-2050), 'Faltan 20,50 €.');
+  assertEquals(textoDescuadre(1500).replace('\u00a0', ' '), 'Sobran 15,00 €.');
+  assertEquals(textoDescuadre(-2050).replace('\u00a0', ' '), 'Faltan 20,50 €.');
 });
 
 Deno.test('el resumen del cierre trae ya el veredicto', () => {
@@ -63,17 +62,18 @@ Deno.test('el resumen del cierre trae ya el veredicto', () => {
 
   assertEquals(r.numeroZ, 7);
   assertEquals(r.gravedad, 'grave');
-  assertEquals(r.texto, 'Faltan 20,00 €.');
+  assertEquals(r.texto.replace('\u00a0', ' '), 'Faltan 20,00 €.');
 });
 
-Deno.test('los euros se escriben como en España', () => {
-  assertEquals(euros(12850), '128,50 €');
-  assertEquals(euros(0), '0,00 €');
-  assertEquals(euros(null), '—');
-});
 
 Deno.test('las denominaciones se llaman como en el cajon', () => {
   assertEquals(etiquetaDenominacion(5000), '50 €');
   assertEquals(etiquetaDenominacion(100), '1 €');
   assertEquals(etiquetaDenominacion(20), '20 cent');
+});
+
+Deno.test('efectivoEsperado resta lo gastado del cajon', () => {
+  assertEquals(efectivoEsperado({ fondo_inicial_cents: 15000, efectivo_cents: 7600, gastos_efectivo_cents: 1200 }), 21400);
+  assertEquals(efectivoEsperado({ fondo_inicial_cents: 15000 }), 15000);
+  assertEquals(efectivoEsperado({ fondo_inicial_cents: 15000, efectivo_cents: 5000, movimientos_cents: -20000 }), 0);
 });

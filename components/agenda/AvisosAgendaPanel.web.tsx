@@ -18,20 +18,26 @@
 //   * No es un `confirm()` del navegador: esos se descartan con Enter sin leer,
 //     y ademas el vigilante de silencios los caza como fallo del sistema.
 //
-// Vive aparte porque lo usan los DOS modales de agenda (alta y detalle). Tenerlo
-// dos veces seria justo el invariante repartido del que avisa la decision 10 del
-// CLAUDE.md: el dia que cambie el texto o la friccion, cambiaria en uno solo.
+// Vive aparte porque lo usan el inspector y el compositor. Tenerlo dos veces seria
+// justo el invariante repartido del que avisa la decision 10 del CLAUDE.md: el dia
+// que cambie el texto o la friccion, cambiaria en uno solo.
+//
+// Lo que el salon no permite por su ajuste `solapamiento` llega en `rechazos`: se
+// explica igual, pero sin la salida de seguir adelante.
 
-import { DESIGN_TOKENS as TOKENS } from '@/lib/designTokens';
+import { Boton } from './cita/controles.web';
 
 export function AvisosAgendaPanel({
   avisos,
+  rechazos,
   onCancelar,
   onForzar,
   etiquetaForzar = 'Crear igualmente',
 }: {
   /** Motivos por los que esto pisa la agenda. Vacio o null = no se pinta nada. */
   avisos: string[] | null;
+  /** Lo que el salon no permite: no hay forma de seguir. */
+  rechazos?: string[] | null;
   /** Volver al formulario sin guardar. Es la accion por defecto. */
   onCancelar: () => void;
   /** Guardar aceptando los avisos. */
@@ -39,80 +45,26 @@ export function AvisosAgendaPanel({
   /** "Crear igualmente" al dar de alta, "Guardar igualmente" al editar. */
   etiquetaForzar?: string;
 }) {
-  if (!avisos || avisos.length === 0) return null;
+  const noPermitido = rechazos ?? [];
+  const lista = [...noPermitido, ...(avisos ?? [])];
+  if (lista.length === 0) return null;
 
   return (
-    <div
-      role="alert"
-      style={{
-        background: 'rgba(215,0,21,0.10)',
-        border: `2px solid ${TOKENS.danger}`,
-        borderRadius: 12,
-        padding: 14,
-        marginBottom: 18,
-      }}
-    >
-      <div
-        style={{
-          fontSize: 13,
-          fontWeight: 800,
-          color: TOKENS.danger,
-          marginBottom: 8,
-        }}
-      >
-        {avisos.length === 1
-          ? 'Esto pisa la agenda'
-          : `Esto pisa la agenda (${avisos.length} avisos)`}
-      </div>
-
-      <ul style={{ margin: '0 0 12px 0', paddingLeft: 18 }}>
-        {avisos.map((a, i) => (
-          <li
-            key={i}
-            style={{
-              fontSize: 12,
-              color: TOKENS.text,
-              marginBottom: 4,
-              lineHeight: 1.45,
-            }}
-          >
-            {a}
-          </li>
-        ))}
+    <div className="ci-puerta" role="alert">
+      <p className="ci-puerta-titulo">
+        {noPermitido.length > 0
+          ? 'Tu salón no permite esta hora'
+          : lista.length === 1
+            ? 'Esto pisa la agenda'
+            : `Esto pisa la agenda (${lista.length} avisos)`}
+      </p>
+      <ul>
+        {lista.map((a) => <li key={a}>{a}</li>)}
       </ul>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button
-          onClick={onCancelar}
-          style={{
-            padding: '9px 16px',
-            background: TOKENS.primary,
-            color: '#fff',
-            border: 'none',
-            borderRadius: 9,
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          Volver y cambiarlo
-        </button>
-        <button
-          onClick={onForzar}
-          style={{
-            padding: '9px 16px',
-            background: 'transparent',
-            color: TOKENS.danger,
-            border: `1px solid ${TOKENS.danger}`,
-            borderRadius: 9,
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          {etiquetaForzar}
-        </button>
-      </div>
+      <Boton variante="principal" autoFocus onClick={onCancelar}>Volver y cambiarlo</Boton>
+      {noPermitido.length === 0 && (
+        <button type="button" className="ci-forzar" onClick={onForzar}>{etiquetaForzar}</button>
+      )}
     </div>
   );
 }
