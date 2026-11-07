@@ -3,7 +3,7 @@
 Fuente de verdad: código del producto (app/), informes internos (informes/INFORME_MAESTRO_MECHA.md, MEGA_INFORME_MECHA.md, ARQUITECTURA_FISCAL_Y_COMPLIANCE_MECHA.md, ARQUITECTURA_PAGOS_MECHA.md, ARQUITECTURA_POS_Y_ESTADISTICAS_MECHA.md), ROADMAP_MECHA.md y documentación modular (agenda, clientes, equipo, catálogo, caja, capa IA). NO inventar nada fuera de aquí.
 
 ## 1. Qué es Mecha
-- Software de gestión (SaaS) para peluquerías, barberías y salones de belleza. Web (app móvil-first en el navegador), iOS y Android (Expo/React Native compilado). Sin comisiones por reserva: todo lo que factura el salón es suyo.
+- Software de gestión (SaaS) para peluquerías, barberías y salones de belleza. Funciona en el navegador del móvil, la tableta y el ordenador; no hay que instalar nada. Sin comisiones por reserva: todo lo que factura el salón es suyo.
 - Marca/web: mechaa.es (novanoidai.com es el espejo comercial). Demo navegable en /demo.html: es una CUENTA FALSA con datos ficticios (salón demo) para ver el funcionamiento real del software; nada de lo que se toca ahí afecta a salones reales.
 - Dos planes (IVA no incluido): Esencial 39 €/mes (agenda, clientes, portal de reserva, recordatorios, caja, informes, equipo y libro de tickets) y Estudio 59 €/mes (añade presupuestos, inventario, reseñas, señales, campañas y lista de espera). 1 mes gratis sin tarjeta, sin permanencia, hasta 15 profesionales incluidos. Addon opcional "Recepcionistas IA": Solo WhatsApp +19 €/mes, Solo voz +29 €/mes, Completo +39 €/mes.
 - 3 visitas gratis a la demo por cuenta; el equipo comparte enlaces ?share=1 que no gastan visitas.

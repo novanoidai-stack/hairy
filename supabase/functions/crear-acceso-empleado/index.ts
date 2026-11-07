@@ -61,12 +61,12 @@ function emailInvitacion(o: { nombre: string; link: string; salon: string; color
   const cuerpo = o.reenvio
     ? `Hola ${o.nombre}, aquí tienes un enlace nuevo para entrar en <strong>${o.salon}</strong> con Mecha. Pulsa el botón y elige tu contraseña.`
     : `Hola ${o.nombre}, te han invitado a trabajar con <strong>${o.salon}</strong> en Mecha. Pulsa el botón, elige tu contraseña y ya podrás entrar con tu correo siempre que quieras.`;
-  return `<div style='background:#f6f1ea;padding:28px 14px'><div style='max-width:480px;margin:0 auto;background:#fffdfb;border:1px solid rgba(40,30,24,.1);border-radius:14px;overflow:hidden'><div style='height:6px;background:${o.color}'></div><div style='padding:28px'><p style='margin:0 0 10px;font:bold 20px Arial;color:#1c1814'>Mecha</p><h1 style='margin:0 0 12px;font:bold 21px Arial;color:#1c1814'>${titulo}</h1><p style='margin:0 0 22px;font:14px Arial;line-height:1.6;color:#5c5249'>${cuerpo}</p><a href='${o.link}' style='display:inline-block;padding:13px 28px;background:${o.color};color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:11px'>Elegir mi contraseña y entrar</a><p style='margin:22px 0 6px;font:12px Arial;color:#8a7d70'>Si el botón no funciona, copia y pega este enlace en tu navegador:</p><p style='margin:0 0 18px;font:12px Arial;word-break:break-all'><a href='${o.link}' style='color:#c0260a'>${o.link}</a></p><p style='margin:0;font:12px Arial;color:#8a7d70'>El enlace caduca en 24 horas. Si caduca, pide a tu salón que te lo reenvíe.</p></div></div></div>`;
+  return `<div style='background:#F5F5F7;padding:28px 14px'><div style='max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden'><div style='padding:28px'><p style='margin:0 0 10px;font:bold 20px Arial;color:#1D1D1F'>Mecha</p><h1 style='margin:0 0 12px;font:bold 21px Arial;color:#1D1D1F'>${titulo}</h1><p style='margin:0 0 22px;font:14px Arial;line-height:1.6;color:#6E6E73'>${cuerpo}</p><a href='${o.link}' style='display:inline-block;padding:13px 28px;background:${o.color};color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:11px'>Elegir mi contraseña y entrar</a><p style='margin:22px 0 6px;font:12px Arial;color:#6E6E73'>Si el botón no funciona, copia y pega este enlace en tu navegador:</p><p style='margin:0 0 18px;font:12px Arial;word-break:break-all'><a href='${o.link}' style='color:#c0260a'>${o.link}</a></p><p style='margin:0;font:12px Arial;color:#6E6E73'>El enlace caduca en 24 horas. Si caduca, pide a tu salón que te lo reenvíe.</p></div></div></div>`;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLES_PERMITIDOS = ['admin', 'recepcion', 'employee'];
-const COLORES_FICHA = ['#f4501e', '#c0260a', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6'];
+const COLORES_FICHA = ['#D83A00', '#c0260a', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6'];
 
 async function enviarCorreo(o: { to: string; subject: string; html: string }): Promise<string | null> {
   const host = Deno.env.get('SMTP_HOST') || Deno.env.get('EMAIL_HOST') || 'smtp.hostinger.com';
@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
   const salon = portal?.nombre_publico || 'tu salón';
   const rawColor = portal?.color_acento || '';
-  const color = /^#?[0-9a-f]{6}$/i.test(rawColor) ? (rawColor.startsWith('#') ? rawColor : `#${rawColor}`) : '#f4501e';
+  const color = /^#?[0-9a-f]{6}$/i.test(rawColor) ? (rawColor.startsWith('#') ? rawColor : `#${rawColor}`) : '#D83A00';
 
   // -------------------------------------------------------------------------
   // REENVIAR: enlace nuevo para quien no llego a activar (o perdio la contrasena)

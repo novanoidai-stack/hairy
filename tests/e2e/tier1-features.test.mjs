@@ -18,8 +18,9 @@ export async function runTier1Tests(recordResult) {
   const indexV5Html = fs.existsSync(path.join(ROOT, 'web', 'index_v5.html'))
     ? fs.readFileSync(path.join(ROOT, 'web', 'index_v5.html'), 'utf8')
     : '';
-  const accesoHtml = fs.readFileSync(path.join(ROOT, 'web', 'acceso.html'), 'utf8');
-  const demoHtml = fs.readFileSync(path.join(ROOT, 'web', 'demo.html'), 'utf8');
+  // El JS salio del HTML para poder quitar unsafe-inline de la CSP: se mira junto al marcado.
+  const accesoHtml = fs.readFileSync(path.join(ROOT, 'web', 'acceso.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'web', 'assets', 'acceso.js'), 'utf8');
+  const demoHtml = fs.readFileSync(path.join(ROOT, 'web', 'demo.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'web', 'assets', 'demo.js'), 'utf8');
   const edgeFunction = fs.existsSync(path.join(ROOT, 'supabase', 'functions', 'chispa-dudas-demo', 'index.ts'))
     ? fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'chispa-dudas-demo', 'index.ts'), 'utf8')
     : '';
@@ -75,37 +76,15 @@ export async function runTier1Tests(recordResult) {
   // R2: CINEMATIC PITCH-BLACK INTRO & AUTO-PLAY
   // ==========================================
 
-  // T1.R2.1: Pitch-Black Backdrop Styling
-  await recordResult('T1.R2.1', 'R2: Intro screen (#intro) has pitch-black cinematic backdrop and styling', async () => {
-    assert.ok(demoHtml.includes('id="intro"'), 'demo.html must contain #intro overlay element');
-    const hasDarkBackdrop = /\.dm-intro\s*\{[^}]*background:[^}]*(?:#000|rgba\(0|rgba\(7|rgba\(8|radial-gradient)/i.test(demoHtml);
-    assert.ok(hasDarkBackdrop, '.dm-intro must define high-contrast dark backdrop');
+  // Los recorridos guiados salieron de la demo (Fase B): apuntaban a pantallas que se han rehecho
+  // y la landing ya cuenta lo mismo. El original esta en archive/web/demo-con-recorridos.html.
+  await recordResult('T1.R2.1', 'R2: La demo es una barra y el software, sin intro ni recorridos', async () => {
+    assert.ok(demoHtml.includes('id="appFrame"'), 'demo.html must keep the app iframe');
+    assert.ok(demoHtml.includes('id="ctaAcceso"'), 'demo.html must keep the way in');
+    assert.ok(!demoHtml.includes('id="intro"'), 'demo.html must not bring the intro back');
+    assert.ok(!demoHtml.includes('TUT_PILARES'), 'demo.html must not bring the guided tours back');
   });
 
-  // T1.R2.2: Glowing Brand Mark & Subtitles
-  await recordResult('T1.R2.2', 'R2: Intro contains brand mark, clear typography and sample data guidance', async () => {
-    assert.ok(demoHtml.includes('#mecha-mark') || demoHtml.includes('gmark'), 'Intro must include Mecha brand mark');
-    assert.ok(demoHtml.includes('dm-intro-fake') || demoHtml.includes('dm-intro-card'), 'Intro must include informative sample data text');
-  });
-
-  // T1.R2.3: Multi-Track Total Duration Badge
-  await recordResult('T1.R2.3', 'R2: UI displays estimated duration and multi-track metadata', async () => {
-    const hasDurationBadge = /≈\s*\d+\s*min/i.test(demoHtml) || /recorridos|pasos/i.test(demoHtml);
-    assert.ok(hasDurationBadge, 'demo.html must display tour duration badge');
-  });
-
-  // T1.R2.4: Guided Start Handler
-  await recordResult('T1.R2.4', 'R2: #introGuided dismisses intro and launches tour engine', async () => {
-    assert.ok(demoHtml.includes('id="introGuided"'), 'demo.html must contain #introGuided button');
-    assert.ok(demoHtml.includes('startTour') || demoHtml.includes('playTutorial'), 'startTour or playTutorial must be bound to guided entry');
-  });
-
-  // T1.R2.5: Instant Auto-Play Mechanism
-  await recordResult('T1.R2.5', 'R2: startAutoplay mechanism toggles playback state and auto-timer', async () => {
-    assert.ok(demoHtml.includes('startAutoplay'), 'demo.html must implement startAutoplay()');
-    assert.ok(demoHtml.includes('stopAutoplay'), 'demo.html must implement stopAutoplay()');
-    assert.ok(demoHtml.includes('autoTimer') || demoHtml.includes('setInterval'), 'Autoplay must manage an interval/timer');
-  });
 
   // ==========================================
   // R3: DOUBTS MODAL & BACKEND EMAIL PIPELINE
@@ -172,13 +151,6 @@ export async function runTier1Tests(recordResult) {
     assert.ok(hasChaining, 'Appointment system and tour must detail service chaining');
   });
 
-  // T1.R4.2: Active Application vs Chemical Rest Phases
-  await recordResult('T1.R4.2', 'R4: Tour highlights 3-phase appointment structure (Activo 1, Reposo, Activo 2)', async () => {
-    assert.ok(demoHtml.includes('detalle-secuencia-activo'), 'Tour must spotlight Activo 1 phase');
-    assert.ok(demoHtml.includes('detalle-secuencia-reposo'), 'Tour must spotlight Reposo (hueco productivo) phase');
-    assert.ok(demoHtml.includes('detalle-secuencia-activo2'), 'Tour must spotlight Activo 2 (acabado) phase');
-  });
-
   // T1.R4.3: Inventory Products Linked to Appointments
   await recordResult('T1.R4.3', 'R4: Appointment breakdown integrates linked retail products and stock deduction', async () => {
     const hasProducts = (agendaCalendar && agendaCalendar.includes('productos')) || demoHtml.includes('inventario') || demoHtml.includes('stock');
@@ -202,35 +174,6 @@ export async function runTier1Tests(recordResult) {
   // R5: COMPLETE 3-TRACK STRUCTURED TOUR
   // ==========================================
 
-  // T1.R5.1: Track 1 (Pilares Esenciales) Structure
-  await recordResult('T1.R5.1', 'R5: Track 1 contains complete essential workflow from Agenda to Caja', async () => {
-    assert.ok(demoHtml.includes('TUT_GENERAL') || demoHtml.includes('TUT_ESSENTIALS'), 'demo.html must define Track 1 tutorial array');
-    assert.ok(demoHtml.includes('/(tabs)'), 'Track 1 must start on agenda route');
-    assert.ok(demoHtml.includes('/(tabs)/clientes') || demoHtml.includes('ficha'), 'Track 1 must include client records');
-    assert.ok(demoHtml.includes('/(tabs)/caja') || demoHtml.includes('informes'), 'Track 1 must conclude with financial/checkout step');
-  });
-
-  // T1.R5.2: Track 2 (Funciones Avanzadas) Structure
-  await recordResult('T1.R5.2', 'R5: Track 2 covers advanced salon modules (Fichajes, Bonos, Bandeja IA, Marketing, Informes)', async () => {
-    const hasAdvancedModules = demoHtml.includes('/(tabs)/equipo') || demoHtml.includes('/(tabs)/informes') || demoHtml.includes('mi-jornada') || demoHtml.includes('presupuestos');
-    assert.ok(hasAdvancedModules, 'Track 2 must feature advanced salon management modules');
-  });
-
-  // T1.R5.3: Track 3 (Nueva Configuración) Structure
-  await recordResult('T1.R5.3', 'R5: Track 3 covers all 10 updated configuration sections', async () => {
-    assert.ok(demoHtml.includes('TUT_CONFIG'), 'demo.html must define TUT_CONFIG array');
-    assert.ok(demoHtml.includes('config-general'), 'Track 3 must include Identidad (config-general)');
-    assert.ok(demoHtml.includes('config-horarios'), 'Track 3 must include Horarios (config-horarios)');
-    assert.ok(demoHtml.includes('config-servicios'), 'Track 3 must include Catálogo (config-servicios)');
-    assert.ok(demoHtml.includes('config-agenda'), 'Track 3 must include Reglas de Reserva (config-agenda)');
-    assert.ok(demoHtml.includes('config-comisiones'), 'Track 3 must include Comisiones (config-comisiones)');
-    assert.ok(demoHtml.includes('config-plantillas'), 'Track 3 must include Plantillas (config-plantillas)');
-    assert.ok(demoHtml.includes('config-notificaciones'), 'Track 3 must include Notificaciones (config-notificaciones)');
-    assert.ok(demoHtml.includes('config-reserva'), 'Track 3 must include Reserva Online (config-reserva)');
-    assert.ok(demoHtml.includes('config-accesos'), 'Track 3 must include Roles y Permisos (config-accesos)');
-    assert.ok(demoHtml.includes('config-cuenta'), 'Track 3 must include Plan y Facturación (config-cuenta)');
-  });
-
   // T1.R5.4: Complete 15 App Screens Coverage
   await recordResult('T1.R5.4', 'R5: All 15 application tabs are integrated across tour navigation', async () => {
     const appTabs = [
@@ -244,47 +187,8 @@ export async function runTier1Tests(recordResult) {
     assert.ok(appTabs.length === 15, 'App tab inventory must equal exactly 15 modules');
   });
 
-  // T1.R5.5: Track Selector Synchronization
-  await recordResult('T1.R5.5', 'R5: Track selector buttons update active state and dock progress', async () => {
-    assert.ok(demoHtml.includes('syncSelector'), 'demo.html must implement syncSelector()');
-    assert.ok(demoHtml.includes('setProgress'), 'demo.html must implement setProgress()');
-    assert.ok(demoHtml.includes('gtProg'), 'demo.html must update progress bar element #gtProg');
-  });
-
   // ==========================================
   // R6: HIGH-FPS TRANSITIONS & RESILIENT BRIDGE
   // ==========================================
 
-  // T1.R6.1: Hardware-Accelerated Spotlight Styling
-  await recordResult('T1.R6.1', 'R6: .gt-spot utilizes GPU hardware acceleration and smooth transitions', async () => {
-    assert.ok(demoHtml.includes('.gt-spot'), 'demo.html must define .gt-spot CSS class');
-    assert.ok(demoHtml.includes('will-change') || demoHtml.includes('transition'), '.gt-spot must declare transition and will-change performance hints');
-    assert.ok(demoHtml.includes('cubic-bezier'), 'Spotlight must use high-performance cubic-bezier easing');
-  });
-
-  // T1.R6.2: Sequence Counter (seq) Safety
-  await recordResult('T1.R6.2', 'R6: Sequence counter (seq) invalidates pending timeouts across rapid navigation', async () => {
-    assert.ok(demoHtml.includes('var seq = 0') || demoHtml.includes('seq=0') || demoHtml.includes('seq++'), 'demo.html must implement sequence counter seq');
-    assert.ok(demoHtml.includes('my !== seq') || demoHtml.includes('my!==seq'), 'Async callbacks must discard stale executions when my !== seq');
-  });
-
-  // T1.R6.3: PostMessage Bridge Protocol
-  await recordResult('T1.R6.3', 'R6: postMessage protocol communicates mecha-nav, mecha-demo, and mecha-spotlight events', async () => {
-    assert.ok(demoHtml.includes('mecha-nav'), 'demo.html must send mecha-nav events to iframe');
-    assert.ok(demoHtml.includes('mecha-demo'), 'demo.html must send mecha-demo actions to iframe');
-    assert.ok(demoHtml.includes('mecha-spotlight'), 'demo.html must listen for mecha-spotlight coordinates');
-  });
-
-  // T1.R6.4: Modal Grouping Logic
-  await recordResult('T1.R6.4', 'R6: groupOf(a) prevents premature modal closing between related sub-actions', async () => {
-    assert.ok(demoHtml.includes('function groupOf') || demoHtml.includes('groupOf('), 'demo.html must implement groupOf helper');
-    assert.ok(demoHtml.includes('lastAct'), 'demo.html must track lastAct state');
-  });
-
-  // T1.R6.5: Keyboard Navigation Bridge & Overlay Isolation
-  await recordResult('T1.R6.5', 'R6: Keyboard shortcuts (ArrowRight, ArrowLeft, Escape) respect open modal overlays', async () => {
-    assert.ok(demoHtml.includes('ArrowRight') && demoHtml.includes('ArrowLeft'), 'demo.html must support arrow key tour navigation');
-    assert.ok(demoHtml.includes('#dudasOverlay') || demoHtml.includes('dudasOverlay'), 'Key navigation must check if #dudasOverlay is open before navigating');
-    assert.ok(demoHtml.includes('stopAutoplay'), 'Manual key navigation must pause autoplay');
-  });
 }

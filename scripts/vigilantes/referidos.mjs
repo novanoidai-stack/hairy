@@ -35,7 +35,11 @@ const ANCLAS = [
   [LANDING, 'tope', /hasta un máximo del (\d+)\s*%/, 'FAQ JSON-LD tope'],
   [LANDING, 'bienvenida', /recibe un (\d+)\s*% de bienvenida/, 'FAQ JSON-LD bienvenida'],
   // --- Landing: la seccion #hermano que ve el visitante ---
-  [LANDING, 'nivel1', /[−-](\d+)%<\/b><span>Por cada salón que traes tú/, 'seccion #hermano nivel 1'],
+  [LANDING, 'nivel1', /data-referido="nivel1">[−-](\d+)\s*%</, 'seccion #hermano nivel 1'],
+  [LANDING, 'nivel2', /data-referido="nivel2">[−-](\d+)\s*%</, 'seccion #hermano nivel 2'],
+  [LANDING, 'nivel3', /data-referido="nivel3">[−-](\d+)\s*%</, 'seccion #hermano nivel 3'],
+  [LANDING, 'tope', /data-referido="tope">[−-](\d+)\s*%</, 'seccion #hermano tope'],
+  [LANDING, 'bienvenida', /data-referido="bienvenida">[−-](\d+)\s*%</, 'seccion #hermano bienvenida'],
   // --- Demo: el modal "Recomendar" ---
   [DEMO, 'nivel1', /[−-](\d+)% por cada salón que traes/, 'modal Recomendar nivel 1'],
   [DEMO, 'nivel2', /[−-](\d+)% y [−-]\d+% por los que traen ellos/, 'modal Recomendar nivel 2'],

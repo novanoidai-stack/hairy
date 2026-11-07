@@ -31,18 +31,18 @@ pagaba Esencial leía que incluía señales, campañas y lista de espera. Lo vig
 ## Cambiar un PRECIO (plan o addon IA) = 3 sitios a la vez
 
 1. **`lib/planes.ts`** — `PLAN_PRECIO_EUR` / `IA_PRECIO_EUR` (fuente única).
-2. **`web/index.html`** — sección `#precios` (tarjetas), el JSON-LD (`"offers"` con
-   lowPrice/highPrice y la oferta IA) y el **FAQPage** (las respuestas recitan las cifras:
-   "39 € al mes más IVA", "WhatsApp 19 €... voz 29 €... las dos juntas 39 €").
+2. **`web/index.html`** — sección `#precios` (fichas `data-plan-ficha`), la tarifa de la recepcionista
+   tras la escena de las 23:40, el "desde" del héroe, el JSON-LD (`"offers"` con lowPrice/highPrice y la
+   oferta IA) y las **dudas**, que van dos veces: visibles en `#faq` y en el FAQPage, palabra por
+   palabra (lo vigila `planes.mjs`).
 3. **`SYSTEM_PROMPT` de `supabase/functions/chispa-landing/index.ts`** — el asistente
    comercial recita los precios DE MEMORIA. Si no se actualiza, alucina precios viejos
    con total seguridad. Tiene su propia regla anti-alucinación en el prompt.
 
-Lo contrasta `scripts/vigilantes/precios.mjs` (anclas en las tarjetas y la calculadora).
+Lo contrasta `scripts/vigilantes/precios.mjs` (anclas en las fichas, la tarifa, el héroe y la FAQ).
 
-Dos trampas: el "desde 39 €/mes" de la meta description y del FAQ es Esencial — NO cambia
-cuando subes el Estudio. Y la calculadora de `web/index.html` también recita los precios
-del plan y del addon (el vigilante tiene anclas ahí; si la dejas vieja, grita).
+Una trampa: el "desde 39 €/mes" de la meta description, del héroe y del FAQ es Esencial — NO
+cambia cuando subes el Estudio.
 
 ## Cambiar los REFERIDOS = 4 sitios a la vez
 
@@ -54,7 +54,7 @@ bienvenida.
    PREMIOS, fuente única del motor (`recompute_referral_discount`, `get_my_referrals`...).
    Cambiar el motor exige migración nueva (la del archive es histórica, no se edita).
 2. **`web/index.html`** sección `#hermano` (lleva comentario apuntando a la migración).
-3. **Modal "Recomendar" de `web/demo.html`** (badge `-30%` y textos del share-modal).
+3. **Modal "Recomendar" de `web/demo.html`** (`rw-amt` con el −30% y sus textos).
 4. **`TabReferidos` en `app/(tabs)/configuracion.web.tsx`** (textos que relatan los porcentajes).
 
 Lo contrasta `scripts/vigilantes/referidos.mjs`. Dos trampas ya pisadas: el motor contaba
