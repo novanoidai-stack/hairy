@@ -1,5 +1,5 @@
 // Catalogo del salon. La lista se mira y una fila se abre: lo demas vive en el inspector.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
@@ -35,6 +35,7 @@ export function SeccionServicios() {
   const [personaId, setPersonaId] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
   const [abierto, setAbierto] = useState<Servicio | null>(null);
+  const focoAbierto = useRef<string | null>(null);
   const [verCategorias, setVerCategorias] = useState(false);
   const [verTecnificar, setVerTecnificar] = useState(false);
 
@@ -69,6 +70,15 @@ export function SeccionServicios() {
 
   useEffect(() => { void cargar(); }, [cargar]);
 
+  // El buscador de la portada puede traer aqui un servicio concreto: se abre directamente.
+  useEffect(() => {
+    if (!foco?.startsWith('servicio:') || focoAbierto.current === foco) return;
+    const encontrado = servicios.find((x) => x.id === foco.slice('servicio:'.length));
+    if (!encontrado) return;
+    focoAbierto.current = foco;
+    setAbierto(encontrado);
+  }, [foco, servicios]);
+
   const overrideDe = (servicioId?: string) => overrides.find((o) => o.professional_id === personaId && o.service_id === servicioId);
   const duracionDe = (servicioId?: string) => duraciones.find((d) => d.profesional_id === personaId && d.servicio_id === servicioId);
 
@@ -99,6 +109,8 @@ export function SeccionServicios() {
       foto_url: s.foto_url ?? null,
       recurso_tipo: s.recurso_tipo ?? null,
       recurso_fase: s.recurso_fase ?? 'final',
+      // undefined deja la columna como esta: un servicio al que no se le han tocado las fases.
+      ...(s.fases !== undefined ? { fases: s.fases } : {}),
     };
     const { error: e } = s.id
       ? await supabase.from('servicios').update(campos).eq('id', s.id)
@@ -312,11 +324,12 @@ export function SeccionServicios() {
                   <FilaIr
                     key={s.id}
                     titulo={s.nombre}
-                    sub={
-                      !e.activo ? (persona ? 'No lo hace' : 'Apagado')
-                        : propio ? 'Tiene lo suyo'
-                          : cuantas ? `${cuantas} ${cuantas === 1 ? 'variante' : 'variantes'}` : undefined
-                    }
+                    sub={[
+                      !e.activo ? (persona ? 'No lo hace' : 'Apagado') : null,
+                      propio ? 'Tiene lo suyo' : null,
+                      cuantas ? `${cuantas} ${cuantas === 1 ? 'variante' : 'variantes'}` : null,
+                      e.activo && !persona && s.reservable_online === false ? 'No sale en el portal' : null,
+                    ].filter(Boolean).join(' · ') || undefined}
                     valor={`${e.total} min · ${euros(Number(e.precio) || 0)}`}
                     onClick={() => setAbierto(s)}
                   />

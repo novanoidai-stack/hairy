@@ -122,6 +122,63 @@ await pagina.keyboard.press('Escape');
 await pagina.waitForTimeout(300);
 ok('Esc cierra el panel', (await marco().locator('.aj-panel').count()) === 0);
 
+// El buscador abre un servicio concreto, no solo la seccion.
+await ir('');
+await marco().getByLabel('Buscar en Ajustes').fill('precio del balayage');
+await pagina.waitForTimeout(300);
+await foto('buscador-dato');
+await marco().getByLabel('Buscar en Ajustes').press('Enter');
+await marco().waitForSelector('.aj-panel', { timeout: 6000 }).catch(() => {});
+ok('buscar un servicio lo abre', /balayage/i.test((await marco().locator('.aj-panel h2').textContent().catch(() => '')) ?? ''));
+await marco().getByText('Fases y reposo').click().catch(() => {});
+await pagina.waitForTimeout(300);
+await foto('fases');
+ok('el editor de fases esta a la vista', (await marco().locator('.aj-fase').count()) >= 1, `${await marco().locator('.aj-fase').count()} fases`);
+await marco().getByRole('button', { name: 'Añadir fase' }).click();
+await pagina.waitForTimeout(150);
+await foto('fases-tocadas');
+await pagina.keyboard.press('Escape');
+await pagina.waitForTimeout(300);
+
+// Esc sube un nivel.
+await ir('&tab=comisiones');
+await marco().locator('.aj h1').first().click();
+await pagina.keyboard.press('Escape');
+await pagina.waitForTimeout(400);
+ok('Esc sube de la seccion al grupo', (await titulo()) === 'Equipo y accesos', await titulo());
+await pagina.keyboard.press('Escape');
+await pagina.waitForTimeout(400);
+ok('Esc sube del grupo a la portada', (await titulo()) === 'Ajustes', await titulo());
+
+// Las plantillas se leen aunque esten guardadas de otra forma.
+await ir('&tab=plantillas');
+ok('las formulas ensenan su contenido', (await marco().getByText('Igora Royal + Blondme', { exact: false }).count()) >= 1);
+ok('las notas sueltas tienen nombre', (await marco().getByText('Prefiere secado sin plancha.').count()) >= 1);
+
+// Desde dentro de una seccion, volver a Ajustes por el menu tiene que llevar a la portada.
+await ir('&tab=reservas_pagos');
+await marco().getByText('Portal de reservas', { exact: true }).click();
+await pagina.waitForTimeout(600);
+if (movil) {
+  await marco().getByText('Más', { exact: true }).click().catch(() => {});
+} else {
+  await marco().getByLabel('Tu cuenta').click();
+}
+await pagina.waitForTimeout(300);
+await marco().getByText('Ajustes', { exact: true }).last().click().catch(() => {});
+await pagina.waitForTimeout(900);
+ok('Ajustes en el menu vuelve a la portada', (await titulo()) === 'Ajustes', await titulo());
+ok('la url sigue siendo de la demo', /demo=1/.test(url()) || !/tab=/.test(url()), url());
+
+// El recorrido de la demo manda por eventos, con los id de siempre.
+await ir('');
+for (const [accion, h1] of [['config-politicas', 'Señal y fianza'], ['config-cuenta', 'Plan'], ['config-migracion_magica', 'Traer tus datos']]) {
+  await marco().evaluate((a) => window.dispatchEvent(new CustomEvent('mecha-demo', { detail: { action: a } })), accion);
+  await pagina.waitForTimeout(700);
+  ok(`el recorrido abre ${accion}`, (await titulo()) === h1, await titulo());
+}
+await marco().evaluate(() => window.dispatchEvent(new CustomEvent('mecha-demo', { detail: { action: 'cerrar' } })));
+
 await ir('&tab=notificaciones');
 escrituras.length = 0;
 await marco().locator('[data-ajuste="notifResenaActiva"] [role="switch"]').click();

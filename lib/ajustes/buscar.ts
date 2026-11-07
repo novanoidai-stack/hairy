@@ -7,8 +7,17 @@
 
 import { AJUSTES, GRUPOS, SECCIONES, seccionDe, type Ajuste, type GrupoId, type Seccion } from './registro';
 
+// Algo del propio salon: un servicio, una persona. Lo que busca quien escribe «precio del balayage».
+export interface EntradaExtra {
+  id: string;
+  seccion: string;
+  titulo: string;
+  ayuda?: string;
+  sinonimos?: string[];
+}
+
 export interface Resultado {
-  tipo: 'ajuste' | 'seccion';
+  tipo: 'ajuste' | 'seccion' | 'dato';
   id: string;
   seccion: string;
   grupo: GrupoId;
@@ -152,12 +161,20 @@ export function palabrasDe(consulta: string): string[] {
   return (utiles.length ? utiles : todas).map(raiz);
 }
 
-export function buscarAjustes(consulta: string, limite = 8): Resultado[] {
+function indexarExtra(e: EntradaExtra): Indexado {
+  const seccion = seccionDe(e.seccion)!;
+  return {
+    resultado: { tipo: 'dato', id: e.id, seccion: e.seccion, grupo: seccion.grupo, titulo: e.titulo, ayuda: e.ayuda },
+    campos: [campo(e.titulo, CON_PESOS.titulo), ...(e.sinonimos ?? []).map((s) => campo(s, CON_PESOS.sinonimo))],
+  };
+}
+
+export function buscarAjustes(consulta: string, limite = 8, extras: EntradaExtra[] = []): Resultado[] {
   const palabras = palabrasDe(consulta);
   if (palabras.length === 0) return [];
   const limpia = normalizar(consulta);
   const encontrados: Resultado[] = [];
-  for (const entrada of INDICE) {
+  for (const entrada of [...INDICE, ...extras.map(indexarExtra)]) {
     const puntos = puntuar(limpia, palabras, entrada.campos);
     if (puntos > 0) encontrados.push({ ...entrada.resultado, puntos });
   }

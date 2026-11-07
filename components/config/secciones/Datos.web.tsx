@@ -135,9 +135,12 @@ export function SeccionDatos() {
         <Ajuste id="direccion"><STextInput value={direccion} onChange={cambiarDireccion} width={280} placeholder="Calle Mayor 12, Madrid" /></Ajuste>
         <Ajuste id="telefono"><div style={{ width: 240, maxWidth: '100%' }}><PhoneInput compact value={telefono} onChange={cambiarTelefono} /></div></Ajuste>
         <Ajuste id="email"><STextInput value={cfg.email} onChange={(v) => poner('email', v)} width={280} type="email" placeholder="hola@tusalon.com" /></Ajuste>
-        <Ajuste id="web" disabled={!hayPortal}>
-          <STextInput value={portal?.web ?? ''} onChange={(v) => ponerPortal({ web: v.trim() || null })} width={280} placeholder="https://tusalon.com" disabled={!hayPortal} />
-        </Ajuste>
+        {/* La web vive en el portal: sin el no hay donde enlazarla. */}
+        {hayPortal ? (
+          <Ajuste id="web">
+            <STextInput value={portal?.web ?? ''} onChange={(v) => ponerPortal({ web: v.trim() || null })} width={280} placeholder="https://tusalon.com" />
+          </Ajuste>
+        ) : null}
         <Ajuste id="timezone">
           <SSelect width={240} value={cfg.timezone} onChange={cambiarZona} options={ZONAS_HORARIAS} />
         </Ajuste>

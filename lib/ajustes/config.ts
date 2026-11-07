@@ -131,6 +131,32 @@ export function esValorGuardable(clave: string, valor: unknown): boolean {
   return true;
 }
 
+// Las plantillas viven en un JSON que han escrito manos distintas: la pantalla, los asistentes y las
+// semillas. Hay notas guardadas como texto suelto y formulas con {producto, tono, tiempo}. Todo se
+// lee igual para no ensenar filas vacias de algo que tiene contenido.
+export function normalizarPlantilla(x: unknown): PlantillaTexto | null {
+  if (typeof x === 'string') {
+    const texto = x.trim();
+    if (!texto) return null;
+    return { nombre: texto.length > 40 ? `${texto.slice(0, 39).trimEnd()}…` : texto, texto };
+  }
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const nombre = String(o.nombre ?? '').trim();
+  const partes = [o.producto, o.tono, o.tiempo != null && o.tiempo !== '' ? `${o.tiempo} min` : null].filter(Boolean);
+  const texto = String(o.texto ?? '').trim() || partes.join(' · ');
+  if (!nombre && !texto) return null;
+  return { nombre: nombre || texto.slice(0, 40), texto };
+}
+
+export function normalizarPlantillas(lista: unknown): PlantillaTexto[] {
+  if (!Array.isArray(lista)) return [];
+  return lista.flatMap((x) => {
+    const p = normalizarPlantilla(x);
+    return p ? [p] : [];
+  });
+}
+
 // Una sola zona horaria para el salon: los fichajes no pueden ir por un reloj y el portal por otro.
 export const ZONAS_HORARIAS = [
   { value: 'Europe/Madrid', label: 'Península y Baleares' },

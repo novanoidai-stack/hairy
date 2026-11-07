@@ -90,7 +90,7 @@ export function SeccionSenal() {
         ) : null}
       </Section>
 
-      <Section title="Cómo se toma">
+      <Section title="Cobrar o retener">
         <Ajuste id="depositoModoFianza">
           <Segmented
             value={cfg.depositoModoFianza}

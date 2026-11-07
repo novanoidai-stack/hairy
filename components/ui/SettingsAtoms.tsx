@@ -56,6 +56,8 @@ if (typeof document !== 'undefined') {
       /* El marco ya ensena el foco: sin esto, :focus-visible anade un segundo anillo al input. */
       .sa-caja input:focus-visible, .aj-buscador input:focus-visible, .aj-area:focus-visible { outline: none; }
       .sa-campo { padding: 0 12px; gap: 8px; }
+      /* Una regla global pone todos los input transparentes con !important. */
+      .sa-fondo { background: var(--m-superficie) !important; }
       .sa-mono input { font-variant-numeric: tabular-nums; }
       .sa-num { justify-content: space-between; padding: 0 2px; }
       .sa-num input { flex: 0 1 auto; text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
@@ -117,7 +119,9 @@ if (typeof document !== 'undefined') {
       .sa-icono:disabled { opacity: .4; cursor: not-allowed; }
       .sa-icono.neutral { color: var(--m-tinta-2); }
       .sa-icono.primary { color: var(--m-acento); }
-      .sa-icono.danger { color: #d70015; }
+      /* Una papelera no es una alarma: en reposo es neutra y solo avisa al acercarse. */
+      .sa-icono.danger { color: var(--m-tinta-2); }
+      .sa-icono.danger:hover:not(:disabled) { color: #d70015; }
 
       .sa-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 980px; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
       .sa-chip:hover:not([aria-pressed="true"]) { background: #ececef; color: var(--m-tinta); }

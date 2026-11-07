@@ -15,7 +15,7 @@ if (typeof document !== 'undefined') {
       .aj.ancha { max-width: 880px; }
       .aj-atras { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -10px 0 6px -6px; padding: 0 8px 0 0; border: 0; background: none; color: var(--m-tinta-2); font: inherit; font-size: 15px; cursor: pointer; }
       .aj-atras:hover { color: var(--m-tinta); }
-      .aj h1 { margin: 0 0 28px; font-size: 28px; font-weight: 600; letter-spacing: -.015em; }
+      .aj h1 { margin: 0 0 28px; font-size: 28px; font-weight: 600; letter-spacing: -.015em; outline: none; }
 
       .aj-ancla { border-bottom: 1px solid var(--m-linea); transition: background 400ms var(--m-curva); scroll-margin-top: 120px; }
       .aj-ancla:last-child { border-bottom: 0; }

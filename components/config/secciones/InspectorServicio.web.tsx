@@ -1,7 +1,7 @@
 // Un servicio, abierto. Lo que se toca a diario a la vista y lo demas plegado por temas.
 //
 // Sirve para dos cosas: el catalogo del salon y lo que cambia para una persona concreta.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { CATEGORIAS_PROFESIONAL } from '@/lib/constants';
 import { mensajeDeError } from '@/lib/errores';
@@ -10,10 +10,14 @@ import { RECURSO_LABEL, TIPOS_RECURSO, type FaseRecurso, type TipoRecurso } from
 import { listarAddonsDeServicio, type Addon } from '@/lib/datos/addons';
 import { euros } from '@/lib/ajustes/efectos';
 import {
+  desajusteDeServicio, duracionesDeFases, fasesDeServicio, fasesParaGuardar, mismaSecuencia, problemaDeFases, totalDeFases, type Fase,
+} from '@/lib/ajustes/fases';
+import {
   Badge, Btn, FieldRow, IconBtn, NumberInput, Segmented, SSelect, STextInput, Toggle,
 } from '@/components/ui/SettingsAtoms';
 import { useAjustes, type Profesional } from '@/components/config/AjustesContexto.web';
 import { BotonArchivo, Mensaje, PanelLateral, Plegable } from '@/components/config/piezas.web';
+import { EditorFases } from './EditorFases.web';
 import { SelectorColor } from './HojaCategorias.web';
 
 export interface CategoriaServicio {
@@ -48,6 +52,7 @@ export interface Servicio {
   es_puntual?: boolean;
   recurso_tipo?: TipoRecurso | null;
   recurso_fase?: FaseRecurso | null;
+  fases?: Fase[] | null;
 }
 
 export interface Override {
@@ -99,42 +104,6 @@ function errorDeExtra(error: unknown): string {
 const AUN_NO = 'Aún no hace efecto: se guarda, pero todavía nada lo usa.';
 const aNumero = (v: string | number) => parseFloat(String(v).replace(',', '.')) || 0;
 
-function Secuencia({ activa, espera, extra }: { activa: number; espera: number; extra: number }) {
-  const tramo = (minutos: number, texto: string, reposo?: boolean): ReactNode => (
-    <div
-      style={{
-        flex: minutos,
-        minWidth: 0,
-        display: 'grid',
-        placeItems: 'center',
-        overflow: 'hidden',
-        fontSize: 12,
-        whiteSpace: 'nowrap',
-        color: reposo ? 'var(--m-tinta)' : '#fff',
-        // Rayas finas: en toda la app el reposo es tiempo libre en el que cabe otra cita.
-        background: reposo
-          ? 'repeating-linear-gradient(135deg, var(--m-superficie) 0 6px, #e3e3e8 6px 7px)'
-          : 'var(--m-tinta)',
-      }}
-    >
-      {texto}
-    </div>
-  );
-  return (
-    <div style={{ padding: '12px 0' }}>
-      <div style={{ display: 'flex', gap: 2, height: 28, borderRadius: 8, overflow: 'hidden' }}>
-        {tramo(activa || 1, `${activa} min`)}
-        {espera > 0 ? tramo(espera, `${espera} min`, true) : null}
-        {extra > 0 ? tramo(extra, `${extra} min`) : null}
-      </div>
-      <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--m-tinta-2)' }}>
-        {activa + espera + extra} min en total
-        {espera > 0 ? `. Los ${espera} min de reposo quedan libres para otra clienta.` : '.'}
-      </p>
-    </div>
-  );
-}
-
 export function InspectorServicio({
   servicio, categorias, persona, override, duracionProf,
   onCerrar, onGuardar, onEliminar, onGuardarOverride, onRestablecer, onCrearCategoria,
@@ -158,14 +127,18 @@ export function InspectorServicio({
   // Catalogo
   const [nombre, setNombre] = useState(servicio.nombre || '');
   const [precio, setPrecio] = useState(String(servicio.precio ?? ''));
-  const [activa, setActiva] = useState<number | string>(servicio.duracion_activa_min || 30);
-  const [espera, setEspera] = useState<number | string>(servicio.duracion_espera_min || 0);
-  const [extra, setExtra] = useState<number | string>(servicio.duracion_activa_extra_min || 0);
+  // Se edita la secuencia y los tres tiempos se derivan de ella: ver lib/ajustes/fases.ts.
+  const fasesOriginales = useMemo(() => fasesDeServicio(servicio), [servicio]);
+  const [fases, setFases] = useState<Fase[]>(fasesOriginales);
+  // Una plantilla que no se ha tocado se deja como esta, con sus tiempos.
+  const tocada = !mismaSecuencia(fases, fasesOriginales);
+  const desajuste = useMemo(() => desajusteDeServicio(servicio), [servicio]);
   const [minima, setMinima] = useState<number | string>(servicio.duracion_minima_min ?? 0);
   const [antelacion, setAntelacion] = useState<number | string>(servicio.min_antelacion_min || 0);
   const [categoriaId, setCategoriaId] = useState<string | null>(servicio.categoria_id ?? null);
   const [activo, setActivo] = useState(servicio.activo !== false);
-  const [online, setOnline] = useState(servicio.reservable_online ?? false);
+  // Un servicio nuevo sale en el portal: lo raro es tener que ir a encenderlo para que se vea.
+  const [online, setOnline] = useState(servicio.reservable_online ?? !servicio.id);
   const [prepago, setPrepago] = useState(servicio.prepago_requerido ?? false);
   const [prepagoPct, setPrepagoPct] = useState(servicio.prepago_porcentaje != null ? String(servicio.prepago_porcentaje) : '');
   const [prepagoFijo, setPrepagoFijo] = useState(servicio.prepago_cantidad_fija != null ? String(servicio.prepago_cantidad_fija) : '');
@@ -274,14 +247,20 @@ export function InspectorServicio({
       return;
     }
     if (!nombre.trim()) { setError('Ponle un nombre al servicio.'); return; }
+    const problema = problemaDeFases(fases);
+    if (problema) { setError(problema); return; }
+    const tiempos = duracionesDeFases(fases);
+    // El CHECK de la tabla lo rechazaria: mejor decirlo aqui, con el numero.
+    if (Number(minima) > tiempos.duracion_activa_min) {
+      setError(`«Se puede acortar hasta» no puede pasar de ${tiempos.duracion_activa_min} min, lo que dura el trabajo antes del reposo.`);
+      return;
+    }
     setGuardando(true);
     await onGuardar({
       ...servicio,
+      ...(tocada ? { ...tiempos, fases: fasesParaGuardar(fases) } : {}),
       nombre: nombre.trim(),
       precio: aNumero(precio),
-      duracion_activa_min: Number(activa) || 0,
-      duracion_espera_min: Number(espera) || 0,
-      duracion_activa_extra_min: Number(extra) || 0,
       duracion_minima_min: Number(minima) || null,
       min_antelacion_min: Number(antelacion) || 0,
       categoria_id: categoriaId,
@@ -442,9 +421,6 @@ export function InspectorServicio({
     );
   }
 
-  const nActiva = Number(activa) || 0;
-  const nEspera = Number(espera) || 0;
-  const nExtra = Number(extra) || 0;
   const conSenal = incluye('senales');
 
   return (
@@ -466,8 +442,10 @@ export function InspectorServicio({
 
       <FieldRow label="Nombre" full><STextInput value={nombre} onChange={setNombre} placeholder="Corte y barba" /></FieldRow>
       <FieldRow label="Precio"><STextInput value={precio} onChange={setPrecio} placeholder="28" width={110} /></FieldRow>
-      <FieldRow label="Tiempo activo" hint="Lo que la persona está ocupada con la clienta.">
-        <NumberInput value={activa} onChange={setActiva} unit="min" step={5} min={5} max={600} />
+      <FieldRow label="Tiempo" hint={fases.length > 1 ? 'Se reparte en las fases de abajo.' : undefined}>
+        {fases.length === 1
+          ? <NumberInput value={fases[0].min} onChange={(v) => setFases([{ ...fases[0], min: v === '' ? 0 : Number(v) }])} unit="min" step={5} min={1} max={300} />
+          : <span style={{ fontSize: 15, color: 'var(--m-tinta-2)' }}>{desajuste && !tocada ? desajuste.cita : totalDeFases(fases)} min</span>}
       </FieldRow>
       <FieldRow label="Categoría">
         <SSelect
@@ -502,14 +480,15 @@ export function InspectorServicio({
 
       <div style={{ height: 16 }} />
 
-      <Plegable titulo="Tiempos">
-        <FieldRow label="Reposo" hint="El tinte actúa y la persona queda libre para otra clienta.">
-          <NumberInput value={espera} onChange={setEspera} unit="min" step={5} min={0} max={600} />
-        </FieldRow>
-        <FieldRow label="Tiempo activo después" hint="Lo que queda tras el reposo: aclarar, cortar, peinar.">
-          <NumberInput value={extra} onChange={setExtra} unit="min" step={5} min={0} max={600} />
-        </FieldRow>
-        <Secuencia activa={nActiva} espera={nEspera} extra={nExtra} />
+      <Plegable titulo="Fases y reposo" abierto={fases.length > 1}>
+        {desajuste ? (
+          <Mensaje tono="aviso">
+            {tocada
+              ? `Al guardar, la cita pasará de ${desajuste.cita} a ${totalDeFases(fases)} min.`
+              : `La cita dura ${desajuste.cita} min, pero estas fases suman ${desajuste.fases}. La agenda encoge el trabajo para que quepa. Si cambias algo, la cita durará lo que sumen.`}
+          </Mensaje>
+        ) : null}
+        <EditorFases fases={fases} onCambio={setFases} />
         <FieldRow label="Se puede acortar hasta" hint="Lo mínimo que acepta el organizador al reajustar el día. Con 0, no se acorta.">
           <NumberInput value={minima} onChange={setMinima} unit="min" step={5} min={0} max={600} />
         </FieldRow>

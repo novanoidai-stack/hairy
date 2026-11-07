@@ -6,7 +6,7 @@
 // `?tab=` sigue siendo la direccion: los enlaces de Equipo, el onboarding y la demo apuntan a los
 // mismos id de siempre. `?ajuste=` lleva ademas a una fila concreta, que es lo que usa el buscador.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent as KeyboardEventReact } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Btn, SettingsIcon } from '@/components/ui/SettingsAtoms';
 import { PageLoader } from '@/components/ui/DesignComponents';
 import { DemoSpotlight } from '@/components/ui/DemoSpotlight';
@@ -19,7 +19,8 @@ import { MiPerfilProfesional } from '@/components/config/MiPerfilProfesional';
 import { FilaIr, Mensaje } from '@/components/config/piezas.web';
 import { AjustesProvider, useAjustes, type Portal, type Profesional } from '@/components/config/AjustesContexto.web';
 import { GRUPOS, destinoDe, grupoDe, seccionDe, seccionesDe, type GrupoId } from '@/lib/ajustes/registro';
-import { buscarAjustes, type Resultado } from '@/lib/ajustes/buscar';
+import { buscarAjustes, type EntradaExtra, type Resultado } from '@/lib/ajustes/buscar';
+import { euros } from '@/lib/ajustes/efectos';
 import { resumenHorario, type DiaHorario } from '@/lib/ajustes/horario';
 import { TabRecursos } from '@/components/config/TabRecursos.web';
 import { TabPresupuestoConceptos } from '@/components/config/TabPresupuestoConceptos';
@@ -98,12 +99,13 @@ function rutaDeLaUrl(): Ruta {
 interface Resumen {
   horario: string | null;
   servicios: number | null;
-  sinReposo: number;
+  catalogo: { id: string; nombre: string; precio: number }[];
   pasarela: 'stripe' | 'redsys' | null;
   nif: boolean;
 }
 
 export default function ConfiguracionWeb() {
+  const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string; ajuste?: string; stripe?: string }>();
   const tabParam = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const ajusteParam = Array.isArray(params.ajuste) ? params.ajuste[0] : params.ajuste;
@@ -119,11 +121,13 @@ export default function ConfiguracionWeb() {
     const alVolver = (e: PopStateEvent) => {
       if (!window.location.pathname.endsWith('/configuracion')) return;
       e.stopImmediatePropagation();
-      setRuta(rutaDeLaUrl());
+      const r = rutaDeLaUrl();
+      setRuta(r);
+      router.setParams({ tab: r.tab ?? undefined, ajuste: r.ajuste ?? undefined } as never);
     };
     window.addEventListener('popstate', alVolver, true);
     return () => window.removeEventListener('popstate', alVolver, true);
-  }, []);
+  }, [router]);
 
   const [estado, setEstado] = useState<'cargando' | 'profesional' | 'denegado' | 'listo' | 'sin_negocio'>('cargando');
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
@@ -155,10 +159,12 @@ export default function ConfiguracionWeb() {
     return () => { vivo = false; };
   }, []);
 
-  // No va por el router a proposito. En un navegador de pestanas, cambiar solo los parametros
-  // reemplaza la entrada del historial: el atras del navegador, o deslizar atras en el movil,
+  // La entrada del historial no la crea el router a proposito. En un navegador de pestanas, cambiar
+  // solo los parametros reemplaza la entrada: el atras del navegador, o deslizar atras en el movil,
   // te sacaba de Ajustes en vez de subir un nivel. Se conserva `history.state` para que el router
-  // siga reconociendo la entrada, y al salir de Ajustes el atras vuelve a ser suyo.
+  // siga reconociendo la entrada, y al salir de Ajustes el atras vuelve a ser suyo. Pero el router
+  // tiene que enterarse de donde estamos: si no, ir a Ajustes desde el menu no haria nada, porque
+  // creeria que ya estas en la portada.
   const ir = useCallback((destino: string | null, ajuste?: string) => {
     const q = new URLSearchParams(window.location.search);
     for (const clave of ['tab', 'ajuste', 'stripe']) q.delete(clave);
@@ -167,7 +173,8 @@ export default function ConfiguracionWeb() {
     const texto = q.toString();
     window.history.pushState(window.history.state, '', `${window.location.pathname}${texto ? `?${texto}` : ''}`);
     setRuta({ tab: destino, ajuste: ajuste ?? null });
-  }, []);
+    router.setParams({ tab: destino ?? undefined, ajuste: ajuste ?? undefined, stripe: undefined } as never);
+  }, [router]);
 
   if (estado === 'cargando') return <PageLoader message="" showTip={false} />;
   if (estado === 'profesional' && perfil) return <MiPerfilProfesional userId={perfil.id} />;
@@ -201,9 +208,28 @@ function Pantalla({ tab, ajuste }: { tab: string | null; ajuste: string | null }
   const destino = destinoDe(tab);
   const marco = useRef<HTMLDivElement>(null);
   const [resumen, setResumen] = useResumen();
+  const primeraVez = useRef(true);
 
-  // Cada pagina empieza arriba, salvo que el buscador apunte a una fila.
-  useEffect(() => { if (!ajuste) marco.current?.scrollTo?.({ top: 0 }); }, [tab, ajuste]);
+  // Cada pagina empieza arriba, salvo que el buscador apunte a una fila. El foco va al titulo: el
+  // boton pulsado ya no existe, y sin esto un lector de pantalla se queda sin sitio.
+  useEffect(() => {
+    if (!ajuste) marco.current?.scrollTo?.({ top: 0 });
+    if (primeraVez.current) { primeraVez.current = false; return; }
+    if (!ajuste) marco.current?.querySelector<HTMLElement>('.aj h1')?.focus({ preventScroll: true });
+  }, [tab, ajuste]);
+
+  // Esc sube un nivel. Los paneles y las confirmaciones se cierran antes: estan por encima.
+  useEffect(() => {
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || destino.tipo === 'portada') return;
+      if (document.querySelector('.aj-panel, .aj-dialogo')) return;
+      const dentro = (e.target as HTMLElement)?.tagName;
+      if (dentro === 'INPUT' || dentro === 'TEXTAREA') return;
+      ir(destino.tipo === 'seccion' ? destino.grupo.id : null);
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [destino, ir]);
 
   // Lleva a la fila buscada y la resalta. Reintenta porque muchas secciones cargan sus datos al abrir.
   useEffect(() => {
@@ -238,7 +264,7 @@ function Pantalla({ tab, ajuste }: { tab: string | null; ajuste: string | null }
         {destino.tipo === 'seccion' && seccion ? (
           <>
             <Atras texto={destino.grupo.titulo} onClick={() => ir(destino.grupo.id)} />
-            <h1>{seccion.titulo}</h1>
+            <h1 tabIndex={-1}>{seccion.titulo}</h1>
             {faltaPlan ? (
               <>
                 <Mensaje>Esto va con el plan Estudio.</Mensaje>
@@ -267,14 +293,13 @@ function useResumen(): [Resumen | null, () => void] {
   const [resumen, setResumen] = useState<Resumen | null>(null);
   const cargar = useCallback(() => {
     void (async () => {
-      const [rHor, rSrv, rReposo, rPas, rFis] = await Promise.all([
+      const [rHor, rSrv, rPas, rFis] = await Promise.all([
         supabase.from('negocio_horarios').select('dia_semana, abierto, apertura, cierre, pausa_inicio, pausa_fin').eq('negocio_id', negocioId),
-        supabase.from('servicios').select('id', { count: 'exact', head: true }).eq('negocio_id', negocioId).eq('activo', true),
-        supabase.from('servicios').select('id', { count: 'exact', head: true }).eq('negocio_id', negocioId).eq('activo', true).eq('duracion_espera_min', 0),
+        supabase.from('servicios').select('id, nombre, precio').eq('negocio_id', negocioId).eq('activo', true).order('nombre'),
         supabase.from('negocio_pasarela').select('configurado, proveedor, stripe_account_id').eq('negocio_id', negocioId).maybeSingle(),
         supabase.from('config_fiscal').select('nif').eq('negocio_id', negocioId).maybeSingle(),
       ]);
-      for (const r of [rHor, rSrv, rReposo, rPas, rFis]) if (r.error) reportarError(r.error, { origen: 'app', tipo: 'operativo' });
+      for (const r of [rHor, rSrv, rPas, rFis]) if (r.error) reportarError(r.error, { origen: 'app', tipo: 'operativo' });
       const dias: Record<number, DiaHorario> = {};
       (rHor.data ?? []).forEach((d: any) => {
         dias[d.dia_semana] = {
@@ -285,8 +310,8 @@ function useResumen(): [Resumen | null, () => void] {
       const pasarela = rPas.data as { configurado?: boolean; proveedor?: string; stripe_account_id?: string } | null;
       setResumen({
         horario: rHor.data?.length ? resumenHorario(dias) : null,
-        servicios: rSrv.count ?? null,
-        sinReposo: rReposo.count ?? 0,
+        servicios: rSrv.data?.length ?? null,
+        catalogo: (rSrv.data ?? []) as Resumen['catalogo'],
         pasarela: pasarela?.proveedor === 'redsys' ? 'redsys' : (pasarela?.stripe_account_id || pasarela?.configurado) ? 'stripe' : null,
         nif: Boolean((rFis.data as { nif?: string } | null)?.nif),
       });
@@ -320,7 +345,18 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
   const c = useAjustes();
   const [consulta, setConsulta] = useState('');
   const [activo, setActivo] = useState(0);
-  const resultados = useMemo(() => buscarAjustes(consulta), [consulta]);
+  // Lo que hay en este salon tambien se busca: «precio del balayage», «comisión de Laura».
+  const extras = useMemo<EntradaExtra[]>(() => [
+    ...(resumen?.catalogo ?? []).map((s) => ({
+      id: `servicio:${s.id}`, seccion: 'servicios', titulo: s.nombre, ayuda: euros(Number(s.precio) || 0),
+      sinonimos: ['precio', 'duracion', 'tiempo', 'servicio', 'cuanto cuesta'],
+    })),
+    ...c.profesionales.map((p) => ({
+      id: `persona:${p.id}`, seccion: 'comisiones', titulo: p.nombre,
+      ayuda: `Comisión ${p.comision_pct ?? c.cfg.comisionBase} %`, sinonimos: ['comision', 'porcentaje'],
+    })),
+  ], [resumen, c.profesionales, c.cfg.comisionBase]);
+  const resultados = useMemo(() => buscarAjustes(consulta, 8, extras), [consulta, extras]);
   const entrada = useRef<HTMLInputElement>(null);
   const buscando = consulta.trim().length > 0;
 
@@ -335,7 +371,7 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
     return () => window.removeEventListener('keydown', atajo);
   }, []);
 
-  const abrir = (r: Resultado) => c.ir(r.seccion, r.tipo === 'ajuste' ? r.id : undefined);
+  const abrir = (r: Resultado) => c.ir(r.seccion, r.tipo === 'seccion' ? undefined : r.id);
 
   const alTeclear = (e: KeyboardEventReact<HTMLInputElement>) => {
     if (e.key === 'Escape') setConsulta('');
@@ -346,7 +382,7 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
 
   return (
     <>
-      <h1>Ajustes</h1>
+      <h1 tabIndex={-1}>Ajustes</h1>
       <label className="aj-buscador">
         <SettingsIcon name="search" size={18} />
         <input
@@ -362,11 +398,11 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
 
       {buscando ? (
         resultados.length ? (
-          <div role="listbox" aria-label="Resultados">
+          <div>
             {resultados.map((r, i) => {
               const seccion = seccionDe(r.seccion);
               const grupo = grupoDe(r.grupo);
-              const donde = r.tipo === 'ajuste' ? `${grupo?.titulo} › ${seccion?.titulo}` : grupo?.titulo;
+              const donde = r.tipo === 'seccion' ? grupo?.titulo : `${grupo?.titulo} › ${seccion?.titulo}`;
               return (
                 <div key={`${r.tipo}-${r.id}`} className={i === activo ? 'aj-activa' : undefined}>
                   <FilaIr titulo={r.titulo} sub={r.ayuda ? `${r.ayuda} ${donde}.` : donde} onClick={() => abrir(r)} />
@@ -418,7 +454,7 @@ function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | nu
   return (
     <>
       <Atras texto="Ajustes" onClick={() => c.ir(null)} />
-      <h1>{titulo}</h1>
+      <h1 tabIndex={-1}>{titulo}</h1>
       <div>
         {seccionesDe(grupo).map((s) => {
           const v = valorDeSeccion(s.id, c, resumen);

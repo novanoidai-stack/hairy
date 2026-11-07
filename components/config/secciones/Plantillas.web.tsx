@@ -1,10 +1,10 @@
 // Textos que se repiten en la ficha de una clienta, para no escribirlos cada vez.
 import { useState } from 'react';
 import { Btn, IconBtn, NumberInput, STextInput, Section } from '@/components/ui/SettingsAtoms';
-import { Ajuste, CampoLargo, Mensaje } from '@/components/config/piezas.web';
+import { Ajuste, CampoLargo, FilaIr, Mensaje, PanelLateral } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { ajusteDe } from '@/lib/ajustes/registro';
-import { ALERGIAS_HABITUALES, type PlantillaTexto } from '@/lib/ajustes/config';
+import { ALERGIAS_HABITUALES, normalizarPlantillas, type PlantillaTexto } from '@/lib/ajustes/config';
 
 export function SeccionPlantillas() {
   const { cfg, poner, incluye } = useAjustes();
@@ -44,10 +44,10 @@ export function SeccionPlantillas() {
       </div>
 
       <div data-demo-config="plantillas">
-        <EditorPlantillas id="plantillasFormula" valores={cfg.plantillasFormula ?? []} onCambio={(v) => poner('plantillasFormula', v)}
+        <ListaPlantillas id="plantillasFormula" valores={normalizarPlantillas(cfg.plantillasFormula)} onCambio={(v) => poner('plantillasFormula', v)}
           nombre="Cobrizo intenso" texto="7-77 + 8-77 a partes iguales, oxidante 20 vol, 35 min" />
       </div>
-      <EditorPlantillas id="plantillasNota" valores={cfg.plantillasNota ?? []} onCambio={(v) => poner('plantillasNota', v)}
+      <ListaPlantillas id="plantillasNota" valores={normalizarPlantillas(cfg.plantillasNota)} onCambio={(v) => poner('plantillasNota', v)}
         nombre="Cuero sensible" texto="Proteger el contorno. Evitar amoniaco." />
 
       {incluye('inventario') ? (
@@ -61,42 +61,66 @@ export function SeccionPlantillas() {
   );
 }
 
-function EditorPlantillas({ id, valores, onCambio, nombre, texto }: {
+// Una fila por plantilla y el texto en un panel: abiertas todas a la vez eran una pagina de cajas.
+function ListaPlantillas({ id, valores, onCambio, nombre, texto }: {
   id: string;
   valores: PlantillaTexto[];
   onCambio: (v: PlantillaTexto[]) => void;
   nombre: string;
   texto: string;
 }) {
-  const [nuevoNombre, setNuevoNombre] = useState('');
-  const [nuevoTexto, setNuevoTexto] = useState('');
   const a = ajusteDe(id);
-  const cambiar = (i: number, clave: keyof PlantillaTexto, v: string) =>
-    onCambio(valores.map((p, x) => (x === i ? { ...p, [clave]: v } : p)));
-  const anadir = () => {
-    if (!nuevoNombre.trim() || !nuevoTexto.trim()) return;
-    onCambio([...valores, { nombre: nuevoNombre.trim(), texto: nuevoTexto.trim() }]);
-    setNuevoNombre(''); setNuevoTexto('');
+  const { confirmar } = useAjustes();
+  const [editando, setEditando] = useState<number | 'nueva' | null>(null);
+  const [borrador, setBorrador] = useState<PlantillaTexto>({ nombre: '', texto: '' });
+
+  const abrir = (i: number | 'nueva') => {
+    setBorrador(i === 'nueva' ? { nombre: '', texto: '' } : valores[i]);
+    setEditando(i);
   };
+  const guardar = () => {
+    const limpia = { nombre: borrador.nombre.trim(), texto: borrador.texto.trim() };
+    onCambio(editando === 'nueva' ? [...valores, limpia] : valores.map((p, x) => (x === editando ? limpia : p)));
+    setEditando(null);
+  };
+  const quitar = async () => {
+    const ok = await confirmar({ titulo: 'Quitar esta plantilla', texto: `«${borrador.nombre}» deja de estar disponible.`, accion: 'Quitar', peligro: true });
+    if (!ok) return;
+    onCambio(valores.filter((_, x) => x !== editando));
+    setEditando(null);
+  };
+
   return (
     <div data-ajuste={id} className="aj-ancla" style={{ borderBottom: 0 }}>
-      <Section title={a?.etiqueta ?? id} desc={a?.ayuda}>
+      <Section
+        title={a?.etiqueta ?? id}
+        desc={a?.ayuda}
+        action={<Btn variant="soft" size="sm" icon="plus" onClick={() => abrir('nueva')}>Añadir</Btn>}
+      >
         {a?.pendiente ? <Mensaje tono="aviso">Aún no hace efecto: se guarda, pero la ficha todavía no las ofrece.</Mensaje> : null}
+        {valores.length === 0 ? <Mensaje>Todavía no tienes ninguna.</Mensaje> : null}
         {valores.map((p, i) => (
-          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 0', borderBottom: '1px solid var(--m-linea)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ flex: 1, minWidth: 0 }}><STextInput value={p.nombre} onChange={(v) => cambiar(i, 'nombre', v)} placeholder={nombre} /></div>
-              <IconBtn icon="trash" size={34} title="Quitar" onClick={() => onCambio(valores.filter((_, x) => x !== i))} />
-            </div>
-            <CampoLargo value={p.texto} onChange={(v) => cambiar(i, 'texto', v)} placeholder={texto} etiqueta="Texto" />
-          </div>
+          <FilaIr key={`${p.nombre}-${i}`} titulo={p.nombre} sub={p.texto !== p.nombre ? p.texto : undefined} onClick={() => abrir(i)} />
         ))}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 0' }}>
-          <STextInput value={nuevoNombre} onChange={setNuevoNombre} placeholder={`Nombre, como «${nombre}»`} />
-          <CampoLargo value={nuevoTexto} onChange={setNuevoTexto} placeholder={texto} etiqueta="Texto nuevo" />
-          <div><Btn variant="soft" onClick={anadir} disabled={!nuevoNombre.trim() || !nuevoTexto.trim()}>Guardar</Btn></div>
-        </div>
       </Section>
+
+      {editando !== null ? (
+        <PanelLateral
+          titulo={editando === 'nueva' ? 'Nueva plantilla' : borrador.nombre || 'Plantilla'}
+          onCerrar={() => setEditando(null)}
+          pie={(
+            <>
+              {editando === 'nueva' ? <span /> : <Btn variant="danger" onClick={() => { void quitar(); }}>Quitar</Btn>}
+              <Btn variant="primary" disabled={!borrador.nombre.trim() || !borrador.texto.trim()} onClick={guardar}>Guardar</Btn>
+            </>
+          )}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <STextInput value={borrador.nombre} onChange={(v) => setBorrador((b) => ({ ...b, nombre: v }))} placeholder={`Nombre, como «${nombre}»`} />
+            <CampoLargo value={borrador.texto} onChange={(v) => setBorrador((b) => ({ ...b, texto: v }))} placeholder={texto} etiqueta="Texto" />
+          </div>
+        </PanelLateral>
+      ) : null}
     </div>
   );
 }

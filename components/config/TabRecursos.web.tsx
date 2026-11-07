@@ -165,6 +165,7 @@ export function TabRecursos({ negocioId }: { negocioId: string }) {
             width={110}
           />
         </FieldRow>
+        <div style={{ height: 12 }} />
         <Btn variant="primary" icon="plus" onClick={anadir} disabled={guardando}>
           {guardando ? 'Añadiendo...' : 'Añadir puesto'}
         </Btn>

@@ -1,7 +1,7 @@
 // Ejecutar: deno test --allow-read --allow-env --sloppy-imports --no-check lib/ajustes/config.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
-  DEFECTOS, cambiosDeZona, conDefectos, esValorGuardable, fusionarCambios, intervaloEfectivo, slugDe,
+  DEFECTOS, cambiosDeZona, conDefectos, esValorGuardable, fusionarCambios, intervaloEfectivo, normalizarPlantillas, slugDe,
 } from './config';
 import {
   contrasteConBlanco, efectoAntelacion, efectoComision, efectoIntervalo, efectoListaEspera, efectoNoMolestar,
@@ -87,6 +87,18 @@ Deno.test('el intervalo se ensena como lo aplica reglas_reserva', () => {
   assertEquals(intervaloEfectivo(60), 30);
   assertEquals(intervaloEfectivo(undefined), 15);
   assertEquals(intervaloEfectivo(10), 15);
+});
+
+Deno.test('las plantillas se leen sea cual sea su forma', () => {
+  assertEquals(normalizarPlantillas([{ nombre: 'A', texto: 'B' }]), [{ nombre: 'A', texto: 'B' }]);
+  assertEquals(normalizarPlantillas(['Prefiere secado sin plancha.']), [{ nombre: 'Prefiere secado sin plancha.', texto: 'Prefiere secado sin plancha.' }]);
+  assertEquals(
+    normalizarPlantillas([{ nombre: 'Rubio ceniza', producto: 'Igora Royal', tono: '9.1 + 10.1', tiempo: 35 }]),
+    [{ nombre: 'Rubio ceniza', texto: 'Igora Royal · 9.1 + 10.1 · 35 min' }],
+  );
+  assertEquals(normalizarPlantillas(['', null, 7, {}]), []);
+  assertEquals(normalizarPlantillas('no'), []);
+  assertEquals(normalizarPlantillas(['x'.repeat(60)])[0].nombre.length, 40);
 });
 
 Deno.test('slugDe deja un enlace valido', () => {

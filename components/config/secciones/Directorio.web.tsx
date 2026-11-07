@@ -5,13 +5,12 @@
 // una copia en React se desincronizaria en cuanto alguien tocara el CSS. La RPC no sirve: exige
 // directorio_visible, y aqui hay que poder verse antes de listarse.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Badge, Btn, FieldRow, Section, Segmented, STextInput, Toggle } from '@/components/ui/SettingsAtoms';
+import { Btn, FieldRow, IconBtn, Section, Segmented, STextInput, Toggle } from '@/components/ui/SettingsAtoms';
 import { Ajuste, BotonArchivo, CampoLargo, FilaIr, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
-import { useResponsive } from '@/lib/hooks/useResponsive';
 
 type NegocioFoto = { id: string; url: string; alt: string | null; orden: number };
 
@@ -38,8 +37,8 @@ function VistaPrevia({ datos, avisos }: {
   avisos: string[];
 }) {
   const { negocioId } = useAjustes();
-  const { isMobile } = useResponsive();
-  const [abierto, setAbierto] = useState(!isMobile);
+  // Cerrada: es una pagina entera dentro de esta, y no hace falta para rellenar los datos.
+  const [abierto, setAbierto] = useState(false);
   const [vista, setVista] = useState<'ficha' | 'tarjeta'>('ficha');
   const [base, setBase] = useState<BaseDirectorio | null>(null);
   const [listo, setListo] = useState(false);
@@ -461,9 +460,11 @@ export function SeccionDirectorio() {
                 {fotos.map((f, i) => (
                   <div key={f.id} style={{ width: 132 }}>
                     <img src={f.url} alt={f.alt || ''} style={{ display: 'block', width: 132, height: 96, borderRadius: 12, objectFit: 'cover' }} />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
-                      {i === 0 ? <Badge>Principal</Badge> : <Btn variant="soft" size="sm" onClick={() => hacerPrincipal(f)}>Principal</Btn>}
-                      <Btn variant="danger" size="sm" onClick={() => { quitarFoto(f).catch((e) => setErrorFotos(mensajeDeError(e, 'No se pudo quitar la foto.'))); }}>Quitar</Btn>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 4, minHeight: 30 }}>
+                      {i === 0
+                        ? <span style={{ fontSize: 13, color: 'var(--m-tinta-2)' }}>Principal</span>
+                        : <button type="button" className="aj-enlace" onClick={() => hacerPrincipal(f)}>Hacer principal</button>}
+                      <IconBtn icon="trash" tone="danger" size={30} title="Quitar la foto" onClick={() => { quitarFoto(f).catch((e) => setErrorFotos(mensajeDeError(e, 'No se pudo quitar la foto.'))); }} />
                     </div>
                   </div>
                 ))}

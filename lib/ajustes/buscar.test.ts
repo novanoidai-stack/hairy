@@ -82,6 +82,23 @@ Deno.test('sin nada util no hay resultados ni errores', () => {
   assertEquals(buscarAjustes('zzzzqqq'), []);
 });
 
+const EXTRAS = [
+  { id: 'servicio:1', seccion: 'servicios', titulo: 'Mechas Balayage + Matiz', ayuda: '120 min · 85 €', sinonimos: ['precio', 'duracion', 'servicio'] },
+  { id: 'persona:1', seccion: 'comisiones', titulo: 'Laura Fernández', ayuda: 'Comisión 28 %', sinonimos: ['comision', 'porcentaje'] },
+];
+
+Deno.test('encuentra lo del propio salon, no solo ajustes', () => {
+  assertEquals(buscarAjustes('balayage', 8, EXTRAS)[0]?.id, 'servicio:1');
+  assertEquals(buscarAjustes('precio del balayage', 8, EXTRAS)[0]?.id, 'servicio:1');
+  assertEquals(buscarAjustes('comisión de laura', 8, EXTRAS)[0]?.id, 'persona:1');
+  assertEquals(buscarAjustes('balayage')[0]?.id === 'servicio:1', false);
+});
+
+Deno.test('un dato no tapa a un ajuste que casa mejor', () => {
+  assertEquals(buscarAjustes('propinas', 8, EXTRAS)[0]?.tipo === 'dato', false);
+  assertEquals(buscarAjustes('horario', 8, EXTRAS)[0]?.tipo === 'dato', false);
+});
+
 Deno.test('respeta el limite', () => {
   assert(buscarAjustes('cita', 3).length <= 3);
 });

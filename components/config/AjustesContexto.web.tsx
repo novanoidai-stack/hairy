@@ -97,6 +97,8 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
   const [escrito, setEscrito] = useState('');
 
   const portalRef = useRef(portal);
+  const cfgRef = useRef(cfg);
+  cfgRef.current = cfg;
   const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
   const relojEstado = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nombrePendiente = useRef('');
@@ -112,13 +114,20 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
   const asegurarPortal = useCallback(async (): Promise<Portal | null> => {
     if (portalRef.current) return portalRef.current;
     if (IS_DEMO_MODE) return null;
-    const nombre = nombrePendiente.current || perfil.nombre_negocio || '';
+    const nombre = nombrePendiente.current || cfgRef.current.nombre || perfil.nombre_negocio || '';
     const base = slugDe(nombre) || 'mi-salon';
     // Nace apagado: subir un logo no puede abrir las reservas de un salon sin servicios.
     for (let i = 0; i < 6; i++) {
       const { data, error } = await supabase
         .from('negocio_portal')
-        .insert({ negocio_id: negocioId, slug: i === 0 ? base : `${base}-${i + 1}`, nombre_publico: nombre || null, portal_activo: false })
+        .insert({
+          negocio_id: negocioId,
+          slug: i === 0 ? base : `${base}-${i + 1}`,
+          nombre_publico: nombre || null,
+          direccion: cfgRef.current.direccion || null,
+          telefono: cfgRef.current.telefono || null,
+          portal_activo: false,
+        })
         .select('*')
         .single();
       if (!error && data) { setPortal(data as Portal); return data as Portal; }

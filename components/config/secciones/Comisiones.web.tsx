@@ -72,7 +72,7 @@ function FilaComision({ p, base }: { p: Profesional; base: number }) {
   };
 
   return (
-    <div className="sa-fila">
+    <div className="sa-fila aj-ancla" data-ajuste={`persona:${p.id}`}>
       <div style={{ minWidth: 0 }}>
         <span className="sa-fila-etiqueta">{p.nombre}</span>
         <p className="sa-fila-ayuda">{propia ? 'Porcentaje propio' : 'Usa el general'}</p>
