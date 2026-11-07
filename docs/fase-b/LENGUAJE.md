@@ -51,6 +51,25 @@ identidad propia: negro, blanco, aire, tipografía grande y el producto como pro
 
 `#D83A00` sobre blanco da 4,6:1: pasa AA con texto blanco encima.
 
+### Tema
+
+Automático, Claro u Oscuro, por dispositivo. Por defecto, Claro. Solo la app de gestión: el portal, la
+landing y lo que se imprime salen siempre en claro.
+
+- Cada color es una variable `--m-*` de `app/globals.css`, y el oscuro las redefine bajo
+  `<html data-tema="oscuro">`. `lib/designTokens` resuelve a esas variables en web y a su valor en
+  nativo. Lo que sale de la pantalla (PDF, impresión, lo que se guarda) usa `TOKENS_CLARO`.
+- Nada de colores a mano. Lo único fijo es lo que no depende del tema, y `scripts/vigilantes/tema.test.mjs`
+  lleva la lista con su motivo: la paleta de un salón, un avatar, el papel.
+- Encima de un relleno, nunca `#fff`: `--m-sobre-acento`, `--m-sobre-tinta` y `--m-sobre-estado`. En oscuro
+  el acento y la tinta son claros y encima va negro: blanco sobre `#FF6A2B` se queda en 2,8:1.
+- Tinta 3 en letra pequeña: `--m-pista`. En oscuro la tabla la deja en 4,1:1 y no llega a AA, y esta sube a tinta 2.
+- Transparencia: `alfa(T.primary, .12)` en código y `rgb(var(--m-acento-rgb) / .12)` en CSS. `${color}22`
+  da un color inválido con una variable.
+- Lo que flota sube un peldaño: dentro de un menú, hoja o panel, «fondo» es `#161617` y «superficie» `#2C2C2E`.
+  Se reasignan los tokens en un bloque de `globals.css`: una hoja nueva solo tiene que entrar en esa lista.
+- La sombra no separa sobre negro. Lo hace el fondo más claro y el filo.
+
 ## Tipografía
 
 `-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif`.
@@ -101,6 +120,9 @@ Patrones comunes:
 | No vino | Rayada y tachada |
 | Cancelada | Fuera de la rejilla salvo que se pida |
 | Reposo | Rayas finas: es tiempo libre y en él cabe otra cita |
+
+En oscuro la confirmada sube a `#2C2C2E` con un filo, porque sobre negro la superficie no se despega. En el
+salón se invierte: blanca con texto negro, y sigue siendo la más fuerte de la rejilla.
 
 ## Textos
 

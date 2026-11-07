@@ -5,7 +5,7 @@ description: Fuente de verdad del sistema de diseño de Hairy (Expo/React Native
 
 # Hairy — Design System
 
-App SaaS de gestión de salón de peluquería. Stack: **Expo / React Native + react-native-web** (NO Next.js). Tema CLARO crema con acento fuego por defecto (no dark theme — el tema oscuro se descartó en la megaauditoría de diseño). Idioma UI: español. **Sin emojis en ningún archivo, nunca.**
+App SaaS de gestión de salón de peluquería. Stack: **Expo / React Native + react-native-web** (NO Next.js). Tema claro por defecto, con modo oscuro opcional en la app de gestión (reglas en `docs/fase-b/LENGUAJE.md`, apartado Tema: colores en variables `--m-*`, nunca a mano). Idioma UI: español. **Sin emojis en ningún archivo, nunca.**
 
 ## Antes de diseñar — leer los canónicos
 
