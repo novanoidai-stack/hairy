@@ -69,7 +69,7 @@ export function useChispaWakeWord(habilitadoParaNegocio: boolean) {
   // Sincroniza con el toggle de Configuracion > Voz aunque viva en otro punto
   // del arbol (mismo patron que el resto de eventos globales de Chispa: sin
   // esto, activar/desactivar en Configuracion no tendria efecto en la
-  // instancia real de este hook -montada en ChispaPanel- hasta recargar).
+  // instancia real de este hook -montada en BuscaPide- hasta recargar).
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handler = (ev: Event) => {

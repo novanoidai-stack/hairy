@@ -57,17 +57,6 @@ export function BarraGlobal() {
     };
   }, [menuAbierto]);
 
-  useEffect(() => {
-    const atajo = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent('mecha-chispa-open'));
-      }
-    };
-    document.addEventListener('keydown', atajo);
-    return () => document.removeEventListener('keydown', atajo);
-  }, []);
-
   // Mientras carga se ensena todo, para que el menu no baile al entrar.
   const permitido = (cap?: Capability) => !cap || !profile || can(profile, cap);
   const nombre = identidad?.nombre || [profile?.nombre, profile?.apellido].filter(Boolean).join(' ').trim();
@@ -115,11 +104,13 @@ export function BarraGlobal() {
         <button
           type="button"
           className="m-barra-busca"
+          data-coach="chispa-bubble"
+          aria-haspopup="dialog"
           onClick={() => window.dispatchEvent(new CustomEvent('mecha-chispa-open'))}
         >
           <Ionicons name="search-outline" size={15} color="#86868B" />
           <span>Busca o pide algo</span>
-          <kbd>⌘K</kbd>
+          <kbd>{/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
 
         <button

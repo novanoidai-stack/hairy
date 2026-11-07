@@ -1,4 +1,4 @@
-// Voz de Chispa — ENTRADA por microfono (STT). Rework KISS (2026-07): se retiro
+// Voz del asistente: ENTRADA por microfono (STT). Rework KISS (2026-07): se retiro
 // la salida hablada (TTS): Chispa responde en texto, no habla. Se conserva TODO
 // el dictado por voz (Web Speech API en modo CONTINUO con deteccion de silencio
 // propia + fallback de grabacion + STT server-side para Safari/iPad).
@@ -244,7 +244,7 @@ export function useChispaVoz() {
         body: blob,
       });
       if (r.status === 501) {
-        setErrorVoz('La transcripcion por voz no esta disponible todavia en este navegador.');
+        setErrorVoz('La transcripción por voz no está disponible todavía en este navegador.');
         return;
       }
       if (!r.ok) throw new Error('Fallo al transcribir');
@@ -284,13 +284,13 @@ export function useChispaVoz() {
     } catch (err) {
       const nombre = (err as { name?: string } | undefined)?.name ?? (err as Error)?.message ?? '';
       if (nombre === 'NotAllowedError' || nombre === 'PermissionDeniedError') {
-        setErrorVoz('El microfono esta bloqueado para este sitio. Haz clic en el candado de la barra de direcciones, entra en Permisos, pon Microfono en Permitir, y vuelve a pulsar el microfono.');
+        setErrorVoz('El micrófono está bloqueado para este sitio. Haz clic en el candado de la barra de direcciones, entra en Permisos, pon Micrófono en Permitir y vuelve a pulsar el micrófono.');
       } else if (nombre === 'NotFoundError' || nombre === 'DevicesNotFoundError') {
-        setErrorVoz('No se ha encontrado ningun microfono conectado a este dispositivo.');
+        setErrorVoz('No se ha encontrado ningún micrófono conectado a este dispositivo.');
       } else if (nombre === 'NotSupportedError') {
-        setErrorVoz('Tu navegador no soporta el acceso al microfono o la conexion no es segura (HTTPS).');
+        setErrorVoz('Tu navegador no permite usar el micrófono aquí o la conexión no es segura (HTTPS).');
       } else {
-        setErrorVoz('No se pudo acceder al microfono. Comprueba los permisos del navegador para este sitio.');
+        setErrorVoz('No se pudo acceder al micrófono. Comprueba los permisos del navegador para este sitio.');
       }
       return;
     }
@@ -396,7 +396,7 @@ export function useChispaVoz() {
       iniciarMedidorNivel(stream, () => finalizarEscucha());
     } catch {
       streamInicial.getTracks().forEach((t) => t.stop());
-      setErrorVoz('No se pudo iniciar la grabacion. Ve a los ajustes del navegador y permite el acceso al micrófono para este sitio.');
+      setErrorVoz('No se pudo iniciar la grabación. Ve a los ajustes del navegador y permite el acceso al micrófono para este sitio.');
       setEstado('inactivo');
     }
   }, [estado, soportaReconocimientoNativo, transcribirServidor, iniciarMedidorNivel, limpiarTemporizadores, finalizarEscucha, pararMotor]);

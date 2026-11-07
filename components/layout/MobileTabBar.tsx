@@ -148,6 +148,20 @@ export function MobileTabBar({ state }: TabBarProps) {
     <>
       <View style={s.bar}>
         {primaryItems.map(renderTab)}
+        {/* "Busca o pide algo": lo que en escritorio esta en la barra de arriba. Aqui va en la de abajo
+            y no flotando: un boton encima del contenido chocaria con el de "Nueva cita" de la agenda.
+            Solo en web, que es donde vive la ventana. */}
+        {Platform.OS === 'web' && (
+          <TouchableOpacity
+            style={s.tab}
+            onPress={() => window.dispatchEvent(new CustomEvent('mecha-chispa-open'))}
+            activeOpacity={0.7}
+            {...({ accessibilityRole: 'button', accessibilityLabel: 'Busca o pide algo', dataSet: { coach: 'chispa-bubble' } } as any)}
+          >
+            <Ionicons name="search-outline" size={23} color={tokens.textTertiary} />
+            <TText style={[s.tabLabel, { color: tokens.textTertiary }]} numberOfLines={1}>Buscar</TText>
+          </TouchableOpacity>
+        )}
         {/* Boton "Mas": abre la hoja con el resto de secciones. Lleva
             data-coach="nav-mas" porque el recorrido guiado lo enfoca cuando la
             pantalla que presenta no tiene pestana propia en movil. */}

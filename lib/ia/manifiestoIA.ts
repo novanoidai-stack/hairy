@@ -56,9 +56,9 @@ export const MODULOS_IA: ModuloIA[] = [
   // --- UI ---
   {
     id: 'panel-chispa',
-    titulo: 'Panel de Chispa',
-    queHace: 'Drawer conversacional (voz/texto) que renderiza bloques tipados y ejecuta propuestas tras confirmacion.',
-    donde: 'components/chispa/ChispaPanel.web.tsx (+ ChispaLauncher.web.tsx, montado en app/_layout.tsx)',
+    titulo: 'Busca o pide algo',
+    queHace: 'Ventana unica: buscador en memoria, lanzador de acciones y asistente (voz/texto) que renderiza bloques tipados y ejecuta propuestas tras confirmacion.',
+    donde: 'components/chispa/BuscaPide.web.tsx + lib/hooks/useAsistenteMecha.web.ts (ChispaLauncher.web.tsx, montado en app/_layout.tsx)',
     capa: 'ui',
     entradas: 'mensajes del usuario; onRespuestaInteractiva(bloque,payload)',
     salidas: 'Bloque[] renderizados',
@@ -218,7 +218,7 @@ export const MODULOS_IA: ModuloIA[] = [
     id: 'memoria-corto-plazo',
     titulo: 'Memoria de corto plazo (sesion)',
     queHace: 'Hilo de la conversacion actual del panel; hoy solo en localStorage, sin persistencia durable.',
-    donde: 'localStorage (ChispaPanel) -> Fase C: tabla durable propuesta',
+    donde: 'memoria de sesion (useAsistenteMecha) -> Fase C: tabla durable propuesta',
     capa: 'memoria',
     entradas: 'turnos de la sesion',
     salidas: 'contexto reciente',
