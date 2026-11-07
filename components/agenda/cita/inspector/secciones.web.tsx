@@ -417,11 +417,16 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
                   <span className="ci-fase-hora">{new Date(h.inicio).toLocaleDateString(LOCALE, { day: '2-digit', month: 'short', year: '2-digit' })}</span>
                 </div>
               ))}
-              {visitas.length > verVisitas && (
-                <button type="button" className="ci-enlace" onClick={() => setVerVisitas((n) => n + PASO_VISITAS)}>
-                  Ver más ({visitas.length - verVisitas})
-                </button>
-              )}
+              <div className="ci-chips" style={{ marginTop: 6 }}>
+                {visitas.length > verVisitas && (
+                  <button type="button" className="ci-enlace" onClick={() => setVerVisitas((n) => n + PASO_VISITAS)}>
+                    Ver más ({visitas.length - verVisitas})
+                  </button>
+                )}
+                {verVisitas > PASO_VISITAS && (
+                  <button type="button" className="ci-enlace" onClick={() => setVerVisitas(PASO_VISITAS)}>Ver menos</button>
+                )}
+              </div>
             </>
           )}
         </>

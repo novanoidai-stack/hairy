@@ -101,15 +101,13 @@ export async function aplicarEstado(ids: string[], estado: string): Promise<void
 export async function marcarLlegada(
   cita: { id: string; estado?: string | null; cita_fases?: MarcaFase[] | null },
   idsEstado: string[],
-): Promise<MarcaFase[]> {
-  const fases = cita.cita_fases ?? [];
-  const primera = primeraFase(fases);
+  ahora: string,
+): Promise<void> {
+  const primera = primeraFase(cita.cita_fases);
   if (!primera?.id) throw new Error('Esta cita no tiene fases. Recarga la agenda e inténtalo otra vez.');
-  const ahora = new Date().toISOString();
   const { error } = await supabase.from('cita_fases').update({ iniciada_at: ahora }).eq('id', primera.id);
   exigir(error);
   if (cita.estado === CITA_STATUS.PENDIENTE) await aplicarEstado(idsEstado, CITA_STATUS.CONFIRMADA);
-  return fases.map((f) => (f.id === primera.id ? { ...f, iniciada_at: ahora } : f));
 }
 
 export async function deshacerLlegada(citaId: string): Promise<void> {

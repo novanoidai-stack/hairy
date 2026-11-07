@@ -7,10 +7,6 @@
 //   reposo    no deja                    deja
 //   siempre   deja forzar, con aviso     deja
 //
-// Sin clave en la config se lee `siempre`: el salon pidio poder forzar un solape con
-// un aviso fuerte, y quien nunca ha tocado el ajuste conserva esa opcion. Lo que
-// elige expresamente «Solo en reposo» o «Nunca» es lo que recorta.
-//
 // Hasta ahora el aviso salia siempre y se podia forzar en todos los salones, sin
 // mirar el ajuste. Quien arrastra en la agenda tiene que preguntar aqui tambien:
 // dos reglas para lo mismo es justo como se llega a que una cita se pueda crear

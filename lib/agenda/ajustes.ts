@@ -29,6 +29,7 @@ export const AJUSTES_POR_DEFECTO: AjustesAgenda = {
   mostrarFueraDeHorario: false,
   compactarVacias: false,
   pasoMin: 15,
+  // Un salon que no ha tocado el ajuste conserva la opcion de forzar con aviso.
   solapamiento: 'siempre',
   alertaReposo: false,
   alertaReposoUmbral: 3,
@@ -75,8 +76,6 @@ function primerDia(v: unknown): PrimerDia {
   return v === 'dom' || v === 'domingo' || v === 0 ? 0 : 1;
 }
 
-// Sin clave, `siempre`: el salon pidio poder forzar un solape con un aviso fuerte y
-// quien nunca ha tocado el ajuste no puede perder esa opcion sin haberlo decidido.
 function solapamiento(v: unknown): Solapamiento {
   return v === 'nunca' || v === 'reposo' ? v : 'siempre';
 }

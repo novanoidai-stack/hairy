@@ -19,7 +19,9 @@ import {
   citaEditable,
   fmtEuros,
   gestosDeCita,
+  primeraFase,
   type Gesto,
+  type MarcaFase,
 } from '@/lib/agenda/estadoCita';
 import { esEslabonPosterior, idsParaEstado, idsParaNoVino, idsParaRestaurar } from '@/lib/agenda/cadenaOperaciones';
 import {
@@ -28,6 +30,7 @@ import {
   excedeReposoAnfitrion,
   hhmm,
   marcasDesde,
+  mezclarCambios,
   textoDuracion,
   tiemposDeCita,
   totalMin,
@@ -148,6 +151,7 @@ export function Inspector(props: PropsInspector) {
   const [pagina, setPagina] = useState<Pagina | null>(null);
   const [borrador, setBorrador] = useState<Borrador>(() => borradorDe(props.cita));
   const [base, setBase] = useState<Borrador>(borrador);
+  const baseActual = useRef(base);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
@@ -162,6 +166,16 @@ export function Inspector(props: PropsInspector) {
   const hayCambios = useMemo(() => JSON.stringify(borrador) !== JSON.stringify(base), [borrador, base]);
   const editable = citaEditable(fase);
   const cambiar = useCallback((p: Partial<Borrador>) => setBorrador((b) => ({ ...b, ...p })), []);
+
+  // La cita puede cambiar por debajo: ver `mezclarCambios`.
+  useEffect(() => {
+    const nueva = borradorDe(cita);
+    const vieja = baseActual.current;
+    if (JSON.stringify(nueva) === JSON.stringify(vieja)) return;
+    baseActual.current = nueva;
+    setBase(nueva);
+    setBorrador((b) => mezclarCambios(b, vieja, nueva));
+  }, [cita]);
 
   useEffect(() => {
     if (!cita.cliente_id) {
@@ -193,6 +207,23 @@ export function Inspector(props: PropsInspector) {
     [triggerRefresh],
   );
 
+  // Lo frecuente no espera a la red: se ve hecho al pulsar y se deshace si falla.
+  const alInstante = useCallback(
+    async (parche: Record<string, unknown>, fn: () => Promise<void>, mensaje: string) => {
+      const antes = Object.fromEntries(Object.keys(parche).map((k) => [k, cita[k]]));
+      v.parchear(parche);
+      setError('');
+      try {
+        await fn();
+        triggerRefresh();
+      } catch (e) {
+        v.parchear(antes);
+        setError(mensajeDeError(e, mensaje));
+      }
+    },
+    [cita, v, triggerRefresh],
+  );
+
   const eslabonPosterior = esEslabonPosterior(cita, allCitas);
   const senalPendiente = senal.tipo === 'pendiente';
   const accionBruta = accionPrincipal(cita, {
@@ -212,25 +243,33 @@ export function Inspector(props: PropsInspector) {
   });
 
   const confirmar = () =>
-    ejecutar(async () => {
-      await aplicarEstado(idsParaEstado(cita, allCitas), CITA_STATUS.CONFIRMADA);
-      v.parchear({ estado: CITA_STATUS.CONFIRMADA });
-    }, 'No se pudo confirmar la cita.');
+    alInstante(
+      { estado: CITA_STATUS.CONFIRMADA },
+      () => aplicarEstado(idsParaEstado(cita, allCitas), CITA_STATUS.CONFIRMADA),
+      'No se pudo confirmar la cita.',
+    );
 
-  const llegada = () =>
-    ejecutar(async () => {
-      const fases = await marcarLlegada(cita, idsParaEstado(cita, allCitas));
-      v.parchear({
-        cita_fases: fases,
+  const llegada = () => {
+    const ahoraIso = new Date().toISOString();
+    const primera = primeraFase<MarcaFase>(cita.cita_fases);
+    return alInstante(
+      {
+        cita_fases: (cita.cita_fases ?? []).map((f: MarcaFase) => (f.id === primera?.id ? { ...f, iniciada_at: ahoraIso } : f)),
         ...(cita.estado === CITA_STATUS.PENDIENTE ? { estado: CITA_STATUS.CONFIRMADA } : {}),
-      });
-    }, 'No se pudo marcar la llegada.');
+      },
+      async () => {
+        await marcarLlegada(cita, idsParaEstado(cita, allCitas), ahoraIso);
+      },
+      'No se pudo marcar la llegada.',
+    );
+  };
 
   const terminar = () =>
-    ejecutar(async () => {
-      await terminarCitas(idsParaEstado(cita, allCitas));
-      v.parchear({ estado: CITA_STATUS.COMPLETADA });
-    }, 'No se pudo terminar la cita.');
+    alInstante(
+      { estado: CITA_STATUS.COMPLETADA },
+      () => terminarCitas(idsParaEstado(cita, allCitas)),
+      'No se pudo terminar la cita.',
+    );
 
   const restaurar = async (forzar = false) => {
     setOcupado(true);
@@ -360,6 +399,7 @@ export function Inspector(props: PropsInspector) {
       });
       v.parchear(cambios);
       const nuevo = { ...borrador, profesionalId: o.profesionalId };
+      baseActual.current = nuevo;
       setBorrador(nuevo);
       setBase(nuevo);
       setPagina(null);
@@ -506,6 +546,9 @@ export function Inspector(props: PropsInspector) {
               ))}
               {editable && !gestos.includes('mover') && (
                 <button type="button" role="menuitem" onClick={() => hacerGesto('mover')}>Mover</button>
+              )}
+              {editable && !gestos.includes('encadenar') && (
+                <button type="button" role="menuitem" onClick={() => hacerGesto('encadenar')}>Añadir servicio</button>
               )}
               {!gestos.includes('repetir') && onDuplicate && (
                 <button type="button" role="menuitem" onClick={() => hacerGesto('repetir')}>Repetir</button>

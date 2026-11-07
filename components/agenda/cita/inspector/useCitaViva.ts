@@ -18,7 +18,7 @@ import { esReservaGrupo } from '@/lib/agenda/cadena';
 import { faseDeCita, type FaseCita } from '@/lib/agenda/estadoCita';
 import { modoSolapamiento, type ModoSolapamiento } from '@/lib/agenda/solapamiento';
 import { cargarExtras, type ExtrasCita } from '@/lib/agenda/operacionesCita';
-import type { CitaDia } from '@/lib/agenda/reglasCita';
+import { mismoValor, type CitaDia } from '@/lib/agenda/reglasCita';
 
 export interface PropsInspector {
   onClose: () => void;
@@ -101,9 +101,22 @@ export function useCitaViva(p: PropsInspector): CitaViva {
     }
   }, [idsCadena]);
 
+  // Las fases cambian tambien desde fuera (otra persona, la agenda): se vuelven a pedir.
+  const huellaFases = JSON.stringify(fila?.cita_fases ?? null);
   useEffect(() => {
     recargarExtras();
-  }, [recargarExtras]);
+  }, [recargarExtras, huellaFases]);
+
+  // Lo que hizo esta persona vale hasta que la agenda se pone al dia. Despues manda la
+  // agenda: si no, un cambio posterior (arrastrar la cita) quedaria tapado.
+  useEffect(() => {
+    if (!fila) return;
+    setParche((prev) => {
+      const vivas = Object.keys(prev).filter((k) => !mismoValor(fila[k], prev[k]));
+      if (vivas.length === Object.keys(prev).length) return prev;
+      return Object.fromEntries(vivas.map((k) => [k, prev[k]]));
+    });
+  }, [fila]);
 
   const negocioId = extras?.negocio_id ?? cita.negocio_id ?? '';
 

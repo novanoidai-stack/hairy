@@ -429,6 +429,32 @@ export function conflictoEnCadena(
   };
 }
 
+/**
+ * Mezcla a tres bandas. Con el inspector abierto la cita puede cambiar por debajo
+ * (se arrastra en la agenda, otra persona la mueve): lo que esta persona ha tocado se
+ * respeta y lo demas se pone al dia. Sin esto, guardar una nota devolveria la cita al
+ * sitio en el que estaba cuando se abrio el panel.
+ */
+export function mezclarCambios<T extends object>(mio: T, base: T, remoto: T): T {
+  const out = { ...mio };
+  for (const k of Object.keys(remoto) as Array<keyof T>) {
+    if (JSON.stringify(mio[k]) === JSON.stringify(base[k])) out[k] = remoto[k];
+  }
+  return out;
+}
+
+/** Dos valores de una cita son el mismo aunque la fecha venga escrita de otra forma. */
+export function mismoValor(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a === 'string' && typeof b === 'string') {
+    const [x, y] = [Date.parse(a), Date.parse(b)];
+    if (ES_INSTANTE.test(a) && ES_INSTANTE.test(b) && x === y) return true;
+  }
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+const ES_INSTANTE = /^\d{4}-\d{2}-\d{2}T/;
+
 /** Linea para `descontar_consumo_formula`. */
 export interface LineaConsumo {
   gramos: number;

@@ -14,6 +14,8 @@ import {
   hhmm,
   lineasConsumoFormula,
   marcasDesde,
+  mezclarCambios,
+  mismoValor,
   precioEfectivo,
   textoDuracion,
   tiemposDeCita,
@@ -407,4 +409,24 @@ Deno.test('tono desde la ficha tecnica', () => {
   assertEquals(tonoDesdeFicha([{ gramos: 30, numero: '7/0' }, { gramos: 10, tono: '8/1' }], 20), '30g 7/0 + 10g 8/1 + 20 vol');
   assertEquals(tonoDesdeFicha(null, 30), '30 vol');
   assertEquals(tonoDesdeFicha(null), '');
+});
+
+Deno.test('mezcla: lo que cambio fuera entra, lo tocado aqui se respeta', () => {
+  const base = { prof: 'A', notas: '', t: { a: 30 } };
+  const mio = { prof: 'A', notas: 'nota nueva', t: { a: 30 } };
+  const remoto = { prof: 'B', notas: '', t: { a: 45 } };
+  assertEquals(mezclarCambios(mio, base, remoto), { prof: 'B', notas: 'nota nueva', t: { a: 45 } });
+});
+
+Deno.test('mezcla: si los dos tocan lo mismo gana quien esta delante', () => {
+  assertEquals(mezclarCambios({ prof: 'C' }, { prof: 'A' }, { prof: 'B' }), { prof: 'C' });
+});
+
+Deno.test('mismoValor: la misma hora escrita de dos formas es la misma', () => {
+  assertEquals(mismoValor('2026-11-06T12:00:00+00:00', '2026-11-06T12:00:00.000Z'), true);
+  assertEquals(mismoValor('2026-11-06T12:00:00+00:00', '2026-11-06T12:30:00.000Z'), false);
+  assertEquals(mismoValor('confirmada', 'confirmada'), true);
+  assertEquals(mismoValor('2', '3'), false);
+  assertEquals(mismoValor(null, undefined), false);
+  assertEquals(mismoValor({ a: 1 }, { a: 1 }), true);
 });

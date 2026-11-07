@@ -133,11 +133,14 @@ export function PanelLateral({
   children,
   etiqueta,
   ancho = ANCHO_INSPECTOR,
+  autoFoco = true,
   onCerrar,
 }: {
   children: ReactNode;
   etiqueta: string;
   ancho?: number;
+  /** El compositor pone el foco en lo que hay que escribir. */
+  autoFoco?: boolean;
   onCerrar: () => void;
 }) {
   const { isMobile } = useResponsive();
@@ -145,6 +148,33 @@ export function PanelLateral({
   const [arriba] = useState(altoBarra);
   const [arrastre, setArrastre] = useState<number | null>(null);
   const inicioToque = useRef(0);
+  const marco = useRef<HTMLDivElement | null>(null);
+
+  // El foco entra en el panel: Intro y Esc hablan con el, y un lector de pantalla
+  // lee lo que se acaba de abrir.
+  useEffect(() => {
+    if (!autoFoco) return;
+    marco.current?.focus({ preventScroll: true });
+  }, [autoFoco]);
+
+  // En un movil el teclado tapa lo fijo abajo: la hoja sube para que lo que se escribe
+  // y sus resultados sigan a la vista.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = marco.current;
+    if (!isMobile || !vv || !el) return;
+    const medir = () => {
+      const tapado = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      el.style.setProperty('--ci-teclado', `${tapado}px`);
+    };
+    medir();
+    vv.addEventListener('resize', medir);
+    vv.addEventListener('scroll', medir);
+    return () => {
+      vv.removeEventListener('resize', medir);
+      vv.removeEventListener('scroll', medir);
+    };
+  }, [isMobile]);
 
   useEffect(() => {
     const raiz = document.documentElement;
@@ -159,6 +189,8 @@ export function PanelLateral({
     <>
       <div className="ci-velo" onClick={onCerrar} />
       <div
+        ref={marco}
+        tabIndex={-1}
         className={`ci ci-hoja${arrastre !== null ? ' ci-hoja--arrastrando' : ''}`}
         role="dialog"
         aria-label={etiqueta}
@@ -180,14 +212,16 @@ export function PanelLateral({
       </div>
     </>
   ) : (
-    <aside
+    <div
+      ref={marco}
+      tabIndex={-1}
       className={`ci ci-panel${quieto ? ' ci-panel--quieto' : ''}`}
       role="dialog"
       aria-label={etiqueta}
       style={{ width: ancho, top: arriba }}
     >
       {children}
-    </aside>
+    </div>
   );
   return typeof document !== 'undefined' ? createPortal(contenido, document.body) : contenido;
 }
