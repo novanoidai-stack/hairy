@@ -191,13 +191,12 @@ export function SugerenciasServicios({
                     key={f.id}
                     style={{
                       display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-                      padding: '8px 12px', borderRadius: 10,
-                      border: '1px solid rgba(0,0,0,0.10)',
-                      background: f.activo ? '#FFFFFF' : 'rgba(0,0,0,0.04)',
+                      minHeight: 56, padding: '8px 0',
+                      borderBottom: '1px solid var(--m-linea)',
                       opacity: f.activo ? 1 : 0.62,
                     }}
                   >
-                    <span style={{ flex: 1, minWidth: 140, fontSize: 13, color: '#2b2620' }}>
+                    <span style={{ flex: 1, minWidth: 140, fontSize: 15, color: 'var(--m-tinta)' }}>
                       {nombrePorId.get(f.sugerido_id) ?? 'servicio'}
                     </span>
                     {f.origen === 'aprendido' ? (

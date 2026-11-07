@@ -222,7 +222,7 @@ export function GuardaSuscripcion() {
 
         <TouchableOpacity
           style={s.trialBtn}
-          onPress={() => router.push('/(tabs)/configuracion' as never)}
+          onPress={() => router.push('/(tabs)/configuracion?tab=plan' as never)}
         >
           <Text style={s.trialBtnTx}>Ver planes & contratar →</Text>
         </TouchableOpacity>

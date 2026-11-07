@@ -1,19 +1,19 @@
 // Tab de Recompensas para Configuración
 // Sistema de fidelización: recompensas, niveles y logros
 //
-// Basado en el patrón de configuracion.web.tsx
-// Usa componentes de SettingsAtoms
-// Móvil primero, sin emojis, validación de formularios
+// Usa los atomos de SettingsAtoms y confirma con el dialogo de Ajustes, no con el del navegador.
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { Flotante } from '@/components/config/piezas.web';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { mensajeDeError } from '@/lib/errores';
 import {
   Section, FieldRow, FieldStack, Toggle, NumberInput, STextInput, SSelect,
   Badge, Btn, IconBtn, SettingsIcon,
 } from '@/components/ui/SettingsAtoms';
+import { useAjustes } from '@/components/config/AjustesContexto.web';
 
 const T = DESIGN_TOKENS;
 
@@ -59,7 +59,20 @@ interface TabRecompensasProps {
   negocioId: string;
 }
 
+// La condicion se guarda como JSON. Quien la lee es el salon: «5 visitas», no {"visitas":5}.
+function condicionLegible(json: string): string {
+  try {
+    const c = JSON.parse(json || '{}') as { visitas?: number; gastado_cents?: number };
+    if (c.visitas != null) return `A las ${c.visitas} visitas`;
+    if (c.gastado_cents != null) return `Al gastar ${Math.round(c.gastado_cents / 100)} €`;
+    return Object.keys(c).length ? json : 'En la primera visita';
+  } catch {
+    return json;
+  }
+}
+
 export function TabRecompensas({ negocioId }: TabRecompensasProps) {
+  const { confirmar, avisar } = useAjustes();
   const { isMobile } = useResponsive();
 
   // Estado de recompensas
@@ -204,7 +217,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       await cargarRecompensas();
       setEditRecompensa(null);
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo guardar la recompensa.'));
+      avisar(mensajeDeError(e, 'No se pudo guardar la recompensa.'));
     } finally {
       setSaving(false);
     }
@@ -212,7 +225,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteRecompensa = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = window.confirm('¿Eliminar esta recompensa? Esta acción no se puede deshacer.');
+    const ok = await confirmar({ titulo: 'Eliminar esta recompensa', texto: 'Deja de ofrecerse a tus clientas. No se puede deshacer.', accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -224,7 +237,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setRecompensas(prev => prev.filter(r => r.id !== id));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo eliminar la recompensa.'));
+      avisar(mensajeDeError(e, 'No se pudo eliminar la recompensa.'));
     }
   }, [negocioId]);
 
@@ -239,7 +252,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setRecompensas(prev => prev.map(r => r.id === recompensa.id ? { ...r, activo: !r.activo } : r));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo actualizar la recompensa.'));
+      avisar(mensajeDeError(e, 'No se pudo actualizar la recompensa.'));
     }
   }, [negocioId]);
 
@@ -282,7 +295,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       await cargarNiveles();
       setEditNivel(null);
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo guardar el nivel.'));
+      avisar(mensajeDeError(e, 'No se pudo guardar el nivel.'));
     } finally {
       setSaving(false);
     }
@@ -290,7 +303,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteNivel = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = window.confirm('¿Eliminar este nivel? Esta acción no se puede deshacer.');
+    const ok = await confirmar({ titulo: 'Eliminar este nivel', texto: 'Las clientas de este nivel se recolocan por sus puntos. No se puede deshacer.', accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -302,7 +315,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setNiveles(prev => prev.filter(n => n.id !== id));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo eliminar el nivel.'));
+      avisar(mensajeDeError(e, 'No se pudo eliminar el nivel.'));
     }
   }, [negocioId]);
 
@@ -317,7 +330,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
         supabase.from('niveles_fidelizacion').update({ orden: i }).eq('id', id)
       ));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo reordenar los niveles.'));
+      avisar(mensajeDeError(e, 'No se pudo reordenar los niveles.'));
       await cargarNiveles();
     }
   }, [cargarNiveles]);
@@ -362,7 +375,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       await cargarLogros();
       setEditLogro(null);
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo guardar el logro.'));
+      avisar(mensajeDeError(e, 'No se pudo guardar el logro.'));
     } finally {
       setSaving(false);
     }
@@ -370,7 +383,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteLogro = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = window.confirm('¿Eliminar este logro? Esta acción no se puede deshacer.');
+    const ok = await confirmar({ titulo: 'Eliminar este logro', texto: 'Deja de poder conseguirse. No se puede deshacer.', accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -382,7 +395,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       if (error) throw error;
       setLogros(prev => prev.filter(l => l.id !== id));
     } catch (e) {
-      alert(mensajeDeError(e, 'No se pudo eliminar el logro.'));
+      avisar(mensajeDeError(e, 'No se pudo eliminar el logro.'));
     }
   }, [negocioId]);
 
@@ -445,7 +458,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
             {searchRecompensa ? 'No hay recompensas que coincidan con la búsqueda.' : 'Aún no has creado ninguna recompensa.'}
           </div>
         ) : (
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+          <div>
             {recompensasFiltradas.map((r, i, arr) => (
               <div
                 key={r.id}
@@ -545,7 +558,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       {/* Sección de Logros */}
       <Section
         title="Logros desbloqueables"
-        desc="Badges y méritos especiales que los clientes pueden desbloquear. Se muestran en su perfil y pueden compartirse."
+        desc="Méritos que desbloquean tus clientas. Se ven en su ficha."
         action={
           <Btn variant="primary" size="md" icon="plus" onClick={() => setEditLogro({
             id: '',
@@ -568,7 +581,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
             Aún no has creado ningún logro.
           </div>
         ) : (
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+          <div>
             {logros.map((l, i, arr) => (
               <div
                 key={l.id}
@@ -588,12 +601,10 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                     <div style={{ fontSize: 13, fontWeight: 600, color: l.activo ? T.text : T.textMuted }}>
                       {l.nombre}
                     </div>
-                    <Badge tone={l.activo ? 'success' : 'neutral'}>
-                      {LOGRO_TIPO_LABEL[l.tipo]}
-                    </Badge>
+                    {LOGRO_TIPO_LABEL[l.tipo] ? <Badge tone={l.activo ? 'success' : 'neutral'}>{LOGRO_TIPO_LABEL[l.tipo]}</Badge> : null}
                   </div>
                   <div style={{ fontSize: 11, color: T.textTertiary, marginTop: 2 }}>
-                    Condición: <code style={{ background: T.bg, padding: '2px 6px', borderRadius: 4, fontSize: 10 }}>{l.condicion_json}</code>
+                    {condicionLegible(l.condicion_json)}
                   </div>
                 </div>
 
@@ -603,7 +614,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
                     await supabase.from('logros').update({ activo: !l.activo }).eq('id', l.id);
                     setLogros(prev => prev.map(x => x.id === l.id ? { ...x, activo: !x.activo } : x));
                   } catch (e) {
-                    alert(mensajeDeError(e));
+                    avisar(mensajeDeError(e));
                   }
                 }} />
 
@@ -619,30 +630,30 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
       {/* Modales */}
       {editRecompensa && (
-        <ModalRecompensa
+        <Flotante><ModalRecompensa
           recompensa={editRecompensa}
           onClose={() => setEditRecompensa(null)}
           onSave={handleSaveRecompensa}
           saving={saving}
-        />
+        /></Flotante>
       )}
 
       {editNivel && (
-        <ModalNivel
+        <Flotante><ModalNivel
           nivel={editNivel}
           onClose={() => setEditNivel(null)}
           onSave={handleSaveNivel}
           saving={saving}
-        />
+        /></Flotante>
       )}
 
       {editLogro && (
-        <ModalLogro
+        <Flotante><ModalLogro
           logro={editLogro}
           onClose={() => setEditLogro(null)}
           onSave={handleSaveLogro}
           saving={saving}
-        />
+        /></Flotante>
       )}
     </>
   );
@@ -721,7 +732,7 @@ function NivelesList({ niveles, onEdit, onDelete, onReorder }: NivelesListProps)
   };
 
   return (
-    <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 14, overflow: 'hidden' }}>
+    <div>
       {niveles.map((n, i, arr) => (
         <div
           key={n.id}
@@ -844,7 +855,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(28,24,20,0.65)',
+      background: 'rgba(0,0,0,.2)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -858,7 +869,7 @@ function ModalRecompensa({ recompensa, onClose, onSave, saving }: ModalRecompens
           maxWidth: 520,
           maxHeight: '90vh',
           overflowY: 'auto' as const,
-          boxShadow: '0 25px 60px rgba(28,24,20,0.35)',
+          boxShadow: 'var(--m-flota)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -1071,7 +1082,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(28,24,20,0.65)',
+      background: 'rgba(0,0,0,.2)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1085,7 +1096,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
           maxWidth: 480,
           maxHeight: '90vh',
           overflowY: 'auto' as const,
-          boxShadow: '0 25px 60px rgba(28,24,20,0.35)',
+          boxShadow: 'var(--m-flota)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -1274,7 +1285,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
     <div style={{
       position: 'fixed' as const,
       inset: 0,
-      background: 'rgba(28,24,20,0.65)',
+      background: 'rgba(0,0,0,.2)',
       display: 'grid',
       placeItems: 'center',
       zIndex: 100,
@@ -1288,7 +1299,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
           maxWidth: 500,
           maxHeight: '90vh',
           overflowY: 'auto' as const,
-          boxShadow: '0 25px 60px rgba(28,24,20,0.35)',
+          boxShadow: 'var(--m-flota)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -1305,7 +1316,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
               {logro.id ? 'Editar logro' : 'Nuevo logro'}
             </h2>
             <div style={{ fontSize: 12, color: T.textTertiary, marginTop: 2 }}>
-              Badge desbloqueable por clientes
+              Mérito que desbloquean tus clientas
             </div>
           </div>
           <button onClick={onClose} style={{

@@ -1,17 +1,19 @@
-// Settings page atomic UI components
-// Adapted from design_handoff_configuracion for the web-only configuration tab.
-// Uses HTML elements directly (div, button, input, span) since the only consumer
-// is configuracion.web.tsx. Ionicons for icons, DESIGN_TOKENS for colors.
+// Atomos de formulario y de fila. Los usa Ajustes y muchas otras pantallas, asi que un cambio
+// aqui se ve en toda la app. Las reglas visuales estan en docs/fase-b/LENGUAJE.md: sin cajas para
+// agrupar, jerarquia con tamano y aire, y un solo acento.
+//
+// Nombres y props de los exports son un contrato: las pantallas de otros frentes dependen de el.
 
-import { useState, useRef, useEffect, ReactNode } from 'react';
+import {
+  Children, createContext, isValidElement, useContext, useEffect, useId, useRef, useState,
+  type KeyboardEvent as KeyboardEventReact, type ReactNode,
+} from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
 import { useResponsive } from '@/lib/hooks/useResponsive';
-
-const T = DESIGN_TOKENS;
+import { normalizarHora } from '@/lib/ajustes/horario';
 
 // ---------------------------------------------------------------------------
-// CSS injection (keyframes + number input spinner reset)
+// Estilos. Van en una hoja y no en linea para poder usar :hover, :focus-visible y media queries.
 // ---------------------------------------------------------------------------
 if (typeof document !== 'undefined') {
   const id = 'settings-atoms-css';
@@ -19,20 +21,135 @@ if (typeof document !== 'undefined') {
     const style = document.createElement('style');
     style.id = id;
     style.textContent = `
-      @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.5}}
-      .sa-num::-webkit-inner-spin-button,.sa-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-      .sa-num{-moz-appearance:textfield}
-      .sa-tip{position:relative;display:inline-flex}
-      .sa-tip-bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#1D1D1F;color:#fff;padding:8px 11px;border-radius:9px;font-size:11.5px;line-height:1.45;font-weight:500;width:max-content;max-width:240px;box-shadow:0 10px 28px rgba(28,24,20,0.28);opacity:0;visibility:hidden;transition:opacity .14s ease;z-index:200;pointer-events:none;text-align:left;white-space:normal}
-      .sa-tip-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1D1D1F}
-      .sa-tip:hover .sa-tip-bubble,.sa-tip:active .sa-tip-bubble{opacity:1;visibility:visible}
+      .sa-seccion { margin: 0 0 40px; }
+      .sa-seccion.densa { margin-bottom: 28px; }
+      .sa-seccion.apagada { opacity: .55; }
+      .sa-seccion-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sa-seccion-cabeza > div:first-child { flex: 1 1 220px; min-width: 0; }
+      .sa-seccion-cabeza h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: var(--m-tinta); }
+      .sa-seccion-cabeza p { margin: 4px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.45; color: var(--m-tinta-2); }
+
+      .sa-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--m-linea); }
+      .sa-fila:last-child { border-bottom: 0; }
+      .sa-fila.apilada { grid-template-columns: minmax(0, 1fr); }
+      .sa-fila.apagada { opacity: .5; }
+      .sa-fila-etiqueta { display: block; font-size: 15px; line-height: 1.3; color: var(--m-tinta); }
+      .sa-fila-ayuda { margin: 3px 0 0; font-size: 13px; line-height: 1.4; color: var(--m-tinta-2); }
+      .sa-fila-control { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+      .sa-fila.apilada .sa-fila-control { justify-content: flex-start; }
+      .sa-fila.apilada .sa-fila-control > * { max-width: 100%; }
+
+      .sa-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: -9px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+      .sa-toggle:disabled { cursor: not-allowed; opacity: .45; }
+      .sa-toggle-pista { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 980px; background: #e3e3e8; transition: background 150ms var(--m-curva); }
+      .sa-toggle-pista[data-on="true"] { background: var(--m-acento); }
+      .sa-toggle-bola { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform 150ms var(--m-curva); }
+      .sa-toggle-pista[data-on="true"] .sa-toggle-bola { transform: translateX(18px); }
+      .sa-toggle-texto b { display: block; font-size: 15px; font-weight: 400; color: var(--m-tinta); }
+      .sa-toggle-texto small { display: block; margin-top: 1px; font-size: 13px; color: var(--m-tinta-2); }
+
+      .sa-caja { display: inline-flex; align-items: center; min-height: 40px; border-radius: 12px; background: var(--m-superficie); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms var(--m-curva); }
+      .sa-caja:focus-within { box-shadow: inset 0 0 0 2px var(--m-acento); }
+      .sa-caja.apagada { opacity: .5; }
+      .sa-caja input { flex: 1; min-width: 0; width: 100%; height: 40px; padding: 0; border: 0; color: var(--m-tinta); font: inherit; font-size: 15px; letter-spacing: -.012em; }
+      .sa-caja input::placeholder { color: var(--m-tinta-3); }
+      /* El marco ya ensena el foco: sin esto, :focus-visible anade un segundo anillo al input. */
+      .sa-caja input:focus-visible, .aj-buscador input:focus-visible, .aj-area:focus-visible { outline: none; }
+      .sa-campo { padding: 0 12px; gap: 8px; }
+      /* Una regla global pone todos los input transparentes con !important. */
+      .sa-fondo { background: var(--m-superficie) !important; }
+      .sa-mono input { font-variant-numeric: tabular-nums; }
+      .sa-num { justify-content: space-between; padding: 0 2px; }
+      .sa-num input { flex: 0 1 auto; text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+      .sa-num input::-webkit-inner-spin-button, .sa-num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+      .sa-num-unidad { padding: 0 2px 0 4px; font-size: 13px; color: var(--m-tinta-2); white-space: nowrap; }
+      .sa-num-valor { display: flex; align-items: center; min-width: 0; }
+      .sa-num-boton { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--m-tinta); cursor: pointer; transition: background 150ms var(--m-curva); }
+      .sa-num-boton:hover:not(:disabled) { background: rgba(0,0,0,.06); }
+      .sa-num-boton:disabled { color: var(--m-tinta-3); cursor: not-allowed; }
+
+      .sa-select { position: relative; display: inline-block; max-width: 100%; }
+      .sa-select-boton { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--m-superficie); color: var(--m-tinta); font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: background 150ms var(--m-curva); }
+      .sa-select-boton:hover:not(:disabled) { background: #ececef; }
+      .sa-select-boton:disabled { opacity: .5; cursor: not-allowed; }
+      .sa-select-boton span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sa-select-boton.vacio span:first-child { color: var(--m-tinta-3); }
+      .sa-select-lista { position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; max-height: 300px; overflow-y: auto; padding: 6px; border-radius: 12px; background: var(--m-fondo); box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); z-index: 1001; }
+      .sa-select-opcion { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--m-tinta); font: inherit; font-size: 15px; text-align: left; white-space: nowrap; cursor: pointer; }
+      .sa-select-opcion:hover { background: var(--m-superficie); }
+      .sa-select-opcion small { font-size: 13px; color: var(--m-tinta-2); }
+
+      .sa-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 100%; padding: 2px; border-radius: 12px; background: var(--m-superficie); }
+      .sa-seg.apagada { opacity: .5; }
+      .sa-seg button { flex: 1 1 auto; min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--m-tinta-2); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
+      .sa-seg button:hover:not(:disabled) { color: var(--m-tinta); }
+      .sa-seg button:disabled { cursor: not-allowed; }
+      .sa-seg button[aria-checked="true"] { background: var(--m-fondo); color: var(--m-tinta); font-weight: 500; box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.08); }
+
+      .sa-dias { display: flex; flex-wrap: wrap; gap: 6px; }
+      .sa-dias.apagada { opacity: .5; }
+      .sa-dia { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
+      .sa-dia:hover:not(:disabled):not([aria-pressed="true"]) { background: #ececef; }
+      .sa-dia[aria-pressed="true"] { background: var(--m-tinta); color: #fff !important; }
+      .sa-dia:disabled { cursor: not-allowed; }
+
+      .sa-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 980px; background: var(--m-superficie); font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap; }
+
+      .sa-aviso-pronto { margin: 0 0 24px; }
+      .sa-aviso-pronto h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 500; color: var(--m-tinta); }
+      .sa-aviso-pronto p { margin: 3px 0 0; max-width: 60ch; font-size: 13px; line-height: 1.4; color: var(--m-tinta-2); }
+
+      .sa-dato-etiqueta { font-size: 13px; color: var(--m-tinta-2); }
+      .sa-dato-valor { margin-top: 2px; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+      .sa-dato-sub { margin-top: 2px; font-size: 13px; color: var(--m-tinta-2); }
+
+      .sa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; padding: 0 16px; border: 0; border-radius: 980px; font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
+      .sa-btn.sm { min-height: 34px; font-size: 13px; padding: 0 14px; }
+      .sa-btn.md { min-height: 40px; font-size: 15px; }
+      .sa-btn:disabled { opacity: .45; cursor: not-allowed; }
+      .sa-btn.primary { background: var(--m-acento); color: #fff; }
+      .sa-btn.primary:hover:not(:disabled) { background: var(--m-acento-encima); }
+      .sa-btn.soft, .sa-btn.ghost { background: var(--m-superficie); color: var(--m-tinta); }
+      .sa-btn.soft:hover:not(:disabled), .sa-btn.ghost:hover:not(:disabled) { background: #ececef; }
+      .sa-btn.danger { background: var(--m-superficie); color: #d70015; }
+      .sa-btn.danger:hover:not(:disabled) { background: #ececef; }
+
+      .sa-icono { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; transition: background 150ms var(--m-curva); }
+      .sa-icono:hover:not(:disabled) { background: var(--m-superficie); }
+      .sa-icono:disabled { opacity: .4; cursor: not-allowed; }
+      .sa-icono.neutral { color: var(--m-tinta-2); }
+      .sa-icono.primary { color: var(--m-acento); }
+      /* Una papelera no es una alarma: en reposo es neutra y solo avisa al acercarse. */
+      .sa-icono.danger { color: var(--m-tinta-2); }
+      .sa-icono.danger:hover:not(:disabled) { color: #d70015; }
+
+      .sa-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 980px; background: var(--m-superficie); color: var(--m-tinta-2); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; transition: background 150ms var(--m-curva), color 150ms var(--m-curva); }
+      .sa-chip:hover:not([aria-pressed="true"]) { background: #ececef; color: var(--m-tinta); }
+      .sa-chip[aria-pressed="true"], .sa-chip[aria-pressed="true"] * { background: var(--m-tinta); color: #fff !important; }
+      .sa-chip-num { font-variant-numeric: tabular-nums; opacity: .7; }
+
+      /* En tactil los controles pequenos conservan su tamano visual, pero no su zona de toque. */
+      @media (pointer: coarse) {
+        .sa-btn.sm { min-height: 44px; }
+        .sa-icono::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+        .sa-chip, .sa-seg button { min-height: 44px; }
+        .sa-dia { width: 44px; height: 44px; }
+      }
     `;
     document.head.appendChild(style);
   }
 }
 
+const COLOR_TONO = {
+  neutral: 'var(--m-tinta-2)',
+  primary: 'var(--m-acento-encima)',
+  success: '#1e7f4f',
+  warning: '#b25000',
+  danger: '#d70015',
+} as const;
+
 // ---------------------------------------------------------------------------
-// Icon helper — maps handoff lucide names to Ionicons
+// Iconos: nombres cortos del diseno original, resueltos a Ionicons de linea.
 // ---------------------------------------------------------------------------
 const ICON_MAP: Record<string, string> = {
   building: 'business-outline',
@@ -82,13 +199,16 @@ export function SettingsIcon({ name, size = 16, color }: { name: string; size?: 
   return <Ionicons name={mapped as any} size={size} color={color || 'currentColor'} />;
 }
 
+// ---------------------------------------------------------------------------
+// Campo: la fila le da su etiqueta a lo que lleve dentro, para que ningun control se quede sin
+// nombre para un lector de pantalla aunque quien lo usa no se acuerde de ponerselo.
+// ---------------------------------------------------------------------------
+const CampoContext = createContext<{ id: string; etiquetaId: string } | null>(null);
+
 // ===================================================================
-//  LAYOUT ATOMS
+//  ESTRUCTURA
 // ===================================================================
 
-// ---------------------------------------------------------------------------
-// Section
-// ---------------------------------------------------------------------------
 interface SectionProps {
   title: string;
   desc?: string;
@@ -102,30 +222,11 @@ interface SectionProps {
 
 export function Section({ title, desc, action, soon, disabled, children, dense, id }: SectionProps) {
   return (
-    <section id={id} style={{
-      background: T.bgCard,
-      border: `1px solid ${T.border}`,
-      borderRadius: 14,
-      padding: dense ? '18px 20px 10px' : '22px 24px 12px',
-      marginBottom: 16,
-      opacity: disabled ? 0.65 : 1,
-      position: 'relative' as const,
-    }}>
-      {/* flexWrap + base flexible del titulo: sin esto, una action ancha (p. ej.
-          el selector de plantillas de Horarios) aplastaba el titulo a una
-          palabra por linea en movil */}
-      <header style={{
-        display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
-        gap: 16, marginBottom: 18, flexWrap: 'wrap',
-      }}>
-        <div style={{ minWidth: 0, flex: '1 1 220px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-            <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: -0.1, color: T.text }}>{title}</h3>
-            {soon && <SoonBadge />}
-          </div>
-          {desc && (
-            <p style={{ margin: 0, fontSize: 11.5, color: T.textTer, lineHeight: 1.55, maxWidth: 540 }}>{desc}</p>
-          )}
+    <section id={id} className={`sa-seccion${dense ? ' densa' : ''}${disabled ? ' apagada' : ''}`}>
+      <header className="sa-seccion-cabeza">
+        <div>
+          <h2>{title}{soon && <SoonBadge />}</h2>
+          {desc && <p>{desc}</p>}
         </div>
         {action && <div style={{ maxWidth: '100%' }}>{action}</div>}
       </header>
@@ -134,22 +235,15 @@ export function Section({ title, desc, action, soon, disabled, children, dense, 
   );
 }
 
-// ---------------------------------------------------------------------------
-// InfoHint — circulo "i" con globo (tooltip) al pasar el raton. Sustituye al
-// texto de ayuda siempre-visible para descongestionar el formulario.
-// ---------------------------------------------------------------------------
+// Queda por compatibilidad. La ayuda de una fila ya no se esconde en un globo: se lee.
 export function InfoHint({ text }: { text: string }) {
   return (
-    <span className="sa-tip" style={{ cursor: 'help', flexShrink: 0, lineHeight: 0, display: 'inline-flex', alignItems: 'center' }}>
-      <SettingsIcon name="info" size={16} color={T.textTer} />
-      <span className="sa-tip-bubble" role="tooltip">{text}</span>
+    <span title={text} style={{ display: 'inline-flex', color: 'var(--m-tinta-3)', cursor: 'help' }}>
+      <SettingsIcon name="info" size={16} />
     </span>
   );
 }
 
-// ---------------------------------------------------------------------------
-// FieldRow
-// ---------------------------------------------------------------------------
 interface FieldRowProps {
   label: string;
   hint?: string;
@@ -162,50 +256,36 @@ interface FieldRowProps {
 
 export function FieldRow({ label, hint, htmlFor, children, full, disabled, action }: FieldRowProps) {
   const { isMobile } = useResponsive();
-  // Apilado en movil o cuando full: el control ocupa todo el ancho de la fila y
-  // se le deja crecer (flex 1 1 100%) con minWidth/maxWidth 0/100% para que no
-  // se salga del marco. En escritorio el control va por contenido (0 1 auto).
-  const stacked = full || isMobile;
+  const base = useId();
+  const campo = { id: htmlFor ?? `${base}-campo`, etiquetaId: `${base}-etiqueta` };
+  // En movil lo ancho baja debajo de la etiqueta, pero un interruptor o un numero caben al lado:
+  // apilarlos haria la pantalla el doble de larga sin ganar nada.
+  const cabeAlLado = Children.toArray(children).every(
+    (c) => isValidElement(c) && (c.type === Toggle || c.type === NumberInput || c.type === TimeInput),
+  );
+  const apilada = full || (isMobile && !cabeAlLado);
   return (
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: stacked ? '1fr' : '220px 1fr',
-      alignItems: stacked ? 'flex-start' : 'center',
-      gap: stacked ? 8 : 24,
-      padding: '14px 0',
-      borderTop: `1px solid ${T.border}`,
-      opacity: disabled ? 0.55 : 1,
-    }}>
+    <div className={`sa-fila${apilada ? ' apilada' : ''}${disabled ? ' apagada' : ''}`}>
       <div style={{ minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <label htmlFor={htmlFor} style={{
-            fontSize: 12.5, fontWeight: 600, color: T.text,
-          }}>{label}</label>
-          {hint && <InfoHint text={hint} />}
-        </div>
+        <label id={campo.etiquetaId} htmlFor={campo.id} className="sa-fila-etiqueta">{label}</label>
+        {hint && <p className="sa-fila-ayuda">{hint}</p>}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' as const, justifyContent: 'flex-start', minWidth: 0, minHeight: 36 }}>
-        <div style={{ flex: stacked ? '1 1 100%' : '0 1 auto', minWidth: 0, maxWidth: '100%' }}>{children}</div>
-        {action && <div style={{ marginLeft: stacked ? 0 : 'auto' }}>{action}</div>}
+      <div className="sa-fila-control">
+        <CampoContext.Provider value={campo}>{children}</CampoContext.Provider>
+        {action}
       </div>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// FieldStack — removes top border on first FieldRow child visually
-// ---------------------------------------------------------------------------
 export function FieldStack({ children }: { children: ReactNode }) {
-  return <div style={{ borderTop: '1px solid transparent', marginTop: -1 }}>{children}</div>;
+  return <div>{children}</div>;
 }
 
 // ===================================================================
-//  FORM ATOMS
+//  FORMULARIO
 // ===================================================================
 
-// ---------------------------------------------------------------------------
-// Toggle
-// ---------------------------------------------------------------------------
 interface ToggleProps {
   on: boolean;
   onChange?: (v: boolean) => void;
@@ -216,44 +296,31 @@ interface ToggleProps {
 }
 
 export function Toggle({ on, onChange, disabled, label, sub, accent }: ToggleProps) {
-  const c = accent || T.primary;
-  const handleClick = () => { if (!disabled && onChange) onChange(!on); };
+  const campo = useContext(CampoContext);
   return (
-    <div
-      style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: disabled ? 'not-allowed' : 'pointer', userSelect: 'none' as const }}
-      onClick={handleClick}
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-labelledby={label ? undefined : campo?.etiquetaId}
+      id={campo?.id}
+      disabled={disabled}
+      className="sa-toggle"
+      onClick={() => { if (!disabled && onChange) onChange(!on); }}
     >
-      <div
-        role="switch"
-        aria-checked={on}
-        style={{
-          width: 36, height: 20, borderRadius: 999,
-          background: on ? (disabled ? 'rgba(216,58,0,0.25)' : `${c}55`) : 'rgba(148,163,184,0.16)',
-          position: 'relative' as const, transition: 'background .2s ease',
-          flexShrink: 0, border: `1px solid ${on ? c + '40' : T.border}`,
-        }}
-      >
-        <div style={{
-          position: 'absolute' as const, top: 1, left: on ? 17 : 1,
-          width: 16, height: 16, borderRadius: 999,
-          background: on ? c : T.textTer,
-          boxShadow: on && !disabled ? `0 0 8px ${c}80` : 'none',
-          transition: 'left .2s cubic-bezier(.4,1.4,.6,1), background .2s, box-shadow .2s',
-        }} />
-      </div>
+      <span className="sa-toggle-pista" data-on={on} style={on && accent ? { background: accent } : undefined}>
+        <span className="sa-toggle-bola" />
+      </span>
       {(label || sub) && (
-        <div>
-          {label && <div style={{ fontSize: 12.5, fontWeight: 600, color: T.text }}>{label}</div>}
-          {sub && <div style={{ fontSize: 11, color: T.textTer, marginTop: 1 }}>{sub}</div>}
-        </div>
+        <span className="sa-toggle-texto">
+          {label && <b>{label}</b>}
+          {sub && <small>{sub}</small>}
+        </span>
       )}
-    </div>
+    </button>
   );
 }
 
-// ---------------------------------------------------------------------------
-// NumberInput
-// ---------------------------------------------------------------------------
 interface NumberInputProps {
   value: number | string;
   onChange: (v: number | string) => void;
@@ -266,79 +333,46 @@ interface NumberInputProps {
   mono?: boolean;
 }
 
-export function NumberInput({ value, onChange, unit, min = 0, max = 9999, step = 1, width = 140, disabled, mono }: NumberInputProps) {
-  const [focus, setFocus] = useState(false);
+export function NumberInput({ value, onChange, unit, min = 0, max = 9999, step = 1, width = 140, disabled }: NumberInputProps) {
+  const campo = useContext(CampoContext);
+  const actual = Number(value) || 0;
+  const dentro = (n: number) => Math.max(min, Math.min(max, n));
+  // Los decimales de 0,5 h se pierden si se suma en coma flotante sin redondear.
+  const sumar = (d: number) => onChange(dentro(Math.round((actual + d) * 100) / 100));
+  // Escribir se deja libre mientras se escribe ("1" camino de "15"); al salir se corrige.
+  const alSalir = () => {
+    if (value === '' || Number.isNaN(Number(value))) onChange(min);
+    else if (Number(value) !== dentro(Number(value))) onChange(dentro(Number(value)));
+  };
   return (
-    <div style={{
-      display: 'inline-flex', alignItems: 'center',
-      width, height: 36,
-      background: T.bg,
-      border: `1px solid ${focus ? T.primary : T.border}`,
-      borderRadius: 9,
-      transition: 'border-color .15s, box-shadow .15s',
-      boxShadow: focus ? `0 0 0 3px ${T.primarySoft}` : 'none',
-      overflow: 'hidden',
-      opacity: disabled ? 0.5 : 1,
-    }}>
-      {/* Stepper buttons */}
-      <div style={{ display: 'flex', flexDirection: 'column' as const, borderRight: `1px solid ${T.border}`, height: '100%' }}>
-        <button
+    <div className={`sa-caja sa-num${disabled ? ' apagada' : ''}`} style={{ minWidth: Math.min(width, 148) }}>
+      <button type="button" className="sa-num-boton" aria-label="Restar" disabled={disabled || actual <= min} onClick={() => sumar(-step)}>
+        <Ionicons name="remove" size={16} color="currentColor" />
+      </button>
+      <span className="sa-num-valor">
+        <input
+          type="number"
+          inputMode="decimal"
+          id={campo?.id}
+          aria-labelledby={campo?.etiquetaId}
           disabled={disabled}
-          onClick={() => onChange(Math.min(max, (Number(value) || 0) + step))}
-          style={{
-            flex: 1, width: 22, background: 'transparent', border: 'none', color: T.textSec,
-            cursor: disabled ? 'not-allowed' : 'pointer', display: 'grid', placeItems: 'center',
-            borderBottom: `1px solid ${T.border}`, padding: 0,
-            transition: 'background .15s, color .15s',
-          }}
-          onMouseEnter={e => { if (!disabled) { const el = e.currentTarget as HTMLElement; el.style.color = T.text; el.style.background = T.primarySoft; } }}
-          onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.color = T.textSec; el.style.background = 'transparent'; }}
-        >
-          <Ionicons name="chevron-up" size={10} color="currentColor" />
-        </button>
-        <button
-          disabled={disabled}
-          onClick={() => onChange(Math.max(min, (Number(value) || 0) - step))}
-          style={{
-            flex: 1, width: 22, background: 'transparent', border: 'none', color: T.textSec,
-            cursor: disabled ? 'not-allowed' : 'pointer', display: 'grid', placeItems: 'center', padding: 0,
-            transition: 'background .15s, color .15s',
-          }}
-          onMouseEnter={e => { if (!disabled) { const el = e.currentTarget as HTMLElement; el.style.color = T.text; el.style.background = T.primarySoft; } }}
-          onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.color = T.textSec; el.style.background = 'transparent'; }}
-        >
-          <Ionicons name="chevron-down" size={10} color="currentColor" />
-        </button>
-      </div>
-
-      <input
-        type="number"
-        className="sa-num"
-        disabled={disabled}
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        onChange={e => onChange(e.target.value === '' ? '' : Number(e.target.value))}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        style={{
-          flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none',
-          color: T.text, fontSize: 13, fontWeight: 600, padding: '0 8px',
-          fontFamily: mono ? "'JetBrains Mono', monospace" : 'inherit',
-          textAlign: 'right' as const, MozAppearance: 'textfield' as any,
-        }}
-      />
-      {unit && (
-        <div style={{ padding: '0 10px 0 4px', fontSize: 11, color: T.textTer, fontWeight: 600, letterSpacing: 0.2 }}>{unit}</div>
-      )}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          style={{ width: `${Math.max(String(value).length, 2) + 1}ch` }}
+          onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+          onBlur={alSalir}
+        />
+        {unit && <span className="sa-num-unidad">{unit}</span>}
+      </span>
+      <button type="button" className="sa-num-boton" aria-label="Sumar" disabled={disabled || actual >= max} onClick={() => sumar(step)}>
+        <Ionicons name="add" size={16} color="currentColor" />
+      </button>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// TextInput
-// ---------------------------------------------------------------------------
 interface TextInputProps {
   value: string;
   onChange: (v: string) => void;
@@ -351,45 +385,31 @@ interface TextInputProps {
 }
 
 export function STextInput({ value, onChange, placeholder, width, disabled, leadingIcon, mono, type = 'text' }: TextInputProps) {
-  const [focus, setFocus] = useState(false);
+  const campo = useContext(CampoContext);
   return (
-    <div style={{
-      display: 'inline-flex', alignItems: 'center',
-      width: width || '100%', height: 36,
-      background: T.bg,
-      border: `1px solid ${focus ? T.primary : T.border}`,
-      borderRadius: 9,
-      transition: 'border-color .15s, box-shadow .15s',
-      boxShadow: focus ? `0 0 0 3px ${T.primarySoft}` : 'none',
-      padding: '0 12px',
-      opacity: disabled ? 0.5 : 1,
-    }}>
+    <div
+      className={`sa-caja sa-campo${mono ? ' sa-mono' : ''}${disabled ? ' apagada' : ''}`}
+      style={{ width: width || '100%', maxWidth: '100%' }}
+    >
       {leadingIcon && (
-        <span style={{ marginRight: 8, color: T.textTer, display: 'inline-flex' }}>
-          <SettingsIcon name={leadingIcon} size={14} />
+        <span style={{ display: 'inline-flex', color: 'var(--m-tinta-3)' }}>
+          <SettingsIcon name={leadingIcon} size={15} />
         </span>
       )}
       <input
+        id={campo?.id}
         type={type}
         disabled={disabled}
         value={value || ''}
         placeholder={placeholder}
-        onChange={e => onChange(e.target.value)}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        style={{
-          flex: 1, minWidth: 0, background: 'transparent', border: 'none', outline: 'none',
-          color: T.text, fontSize: 13, fontWeight: 500,
-          fontFamily: mono ? "'JetBrains Mono', monospace" : 'inherit',
-        }}
+        aria-label={campo ? undefined : placeholder}
+        aria-labelledby={campo?.etiquetaId}
+        onChange={(e) => onChange(e.target.value)}
       />
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Select (custom dropdown)
-// ---------------------------------------------------------------------------
 interface SelectOption {
   value: string | number;
   label: string;
@@ -407,81 +427,60 @@ interface SelectProps {
 }
 
 export function SSelect({ value, onChange, options, width = 200, disabled, placeholder = 'Selecciona...' }: SelectProps) {
+  const campo = useContext(CampoContext);
   const [open, setOpen] = useState(false);
-  const [hover, setHover] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
+    if (!open) return;
+    const fuera = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, []);
+    document.addEventListener('mousedown', fuera);
+    return () => document.removeEventListener('mousedown', fuera);
+  }, [open]);
 
-  const current = options.find(o => o.value === value);
-  // El hover va por estado (no mutando el DOM): al abrir/cerrar React reaplica el estilo
-  // completo y no queda el tinte del hover pegado.
-  const hot = hover && !open && !disabled;
+  const current = options.find((o) => o.value === value);
+  const alTeclear = (e: KeyboardEventReact) => {
+    if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); }
+  };
 
   return (
-    <div ref={ref} style={{ position: 'relative' as const, width, zIndex: open ? 1000 : 1 }}>
+    <div ref={ref} className="sa-select" style={{ width, zIndex: open ? 1000 : undefined }} onKeyDown={alTeclear}>
       <button
+        type="button"
+        id={campo?.id}
         disabled={disabled}
-        onClick={() => setOpen(o => !o)}
-        style={{
-          width: '100%', height: 36, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: hot ? T.bgCardHi : T.bg,
-          border: `1px solid ${open ? T.primary : hot ? T.borderHiHi : T.border}`, borderRadius: 9,
-          color: current ? T.text : T.textTer, padding: '0 12px',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          fontSize: 13, fontWeight: 500, transition: 'all .15s',
-          boxShadow: open ? `0 0 0 3px ${T.primarySoft}` : hot ? '0 2px 10px rgba(28,24,20,0.10)' : 'none',
-        }}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={campo ? `${campo.etiquetaId} ${campo.id}` : undefined}
+        className={`sa-select-boton${current ? '' : ' vacio'}`}
+        onClick={() => setOpen((o) => !o)}
       >
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const }}>
-          {current?.label || placeholder}
-        </span>
-        <span style={{
-          display: 'inline-flex', color: hot ? T.text : T.textSec,
-          transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'rotate(0)',
-        }}>
-          <Ionicons name="chevron-down" size={12} color={hot ? T.text : T.textSec} />
+        <span>{current?.label || placeholder}</span>
+        <span style={{ display: 'inline-flex', color: 'var(--m-tinta-2)' }}>
+          <Ionicons name="chevron-down" size={14} color="currentColor" />
         </span>
       </button>
-
       {open && (
-        <div style={{
-          position: 'absolute' as const, top: 'calc(100% + 4px)', left: 0, right: 0,
-          background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 10,
-          boxShadow: '0 16px 40px rgba(28,24,20,0.18)', padding: 4, zIndex: 1001,
-          maxHeight: 280, overflowY: 'auto' as const,
-        }}>
-          {options.map(o => {
+        <div className="sa-select-lista" role="listbox">
+          {options.map((o) => {
             const active = o.value === value;
             return (
               <button
                 key={String(o.value)}
+                type="button"
+                role="option"
+                aria-selected={active}
+                className="sa-select-opcion"
                 onClick={() => { onChange(o.value); setOpen(false); }}
-                style={{
-                  width: '100%', textAlign: 'left' as const, padding: '8px 10px', borderRadius: 7,
-                  background: active ? T.primarySoft : 'transparent',
-                  border: 'none', color: active ? T.text : T.textSec,
-                  cursor: 'pointer', fontSize: 13, fontWeight: active ? 600 : 500,
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-                  transition: 'background .12s',
-                }}
-                onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'rgba(216,58,0,0.06)'; }}
-                onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {o.dot && <span style={{ width: 8, height: 8, borderRadius: 999, background: o.dot }} />}
+                  {o.dot && <span style={{ width: 8, height: 8, borderRadius: '50%', background: o.dot }} />}
                   <span>{o.label}</span>
-                  {o.hint && <span style={{ fontSize: 10.5, color: T.textTer }}>{o.hint}</span>}
+                  {o.hint && <small>{o.hint}</small>}
                 </span>
-                {active && <Ionicons name="checkmark" size={13} color={T.primary} />}
+                {active && <Ionicons name="checkmark" size={15} color="var(--m-acento)" />}
               </button>
             );
           })}
@@ -491,9 +490,6 @@ export function SSelect({ value, onChange, options, width = 200, disabled, place
   );
 }
 
-// ---------------------------------------------------------------------------
-// Segmented control
-// ---------------------------------------------------------------------------
 interface SegmentedOption {
   value: string | number;
   label: string;
@@ -507,42 +503,25 @@ interface SegmentedProps {
 }
 
 export function Segmented({ value, onChange, options, disabled }: SegmentedProps) {
+  const campo = useContext(CampoContext);
   return (
-    <div style={{
-      display: 'inline-flex', padding: 3, background: T.bg,
-      border: `1px solid ${T.border}`, borderRadius: 10,
-      opacity: disabled ? 0.5 : 1,
-    }}>
-      {options.map(o => {
-        const active = o.value === value;
-        return (
-          <button
-            key={String(o.value)}
-            disabled={disabled}
-            onClick={() => onChange(o.value)}
-            style={{
-              padding: '6px 14px', borderRadius: 7, border: 'none',
-              cursor: disabled ? 'not-allowed' : 'pointer',
-              background: active ? T.primarySoft : 'transparent',
-              color: active ? T.text : T.textSec,
-              fontSize: 12, fontWeight: active ? 600 : 500,
-              transition: 'all .15s', whiteSpace: 'nowrap' as const,
-              boxShadow: active ? `inset 0 0 0 1px ${T.primary}40` : 'none',
-            }}
-            onMouseEnter={e => { if (!active && !disabled) (e.currentTarget as HTMLElement).style.color = T.text; }}
-            onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = T.textSec; }}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+    <div role="radiogroup" aria-labelledby={campo?.etiquetaId} className={`sa-seg${disabled ? ' apagada' : ''}`}>
+      {options.map((o) => (
+        <button
+          key={String(o.value)}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          disabled={disabled}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// DayPicker (Lun - Dom)
-// ---------------------------------------------------------------------------
 interface DayPickerProps {
   value: number[];
   onChange: (v: number[]) => void;
@@ -550,41 +529,21 @@ interface DayPickerProps {
 }
 
 export function DayPicker({ value, onChange, disabled }: DayPickerProps) {
-  const { isMobile } = useResponsive();
   const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  const labels = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
+  const labels = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   return (
-    <div style={{ display: 'flex', gap: isMobile ? 4 : 6, flexWrap: 'wrap', opacity: disabled ? 0.5 : 1 }}>
+    <div className={`sa-dias${disabled ? ' apagada' : ''}`}>
       {days.map((d, i) => {
         const on = value.includes(i);
-        const isWeekend = i >= 5;
         return (
           <button
             key={i}
+            type="button"
+            className="sa-dia"
             disabled={disabled}
-            title={labels[i]}
-            onClick={() => onChange(on ? value.filter(v => v !== i) : [...value, i].sort())}
-            style={{
-              width: isMobile ? 32 : 38, height: isMobile ? 32 : 38, borderRadius: 10,
-              background: on ? T.primarySoft : T.bg,
-              border: `1px solid ${on ? T.primary + '66' : T.border}`,
-              color: on ? T.primaryHi : (isWeekend ? T.textTer : T.textSec),
-              cursor: disabled ? 'not-allowed' : 'pointer',
-              fontSize: 12, fontWeight: 700,
-              transition: 'all .15s',
-            }}
-            onMouseEnter={e => {
-              if (!disabled && !on) {
-                (e.currentTarget as HTMLElement).style.borderColor = T.borderHi;
-                (e.currentTarget as HTMLElement).style.color = T.text;
-              }
-            }}
-            onMouseLeave={e => {
-              if (!on) {
-                (e.currentTarget as HTMLElement).style.borderColor = T.border;
-                (e.currentTarget as HTMLElement).style.color = isWeekend ? T.textTer : T.textSec;
-              }
-            }}
+            aria-label={labels[i]}
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((v) => v !== i) : [...value, i].sort())}
           >
             {d}
           </button>
@@ -594,26 +553,47 @@ export function DayPicker({ value, onChange, disabled }: DayPickerProps) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// TimeInput (HH:MM) — delegates to STextInput
-// ---------------------------------------------------------------------------
 interface TimeInputProps {
   value: string;
   onChange: (v: string) => void;
   disabled?: boolean;
 }
 
+// Campo de texto y no <input type="time">: ese pinta "09:00 AM" segun el idioma del navegador y
+// se sale del ancho. Se escribe libre ("930", "9.30") y al salir queda en HH:MM.
 export function TimeInput({ value, onChange, disabled }: TimeInputProps) {
-  return <STextInput value={value} onChange={onChange} disabled={disabled} width={110} mono placeholder="--:--" />;
+  const campo = useContext(CampoContext);
+  const [texto, setTexto] = useState((value || '').slice(0, 5));
+  useEffect(() => { setTexto((value || '').slice(0, 5)); }, [value]);
+  const fijar = () => {
+    const hora = normalizarHora(texto);
+    if (hora === null) { setTexto((value || '').slice(0, 5)); return; }
+    setTexto(hora);
+    if (hora !== (value || '').slice(0, 5)) onChange(hora);
+  };
+  return (
+    <div className={`sa-caja sa-campo sa-mono${disabled ? ' apagada' : ''}`} style={{ width: 72, padding: '0 6px' }}>
+      <input
+        id={campo?.id}
+        inputMode="numeric"
+        disabled={disabled}
+        value={texto}
+        placeholder="--:--"
+        aria-label={campo ? undefined : 'Hora'}
+        aria-labelledby={campo?.etiquetaId}
+        style={{ textAlign: 'center' }}
+        onChange={(e) => setTexto(e.target.value.replace(/[^\d:.,h ]/g, '').slice(0, 5))}
+        onBlur={fijar}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+      />
+    </div>
+  );
 }
 
 // ===================================================================
-//  DISPLAY ATOMS
+//  LECTURA
 // ===================================================================
 
-// ---------------------------------------------------------------------------
-// Badge
-// ---------------------------------------------------------------------------
 type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'violet' | 'soon';
 
 interface BadgeProps {
@@ -621,91 +601,39 @@ interface BadgeProps {
   tone?: BadgeTone;
 }
 
-const BADGE_TONES: Record<BadgeTone, { bg: string; color: string; border: string }> = {
-  neutral: { bg: 'rgba(148,163,184,0.10)', color: T.textSec, border: T.border },
-  primary: { bg: T.primarySoft, color: T.primaryHi, border: 'rgba(216,58,0,0.3)' },
-  success: { bg: 'rgba(16,185,129,0.12)', color: T.success, border: 'rgba(16,185,129,0.28)' },
-  warning: { bg: 'rgba(245,158,11,0.12)', color: T.warning, border: 'rgba(245,158,11,0.28)' },
-  danger:  { bg: 'rgba(239,68,68,0.12)', color: T.danger, border: 'rgba(239,68,68,0.28)' },
-  violet:  { bg: 'rgba(181,48,0,0.12)', color: T.violet, border: 'rgba(181,48,0,0.28)' },
-  soon:    { bg: 'rgba(245,158,11,0.10)', color: T.warning, border: 'rgba(245,158,11,0.22)' },
+const COLOR_BADGE: Record<BadgeTone, string> = {
+  neutral: COLOR_TONO.neutral,
+  primary: COLOR_TONO.primary,
+  success: COLOR_TONO.success,
+  warning: COLOR_TONO.warning,
+  danger: COLOR_TONO.danger,
+  violet: COLOR_TONO.neutral,
+  soon: COLOR_TONO.neutral,
 };
 
 export function Badge({ children, tone = 'neutral' }: BadgeProps) {
-  const t = BADGE_TONES[tone] || BADGE_TONES.neutral;
-  return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 5,
-      padding: '2px 8px', borderRadius: 999,
-      background: t.bg, border: `1px solid ${t.border}`, color: t.color,
-      fontSize: 10, fontWeight: 700, letterSpacing: 0.3, textTransform: 'uppercase' as const,
-      whiteSpace: 'nowrap' as const,
-    }}>
-      {children}
-    </span>
-  );
+  return <span className="sa-badge" style={{ color: COLOR_BADGE[tone] ?? COLOR_TONO.neutral }}>{children}</span>;
 }
 
-// ---------------------------------------------------------------------------
-// SoonBadge
-// ---------------------------------------------------------------------------
 export function SoonBadge() {
-  return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 5,
-      padding: '3px 8px 3px 7px', borderRadius: 999,
-      background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.25)',
-      color: T.warning, fontSize: 10, fontWeight: 700, letterSpacing: 0.4,
-      textTransform: 'uppercase' as const,
-    }}>
-      <span style={{
-        width: 5, height: 5, borderRadius: 999, background: T.warning,
-        animation: 'pulseDot 1.6s ease-in-out infinite',
-      }} />
-      Proximamente
-    </span>
-  );
+  return <span className="sa-badge" style={{ color: COLOR_TONO.neutral }}>Próximamente</span>;
 }
 
-// ---------------------------------------------------------------------------
-// SoonBanner (used by future/disabled tabs)
-// ---------------------------------------------------------------------------
 interface SoonBannerProps {
   icon: string;
   title: string;
   desc: string;
 }
 
-export function SoonBanner({ icon, title, desc }: SoonBannerProps) {
+export function SoonBanner({ title, desc }: SoonBannerProps) {
   return (
-    <div style={{
-      display: 'flex', alignItems: 'flex-start', gap: 14,
-      padding: '18px 20px', borderRadius: 14,
-      background: 'linear-gradient(135deg, rgba(245,158,11,0.06), rgba(216,58,0,0.04))',
-      border: '1px solid rgba(245,158,11,0.18)',
-      marginBottom: 16,
-    }}>
-      <div style={{
-        width: 42, height: 42, borderRadius: 11, flexShrink: 0,
-        background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.28)',
-        display: 'grid', placeItems: 'center', color: T.warning,
-      }}>
-        <SettingsIcon name={icon} size={20} color={T.warning} />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-          <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: T.text }}>{title}</h3>
-          <SoonBadge />
-        </div>
-        <div style={{ fontSize: 12, color: T.textSec, lineHeight: 1.55, maxWidth: 700 }}>{desc}</div>
-      </div>
+    <div className="sa-aviso-pronto">
+      <h3>{title}<SoonBadge /></h3>
+      <p>{desc}</p>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// StatBox
-// ---------------------------------------------------------------------------
 interface StatBoxProps {
   label: string;
   value: string;
@@ -715,26 +643,18 @@ interface StatBoxProps {
 
 export function StatBox({ label, value, sub, accent }: StatBoxProps) {
   return (
-    <div style={{
-      background: T.bg, border: `1px solid ${T.border}`, borderRadius: 11, padding: 14,
-    }}>
-      <div style={{
-        fontSize: 10, letterSpacing: 1.2, color: T.textTer,
-        textTransform: 'uppercase' as const, fontWeight: 600, marginBottom: 6,
-      }}>{label}</div>
-      <div style={{ fontSize: 20, fontWeight: 700, color: accent || T.text, letterSpacing: -0.3 }}>{value}</div>
-      <div style={{ fontSize: 11, color: T.textTer, marginTop: 4 }}>{sub}</div>
+    <div>
+      <div className="sa-dato-etiqueta">{label}</div>
+      <div className="sa-dato-valor" style={{ color: accent || 'var(--m-tinta)' }}>{value}</div>
+      <div className="sa-dato-sub">{sub}</div>
     </div>
   );
 }
 
 // ===================================================================
-//  ACTION ATOMS
+//  ACCION
 // ===================================================================
 
-// ---------------------------------------------------------------------------
-// Btn
-// ---------------------------------------------------------------------------
 type BtnVariant = 'ghost' | 'primary' | 'danger' | 'soft';
 type BtnSize = 'sm' | 'md';
 
@@ -749,67 +669,15 @@ interface BtnProps {
   title?: string;
 }
 
-const BTN_SIZES: Record<BtnSize, { h: number; px: number; fs: number }> = {
-  sm: { h: 28, px: 10, fs: 12 },
-  md: { h: 34, px: 14, fs: 13 },
-};
-
-const BTN_VARIANTS: Record<BtnVariant, { base: Record<string, any>; hover: Record<string, any> }> = {
-  ghost: {
-    base: { background: 'transparent', border: `1px solid ${T.border}`, color: T.text },
-    hover: { background: 'rgba(148,163,184,0.06)', borderColor: T.borderHi, transform: 'translateY(-1px)' },
-  },
-  primary: {
-    base: {
-      background: 'linear-gradient(180deg, #ff7a2e 0%, #D83A00 100%)',
-      border: 'none', color: '#fff',
-      boxShadow: 'rgba(216,58,0,.35) 0 6px 18px',
-    },
-    hover: { transform: 'translateY(-1px)', boxShadow: 'rgba(216,58,0,.55) 0 10px 28px' },
-  },
-  danger: {
-    base: { background: 'transparent', border: `1px solid ${T.border}`, color: T.danger },
-    hover: { background: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,.4)' },
-  },
-  soft: {
-    base: { background: T.bgCard, border: `1px solid ${T.border}`, color: T.text },
-    hover: { background: T.bgCardHi, borderColor: T.borderHi, transform: 'translateY(-1px)' },
-  },
-};
-
 export function Btn({ children, variant = 'ghost', size = 'md', icon, onClick, disabled, type = 'button', title }: BtnProps) {
-  const sz = BTN_SIZES[size];
-  const v = BTN_VARIANTS[variant];
-  const [hov, setHov] = useState(false);
-
   return (
-    <button
-      type={type}
-      disabled={disabled}
-      onClick={onClick}
-      title={title}
-      onMouseEnter={() => { if (!disabled) setHov(true); }}
-      onMouseLeave={() => setHov(false)}
-      style={{
-        display: 'inline-flex', alignItems: 'center', gap: 7, justifyContent: 'center',
-        height: sz.h, padding: `0 ${sz.px}px`, borderRadius: 9,
-        fontSize: sz.fs, fontWeight: 600,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        transition: 'all .15s ease',
-        opacity: disabled ? 0.5 : 1,
-        ...v.base,
-        ...(hov && !disabled ? v.hover : {}),
-      }}
-    >
-      {icon && <SettingsIcon name={icon} size={size === 'sm' ? 12 : 14} />}
+    <button type={type} disabled={disabled} onClick={onClick} title={title} className={`sa-btn ${variant} ${size}`}>
+      {icon && <SettingsIcon name={icon} size={size === 'sm' ? 14 : 16} />}
       {children}
     </button>
   );
 }
 
-// ---------------------------------------------------------------------------
-// IconBtn
-// ---------------------------------------------------------------------------
 type IconBtnTone = 'neutral' | 'primary' | 'danger';
 
 interface IconBtnProps {
@@ -821,41 +689,22 @@ interface IconBtnProps {
   disabled?: boolean;
 }
 
-const ICONBTN_TONES: Record<IconBtnTone, { c: string; hc: string; hbg: string; hb: string }> = {
-  neutral: { c: T.textSec, hc: T.text, hbg: 'rgba(148,163,184,.08)', hb: T.borderHi },
-  primary: { c: T.primary, hc: T.primaryHi, hbg: T.primarySoft, hb: 'rgba(216,58,0,.4)' },
-  danger:  { c: T.danger, hc: T.danger, hbg: 'rgba(239,68,68,.10)', hb: 'rgba(239,68,68,.4)' },
-};
-
 export function IconBtn({ icon, onClick, tone = 'neutral', size = 30, title, disabled }: IconBtnProps) {
-  const tn = ICONBTN_TONES[tone];
-  const [hov, setHov] = useState(false);
   return (
     <button
+      type="button"
       onClick={onClick}
       title={title}
+      aria-label={title}
       disabled={disabled}
-      onMouseEnter={() => { if (!disabled) setHov(true); }}
-      onMouseLeave={() => setHov(false)}
-      style={{
-        width: size, height: size, borderRadius: 8,
-        background: hov ? tn.hbg : 'transparent',
-        border: `1px solid ${hov ? tn.hb : T.border}`,
-        color: hov ? tn.hc : tn.c,
-        display: 'grid', placeItems: 'center',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        transition: 'all .15s', opacity: disabled ? 0.5 : 1,
-        padding: 0,
-      }}
+      className={`sa-icono ${tone}`}
+      style={{ width: size, height: size }}
     >
-      <SettingsIcon name={icon} size={Math.round(size * 0.46)} color={hov ? tn.hc : tn.c} />
+      <SettingsIcon name={icon} size={Math.round(size * 0.55)} />
     </button>
   );
 }
 
-// ---------------------------------------------------------------------------
-// ScopeChip (used in Servicios tab for scope selector)
-// ---------------------------------------------------------------------------
 interface ScopeChipProps {
   label: string;
   active: boolean;
@@ -867,48 +716,12 @@ interface ScopeChipProps {
   hint?: string;
 }
 
-export function ScopeChip({ label, active, onClick, color, badge, initials, icon }: ScopeChipProps) {
-  const c = color || T.primary;
-  const [hov, setHov] = useState(false);
+// El color y las iniciales del profesional sobran aqui: el nombre ya dice quien es.
+export function ScopeChip({ label, active, onClick, badge }: ScopeChipProps) {
   return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
-      style={{
-        display: 'inline-flex', alignItems: 'center', gap: 8,
-        padding: '5px 12px 5px 5px', borderRadius: 999,
-        background: active ? `${c}1a` : 'rgba(148,163,184,0.04)',
-        border: `1px solid ${active ? c + '55' : T.border}`,
-        color: active ? (color ? c : T.primaryHi) : T.textSec,
-        fontSize: 12, fontWeight: active ? 700 : 500,
-        cursor: 'pointer', transition: 'all .15s',
-        transform: hov && !active ? 'translateY(-1px)' : 'none',
-      }}
-    >
-      {initials ? (
-        <span style={{
-          width: 22, height: 22, borderRadius: 999,
-          background: `linear-gradient(135deg, ${c}cc, ${c})`,
-          display: 'grid', placeItems: 'center', color: '#fff', fontSize: 9, fontWeight: 700,
-        }}>{initials}</span>
-      ) : icon ? (
-        <span style={{
-          width: 22, height: 22, borderRadius: 999,
-          background: active ? T.primarySoft : 'rgba(148,163,184,0.08)',
-          display: 'grid', placeItems: 'center',
-        }}>
-          <SettingsIcon name={icon} size={11} color={active ? T.primaryHi : T.textSec} />
-        </span>
-      ) : null}
+    <button type="button" className="sa-chip" aria-pressed={active} onClick={onClick}>
       <span>{label}</span>
-      {badge != null && badge > 0 && (
-        <span style={{
-          minWidth: 18, height: 16, padding: '0 5px', borderRadius: 999,
-          background: c, color: '#fff', fontSize: 9.5, fontWeight: 700,
-          display: 'grid', placeItems: 'center',
-        }}>{badge}</span>
-      )}
+      {badge != null && badge > 0 && <span className="sa-chip-num">{badge}</span>}
     </button>
   );
 }

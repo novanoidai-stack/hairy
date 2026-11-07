@@ -3,7 +3,7 @@
 //   1. la funcion recompute_referral_discount de la BD  (la mira vigilancia_bd())
 //   2. la seccion #hermano de web/index.html + su FAQ en los datos estructurados
 //   3. el modal "Recomendar" de web/demo.html
-//   4. TabReferidos en app/(tabs)/configuracion.web.tsx
+//   4. SeccionReferidos en components/config/secciones/Referidos.web.tsx
 //
 // Aqui no hay un lib/*.ts que mande, asi que la tabla se declara AQUI y los
 // cuatro sitios se comparan contra ella. Que este fichero sea el quinto sitio es
@@ -22,7 +22,7 @@ export const TABLA_REFERIDOS = {
 
 const LANDING = 'web/index.html';
 const DEMO = 'web/demo.html';
-const CONFIG = 'app/(tabs)/configuracion.web.tsx';
+const CONFIG = 'components/config/secciones/Referidos.web.tsx';
 
 // El guion se escribe unas veces con signo menos (U+2212) y otras con guion
 // normal. Esa diferencia tipografica no es el invariante que nos importa: el

@@ -225,6 +225,7 @@
         "npm:jsdom@^29.1.1",
         "npm:jspdf@^4.2.1",
         "npm:jszip@^3.10.1",
+        "npm:knip@^5.88.1",
         "npm:libphonenumber-js@^1.13.7",
         "npm:qrcode-generator@^2.0.4",
         "npm:react-dom@19.2.3",

@@ -3,17 +3,16 @@ import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { getUserProfile, isOwner } from '@/lib/auth';
 import { parseEurToCents, type Concepto } from '@/lib/presupuestos';
+import { Btn, IconBtn, Section, Segmented, STextInput } from '@/components/ui/SettingsAtoms';
+import { Ajuste, Mensaje } from '@/components/config/piezas.web';
+import { useAjustes } from '@/components/config/AjustesContexto.web';
 
 // Catálogo de "conceptos de presupuesto" (nombre + precio reutilizables).
 // Se rellena solo cuando guardas un concepto nuevo desde el editor de presupuestos;
 // aquí puedes revisarlos, ajustar el precio o eliminarlos.
-const T = {
-  card: '#ffffff', panel: '#FFFFFF', border: 'rgba(0,0,0,0.10)', borderHi: 'rgba(0,0,0,0.16)',
-  text: '#1D1D1F', textSec: '#6E6E73', textTer: '#6E6E73', primary: '#D83A00',
-  primarySoft: 'rgba(216,58,0,0.10)', danger: '#D70015',
-};
 
 export function TabPresupuestoConceptos({ negocioId }: { negocioId: string }) {
+  const { confirmar } = useAjustes();
   const [conceptos, setConceptos] = useState<Concepto[]>([]);
   const [loading, setLoading] = useState(true);
   const [nombre, setNombre] = useState('');
@@ -89,91 +88,83 @@ export function TabPresupuestoConceptos({ negocioId }: { negocioId: string }) {
   const guardarPrecio = async (c: Concepto) => {
     const p = parseEurToCents(precios[c.id] ?? '');
     if (p === c.precio_cents) return;
-    await supabase.from('presupuesto_conceptos').update({ precio_cents: p }).eq('id', c.id);
+    const { error: e } = await supabase.from('presupuesto_conceptos').update({ precio_cents: p }).eq('id', c.id);
+    if (e) { setError(mensajeDeError(e)); return; }
     setConceptos(prev => prev.map(x => x.id === c.id ? { ...x, precio_cents: p } : x));
   };
 
   const eliminar = async (c: Concepto) => {
-    if (!confirm(`¿Eliminar el concepto "${c.nombre}"?`)) return;
-    await supabase.from('presupuesto_conceptos').delete().eq('id', c.id);
+    const seguir = await confirmar({
+      titulo: `Quitar «${c.nombre}»`,
+      texto: 'Deja de salir al hacer un presupuesto. Los presupuestos ya hechos no cambian.',
+      accion: 'Quitar',
+      peligro: true,
+    });
+    if (!seguir) return;
+    const { error: e } = await supabase.from('presupuesto_conceptos').delete().eq('id', c.id);
+    if (e) { setError(mensajeDeError(e)); return; }
     setConceptos(prev => prev.filter(x => x.id !== c.id));
   };
 
-  const input: React.CSSProperties = { padding: '9px 11px', background: T.card, border: `1px solid ${T.border}`, borderRadius: 9, color: T.text, fontSize: 13.5, boxSizing: 'border-box' };
-
   return (
-    <div style={{ maxWidth: 640 }}>
+    <>
       {showPolicy && (
-        <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, padding: '16px 18px', marginBottom: 24 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: T.text, margin: '0 0 4px' }}>Respuestas de los presupuestos</h2>
-          <p style={{ fontSize: 13, color: T.textSec, margin: '0 0 14px' }}>
-            Cuando una clienta responde al correo de un presupuesto, ¿a quién debe llegar la respuesta?
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {([
-              { v: 'profesional', t: 'Al profesional asignado', d: 'Responde el profesional del presupuesto' },
-              { v: 'salon', t: 'Al correo del salón', d: salonEmail || 'Configura el correo en Ajustes › Información' },
-            ] as const).map(opt => {
-              const active = replyTo === opt.v;
-              return (
-                <button key={opt.v} onClick={() => cambiarReplyTo(opt.v)} style={{
-                  flex: 1, minWidth: 200, textAlign: 'left', cursor: 'pointer',
-                  background: active ? T.primarySoft : T.panel,
-                  border: `1.5px solid ${active ? T.primary : T.border}`,
-                  borderRadius: 10, padding: '11px 13px',
-                }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: active ? T.primary : T.text }}>{opt.t}</div>
-                  <div style={{ fontSize: 12, color: T.textTer, marginTop: 2, wordBreak: 'break-word' }}>{opt.d}</div>
-                </button>
-              );
-            })}
-          </div>
-          {policyMsg && <div style={{ fontSize: 12, color: policyMsg === 'Guardado' ? '#1E7F4F' : T.danger, marginTop: 10 }}>{policyMsg}</div>}
-          <p style={{ fontSize: 11.5, color: T.textTer, marginTop: 12 }}>
-            El correo sale siempre con el nombre del salón. Si el profesional no tiene correo, se usa el del salón.
-          </p>
-        </div>
+        <Section title="Respuestas">
+          <Ajuste
+            id="presupuesto_reply_to"
+            full
+            efecto={replyTo === 'salon'
+              ? (salonEmail ? `Llegan a ${salonEmail}.` : 'Pon el correo en Datos del salón para que puedan llegar.')
+              : 'Llegan a quien hizo el presupuesto. Si no tiene correo, al del salón.'}
+          >
+            <Segmented
+              value={replyTo}
+              onChange={(v: 'profesional' | 'salon') => { cambiarReplyTo(v).catch((e) => setPolicyMsg(mensajeDeError(e))); }}
+              options={[
+                { value: 'profesional', label: 'Al profesional' },
+                { value: 'salon', label: 'Al correo del salón' },
+              ]}
+            />
+          </Ajuste>
+          {policyMsg && policyMsg !== 'Guardado' ? <Mensaje tono="error">{policyMsg}</Mensaje> : null}
+        </Section>
       )}
-      <h2 style={{ fontSize: 18, fontWeight: 700, color: T.text, margin: '0 0 4px' }}>Conceptos de presupuesto</h2>
-      <p style={{ fontSize: 13.5, color: T.textSec, margin: '0 0 18px' }}>
-        Importes que reutilizas en los presupuestos (p. ej. “Tratamiento de pelo · 20 €”). Se guardan solos
-        cuando creas uno nuevo en un presupuesto; aquí puedes ajustarlos o quitarlos.
-      </p>
 
-      {/* Añadir */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
-        <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Nombre del concepto" style={{ ...input, flex: 1, minWidth: 180 }} />
-        <input value={precio} onChange={e => setPrecio(e.target.value)} placeholder="Precio €" inputMode="decimal" style={{ ...input, width: 110, textAlign: 'right' }} />
-        <button onClick={anadir} style={{ padding: '9px 18px', background: T.primary, color: '#fff', border: 'none', borderRadius: 9, fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}>Añadir</button>
-      </div>
-      {error && <div style={{ fontSize: 12.5, color: T.danger, marginBottom: 12 }}>{error}</div>}
-
-      {/* Lista */}
-      {loading ? (
-        <div style={{ color: T.textSec, fontSize: 13 }}>Cargando…</div>
-      ) : conceptos.length === 0 ? (
-        <div style={{ padding: '28px 18px', textAlign: 'center', background: T.card, border: `1px solid ${T.border}`, borderRadius: 12, color: T.textTer, fontSize: 13.5 }}>
-          Aún no hay conceptos guardados. Crea un presupuesto y marca “Guardar este concepto” para que aparezcan aquí.
+      <Section
+        title="Conceptos guardados"
+        desc="Importes que reutilizas, como «Tratamiento de pelo, 20 €». Se guardan solos al crearlos en un presupuesto."
+      >
+        <div data-ajuste="presupuesto_conceptos" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0' }}>
+          <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+            <STextInput value={nombre} onChange={setNombre} placeholder="Nombre del concepto" />
+          </div>
+          <STextInput value={precio} onChange={setPrecio} placeholder="Precio €" width={110} />
+          <Btn variant="primary" onClick={() => { anadir().catch((e) => setError(mensajeDeError(e))); }}>Añadir</Btn>
         </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {conceptos.map(c => (
-            <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: T.card, border: `1px solid ${T.border}`, borderRadius: 10 }}>
-              <span style={{ flex: 1, fontSize: 14, color: T.text }}>{c.nombre}</span>
+        {error ? <Mensaje tono="error">{error}</Mensaje> : null}
+
+        {loading ? (
+          <Mensaje>Cargando…</Mensaje>
+        ) : conceptos.length === 0 ? (
+          <Mensaje>Aún no hay conceptos. Al crear un presupuesto, marca «Guardar este concepto».</Mensaje>
+        ) : conceptos.map((c) => (
+          <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, borderBottom: '1px solid var(--m-linea)' }}>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 15, overflowWrap: 'anywhere' }}>{c.nombre}</span>
+            <div className="sa-caja sa-campo" style={{ width: 92 }}>
               <input
                 value={precios[c.id] ?? ''}
-                onChange={e => setPrecios(prev => ({ ...prev, [c.id]: e.target.value }))}
-                onBlur={() => guardarPrecio(c)}
+                aria-label={`Precio de ${c.nombre}`}
                 inputMode="decimal"
-                style={{ ...input, width: 92, textAlign: 'right' }}
+                style={{ textAlign: 'right' }}
+                onChange={(e) => setPrecios((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                onBlur={() => { guardarPrecio(c).catch((e) => setError(mensajeDeError(e))); }}
               />
-              <span style={{ fontSize: 12.5, color: T.textTer, width: 18 }}>€</span>
-              <button onClick={() => eliminar(c)} title="Eliminar" style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 8, padding: '7px 9px', cursor: 'pointer', color: T.danger, fontSize: 13 }}>✕</button>
             </div>
-          ))}
-        </div>
-      )}
-      <p style={{ fontSize: 12, color: T.textTer, marginTop: 14 }}>Total guardados: {conceptos.length} · El precio se guarda al salir del campo.</p>
-    </div>
+            <span style={{ fontSize: 15, color: 'var(--m-tinta-2)' }}>€</span>
+            <IconBtn icon="trash" tone="danger" size={36} title={`Quitar ${c.nombre}`} onClick={() => { eliminar(c).catch((e) => setError(mensajeDeError(e))); }} />
+          </div>
+        ))}
+      </Section>
+    </>
   );
 }

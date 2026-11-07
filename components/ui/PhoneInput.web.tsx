@@ -73,22 +73,27 @@ export function PhoneInput({ value, onChange, defaultCountry = 'ES', placeholder
   }, [search]);
 
   const cur = COUNTRIES.find(c => c.iso === country);
-  const H = compact ? 36 : 46;
-  const R = compact ? 9 : 12;
-  const FS = compact ? 13 : 15;
+  const H = compact ? 40 : 46;
+  const R = 12;
+  const FS = 15;
+  // `compact` es la variante de las filas de Ajustes: misma piel que sus campos.
+  const piel = compact
+    ? { border: 'none', background: 'var(--m-superficie)' }
+    : { border: '1px solid rgba(28,24,20,0.14)', background: '#FFFFFF' };
 
   return (
     <div ref={rootRef} style={{ position: 'relative', display: 'flex', gap: 8 }}>
       <button type="button" className="m-control" disabled={disabled} onClick={() => setOpen(o => !o)}
         style={{ display: 'flex', alignItems: 'center', gap: 6, padding: compact ? '0 10px' : '0 12px', height: H, borderRadius: R,
-          border: '1px solid rgba(28,24,20,0.14)', background: '#FFFFFF', cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap' }}>
+          ...piel, cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap' }}>
         <span style={{ fontSize: 14, color: '#1D1D1F' }}>+{cur?.code}</span>
         <span style={{ fontSize: 11, opacity: 0.6 }}>▾</span>
       </button>
       <input value={national} disabled={disabled} autoFocus={autoFocus} inputMode="tel" placeholder={placeholder}
+        className={compact ? 'sa-fondo' : undefined}
         onChange={e => onNationalChange(e.target.value)}
         style={{ flex: 1, minWidth: 0, height: H, padding: compact ? '0 12px' : '0 14px', borderRadius: R,
-          border: '1px solid rgba(28,24,20,0.14)', background: '#FFFFFF', fontSize: FS, color: '#1D1D1F', boxSizing: 'border-box' }} />
+          ...piel, fontSize: FS, color: '#1D1D1F', boxSizing: 'border-box' }} />
       {open && (
         <div style={{ position: 'absolute', top: H + 6, left: 0, zIndex: 50, width: 320, maxHeight: 320, overflow: 'auto',
           background: '#FFFFFF', border: '1px solid rgba(28,24,20,0.14)', borderRadius: 14, boxShadow: '0 12px 32px rgba(28,24,20,0.18)' }}>

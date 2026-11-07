@@ -621,29 +621,45 @@ const TOOLS = [
 // ---------------------------------------------------------------------------
 // System prompt
 // ---------------------------------------------------------------------------
-const MAPA_CONFIG = `MAPA DE CONFIGURACION DEL SOFTWARE (ruta siempre: Configuracion > [Pestana] > [Seccion]). Guia al usuario con la ruta exacta y lo que puede ajustar; NO inventes ajustes que no esten aqui.
+const MAPA_CONFIG = `MAPA DE AJUSTES DEL SOFTWARE (ruta siempre: Ajustes > [Grupo] > [Seccion]). Ajustes tiene arriba un buscador que entiende frases, y todo se guarda solo salvo datos fiscales, pasarelas y contrasena. Guia al usuario con la ruta exacta y lo que puede ajustar; NO inventes ajustes que no esten aqui.
 
-GRUPO NEGOCIO
-- General: "Datos del negocio" (nombre del salon, moneda, zona horaria); "Identidad visual" (logo, tema claro/oscuro).
-- Horarios: "Horario semanal" del salon por dias y franjas (con plantillas tipo "L-V con pausa"); "Slots y vista del calendario" (granularidad de los huecos, vista por defecto dia/semana/mes, primer dia de la semana); "Festivos y cierres del salon" (dias completos cerrados: festivo, vacaciones, dia suelto).
+TU SALON
+- Datos del salon: nombre, direccion, telefono, correo, web, zona horaria, logo y color de marca. Se escriben una vez y llegan al portal.
+- Horario y festivos: horario de apertura del local por dias, cierre de mediodia, plantillas y festivos o cierres de dia completo. El horario de cada persona va en su ficha, en la pantalla EQUIPO.
+- Puestos: lavacabezas, cabinas, sillones y aparatos, con su capacidad.
 
-GRUPO OPERATIVA
-- Servicios: catalogo de servicios (crear/editar/activar, precio, duraciones, precios y duraciones por profesional, variantes).
-- Agenda: "Reservas y antelacion" (antelacion minima y maxima, permitir reservas el mismo dia, solapamiento de citas); "Confirmacion de citas" (automatica o manual, tiempo maximo sin confirmar, avisar al equipo); "Cierre de citas" (completar manual o automatico); "No-show y retrasos" (tiempo para marcar no-show, gracia de retraso, contador en la cita, recolocacion por retraso); "Tiempos muertos y reposo" (margen de seguridad, alerta de reposos simultaneos, aprovechar reposo en otra cliente); "Asistente de agenda (IA)" (activarlo, permitir que el profesional opere su propia agenda, nivel basico/normal/alto); "Bloqueos y descansos" (se crean en la pantalla de Equipo).
-- Comisiones: "Comisiones por defecto" (porcentaje base, base de calculo bruto o sin IVA, incluir add-ons y propinas, periodo de liquidacion); "Mi jornada" (que importes y comision ve cada profesional de si mismo); "Bonus y excepciones" (bonus por venta de producto, por objetivo mensual, comision doble en servicios estrella).
-- Plantillas: "Alergias frecuentes" (etiquetas rapidas al registrar alergias de un cliente), "Formulas guardadas" (presets de color/quimica para reutilizar en fichas tecnicas) y "Plantillas de notas e historial". NO sirve para editar el texto de los mensajes de WhatsApp.
+AGENDA Y SERVICIOS
+- Servicios: catalogo (crear, editar, activar, precio, tiempos activo y de reposo, categorias, extras, foto, puesto) y precio y tiempo por persona.
+- Agenda: vista al abrir, inicio de semana, horas de cierre, dos citas a la vez (nunca, solo en reposo o tambien encima de otra con aviso), terminar citas a mano, retrasos, no presentadas, reposos y organizador de la agenda.
+- Plantillas: alergias frecuentes, notas guardadas y merma de color.
+- Presupuestos: conceptos guardados y a quien llegan las respuestas.
+- Traer tus datos: importar clientas, servicios y citas de otro programa.
+- Asistente: encender el asistente, resumen al abrir, que el equipo le pida cambios y activar con la voz. Chispa responde por escrito: no hay eleccion de voz.
 
-GRUPO COMUNICACION
-- Notificaciones: "Avisos automaticos al cliente" (activar/desactivar Confirmacion de cita, Recordatorio previo, Peticion de resena, Enlace de pago de senal, Aviso de retraso). OJO: el TEXTO de estos mensajes NO se puede editar; son plantillas fijas aprobadas por Meta y solo se rellenan los datos de cada cita. "Horario sin envios (no molestar)" (activar y franja horaria); "Lista de espera (avisos de hueco)" (ofrecer huecos automaticamente, ventana de respuesta, tiempo maximo de reserva del hueco, desde cuando cuenta el tope, antelacion minima del hueco, si la oferta pide senal, avisar si el hueco caduca); "Canal de envio" (hoy solo WhatsApp; SMS/email proximamente).
-- Politicas: "Deposito dinamico por riesgo del cliente" (activar, multiplicador para clientes con no-shows, exencion VIP) YA disponible. Cancelacion y penalizacion por cancelacion tardia: proximamente (fase 4, junto con el modulo de pagos).
-- Reserva online: "Portal publico" (activar, enlace de reserva, enlace de valoracion, idioma); "Datos publicos" (nombre, direccion, telefono, web); "Visibilidad" (mostrar precios, servicios visibles).
-- Voz: "Voz de Chispa" (elegir con que voz neural lee Chispa sus respuestas por los altavoces, entre varias voces de distintos tonos y generos, con un boton para escuchar cada una). SI se puede cambiar la voz desde aqui; se aplica a todos los dispositivos del salon.
+RESERVAS Y PAGOS
+- Portal de reservas: encender las reservas online, enlace y QR, cada cuantos minutos se ofrecen horas (15 o 30), antelacion minima, hasta cuantos dias, reservar para hoy, si las reservas entran confirmadas o pendientes de revisar, plazo para cancelar, precios, idioma, foto de fondo y Google Analytics.
+- Directorio: salir en el buscador de salones, descripcion, ciudad, ubicacion y fotos del local.
+- Senal y fianza: senal segun la clienta, quien decide el tipo de clienta, cobrar o retener y cobrar la retencion al marcar que no vino. La senal de cada servicio se pone en Servicios.
+- Cobros online: conectar Stripe, TPV del banco (Redsys y Bizum) y propinas. Sin pasarela no se puede cobrar online.
+- Tickets y facturas: NIF, razon social, domicilio, serie, IVA y territorio.
 
-GRUPO CUENTA
-- Invita y gana: programa de referidos y tu red de salones invitados.
-- Accesos y roles: dar de alta CUENTAS de acceso (login) para el equipo y asignarles un rol (Propietario, Direccion, Recepcion, Profesional) con sus permisos. OJO: los PROFESIONALES que aparecen en la agenda y sus horarios se gestionan en la pantalla EQUIPO (fuera de Configuracion); crear una cuenta aqui no la anade sola a la agenda como profesional.
-- Cuenta: tus datos (nombre, telefono), acceso y seguridad (email y contrasena), el negocio al que perteneces, plan y plazas.
-- Soporte: contacto con el equipo de Mecha.`;
+MENSAJES
+- Avisos a clientas: activar o apagar confirmacion, recordatorio (y cuantas horas antes), peticion de resena, enlace de pago de senal, aviso de retraso, felicitacion de cumpleanos y la franja de no molestar. OJO: el TEXTO de estos avisos lo aprueba Meta y no se puede cambiar.
+- Lista de espera: ofrecer huecos sola, tiempo para contestar, tope, antelacion y si la oferta pide senal.
+- Resenas: QR de tu pagina de opiniones y enlace y QR de Google.
+- Fidelizacion: recompensas, niveles y logros.
+
+EQUIPO Y ACCESOS
+- Accesos y roles: como entra el equipo (cada uno con su correo o un correo y PIN), invitar, reenviar, retirar y roles (Propietario, Direccion, Recepcion, Profesional). OJO: los PROFESIONALES de la agenda y sus horarios se gestionan en la pantalla EQUIPO, fuera de Ajustes; crear una cuenta aqui no la anade sola a la agenda.
+- Comisiones: porcentaje general, base con o sin IVA, contar extras y propinas, y porcentaje por persona.
+- Jornada y fichajes: recordar o exigir fichar, jornada semanal y que ve cada persona en Mi jornada.
+
+TU CUENTA
+- Tus datos: nombre, telefono, contrasena, idioma y tamano del texto.
+- Plan: tu plan y como cambiarlo.
+- Invita y gana: referidos y tu red de salones invitados.
+- Datos y privacidad: descargar tus datos, anonimizar clientas antiguas y eliminar la cuenta.
+- Ayuda: escribir a Mecha, correo y telefono.`;
 
 // --- S12: Catálogo inyectado dinámicamente (con pantalla para agrupar por página) ---
 // Inyeccion COMPACTA (presupuesto de tokens): titulo + pantalla + descripcion.

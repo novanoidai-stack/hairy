@@ -54,7 +54,7 @@ export const CHISPA_ORGANIZAR_FLAG = '__mechaOrganizarDisponible';
 // dispara useChispaWakeWord.web.ts al detectar la frase (con el comando restante
 // en detail.comando si venia en la misma frase); BuscaPide.web.tsx lo escucha
 // para abrirse y empezar a escuchar. CHISPA_WAKEWORD_TOGGLE_EVENT sincroniza el
-// toggle de Configuracion > Voz (TabVoz.web.tsx) con la instancia real del hook
+// toggle de Ajustes > Asistente (secciones/Asistente.web.tsx) con la instancia real del hook
 // (montada en BuscaPide), que vive en otro punto del arbol y no comparte
 // estado de React: sin este evento, activar/desactivar en Configuracion no
 // tendria efecto hasta recargar la pagina.

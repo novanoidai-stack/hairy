@@ -2,11 +2,6 @@
   "app/(tabs)/clientes.tsx": {
     "fuego-y-olvido": 1
   },
-  "app/(tabs)/configuracion.web.tsx": {
-    "fuego-y-olvido": 2,
-    "handler-async-sin-catch": 1,
-    "supabase-sin-comprobar": 7
-  },
   "app/(tabs)/equipo.tsx": {
     "supabase-sin-comprobar": 1
   },
@@ -35,12 +30,6 @@
   "components/agenda/OrganizarAgendaPanel.web.tsx": {
     "fuego-y-olvido": 6,
     "handler-async-sin-catch": 1
-  },
-  "components/config/ModalImportarTarifasIA.tsx": {
-    "fuego-y-olvido": 1
-  },
-  "components/config/TabPresupuestoConceptos.tsx": {
-    "supabase-sin-comprobar": 2
   },
   "components/config/TabRecompensas.web.tsx": {
     "supabase-sin-comprobar": 1

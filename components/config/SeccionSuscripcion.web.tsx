@@ -53,10 +53,10 @@ function resumenDe(plan: Plan): string {
 }
 
 const RESUMEN_IA: Record<IaNivel, string> = {
-  ninguna: 'Sin asistente de IA. Puedes activarlo cuando quieras.',
-  whatsapp: 'Chispa atiende el WhatsApp del salon 24/7, reserva y cobra la señal sola.',
-  voz: 'La IA contesta el telefono del salon y da cita hablando.',
-  completa: 'WhatsApp y telefono, los dos. Mas barato que contratarlos por separado.',
+  ninguna: 'Sin recepcionista. Puedes añadirla cuando quieras.',
+  whatsapp: 'Atiende el WhatsApp del salón a todas horas, reserva y cobra la señal.',
+  voz: 'Contesta el teléfono del salón y da cita hablando.',
+  completa: 'WhatsApp y teléfono, los dos. Más barato que por separado.',
 };
 
 const ESTADO_BADGE: Record<string, { tone: 'neutral' | 'primary' | 'success' | 'warning' | 'danger'; texto: string }> = {
@@ -170,7 +170,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
     setPidiendoIa(false);
     setAvisoIa(err
       ? 'No se pudo enviar la solicitud. Intentalo de nuevo.'
-      : 'Recibido. Te contactamos para activar los Recepcionistas IA.');
+      : 'Recibido. Te contactamos para activarlas.');
   }, [userId]);
 
   const contratar = useCallback(async () => {
@@ -195,7 +195,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
     const url = (data as { url?: string } | null)?.url;
     if (err || !url) {
       setYendoA(null);
-      setError('No se pudo abrir la gestion de la suscripcion. Escribe a soporte.');
+      setError('No se ha podido abrir la gestión de la suscripción. Escríbenos desde Ayuda.');
       return;
     }
     window.location.href = url;
@@ -209,7 +209,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
     });
     if (err) {
       setYendoA(null);
-      setError('No se pudo cambiar el asistente de IA. Vuelve a intentarlo o escribe a soporte.');
+      setError('No se ha podido cambiar. Vuelve a intentarlo o escríbenos desde Ayuda.');
       return;
     }
     // Igual que tras el checkout: quien escribe ia_nivel es el webhook, asi que se
@@ -225,17 +225,17 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
       setIaNueva(null);
       // Si Stripe acepto el cambio pero su aviso no ha llegado a tiempo, la
       // seleccion vuelve al valor viejo y pareceria que no ha pasado nada.
-      if (!listo) setError('El cambio esta hecho en Stripe, pero aun no nos ha llegado la confirmacion. Recarga la pagina en un minuto.');
+      if (!listo) setError('El cambio está hecho en Stripe, pero aún no nos ha llegado la confirmación. Recarga la página en un minuto.');
     }, 2000);
   }, [demo, esOwner, leer]);
 
   const descripcion = useMemo(() => {
-    if (!esOwner) return 'El plan del salon lo contrata y gestiona el propietario.';
-    return 'Tu plan de Mecha, la facturacion y la baja. Sin permanencia: puedes cancelar cuando quieras y el plan sigue activo hasta el final del periodo pagado.';
+    if (!esOwner) return 'El plan del salón lo contrata y lo gestiona el propietario.';
+    return 'Tu plan de Mecha, la facturación y la baja. Sin permanencia: puedes cancelar cuando quieras y el plan sigue activo hasta el final del periodo pagado.';
   }, [esOwner]);
 
   const opcionesIa = [
-    { value: 'ninguna', label: 'Sin IA' },
+    { value: 'ninguna', label: 'Sin recepcionista' },
     ...IA_CONTRATABLES.map((n) => ({
       value: n,
       label: `${n === 'whatsapp' ? 'WhatsApp' : n === 'voz' ? 'Voz' : 'Las dos'} · ${IA_PRECIO_EUR[n]} €`,
@@ -243,33 +243,24 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
   ];
 
   return (
-    <Section title="Tu plan de Mecha" desc={descripcion}>
+    <Section title="Tu plan" desc={descripcion}>
       {vuelta === 'ok' && (
-        <div style={{
-          fontSize: 12.5, color: T.success, background: 'rgba(16,185,129,0.10)',
-          border: '1px solid rgba(16,185,129,0.28)', borderRadius: 9, padding: '9px 12px', marginBottom: 10,
-        }}>
-          Tarjeta guardada. En cuanto Stripe nos lo confirme veras el plan activo aqui mismo.
-        </div>
+        <p style={{ margin: '8px 0', fontSize: 15, color: '#1e7f4f' }}>
+          Tarjeta guardada. En cuanto Stripe lo confirme verás el plan activo aquí.
+        </p>
       )}
       {vuelta === 'cancelado' && (
-        <div style={{
-          fontSize: 12.5, color: T.textTertiary, background: T.bg,
-          border: `1px solid ${T.border}`, borderRadius: 9, padding: '9px 12px', marginBottom: 10,
-        }}>
+        <p style={{ margin: '8px 0', fontSize: 15, color: 'var(--m-tinta-2)' }}>
           No se ha completado el alta y no se te ha cobrado nada.
-        </div>
+        </p>
       )}
       {demo && (
-        <div style={{
-          fontSize: 12.5, color: T.textTertiary, background: T.bg,
-          border: `1px solid ${T.border}`, borderRadius: 9, padding: '9px 12px', marginBottom: 10,
-        }}>
-          Estas en la demo compartida: aqui no se contrata nada.
-        </div>
+        <p style={{ margin: '8px 0', fontSize: 15, color: 'var(--m-tinta-2)' }}>
+          Estás en la demo compartida: aquí no se contrata nada.
+        </p>
       )}
 
-      <FieldRow label="Estado" hint="Como esta hoy la suscripcion de tu salon.">
+      <FieldRow label="Estado" hint="Cómo está hoy la suscripción de tu salón.">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {cargando
             ? <span style={{ fontSize: 12.5, color: T.textTertiary }}>Cargando...</span>
@@ -286,7 +277,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${isMobile ? 140 : 170}px, 1fr))`, gap: 12 }}>
             <StatBox
               label="Te quedan"
-              value={`${diasPrueba} ${diasPrueba === 1 ? 'dia' : 'dias'}`}
+              value={`${diasPrueba} ${diasPrueba === 1 ? 'día' : 'días'}`}
               sub={`La prueba termina el ${fecha(estado?.trial_ends_at ?? null)}`}
               accent={diasPrueba <= 7 ? T.danger : undefined}
             />
@@ -298,27 +289,24 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
         // Durante la prueba con tarjeta ya puesta no es una renovacion: es el primer
         // cobro de todos, y decir "renovacion" haria pensar que ya se ha pagado algo.
         <FieldRow
-          label={enPrueba ? 'Primer cobro' : 'Proxima renovacion'}
+          label={enPrueba ? 'Primer cobro' : 'Próxima renovación'}
           hint={enPrueba
-            ? 'Al acabar la prueba. Hasta ese dia no se te cobra nada.'
-            : 'Se cobra automaticamente en esa fecha.'}
+            ? 'Al acabar la prueba. Hasta ese día no se te cobra nada.'
+            : 'Se cobra solo en esa fecha.'}
         >
-          <span style={{ fontSize: 13, color: T.text, fontWeight: 600 }}>{fecha(estado?.periodo_fin ?? null)}</span>
+          <span style={{ fontSize: 15, color: T.textSec }}>{fecha(estado?.periodo_fin ?? null)}</span>
         </FieldRow>
       )}
 
       {(est === 'pago_pendiente' || est === 'impagada') && (
-        <div style={{
-          fontSize: 12.5, color: T.danger, background: 'rgba(239,68,68,0.08)',
-          border: '1px solid rgba(239,68,68,0.24)', borderRadius: 9, padding: '9px 12px', margin: '8px 0',
-        }}>
-          Hay un recibo sin cobrar. Revisa la tarjeta desde Gestionar suscripcion antes de que
+        <div role="alert" style={{ margin: '8px 0', fontSize: 15, lineHeight: 1.45, color: T.danger }}>
+          Hay un recibo sin cobrar. Revisa la tarjeta desde Gestionar suscripción antes de que
           {est === 'impagada' ? ' recuperemos el acceso al plan.' : ' venza el periodo pagado.'}
         </div>
       )}
 
       {error ? (
-        <div style={{ fontSize: 12, color: T.danger, fontWeight: 600, margin: '6px 0' }}>{error}</div>
+        <div role="alert" style={{ fontSize: 13, color: T.danger, margin: '6px 0' }}>{error}</div>
       ) : null}
 
       {/* Ya paga: el addon se cambia aqui mismo; lo demas (plan, tarjeta, facturas,
@@ -326,8 +314,8 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
       {!cargando && esOwner && tieneSuscripcionStripe && (
         <>
           <FieldRow
-            label="Recepcionistas (IA)"
-            hint={`${RESUMEN_IA[iaNueva ?? iaActual]} Sin permanencia: quitalo cuando quieras.`}
+            label="Recepcionistas"
+            hint={`${RESUMEN_IA[iaNueva ?? iaActual]} Sin permanencia.`}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <Segmented
@@ -361,7 +349,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
           )}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
             <Btn variant="primary" size="sm" icon="lock" onClick={gestionar} disabled={demo || yendoA === 'portal'}>
-              {yendoA === 'portal' ? 'Abriendo...' : 'Gestionar suscripcion'}
+              {yendoA === 'portal' ? 'Abriendo...' : 'Gestionar suscripción'}
             </Btn>
           </div>
         </>
@@ -383,9 +371,9 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
                   onClick={() => setPlanElegido(plan)}
                   disabled={demo || yendoA !== null}
                   style={{
-                    border: `1px solid ${activo ? T.primary : T.border}`,
-                    boxShadow: activo ? `0 0 0 1px ${T.primary}` : 'none',
-                    borderRadius: 12, padding: 14, background: T.bg, textAlign: 'left',
+                    border: 0,
+                    boxShadow: `inset 0 0 0 ${activo ? 2 : 1}px ${activo ? 'var(--m-acento)' : 'var(--m-linea)'}`,
+                    borderRadius: 18, padding: 16, background: 'var(--m-fondo)', textAlign: 'left',
                     display: 'flex', flexDirection: 'column', gap: 8,
                     cursor: demo ? 'default' : 'pointer', font: 'inherit',
                   }}
@@ -393,14 +381,14 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
                   {/* Todo el contenido va en <span>: un <div> o un <p> dentro de
                       un <button> es anidamiento invalido. */}
                   <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 15, fontWeight: 800, color: T.text }}>{PLAN_LABEL[plan]}</span>
+                    <span style={{ fontSize: 15, fontWeight: 600, color: T.text }}>{PLAN_LABEL[plan]}</span>
                     {activo && <Badge tone="primary">Elegido</Badge>}
                   </span>
                   <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                    <span style={{ fontSize: 26, fontWeight: 800, color: T.text }}>{PLAN_PRECIO_EUR[plan]} €</span>
-                    <span style={{ fontSize: 12, color: T.textTertiary, fontWeight: 600 }}>/mes + IVA</span>
+                    <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.015em', color: T.text }}>{PLAN_PRECIO_EUR[plan]} €</span>
+                    <span style={{ fontSize: 13, color: T.textSec }}>al mes + IVA</span>
                   </span>
-                  <span style={{ display: 'block', fontSize: 12.5, color: T.textSec, lineHeight: 1.5, flex: 1 }}>
+                  <span style={{ display: 'block', fontSize: 13, color: T.textSec, lineHeight: 1.4, flex: 1 }}>
                     {resumenDe(plan)}
                   </span>
                 </button>
@@ -408,7 +396,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
             })}
           </div>
 
-          <FieldRow label="Recepcionistas (IA)" hint={RESUMEN_IA[iaElegida]}>
+          <FieldRow label="Recepcionistas" hint={RESUMEN_IA[iaElegida]} full>
             <Segmented
               value={iaElegida}
               onChange={(v: IaNivel) => setIaElegida(v)}
@@ -419,12 +407,11 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
 
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            gap: 12, flexWrap: 'wrap', marginTop: 12, padding: '10px 12px',
-            background: T.bg, border: `1px solid ${T.border}`, borderRadius: 10,
+            gap: 12, flexWrap: 'wrap', marginTop: 12,
           }}>
             <div>
-              <div style={{ fontSize: 18, fontWeight: 800, color: T.text }}>{totalElegido} €<span style={{ fontSize: 12, color: T.textTertiary, fontWeight: 600 }}> /mes + IVA</span></div>
-              <div style={{ fontSize: 11.5, color: T.textTertiary }}>
+              <div style={{ fontSize: 21, fontWeight: 600, letterSpacing: '-.015em', color: T.text }}>{totalElegido} €<span style={{ fontSize: 12, color: T.textTertiary, fontWeight: 600 }}> /mes + IVA</span></div>
+              <div style={{ fontSize: 13, color: T.textSec }}>
                 {PLAN_LABEL[planElegido]}{iaElegida !== 'ninguna' ? ` + ${IA_NIVEL_LABEL[iaElegida]}` : ''}
               </div>
             </div>
@@ -439,20 +426,20 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
             </Btn>
           </div>
 
-          <p style={{ fontSize: 11.5, color: T.textTertiary, margin: '10px 0 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: T.textSec, margin: '12px 0 0', lineHeight: 1.4 }}>
             {enPrueba
-              ? `Deja la tarjeta ahora y no se te cobrara nada hasta el ${fecha(estado?.trial_ends_at ?? null)}: no pierdes ni un dia de prueba. `
+              ? `Deja la tarjeta ahora y no se te cobrará nada hasta el ${fecha(estado?.trial_ends_at ?? null)}: no pierdes ni un día de prueba. `
               : ''}
-            Profesionales ilimitados, 0% de comision por cita y sin permanencia. El pago lo procesa
-            Stripe: Mecha no guarda ningun dato de tu tarjeta.
+            Profesionales ilimitados, 0 % de comisión por cita y sin permanencia. El pago lo procesa
+            Stripe: Mecha no guarda ningún dato de tu tarjeta.
           </p>
         </>
       )}
 
       {!demo && !tieneSuscripcionStripe && iaActual === 'ninguna' && (
         <FieldRow
-          label="¿Necesitas los Recepcionistas IA?"
-          hint="Contestan WhatsApp y el telefono del salon y dan cita solos. Se activan aparte del plan: escribenos y lo montamos contigo."
+          label="¿Quieres recepcionistas?"
+          hint="Contestan el WhatsApp y el teléfono del salón y dan cita. Se activan aparte del plan: lo montamos contigo."
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <Btn
@@ -461,10 +448,10 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
               onClick={solicitarIa}
               disabled={pidiendoIa || avisoIa !== null}
             >
-              {pidiendoIa ? 'Enviando...' : 'Quiero los Recepcionistas IA'}
+              {pidiendoIa ? 'Enviando…' : 'Las quiero'}
             </Btn>
             {avisoIa && (
-              <span style={{ fontSize: 12.5, color: T.textSec }}>{avisoIa}</span>
+              <span style={{ fontSize: 13, color: T.textSec }}>{avisoIa}</span>
             )}
           </div>
         </FieldRow>
