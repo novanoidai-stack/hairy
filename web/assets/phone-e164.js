@@ -37,22 +37,8 @@
     return { iso: iso, code: CODES[iso], name: nameOf(iso) };
   }).sort(function (a, b) { return a.name.localeCompare(b.name, 'es'); });
 
-  var styled = false;
-  function injectStyle() {
-    if (styled) return; styled = true;
-    var s = document.createElement('style');
-    s.textContent =
-      '.cc-wrap{display:flex;flex:1 1 auto;align-items:center;gap:6px;min-width:0;}' +
-      '.cc-wrap>input{flex:1 1 auto;min-width:0;}' +
-      '.cc-select{flex:0 0 auto;width:66px;box-sizing:border-box;border:1px solid rgba(255,255,255,.15);border-radius:8px;' +
-      'background:#1c1613;color:#f8fafc;font:inherit;font-size:.88em;padding:6px 2px;cursor:pointer;outline:none;}' +
-      '.cc-select option{background:#1c1613;color:#f8fafc;}';
-    document.head.appendChild(s);
-  }
-
   function mount(input, defIso) {
     if (!input || input._cc) return input && input._cc;
-    injectStyle();
     defIso = defIso || 'ES';
     var sel = document.createElement('select');
     sel.className = 'cc-select';
@@ -64,11 +50,19 @@
       if (c.iso === defIso) o.selected = true;
       sel.appendChild(o);
     });
-    var wrap = document.createElement('div');
-    wrap.className = 'cc-wrap';
-    input.parentNode.insertBefore(wrap, input);
-    wrap.appendChild(sel);
-    wrap.appendChild(input);
+    // Dentro de un .campo el prefijo va delante de la entrada sin envolverla: la etiqueta flotante
+    // depende de ser su hermana inmediata. Los estilos viven en web.css (nada de <style> inyectado).
+    var padre = input.parentNode;
+    if (padre.classList && padre.classList.contains('campo')) {
+      padre.classList.add('con-prefijo');
+      padre.insertBefore(sel, input);
+    } else {
+      var wrap = document.createElement('div');
+      wrap.className = 'cc-wrap';
+      padre.insertBefore(wrap, input);
+      wrap.appendChild(sel);
+      wrap.appendChild(input);
+    }
     input.setAttribute('inputmode', 'tel');
     input._cc = sel;
     return sel;

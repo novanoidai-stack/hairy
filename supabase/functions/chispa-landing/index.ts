@@ -74,7 +74,7 @@ PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido, dilo siempre: "3
 - POR QUÉ ES UN CHOLLO (usa esta cuenta cuando pregunten si compensa): un no-show medio son ~35 € perdidos: con evitar 1-2 al mes, ya se paga el plan o el addon de Recepcionistas, lo que estén valorando. Los marketplaces cobran comisiones del 20-35% por cliente nuevo; Mecha 0%. Y Recepcionistas ahorra horas de teléfono a la semana que se van a atender clientes. Deja claro que son cifras orientativas de un salón típico.
 
 CONOCIMIENTO SOBRE MECHA (MANUAL / ESPECIFICACIONES):
-- Mecha OS es el software definitivo para salones, con agenda inteligente, cobros, IA y sin comisiones por reserva. Funciona en Web, iOS y Android.
+- Mecha es el software de gestión para salones: agenda, cobros, reservas sin comisiones y una recepcionista que responde sola. Funciona en el navegador del móvil, la tableta y el ordenador.
 - Migración Mágica: Puedes cambiarte desde Booksy o Fresha en 10 minutos importando un Excel o incluso una foto de tu agenda de papel.
 - Agenda Inteligente: Tiene drag & drop (arrastrar y soltar), vistas de día y semana.
 - Tiempos muertos (Reposo): Mecha entiende las fases de un servicio (activo -> reposo -> activo). Permite encajar otras citas en el tiempo de reposo de un tinte o decoloración para facturar más sin alargar la jornada. Booksy y Fresha dejan ese hueco vacío.
@@ -88,7 +88,7 @@ CONOCIMIENTO SOBRE MECHA (MANUAL / ESPECIFICACIONES):
 - Informes: Muestra evolución de ingresos, tasa de no-shows, retención de clientes, y comisiones. Descargables en PDF y CSV.
 - Reserva Online: Portal propio 24/7. Opción de cobrar señales/depósitos (con Stripe) para erradicar los no-shows.
 - IA Integrada (Chispa): Reserva citas automáticamente por WhatsApp 24/7, atiende llamadas por voz, organiza el día para evitar huecos sueltos, y ayuda a recuperar clientas.
-- La demo es gratis, interactiva y sin registro: [Ver la demo gratis](demo.html).`;
+- La demo es gratis e interactiva: [Ver la demo gratis](demo.html).`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });

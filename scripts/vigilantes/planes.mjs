@@ -89,6 +89,47 @@ export function leerPlanes(texto) {
   };
 }
 
+// Las pistas de texto de cada funcion que solo trae Estudio. Las usa la ficha de
+// #precios y la linea de Esencial del prompt: un solo sitio para las dos.
+const PISTAS = {
+  senales: /se[nñ]al(es)?\b|dep[óo]sito|fianza/i,
+  campanas: /campa[nñ]as?\b/i,
+  lista_espera: /lista de espera/i,
+  inventario: /inventario\b/i,
+  presupuestos: /presupuestos?\b/i,
+  resenas: /rese[nñ]as?\b/i,
+};
+
+// Lo que dice cada ficha VISIBLE de #precios, sin etiquetas. Si la ficha desaparece
+// o cambia de forma, el vigilante falla por ciego en vez de dar verde.
+export function fichaDePlan(html, plan) {
+  const { valor } = capturar(html, new RegExp(`data-plan-ficha="${plan}"([\\s\\S]*?)</article>`), {
+    fichero: LANDING,
+    ancla: `ficha ${plan} de #precios`,
+  });
+  return valor;
+}
+
+const sinEtiquetas = (s) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+// H-1.9 de la auditoria: el JSON-LD de FAQPage traia 16 preguntas que no existian en
+// pantalla, y Google castiga marcar lo que el visitante no puede ver. Devuelve las
+// preguntas del JSON-LD que no estan, palabra por palabra, en un <details> visible.
+export function faqFantasma(html) {
+  const bloques = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+  const faq = bloques.map((b) => JSON.parse(b[1])).find((j) => j['@type'] === 'FAQPage');
+  if (!faq) {
+    throw new AnclaPerdida('La landing ya no tiene el JSON-LD FAQPage.', { fichero: LANDING, ancla: 'FAQPage' });
+  }
+  const visibles = new Map();
+  for (const m of html.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>/gi)) {
+    visibles.set(sinEtiquetas(m[1]), sinEtiquetas(m[2]));
+  }
+  return faq.mainEntity
+    .filter((q) => visibles.get(q.name) !== q.acceptedAnswer.text)
+    .map((q) => q.name);
+}
+
 // --- el vigilante ------------------------------------------------------------
 
 async function ejecutar() {
@@ -215,6 +256,58 @@ async function ejecutar() {
     );
   }
 
+  // 5b. LA FICHA VISIBLE DICE LO QUE EL PLAN TRAE. Esencial no puede enseñar nada que
+  //     solo tenga Estudio, y la ficha de Estudio tiene que nombrar todo lo que añade:
+  //     es justo lo que se paga de mas.
+  const soloEstudioFichas = [...p.estudio].filter((f) => !p.esencial.has(f));
+  const fichaEsencial = sinEtiquetas(fichaDePlan(landing, 'esencial'));
+  const fichaEstudio = sinEtiquetas(fichaDePlan(landing, 'estudio'));
+  for (const f of soloEstudioFichas) {
+    const pista = PISTAS[f];
+    if (!pista) continue;
+    if (pista.test(fichaEsencial)) {
+      hallazgos.push(
+        hallazgo({
+          clave: `planes/ficha-esencial-promete-${f}`,
+          nivel: 'bloqueante',
+          ambito: 'precios',
+          titulo: `La ficha de Esencial enseña "${f}", y es de Estudio`,
+          detalle: `${LANDING} dice en la ficha de Esencial:\n\n  ${fichaEsencial}\n\n${PLANES} solo da "${f}" a Estudio.`,
+          fichero: LANDING,
+        }),
+      );
+    }
+    if (!pista.test(fichaEstudio)) {
+      hallazgos.push(
+        hallazgo({
+          clave: `planes/ficha-estudio-omite-${f}`,
+          nivel: 'bloqueante',
+          ambito: 'precios',
+          titulo: `La ficha de Estudio no nombra "${f}"`,
+          detalle: `Es una de las cosas por las que se pagan los 20 EUR de diferencia. Ficha actual:\n\n  ${fichaEstudio}`,
+          fichero: LANDING,
+        }),
+      );
+    }
+  }
+
+  // 5c. NADA EN LOS DATOS ESTRUCTURADOS QUE NO ESTE EN PANTALLA.
+  for (const pregunta of faqFantasma(landing)) {
+    hallazgos.push(
+      hallazgo({
+        clave: 'planes/faq-fantasma',
+        nivel: 'bloqueante',
+        ambito: 'precios',
+        titulo: `La FAQ del JSON-LD no coincide con la visible: "${pregunta}"`,
+        detalle:
+          'Pregunta y respuesta tienen que estar igual en el FAQPage y en un <details> de #faq. ' +
+          'Marcar lo que no se ve es lo que la auditoria llamo H-1.9, y los precios y referidos ' +
+          'de esa FAQ son invariantes vigilados.',
+        fichero: LANDING,
+      }),
+    );
+  }
+
   // 6. EL PROMPT DE LA IA NO PUEDE VENDER LO QUE EL PLAN NO TRAE.
   //    Es la superficie mas peligrosa de las tres: no la relee nadie, contesta
   //    en primera persona y el prospecto se la cree. Se comprueba lo mismo que
@@ -245,14 +338,6 @@ async function ejecutar() {
   // La linea que describe Esencial en el prompt (la que empieza por "Esencial:").
   const lineaEsencial = chispa.match(/^\s*[·*-]?\s*Esencial:.*$/mi);
   if (lineaEsencial) {
-    const PISTAS = {
-      senales: /se[nñ]al(es)?\b|dep[óo]sito|fianza/i,
-      campanas: /campa[nñ]as?\b/i,
-      lista_espera: /lista de espera/i,
-      inventario: /inventario\b/i,
-      presupuestos: /presupuestos?\b/i,
-      resenas: /rese[nñ]as?\b/i,
-    };
     for (const f of soloEstudio) {
       const pista = PISTAS[f];
       if (!pista || !pista.test(lineaEsencial[0])) continue;

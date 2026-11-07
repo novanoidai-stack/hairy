@@ -18,76 +18,7 @@ import { pageHtml, breadcrumbJsonLd, esc } from './render.mjs';
 
 const OUT_ROOT = join(root, 'web');
 
-const STYLE_2D = `<style>
-  .seo-crumb{font-size:13.5px;color:var(--d-text-ter);margin:0 0 18px;line-height:1.4}
-  .seo-crumb a{color:var(--d-text-sec);text-decoration:none}
-  .seo-crumb a:hover{color:var(--d-fuego-hi);text-decoration:underline}
-  .seo-h1{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:clamp(26px,4.2vw,42px);font-weight:800;letter-spacing:-0.03em;margin:0 0 10px;line-height:1.12}
-  .seo-h1 .em{background:var(--d-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .seo-lead{font-size:17.5px;line-height:1.65;color:var(--d-text-sec);max-width:840px;margin:0 0 24px}
-  
-  .seo-stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 32px;background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-lg);padding:16px 20px}
-  .seo-stat-item{display:flex;flex-direction:column;gap:3px}
-  .seo-stat-label{font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:var(--d-text-ter);font-weight:700}
-  .seo-stat-val{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:18px;font-weight:700;color:var(--d-text)}
-  .seo-stat-val .highlight{color:var(--d-fuego-hi)}
-
-  .seo-h2{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:24px;font-weight:800;margin:40px 0 16px;letter-spacing:-0.02em;color:var(--d-text)}
-  .seo-h3{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:18px;font-weight:700;margin:0 0 8px;color:var(--d-text)}
-
-  .seo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-  .seo-card{background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-lg);padding:20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:all .2s ease}
-  .seo-card:hover{border-color:var(--d-border-hi);box-shadow:0 8px 24px rgba(0,0,0,.06);transform:translateY(-2px)}
-  .seo-card .title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .seo-card h3{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:18.5px;font-weight:700;margin:0;color:var(--d-text)}
-  .seo-card .badge-verif{background:rgba(26,127,55,.1);color:#1a7f37;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:var(--d-r-full);white-space:nowrap}
-  .seo-card .meta{font-size:13.5px;color:var(--d-text-sec);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .seo-card .star{font-weight:700;color:var(--d-text)}
-  .seo-card .addr{font-size:13px;color:var(--d-text-ter)}
-  .seo-card .service-match{background:var(--d-card-hi);border:1px solid var(--d-border);border-radius:var(--d-r-md);padding:10px 12px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
-  .seo-card .service-name{font-weight:600;color:var(--d-text)}
-  .seo-card .service-price{font-weight:700;color:var(--d-fuego-hi)}
-  .seo-btn-reserve{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:var(--d-r-md);background:var(--d-grad);color:#fff;font-weight:700;font-size:14px;text-decoration:none;text-align:center;box-shadow:0 2px 8px rgba(244,80,30,.2)}
-  .seo-btn-reserve:hover{opacity:.95}
-
-  .seo-guide-box{background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-lg);padding:24px;margin-bottom:24px}
-  .seo-guide-box p{margin:0 0 14px;font-size:15px;line-height:1.65;color:var(--d-text-sec)}
-  .seo-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
-  .seo-step-item{background:var(--d-card-hi);border:1px solid var(--d-border);border-radius:var(--d-r-md);padding:16px}
-  .seo-step-num{display:inline-block;background:var(--d-grad);color:#fff;font-size:12px;font-weight:800;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-bottom:8px}
-  .seo-step-title{font-size:15px;font-weight:700;margin:0 0 4px;color:var(--d-text)}
-  .seo-step-desc{font-size:13.5px;color:var(--d-text-sec);line-height:1.5;margin:0}
-
-  .seo-table-wrap{overflow-x:auto;margin:16px 0 28px}
-  .seo-table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-lg);overflow:hidden}
-  .seo-table th,.seo-table td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--d-border)}
-  .seo-table thead th{background:var(--d-card-hi);font-family:'Bricolage Grotesque','Inter',sans-serif;font-weight:700}
-  .seo-table tbody tr:last-child td{border-bottom:0}
-  .seo-table .col-price{font-weight:700;color:var(--d-fuego-hi)}
-
-  .seo-faq{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-  .seo-faq details{background:var(--d-card);border:1px solid var(--d-border);border-radius:var(--d-r-md);padding:4px 18px}
-  .seo-faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;font-size:15.5px;color:var(--d-text)}
-  .seo-faq summary::-webkit-details-marker{display:none}
-  .seo-faq summary::after{content:'+';float:right;color:var(--d-fuego-hi);font-size:18px;font-weight:700}
-  .seo-faq details[open] summary::after{content:'\\2212'}
-  .seo-faq p{margin:0 0 14px;font-size:14.5px;line-height:1.6;color:var(--d-text-sec)}
-
-  .seo-crosslinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .seo-crosslink{background:var(--d-card-hi);border:1px solid var(--d-border);padding:7px 14px;border-radius:var(--d-r-full);font-size:13.5px;color:var(--d-text);text-decoration:none;transition:all .15s}
-  .seo-crosslink:hover{border-color:var(--d-fuego-hi);color:var(--d-fuego-hi)}
-
-  .seo-cta{margin-top:40px;background:var(--d-grad);border-radius:var(--d-r-lg);padding:28px 32px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-  .seo-cta h2{font-family:'Bricolage Grotesque','Inter',sans-serif;font-size:22px;margin:0;color:#fff}
-  .seo-cta p{margin:6px 0 0;font-size:14.5px;opacity:.95;color:#fff}
-  .seo-cta a{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:var(--d-r-md);background:#fff;color:#b8360a;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-  .seo-cta a:hover{background:#fff8f5}
-
-  @media(max-width:680px){
-    .seo-stats-bar{grid-template-columns:1fr 1fr}
-    .seo-cta{flex-direction:column;align-items:flex-start}
-  }
-</style>`;
+const STYLE_2D = `<link rel="stylesheet" href="/assets/seo-servicio.css" />`;
 
 /** Construye el bloque JSON-LD enriquecido con HairSalon/BeautySalon, OfferCatalog, ReserveAction, etc. */
 function buildServiceCityJsonLd(ciudadObj, servicio, path, faqs, salonesServicio) {
@@ -250,7 +181,7 @@ function buildBodyContent(ciudadObj, servicio, path, faqs, salones) {
   </div>
   <div class="seo-stat-item">
     <span class="seo-stat-label">Duración Media</span>
-    <span class="seo-stat-val">${servicio.duracionMinutos} min <span style="font-size:13px;color:var(--d-text-ter)">(${servicio.rangoDuracion})</span></span>
+    <span class="seo-stat-val">${servicio.duracionMinutos} min <span class="seo-nota-duracion">(${servicio.rangoDuracion})</span></span>
   </div>
   ${valoracion ? `<div class="seo-stat-item">
     <span class="seo-stat-label">Valoración Media</span>
@@ -265,7 +196,7 @@ ${renderSalonesSection(ciudadObj, servicio, salones)}
   <h3 class="seo-h3">${esc(servicio.subtitulo)}</h3>
   <p>${esc(servicio.descripcion)}</p>
   
-  <h3 class="seo-h3" style="margin-top:20px">Pasos del tratamiento en el salón:</h3>
+  <h3 class="seo-h3 seo-h3-aire">Pasos del tratamiento en el salón:</h3>
   <div class="seo-steps">
 ${servicio.pasos.map((p, idx) => `    <div class="seo-step-item">
       <span class="seo-step-num">${idx + 1}</span>
@@ -274,13 +205,13 @@ ${servicio.pasos.map((p, idx) => `    <div class="seo-step-item">
     </div>`).join('\n')}
   </div>
 
-  <h3 class="seo-h3" style="margin-top:24px">Beneficios clave:</h3>
-  <ul style="margin:0 0 16px 20px;padding:0;color:var(--d-text-sec);font-size:14.5px;line-height:1.7">
+  <h3 class="seo-h3 seo-h3-aire">Beneficios clave:</h3>
+  <ul class="seo-lista">
 ${servicio.beneficios.map(b => `    <li>${esc(b)}</li>`).join('\n')}
   </ul>
 
-  <h3 class="seo-h3" style="margin-top:20px">Cuidados y mantenimiento recomendados:</h3>
-  <ul style="margin:0 0 0 20px;padding:0;color:var(--d-text-sec);font-size:14.5px;line-height:1.7">
+  <h3 class="seo-h3 seo-h3-aire">Cuidados y mantenimiento recomendados:</h3>
+  <ul class="seo-lista">
 ${servicio.cuidados.map(c => `    <li>${esc(c)}</li>`).join('\n')}
   </ul>
 </div>
@@ -297,7 +228,7 @@ ${servicio.cuidados.map(c => `    <li>${esc(c)}</li>`).join('\n')}
     </thead>
     <tbody>
 ${servicio.generarOffers(ciudad, path).map(off => `      <tr>
-        <td><strong>${esc(off.name)}</strong><br><span style="font-size:12.5px;color:var(--d-text-ter)">${esc(off.description)}</span></td>
+        <td><strong>${esc(off.name)}</strong><br><span class="seo-oferta">${esc(off.description)}</span></td>
         <td>${off.duration} min</td>
         <td class="col-price">${off.price} €</td>
       </tr>`).join('\n')}
@@ -313,13 +244,13 @@ ${faqs.map(f => `  <details>
   </details>`).join('\n')}
 </div>
 
-<div class="seo-guide-box" style="margin-top:38px">
+<div class="seo-guide-box seo-guia-aire">
   <h3 class="seo-h3">Otros servicios populares en ${esc(ciudad)}</h3>
   <div class="seo-crosslinks">
     ${otherServices}
   </div>
 
-  <h3 class="seo-h3" style="margin-top:24px">${esc(servicio.nombre)} en las principales ciudades</h3>
+  <h3 class="seo-h3 seo-h3-aire">${esc(servicio.nombre)} en las principales ciudades</h3>
   <div class="seo-crosslinks">
     ${topCities}
   </div>
