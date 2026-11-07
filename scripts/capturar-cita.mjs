@@ -337,6 +337,56 @@ const ESCENARIOS = {
     await foto('estado-alergias-fases');
     await cerrar();
   },
+  // Cada seccion abierta, sobre la cita mas completa de la demo.
+  async secciones() {
+    await agenda();
+    const f = marco();
+    const carmen = f.locator('[data-mecha-cita]').filter({ hasText: 'Carmen Ruiz' }).first();
+    await carmen.scrollIntoViewIfNeeded().catch(() => {});
+    await carmen.click({ timeout: 5000 });
+    await pagina.waitForTimeout(1200);
+    for (const s of ['servicios', 'notas', 'ficha', 'formula', 'productos', 'pagos', 'historial']) {
+      const boton = f.locator(`[data-seccion="${s}"] > button`);
+      await boton.click();
+      await pagina.waitForTimeout(700);
+      await boton.scrollIntoViewIfNeeded().catch(() => {});
+      await foto(`seccion-${s}`);
+      await boton.click();
+      await pagina.waitForTimeout(200);
+    }
+    await pulsar('Retraso');
+    await pagina.waitForTimeout(300);
+    await f.getByRole('button', { name: '15 min' }).click();
+    await pagina.waitForTimeout(500);
+    await foto('pagina-retraso');
+    await f.locator('[aria-label="Volver"]').click();
+    await pagina.waitForTimeout(300);
+    await f.locator('[aria-label="Más acciones"]').click();
+    await pagina.waitForTimeout(300);
+    await foto('menu-mas');
+    await f.getByRole('menuitem', { name: 'Añadir servicio' }).click();
+    await pagina.waitForTimeout(500);
+    await foto('pagina-anadir');
+    await cerrar();
+  },
+  async reposo() {
+    await agenda();
+    const f = marco();
+    const gap = f.locator('[data-mecha-reposo-gap]').first();
+    await gap.scrollIntoViewIfNeeded().catch(() => {});
+    await gap.click({ timeout: 5000, force: true });
+    await pagina.waitForTimeout(1200);
+    await foto('compositor-reposo');
+    await f.locator('input[aria-label="Clienta"]').pressSequentially('elena', { delay: 15 });
+    await pagina.keyboard.press('Enter');
+    await pagina.waitForTimeout(700);
+    await foto('compositor-reposo-servicios');
+    await f.locator('input[aria-label="Servicio"]').pressSequentially('lavado', { delay: 15 });
+    await pagina.keyboard.press('Enter');
+    await pagina.waitForTimeout(700);
+    await foto('compositor-reposo-listo');
+    await cerrar();
+  },
   async bloqueo() {
     await agenda();
     await hueco('16:00');

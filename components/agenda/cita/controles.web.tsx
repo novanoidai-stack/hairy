@@ -49,11 +49,21 @@ export function Fila({ etiqueta, children }: { etiqueta: string; children: React
   );
 }
 
-export function FilaBoton({ etiqueta, valor, onClick }: { etiqueta: string; valor: ReactNode; onClick: () => void }) {
+export function FilaBoton({
+  etiqueta,
+  valor,
+  disabled,
+  onClick,
+}: {
+  etiqueta: string;
+  valor: ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <button type="button" className="ci-fila ci-fila--boton" onClick={onClick}>
+    <button type="button" className="ci-fila ci-fila--boton" disabled={disabled} onClick={onClick}>
       <span className="ci-fila-et">{etiqueta}</span>
-      <span className="ci-fila-valor">{valor}</span>
+      <span className="ci-fila-valor">{valor}{!disabled && <IconoFlecha />}</span>
     </button>
   );
 }

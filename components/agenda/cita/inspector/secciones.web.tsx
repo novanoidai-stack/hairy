@@ -152,7 +152,8 @@ export function SeccionServicios({ v, props, borrador, cambiar, editable, onRefr
         <FilaBoton
           etiqueta="Servicio"
           valor={servicio?.nombre ?? 'Sin servicio'}
-          onClick={() => editable && setEligiendo(eligiendo === 'servicio' ? null : 'servicio')}
+          disabled={!editable}
+          onClick={() => setEligiendo(eligiendo === 'servicio' ? null : 'servicio')}
         />
         {eligiendo === 'servicio' && (
           <div>
@@ -170,7 +171,8 @@ export function SeccionServicios({ v, props, borrador, cambiar, editable, onRefr
         <FilaBoton
           etiqueta="Profesional"
           valor={nombreDe(props.profesionales, borrador.profesionalId, 'Sin asignar')}
-          onClick={() => editable && setEligiendo(eligiendo === 'profesional' ? null : 'profesional')}
+          disabled={!editable}
+          onClick={() => setEligiendo(eligiendo === 'profesional' ? null : 'profesional')}
         />
         {eligiendo === 'profesional' && (
           <div className="ci-chips" style={{ padding: '8px 0' }}>
@@ -342,7 +344,7 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
       resumen={ficha?.total_visitas ? `${ficha.total_visitas} visitas` : clienteId ? '' : 'Sin clienta'}
     >
       <div data-zona="cliente">
-        <FilaBoton etiqueta="Clienta" valor={nombre ?? 'Sin clienta'} onClick={() => editable && setEligiendo((x) => !x)} />
+        <FilaBoton etiqueta="Clienta" valor={nombre ?? 'Sin clienta'} disabled={!editable} onClick={() => setEligiendo((x) => !x)} />
         {eligiendo && (
           <div>
             <input className="ci-campo" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o teléfono" aria-label="Buscar clienta" />

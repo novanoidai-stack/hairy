@@ -151,13 +151,16 @@
 .ci-fila-et { color: var(--m-tinta-2); flex-shrink: 0; }
 .ci-fila-valor { min-width: 0; text-align: right; overflow-wrap: anywhere; }
 .ci-fila--boton { width: 100%; }
+.ci-fila--boton .ci-fila-valor { display: inline-flex; align-items: center; gap: 6px; }
+.ci-fila--boton .ci-fila-valor svg { color: var(--m-tinta-3); flex-shrink: 0; }
 .ci-fila--boton:hover .ci-fila-valor { color: var(--m-acento-encima); }
 .ci-campo {
   width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent;
   background-color: var(--m-superficie); font: inherit; color: var(--m-tinta); outline: none;
 }
-.ci .ci-campo { background-color: var(--m-superficie); }
-.ci .ci-campo:focus { background-color: var(--m-fondo); border-color: var(--m-tinta-3); }
+/* !important porque hay reglas globales que lo llevan sobre input y textarea. */
+.ci .ci-campo { background-color: var(--m-superficie) !important; }
+.ci .ci-campo:focus { background-color: var(--m-fondo) !important; border-color: var(--m-tinta-3); }
 .ci-campo::placeholder { color: var(--m-tinta-3); }
 textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-rejilla-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -231,7 +234,8 @@ textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-segmento { display: inline-flex; padding: 2px; border-radius: 10px; background: var(--m-superficie); }
 .ci-segmento button { min-height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
 .ci .ci-segmento button[aria-selected="true"] { background: var(--m-fondo); color: var(--m-tinta); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
-.ci-entrada { width: 100%; height: 48px; border: 0; border-bottom: 1px solid var(--m-linea); background: none; outline: none; font: inherit; font-size: 17px; color: var(--m-tinta); padding: 0; }
+.ci .ci-entrada { background-color: transparent !important; }
+.ci-entrada { width: 100%; height: 48px; border: 0; border-bottom: 1px solid var(--m-linea); outline: none; font: inherit; font-size: 17px; color: var(--m-tinta); padding: 0; }
 .ci-entrada:focus, .ci-entrada:focus-visible { outline: none; border-bottom-color: var(--m-acento); }
 .ci-entrada::placeholder { color: var(--m-tinta-3); }
 .ci-elegido { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--m-linea); }
