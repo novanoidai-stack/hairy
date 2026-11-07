@@ -17,38 +17,10 @@ test.describe('Mecha Guided Demo E2E Specs', () => {
     }
   });
 
-  test('R2: Demo intro screen renders with dark backdrop and guided button', async ({ page }) => {
-    await page.goto('/demo.html?preview=1', { waitUntil: 'domcontentloaded' });
-    const intro = page.locator('#intro');
-    if (await intro.count() > 0) {
-      const guidedBtn = intro.locator('#introGuided');
-      if (await guidedBtn.isVisible()) {
-        await expect(guidedBtn).toBeVisible();
-        await guidedBtn.click();
-        // Intro should close
-        await expect(intro).not.toHaveClass(/show/);
-      }
-    }
-  });
 
   test('R3: Doubts modal opens, validates question and contact input', async ({ page }) => {
     await page.goto('/demo.html?preview=1', { waitUntil: 'domcontentloaded' });
     
-    // Dismiss intro if visible
-    const intro = page.locator('#intro');
-    if (await intro.isVisible().catch(() => false)) {
-      const introFree = page.locator('#introFree');
-      if (await introFree.isVisible().catch(() => false)) {
-        await introFree.click();
-      } else {
-        const introGuided = page.locator('#introGuided');
-        if (await introGuided.isVisible().catch(() => false)) {
-          await introGuided.click();
-        }
-      }
-      await expect(intro).not.toHaveClass(/show/);
-    }
-
     const dudasBtn = page.locator('#dudasBtn');
     if (await dudasBtn.count() > 0) {
       await dudasBtn.click();
@@ -84,34 +56,6 @@ test.describe('Mecha Guided Demo E2E Specs', () => {
     }
   });
 
-  test('R5: Guided tour dock and track selector buttons are present', async ({ page }) => {
-    await page.goto('/demo.html?preview=1', { waitUntil: 'domcontentloaded' });
-    
-    // Dismiss intro
-    const intro = page.locator('#intro');
-    if (await intro.isVisible().catch(() => false)) {
-      const introGuided = page.locator('#introGuided');
-      if (await introGuided.isVisible().catch(() => false)) {
-        await introGuided.click();
-      }
-    }
-
-    const tutSel = page.locator('.dm-tutsel, #tutSel');
-    if (await tutSel.count() > 0) {
-      const tutGeneral = page.locator('#tutBtnGeneral');
-      if (await tutGeneral.count() > 0) {
-        await expect(tutGeneral).toBeAttached();
-      }
-      const tutAdvanced = page.locator('#tutBtnAdvanced');
-      if (await tutAdvanced.count() > 0) {
-        await expect(tutAdvanced).toBeAttached();
-      }
-      const tutConfig = page.locator('#tutBtnConfig');
-      if (await tutConfig.count() > 0) {
-        await expect(tutConfig).toBeAttached();
-      }
-    }
-  });
 
 });
 

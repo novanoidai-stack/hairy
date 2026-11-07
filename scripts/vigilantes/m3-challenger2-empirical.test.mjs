@@ -119,15 +119,15 @@ test('CHALLENGER 2 [Pilar 1]: WCAG 2.1 AA mathematical color contrast matrix in 
   const tokensCode = readFileSync(tokensPath, 'utf8');
 
   const tokens = {
-    bg: '#f6f1ea',
-    panel: '#fffdfb',
-    text: '#1c1814',
-    textSec: '#5c5249',
-    textTer: '#736658',
-    primary: '#f4501e',
-    primaryHi: '#c0260a',
-    danger: '#e23b34',
-    success: '#0f9d6b',
+    bg: '#FFFFFF',
+    panel: '#FFFFFF',
+    text: '#1D1D1F',
+    textSec: '#6E6E73',
+    textTer: '#6E6E73',
+    primary: '#D83A00',
+    primaryHi: '#B53000',
+    danger: '#D70015',
+    success: '#1E7F4F',
   };
 
   for (const [key, val] of Object.entries(tokens)) {

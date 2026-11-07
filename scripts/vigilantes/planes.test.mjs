@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import vigilante, { leerPlanes } from './planes.mjs';
+import vigilante, { leerPlanes, fichaDePlan, faqFantasma } from './planes.mjs';
 import { AnclaPerdida } from './nucleo.mjs';
 
 const real = () => leerPlanes(readFileSync('lib/planes.ts', 'utf8'));
@@ -41,6 +41,36 @@ test('la IA no depende del plan: no esta en ninguno de los dos', () => {
     assert.ok(!p.esencial.has(f), `${f} no deberia estar en Esencial`);
     assert.ok(!p.estudio.has(f), `${f} no deberia estar en Estudio`);
   }
+});
+
+test('una ficha de #precios que desaparece deja al vigilante ciego, no en verde', () => {
+  assert.throws(() => fichaDePlan('<article>Esencial</article>', 'esencial'), AnclaPerdida);
+});
+
+const conFaq = (visible) =>
+  '<script type="application/ld+json">' +
+  JSON.stringify({
+    '@type': 'FAQPage',
+    mainEntity: [{ name: '¿Cuanto?', acceptedAnswer: { text: 'Treinta y nueve.' } }],
+  }) +
+  `</script>${visible}`;
+
+test('una pregunta del JSON-LD que no se ve en pantalla se caza', () => {
+  assert.deepEqual(faqFantasma(conFaq('')), ['¿Cuanto?']);
+});
+
+test('una respuesta que no dice lo mismo en pantalla tambien se caza', () => {
+  const html = conFaq('<details><summary>¿Cuanto?<span></span></summary><p>Cuarenta.</p></details>');
+  assert.deepEqual(faqFantasma(html), ['¿Cuanto?']);
+});
+
+test('la misma pregunta en los dos sitios pasa', () => {
+  const html = conFaq('<details><summary>¿Cuanto?<span></span></summary><p class="r">Treinta y nueve.</p></details>');
+  assert.deepEqual(faqFantasma(html), []);
+});
+
+test('sin FAQPage el vigilante falla por ciego', () => {
+  assert.throws(() => faqFantasma('<p>nada</p>'), AnclaPerdida);
 });
 
 test('si reescriben el tipo FuncionPlan, falla por ciego', () => {
