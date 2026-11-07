@@ -192,6 +192,15 @@ export function detectarDuplicacion(archivosContenido, opciones = {}) {
 }
 
 /**
+ * Lineas que pintan dinero a mano: toFixed(2) con el simbolo al lado. Sale `176.00€` en vez de
+ * `176,00 €` (H-6.6). La unica puerta es formatEUR de lib/dinero.ts. Los CSV llevan decimales a
+ * proposito y no tienen simbolo, asi que aqui no entran.
+ */
+export function contarImportesAMano(contenido) {
+  return contenido.split('\n').filter((l) => /toFixed\(2\)[^\n]{0,24}(€|&euro;)/.test(l)).length;
+}
+
+/**
  * Revisa un archivo individual contra tamaño de líneas y profundidad de anidamiento.
  */
 export function revisarArchivo(rel, contenido, opciones = {}) {
@@ -213,6 +222,21 @@ export function revisarArchivo(rel, contenido, opciones = {}) {
         detalle:
           `El componente tiene ${lineas} líneas. Se recomienda modularizar y extraer subcomponentes ` +
           'o custom hooks para optimizar el ciclo de render y mejorar la mantenibilidad.',
+        fichero: rel,
+        linea: 1,
+      }),
+    );
+  }
+
+  const importesAMano = contarImportesAMano(contenido);
+  if (importesAMano > 0) {
+    hallazgos.push(
+      hallazgo({
+        clave: `calidad-codigo/importe-a-mano:${rel}`,
+        nivel: 'aviso',
+        ambito: 'rendimiento',
+        titulo: `${rel} pinta ${importesAMano} importe${importesAMano === 1 ? '' : 's'} a mano con toFixed(2)`,
+        detalle: 'En pantalla sale 176.00€. Todo el dinero pasa por formatEUR de lib/dinero.ts: Intl es-ES y espacio duro.',
         fichero: rel,
         linea: 1,
       }),

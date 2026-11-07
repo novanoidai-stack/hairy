@@ -14,7 +14,7 @@ import {
   type Conteo, type ResumenCierre,
 } from '@/lib/caja/sesionCaja';
 import {
-  Aviso, Boton, Campo, Entrada, Fila, Hoja, Lista, Paso, Segmento,
+  Aviso, Boton, Campo, Enlace, Entrada, Fila, Hoja, Lista, Paso, Segmento,
 } from '@/components/numeros/kit.web';
 
 type SesionAbierta = {
@@ -24,6 +24,8 @@ type SesionAbierta = {
   fondo_inicial_cents?: number;
   efectivo_cents?: number;
   gastos_efectivo_cents?: number;
+  /** Lo metido menos lo sacado a mano. Solo llega con la migracion caja_retiradas_e_ingresos. */
+  movimientos_cents?: number;
   cobros?: number;
 };
 
@@ -60,6 +62,12 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
   const [notas, setNotas] = useState('');
   const [cerrando, setCerrando] = useState(false);
   const [resumen, setResumen] = useState<ResumenCierre | null>(null);
+
+  const [moviendo, setMoviendo] = useState(false);
+  const [tipoMovimiento, setTipoMovimiento] = useState<'retirada' | 'ingreso'>('retirada');
+  const [importeMovimiento, setImporteMovimiento] = useState('');
+  const [notaMovimiento, setNotaMovimiento] = useState('');
+  const [guardandoMovimiento, setGuardandoMovimiento] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -99,6 +107,24 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
     setHojaAbrir(false);
     await cargar();
     onCambio?.();
+  };
+
+  const movimientoCents = aCentimos(importeMovimiento) ?? 0;
+
+  const moverDinero = async () => {
+    setError('');
+    setGuardandoMovimiento(true);
+    const { data, error: err } = await supabase.rpc('registrar_movimiento_caja', {
+      p_tipo: tipoMovimiento,
+      p_importe_cents: movimientoCents,
+      p_nota: notaMovimiento.trim() || null,
+    });
+    setGuardandoMovimiento(false);
+    if (err || !data?.ok) { setError(err ? mensajeDeError(err) : data?.error); return; }
+    setMoviendo(false);
+    setImporteMovimiento('');
+    setNotaMovimiento('');
+    await cargar();
   };
 
   const contado = modo === 'billetes' ? totalContado(conteo) : (aCentimos(totalTecleado) ?? 0);
@@ -141,6 +167,7 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
             detalle={[
               `${formatEUR(sesion.fondo_inicial_cents ?? 0, { decimales: 'auto' })} de cambio`,
               sesion.gastos_efectivo_cents ? `${formatEUR(sesion.gastos_efectivo_cents, { decimales: 'auto' })} gastados del cajón` : '',
+              sesion.movimientos_cents ? `${formatEUR(sesion.movimientos_cents, { decimales: 'auto', signo: true })} a mano` : '',
               contar(sesion.cobros ?? 0, 'cobro'),
             ].filter(Boolean).join(' · ')}
             valor={<>{formatEUR(efectivoEsperado(sesion), { decimales: 'auto' })}<small>en el cajón</small></>}
@@ -158,7 +185,12 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
           />
         )}
       </Lista>
-      {error && !hojaAbrir && !contando ? <div style={{ marginTop: 10 }}><Aviso tono="error" titulo={error} /></div> : null}
+      {sesion?.abierta && sesion.movimientos_cents !== undefined ? (
+        <div style={{ marginTop: 8, textAlign: 'right' }}>
+          <Enlace neutro onClick={() => { setError(''); setMoviendo(true); }}>Sacar o meter dinero</Enlace>
+        </div>
+      ) : null}
+      {error && !hojaAbrir && !contando && !moviendo ? <div style={{ marginTop: 10 }}><Aviso tono="error" titulo={error} /></div> : null}
 
       {hojaAbrir ? (
         <Hoja
@@ -176,6 +208,39 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
         >
           <Campo etiqueta="Cambio inicial">
             <Entrada importe autoFocus value={fondo} onChange={(e) => setFondo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void abrir(); }} />
+          </Campo>
+        </Hoja>
+      ) : null}
+
+      {moviendo ? (
+        <Hoja
+          titulo="Mover dinero del cajón"
+          detalle="Lo que no es venta ni gasto: llevarlo al banco, meter cambio."
+          onCerrar={() => setMoviendo(false)}
+          pie={(
+            <>
+              {error ? <div className="n-error-texto" style={{ marginBottom: 8 }}>{error}</div> : null}
+              <Boton tipo="principal" grande ancho onClick={moverDinero} disabled={guardandoMovimiento || movimientoCents <= 0}>
+                {guardandoMovimiento
+                  ? 'Guardando…'
+                  : movimientoCents > 0
+                    ? `${tipoMovimiento === 'retirada' ? 'Sacar' : 'Meter'} ${formatEUR(movimientoCents, { decimales: 'auto' })}`
+                    : tipoMovimiento === 'retirada' ? 'Sacar' : 'Meter'}
+              </Boton>
+            </>
+          )}
+        >
+          <div style={{ marginBottom: 14 }}>
+            <Segmento
+              ancho etiqueta="Qué haces" valor={tipoMovimiento} onCambio={setTipoMovimiento}
+              opciones={[{ valor: 'retirada', etiqueta: 'Sacar' }, { valor: 'ingreso', etiqueta: 'Meter' }]}
+            />
+          </div>
+          <Campo etiqueta="Importe">
+            <Entrada importe autoFocus value={importeMovimiento} placeholder="0" onChange={(e) => setImporteMovimiento(e.target.value)} />
+          </Campo>
+          <Campo etiqueta="Para qué">
+            <Entrada value={notaMovimiento} placeholder="Ingreso en el banco" onChange={(e) => setNotaMovimiento(e.target.value)} />
           </Campo>
         </Hoja>
       ) : null}
@@ -252,6 +317,7 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
           <Lista>
             <Fila titulo="Cambio inicial" valor={formatEUR(resumen.fondoInicialCents)} />
             {resumen.gastosEfectivoCents ? <Fila titulo="Gastos pagados del cajón" valor={`−${formatEUR(resumen.gastosEfectivoCents)}`} /> : null}
+            {resumen.movimientosCents ? <Fila titulo="Metido o sacado a mano" valor={formatEUR(resumen.movimientosCents, { signo: true })} /> : null}
             <Fila titulo="Debería haber" valor={formatEUR(resumen.teoricoEfectivoCents)} />
             <Fila titulo="Has contado" valor={formatEUR(resumen.contadoEfectivoCents)} />
             {resumen.teoricoDatafonoCents ? <Fila titulo="Tarjeta" valor={formatEUR(resumen.teoricoDatafonoCents)} /> : null}

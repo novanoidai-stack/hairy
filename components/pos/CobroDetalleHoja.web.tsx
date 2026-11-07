@@ -45,6 +45,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
   const [motivo, setMotivo] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
+  const [quien, setQuien] = useState<string | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -54,6 +55,15 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
       if (!vivo) return;
       if (err) setError(mensajeDeError(err));
       setLineas((data ?? []) as Linea[]);
+
+      // cobrado_por llega con la migracion cobros_quien_cobra_y_anular_venta. Sin ella la consulta
+      // falla y aqui no se dice nada: es un dato de mas, no un error del cobro.
+      const { data: fila, error: errQuien } = await supabase.from('cobros').select('cobrado_por').eq('id', cobro.id).maybeSingle();
+      const uid = errQuien ? null : (fila as { cobrado_por?: string | null } | null)?.cobrado_por;
+      if (!uid) return;
+      const { data: persona } = await supabase.from('profiles').select('nombre, apellido').eq('id', uid).maybeSingle();
+      const nombre = [persona?.nombre, persona?.apellido].filter(Boolean).join(' ').trim();
+      if (vivo && nombre) setQuien(nombre);
     })();
     return () => { vivo = false; };
   }, [cobro.id]);
@@ -117,6 +127,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
           <Lista sinLinea>
             <Fila titulo="Método" valor={METODO_LABEL[cobro.metodo ?? ''] ?? cobro.metodo ?? '—'} />
             {cobro.profesionalNombre ? <Fila titulo="Profesional" valor={cobro.profesionalNombre} /> : null}
+            {quien ? <Fila titulo="Lo cobró" valor={quien} /> : null}
             {cobro.descuento_cents ? <Fila titulo="Descuento" valor={`−${formatEUR(cobro.descuento_cents)}`} /> : null}
             {cobro.propina_cents ? <Fila titulo="Propina" valor={formatEUR(cobro.propina_cents)} /> : null}
           </Lista>

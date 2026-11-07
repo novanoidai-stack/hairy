@@ -108,9 +108,17 @@ export function Fila({ titulo, detalle, valor, inicio, onPress, flecha, marcada,
   );
   const clase = clases('n-fila', marcada && 'marcada');
   // Un control dentro de un boton no es HTML valido: con accion la fila es un div.
-  return onPress && !accion
-    ? <button type="button" className={clase} onClick={onPress} {...resto}>{dentro}</button>
-    : <div className={clase} onClick={onPress} {...resto}>{dentro}</div>;
+  if (onPress && !accion) return <button type="button" className={clase} onClick={onPress} {...resto}>{dentro}</button>;
+  if (!onPress) return <div className={clase} {...resto}>{dentro}</div>;
+  return (
+    <div
+      className={clase} role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={onPress}
+      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onPress(); } }}
+      {...resto}
+    >
+      {dentro}
+    </div>
+  );
 }
 
 export function Lista({ children, sinLinea }: { children: ReactNode; sinLinea?: boolean }) {

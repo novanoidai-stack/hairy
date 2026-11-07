@@ -136,7 +136,11 @@ function InformesScreen() {
     return () => window.removeEventListener('mecha-demo', onDemo);
   }, []);
 
+  // Cambiar de periodo deprisa lanza varias cargas: solo vale la ultima.
+  const ultimaCarga = useRef(0);
+
   const cargar = useCallback(async (p: Periodos) => {
+    const esta = ++ultimaCarga.current;
     setCargando(true);
     setError('');
     try {
@@ -193,6 +197,7 @@ function InformesScreen() {
       const respuestas = await Promise.all(tramos.map((t) => supabase
         .from('cobro_lineas').select('cobro_id, tipo, ref_id, nombre, precio_cents, cantidad').in('cobro_id', t)));
       respuestas.forEach((r) => { if (r.data) lineas.push(...(r.data as Linea[])); });
+      if (esta !== ultimaCarga.current) return;
 
       setCrudo({
         cobros: cobros.filas,
@@ -215,9 +220,9 @@ function InformesScreen() {
       });
     } catch (err) {
       reportarError(err, { origen: 'app', tipo: 'operativo' });
-      setError(mensajeDeError(err, 'No se han podido cargar los números. Vuelve a intentarlo.'));
+      if (esta === ultimaCarga.current) setError(mensajeDeError(err, 'No se han podido cargar los números. Vuelve a intentarlo.'));
     } finally {
-      setCargando(false);
+      if (esta === ultimaCarga.current) setCargando(false);
     }
   }, []);
 
