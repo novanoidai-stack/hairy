@@ -199,6 +199,15 @@ Deno.test('servicio y profesional habituales son los que mas se repiten', () => 
   assertEquals(c.ultimo_profesional_id, 'ana');
 });
 
+Deno.test('en un empate de habitual gana el id menor, como en la BD', () => {
+  const [c] = agregarCartera([base('a')], [
+    cita('a', '2026-09-01T09:00:00Z', 'completada', { servicio_id: 'zeta', profesional_id: 'zeta' }),
+    cita('a', '2026-09-20T09:00:00Z', 'completada', { servicio_id: 'alfa', profesional_id: 'alfa' }),
+  ], [], [], HOY);
+  assertEquals(c.servicio_habitual_id, 'alfa');
+  assertEquals(c.profesional_habitual_id, 'alfa');
+});
+
 Deno.test('solo cuentan los bonos activos', () => {
   const [c] = agregarCartera([base('a')], [], [], [
     { cliente_id: 'a', sesiones_disponibles: 3, estado: 'activo' },

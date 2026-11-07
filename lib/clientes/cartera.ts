@@ -318,10 +318,13 @@ export interface FilaBonoBase {
   estado: string;
 }
 
+/** El que mas se repite. En un empate gana el id menor, igual que en cartera_clientes(). */
 function masFrecuente(cuenta: Map<string, number>): string | null {
   let mejor: string | null = null;
   let n = 0;
-  for (const [id, veces] of cuenta) if (veces > n) { mejor = id; n = veces; }
+  for (const [id, veces] of cuenta) {
+    if (veces > n || (veces === n && mejor !== null && id < mejor)) { mejor = id; n = veces; }
+  }
   return mejor;
 }
 

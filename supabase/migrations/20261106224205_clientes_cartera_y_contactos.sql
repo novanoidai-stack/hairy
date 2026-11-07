@@ -53,6 +53,11 @@ create index if not exists cliente_contactos_cliente_idx on public.cliente_conta
 
 alter table public.cliente_contactos enable row level security;
 
+-- Sin UPDATE a proposito: lo que se ha apuntado no se reescribe, se borra o se apunta otro.
+revoke all on public.cliente_contactos from public, anon, authenticated;
+grant select, insert, delete on public.cliente_contactos to authenticated;
+grant all on public.cliente_contactos to service_role;
+
 create policy cliente_contactos_select on public.cliente_contactos
   for select to authenticated
   using (negocio_id = (select public.my_negocio_id_text()));
@@ -246,6 +251,22 @@ select pg_temp.parchear('public._campana_audiencia(text, text, jsonb)',
            where cc.cliente_id = c.id and cc.tipo = 'comunicaciones_comerciales'
            order by cc.fecha desc limit 1), false) = false
     and (p_seg->>'inactividad_dias' is null$t$);
+
+-- ---------------------------------------------------------------------------
+-- 4b. "Se van" dice lo mismo en la campana, la agenda y la lista
+-- ---------------------------------------------------------------------------
+-- La campana lleva a la lista filtrada por "Se van", que tiene tope: pasado tres veces su ritmo
+-- ya no se esta yendo, se ha ido. Sin tope contaba 201 de 281 en la demo, un numero que no invita a
+-- nada. Y menos de 2 dias de media no es un ritmo: es la ficha generica de "sin cita".
+-- Definicion en lib/clientes/cartera.ts (FACTOR_SE_VA, FACTOR_DORMIDA, ritmoFiable).
+select pg_temp.parchear('public.clientes_en_riesgo_fuga()',
+  $t$and cl.frecuencia_dias is not null$t$,
+  $t$and cl.frecuencia_dias >= 2$t$);
+
+select pg_temp.parchear('public.clientes_en_riesgo_fuga()',
+  $t$and (current_date - cl.ultima_visita) > (cl.frecuencia_dias * 1.4)$t$,
+  $t$and (current_date - cl.ultima_visita) > (cl.frecuencia_dias * 1.4)
+    and (current_date - cl.ultima_visita) <= (cl.frecuencia_dias * 3)$t$);
 
 -- ---------------------------------------------------------------------------
 -- 5. Agregados al dia
