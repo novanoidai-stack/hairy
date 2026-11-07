@@ -161,20 +161,20 @@
 .i-ma-cabeza { flex-shrink: 0; padding: 18px 20px 14px; }
 .i-ma-cabeza strong { display: block; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
 .i-ma-cabeza small { display: block; font-size: 13px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.i-ma-cols { flex-shrink: 0; display: grid; padding: 0 14px 8px 44px; gap: 6px; border-bottom: 1px solid var(--m-linea); }
+.i-ma-cols { flex-shrink: 0; display: grid; padding: 0 14px 8px 52px; gap: 6px; border-bottom: 1px solid var(--m-linea); }
 .i-ma-col { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 500; }
 .i-ma-col span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .i-ma-col .i-iniciales { width: 22px; height: 22px; font-size: 10px; }
-.i-ma-rejilla { position: relative; flex: 1; min-height: 0; margin: 0 14px 0 44px; }
-.i-ma-hora { position: absolute; left: -36px; font-size: 12px; color: var(--m-tinta-3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
-.i-ma-linea { position: absolute; left: 0; right: 0; height: 1px; background: var(--m-linea); }
+.i-ma-rejilla { position: relative; flex: 1; min-height: 0; margin: 0 14px 0 52px; }
+.i-ma-hora { position: absolute; left: -44px; font-size: 12px; color: var(--m-tinta-3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.i-ma-linea { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0, 0, 0, .07); }
 .i-ma-pausa { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.08) 0 1px, transparent 1px 7px); }
-.i-ma-cita { position: absolute; padding: 0 7px; border-radius: 6px; font-size: 12px; line-height: 1.2; overflow: hidden; background: var(--m-superficie); display: flex; align-items: center; gap: 6px; white-space: nowrap; animation: iEntra .4s var(--m-curva) both; }
-.i-ma-cita strong { flex-shrink: 0; font-weight: 600; }
-.i-ma-cita span { color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; }
-.i-ma .i-ma-cita.tinta { background: var(--m-tinta); color: #fff; }
-.i-ma .i-ma-cita.tinta span { color: rgba(255,255,255,.72); }
-.i-ma-reposo { position: absolute; border-radius: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.18) 0 1px, transparent 1px 6px); box-shadow: inset 2px 0 0 var(--m-tinta), inset -2px 0 0 var(--m-tinta); animation: iEntra .4s var(--m-curva) both; }
+.i-ma-cita { position: absolute; box-sizing: border-box; border-radius: 8px; overflow: hidden; background: var(--m-superficie); animation: iEntra .4s var(--m-curva) both; }
+.i-ma-cita.dentro { box-shadow: 0 0 0 2px var(--m-fondo); }
+.i-ma-reposo { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .15) 0 1px, transparent 1px 6px), #fbfbfc; }
+.i-ma-texto { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px; min-width: 0; font-size: 12px; line-height: 1.2; white-space: nowrap; }
+.i-ma-texto strong { flex-shrink: 0; font-weight: 600; }
+.i-ma-texto span { color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; }
 .i-ma-pie { flex-shrink: 0; padding: 10px 20px 12px; font-size: 12px; color: var(--m-tinta-3); border-top: 1px solid var(--m-linea); }
 
 /* Vista previa: la agenda de mentira donde se apoya el panel */
@@ -258,6 +258,6 @@
 }
 @media (max-height: 760px) { .i-cuerpo { padding-top: 16px; } }
 @media (prefers-reduced-motion: reduce) {
-  .i-paso, .i-ma-cita, .i-ma-reposo, .i-panel, .i-pastilla { animation: none; }
+  .i-paso, .i-ma-cita, .i-panel, .i-pastilla { animation: none; }
   .i-miniatura::after { animation: none; top: 50%; }
 }

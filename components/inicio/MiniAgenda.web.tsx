@@ -1,6 +1,7 @@
 // La agenda del salon, montandose sola mientras se contesta. El producto se explica
 // solo: quien escribe un nombre ve aparecer su columna, y quien pone un tinte ve el
-// reposo y la cita que cabe dentro. Es un dibujo: no lee ni escribe nada.
+// reposo y la cita que cabe dentro. Es un dibujo: no lee ni escribe nada. Se parece a
+// proposito a la agenda real (components/agenda/agenda.css): al llegar, ya se conoce.
 import { useMemo } from 'react';
 import { aMinutos } from '@/lib/inicio/horario';
 import { Iniciales } from './piezas.web';
@@ -51,6 +52,7 @@ export function MiniAgenda({ b, pie = 'Así se verá tu agenda' }: { b: Borrador
   const antes = conReposo?.antes ?? cita?.minutos ?? 0;
   const reposo = conReposo?.reposo ?? 0;
   const despues = conReposo?.despues ?? 0;
+  const total2 = Math.max(1, antes + reposo + despues);
 
   return (
     <div className="i-ma" aria-hidden="true">
@@ -70,7 +72,7 @@ export function MiniAgenda({ b, pie = 'Así se verá tu agenda' }: { b: Borrador
       <div className="i-ma-rejilla">
         {horas.map((h) => (
           <div key={h}>
-            <div className="i-ma-hora" style={{ top: `${pct(h * 60)}%` }}>{h}</div>
+            <div className="i-ma-hora" style={{ top: `${pct(h * 60)}%` }}>{h}:00</div>
             <div className="i-ma-linea" style={{ top: `${pct(h * 60)}%` }} />
           </div>
         ))}
@@ -84,43 +86,31 @@ export function MiniAgenda({ b, pie = 'Así se verá tu agenda' }: { b: Borrador
           />
         ) : null}
         {cita ? (
-          <>
-            <div
-              className="i-ma-cita tinta"
-              style={{ top: `${pct(inicioCita)}%`, height: `${pct(inicioCita + antes) - pct(inicioCita)}%`, left: izq(0), width: ancho }}
-            >
+          <div className="i-ma-cita" style={{ top: `${pct(inicioCita)}%`, height: `${pct(inicioCita + total2) - pct(inicioCita)}%`, left: izq(0), width: ancho }}>
+            {reposo > 0 ? (
+              <div className="i-ma-reposo" style={{ top: `${(antes / total2) * 100}%`, height: `${(reposo / total2) * 100}%` }} />
+            ) : null}
+            <div className="i-ma-texto" style={{ height: `${(antes / total2) * 100}%` }}>
               <strong>{nombreDe(primera ?? 'María')}</strong>
               <span>{cita.nombre}</span>
             </div>
-            {reposo > 0 ? (
-              <>
-                <div
-                  className="i-ma-reposo"
-                  style={{ top: `${pct(inicioCita + antes)}%`, height: `${pct(inicioCita + antes + reposo) - pct(inicioCita + antes)}%`, left: izq(0), width: ancho }}
-                />
-                {despues > 0 ? (
-                  <div
-                    className="i-ma-cita tinta"
-                    style={{ top: `${pct(inicioCita + antes + reposo)}%`, height: `${pct(inicioCita + antes + reposo + despues) - pct(inicioCita + antes + reposo)}%`, left: izq(0), width: ancho }}
-                  />
-                ) : null}
-                {corto ? (
-                  <div
-                    className="i-ma-cita"
-                    style={{
-                      top: `calc(${pct(inicioCita + antes)}% + 3px)`,
-                      height: `calc(${pct(inicioCita + antes + Math.min(reposo, corto.minutos)) - pct(inicioCita + antes)}% - 6px)`,
-                      left: `calc(${izq(0)} + 10px)`,
-                      width: `calc(${ancho} - 20px)`,
-                    }}
-                  >
-                    <strong>{nombreDe(segunda ?? 'Lucía')}</strong>
-                    <span>{corto.nombre}</span>
-                  </div>
-                ) : null}
-              </>
-            ) : null}
-          </>
+          </div>
+        ) : null}
+        {reposo > 0 && corto ? (
+          <div
+            className="i-ma-cita dentro"
+            style={{
+              top: `calc(${pct(inicioCita + antes)}% + 4px)`,
+              height: `calc(${pct(inicioCita + antes + Math.min(reposo, corto.minutos)) - pct(inicioCita + antes)}% - 8px)`,
+              left: `calc(${izq(0)} + 10px)`,
+              width: `calc(${ancho} - 20px)`,
+            }}
+          >
+            <div className="i-ma-texto" style={{ height: '100%' }}>
+              <strong>{nombreDe(segunda ?? 'Lucía')}</strong>
+              <span>{corto.nombre}</span>
+            </div>
+          </div>
         ) : null}
       </div>
       <div className="i-ma-pie">{pie}</div>

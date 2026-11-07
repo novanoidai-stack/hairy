@@ -200,8 +200,12 @@ async function altaCompleta(sufijo, opciones) {
   await p.waitForTimeout(1200);
   await p.screenshot({ path: path.join(carpeta, `real-primera-cita-${sufijo}.png`) });
   // El buscador de clienta solo existe dentro de la nueva cita: un boton «Nueva cita» no vale.
-  bien(await p.getByPlaceholder(/Buscar cliente/i).first().isVisible(), 'esa fila abre la nueva cita de la agenda');
-  bien(await p.getByText('Tinte de raíz').count() > 0 || await p.getByText('Corte de mujer').first().isVisible(), 'y ofrece los servicios recien guardados');
+  // Vale para los dos compositores: el antiguo y el del frente Cita.
+  bien(await p.getByPlaceholder(/Buscar cliente|Quién viene/i).first().isVisible(), 'esa fila abre la nueva cita de la agenda');
+  const sinClienta = p.getByRole('option', { name: /Sin clienta/ });
+  if (await sinClienta.count()) await sinClienta.click();
+  await p.waitForTimeout(500);
+  bien(await p.getByText('Corte de mujer').first().isVisible(), 'y ofrece los servicios recien guardados');
 
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(2500);
