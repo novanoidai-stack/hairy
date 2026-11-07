@@ -10,6 +10,7 @@
 // Y ademas copia el motor de comisiones a web/assets (ver mas abajo).
 // Vercel ejecuta build:web, asi que el deploy lleva esto siempre.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -39,6 +40,10 @@ for (const fichero of ['motor.js', 'parametrosLegales.js']) {
   copyFileSync(origen, join(destinoComisiones, fichero));
 }
 console.log('[postbuild-web] Motor de comisiones copiado a web/assets/comisiones/');
+
+// Las paginas publicas tienen su propio build. Va aqui, antes de los early-exit de abajo, para que
+// salga tambien cuando el index.html ya estuviera parcheado.
+execFileSync(process.execPath, [join(root, 'scripts', 'build-portal.mjs')], { stdio: 'inherit' });
 
 const indexPath = join(root, 'web', 'app', 'index.html');
 

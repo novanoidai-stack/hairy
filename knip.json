@@ -3,6 +3,7 @@
   "entry": [
     "app/**/*.{ts,tsx}",
     "components/**/*.web.tsx",
+    "components/portal/paginas/*.tsx",
     "lib/**/*.web.ts",
     "lib/**/*.test.ts"
   ],

@@ -4,6 +4,17 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from './nucleo.mjs';
 
+
+// El portal ya no pone sus estilos en linea: los objetivos tactiles se comprueban en su CSS.
+function alturaMinima(css, selector) {
+  const m = new RegExp(`(^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css);
+  assert.ok(m, `Falta la regla ${selector} en estilos.css`);
+  const alto = /(?:min-)?height:\s*(\d+)px/.exec(m[2]);
+  assert.ok(alto, `${selector} no declara altura`);
+  return Number(alto[1]);
+}
+const OBJETIVOS_TACTILES = ['.boton', '.boton-enlace', '.boton-icono', '.hora', '.fila', '.dia', '.pildora', '.estrella-boton', '.casilla', '.salon-info', '.enlace-espera'];
+
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
   const r = parseInt(clean.substring(0, 2), 16) / 255;
@@ -114,85 +125,62 @@ test('CHALLENGER 2 [Pilar 1]: Comprehensive VeriFactu honesty scan across all la
   }
 });
 
-test('CHALLENGER 2 [Pilar 1]: WCAG 2.1 AA mathematical color contrast matrix in lib/portalTokens.ts', () => {
-  const tokensPath = path.join(RAIZ, 'lib/portalTokens.ts');
-  const tokensCode = readFileSync(tokensPath, 'utf8');
-
+test('CHALLENGER 2 [Pilar 1]: WCAG 2.1 AA mathematical color contrast matrix in the portal tokens', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  const token = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(css)[1];
   const tokens = {
-    bg: '#FFFFFF',
-    panel: '#FFFFFF',
-    text: '#1D1D1F',
-    textSec: '#6E6E73',
-    textTer: '#6E6E73',
-    primary: '#D83A00',
-    primaryHi: '#B53000',
-    danger: '#D70015',
-    success: '#1E7F4F',
+    bg: token('fondo'),
+    surface: token('superficie'),
+    text: token('tinta'),
+    textSec: token('tinta-2'),
+    danger: token('error'),
+    success: token('bien'),
   };
-
-  for (const [key, val] of Object.entries(tokens)) {
-    assert.ok(tokensCode.includes(val), 'lib/portalTokens.ts must contain color ' + key + ': ' + val);
-  }
 
   const contrastBodyText = getContrastRatio(tokens.bg, tokens.text);
   assert.ok(contrastBodyText >= 11.0, 'Body text contrast on bg must exceed 11:1');
 
-  const contrastCardText = getContrastRatio(tokens.panel, tokens.text);
+  const contrastCardText = getContrastRatio(tokens.surface, tokens.text);
   assert.ok(contrastCardText >= 13.0, 'Card text contrast must exceed 13:1');
-
-  const contrastPrimaryHiOnBg = getContrastRatio(tokens.bg, tokens.primaryHi);
-  assert.ok(contrastPrimaryHiOnBg >= 4.5, 'primaryHi on bg must meet WCAG AA (>=4.5:1)');
 
   const contrastTextSecOnBg = getContrastRatio(tokens.bg, tokens.textSec);
   assert.ok(contrastTextSecOnBg >= 4.5, 'textSec on bg must meet WCAG AA (>=4.5:1)');
 
-  const contrastTextTerOnBg = getContrastRatio(tokens.bg, tokens.textTer);
-  assert.ok(contrastTextTerOnBg >= 3.5, 'textTer on bg must meet WCAG AA large text (>=3.5:1)');
+  const contrastTextSecOnSurface = getContrastRatio(tokens.surface, tokens.textSec);
+  assert.ok(contrastTextSecOnSurface >= 4.5, 'textSec on surface must meet WCAG AA (>=4.5:1)');
+
+  assert.ok(getContrastRatio(tokens.bg, tokens.danger) >= 4.5, 'Danger text on bg must meet WCAG AA');
+  assert.ok(getContrastRatio(tokens.bg, tokens.success) >= 4.5, 'Success text on bg must meet WCAG AA');
 });
 
 // ---------------------------------------------------------------------------
 // PILAR 2: PORTAL DE RESERVAS, TOUCH TARGETS, 360/375/390PX & CONCURRENCY
 // ---------------------------------------------------------------------------
 
-test('CHALLENGER 2 [Pilar 2]: Exhaustive touch target audit in app/r/[slug].web.tsx (minimum 44x44px hit areas)', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
-
-  // 1. Back button: 44x44px
-  assert.match(portalCode, /button onClick=\{volverAtras\} style=\{\{[\s\S]*?(?:minWidth:\s*44|width:\s*44)[\s\S]*?(?:minHeight:\s*44|height:\s*44)/);
-
-  // 2. Clear search button: 44x44px with 46px right input padding
-  assert.match(portalCode, /aria-label="Borrar búsqueda" style=\{\{[\s\S]*?(?:minWidth:\s*44|width:\s*44)[\s\S]*?(?:minHeight:\s*44|height:\s*44)/);
-  assert.ok(portalCode.includes('paddingRight: busqueda ? 46 : 14'), 'Search input must have 46px right padding to prevent clear button overlap');
-
-  // 3. Change service button: minHeight: 44
-  assert.match(portalCode, /onClick=\{\(\) => setServicio\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-
-  // 4. Time slot buttons: minHeight: 44
-  assert.match(portalCode, /onClick=\{\(\) => setSlotSel\(s\)\}[\s\S]*?minHeight:\s*44/);
-
-  // 5. Restart booking button: minHeight: 44
-  assert.match(portalCode, /onClick=\{reiniciar\} style=\{\{[\s\S]*?minHeight:\s*44/);
-
-  // 6. Waitlist & Group modal buttons: minHeight: 44
-  assert.match(portalCode, /onClick=\{\(\) => setGrupoOk\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /button onClick=\{\(\) => \{ setShowWlModal\(false\); setWlExito\(false\); \}\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /button type="button" onClick=\{\(\) => setShowWlModal\(false\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /button type="submit" disabled=\{wlEnviando\} style=\{\{[\s\S]*?minHeight:\s*44/);
+test('CHALLENGER 2 [Pilar 2]: Exhaustive touch target audit in the portal CSS (minimum 44px hit areas)', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  for (const selector of OBJETIVOS_TACTILES) {
+    assert.ok(alturaMinima(css, selector) >= 44, `${selector} debe medir al menos 44 px de alto`);
+  }
+  // El buscador deja sitio al boton de borrar: el texto no se mete debajo.
+  assert.match(css, /\.buscador input \{[^}]*padding: 12px 48px/);
 });
 
 test('CHALLENGER 2 [Pilar 2]: Chemical Rest ("Hueco Express") data and UI contract integrity', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
+  const selector = readFileSync(path.join(RAIZ, 'components/portal/SelectorHora.tsx'), 'utf8');
+  const textos = readFileSync(path.join(RAIZ, 'lib/portalI18n.ts'), 'utf8');
 
-  assert.ok(portalCode.includes('const reposo = !!s.en_reposo;'));
-  assert.ok(portalCode.includes('Hueco Express'));
-  assert.ok(portalCode.includes('reposo_disponible_min'));
-  assert.ok(portalCode.includes('Hueco optimizado durante el tiempo de reposo'));
-  assert.ok(portalCode.includes('slotSel?.en_reposo'));
+  assert.ok(selector.includes('const express = !!h.en_reposo;'));
+  assert.ok(selector.includes('reposo_disponible_min'));
+  assert.ok(textos.includes('Hueco Express'));
+  assert.ok(textos.includes('un hueco entre servicios'));
 });
 
 test('CHALLENGER 2 [Pilar 2]: E.164 phone normalization oracle & double booking concurrency invariants', () => {
   const reservaCode = readFileSync(path.join(RAIZ, 'lib/reservaPublica.ts'), 'utf8');
-  assert.ok(reservaCode.includes('function normalizarTelefonoE164'), 'lib/reservaPublica.ts must export normalizarTelefonoE164');
+  const telefonoCode = readFileSync(path.join(RAIZ, 'lib/portal/telefono.ts'), 'utf8');
+  assert.ok(telefonoCode.includes('function normalizarTelefonoE164'), 'lib/portal/telefono.ts must export normalizarTelefonoE164');
+  assert.ok(reservaCode.includes('normalizarTelefonoE164'), 'lib/reservaPublica.ts must re-export normalizarTelefonoE164');
   assert.ok(reservaCode.includes('crear_cita_publica_cadena'), 'Must invoke RPC crear_cita_publica_cadena');
   assert.ok(reservaCode.includes('getDiasDisponiblesCadena'), 'Must invoke RPC getDiasDisponiblesCadena');
   assert.ok(reservaCode.includes('getDisponibilidadCadena'), 'Must invoke RPC getDisponibilidadCadena');
@@ -222,8 +210,8 @@ test('CHALLENGER 2 [Pilar 3]: 17 SPA Screens physical file presence and anchor m
     { nombre: 'informes', file: 'app/(tabs)/informes.tsx', ancla: /informe|registro/i },
     { nombre: 'ayuda', file: 'app/(tabs)/ayuda.tsx', ancla: /ayuda|manual/i },
     { nombre: 'configuracion', file: 'app/(tabs)/configuracion.tsx', ancla: /ajustes|configuraci/i },
-    { nombre: 'portal-reserva', file: 'app/r/[slug].web.tsx', ancla: /reservar|servicio/i },
-    { nombre: 'portal-resena', file: 'app/resena/[slug].web.tsx', ancla: /valorac|reseñ|puntuaci/i },
+    { nombre: 'portal-reserva', file: 'components/portal/paginas/reserva.tsx', ancla: /reservar|servicio/i },
+    { nombre: 'portal-resena', file: 'components/portal/paginas/resena.tsx', ancla: /valorac|reseñ|puntuaci/i },
   ];
 
   assert.equal(screenFiles.length, 17, 'Must have exactly 17 screen files mapped');

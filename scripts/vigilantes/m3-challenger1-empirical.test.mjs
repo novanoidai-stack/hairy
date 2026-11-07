@@ -5,6 +5,17 @@ import path from 'node:path';
 import { RAIZ } from './nucleo.mjs';
 
 // Helper: WCAG 2.1 Relative Luminance & Contrast Ratio Calculation
+
+// El portal ya no pone sus estilos en linea: los objetivos tactiles se comprueban en su CSS.
+function alturaMinima(css, selector) {
+  const m = new RegExp(`(^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css);
+  assert.ok(m, `Falta la regla ${selector} en estilos.css`);
+  const alto = /(?:min-)?height:\s*(\d+)px/.exec(m[2]);
+  assert.ok(alto, `${selector} no declara altura`);
+  return Number(alto[1]);
+}
+const OBJETIVOS_TACTILES = ['.boton', '.boton-enlace', '.boton-icono', '.hora', '.fila', '.dia', '.pildora', '.estrella-boton', '.casilla', '.salon-info', '.enlace-espera'];
+
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
   const r = parseInt(clean.substring(0, 2), 16) / 255;
@@ -122,13 +133,15 @@ test('CHALLENGER 1 [Pilar 1]: VeriFactu legal honesty invariants across public p
   assert.ok(verifactuCode.includes('LIBRO_TICKETS_INALTERABLE = true'), 'LIBRO_TICKETS_INALTERABLE must be true');
 });
 
-test('CHALLENGER 1 [Pilar 1]: Color tokens in lib/portalTokens.ts mathematically satisfy WCAG AA contrast (>= 4.5:1 for body text, >= 3.0:1 for UI elements)', () => {
-  const bg = '#FFFFFF';
-  const text = '#1D1D1F';
-  const textSec = '#6E6E73';
-  const primaryHi = '#B53000';
-  const danger = '#D70015';
-  const success = '#1E7F4F';
+test('CHALLENGER 1 [Pilar 1]: Portal color tokens mathematically satisfy WCAG AA contrast (>= 4.5:1 for body text, >= 3.0:1 for UI elements)', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  const token = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(css)[1];
+  const bg = token('fondo');
+  const text = token('tinta');
+  const textSec = token('tinta-2');
+  const primaryHi = token('acento-texto');
+  const danger = token('error');
+  const success = token('bien');
 
   const textContrast = getContrastRatio(bg, text);
   assert.ok(textContrast >= 11.0, `Text contrast (${textContrast.toFixed(2)}) must exceed 11:1 on bg`);
@@ -163,38 +176,22 @@ test('CHALLENGER 1 [Pilar 1]: Mobile viewports (360x740, 375x812, 390x844) and m
 // PILAR 2: PORTAL DE RESERVAS, TOUCH TARGETS, REPOSOS QUÍMICOS Y CONCURRENCIA
 // ---------------------------------------------------------------------------
 
-test('CHALLENGER 1 [Pilar 2]: Comprehensive touch target audit in app/r/[slug].web.tsx (all interactive buttons >= 44px)', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
-
-  // 1. Back button (volverAtras)
-  assert.match(portalCode, /button onClick=\{volverAtras\} style=\{\{[\s\S]*?(?:minWidth:\s*44|width:\s*44)[\s\S]*?(?:minHeight:\s*44|height:\s*44)/);
-
-  // 2. Clear search button
-  assert.match(portalCode, /aria-label="Borrar búsqueda" style=\{\{[\s\S]*?(?:minWidth:\s*44|width:\s*44)[\s\S]*?(?:minHeight:\s*44|height:\s*44)/);
-
-  // 3. Service selection change button
-  assert.match(portalCode, /onClick=\{\(\) => setServicio\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-
-  // 4. Time slot selection buttons
-  assert.match(portalCode, /onClick=\{\(\) => setSlotSel\(s\)\}[\s\S]*?minHeight:\s*44/);
-
-  // 5. Restart / new booking button
-  assert.match(portalCode, /onClick=\{reiniciar\} style=\{\{[\s\S]*?minHeight:\s*44/);
-
-  // 6. Modal actions
-  assert.match(portalCode, /onClick=\{\(\) => setGrupoOk\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /onClick=\{\(\) => setShowWlModal\(false\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /type="submit" disabled=\{wlEnviando\} style=\{\{[\s\S]*?minHeight:\s*44/);
+test('CHALLENGER 1 [Pilar 2]: Comprehensive touch target audit in the portal CSS (all interactive controls >= 44px)', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  for (const selector of OBJETIVOS_TACTILES) {
+    assert.ok(alturaMinima(css, selector) >= 44, `${selector} debe medir al menos 44 px de alto`);
+  }
 });
 
 test('CHALLENGER 1 [Pilar 2]: Chemical rest ("Hueco Express") slot metadata and rendering integrity', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
+  const selector = readFileSync(path.join(RAIZ, 'components/portal/SelectorHora.tsx'), 'utf8');
+  const flujo = readFileSync(path.join(RAIZ, 'components/portal/reserva/Reserva.tsx'), 'utf8');
 
   // Verify property usage
-  assert.ok(portalCode.includes('s.en_reposo'), 'Slot en_reposo flag must be handled');
-  assert.ok(portalCode.includes('s.reposo_disponible_min'), 'Slot reposo_disponible_min must be displayed');
-  assert.ok(portalCode.includes('⚡ Hueco Express'), 'Must display Hueco Express badge');
-  assert.ok(portalCode.includes('slotSel?.en_reposo'), 'Must show chemical rest explanation banner on slot selection');
+  assert.ok(selector.includes('h.en_reposo'), 'Slot en_reposo flag must be handled');
+  assert.ok(selector.includes('h.reposo_disponible_min'), 'Slot reposo_disponible_min must be displayed');
+  assert.ok(selector.includes('hora-express'), 'Must display Hueco Express form');
+  assert.ok(flujo.includes('hueco.en_reposo'), 'Must show chemical rest explanation on slot selection');
 });
 
 test('CHALLENGER 1 [Pilar 2]: Double-booking concurrency prevention & RPC chained reservation integration', () => {
@@ -228,7 +225,8 @@ test('CHALLENGER 1 [Pilar 2]: 5-Step Booking Flow validation in tests/portal-res
   assert.ok(specCode.includes('rp-consent'), 'Step 4: GDPR consent checkbox');
 
   // Step 5: Post-booking actions (Google Calendar, Apple Calendar ICS, WhatsApp, Self-management link)
-  assert.ok(specCode.includes('¡Reserva confirmada!'), 'Step 5: Confirmation screen rendered');
+  assert.ok(specCode.includes('Reserva confirmada'), 'Step 5: Confirmation screen rendered');
+  assert.ok(specCode.includes('Solicitud enviada'), 'Step 5: A pending booking is not sold as confirmed');
   assert.ok(specCode.includes('Google Calendar'), 'Step 5: Google Calendar integration');
   assert.ok(specCode.includes('Apple Calendar'), 'Step 5: Apple Calendar integration');
   assert.ok(specCode.includes('Gestionar o cancelar mi cita'), 'Step 5: Self-management link');

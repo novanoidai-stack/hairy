@@ -56,10 +56,12 @@ test('vercel.json sirve estas paginas sin unsafe-inline, y el resto con la CSP h
 test('ninguna ruta recibe dos CSP: las reglas no se pisan', () => {
   const heredada = vercel().headers.find((h) => cspDe(h)?.includes('unsafe-inline'));
   const excluye = new RegExp(`^${heredada.source.replace(/^\/\(/, '/(').replace(/\\\\/g, '\\')}$`);
-  for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html', '/especificaciones.html', '/restablecer.html']) {
+  // Las paginas publicas de la clienta llevan su propia CSP estricta: ver portal-ligero.
+  const portal = ['/app/r/demo', '/app/cita/x', '/app/pago/x', '/app/pagar/x', '/app/presupuesto/x', '/app/contacto/x', '/app/resena/x'];
+  for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html', '/especificaciones.html', '/restablecer.html', ...portal]) {
     assert.ok(!excluye.test(r), `${r} tambien cae en la regla heredada`);
   }
-  for (const r of ['/admin.html', '/app', '/app/r/demo', '/salones', '/calculadora-comisiones.html']) {
+  for (const r of ['/admin.html', '/app', '/app/agenda', '/salones', '/calculadora-comisiones.html']) {
     assert.ok(excluye.test(r), `${r} se queda sin CSP`);
   }
 });

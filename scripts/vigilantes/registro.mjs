@@ -69,8 +69,10 @@ import fugasListeners from './fugas-listeners.mjs';
 import modalesFantasma from './modales-fantasma.mjs';
 import addonsCargador from './addons-cargador.mjs';
 import gastosCategorias from './gastos-categorias.mjs';
+import portalLigero from './portal-ligero.mjs';
 
 export const ESTATICOS = [
+  portalLigero,
   precios,
   referidos,
   rutasPublicas,

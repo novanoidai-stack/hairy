@@ -62,8 +62,8 @@ export const PANTALLAS: Pantalla[] = [
   { nombre: 'configuracion', ruta: '/app/configuracion', ancla: /ajustes|configuraci/i, tipo: 'software', lenta: true },
 
   // --- Lo que ve el cliente final (rutas publicas, sin sesion) ---
-  { nombre: 'portal-reserva', ruta: '/app/r/demo', ancla: /reservar|servicio/i, tipo: 'publica' },
-  { nombre: 'portal-resena', ruta: '/app/resena/demo', ancla: /valorac|reseñ|puntuaci/i, tipo: 'publica' },
+  { nombre: 'portal-reserva', ruta: '/app/r/demo', ancla: /qué te hacemos/i, tipo: 'publica' },
+  { nombre: 'portal-resena', ruta: '/app/resena/demo', ancla: /qué tal tu visita/i, tipo: 'publica' },
 ];
 
 /**
