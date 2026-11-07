@@ -39,7 +39,7 @@ const ESTADOS: Array<{ value: string; label: string; color: string }> = [
 const ESTADO_META = new Map(ESTADOS.map((e) => [e.value, e]));
 
 const CANAL_LABEL: Record<string, string> = {
-  manual: 'Mostrador', web: 'Web', whatsapp: 'WhatsApp', agente_voz: 'Voz IA', asistente_ia: 'Chispa',
+  manual: 'Mostrador', web: 'Web', whatsapp: 'WhatsApp', agente_voz: 'Voz IA', asistente_ia: 'Asistente',
 };
 
 interface Cita {

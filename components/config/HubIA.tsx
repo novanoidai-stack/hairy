@@ -69,7 +69,7 @@ const ICONOS: Record<string, () => React.ReactNode> = {
 };
 
 const CATEGORIAS: Record<string, { label: string; color: string }> = {
-  panel: { label: 'Panel Chispa', color: T.primary },
+  panel: { label: 'Busca o pide algo', color: T.primary },
   config: { label: 'Configuración', color: '#0891b2' },
   agenda: { label: 'Agenda', color: '#B25000' },
   pagina: { label: 'Por página', color: '#1E7F4F' },
