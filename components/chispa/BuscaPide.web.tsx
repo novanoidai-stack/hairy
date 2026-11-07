@@ -68,6 +68,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
   // una fila de distancia.
   const [conversando, setConversando] = useState(false);
   const [imagen, setImagen] = useState<string | null>(null);
+  const [falloImagen, setFalloImagen] = useState(false);
   const [ahora, setAhora] = useState(() => Date.now());
   const entrada = useRef<HTMLInputElement>(null);
   const fichero = useRef<HTMLInputElement>(null);
@@ -339,7 +340,12 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
 
   const adjuntar = async (f: File | null | undefined) => {
     if (!f || !asistenteActivo) return;
-    setImagen(await reducirImagen(f));
+    setFalloImagen(false);
+    try {
+      setImagen(await reducirImagen(f));
+    } catch {
+      setFalloImagen(true);
+    }
     entrada.current?.focus();
   };
 
@@ -353,6 +359,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
   if (typeof document === 'undefined' || !document.body || !abierto) return null;
 
   const aviso = voz.error
+    ?? (falloImagen ? 'No se ha podido leer esa imagen. Prueba con otra.' : null)
     ?? (voz.estado === 'transcribiendo' ? 'Pasando tu voz a texto…' : null)
     ?? (voz.estado === 'escuchando' ? (voz.parcial || 'Te escucho…') : null)
     ?? (datos.fallo ? 'No se han podido cargar tus clientas. Comprueba la conexión.' : null)
@@ -414,7 +421,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
           {voz.estado === 'escuchando' ? <span className="m-bp-nivel" style={{ transform: `scaleX(${Math.min(1, 0.08 + voz.nivel * 4)})` }} aria-hidden="true" /> : null}
         </div>
 
-        {aviso ? <div className={`m-bp-aviso${voz.error || datos.fallo ? ' error' : ''}`} role="status">{aviso}</div> : null}
+        {aviso ? <div className={`m-bp-aviso${voz.error || falloImagen || datos.fallo ? ' error' : ''}`} role="status">{aviso}</div> : null}
         {imagen ? (
           <div className="m-bp-adjunto">
             <img src={imagen} alt="Imagen adjunta" />

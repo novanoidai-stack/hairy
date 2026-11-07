@@ -7,7 +7,7 @@
 // Los id de seccion son tambien los valores de `?tab=`: los enlaces de otras pantallas y del
 // recorrido de la demo apuntan a ellos, asi que no se renombran.
 //
-// `pendiente`: el control existe y guarda, pero nadie lo lee todavia. La fila lo dice en voz alta
+// La marca `pendiente`: el control existe y guarda, pero nadie lo lee todavia. La fila lo dice en voz alta
 // para no prometer lo que no hace. Al cablear el ajuste, se borra la marca y la frase desaparece.
 // Detalle en docs/fase-b/inventario-ajustes.md.
 
