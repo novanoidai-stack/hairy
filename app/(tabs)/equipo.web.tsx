@@ -15,7 +15,6 @@ import { AltaPersona, etiquetaCategoria } from '@/components/equipo/PersonaForm.
 import { SinFicha } from '@/components/equipo/AusenciasPersona.web';
 import { TurnosSemana } from '@/components/equipo/TurnosSemana.web';
 import { can } from '@/lib/auth';
-import { contar } from '@/lib/dinero';
 import { aFecha, mayuscula, textoLargo } from '@/lib/equipo/fechas';
 import { estadoDelDia, textoEstado, textoParciales, type EstadoDia } from '@/lib/equipo/turnos';
 import { useResponsive } from '@/lib/hooks/useResponsive';
@@ -124,18 +123,26 @@ export default function EquipoWeb() {
   const fila = ({ p, e }: { p: Persona; e: EstadoDia }, i: number, primera: boolean) => {
     const parciales = e.clase === 'trabaja' || e.clase === 'libra' ? textoParciales(e.parciales) : null;
     const citas = datos.citasHoy[p.id] ?? 0;
-    const nota = parciales ?? (e.clase === 'trabaja' ? (citas ? contar(citas, 'cita') : 'Sin citas') : null);
     const invitada = datos.cuentas[p.id]?.estado === 'pendiente';
     const texto = textoEstado(e, hoy);
+    // Quien trabaja hoy se lee por sus citas: bajando por la columna se ve quien va cargado y quien
+    // tiene hueco. El horario pasa a la linea de debajo, que es donde se consulta.
+    const trabaja = e.clase === 'trabaja';
+    const detalle = trabaja
+      ? [texto, parciales, isMobile ? null : queHace(p)].filter(Boolean).join(' · ')
+      : (isMobile ? [texto, parciales].filter(Boolean).join(' · ') : queHace(p));
+    const marca = invitada ? <Marca tono="aviso">{isMobile ? 'Invitación' : 'Invitación pendiente'}</Marca> : undefined;
     return (
       <Fila
         key={p.id}
         inicio={<Avatar nombre={p.nombre} foto={p.foto_perfil} tamano={40} />}
         titulo={p.nombre}
-        detalle={isMobile ? `${texto}${nota ? ` · ${nota}` : ''}` : queHace(p)}
-        valor={isMobile
-          ? (invitada ? <Marca tono="aviso">Invitación</Marca> : undefined)
-          : <>{e.clase === 'sin_horario' ? <Marca tono="aviso">{texto}</Marca> : texto}<small>{invitada ? 'Invitación pendiente' : nota}</small></>}
+        detalle={detalle}
+        cifra={trabaja ? citas : undefined}
+        nota={trabaja ? (citas === 1 ? 'cita hoy' : 'citas hoy') : undefined}
+        valor={trabaja || isMobile
+          ? marca
+          : <>{e.clase === 'sin_horario' ? <Marca tono="aviso">{texto}</Marca> : texto}<small>{invitada ? 'Invitación pendiente' : parciales}</small></>}
         onPress={() => setAbierta({ id: p.id })}
         marcada={abierta?.id === p.id}
         flecha

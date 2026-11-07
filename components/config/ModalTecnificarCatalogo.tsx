@@ -280,7 +280,7 @@ export function ModalTecnificarCatalogo({
           maxHeight: '90vh',
           backgroundColor: T.bgCard,
           borderRadius: 18,
-          boxShadow: 'var(--m-flota), var(--m-filo-flota)',
+          boxShadow: 'var(--m-flota)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',

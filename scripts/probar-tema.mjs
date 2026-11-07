@@ -79,7 +79,7 @@ const app = async (p) => {
   const p = await c.newPage();
   await app(p);
   await marco(p).locator('.m-barra-avatar').click();
-  await marco(p).locator('.m-menu-tema [role="radio"]', { hasText: 'Oscuro' }).click();
+  await marco(p).locator('.m-menu-tema [role="menuitemradio"]', { hasText: 'Oscuro' }).click();
   await p.waitForTimeout(200);
   ok((await tema(p)) === 'oscuro', 'el menu de la persona lo cambia al momento');
   ok(await marco(p).locator('.m-menu').isVisible(), 'y el menu sigue abierto');
@@ -87,7 +87,7 @@ const app = async (p) => {
   const otra = await c.newPage();
   await app(otra);
   ok((await tema(otra)) === 'oscuro', 'una pestana nueva sale ya en oscuro');
-  await marco(p).locator('.m-menu-tema [role="radio"]', { hasText: 'Claro' }).click();
+  await marco(p).locator('.m-menu-tema [role="menuitemradio"]', { hasText: 'Claro' }).click();
   await otra.waitForTimeout(300);
   ok((await tema(otra)) === null, 'y la otra pestana abierta se entera del cambio');
   await marco(p).goto(`${BASE}/app/salon?demo=1`, { waitUntil: 'domcontentloaded' });

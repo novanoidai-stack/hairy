@@ -185,11 +185,14 @@ body, html {
   --m-tinta-2: #6e6e73;
   --m-tinta-2-rgb: 110 110 115;
   --m-tinta-3: #86868b;
+  --m-tinta-3-rgb: 134 134 139;
   --m-tinta-4: #c7c7cc;        /* deshabilitado y flechas */
+  --m-tinta-4-rgb: 199 199 204;
   /* La tinta 3 como texto. En oscuro la tabla la deja en 4,1:1 sobre negro y 3,6:1 sobre superficie,
      que no llega a AA en letra pequena, y LENGUAJE.md ya dice que ahi no se usa. Lo pequeno va con
      esta, que en oscuro sube a tinta 2. --m-tinta-3 se queda para lo grande y lo que no es texto. */
   --m-pista: #86868b;
+  --m-pista-rgb: 134 134 139;
   --m-linea: rgba(0, 0, 0, .08);
   --m-linea-2: rgba(0, 0, 0, .14);
   --m-linea-3: rgba(0, 0, 0, .22);
@@ -198,6 +201,7 @@ body, html {
   --m-acento-rgb: 216 58 0;
   --m-acento-encima: #c23400;
   --m-acento-hondo: #b53000;   /* el acento como texto o icono */
+  --m-acento-hondo-rgb: 181 48 0;
   --m-acento-suave: rgba(216, 58, 0, .12);
   --m-sobre-acento: #fff;
   --m-sobre-tinta: #fff;
@@ -230,8 +234,6 @@ body, html {
   --m-velo: rgba(0, 0, 0, .28);
   --m-velo-fuerte: rgba(0, 0, 0, .45);
   --m-velo-tapa: rgba(20, 16, 13, .94);   /* tapa la app entera: la prueba ha caducado */
-  /* Las sombras no se ven sobre negro: en oscuro lo que flota se separa por el fondo y un filo. */
-  --m-filo-flota: 0 0 0 0 transparent;
   --m-sombra-boton: 0 1px 2px rgba(0, 0, 0, .1);
   --m-riel: #d2d2d7;           /* interruptor apagado y agarre de una hoja */
   --m-riel-2: #e3e3e8;         /* el mismo, un punto mas suave */
@@ -257,8 +259,11 @@ body, html {
     --m-tinta-2: #86868b;
     --m-tinta-2-rgb: 134 134 139;
     --m-tinta-3: #6e6e73;
+    --m-tinta-3-rgb: 110 110 115;
     --m-tinta-4: #636366;
+    --m-tinta-4-rgb: 99 99 102;
     --m-pista: #86868b;
+    --m-pista-rgb: 134 134 139;
     --m-linea: rgba(255, 255, 255, .14);
     --m-linea-2: rgba(255, 255, 255, .22);
     --m-linea-3: rgba(255, 255, 255, .32);
@@ -267,6 +272,7 @@ body, html {
     --m-acento-rgb: 255 106 43;
     --m-acento-encima: #ff8049;
     --m-acento-hondo: #ff6a2b;
+    --m-acento-hondo-rgb: 255 106 43;
     --m-acento-suave: rgba(255, 106, 43, .18);
     --m-sobre-acento: #000;
     --m-sobre-tinta: #000;
@@ -293,11 +299,11 @@ body, html {
     --m-turquesa-rgb: 43 184 170;
     --m-pizarra: #94a3b8;
     --m-pizarra-rgb: 148 163 184;
-    --m-flota: 0 12px 40px rgba(0, 0, 0, .7);
+    /* Una sombra no se ve sobre negro: lo que flota se separa por su fondo y por este filo. */
+    --m-flota: 0 12px 40px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .14);
     --m-velo: rgba(0, 0, 0, .6);
     --m-velo-fuerte: rgba(0, 0, 0, .72);
     --m-velo-tapa: rgba(0, 0, 0, .9);
-    --m-filo-flota: 0 0 0 1px rgba(255, 255, 255, .14);
     --m-sombra-boton: 0 0 0 .5px rgba(255, 255, 255, .1);
     --m-riel: #48484a;
     --m-riel-2: #48484a;

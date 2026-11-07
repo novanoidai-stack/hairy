@@ -144,9 +144,9 @@ export function BarraGlobal() {
                 {detalle ? <div className="m-menu-detalle">{detalle}</div> : null}
               </div>
               {/* Dentro del menu y sin cerrarlo: el cambio se ve al momento y se puede seguir probando. */}
-              <div className="m-menu-tema" role="radiogroup" aria-label="Aspecto">
+              <div className="m-menu-tema" role="group" aria-label="Aspecto">
                 {OPCIONES_TEMA.map((o) => (
-                  <button key={o.value} type="button" role="radio" aria-checked={mode === o.value} onClick={() => setMode(o.value)}>
+                  <button key={o.value} type="button" role="menuitemradio" aria-checked={mode === o.value} onClick={() => setMode(o.value)}>
                     {o.label}
                   </button>
                 ))}

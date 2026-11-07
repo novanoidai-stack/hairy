@@ -6,6 +6,8 @@ import { AJUSTES, GRUPOS, SECCIONES, destinoDe, seccionesDe } from './registro';
 // Lo que escribe un salon de verdad, y donde tiene que llevarle.
 const CASOS: [string, string][] = [
   ['quiero cobrar señal', 'politicas'],
+  ['modo oscuro', 'cuenta'],
+  ['poner la pantalla negra', 'cuenta'],
   ['cobrar señal', 'politicas'],
   ['pedir depósito a las que fallan', 'politicas'],
   ['fianza', 'politicas'],

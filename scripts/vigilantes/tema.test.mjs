@@ -89,6 +89,19 @@ test('alfa() solo recibe tokens con sus canales -rgb', () => {
   assert.deepEqual(malos, []);
 });
 
+test('los colores que llegan a alfa() en una variable tambien tienen sus canales', () => {
+  // meta.tint, cat.color: aqui alfa() recibe un token sin que el nombre se vea en la llamada, y si
+  // la variable no tiene -rgb el fondo se queda en nada, sin error y sin aviso.
+  const web = leer('lib/designTokens.web.ts');
+  const claro = definidas(css);
+  const nombres = ['text', 'textSecondary', 'textTertiary', 'textMuted', 'primary', 'primaryHi', 'success', 'warning', 'danger', 'cyan', 'rose', 'indigo', 'purple', 'teal', 'slate'];
+  for (const n of nombres) {
+    const v = web.match(new RegExp(`^\\s{2}${n}: 'var\\((--[\\w-]+)\\)'`, 'm'))?.[1];
+    assert.ok(v, `${n} no esta en designTokens.web.ts como variable`);
+    assert.ok(claro.has(`${v}-rgb`), `falta ${v}-rgb en globals.css`);
+  }
+});
+
 test('designTokens en web y en nativo tienen las mismas claves', () => {
   const claves = (t) => new Set([...t.matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]));
   const base = claves(leer('lib/tokensClaro.ts'));
