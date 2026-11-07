@@ -215,6 +215,9 @@ export function excedeReposoAnfitrion(
 }
 
 export interface BloqueoAgenda {
+  id?: string;
+  recurrencia?: string | null;
+  recurrencia_padre_id?: string | null;
   profesional_id?: string | null;
   inicio: string;
   fin: string;

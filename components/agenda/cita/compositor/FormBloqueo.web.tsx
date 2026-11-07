@@ -12,8 +12,8 @@ import {
   type FrecuenciaBloqueo,
   type PlanBloqueo,
 } from '@/lib/agenda/bloqueos';
-import { claveDia, hhmm } from '@/lib/agenda/reglasCita';
-import { citasDebajoDelBloqueo, crearBloqueos } from '@/lib/agenda/operacionesCompositor';
+import { claveDia, etiquetaBloqueo, hhmm, type BloqueoAgenda } from '@/lib/agenda/reglasCita';
+import { citasDebajoDelBloqueo, crearBloqueos, quitarBloqueo } from '@/lib/agenda/operacionesCompositor';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { Aviso, Boton, Interruptor } from '../controles.web';
 
@@ -27,6 +27,7 @@ export function FormBloqueo({
   fecha,
   hora,
   profesionalId,
+  yaPuestos,
   onCreado,
 }: {
   negocioId: string;
@@ -34,6 +35,8 @@ export function FormBloqueo({
   fecha: Date;
   hora: string;
   profesionalId: string;
+  /** Los bloqueos de esa persona ese dia. */
+  yaPuestos: BloqueoAgenda[];
   onCreado: () => void;
 }) {
   const [tipo, setTipo] = useState<string>('descanso');
@@ -56,6 +59,19 @@ export function FormBloqueo({
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [debajo, setDebajo] = useState<string[] | null>(null);
+  const [quitando, setQuitando] = useState<string | null>(null);
+
+  const quitar = async (id: string) => {
+    setOcupado(true);
+    setError('');
+    try {
+      await quitarBloqueo(id);
+      onCreado();
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo quitar el bloqueo.'));
+      setOcupado(false);
+    }
+  };
 
   const plan = useMemo<PlanBloqueo>(
     () => ({
@@ -213,6 +229,26 @@ export function FormBloqueo({
         <div style={{ marginTop: 12 }}>
           <Boton variante="principal" cargando={ocupado} onClick={() => guardar(false)}>Bloquear</Boton>
         </div>
+      )}
+      {yaPuestos.length > 0 && (
+        <>
+          <span className="ci-et">Ya puesto ese día</span>
+          {yaPuestos.map((b) => (
+            <div className="ci-tramo" key={b.id}>
+              <span>
+                {b.motivo || etiquetaBloqueo(b.tipo)}
+                <span className="ci-opcion-detalle">
+                  {hhmm(b.inicio)}–{hhmm(b.fin)}{b.recurrencia || b.recurrencia_padre_id ? ' · se repite' : ''}
+                </span>
+              </span>
+              {quitando === b.id ? (
+                <button type="button" className="ci-chip ci-chip--activo" disabled={ocupado} onClick={() => quitar(b.id as string)}>¿Quitar?</button>
+              ) : (
+                <button type="button" className="ci-chip" onClick={() => setQuitando(b.id ?? null)}>Quitar</button>
+              )}
+            </div>
+          ))}
+        </>
       )}
     </>
   );

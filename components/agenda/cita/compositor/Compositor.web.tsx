@@ -140,7 +140,7 @@ export function Compositor(p: any) {
   const [detalle, setDetalle] = useState<DetalleClienta | null>(null);
   const [recientes, setRecientes] = useState<string[]>([]);
   const [aprendida, setAprendida] = useState<DuracionAprendida | null>(null);
-  const [extras, setExtras] = useState<any[]>([]);
+  const [extrasPorServicio, setExtrasPorServicio] = useState<Record<string, any[]>>({});
   const [dia, setDia] = useState<DiaProfesional | null>(null);
   const [overrides, setOverrides] = useState<any[]>([]);
   const [ajustes, setAjustes] = useState<any[]>([]);
@@ -273,17 +273,17 @@ export function Compositor(p: any) {
   const tiemposPrimera = primera ? tiemposDe(primera) : { activo: 30, espera: 0, activo2: 0 };
   const marcasPrimera = planLineas[0]?.marcas ?? null;
 
+  const claveServicios = lineas.map((l) => l.servicioId).join(',');
   useEffect(() => {
-    setExtras([]);
-    if (!negocioId || !primera?.servicioId) return;
-    let vivo = true;
-    cargarAddonsAplicables(negocioId, primera.servicioId)
-      .then((f) => vivo && setExtras(f))
-      .catch((e) => reportarError(e, { origen: 'app', tipo: 'operativo' }));
-    return () => {
-      vivo = false;
-    };
-  }, [negocioId, primera?.servicioId]);
+    if (!negocioId) return;
+    for (const id of claveServicios.split(',').filter(Boolean)) {
+      if (extrasPorServicio[id]) continue;
+      cargarAddonsAplicables(negocioId, id)
+        .then((filas) => setExtrasPorServicio((m) => ({ ...m, [id]: filas })))
+        .catch((e) => reportarError(e, { origen: 'app', tipo: 'operativo' }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [negocioId, claveServicios]);
 
   useEffect(() => {
     setAprendida(null);
@@ -333,6 +333,16 @@ export function Compositor(p: any) {
       modo,
     });
   }, [dia, profPrimera, franjas, tiemposPrimera, claveFecha, modo]);
+
+  // Para hoy no se sugiere lo que ya paso. A mano sigue pudiendo escribirse: a veces se
+  // apunta despues una cita que ya se hizo.
+  const desdeHora = claveFecha === claveDia(new Date()) ? hhmm(new Date()) : null;
+
+  const elegirHora = (h: string) => {
+    setHora(h);
+    if (profesionalId) setVerCuando(false);
+    requestAnimationFrame(() => botonCrear.current?.focus());
+  };
 
   const nombreProf = (id: string) => profesionales.find((x: any) => x.id === id)?.nombre ?? 'El profesional';
   const cierre = useMemo(
@@ -437,7 +447,10 @@ export function Compositor(p: any) {
   const totalPrecio = lineas.reduce((s, l) => {
     const ov = overrides.find((o) => o.professional_id === (l.profesionalId || profesionalId) && o.service_id === l.servicioId);
     return s + Math.round(precioEfectivo(servicioDe(l.servicioId), ov) * 100);
-  }, 0) + (primera ? primera.addons.reduce((s, a) => s + Math.round(Number(extras.find((x) => x.id === a)?.precio ?? 0) * 100), 0) : 0);
+  }, 0) + lineas.reduce(
+    (s, l) => s + l.addons.reduce((t, a) => t + Math.round(Number(extrasPorServicio[l.servicioId]?.find((x) => x.id === a)?.precio ?? 0) * 100), 0),
+    0,
+  );
   const totalMinutos = lineas.reduce((s, l) => s + totalMin(tiemposDe(l)), 0);
   const finTotal = planLineas[planLineas.length - 1]?.marcas.fin ?? null;
   const etiquetaCrear = totalCitas > 1 ? `Crear ${totalCitas} citas` : 'Crear cita';
@@ -515,6 +528,27 @@ export function Compositor(p: any) {
     window.addEventListener('keydown', alPulsar);
     return () => window.removeEventListener('keydown', alPulsar);
   }, [onClose, grupo]);
+
+  // Pulsar fuera cierra si no hay nada escrito. Con algo a medias se queda: la agenda
+  // sigue viva detras para mirar huecos, y pulsar otro hueco mueve la cita.
+  const vacio = pestana === 'cita' && !clienteId && !sinClienta && lineas.length === 0 && !nota.trim();
+  useEffect(() => {
+    if (!vacio || isMobile) return;
+    const alPulsar = (e: PointerEvent) => {
+      if (caja.current?.contains(e.target as Node)) return;
+      onClose?.();
+    };
+    window.addEventListener('pointerdown', alPulsar, true);
+    return () => window.removeEventListener('pointerdown', alPulsar, true);
+  }, [vacio, isMobile, onClose]);
+
+  // Viniendo de «Repetir» ya esta todo menos cuando: el foco va a la hora.
+  useEffect(() => {
+    if (clienteId && lineas.length > 0 && !hora) {
+      caja.current?.querySelector<HTMLInputElement>('input[aria-label="Hora"]')?.focus();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Recorrido guiado de la demo: rellena con ejemplos y enfoca la zona que explica.
   useEffect(() => {
@@ -626,8 +660,8 @@ export function Compositor(p: any) {
                   : 'Horas libres'}
               </span>
               <div className="ci-chips" style={{ maxHeight: 118, overflowY: 'auto' }}>
-                {horasSugeridas(disponibles.horas, null, 48).map((h) => (
-                  <button key={h.hora} type="button" className={`ci-chip${h.hora === hora ? ' ci-chip--activo' : h.reposo ? ' ci-chip--punteado' : ''}`} onClick={() => setHora(h.hora)}>
+                {horasSugeridas(disponibles.horas, desdeHora, 48).map((h) => (
+                  <button key={h.hora} type="button" className={`ci-chip${h.hora === hora ? ' ci-chip--activo' : h.reposo ? ' ci-chip--punteado' : ''}`} onClick={() => elegirHora(h.hora)}>
                     {h.hora}
                   </button>
                 ))}
@@ -726,7 +760,7 @@ export function Compositor(p: any) {
         <Aviso tono="info">Aprovecha el reposo de otra cita.</Aviso>
       )}
       {alternativa && (
-        <button type="button" className="ci-chip" style={{ marginTop: 4 }} onClick={() => setHora(alternativa)}>Libre a las {alternativa}</button>
+        <button type="button" className="ci-chip" style={{ marginTop: 4 }} onClick={() => elegirHora(alternativa)}>Libre a las {alternativa}</button>
       )}
 
       <button type="button" className="ci-contexto" aria-expanded={mas} style={{ marginTop: 6 }} onClick={() => setMas((x) => !x)}>
@@ -739,27 +773,31 @@ export function Compositor(p: any) {
             <span className="ci-et">Nota</span>
             <textarea className="ci-campo" rows={2} value={nota} onChange={(e) => setNota(e.target.value)} />
           </label>
-          {extras.length > 0 && primera && (
-            <div data-zona="addons">
-              <span className="ci-et">Extras</span>
-              <div className="ci-chips">
-                {extras.map((a: any) => {
-                  const puesto = primera.addons.includes(a.id);
-                  return (
-                    <button
-                      key={a.id}
-                      type="button"
-                      aria-pressed={puesto}
-                      className={`ci-chip${puesto ? ' ci-chip--activo' : ''}`}
-                      onClick={() => cambiarLinea(primera.clave, { addons: puesto ? primera.addons.filter((x) => x !== a.id) : [...primera.addons, a.id] })}
-                    >
-                      {a.nombre} · {fmtEuros(Math.round(Number(a.precio ?? 0) * 100))}
-                    </button>
-                  );
-                })}
+          {lineas.map((l) => {
+            const disponibles = extrasPorServicio[l.servicioId] ?? [];
+            if (disponibles.length === 0) return null;
+            return (
+              <div data-zona="addons" key={l.clave}>
+                <span className="ci-et">{lineas.length > 1 ? `Extras de ${servicioDe(l.servicioId)?.nombre ?? 'este servicio'}` : 'Extras'}</span>
+                <div className="ci-chips">
+                  {disponibles.map((a: any) => {
+                    const puesto = l.addons.includes(a.id);
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        aria-pressed={puesto}
+                        className={`ci-chip${puesto ? ' ci-chip--activo' : ''}`}
+                        onClick={() => cambiarLinea(l.clave, { addons: puesto ? l.addons.filter((x) => x !== a.id) : [...l.addons, a.id] })}
+                      >
+                        {a.nombre} · {fmtEuros(Math.round(Number(a.precio ?? 0) * 100))}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })}
           {lineas.length > 0 && !anadiendo && (
             <div data-zona="encadenar" style={{ marginTop: 10 }}>
               <button type="button" className="ci-chip" onClick={() => setAnadiendo(true)}>Encadenar otro servicio</button>
@@ -866,6 +904,7 @@ export function Compositor(p: any) {
         fecha={fecha}
         hora={hora}
         profesionalId={profesionalId}
+        yaPuestos={(dia?.bloqueos ?? []).filter((b) => b.profesional_id === profesionalId && b.tipo !== 'reserva_temporal')}
         onCreado={bloqueoCreado}
       />
     </div>
@@ -890,7 +929,7 @@ export function Compositor(p: any) {
   if (isMobile) {
     return (
       <>
-        <PanelLateral etiqueta="Nueva cita" onCerrar={onClose}>
+        <PanelLateral etiqueta="Nueva cita" autoFoco={false} onCerrar={onClose}>
           <div ref={caja} style={{ display: 'contents' }}>
             {cabecera}
             {cuerpo}

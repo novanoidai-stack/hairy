@@ -881,7 +881,7 @@ export async function cargarDia(negocioId: string, dia: Date, profesionalId?: st
     .in('estado', CITA_STATUS_BLOQUEAN_SOLAPE);
   let bloqueos = supabase
     .from('bloqueos_profesional')
-    .select('profesional_id, inicio, fin, tipo, motivo')
+    .select('id, profesional_id, inicio, fin, tipo, motivo, recurrencia, recurrencia_padre_id')
     .eq('negocio_id', negocioId)
     .lt('inicio', hasta.toISOString())
     .gt('fin', desde.toISOString());

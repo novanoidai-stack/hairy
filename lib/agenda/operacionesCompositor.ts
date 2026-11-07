@@ -418,4 +418,10 @@ export async function crearBloqueos(
   }
 }
 
+/** Un dia suelto: de una serie solo se quita ese. La serie entera se gestiona en Equipo. */
+export async function quitarBloqueo(id: string): Promise<void> {
+  const { error } = await supabase.from('bloqueos_profesional').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export { avisoDeCierre };
