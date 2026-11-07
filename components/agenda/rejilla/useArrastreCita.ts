@@ -19,6 +19,9 @@ export interface DestinoArrastre {
   inicioMs: number;
   topPx: number;
   altoPx: number;
+  /** Donde esta la columna: en la semana no todas miden lo mismo. */
+  leftPx: number;
+  anchoPx: number;
   enReposo: boolean;
   estado: 'ok' | 'aviso' | 'rechazo';
   texto: string;
@@ -28,13 +31,13 @@ interface Opciones {
   lienzoRef: RefObject<HTMLDivElement | null>;
   cuerpoRef: RefObject<HTMLDivElement | null>;
   raizRef: RefObject<HTMLDivElement | null>;
-  columnas: { id: string }[];
+  /** En el mismo orden que los `.ag-col` del DOM. En la semana, cada una trae su dia. */
+  columnas: { id: string; dia?: Date }[];
   escala: EscalaDia;
   pasoMin: number;
   dia: Date;
-  citasDia: any[];
+  citasDeDia: (dia: Date) => any[];
   solapamiento: Solapamiento;
-  gutterPx: number;
   previsualizar: (cita: any, profId: string, inicioMs: number) => DecisionSuelta;
   soltar: (cita: any, profId: string, inicioMs: number) => void;
 }
@@ -90,28 +93,37 @@ export function useArrastreCita(op: Opciones) {
     if (!e?.activo || !cuerpo || o.columnas.length === 0) return;
     const r = cuerpo.getBoundingClientRect();
     const k = e.k;
-    const n = o.columnas.length;
-    const colW = (r.width / k - o.gutterPx) / n;
-    const relX = (e.x - r.left) / k - o.gutterPx;
     const relY = (e.y - r.top) / k - e.offY;
-    const columna = Math.max(0, Math.min(n - 1, Math.floor(relX / colW)));
+    // La columna se busca en el DOM: un dia plegado de la semana no mide como los demas.
+    const nodos = cuerpo.querySelectorAll<HTMLElement>('.ag-col');
+    let columna = nodos.length - 1;
+    for (let i = 0; i < nodos.length; i++) {
+      if (e.x < nodos[i].getBoundingClientRect().right) {
+        columna = i;
+        break;
+      }
+    }
+    const nodo = nodos[columna];
     const prof = o.columnas[columna];
-    if (prof.id === COLUMNA_SIN_ASIGNAR) return;
+    if (!nodo || !prof || prof.id === COLUMNA_SIN_ASIGNAR) return;
+    const rc = nodo.getBoundingClientRect();
+    const dia = prof.dia ?? o.dia;
+    const citasDia = o.citasDeDia(dia);
 
     const crudo = minutoDePx(o.escala, relY);
     const fino = Math.round(crudo / 5) * 5;
-    const finoMs = enDia(o.dia, fino).getTime();
-    const enReposo = o.solapamiento !== 'nunca' && !!reposoEn(finoMs, o.citasDia, prof.id, e.cita.id);
+    const finoMs = enDia(dia, fino).getTime();
+    const enReposo = o.solapamiento !== 'nunca' && !!reposoEn(finoMs, citasDia, prof.id, e.cita.id);
     const inicioMs = enReposo
-      ? ajustarAlReposo(e.cita, finoMs, o.citasDia, prof.id, o.solapamiento)
-      : enDia(o.dia, Math.round(crudo / o.pasoMin) * o.pasoMin).getTime();
+      ? ajustarAlReposo(e.cita, finoMs, citasDia, prof.id, o.solapamiento)
+      : enDia(dia, Math.round(crudo / o.pasoMin) * o.pasoMin).getTime();
 
     if (e.ultimo === `${columna}:${inicioMs}`) return;
     e.ultimo = `${columna}:${inicioMs}`;
 
     const decision = o.previsualizar(e.cita, prof.id, inicioMs);
     const { estado, texto } = textoDeDecision(decision, horaDe(inicioMs));
-    const iniMin = minutosEnDia(inicioMs, o.dia);
+    const iniMin = minutosEnDia(inicioMs, dia);
     const finMin = iniMin + e.durMin;
     const topPx = pxDeMinuto(o.escala, iniMin);
     setDestino({
@@ -120,6 +132,8 @@ export function useArrastreCita(op: Opciones) {
       inicioMs,
       topPx,
       altoPx: Math.max(16, pxDeMinuto(o.escala, finMin) - topPx),
+      leftPx: (rc.left - r.left) / k,
+      anchoPx: rc.width / k,
       enReposo,
       estado,
       texto,
@@ -184,8 +198,9 @@ export function useArrastreCita(op: Opciones) {
       y0: y,
       offX: (x - rect.left) / k,
       offY: (y - rect.top) / k,
-      ancho: rect.width / k,
-      alto: Math.min(rect.height / k, 120),
+      // En la semana una tarjeta puede medir 20 pixeles: el fantasma tiene que leerse.
+      ancho: Math.max(rect.width / k, 140),
+      alto: Math.max(Math.min(rect.height / k, 120), 30),
       durMin: (new Date(cita.fin).getTime() - new Date(cita.inicio).getTime()) / 60000,
       titulo,
       activo: false,

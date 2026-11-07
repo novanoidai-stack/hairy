@@ -58,20 +58,22 @@ export interface GeometriaColumna {
   escala: EscalaDia;
   /** Alto minimo de una tarjeta, para que siempre se pueda pulsar. */
   altoMinPx?: number;
+  /** Columna estrecha, la de la semana: la sangria normal se comeria la cita de dentro. */
+  estrecha?: boolean;
 }
 
 export const ALTO_MIN_PX = 14;
 
-function rectDeCarril(p: PosicionCarril): { izq: MedidaX; ancho: MedidaX } {
+function rectDeCarril(p: PosicionCarril, margen: number): { izq: MedidaX; ancho: MedidaX } {
   const frac = 1 / p.carriles;
   const ultimo = p.carril === p.carriles - 1;
   return {
-    izq: { frac: p.carril * frac, px: p.carril === 0 ? MARGEN_COLUMNA_PX : HUECO_CARRIL_PX / 2 },
+    izq: { frac: p.carril * frac, px: p.carril === 0 ? margen : HUECO_CARRIL_PX / 2 },
     ancho: {
       frac,
       px:
-        -(p.carril === 0 ? MARGEN_COLUMNA_PX : HUECO_CARRIL_PX / 2) -
-        (ultimo ? MARGEN_COLUMNA_PX : HUECO_CARRIL_PX / 2),
+        -(p.carril === 0 ? margen : HUECO_CARRIL_PX / 2) -
+        (ultimo ? margen : HUECO_CARRIL_PX / 2),
     },
   };
 }
@@ -92,16 +94,18 @@ export function disenarColumna<C extends CitaCarril>(
     const hecho = rects.get(id);
     if (hecho) return hecho;
     const p = posiciones.get(id) as PosicionCarril;
-    let rect = rectDeCarril(p);
+    let rect = rectDeCarril(p, geo.estrecha ? 1 : MARGEN_COLUMNA_PX);
     // `pila` corta un ciclo imposible en datos sanos: dos citas que se alojan la
     // una a la otra en sus reposos. Sin esto la rejilla se quedaria colgada.
     if (p.anidada && p.hostId && porId.has(p.hostId) && !pila.has(p.hostId)) {
       pila.add(id);
       const host = rectDe(p.hostId, pila);
-      const dentroIzq: MedidaX = { frac: host.izq.frac, px: host.izq.px + SANGRIA_REPOSO_IZQ_PX };
+      const sangriaIzq = geo.estrecha ? 2 : SANGRIA_REPOSO_IZQ_PX;
+      const sangriaDer = geo.estrecha ? 2 : SANGRIA_REPOSO_DER_PX;
+      const dentroIzq: MedidaX = { frac: host.izq.frac, px: host.izq.px + sangriaIzq };
       const dentroAncho: MedidaX = {
         frac: host.ancho.frac,
-        px: host.ancho.px - SANGRIA_REPOSO_IZQ_PX - SANGRIA_REPOSO_DER_PX,
+        px: host.ancho.px - sangriaIzq - sangriaDer,
       };
       const parte = 1 / p.subCarriles;
       rect = {

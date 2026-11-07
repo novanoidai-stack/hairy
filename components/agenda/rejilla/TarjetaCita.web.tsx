@@ -20,7 +20,7 @@ export interface AccionesTarjeta {
   ignorarClick: () => boolean;
   onAbrir: (cita: any) => void;
   onMenu: (cita: any, punto: { x: number; y: number }) => void;
-  onHueco: (d: { hora: string; profId: string; reposoContext?: any }) => void;
+  onHueco: (d: { hora: string; profId: string; dia?: Date; reposoContext?: any }) => void;
   onPreguntaNoVino: (cita: any) => void;
   onEstirar: (cita: any, finMs: number) => void;
   previsualizarEstirado: (cita: any, finMs: number) => { tipo: string };
@@ -166,6 +166,7 @@ function TramoReposo({ tramo, bloque, huecosOcupados, permiteReposo, ahoraMs, no
               onHueco({
                 hora: minutosAHora(Math.max(minuto, minutosEnDia(h.iniMs, dia))),
                 profId: bloque.cita.profesional_id,
+                dia,
                 reposoContext: {
                   hostCitaId: bloque.id,
                   hostClienteNombre: nombre,
@@ -195,9 +196,95 @@ function TramoReposo({ tramo, bloque, huecosOcupados, permiteReposo, ahoraMs, no
   );
 }
 
-function Estirador({ bloque, escala, dia, acciones }: { bloque: BloqueCita<any>; escala: EscalaDia; dia: Date; acciones: AccionesTarjeta }) {
+/** Lo que mide la zona de estirar con el dedo, contada desde el pie de la tarjeta. */
+const ZONA_ESTIRAR_TOQUE_PX = 14;
+/** En una tarjeta mas baja el pie se come la tarjeta entera: ahi solo se mueve. */
+const ALTO_MIN_ESTIRAR_TOQUE_PX = 36;
+const PULSACION_LARGA_MS = 320;
+
+// Estirar. La misma cuenta para raton y dedo; lo que cambia es como empieza.
+function useEstirado(bloque: BloqueCita<any>, escala: EscalaDia, dia: Date, acciones: AccionesTarjeta) {
   const estado = useRef<{ y0: number; finMs: number; tarjeta: HTMLElement; etiqueta: HTMLElement | null } | null>(null);
   const cita = bloque.cita;
+
+  const empezar = (tarjeta: HTMLElement, y: number) => {
+    estado.current = {
+      y0: y,
+      finMs: new Date(cita.fin).getTime(),
+      tarjeta,
+      etiqueta: tarjeta.querySelector('.ag-estira-etiqueta'),
+    };
+    tarjeta.dataset.estirando = 'si';
+  };
+  const mover = (y: number) => {
+    const s = estado.current;
+    if (!s) return;
+    const k = s.tarjeta.offsetWidth > 0 ? s.tarjeta.getBoundingClientRect().width / s.tarjeta.offsetWidth : 1;
+    const finPx = pxDeMinuto(escala, minutosEnDia(cita.fin, dia)) + (y - s.y0) / k;
+    const minuto = Math.round(minutoDePx(escala, finPx) / PASO_ESTIRAR_MIN) * PASO_ESTIRAR_MIN;
+    const finMs = Math.max(enDia(dia, minuto).getTime(), finMinimoMs(cita));
+    s.finMs = finMs;
+    s.tarjeta.style.height = `${pxDeMinuto(escala, minutosEnDia(finMs, dia)) - bloque.topPx}px`;
+    const d = acciones.previsualizarEstirado(cita, finMs);
+    s.tarjeta.dataset.estirando = d.tipo === 'rechazo' ? 'rechazo' : 'si';
+    if (s.etiqueta) {
+      const dur = Math.round((finMs - new Date(cita.inicio).getTime()) / 60000);
+      s.etiqueta.textContent = d.tipo === 'rechazo' ? 'No cabe' : `${horaDe(finMs)} · ${duracionTexto(dur)}`;
+    }
+  };
+  const terminar = () => {
+    const s = estado.current;
+    if (!s) return;
+    estado.current = null;
+    delete s.tarjeta.dataset.estirando;
+    s.tarjeta.style.height = `${bloque.altoPx}px`;
+    acciones.onEstirar(cita, s.finMs);
+  };
+
+  // Con el dedo, igual que para mover, hace falta pulsacion larga. Un tirador que actuara
+  // al tocarlo cambiaria la duracion de una cita al hacer scroll: el navegador lleva el
+  // toque hacia lo interactivo que tenga cerca, asi que basta con empezar junto al pie.
+  const iniciarToque = (e: React.TouchEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const t = e.touches[0];
+    if (!t) return;
+    const { clientX: x0, clientY: y0 } = t;
+    let activo = false;
+    const limpiar = () => {
+      clearTimeout(reloj);
+      el.removeEventListener('touchmove', alMover);
+      el.removeEventListener('touchend', alSoltar);
+      el.removeEventListener('touchcancel', alSoltar);
+    };
+    const alMover = (ev: TouchEvent) => {
+      const p = ev.touches[0];
+      if (!p) return;
+      if (!activo) {
+        if (Math.abs(p.clientX - x0) > 8 || Math.abs(p.clientY - y0) > 8) limpiar();
+        return;
+      }
+      ev.preventDefault();
+      mover(p.clientY);
+    };
+    const alSoltar = () => {
+      limpiar();
+      if (activo) terminar();
+    };
+    const reloj = setTimeout(() => {
+      activo = true;
+      navigator.vibrate?.(10);
+      empezar(el, y0);
+    }, PULSACION_LARGA_MS);
+    el.addEventListener('touchmove', alMover, { passive: false });
+    el.addEventListener('touchend', alSoltar);
+    el.addEventListener('touchcancel', alSoltar);
+  };
+
+  return { empezar, mover, terminar, iniciarToque };
+}
+
+// Solo raton: en tactil esta oculto y lo decide la posicion real del dedo.
+function Estirador({ estirado }: { estirado: ReturnType<typeof useEstirado> }) {
   return (
     <div
       className="ag-estirador"
@@ -207,40 +294,11 @@ function Estirador({ bloque, escala, dia, acciones }: { bloque: BloqueCita<any>;
       onPointerDown={(e) => {
         e.stopPropagation();
         e.preventDefault();
-        const tarjeta = e.currentTarget.closest('.ag-cita') as HTMLElement;
         e.currentTarget.setPointerCapture(e.pointerId);
-        estado.current = {
-          y0: e.clientY,
-          finMs: new Date(cita.fin).getTime(),
-          tarjeta,
-          etiqueta: tarjeta.querySelector('.ag-estira-etiqueta'),
-        };
-        tarjeta.dataset.estirando = 'si';
+        estirado.empezar(e.currentTarget.closest('.ag-cita') as HTMLElement, e.clientY);
       }}
-      onPointerMove={(e) => {
-        const s = estado.current;
-        if (!s) return;
-        const k = s.tarjeta.offsetWidth > 0 ? s.tarjeta.getBoundingClientRect().width / s.tarjeta.offsetWidth : 1;
-        const finPx = pxDeMinuto(escala, minutosEnDia(cita.fin, dia)) + (e.clientY - s.y0) / k;
-        const minuto = Math.round(minutoDePx(escala, finPx) / PASO_ESTIRAR_MIN) * PASO_ESTIRAR_MIN;
-        const finMs = Math.max(enDia(dia, minuto).getTime(), finMinimoMs(cita));
-        s.finMs = finMs;
-        s.tarjeta.style.height = `${pxDeMinuto(escala, minutosEnDia(finMs, dia)) - bloque.topPx}px`;
-        const d = acciones.previsualizarEstirado(cita, finMs);
-        s.tarjeta.dataset.estirando = d.tipo === 'rechazo' ? 'rechazo' : 'si';
-        if (s.etiqueta) {
-          const dur = Math.round((finMs - new Date(cita.inicio).getTime()) / 60000);
-          s.etiqueta.textContent = d.tipo === 'rechazo' ? 'No cabe' : `${horaDe(finMs)} · ${duracionTexto(dur)}`;
-        }
-      }}
-      onPointerUp={() => {
-        const s = estado.current;
-        if (!s) return;
-        estado.current = null;
-        delete s.tarjeta.dataset.estirando;
-        s.tarjeta.style.height = `${bloque.altoPx}px`;
-        acciones.onEstirar(cita, s.finMs);
-      }}
+      onPointerMove={(e) => estirado.mover(e.clientY)}
+      onPointerUp={estirado.terminar}
     />
   );
 }
@@ -267,6 +325,7 @@ export const TarjetaCita = memo(function TarjetaCita({
   acciones,
 }: Props) {
   const cita = bloque.cita;
+  const estirado = useEstirado(bloque, escala, dia, acciones);
   const fija = forma.forma === 'cancelada';
   const nivel = nivelDeContenido(bloque.altoTextoPx);
   const hora = horaDe(cita.inicio);
@@ -333,8 +392,11 @@ export const TarjetaCita = memo(function TarjetaCita({
         if (!fija) acciones.iniciarRaton(cita, e, titulo);
       }}
       onTouchStart={(e) => {
-        if ((e.target as HTMLElement)?.closest?.('[data-ag-sin-arrastre]')) return;
-        if (!fija) acciones.iniciarToque(cita, e, titulo);
+        if ((e.target as HTMLElement)?.closest?.('[data-ag-sin-arrastre]') || fija) return;
+        const t = e.touches[0];
+        const alPie = !!t && e.currentTarget.getBoundingClientRect().bottom - t.clientY <= ZONA_ESTIRAR_TOQUE_PX;
+        if (alPie && !bloque.arrinconada && bloque.altoPx >= ALTO_MIN_ESTIRAR_TOQUE_PX) estirado.iniciarToque(e);
+        else acciones.iniciarToque(cita, e, titulo);
       }}
       onClick={(e) => {
         e.stopPropagation();
@@ -349,7 +411,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       onContextMenu={(e) => {
         e.preventDefault();
         // En Android la pulsacion larga que levanta la cita dispara tambien este evento.
-        if (e.currentTarget.closest('.ag-arrastrando')) return;
+        if (e.currentTarget.closest('.ag-arrastrando') || e.currentTarget.dataset.estirando) return;
         acciones.onMenu(cita, { x: e.clientX, y: e.clientY });
       }}
       onMouseEnter={() => {
@@ -440,7 +502,7 @@ export const TarjetaCita = memo(function TarjetaCita({
         );
       })}
 
-      {!fija && !bloque.arrinconada && bloque.altoPx >= 20 ? <Estirador bloque={bloque} escala={escala} dia={dia} acciones={acciones} /> : null}
+      {!fija && !bloque.arrinconada && bloque.altoPx >= 20 ? <Estirador estirado={estirado} /> : null}
       <span className="ag-estira-etiqueta" />
     </div>
   );

@@ -14,7 +14,6 @@ import { desplazarFases } from '@/lib/agenda/citaFases';
 import {
   candidataDe,
   choqueDeCadena,
-  colocarEn,
   decidirSuelta,
   moverCadena,
   rompeOrdenDeCadena,
@@ -23,8 +22,8 @@ import {
   type PayloadMover,
 } from '@/lib/agenda/soltar';
 import { decidirEstirado, type DecisionEstirar, type PayloadEstirar } from '@/lib/agenda/estirar';
-import { horaDe } from '@/lib/agenda/tiempo';
-import type { Franja } from '@/lib/agenda/franjas';
+import { horaDe, mismoDia } from '@/lib/agenda/tiempo';
+import type { ContextoDia } from '@/lib/agenda/contextoDia';
 import type { Solapamiento } from '@/lib/agenda/ajustes';
 
 export type DialogoMover =
@@ -36,14 +35,10 @@ export type DialogoMover =
   | { tipo: 'estirar'; cita: any; motivo: string; payload: PayloadEstirar; forzar: boolean };
 
 interface Opciones {
-  dia: Date;
-  /** Citas del dia, sin filtrar. */
-  citasDia: any[];
+  /** El dia en el que cae una cita: la semana suelta en cualquiera de los siete. */
+  contextoDe: (dia: Date) => ContextoDia<any>;
   /** Todas las cargadas: una cadena puede tener eslabones en otro dia. */
   citas: any[];
-  franjasPorProf: Map<string, Franja[]>;
-  aperturaMs: number;
-  cierreMs: number;
   solapamiento: Solapamiento;
   clienteMap: Map<string, any>;
   negocioId: string;
@@ -57,6 +52,11 @@ interface Opciones {
 const nombreDe = (id: string | null | undefined, mapa: Map<string, any>) =>
   (id && mapa.get(id)?.nombre) || 'esa clienta';
 
+const diaDe = (instante: number | string) => {
+  const d = new Date(instante);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+};
+
 export function useMoverCita(op: Opciones) {
   const [dialogo, setDialogo] = useState<DialogoMover | null>(null);
   const [aplicando, setAplicando] = useState(false);
@@ -65,28 +65,30 @@ export function useMoverCita(op: Opciones) {
 
   const previsualizar = useCallback((cita: any, profId: string, inicioMs: number): DecisionSuelta => {
     const o = ref.current;
+    const x = o.contextoDe(diaDe(inicioMs));
     return decidirSuelta({
       cita,
       profesionalId: profId,
       inicioMs,
-      dia: o.dia,
-      citas: o.citasDia,
-      franjas: o.franjasPorProf.get(profId) ?? [],
-      aperturaMs: o.aperturaMs,
-      cierreMs: o.cierreMs,
+      dia: x.dia,
+      citas: x.citasDia,
+      franjas: x.franjasDe(profId),
+      aperturaMs: x.aperturaMs,
+      cierreMs: x.cierreMs,
       solapamiento: o.solapamiento,
     });
   }, []);
 
   const previsualizarEstirado = useCallback((cita: any, finMs: number): DecisionEstirar => {
     const o = ref.current;
+    const x = o.contextoDe(diaDe(cita.inicio));
     return decidirEstirado({
       cita,
       finMs,
-      dia: o.dia,
-      citas: o.citasDia,
-      franjas: o.franjasPorProf.get(cita.profesional_id) ?? [],
-      cierreMs: o.cierreMs,
+      dia: x.dia,
+      citas: x.citasDia,
+      franjas: x.franjasDe(cita.profesional_id),
+      cierreMs: x.cierreMs,
       solapamiento: o.solapamiento,
     });
   }, []);
@@ -176,7 +178,13 @@ export function useMoverCita(op: Opciones) {
 
   const aplicarUna = useCallback(
     (cita: any, payload: PayloadMover, col: Colocacion, motivo: string, forzar = false) =>
-      escribir([{ cita, payload, col }], { motivo, forzar, aviso: `Movida a las ${horaDe(col.inicioMs)}` }),
+      escribir([{ cita, payload, col }], {
+        motivo,
+        forzar,
+        aviso: mismoDia(new Date(cita.inicio), new Date(col.inicioMs))
+          ? `Movida a las ${horaDe(col.inicioMs)}`
+          : `Movida al ${new Date(col.inicioMs).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })} a las ${horaDe(col.inicioMs)}`,
+      }),
     [escribir],
   );
 
@@ -195,7 +203,7 @@ export function useMoverCita(op: Opciones) {
             payload,
             col,
             deltaMs,
-            choca: !!choqueDeCadena(eslabones as any, deltaMs, o.citasDia, o.solapamiento),
+            choca: !!choqueDeCadena(eslabones as any, deltaMs, o.citas, o.solapamiento),
           });
           return;
         }
@@ -222,7 +230,7 @@ export function useMoverCita(op: Opciones) {
           setDialogo({ tipo: 'aviso_franja', cita, motivo: d.motivo, horaTxt: d.horaTxt, payload: d.payload, col: d.col });
           return;
         case 'aviso_reposo': {
-          const host = o.citasDia.find((c) => c.id === d.hostId);
+          const host = o.citas.find((c) => c.id === d.hostId);
           setDialogo({
             tipo: 'aviso_reposo',
             cita,
@@ -235,7 +243,7 @@ export function useMoverCita(op: Opciones) {
           return;
         }
         case 'aviso_solape': {
-          const con = o.citasDia.find((c) => c.id === d.conId);
+          const con = o.citas.find((c) => c.id === d.conId);
           setDialogo({
             tipo: 'aviso_solape',
             cita,
@@ -337,35 +345,11 @@ export function useMoverCita(op: Opciones) {
     [aplicarUna, dialogo, escribir, escribirEstirado],
   );
 
-  // Mover a otro dia desde la semana: misma hora, otro dia. Es la misma decision.
-  const moverADia = useCallback(
-    async (cita: any, dia: Date) => {
-      const ini = new Date(cita.inicio);
-      const destino = new Date(dia);
-      destino.setHours(ini.getHours(), ini.getMinutes(), 0, 0);
-      if (destino.getTime() === ini.getTime()) return;
-      const col = colocarEn(cita, destino.getTime());
-      const payload: PayloadMover = {
-        inicio: new Date(col.inicioMs).toISOString(),
-        fin: new Date(col.finMs).toISOString(),
-        fin_activa: cita.fin_activa ? new Date(col.finActivaMs).toISOString() : null,
-        fin_espera: cita.fin_espera ? new Date(col.finEsperaMs).toISOString() : null,
-        profesional_id: cita.profesional_id,
-      };
-      await escribir([{ cita, payload, col }], {
-        motivo: 'Movida a otro dia desde la semana',
-        aviso: `Movida al ${destino.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`,
-      });
-    },
-    [escribir],
-  );
-
   return {
     previsualizar,
     previsualizarEstirado,
     soltar,
     estirar,
-    moverADia,
     dialogo,
     aplicando,
     cerrarDialogo: useCallback(() => setDialogo(null), []),

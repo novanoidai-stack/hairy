@@ -145,3 +145,14 @@ Deno.test('5 minutos: el fondo llega hasta el pie de la tarjeta', () => {
   const ultimo = b.tramos[b.tramos.length - 1];
   assertEquals(ultimo.topPx + ultimo.altoPx, b.altoPx);
 });
+
+Deno.test('columna estrecha: la cita de dentro de un reposo conserva casi todo el ancho', () => {
+  const citas = [tinte('h', '10:00', '10:30', '11:30', '12:00'), cita('d', '10:40', '11:10')];
+  const normal = disenarColumna(citas, geo).find((b) => b.id === 'd') as any;
+  const estrecha = disenarColumna(citas, { ...geo, estrecha: true }).find((b) => b.id === 'd') as any;
+  assertEquals(normal.anidada, true);
+  assertEquals(estrecha.anidada, true);
+  // En un carril de 24 pixeles la sangria normal la dejaria sin ancho.
+  assert(pxMedida(normal.ancho, 24) < 4);
+  assert(pxMedida(estrecha.ancho, 24) >= 16);
+});

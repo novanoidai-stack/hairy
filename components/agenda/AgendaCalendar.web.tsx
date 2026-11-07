@@ -33,12 +33,13 @@ import { vistaAlAbrir } from '@/lib/agenda/ajustes';
 import { citasSinLlegar, porConfirmarLocal } from '@/lib/agenda/colaDia';
 import { COLUMNA_SIN_ASIGNAR, columnasDelDia, moverColumna } from '@/lib/agenda/columnas';
 import { escalaDelDia } from '@/lib/agenda/escala';
-import { cierreDe, franjasDeProfesional, horarioSalonDe, salonCerradoElDia, type Franja } from '@/lib/agenda/franjas';
+import { cierreDe, horarioSalonDe, salonCerradoElDia, type Franja } from '@/lib/agenda/franjas';
+import { contextoDelDia, rangoComun, type ContextoDia } from '@/lib/agenda/contextoDia';
 import { hayFiltros, pasaFiltros, SIN_FILTROS, type FiltrosAgenda } from '@/lib/agenda/filtros';
 import { clientaDentroPorCadena, estadoLlegada, usaCheckIn } from '@/lib/agenda/llegada';
 import { usaCobros, type ModoForma } from '@/lib/agenda/formaCita';
 import { alertasDeReposo, resumenOrganizar, usoDeReposos, usoGlobalDeReposos } from '@/lib/agenda/resumen';
-import { claveDia, enDia, horaAMinutos, minutosEnDia, minutosAHora, mismoDia, moverPeriodo, rangoDelDia } from '@/lib/agenda/tiempo';
+import { claveDia, diasDeSemana, minutosEnDia, minutosAHora, mismoDia, moverPeriodo } from '@/lib/agenda/tiempo';
 import { useAgendaStore } from './store/useAgendaStore';
 import { useDatosAgenda } from './hooks/useDatosAgenda';
 import { useMoverCita } from './hooks/useMoverCita';
@@ -47,7 +48,8 @@ import { useAccionesCita } from './hooks/useAccionesCita';
 import { useOnboardingAgenda } from './hooks/useOnboardingAgenda';
 import { BarraAgenda, TiraSemana, type DensidadAgenda } from './cabecera/BarraAgenda.web';
 import { Rejilla } from './rejilla/Rejilla.web';
-import { MonthView, WeekView, ClienteHistorialModal } from './views/VistasSemanaMes.web';
+import { RejillaSemana } from './rejilla/RejillaSemana.web';
+import { MonthView, ClienteHistorialModal } from './views/VistasSemanaMes.web';
 import { DayListView } from './views/VistaDiaLista.web';
 import { PanelCola } from './paneles/PanelCola.web';
 import {
@@ -213,23 +215,13 @@ export default function AgendaCalendar() {
   const clienteMap = useMemo(() => new Map(clientes.map((c: any) => [c.id, c])), [clientes]);
   const profesionalMap = useMemo(() => new Map(profesionales.map((p: any) => [p.id, p])), [profesionales]);
 
-  // El dia.
-  const citasDia = useMemo(() => citas.filter((c: any) => mismoDia(new Date(c.inicio), fecha)), [citas, fecha]);
-  const horarioSalon = useMemo(() => horarioSalonDe(horarios, fecha), [horarios, fecha]);
-  const cierre = useMemo(() => cierreDe(cierres, fecha), [cierres, fecha]);
-  const cerradoHoy = salonCerradoElDia(horarioSalon, cierre);
-
-  const rango = useMemo(
-    () =>
-      rangoDelDia({
-        dia: fecha,
-        horarioSalon,
-        turnos: (horariosProf as any[]).filter((t) => t.dia_semana === fecha.getDay()),
-        citas: citasDia,
-        mostrarFueraDeHorario: ajustes.mostrarFueraDeHorario,
-      }),
-    [ajustes.mostrarFueraDeHorario, citasDia, fecha, horarioSalon, horariosProf],
+  // El dia. Un solo calculo para cualquier fecha: la semana usa el mismo con sus siete.
+  const entradaDia = useMemo(
+    () => ({ citas, horarios, horariosProf: horariosProf as any[], cierres, bloqueos, mostrarFueraDeHorario: ajustes.mostrarFueraDeHorario }),
+    [ajustes.mostrarFueraDeHorario, bloqueos, cierres, citas, horarios, horariosProf],
   );
+  const ctxFecha = useMemo(() => contextoDelDia(fecha, entradaDia), [entradaDia, fecha]);
+  const { citasDia, horarioSalon, cierre, cerrado: cerradoHoy, rango } = ctxFecha;
 
   const { columnas, ausentes } = useMemo(() => {
     const r = columnasDelDia({ dia: fecha, rango, profesionales, foco, citasDelDia: citasDia, bloqueos });
@@ -241,14 +233,9 @@ export default function AgendaCalendar() {
 
   const franjasPorProf = useMemo(() => {
     const m = new Map<string, Franja[]>();
-    for (const p of columnas) {
-      m.set(
-        p.id,
-        franjasDeProfesional({ dia: fecha, rango, profesionalId: p.id, turnos: horariosProf as any, horarioSalon, cierre, bloqueos }),
-      );
-    }
+    for (const p of columnas) m.set(p.id, ctxFecha.franjasDe(p.id));
     return m;
-  }, [bloqueos, cierre, columnas, fecha, horarioSalon, horariosProf, rango]);
+  }, [columnas, ctxFecha]);
 
   const escala = useMemo(() => {
     const ocupados: [number, number][] = citasDia.map((c: any) => [minutosEnDia(c.inicio, fecha), minutosEnDia(c.fin, fecha)]);
@@ -267,17 +254,44 @@ export default function AgendaCalendar() {
 
   const noCoinciden = useMemo(() => {
     if (!hayFiltros(filtros)) return new Set<string>();
-    return new Set<string>(citasDia.filter((c: any) => !pasaFiltros(c, filtros)).map((c: any) => c.id));
-  }, [citasDia, filtros]);
+    return new Set<string>(citas.filter((c: any) => !pasaFiltros(c, filtros)).map((c: any) => c.id));
+  }, [citas, filtros]);
 
-  const limites = useMemo(() => {
-    const a = horaAMinutos(horarioSalon?.apertura);
-    const c = horaAMinutos(horarioSalon?.cierre);
-    return {
-      aperturaMs: enDia(fecha, a ?? rango.iniMin).getTime(),
-      cierreMs: enDia(fecha, c ?? rango.finMin).getTime(),
+  // La semana: siete dias con las mismas horas, para poder compararlos de un vistazo.
+  const semana = useMemo(() => {
+    if (vista !== 'week') return null;
+    const fechas = diasDeSemana(fecha, ajustes.primerDiaSemana);
+    const rangoSemana = rangoComun(fechas.map((d) => contextoDelDia(d, entradaDia)));
+    const dias = fechas.map((d) => contextoDelDia(d, entradaDia, rangoSemana));
+    // Una calle por persona, en el mismo orden todos los dias. Quien falta toda la semana
+    // no ocupa sitio; quien falta un dia deja su calle en gris.
+    const presentes = new Set<string>();
+    let sinAsignar = false;
+    for (const x of dias) {
+      const r = columnasDelDia({ dia: x.dia, rango: x.rango, profesionales, foco, citasDelDia: x.citasDia, bloqueos });
+      r.columnas.forEach((p: any) => presentes.add(p.id));
+      sinAsignar = sinAsignar || r.haySinAsignar;
+    }
+    const carriles: any[] = profesionales.filter((p: any) => presentes.has(p.id));
+    if (sinAsignar && foco === 'todos') carriles.push({ id: COLUMNA_SIN_ASIGNAR, nombre: 'Sin asignar', activo: true });
+    return { dias, rango: rangoSemana, carriles };
+  }, [ajustes.primerDiaSemana, bloqueos, entradaDia, fecha, foco, profesionales, vista]);
+
+  // El dia en el que cae una cita. En la semana lleva sus horas: las franjas tienen que ser
+  // las que se ven pintadas.
+  const contextoDe = useMemo(() => {
+    const hechos = new Map<string, ContextoDia<any>>();
+    const rangoFijo = semana?.rango;
+    return (dia: Date) => {
+      const clave = claveDia(dia);
+      let x = hechos.get(clave);
+      if (!x) {
+        x = contextoDelDia(dia, entradaDia, rangoFijo);
+        hechos.set(clave, x);
+      }
+      return x;
     };
-  }, [fecha, horarioSalon, rango]);
+  }, [entradaDia, semana?.rango]);
 
   const registrarHistorial = useCallback(
     async (citaId: string, negocio: string, cambios: { campo: string; anterior: string; nuevo: string }[], motivo?: string) => {
@@ -312,12 +326,8 @@ export default function AgendaCalendar() {
   const onPaso = pasos.registrar;
 
   const mover = useMoverCita({
-    dia: fecha,
-    citasDia,
+    contextoDe,
     citas,
-    franjasPorProf,
-    aperturaMs: limites.aperturaMs,
-    cierreMs: limites.cierreMs,
     solapamiento: ajustes.solapamiento,
     clienteMap,
     negocioId,
@@ -641,19 +651,22 @@ export default function AgendaCalendar() {
   );
 
   // Crear desde un hueco. En un reposo solo cabe otra cita: en el resto se puede elegir.
-  const crearEnHueco = useCallback((d: { hora: string; profId: string; reposoContext?: any }) => {
+  const crearEnHueco = useCallback((d: { hora: string; profId: string; dia?: Date; reposoContext?: any }) => {
+    // Desde la semana: la cita se crea en el dia pulsado, no en el que estuviera elegido.
+    if (d.dia) irA(d.dia);
     if (d.reposoContext) {
       setNewCitaPrefill({ hora: d.hora, profId: d.profId, reposoContext: d.reposoContext });
       setShowNewCita(true);
       return;
     }
     setSlotElegido({ hora: d.hora, profId: d.profId });
-  }, []);
+  }, [irA]);
 
-  const soltarEspera = useCallback((d: any, profId: string, hora: string) => {
+  const soltarEspera = useCallback((d: any, profId: string, hora: string, dia?: Date) => {
+    if (dia) irA(dia);
     setNewCitaPrefill({ clienteId: d.clienteId, servicioId: d.servicioId, notas: d.notas, waitlistId: d.waitlistId, profId, hora });
     setShowNewCita(true);
-  }, []);
+  }, [irA]);
 
   const alternarEnsenar = useCallback(() => {
     if (ensenar) {
@@ -960,23 +973,36 @@ export default function AgendaCalendar() {
               onSoltarEspera={soltarEspera}
             />
           )
-        ) : vista === 'week' ? (
-          <WeekView
-            citas={citas}
-            bloqueos={bloqueos}
-            profesionalMap={profesionalMap}
-            servicioMap={servicioMap}
-            clienteMap={clienteMap}
-            fecha={fecha}
-            primerDia={ajustes.primerDiaSemana}
-            filtros={filtros}
-            foco={foco}
-            horarios={horarios}
-            cierres={cierres}
+        ) : vista === 'week' && semana ? (
+          <RejillaSemana
+            dias={semana.dias}
+            carriles={semana.carriles}
+            rango={semana.rango}
+            pxHoraMin={Math.round(PX_HORA[densidad] * 0.66)}
+            pasoMin={ajustes.pasoMin}
+            gutterPx={isMobile ? 26 : 52}
+            esMovil={isMobile}
+            solapamiento={ajustes.solapamiento}
+            cfgLlegada={cfgLlegada}
             modoForma={modoForma}
-            onElegirDia={verDia}
+            noCoinciden={noCoinciden}
+            clienteMap={clienteMap}
+            servicioMap={servicioMap}
+            citasTodas={citas}
+            seleccionadaId={showEditCita ? selectedCitaEdit?.id ?? null : null}
+            propuestaPorCitaId={propuestaPorCitaId}
+            raizRef={raizRef}
+            previsualizar={mover.previsualizar}
+            soltar={mover.soltar}
+            previsualizarEstirado={mover.previsualizarEstirado}
+            estirar={mover.estirar}
             onAbrir={abrirCita}
-            onMover={mover.moverADia}
+            onMenuCita={(cita, punto) => setMenuCita({ cita, punto })}
+            onHueco={crearEnHueco}
+            onPreguntaNoVino={setCitaLlegada}
+            onSoltarEspera={soltarEspera}
+            onElegirDia={verDia}
+            onFoco={(id) => setFoco(foco === id ? 'todos' : id)}
           />
         ) : (
           <MonthView

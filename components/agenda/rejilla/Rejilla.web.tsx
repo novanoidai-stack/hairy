@@ -22,7 +22,7 @@ import { CITA_STATUS } from '@/lib/constants';
 import { AvatarProfesional } from '../ui/AvatarProfesional.web';
 import { Trazo } from '../ui/Trazo.web';
 import { TarjetaCita, type AccionesTarjeta } from './TarjetaCita.web';
-import { useArrastreCita } from './useArrastreCita';
+import { useArrastreCita, type DestinoArrastre } from './useArrastreCita';
 
 const PAD_TOP = 10;
 
@@ -55,14 +55,14 @@ export interface RejillaProps {
   estirar: (cita: any, finMs: number) => void;
   onAbrir: (cita: any) => void;
   onMenuCita: (cita: any, punto: { x: number; y: number }) => void;
-  onHueco: (d: { hora: string; profId: string; reposoContext?: any }) => void;
+  onHueco: (d: { hora: string; profId: string; dia?: Date; reposoContext?: any }) => void;
   onPreguntaNoVino: (cita: any) => void;
   onFoco: (profId: string) => void;
   onMenuProf: (prof: any, boton: HTMLElement) => void;
-  onSoltarEspera: (datos: any, profId: string, hora: string) => void;
+  onSoltarEspera: (datos: any, profId: string, hora: string, dia?: Date) => void;
 }
 
-function useAhoraMin() {
+export function useAhoraMin() {
   const [ms, setMs] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setMs(Date.now()), 30000);
@@ -71,7 +71,7 @@ function useAhoraMin() {
   return ms;
 }
 
-function LineaAhora({ dia, escala, ahoraMs }: { dia: Date; escala: EscalaDia; ahoraMs: number }) {
+export function LineaAhora({ dia, escala, ahoraMs }: { dia: Date; escala: EscalaDia; ahoraMs: number }) {
   const ahora = new Date(ahoraMs);
   if (!mismoDia(ahora, dia)) return null;
   const min = minutosDelDia(ahora);
@@ -107,7 +107,7 @@ const Franjas = memo(function Franjas({ franjas, escala }: { franjas: Franja[]; 
   );
 });
 
-interface ColumnaProps {
+export interface ColumnaProps {
   prof: any;
   bloques: BloqueCita<any>[];
   franjas: Franja[];
@@ -125,6 +125,8 @@ interface ColumnaProps {
   clienteMap: Map<string, any>;
   servicioMap: Map<string, any>;
   nombreProf: (id: string) => string;
+  /** Columna estrecha: con el nombre de pila basta. */
+  nombrePila?: boolean;
   propuestaPorCitaId: Map<string, any>;
   zonas: ProblemaAgenda[];
   acciones: AccionesTarjeta;
@@ -132,7 +134,7 @@ interface ColumnaProps {
   onSoltarEspera: RejillaProps['onSoltarEspera'];
 }
 
-const Columna = memo(function Columna({
+export const Columna = memo(function Columna({
   prof,
   bloques,
   franjas,
@@ -150,6 +152,7 @@ const Columna = memo(function Columna({
   clienteMap,
   servicioMap,
   nombreProf,
+  nombrePila,
   propuestaPorCitaId,
   zonas,
   acciones,
@@ -195,7 +198,7 @@ const Columna = memo(function Columna({
         if (acciones.ignorarClick() || sinAsignar) return;
         const t = e.target as HTMLElement;
         if (t.closest('.ag-cita')) return;
-        onHueco({ hora: minutosAHora(minutoDe(e)), profId: prof.id });
+        onHueco({ hora: minutosAHora(minutoDe(e)), profId: prof.id, dia });
       }}
       onDragOver={(e) => {
         if (sinAsignar || !Array.from(e.dataTransfer.types).includes('application/x-mecha-espera')) return;
@@ -216,7 +219,7 @@ const Columna = memo(function Columna({
         if (!crudo) return;
         e.preventDefault();
         try {
-          onSoltarEspera(JSON.parse(crudo), prof.id, minutosAHora(minutoDe(e)));
+          onSoltarEspera(JSON.parse(crudo), prof.id, minutosAHora(minutoDe(e)), dia);
         } catch {
           /* un arrastre que no es nuestro */
         }
@@ -254,7 +257,7 @@ const Columna = memo(function Columna({
             bloque={b}
             forma={formaDeCita(c, ahoraMs, modoForma)}
             llegada={estadoLlegada(c, ahoraMs, cfgLlegada, { clientaDentro: clientaDentroPorCadena(c, citasDia) })}
-            nombre={cli?.nombre || (c.cliente_id ? 'Clienta' : 'Sin clienta')}
+            nombre={nombrePila ? (cli?.nombre || 'Clienta').split(' ')[0] : cli?.nombre || (c.cliente_id ? 'Clienta' : 'Sin clienta')}
             servicio={srv?.nombre || ''}
             alergias={!!cli?.alergias}
             grupoTexto={grupo ? (boda ? 'Boda' : 'Grupo') : null}
@@ -296,7 +299,27 @@ const Columna = memo(function Columna({
   );
 });
 
-function Cadenas({ grupos, activa }: { grupos: { id: string; rects: RectEslabon[] }[]; activa: string | null }) {
+/** El hueco donde caeria la cita, con lo que pasaria si se suelta ahi. */
+export function DestinoArrastrado({ destino }: { destino: DestinoArrastre | null }) {
+  if (!destino) return null;
+  const sangria = destino.enReposo && destino.anchoPx > 80 ? SANGRIA_REPOSO_IZQ_PX : 0;
+  return (
+    <div
+      className="ag-destino"
+      data-estado={destino.estado}
+      style={{
+        top: destino.topPx,
+        left: destino.leftPx + MARGEN_COLUMNA_PX + sangria,
+        width: destino.anchoPx - MARGEN_COLUMNA_PX * 2 - (sangria ? sangria + 6 : 0),
+        height: Math.max(ALTO_MIN_PX, destino.altoPx),
+      }}
+    >
+      <span>{destino.texto}</span>
+    </div>
+  );
+}
+
+export function Cadenas({ grupos, activa }: { grupos: { id: string; rects: RectEslabon[] }[]; activa: string | null }) {
   if (grupos.length === 0) return null;
   return (
     <svg className="ag-cadenas" width="100%" height="100%" aria-hidden>
@@ -313,6 +336,74 @@ function Cadenas({ grupos, activa }: { grupos: { id: string; rects: RectEslabon[
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * Eslabones de cada cadena, listos para trazar. Salen de la misma geometria que las
+ * tarjetas: asi no pueden descuadrarse.
+ */
+export function gruposDeCadenas(columnas: BloqueCita<any>[][], anchoCol: number, citasTodas: any[]) {
+  if (anchoCol <= 0) return [];
+  const eslabones = new Map<string, RectEslabon[]>();
+  const orden = new Map<string, { o: number; ms: number }[]>();
+  columnas.forEach((bloques, i) => {
+    for (const b of bloques) {
+      const c = b.cita;
+      if (!c.grupo_id || c.estado === CITA_STATUS.CANCELADA || esReservaGrupo(c.grupo_id, citasTodas)) continue;
+      const r: RectEslabon = {
+        columna: i,
+        x: i * anchoCol + pxMedida(b.izq, anchoCol),
+        y: b.topPx,
+        ancho: pxMedida(b.ancho, anchoCol),
+        alto: b.altoPx,
+      };
+      const lista = eslabones.get(c.grupo_id) ?? [];
+      const claves = orden.get(c.grupo_id) ?? [];
+      lista.push(r);
+      claves.push({ o: c.orden_en_grupo ?? 0, ms: new Date(c.inicio).getTime() });
+      eslabones.set(c.grupo_id, lista);
+      orden.set(c.grupo_id, claves);
+    }
+  });
+  const res: { id: string; rects: RectEslabon[] }[] = [];
+  for (const [id, rects] of eslabones) {
+    if (rects.length < 2) continue;
+    const claves = orden.get(id) as { o: number; ms: number }[];
+    const idx = rects.map((_, i) => i).sort((a, b) => claves[a].o - claves[b].o || claves[a].ms - claves[b].ms);
+    res.push({ id, rects: idx.map((i) => rects[i]) });
+  }
+  return res;
+}
+
+/** Lo que una tarjeta puede pedirle a la rejilla. Igual en el dia y en la semana. */
+export function useAccionesRejilla(
+  arrastre: Pick<ReturnType<typeof useArrastreCita>, 'iniciarRaton' | 'iniciarToque' | 'ignorarClick'>,
+  propsRef: React.RefObject<Pick<RejillaProps, 'onAbrir' | 'onMenuCita' | 'onHueco' | 'onPreguntaNoVino' | 'estirar' | 'previsualizarEstirado'>>,
+  lienzoRef: React.RefObject<HTMLDivElement | null>,
+  setCadenaActiva: (id: string | null) => void,
+) {
+  return useMemo<AccionesTarjeta>(
+    () => ({
+      iniciarRaton: arrastre.iniciarRaton,
+      iniciarToque: arrastre.iniciarToque,
+      ignorarClick: arrastre.ignorarClick,
+      onAbrir: (c) => propsRef.current.onAbrir(c),
+      onMenu: (c, punto) => propsRef.current.onMenuCita(c, punto),
+      onHueco: (d) => propsRef.current.onHueco(d),
+      onPreguntaNoVino: (c) => propsRef.current.onPreguntaNoVino(c),
+      onEstirar: (c, ms) => propsRef.current.estirar(c, ms),
+      previsualizarEstirado: (c, ms) => propsRef.current.previsualizarEstirado(c, ms),
+      onEnlazar: (id) => {
+        setCadenaActiva(id);
+        const raiz = lienzoRef.current;
+        raiz?.querySelectorAll('[data-enlazada="si"]').forEach((n) => n.removeAttribute('data-enlazada'));
+        if (id) raiz?.querySelectorAll(`[data-cadena="${id}"]`).forEach((n) => n.setAttribute('data-enlazada', 'si'));
+      },
+    }),
+    // Las refs y setCadenaActiva son estables: solo cambian los gestos del arrastre.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [arrastre.iniciarRaton, arrastre.iniciarToque, arrastre.ignorarClick],
   );
 }
 
@@ -375,39 +466,10 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
     return m;
   }, [columnas, porColumna, geo]);
 
-  // Las cadenas salen de la misma geometria que las tarjetas: no pueden descuadrarse.
-  const grupos = useMemo(() => {
-    if (anchoCol <= 0) return [];
-    const eslabones = new Map<string, RectEslabon[]>();
-    const orden = new Map<string, { o: number; ms: number }[]>();
-    columnas.forEach((col, i) => {
-      for (const b of bloquesPorCol.get(col.id) ?? []) {
-        const c = b.cita;
-        if (!c.grupo_id || c.estado === CITA_STATUS.CANCELADA || esReservaGrupo(c.grupo_id, citasTodas)) continue;
-        const r: RectEslabon = {
-          columna: i,
-          x: i * anchoCol + pxMedida(b.izq, anchoCol),
-          y: b.topPx,
-          ancho: pxMedida(b.ancho, anchoCol),
-          alto: b.altoPx,
-        };
-        const lista = eslabones.get(c.grupo_id) ?? [];
-        const claves = orden.get(c.grupo_id) ?? [];
-        lista.push(r);
-        claves.push({ o: c.orden_en_grupo ?? 0, ms: new Date(c.inicio).getTime() });
-        eslabones.set(c.grupo_id, lista);
-        orden.set(c.grupo_id, claves);
-      }
-    });
-    const res: { id: string; rects: RectEslabon[] }[] = [];
-    for (const [id, rects] of eslabones) {
-      if (rects.length < 2) continue;
-      const claves = orden.get(id) as { o: number; ms: number }[];
-      const idx = rects.map((_, i) => i).sort((a, b) => claves[a].o - claves[b].o || claves[a].ms - claves[b].ms);
-      res.push({ id, rects: idx.map((i) => rects[i]) });
-    }
-    return res;
-  }, [anchoCol, bloquesPorCol, citasTodas, columnas]);
+  const grupos = useMemo(
+    () => gruposDeCadenas(columnas.map((col) => bloquesPorCol.get(col.id) ?? []), anchoCol, citasTodas),
+    [anchoCol, bloquesPorCol, citasTodas, columnas],
+  );
 
   const arrastre = useArrastreCita({
     lienzoRef,
@@ -417,37 +479,17 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
     escala,
     pasoMin,
     dia,
-    citasDia,
+    citasDeDia: () => citasDia,
     solapamiento,
-    gutterPx,
     previsualizar: p.previsualizar,
     soltar: p.soltar,
   });
 
   const propsRef = useRef(p);
   propsRef.current = p;
-  const acciones = useMemo<AccionesTarjeta>(
-    () => ({
-      iniciarRaton: arrastre.iniciarRaton,
-      iniciarToque: arrastre.iniciarToque,
-      ignorarClick: arrastre.ignorarClick,
-      onAbrir: (c) => propsRef.current.onAbrir(c),
-      onMenu: (c, punto) => propsRef.current.onMenuCita(c, punto),
-      onHueco: (d) => propsRef.current.onHueco(d),
-      onPreguntaNoVino: (c) => propsRef.current.onPreguntaNoVino(c),
-      onEstirar: (c, ms) => propsRef.current.estirar(c, ms),
-      previsualizarEstirado: (c, ms) => propsRef.current.previsualizarEstirado(c, ms),
-      onEnlazar: (id) => {
-        setCadenaActiva(id);
-        const raiz = lienzoRef.current;
-        raiz?.querySelectorAll('[data-enlazada="si"]').forEach((n) => n.removeAttribute('data-enlazada'));
-        if (id) raiz?.querySelectorAll(`[data-cadena="${id}"]`).forEach((n) => n.setAttribute('data-enlazada', 'si'));
-      },
-    }),
-    [arrastre.iniciarRaton, arrastre.iniciarToque, arrastre.ignorarClick],
-  );
+  const acciones = useAccionesRejilla(arrastre, propsRef, lienzoRef, setCadenaActiva);
   const onHueco = useCallback((d: Parameters<RejillaProps['onHueco']>[0]) => propsRef.current.onHueco(d), []);
-  const onSoltarEspera = useCallback<RejillaProps['onSoltarEspera']>((d, id, h) => propsRef.current.onSoltarEspera(d, id, h), []);
+  const onSoltarEspera = useCallback<RejillaProps['onSoltarEspera']>((d, id, h, x) => propsRef.current.onSoltarEspera(d, id, h, x), []);
 
   // Al abrir el dia de hoy, la vista va a la hora actual: por la tarde, la mañana vacia
   // no le sirve a nadie. Con un tercio por encima se ve lo que acaba de pasar.
@@ -577,20 +619,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
           </div>
           <LineaAhora dia={dia} escala={escala} ahoraMs={ahoraMs} />
 
-          {destino && anchoCol > 0 ? (
-            <div
-              className="ag-destino"
-              data-estado={destino.estado}
-              style={{
-                top: destino.topPx,
-                left: gutterPx + destino.columna * anchoCol + MARGEN_COLUMNA_PX + (destino.enReposo ? SANGRIA_REPOSO_IZQ_PX : 0),
-                width: anchoCol - MARGEN_COLUMNA_PX * 2 - (destino.enReposo ? SANGRIA_REPOSO_IZQ_PX + 6 : 0),
-                height: Math.max(ALTO_MIN_PX, destino.altoPx),
-              }}
-            >
-              <span>{destino.texto}</span>
-            </div>
-          ) : null}
+          <DestinoArrastrado destino={destino} />
 
           {diaCerrado ? (
             <div className="ag-dia-cerrado">

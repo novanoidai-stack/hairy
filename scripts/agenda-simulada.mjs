@@ -93,6 +93,64 @@ const citasBase = () => [
   cita('d3', 'p2', 'c14', 's6', '15:45', '16:45', { grupo_id: 'g2', orden_en_grupo: 1, notas: 'Boda Alba (Boda)' }),
 ];
 
+// Un salon de verdad durante seis semanas. Con semilla fija: la misma captura sale igual.
+function citasDelMes() {
+  let semilla = 20261106;
+  const azar = () => {
+    semilla = (semilla + 0x6d2b79f5) | 0;
+    let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const moverDias = (c, n) => {
+    const mas = (t) => (t ? new Date(new Date(t).getTime() + n * 86400000).toISOString() : t);
+    return { ...c, inicio: mas(c.inicio), fin: mas(c.fin), fin_activa: mas(c.fin_activa), fin_espera: mas(c.fin_espera), created_at: mas(c.created_at), cita_fases: c.cita_fases.map((f) => ({ ...f, inicio: mas(f.inicio), fin: mas(f.fin), iniciada_at: mas(f.iniciada_at) })) };
+  };
+  const lista = [];
+  let n = 0;
+  for (let d = -11; d <= 30; d++) {
+    const fecha = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + d);
+    if (fecha.getDay() === 0) continue;
+    // Lo proximo esta lleno; lo lejano, cada vez menos.
+    const lleno = d <= 2 ? 0.92 : Math.max(0.12, 0.92 - (d - 2) * 0.03);
+    for (const prof of ['p1', 'p2', 'p3', 'p4']) {
+      const finDia = prof === 'p4' ? 14 * 60 : 19 * 60 + 30;
+      let t = 9 * 60 + (azar() < 0.3 ? 30 : 0);
+      while (t < finDia - 30) {
+        if (azar() > lleno) {
+          t += 30 + Math.floor(azar() * 3) * 15;
+          continue;
+        }
+        const id = `r${n++}`;
+        const cli = `c${Math.floor(azar() * nombres.length)}`;
+        const pasada = d < 0 || (d === 0 && t + 45 < 12 * 60);
+        const extra = pasada
+          ? (azar() < 0.05 ? { estado: 'no_presentada' } : { estado: 'completada', cobrada: azar() < 0.93 })
+          : d === 0 && t <= 12 * 60 + 5
+            ? {}
+            : azar() < 0.14 ? { estado: 'pendiente' } : {};
+        const r = azar();
+        if (r < 0.28 && t + 150 < finDia + 30) {
+          const c = tinte(id, prof, cli, 's1', hhmm(t), hhmm(t + 45), hhmm(t + 95), hhmm(t + 135), extra);
+          lista.push(moverDias(c, d));
+          if (azar() < 0.55) {
+            lista.push(moverDias(cita(`${id}n`, prof, `c${Math.floor(azar() * nombres.length)}`, 's3', hhmm(t + 50), hhmm(t + 85), pasada ? { estado: 'completada', cobrada: true } : {}), d));
+          }
+          t += 135;
+        } else if (r < 0.65) {
+          lista.push(moverDias(cita(id, prof, cli, 's2', hhmm(t), hhmm(t + 45), extra), d));
+          t += 45;
+        } else {
+          lista.push(moverDias(cita(id, prof, cli, 's3', hhmm(t), hhmm(t + 30), extra), d));
+          t += 30;
+        }
+      }
+    }
+  }
+  return lista;
+}
+
 const estado = {
   citas: citasBase(),
   bloqueos: [
@@ -415,6 +473,184 @@ if (pedir('toque')) {
   informe.push(`toque: ${estado.parches.length - antes} escrituras ${JSON.stringify(estado.parches.slice(antes))}`);
   if (errores.length) informe.push(`toque: ${errores.join(' | ')}`);
   await contexto.close();
+}
+
+if (escenas.includes('semana-arrastre')) {
+  // Mover entre dias: mismo arrastre y misma decision que en el dia.
+  const guardadas = estado.citas;
+  const manana = (c, n) => {
+    const mas = (t) => (t ? new Date(new Date(t).getTime() + n * 86400000).toISOString() : t);
+    return { ...c, inicio: mas(c.inicio), fin: mas(c.fin), fin_activa: mas(c.fin_activa), fin_espera: mas(c.fin_espera), cita_fases: c.cita_fases.map((f) => ({ ...f, inicio: mas(f.inicio), fin: mas(f.fin) })) };
+  };
+  const base = () => [cita('m1', 'p3', 'c3', 's2', '16:00', '16:45'), manana(tinte('h1', 'p3', 'c2', 's1', '11:00', '11:30', '12:30', '13:00'), -1), manana(cita('o1', 'p3', 'c4', 's2', '15:00', '16:00'), -2)];
+  estado.citas = base();
+  estado.config = { solapamiento: 'nunca' };
+  const v = await abrir(navegador);
+  const mk = marco(v.pagina);
+  await mk.getByRole('button', { name: 'Semana', exact: true }).click();
+  await v.pagina.waitForTimeout(700);
+  await mk.locator('.ag-sem-iniciales button').nth(2).click();
+  await v.pagina.waitForTimeout(600);
+  const arrastrar = async (origen, x, y, nombre) => {
+    const r = await rect(v.pagina, origen);
+    await v.pagina.mouse.move(r.x + 20, r.y + 8);
+    await v.pagina.mouse.down();
+    await v.pagina.mouse.move(r.x + 30, r.y + 20, { steps: 3 });
+    await v.pagina.mouse.move(x, y, { steps: 10 });
+    await v.pagina.waitForTimeout(300);
+    await foto(v.pagina, nombre);
+    const texto = await mk.locator('.ag-destino').textContent().catch(() => '');
+    await v.pagina.mouse.up();
+    await v.pagina.waitForTimeout(500);
+    return texto;
+  };
+  // Al jueves, a un hueco libre.
+  const jueves = await rect(v.pagina, 'h1');
+  let a = estado.parches.length;
+  let texto = await arrastrar('m1', jueves.x + 30, jueves.y + jueves.h + 120, 'semana-arrastre-libre');
+  informe.push(`semana libre: "${texto}" escrituras ${estado.parches.length - a} ${JSON.stringify(estado.parches.slice(a).map((p) => p.parche.inicio))}`);
+  await mk.getByRole('button', { name: 'Deshacer' }).click({ timeout: 3000 }).catch((e) => informe.push(`sin deshacer: ${e.message.slice(0, 80)}`));
+  await v.pagina.waitForTimeout(500);
+  informe.push(`semana deshecho: ${estado.citas.find((c) => c.id === 'm1').inicio} (original ${iso('16:00')})`);
+  // Al reposo del jueves con solapamiento nunca: no cabe.
+  a = estado.parches.length;
+  const j2 = await rect(v.pagina, 'h1');
+  texto = await arrastrar('m1', j2.x + 30, j2.y + j2.h / 2, 'semana-arrastre-nunca');
+  informe.push(`semana nunca: "${texto}" escrituras ${estado.parches.length - a}`);
+  await v.pagina.keyboard.press('Escape');
+  await v.pagina.waitForTimeout(300);
+  await v.contexto.close();
+  // Lo mismo en el movil, con la persona elegida y pulsacion larga.
+  estado.citas = base();
+  estado.config = {};
+  const m = await abrir(navegador, { movil: true });
+  const mm = marco(m.pagina);
+  await mm.getByRole('button', { name: 'Más', exact: true }).click();
+  await m.pagina.waitForTimeout(300);
+  await mm.getByRole('button', { name: 'Semana', exact: true }).click();
+  await m.pagina.waitForTimeout(600);
+  await foto(m.pagina, 'semana-390-todos');
+  await mm.locator('.ag-tira-prof button', { hasText: 'Laura' }).click();
+  await m.pagina.waitForTimeout(600);
+  await foto(m.pagina, 'semana-390-persona');
+  const r = await rect(m.pagina, 'm1');
+  const j3 = await rect(m.pagina, 'h1');
+  a = estado.parches.length;
+  const cdp = await m.contexto.newCDPSession(m.pagina);
+  const x0 = r.x + r.w / 2;
+  const y0 = r.y + r.h / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+  await m.pagina.waitForTimeout(450);
+  const xf = j3.x + j3.w / 2;
+  const yf = j3.y + j3.h + 110;
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((xf - x0) * i) / 10, y: y0 + ((yf - y0) * i) / 10 }] });
+    await m.pagina.waitForTimeout(40);
+  }
+  await m.pagina.waitForTimeout(250);
+  await foto(m.pagina, 'semana-390-arrastrando');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await m.pagina.waitForTimeout(600);
+  await foto(m.pagina, 'semana-390-soltado');
+  informe.push(`semana movil: escrituras ${estado.parches.length - a} ${JSON.stringify(estado.parches.slice(a).map((p) => p.parche.inicio))}`);
+  // Hacer scroll empezando junto al pie de una cita no puede tocarla.
+  await m.pagina.waitForTimeout(6500);
+  await m.contexto.close();
+  estado.citas = [tinte('t1', 'p1', 'c0', 's1', '09:00', '09:45', '10:30', '11:00'), cita('t2', 'p1', 'c3', 's2', '13:00', '14:00')];
+  const d = await abrir(navegador, { movil: true });
+  const md = marco(d.pagina);
+  await d.pagina.waitForTimeout(400);
+  const c2 = await rect(d.pagina, 't2');
+  const cd = await d.contexto.newCDPSession(d.pagina);
+  const px = c2.x + c2.w / 2;
+  const py = c2.y + c2.h - 6;
+  a = estado.parches.length;
+  await cd.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: px, y: py }] });
+  for (let i = 1; i <= 8; i++) {
+    await cd.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: px, y: py - i * 18 }] });
+    await d.pagina.waitForTimeout(16);
+  }
+  await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await d.pagina.waitForTimeout(600);
+  informe.push(`scroll junto al pie: escrituras ${estado.parches.length - a}`);
+  // Pulsacion larga junto al pie: estira.
+  const c3 = await rect(d.pagina, 't2');
+  const qx = c3.x + c3.w / 2;
+  const qy = c3.y + c3.h - 6;
+  a = estado.parches.length;
+  await cd.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: qx, y: qy }] });
+  await d.pagina.waitForTimeout(450);
+  for (let i = 1; i <= 6; i++) {
+    await cd.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: qx, y: qy + i * 8 }] });
+    await d.pagina.waitForTimeout(40);
+  }
+  await d.pagina.waitForTimeout(200);
+  await foto(d.pagina, 'estirar-390');
+  await cd.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await d.pagina.waitForTimeout(600);
+  informe.push(`estirar con el dedo: ${JSON.stringify(estado.parches.slice(a).map((p) => [p.id, p.parche.fin]))} (fin original ${iso('14:00')})`);
+  informe.push(`inspector abierto tras estirar: ${await md.locator('[data-zona="estado"]').count()}`);
+  await d.contexto.close();
+  estado.citas = guardadas;
+}
+
+if (escenas.includes('muchas')) {
+  // 12 personas en el movil: un toque lleva a cualquiera.
+  estado.extra = Array.from({ length: 7 }, (_, i) => ({ id: `x${i}`, nombre: ['Ana Vidal', 'Rocío Sanz', 'Eva Molina', 'Clara Nieto', 'Marta Ríos', 'Lola Pardo', 'Vera Soto'][i], color: '#888', activo: true, rol: 'Estilista', negocio_id: 'demo_salon_001' }));
+  const m = await abrir(navegador, { movil: true });
+  const mm = marco(m.pagina);
+  await foto(m.pagina, 'muchas-390-inicio');
+  informe.push(`tira: ${await mm.locator('.ag-tira-prof button').allTextContents()}`);
+  await mm.locator('.ag-tira-prof button', { hasText: 'Lola' }).click();
+  await m.pagina.waitForTimeout(900);
+  await foto(m.pagina, 'muchas-390-lola');
+  const estadoTira = await mm.evaluate(() => ({
+    activa: document.querySelector('.ag-tira-prof [aria-pressed="true"]')?.textContent,
+    scroll: document.querySelector('.ag-lienzo')?.scrollLeft,
+  }));
+  informe.push(`tras el toque: ${JSON.stringify(estadoTira)}`);
+  await mm.evaluate(() => { const l = document.querySelector('.ag-lienzo'); l.scrollLeft = 0; });
+  await m.pagina.waitForTimeout(700);
+  informe.push(`al volver deslizando: ${await mm.locator('.ag-tira-prof [aria-pressed="true"]').textContent()}`);
+  await m.contexto.close();
+  estado.extra = [];
+}
+
+if (escenas.includes('real')) {
+  // Un mes lleno: dia, semana y mes como los veria un salon.
+  const guardadas = estado.citas;
+  estado.citas = citasDelMes();
+  informe.push(`real: ${estado.citas.length} citas`);
+  const v = await abrir(navegador);
+  await scroll(v.pagina, 170);
+  await v.pagina.waitForTimeout(250);
+  await foto(v.pagina, 'real-dia-1440');
+  const mk = marco(v.pagina);
+  await mk.getByRole('button', { name: 'Semana', exact: true }).click();
+  await v.pagina.waitForTimeout(700);
+  await foto(v.pagina, 'real-semana-1440');
+  await mk.locator('.ag-sem-iniciales button').nth(1).click();
+  await v.pagina.waitForTimeout(600);
+  await foto(v.pagina, 'real-semana-foco-1440');
+  await mk.locator('.ag-foco').click();
+  await mk.getByRole('button', { name: 'Mes', exact: true }).click();
+  await v.pagina.waitForTimeout(600);
+  await foto(v.pagina, 'real-mes-1440');
+  informe.push(`real errores: ${v.errores.join(' | ') || 'ninguno'}`);
+  await v.contexto.close();
+  const m = await abrir(navegador, { movil: true });
+  const verEn = async (nombre) => {
+    await marco(m.pagina).getByRole('button', { name: 'Más', exact: true }).click();
+    await m.pagina.waitForTimeout(300);
+    await marco(m.pagina).getByRole('button', { name: nombre, exact: true }).click();
+    await m.pagina.waitForTimeout(700);
+  };
+  await verEn('Semana');
+  await foto(m.pagina, 'real-semana-390');
+  await verEn('Mes');
+  await foto(m.pagina, 'real-mes-390');
+  await m.contexto.close();
+  estado.citas = guardadas;
 }
 
 if (escenas.includes('sincheckin')) {
