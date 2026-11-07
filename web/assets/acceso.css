@@ -1,5 +1,11 @@
 /* Mecha · entrar y crear cuenta. Una columna, una decision por pantalla. */
-.auth { flex: 1; display: flex; justify-content: center; padding: clamp(28px, 7vh, 72px) var(--lateral) 64px; }
+/* Una sola pantalla: el formulario en el centro, sin columnas, sin scroll y sin nada que compita con el. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+.barra.clara { --b-fondo: transparent; --b-linea: transparent; }
+.auth { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px var(--lateral); }
+.pie { border-top: 0; }
+.pie-dentro { padding: 0 0 18px; }
+.pie-final { justify-content: center; gap: 4px 20px; margin-top: 0; }
 /* El alto minimo reserva el sitio del formulario: sin el, la tarjeta saltaba al pintar (CLS 0,41, H-8.4). */
 .auth-card { width: min(400px, 100%); min-height: 620px; }
 .seg { display: flex; gap: 2px; padding: 2px; margin-bottom: 32px; border-radius: 12px; background: var(--superficie); }
