@@ -1051,7 +1051,8 @@ export function CobroSheet(props: CobroSheetProps) {
         titulo={titulo}
         detalle={subtitulo}
         alta
-        onCerrar={() => { if (!enviando) onClose(); }}
+        // Con el catalogo abierto, Esc cierra el catalogo y no el cobro entero.
+        onCerrar={() => { if (!enviando && !selectorAbierto) onClose(); }}
         pie={pie}
         data-demo="caja-cobrar"
         data-demo-cerrar="caja-cobrar"

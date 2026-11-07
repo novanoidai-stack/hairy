@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { formatEUR } from '@/lib/dinero';
+import { Entrada, Hoja, Segmento, Selector, Vacio } from '@/components/numeros/kit.web';
 
 // Selector unico del catalogo para cobrar (peticiones 3, 5, 10 y 11 de Jose).
 //
@@ -35,18 +35,17 @@ interface SelectorCatalogoProps {
   onCerrar: () => void;
 }
 
-// Etiqueta y color por tipo. 'suplemento' es como se llama un add-on en
-// cobro_lineas (cobro_lineas_tipo_check), pero al usuario se le dice "Extra",
-// que es la palabra que usa Jose y la que aparece en la ficha de la cita.
-const META_TIPO: Record<TipoCatalogo, { etiqueta: string; plural: string; color: string; fondo: string }> = {
-  servicio: { etiqueta: 'Servicio', plural: 'Servicios', color: T.primaryHi, fondo: T.primarySoft },
-  producto: { etiqueta: 'Producto', plural: 'Productos', color: T.cyan, fondo: T.cyanSoft },
-  suplemento: { etiqueta: 'Extra', plural: 'Extras', color: T.successHi, fondo: T.successSoft },
+// 'suplemento' es como se llama un add-on en cobro_lineas (cobro_lineas_tipo_check), pero al usuario
+// se le dice "Extra", que es la palabra que usa Jose y la que aparece en la ficha de la cita.
+const META_TIPO: Record<TipoCatalogo, { etiqueta: string; plural: string }> = {
+  servicio: { etiqueta: 'Servicio', plural: 'Servicios' },
+  producto: { etiqueta: 'Producto', plural: 'Productos' },
+  suplemento: { etiqueta: 'Extra', plural: 'Extras' },
 };
 
 const ORDEN_TIPOS: TipoCatalogo[] = ['servicio', 'producto', 'suplemento'];
 
-const ALTO_FILA = 48;
+const ALTO_FILA = 56;
 // Colchon de filas fuera de pantalla: sin el, un scroll rapido deja huecos.
 const COLCHON = 5;
 
@@ -70,7 +69,7 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
   useEffect(() => {
     const recalcular = () => {
       const alto = typeof window === 'undefined' ? 800 : window.innerHeight;
-      setAltoLista(Math.max(200, Math.min(440, alto - 300)));
+      setAltoLista(Math.max(200, alto - 260));
     };
     recalcular();
     if (typeof window === 'undefined') return;
@@ -137,7 +136,6 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
   };
 
   const teclado = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); onCerrar(); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); irA(resaltada + 1); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); irA(resaltada - 1); return; }
     if (e.key === 'Enter') {
@@ -147,159 +145,70 @@ export function SelectorCatalogo({ items, cargando, onElegir, onCerrar }: Select
     }
   };
 
-  const pildora = (activa: boolean, colorActivo?: string) => ({
-    flexShrink: 0,
-    padding: '6px 12px',
-    borderRadius: 99,
-    fontSize: 12,
-    fontWeight: 700 as const,
-    cursor: 'pointer',
-    background: activa ? (colorActivo ? `${colorActivo}22` : T.primarySoft) : T.bgCard,
-    border: `1px solid ${activa ? (colorActivo ?? T.primary) : T.border}`,
-    color: activa ? (colorActivo ?? T.primaryHi) : T.textSec,
-    whiteSpace: 'nowrap' as const,
-  });
-
   return (
-    <div
-      onClick={onCerrar}
-      // Por encima del overlay de CobroSheet (zIndex 210): este se abre desde el.
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.28)', zIndex: 325, display: 'grid', placeItems: 'center', padding: 16 }}
+    <Hoja
+      titulo="Añadir al ticket"
+      detalle={`${filtrados.length} de ${items.length} · flechas para moverte, Intro para añadir`}
+      tamano="ancha"
+      alta
+      onCerrar={onCerrar}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={teclado}
-        role="dialog"
-        aria-label="Añadir al ticket"
-        style={{
-          background: T.bgPanel, border: `1px solid ${T.borderHi}`, borderRadius: 18,
-          width: '100%', maxWidth: 760, maxHeight: '92vh', display: 'flex', flexDirection: 'column',
-          boxShadow: '0 8px 30px rgba(0,0,0,.12)', overflow: 'hidden',
-        }}
-      >
-        <div style={{ padding: '18px 20px 12px', borderBottom: `1px solid ${T.border}` }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
-            <div>
-              <h4 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: T.text }}>Añadir al ticket</h4>
-              <div style={{ fontSize: 12, color: T.textTer, marginTop: 2 }}>
-                Servicios, productos y extras del catálogo del salón.
-              </div>
-            </div>
-            <button
-              type="button" onClick={onCerrar} aria-label="Cerrar"
-              style={{ background: 'none', border: 'none', color: T.textSec, cursor: 'pointer', fontSize: 22, fontWeight: 700, lineHeight: 1, padding: '0 4px' }}
-            >
-              &times;
-            </button>
-          </div>
+      <div onKeyDown={teclado}>
+        <Entrada autoFocus value={busqueda} placeholder="Buscar por nombre" aria-label="Buscar en el catálogo" onChange={(e) => setBusqueda(e.target.value)} />
 
-          <input
-            type="text" autoFocus value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar por nombre..."
-            style={{
-              width: '100%', padding: '11px 14px', background: T.bgCard, border: `1px solid ${T.borderHi}`,
-              borderRadius: 10, color: T.text, fontSize: 14, boxSizing: 'border-box',
-            }}
+        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          <Segmento<TipoCatalogo | 'todos'>
+            etiqueta="Tipo"
+            valor={tipoFiltro}
+            onCambio={setTipoFiltro}
+            opciones={[
+              { valor: 'todos', etiqueta: 'Todo' },
+              ...ORDEN_TIPOS.filter((t) => porTipo[t] > 0).map((t) => ({ valor: t, etiqueta: META_TIPO[t].plural })),
+            ]}
           />
-
-          <div style={{ display: 'flex', gap: 6, marginTop: 12, overflowX: 'auto' }}>
-            <button type="button" onClick={() => setTipoFiltro('todos')} style={pildora(tipoFiltro === 'todos')}>
-              Todo ({items.length})
-            </button>
-            {ORDEN_TIPOS.map((tipo) => (
-              <button
-                key={tipo} type="button" onClick={() => setTipoFiltro(tipo)}
-                style={pildora(tipoFiltro === tipo, META_TIPO[tipo].color)}
-              >
-                {META_TIPO[tipo].plural} ({porTipo[tipo]})
-              </button>
-            ))}
-          </div>
-
-          {categorias.length > 1 && (
-            <div style={{ display: 'flex', gap: 6, marginTop: 8, overflowX: 'auto' }}>
-              {['todas', ...categorias].map((cat) => (
-                <button
-                  key={cat} type="button" onClick={() => setCategoriaFiltro(cat)}
-                  style={{ ...pildora(categoriaFiltro === cat), padding: '4px 10px', fontSize: 11, textTransform: 'capitalize' }}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          )}
+          {categorias.length > 1 ? (
+            <Selector aria-label="Categoría" value={categoriaFiltro} onChange={(e) => setCategoriaFiltro(e.target.value)} style={{ flex: 1, minWidth: 140, height: 36 }}>
+              <option value="todas">Todas las categorías</option>
+              {categorias.map((c) => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
+            </Selector>
+          ) : null}
         </div>
 
         <div
           ref={listaRef}
           onScroll={(e) => setScrollTop((e.target as HTMLDivElement).scrollTop)}
-          style={{ height: altoLista, overflowY: 'auto', position: 'relative' }}
+          style={{ height: altoLista, marginTop: 10, overflowY: 'auto', position: 'relative' }}
         >
-          {cargando ? (
-            <div style={{ padding: 24, fontSize: 13, color: T.textTer, textAlign: 'center' }}>Cargando catálogo...</div>
-          ) : filtrados.length === 0 ? (
-            <div style={{ padding: 24, fontSize: 13, color: T.textTer, textAlign: 'center', lineHeight: 1.5 }}>
-              Nada con ese nombre.
-              <br />
-              Cierra esta ventana y escribe la línea a mano si es algo puntual.
-            </div>
+          {cargando ? <Vacio>Cargando catálogo…</Vacio> : filtrados.length === 0 ? (
+            <Vacio>Nada con ese nombre. Si es algo puntual, escríbelo en «Línea a mano».</Vacio>
           ) : (
-            // Lienzo del alto TOTAL de la lista: la barra de scroll representa el
-            // catalogo entero aunque solo existan en el DOM las filas visibles.
+            // Lienzo del alto TOTAL de la lista: la barra de scroll representa el catalogo entero
+            // aunque solo existan en el DOM las filas visibles.
             <div style={{ height: filtrados.length * ALTO_FILA, position: 'relative' }}>
               {visibles.map((it, i) => {
                 const indice = desde + i;
-                const meta = META_TIPO[it.tipo];
-                const activa = indice === resaltada;
                 return (
                   <button
                     key={`${it.tipo}-${it.id}`}
                     type="button"
+                    className={`n-fila${indice === resaltada ? ' marcada' : ''}`}
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseEnter={() => setResaltada(indice)}
                     onClick={() => onElegir(it)}
-                    style={{
-                      position: 'absolute', top: indice * ALTO_FILA, left: 0, right: 0, height: ALTO_FILA,
-                      display: 'flex', alignItems: 'center', gap: 10, padding: '0 20px',
-                      border: 'none', borderLeft: `3px solid ${activa ? meta.color : 'transparent'}`,
-                      background: activa ? T.bgCardHi : 'transparent', cursor: 'pointer', textAlign: 'left',
-                    }}
+                    style={{ position: 'absolute', top: indice * ALTO_FILA, left: 0, right: 0, height: ALTO_FILA, minHeight: 0 }}
                   >
-                    <span style={{
-                      flexShrink: 0, padding: '2px 7px', borderRadius: 5, fontSize: 10, fontWeight: 800,
-                      background: T.bgCardHi, color: T.textSec,
-                    }}>
-                      {meta.etiqueta}
+                    <span className="n-fila-principal">
+                      <span className="n-fila-titulo">{it.nombre}</span>
+                      <span className="n-fila-detalle">{[META_TIPO[it.tipo].etiqueta, it.duracionMin ? `${it.duracionMin} min` : ''].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {it.nombre}
-                    </span>
-                    {it.duracionMin ? (
-                      <span style={{ flexShrink: 0, fontSize: 11, color: T.textTer }}>{it.duracionMin} min</span>
-                    ) : null}
-                    <span style={{ flexShrink: 0, fontSize: 13, fontWeight: 700, color: T.text, minWidth: 62, textAlign: 'right' }}>
-                      {formatEUR(it.precioCents)}
-                    </span>
+                    <span className="n-fila-valor">{formatEUR(it.precioCents, { decimales: 'auto' })}</span>
                   </button>
                 );
               })}
             </div>
           )}
         </div>
-
-        <div style={{ padding: '10px 20px', borderTop: `1px solid ${T.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ fontSize: 11.5, color: T.textTer }}>
-            {filtrados.length} de {items.length} · flechas para moverte, Intro para añadir
-          </span>
-          <button
-            type="button" onClick={onCerrar}
-            style={{ padding: '8px 16px', background: T.bgCard, border: `1px solid ${T.border}`, color: T.text, borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
-          >
-            Cerrar
-          </button>
-        </div>
       </div>
-    </div>
+    </Hoja>
   );
 }
