@@ -46,10 +46,10 @@ export const DESIGN_TOKENS: typeof TOKENS_CLARO = {
 
   text: 'var(--m-tinta)',
   textSecondary: 'var(--m-tinta-2)',
-  textTertiary: 'var(--m-tinta-3)',
+  textTertiary: 'var(--m-pista)',
   textMuted: 'var(--m-tinta-4)',
   textSec: 'var(--m-tinta-2)',
-  textTer: 'var(--m-tinta-3)',
+  textTer: 'var(--m-pista)',
 
   onPrimary: 'var(--m-sobre-acento)',
   onText: 'var(--m-sobre-tinta)',

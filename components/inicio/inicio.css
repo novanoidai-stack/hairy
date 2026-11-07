@@ -14,7 +14,7 @@
 /* :where deja estos reseteos sin especificidad: cualquier clase de abajo les gana. */
 :where(.i-raiz, .i-panel) button { font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 :where(.i-raiz) input, :where(.i-raiz) select { font: inherit; letter-spacing: inherit; background: transparent; border: 0; outline: 0; min-width: 0; }
-.i-raiz input::placeholder { color: var(--m-tinta-3); }
+.i-raiz input::placeholder { color: var(--m-pista); }
 .i-raiz a { text-decoration: underline; text-underline-offset: 2px; }
 .i-raiz :focus-visible { outline: 2px solid var(--m-acento); outline-offset: 2px; border-radius: 4px; }
 .i-raiz .i-titulo:focus, .i-raiz .i-titulo:focus-visible { outline: 0; }
@@ -35,7 +35,7 @@
 @keyframes iEntra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 .i-titulo { margin: 0 0 28px; font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: -.015em; outline: 0; }
-.i-titulo span { display: block; color: var(--m-tinta-3); }
+.i-titulo span { display: block; color: var(--m-pista); }
 .i-nota { margin: -16px 0 24px; font-size: 15px; color: var(--m-tinta-2); }
 .i-pista { margin: 12px 0 0; font-size: 13px; color: var(--m-tinta-2); }
 .i-aviso { margin: 0 0 16px; font-size: 15px; color: var(--m-aviso); }
@@ -66,7 +66,7 @@
 .i-opcion strong { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
 .i-opcion small { display: block; font-size: 15px; color: var(--m-tinta-2); margin-top: 2px; }
 .i-opcion.arrastrando { background: var(--m-superficie); }
-.i-opcion svg { flex-shrink: 0; color: var(--m-tinta-3); }
+.i-opcion svg { flex-shrink: 0; color: var(--m-pista); }
 .i-seccion { margin: 28px 0 12px; font-size: 15px; color: var(--m-tinta-2); }
 
 /* Pildoras de plantilla */
@@ -78,9 +78,9 @@
 .i-persona { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--m-linea); }
 .i-persona input { flex: 1; height: 48px; font-size: 17px; }
 .i-persona .i-telefono { flex: 0 0 132px; font-size: 15px; }
-.i-persona small { font-size: 13px; color: var(--m-tinta-3); }
+.i-persona small { font-size: 13px; color: var(--m-pista); }
 .i-iniciales { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--m-superficie); color: var(--m-tinta-2) !important; display: grid; place-items: center; font-size: 12px; font-weight: 600; letter-spacing: 0; }
-.i-quitar { width: 44px; height: 44px; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); border-radius: 8px; transition: color .15s var(--m-curva); }
+.i-quitar { width: 44px; height: 44px; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-pista); border-radius: 8px; transition: color .15s var(--m-curva); }
 .i-nueva { width: 100%; height: 52px; font-size: 17px; border-bottom: 1px solid var(--m-linea) !important; }
 
 /* Servicios */
@@ -118,7 +118,7 @@
 .i-dia.cerrado { color: var(--m-tinta-2); font-weight: 400; text-decoration: line-through; }
 .i-horario-cuerpo { position: relative; display: grid; grid-template-columns: var(--hora) minmax(0, 1fr); }
 .i-horas { position: relative; }
-.i-horas span { position: absolute; left: 0; font-size: 12px; color: var(--m-tinta-3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.i-horas span { position: absolute; left: 0; font-size: 12px; color: var(--m-pista); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .i-lienzo { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); touch-action: none; cursor: crosshair; border-radius: 8px; background-color: var(--m-superficie); }
 .i-lienzo.foco { outline: 2px solid var(--m-acento); outline-offset: 2px; }
 .i-col { position: relative; border-left: 2px solid var(--m-fondo); }
@@ -148,7 +148,7 @@
 
 /* Preparando */
 .i-tareas { list-style: none; margin: 0; padding: 0; }
-.i-tarea { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--m-linea); font-size: 17px; color: var(--m-tinta-3); transition: color .24s var(--m-curva); }
+.i-tarea { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--m-linea); font-size: 17px; color: var(--m-pista); transition: color .24s var(--m-curva); }
 .i-tarea.en_marcha, .i-tarea.hecha { color: var(--m-tinta); }
 .i-tarea.fallo { color: var(--m-error); }
 .i-giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--m-linea); border-top-color: var(--m-tinta); animation: iGira .8s linear infinite; }
@@ -166,7 +166,7 @@
 .i-ma-col span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .i-ma-col .i-iniciales { width: 22px; height: 22px; font-size: 10px; }
 .i-ma-rejilla { position: relative; flex: 1; min-height: 0; margin: 0 14px 0 52px; }
-.i-ma-hora { position: absolute; left: -44px; font-size: 12px; color: var(--m-tinta-3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.i-ma-hora { position: absolute; left: -44px; font-size: 12px; color: var(--m-pista); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .i-ma-linea { position: absolute; left: 0; right: 0; height: 1px; background: var(--ag-linea-hora); }
 .i-ma-pausa { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgb(var(--m-contra-rgb) / .08) 0 1px, transparent 1px 7px); }
 .i-ma-cita { position: absolute; box-sizing: border-box; border-radius: 8px; overflow: hidden; background: var(--m-superficie); animation: iEntra .4s var(--m-curva) both; }
@@ -175,7 +175,7 @@
 .i-ma-texto { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px; min-width: 0; font-size: 12px; line-height: 1.2; white-space: nowrap; }
 .i-ma-texto strong { flex-shrink: 0; font-weight: 600; }
 .i-ma-texto span { color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; }
-.i-ma-pie { flex-shrink: 0; padding: 10px 20px 12px; font-size: 12px; color: var(--m-tinta-3); border-top: 1px solid var(--m-linea); }
+.i-ma-pie { flex-shrink: 0; padding: 10px 20px 12px; font-size: 12px; color: var(--m-pista); border-top: 1px solid var(--m-linea); }
 
 /* Vista previa: la agenda de mentira donde se apoya el panel */
 .i-agenda-falsa { position: fixed; inset: 0; z-index: 40; background: var(--m-superficie); display: flex; padding: 24px; font-family: inherit; }
@@ -192,7 +192,7 @@
 @keyframes iPanel { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .i-panel-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .i-panel h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
-.i-panel-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); }
+.i-panel-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-pista); }
 .i-panel-titulo { margin: 0 0 6px; font-size: 15px; color: var(--m-tinta-2); }
 .i-url { margin: 0 0 12px; font-size: 17px; font-weight: 500; word-break: break-all; }
 .i-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
@@ -202,7 +202,7 @@
 .i-qr svg { display: block; width: 100%; height: auto; }
 .i-falta { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--m-linea); }
 .i-falta-item { width: 100%; min-height: 52px; display: flex !important; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--m-linea) !important; font-size: 17px; transition: color .15s var(--m-curva); }
-.i-falta-item svg { flex-shrink: 0; color: var(--m-tinta-3); }
+.i-falta-item svg { flex-shrink: 0; color: var(--m-pista); }
 .i-falta-item.primero { font-weight: 600; }
 .i-panel-pie { font-size: 13px !important; color: var(--m-tinta-2); min-height: 44px; }
 .i-pastilla {

@@ -14,7 +14,7 @@
   /* Text */
   --color-text: var(--m-tinta);
   --color-text-secondary: var(--m-tinta-2);
-  --color-text-tertiary: var(--m-tinta-3);
+  --color-text-tertiary: var(--m-pista);
   --color-text-muted: var(--m-tinta-4);
 
   /* Primary (Fuego Mecha) */
@@ -186,6 +186,10 @@ body, html {
   --m-tinta-2-rgb: 110 110 115;
   --m-tinta-3: #86868b;
   --m-tinta-4: #c7c7cc;        /* deshabilitado y flechas */
+  /* La tinta 3 como texto. En oscuro la tabla la deja en 4,1:1 sobre negro y 3,6:1 sobre superficie,
+     que no llega a AA en letra pequena, y LENGUAJE.md ya dice que ahi no se usa. Lo pequeno va con
+     esta, que en oscuro sube a tinta 2. --m-tinta-3 se queda para lo grande y lo que no es texto. */
+  --m-pista: #86868b;
   --m-linea: rgba(0, 0, 0, .08);
   --m-linea-2: rgba(0, 0, 0, .14);
   --m-linea-3: rgba(0, 0, 0, .22);
@@ -229,8 +233,8 @@ body, html {
   /* Las sombras no se ven sobre negro: en oscuro lo que flota se separa por el fondo y un filo. */
   --m-filo-flota: 0 0 0 0 transparent;
   --m-sombra-boton: 0 1px 2px rgba(0, 0, 0, .1);
-  --m-pista: #d2d2d7;          /* interruptor apagado y agarre de una hoja */
-  --m-pista-2: #e3e3e8;        /* el mismo, un punto mas suave */
+  --m-riel: #d2d2d7;           /* interruptor apagado y agarre de una hoja */
+  --m-riel-2: #e3e3e8;         /* el mismo, un punto mas suave */
 }
 
 /* Modo oscuro. La tabla de LENGUAJE.md, mas tres pasos de gris por encima de la superficie: sobre
@@ -254,6 +258,7 @@ body, html {
     --m-tinta-2-rgb: 134 134 139;
     --m-tinta-3: #6e6e73;
     --m-tinta-4: #48484a;
+    --m-pista: #86868b;
     --m-linea: rgba(255, 255, 255, .14);
     --m-linea-2: rgba(255, 255, 255, .22);
     --m-linea-3: rgba(255, 255, 255, .32);
@@ -294,8 +299,8 @@ body, html {
     --m-velo-tapa: rgba(0, 0, 0, .9);
     --m-filo-flota: 0 0 0 1px rgba(255, 255, 255, .14);
     --m-sombra-boton: 0 0 0 .5px rgba(255, 255, 255, .1);
-    --m-pista: #48484a;
-    --m-pista-2: #48484a;
+    --m-riel: #48484a;
+    --m-riel-2: #48484a;
   }
 
   /* Lo que flota sube un peldano entero. Se reasignan los tokens y no cada regla: dentro de un menu
@@ -313,6 +318,7 @@ body, html {
     --m-elevado: #48484a;
     --m-tinta-2: #a1a1a6;
     --m-tinta-3: #8e8e93;
+    --m-pista: #98989d;
   }
 }
 
@@ -331,9 +337,9 @@ body, html {
 .m-barra-enlace:hover { color: var(--m-tinta) !important; }
 .m-barra-enlace.activo { color: var(--m-tinta) !important; font-weight: 600; }
 .m-barra-hueco { flex: 1; }
-.m-barra-busca { height: 34px; width: 248px; padding: 0 10px !important; display: flex; align-items: center; gap: 8px; border-radius: 10px; background: var(--m-superficie) !important; color: var(--m-tinta-3) !important; font-size: 13px !important; text-align: left; margin-right: 6px; }
+.m-barra-busca { height: 34px; width: 248px; padding: 0 10px !important; display: flex; align-items: center; gap: 8px; border-radius: 10px; background: var(--m-superficie) !important; color: var(--m-pista) !important; font-size: 13px !important; text-align: left; margin-right: 6px; }
 .m-barra-busca span { flex: 1; }
-.m-barra-busca kbd { font: inherit; font-size: 12px; color: var(--m-tinta-3); }
+.m-barra-busca kbd { font: inherit; font-size: 12px; color: var(--m-pista); }
 .m-barra-icono { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; }
 .m-barra-icono:hover { background: var(--m-superficie) !important; }
 .m-barra-punto { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--m-acento); box-shadow: 0 0 0 2px var(--m-fondo); }

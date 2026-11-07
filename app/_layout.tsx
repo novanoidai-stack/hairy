@@ -62,7 +62,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   const style = document.createElement('style');
   style.textContent = `
     * { color: var(--m-tinta); }
-    input::placeholder, textarea::placeholder { color: var(--m-tinta-3) !important; }
+    input::placeholder, textarea::placeholder { color: var(--m-pista) !important; }
     input, select, textarea { background-color: var(--m-fondo); color: var(--m-tinta) !important; border-color: var(--m-linea-2); }
     option { background-color: var(--m-panel); color: var(--m-tinta) !important; }
   `;

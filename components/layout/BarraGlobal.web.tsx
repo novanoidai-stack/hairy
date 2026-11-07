@@ -111,7 +111,7 @@ export function BarraGlobal() {
           aria-haspopup="dialog"
           onClick={() => window.dispatchEvent(new CustomEvent('mecha-chispa-open'))}
         >
-          <Ionicons name="search-outline" size={15} color="var(--m-tinta-3)" />
+          <Ionicons name="search-outline" size={15} color="var(--m-pista)" />
           <span>Busca o pide algo</span>
           <kbd>{/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd>
         </button>

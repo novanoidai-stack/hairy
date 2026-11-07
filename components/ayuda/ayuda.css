@@ -14,13 +14,13 @@
   letter-spacing: inherit; outline: 0;
 }
 .a-busca input:focus-visible { box-shadow: 0 0 0 2px var(--m-acento); }
-.a-busca svg { position: absolute; left: 15px; top: 17px; color: var(--m-tinta-3); pointer-events: none; }
+.a-busca svg { position: absolute; left: 15px; top: 17px; color: var(--m-pista); pointer-events: none; }
 .a-rotulo { margin: 32px 0 6px; font-size: 15px; color: var(--m-tinta-2); }
 .a-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--m-linea); }
 .a-item { border-bottom: 1px solid var(--m-linea); }
 .a-pregunta { width: 100%; min-height: 56px; padding: 12px 0; display: flex !important; align-items: center; justify-content: space-between; gap: 16px; font-size: 17px; font-weight: 500; transition: color .15s var(--m-curva); }
 .a-pregunta:hover { color: var(--m-acento); }
-.a-pregunta svg { flex-shrink: 0; color: var(--m-tinta-3); transition: transform .15s var(--m-curva); }
+.a-pregunta svg { flex-shrink: 0; color: var(--m-pista); transition: transform .15s var(--m-curva); }
 .a-pregunta[aria-expanded="true"] svg { transform: rotate(90deg); }
 .a-respuesta { padding: 0 0 16px; font-size: 15px; color: var(--m-tinta-2); animation: aEntra .15s var(--m-curva) both; }
 .a-respuesta p { margin: 0; }
@@ -31,7 +31,7 @@
 .a-fila { width: 100%; min-height: 56px; display: flex !important; align-items: center; justify-content: space-between; gap: 16px; font-size: 17px; border-bottom: 1px solid var(--m-linea) !important; text-decoration: none; transition: color .15s var(--m-curva); }
 .a-fila:hover { color: var(--m-acento); }
 .a-fila small { font-size: 15px; color: var(--m-tinta-2); }
-.a-fila svg { flex-shrink: 0; color: var(--m-tinta-3); }
+.a-fila svg { flex-shrink: 0; color: var(--m-pista); }
 .a-hub { margin-top: 24px; }
 
 /* La misma ayuda dentro de una pantalla: hoja desde la derecha, y desde abajo en el movil */
@@ -40,7 +40,7 @@
 @keyframes aHoja { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 .a-hoja-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .a-hoja h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
-.a-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-tinta-3); }
+.a-cerrar { width: 44px; height: 44px; margin: -10px -10px 0 0; flex-shrink: 0; display: grid !important; place-items: center; color: var(--m-pista); }
 .a-cerrar:hover { color: var(--m-tinta); }
 .a-campo { display: block; margin-bottom: 14px; font-size: 15px; color: var(--m-tinta-2); }
 .a-campo select, .a-campo textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 0; border-radius: 12px; background: var(--m-superficie); font: inherit; font-size: 17px; letter-spacing: inherit; color: var(--m-tinta); resize: vertical; outline: 0; }

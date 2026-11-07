@@ -6,6 +6,7 @@
 // texto del eje se deforma en cuanto cambia el ancho.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
+import { useThemeMode } from '@/lib/themeContext';
 
 // Con variables: las graficas siguen al tema sin tocarlas.
 const TINTA = DESIGN_TOKENS.text;
@@ -14,6 +15,15 @@ const GRIS = 'var(--m-tinta-4)';
 const LINEA = 'var(--m-linea)';
 const ACENTO = 'var(--m-acento)';
 const FONDO = 'var(--m-fondo)';
+
+/**
+ * Que tinta se lee sobre un gris hecho con tinta y opacidad. El cruce esta en el gris medio, que no
+ * es la misma opacidad sobre blanco que sobre negro. Por eso depende del tema.
+ */
+export function useTintaSobreGris() {
+  const { isDark } = useThemeMode();
+  return (opacidad: number) => (opacidad > (isDark ? 0.465 : 0.575) ? DESIGN_TOKENS.onText : TINTA);
+}
 
 function useAncho<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
@@ -248,6 +258,7 @@ export function MapaCalor({ columnas, filas, valor, texto, titulo }: {
   texto: (fila: number, columna: number) => string;
   titulo: (fila: number, columna: number) => string;
 }) {
+  const tintaEncima = useTintaSobreGris();
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `52px repeat(${columnas.length}, minmax(0, 1fr))`, gap: 3, fontSize: 12, color: TINTA_2 }}>
       <span />
@@ -264,7 +275,7 @@ export function MapaCalor({ columnas, filas, valor, texto, titulo }: {
                 style={{
                   height: 30, borderRadius: 6, display: 'grid', placeItems: 'center', fontVariantNumeric: 'tabular-nums',
                   background: alfa(TINTA, 0.04 + (Math.min(v, 100) / 100) * 0.86),
-                  color: v > 50 ? 'var(--m-sobre-tinta)' : TINTA,
+                  color: tintaEncima(0.04 + (Math.min(v, 100) / 100) * 0.86),
                 }}
               >
                 {texto(i, j)}

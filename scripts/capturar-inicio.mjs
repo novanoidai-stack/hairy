@@ -3,6 +3,8 @@
 // captura de cada paso, en escritorio y en movil. Sirve para mirarlo con los ojos.
 //
 //   node scripts/capturar-inicio.mjs <carpeta> [puerto]
+//
+// Con TEMA=oscuro en el entorno, en oscuro.
 
 import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -26,6 +28,7 @@ async function pagina(nombre, ancho, alto, movil) {
   const contexto = await navegador.newContext({
     viewport: { width: ancho, height: alto }, deviceScaleFactor: movil ? 2 : 1, isMobile: movil, hasTouch: movil,
   });
+  if (process.env.TEMA === 'oscuro') await contexto.addInitScript(() => localStorage.setItem('mecha:tema', 'dark'));
   const p = await contexto.newPage();
   p.on('pageerror', (e) => errores.push(`${nombre}: ${e.message.slice(0, 200)}`));
   p.on('console', (m) => { if (m.type() === 'error' && !/favicon|vercel|_vercel|Failed to load resource/.test(m.text())) errores.push(`${nombre}: ${m.text().slice(0, 200)}`); });

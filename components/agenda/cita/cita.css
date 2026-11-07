@@ -142,7 +142,7 @@
 .ci-seccion-boton { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; }
 .ci-seccion-titulo { font-size: 15px; font-weight: 500; flex-shrink: 0; }
 .ci-seccion-resumen { flex: 1; min-width: 0; text-align: right; font-size: 13px; color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-seccion-flecha { flex-shrink: 0; color: var(--m-tinta-3); transition: transform .15s var(--m-curva); }
+.ci-seccion-flecha { flex-shrink: 0; color: var(--m-pista); transition: transform .15s var(--m-curva); }
 .ci-seccion--abierta .ci-seccion-flecha { transform: rotate(90deg); }
 .ci-seccion-cuerpo { padding-bottom: 16px; }
 
@@ -156,7 +156,7 @@
 .ci-fila--larga .ci-fila-valor { display: block; text-align: left; line-height: 1.4; }
 .ci-fila--boton { width: 100%; }
 .ci-fila--boton .ci-fila-valor { display: inline-flex; align-items: center; gap: 6px; }
-.ci-fila--boton .ci-fila-valor svg { color: var(--m-tinta-3); flex-shrink: 0; }
+.ci-fila--boton .ci-fila-valor svg { color: var(--m-pista); flex-shrink: 0; }
 .ci-fila--boton:hover .ci-fila-valor { color: var(--m-acento-encima); }
 .ci-campo {
   width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent;
@@ -166,7 +166,7 @@
 .ci .ci-campo { background-color: var(--m-superficie) !important; }
 /* Un solo anillo: borde y contorno juntos se leian como dos cajas. */
 .ci .ci-campo:focus { background-color: var(--m-fondo) !important; outline: 2px solid var(--m-acento); outline-offset: -1px; }
-.ci-campo::placeholder { color: var(--m-tinta-3); }
+.ci-campo::placeholder { color: var(--m-pista); }
 textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci-rejilla-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .ci-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -177,7 +177,7 @@ textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 }
 .ci-chip:hover:not(:disabled) { background: var(--ci-superficie-2); }
 .ci .ci-chip--activo, .ci .ci-chip--activo:hover { background: var(--m-acento); color: var(--m-sobre-acento); }
-.ci-chip:disabled { color: var(--m-tinta-3); text-decoration: line-through; }
+.ci-chip:disabled { color: var(--m-pista); text-decoration: line-through; }
 .ci-chip--punteado { background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
 .ci-interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; }
 .ci-interruptor input { position: absolute; opacity: 0; width: 0; height: 0; }
@@ -244,12 +244,12 @@ textarea.ci-campo { padding: 10px 12px; resize: vertical; line-height: 1.4; }
 .ci .ci-entrada { background-color: transparent !important; }
 .ci-entrada { width: 100%; height: 48px; border: 0; border-bottom: 1px solid var(--m-linea); outline: none; font: inherit; font-size: 17px; color: var(--m-tinta); padding: 0; }
 .ci-entrada:focus, .ci-entrada:focus-visible { outline: none; border-bottom-color: var(--m-acento); }
-.ci-entrada::placeholder { color: var(--m-tinta-3); }
+.ci-entrada::placeholder { color: var(--m-pista); }
 .ci-elegido { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--m-linea); }
 .ci-elegido-txt { flex: 1; min-width: 0; }
 .ci-elegido-nombre { font-size: 17px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 .ci-elegido-detalle { font-size: 13px; color: var(--m-tinta-2); display: block; }
-.ci-quitar { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: var(--m-tinta-3); }
+.ci-quitar { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; color: var(--m-pista); }
 .ci-quitar:hover { background: var(--m-superficie); color: var(--m-tinta); }
 .ci-contexto { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .ci-contexto-valor { font-weight: 500; }

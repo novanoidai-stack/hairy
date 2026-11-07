@@ -41,7 +41,7 @@ if (typeof document !== 'undefined') {
 
       .sa-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: -9px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
       .sa-toggle:disabled { cursor: not-allowed; opacity: .45; }
-      .sa-toggle-pista { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 980px; background: var(--m-pista-2); transition: background 150ms var(--m-curva); }
+      .sa-toggle-pista { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 980px; background: var(--m-riel-2); transition: background 150ms var(--m-curva); }
       .sa-toggle-pista[data-on="true"] { background: var(--m-acento); }
       .sa-toggle-bola { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform 150ms var(--m-curva); }
       .sa-toggle-pista[data-on="true"] .sa-toggle-bola { transform: translateX(18px); }
@@ -52,7 +52,7 @@ if (typeof document !== 'undefined') {
       .sa-caja:focus-within { box-shadow: inset 0 0 0 2px var(--m-acento); }
       .sa-caja.apagada { opacity: .5; }
       .sa-caja input { flex: 1; min-width: 0; width: 100%; height: 40px; padding: 0; border: 0; color: var(--m-tinta); font: inherit; font-size: 15px; letter-spacing: -.012em; }
-      .sa-caja input::placeholder { color: var(--m-tinta-3); }
+      .sa-caja input::placeholder { color: var(--m-pista); }
       /* El marco ya ensena el foco: sin esto, :focus-visible anade un segundo anillo al input. */
       .sa-caja input:focus-visible, .aj-buscador input:focus-visible, .aj-area:focus-visible { outline: none; }
       .sa-campo { padding: 0 12px; gap: 8px; }
@@ -66,14 +66,14 @@ if (typeof document !== 'undefined') {
       .sa-num-valor { display: flex; align-items: center; min-width: 0; }
       .sa-num-boton { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--m-tinta); cursor: pointer; transition: background 150ms var(--m-curva); }
       .sa-num-boton:hover:not(:disabled) { background: rgb(var(--m-contra-rgb) / .06); }
-      .sa-num-boton:disabled { color: var(--m-tinta-3); cursor: not-allowed; }
+      .sa-num-boton:disabled { color: var(--m-pista); cursor: not-allowed; }
 
       .sa-select { position: relative; display: inline-block; max-width: 100%; }
       .sa-select-boton { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--m-superficie); color: var(--m-tinta); font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: background 150ms var(--m-curva); }
       .sa-select-boton:hover:not(:disabled) { background: var(--m-superficie-2); }
       .sa-select-boton:disabled { opacity: .5; cursor: not-allowed; }
       .sa-select-boton span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .sa-select-boton.vacio span:first-child { color: var(--m-tinta-3); }
+      .sa-select-boton.vacio span:first-child { color: var(--m-pista); }
       .sa-select-lista { position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; max-height: 300px; overflow-y: auto; padding: 6px; border-radius: 12px; background: var(--m-fondo); box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); z-index: 1001; }
       .sa-select-opcion { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--m-tinta); font: inherit; font-size: 15px; text-align: left; white-space: nowrap; cursor: pointer; }
       .sa-select-opcion:hover { background: var(--m-superficie); }
@@ -238,7 +238,7 @@ export function Section({ title, desc, action, soon, disabled, children, dense, 
 // Queda por compatibilidad. La ayuda de una fila ya no se esconde en un globo: se lee.
 export function InfoHint({ text }: { text: string }) {
   return (
-    <span title={text} style={{ display: 'inline-flex', color: 'var(--m-tinta-3)', cursor: 'help' }}>
+    <span title={text} style={{ display: 'inline-flex', color: 'var(--m-pista)', cursor: 'help' }}>
       <SettingsIcon name="info" size={16} />
     </span>
   );
@@ -392,7 +392,7 @@ export function STextInput({ value, onChange, placeholder, width, disabled, lead
       style={{ width: width || '100%', maxWidth: '100%' }}
     >
       {leadingIcon && (
-        <span style={{ display: 'inline-flex', color: 'var(--m-tinta-3)' }}>
+        <span style={{ display: 'inline-flex', color: 'var(--m-pista)' }}>
           <SettingsIcon name={leadingIcon} size={15} />
         </span>
       )}

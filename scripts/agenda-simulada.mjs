@@ -7,6 +7,7 @@
 //   node scripts/agenda-simulada.mjs <carpeta> <puerto> [escena ...]
 //
 // Escenas: dia movil arrastre estirar deshacer semana mes cola densidades casos nunca
+// Con TEMA=oscuro en el entorno, todo en oscuro.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -247,6 +248,7 @@ async function abrir(navegador, { movil = false, ancho, alto, reloj = AHORA } = 
     locale: 'es-ES',
   });
   await montarRutas(contexto);
+  if (process.env.TEMA === 'oscuro') await contexto.addInitScript(() => localStorage.setItem('mecha:tema', 'dark'));
   const pagina = await contexto.newPage();
   await pagina.clock.setFixedTime(reloj);
   const errores = [];

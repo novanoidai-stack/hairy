@@ -43,7 +43,7 @@ if (typeof document !== 'undefined') {
 
       .aj-plegable { margin: 0 0 40px; }
       .aj-plegable-boton { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--m-tinta); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
-      .aj-plegable-boton span:last-child { display: inline-flex; color: var(--m-tinta-3); transition: transform 150ms var(--m-curva); }
+      .aj-plegable-boton span:last-child { display: inline-flex; color: var(--m-pista); transition: transform 150ms var(--m-curva); }
       .aj-plegable-boton[aria-expanded="true"] span:last-child { transform: rotate(90deg); }
 
       .aj-opciones { width: 100%; }

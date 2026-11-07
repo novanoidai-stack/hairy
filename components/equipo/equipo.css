@@ -46,7 +46,7 @@
 .eq-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .eq-cal-dia { text-align: center; font-size: 12px; color: var(--m-tinta-2); padding: 2px 0 4px; }
 .eq-cal-celda {
-  position: relative; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--m-tinta-3);
+  position: relative; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--m-pista);
   font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .eq-cal-celda:hover { box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
@@ -78,7 +78,7 @@
 .eq-turno small { font-size: 12px; color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eq-turno.trabaja { background: var(--m-superficie); }
 .eq-turno.ausente { background: repeating-linear-gradient(135deg, var(--m-superficie) 0 5px, rgb(var(--m-contra-rgb) / .09) 5px 6px); }
-.eq-turno.libra { color: var(--m-tinta-3); }
+.eq-turno.libra { color: var(--m-pista); }
 .eq-turno.aviso { box-shadow: inset 0 0 0 1px var(--n-aviso); }
 .eq-turno.pendiente { background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
 .eq-turno:hover { box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
@@ -95,7 +95,7 @@
 }
 .eq-dia strong { font-size: 17px; font-weight: 600; }
 .eq-dia small { font-size: 12px; color: var(--m-tinta-2); }
-.eq-dia.cerrado { background: none; color: var(--m-tinta-3); }
+.eq-dia.cerrado { background: none; color: var(--m-pista); }
 .eq-dia.hoy strong { color: var(--m-acento); }
 .eq-dia[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-sobre-tinta); }
 .eq-dia[aria-pressed="true"] strong, .eq-dia[aria-pressed="true"] small { color: var(--m-sobre-tinta); }
