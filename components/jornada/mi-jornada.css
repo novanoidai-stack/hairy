@@ -9,7 +9,7 @@
 .j-marcas { margin-top: 2px; font-size: 13px; color: var(--m-tinta-2); font-variant-numeric: tabular-nums; }
 .j-acciones { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .j-boton {
-  width: 100%; min-height: 76px; padding: 0 24px; border: 0; border-radius: 18px; background: var(--m-acento); color: #fff;
+  width: 100%; min-height: 76px; padding: 0 24px; border: 0; border-radius: 18px; background: var(--m-acento); color: var(--m-sobre-acento);
   font: inherit; font-size: 21px; font-weight: 600; letter-spacing: -.018em; cursor: pointer;
   transition: background .15s var(--m-curva), transform .15s var(--m-curva), opacity .15s var(--m-curva);
 }
@@ -17,7 +17,7 @@
 .j-boton:active:not(:disabled) { transform: scale(.985); }
 .j-boton:disabled { opacity: .55; cursor: default; }
 .j-boton.calmo { background: var(--m-superficie); color: var(--m-tinta); }
-.j-boton.calmo:hover:not(:disabled) { background: #ececf0; }
+.j-boton.calmo:hover:not(:disabled) { background: var(--m-superficie-2); }
 .j-modalidad { display: flex; justify-content: center; }
 .j-aviso { grid-column: 1 / -1; }
 

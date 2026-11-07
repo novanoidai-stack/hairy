@@ -7,7 +7,7 @@
   position: fixed; inset: 0; z-index: 2147483000;
   display: flex; justify-content: center; align-items: flex-start;
   padding: calc(11vh / var(--mecha-zoom, 1)) 16px 16px;
-  background: rgba(0, 0, 0, .28);
+  background: var(--m-velo);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
   letter-spacing: -.012em;
   color: var(--m-tinta);
@@ -42,7 +42,7 @@
 .m-bp-cancelar { display: none; flex-shrink: 0; height: 44px; padding: 0 6px 0 10px !important; font-size: 15px !important; color: var(--m-acento); }
 .m-bp-nivel { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--m-acento); transform-origin: left; transition: transform 80ms linear; }
 .m-bp-aviso { flex-shrink: 0; padding: 8px 18px; font-size: 13px; color: var(--m-tinta-2); border-bottom: 1px solid var(--m-linea); }
-.m-bp-aviso.error { color: #b25000; }
+.m-bp-aviso.error { color: var(--m-aviso); }
 .m-bp-adjunto { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 8px 18px; font-size: 13px; color: var(--m-tinta-2); border-bottom: 1px solid var(--m-linea); }
 .m-bp-adjunto img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
 .m-bp-adjunto span { flex: 1; min-width: 0; }
@@ -116,11 +116,11 @@
 .m-bloque-lineas li { padding: 7px 0; border-bottom: 1px solid var(--m-linea); font-size: 15px; color: var(--m-tinta); }
 .m-bloque-accion-resumen { font-size: 15px; line-height: 1.45; color: var(--m-tinta); }
 .m-bloque-accion-nota { font-size: 13px; color: var(--m-tinta-2); }
-.m-bloque-accion-aviso { font-size: 13px; color: #b25000; }
+.m-bloque-accion-aviso { font-size: 13px; color: var(--m-aviso); }
 .m-bloque-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .m-boton { min-height: 44px; padding: 0 16px !important; border-radius: 12px; border: 0; font: inherit; font-size: 15px !important; font-weight: 500; cursor: pointer; background: var(--m-superficie) !important; color: var(--m-tinta); }
-.m-boton.principal { background: var(--m-acento) !important; color: #fff; }
-.m-boton.principal * { color: #fff; }
+.m-boton.principal { background: var(--m-acento) !important; color: var(--m-sobre-acento); }
+.m-boton.principal * { color: var(--m-sobre-acento); }
 .m-boton:disabled { opacity: .5; cursor: default; }
 .m-bloque-hecho { font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
 .m-bloque-form { display: grid; gap: 10px; }

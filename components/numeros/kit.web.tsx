@@ -384,7 +384,7 @@ export function Pliegue({ titulo, nota, abierto, children }: {
         <span style={{ minWidth: 0 }}>{titulo}</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
           {nota ? <span className="n-suave n-t13" style={{ fontWeight: 400 }}>{nota}</span> : null}
-          <Ionicons name="chevron-forward" size={17} color="#C7C7CC" />
+          <Ionicons name="chevron-forward" size={17} color="var(--m-tinta-4)" />
         </span>
       </summary>
       <div className="n-pliegue-cuerpo">{children}</div>

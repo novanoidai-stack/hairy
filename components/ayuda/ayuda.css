@@ -35,7 +35,7 @@
 .a-hub { margin-top: 24px; }
 
 /* La misma ayuda dentro de una pantalla: hoja desde la derecha, y desde abajo en el movil */
-.a-fondo { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .28); animation: aEntra .15s var(--m-curva) both; }
+.a-fondo { position: fixed; inset: 0; z-index: 200; background: var(--m-velo); animation: aEntra .15s var(--m-curva) both; }
 .a-hoja { position: fixed; z-index: 201; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100vw; padding: 24px; overflow-y: auto; background: var(--m-fondo); box-shadow: var(--m-flota); animation: aHoja .24s var(--m-curva) both; }
 @keyframes aHoja { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 .a-hoja-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -45,9 +45,9 @@
 .a-campo { display: block; margin-bottom: 14px; font-size: 15px; color: var(--m-tinta-2); }
 .a-campo select, .a-campo textarea { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 0; border-radius: 12px; background: var(--m-superficie); font: inherit; font-size: 17px; letter-spacing: inherit; color: var(--m-tinta); resize: vertical; outline: 0; }
 .a-campo select:focus-visible, .a-campo textarea:focus-visible { box-shadow: 0 0 0 2px var(--m-acento); }
-.a-enviar { width: 100%; height: 50px; border-radius: 12px; background: var(--m-acento) !important; color: #fff !important; display: flex !important; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
+.a-enviar { width: 100%; height: 50px; border-radius: 12px; background: var(--m-acento) !important; color: var(--m-sobre-acento) !important; display: flex !important; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
 .a-enviar[disabled] { opacity: .4; cursor: default; }
-.a-error { margin: 0 0 12px; font-size: 15px; color: #d70015; }
+.a-error { margin: 0 0 12px; font-size: 15px; color: var(--m-error); }
 .a-bien { font-size: 17px; }
 @media (max-width: 767px) {
   .a-dentro { padding: 24px 16px 40px; }

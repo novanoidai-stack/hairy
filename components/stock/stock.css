@@ -12,7 +12,7 @@
   width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--m-superficie);
   color: var(--m-tinta); font: inherit; font-size: 17px; cursor: pointer; transition: background .15s var(--m-curva);
 }
-.s-paso:hover:not(:disabled) { background: #ececf0; }
+.s-paso:hover:not(:disabled) { background: var(--m-superficie-2); }
 .s-paso:disabled { opacity: .4; cursor: default; }
 .s-paso.grande { width: 44px; height: 44px; border-radius: 12px; font-size: 21px; }
 

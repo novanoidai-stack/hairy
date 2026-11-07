@@ -24,7 +24,7 @@
   font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s var(--m-curva), color .15s var(--m-curva);
 }
 .eq-chip:hover { color: var(--m-tinta); }
-.eq-chip[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-fondo); }
+.eq-chip[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-sobre-tinta); }
 .eq-chip.redondo { width: 40px; min-width: 40px; padding: 0; }
 .eq-color { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; }
 .eq-color[aria-pressed="true"] { outline: 2px solid var(--m-tinta); outline-offset: 2px; }
@@ -51,10 +51,10 @@
 }
 .eq-cal-celda:hover { box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
 .eq-cal-celda.trabaja { background: var(--m-superficie); color: var(--m-tinta); }
-.eq-cal-celda.ausente { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 4px, rgba(0, 0, 0, .1) 4px 5px); }
+.eq-cal-celda.ausente { color: var(--m-tinta); background: repeating-linear-gradient(135deg, var(--m-superficie) 0 4px, rgb(var(--m-contra-rgb) / .1) 4px 5px); }
 .eq-cal-celda.pendiente { color: var(--m-tinta); background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); border-radius: 8px; }
 .eq-cal-celda.hoy { font-weight: 700; color: var(--m-acento); }
-.eq-cal-celda[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-fondo); }
+.eq-cal-celda[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-sobre-tinta); }
 
 /* ---------- Semana del equipo ---------- */
 .eq-semana-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -77,7 +77,7 @@
 }
 .eq-turno small { font-size: 12px; color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eq-turno.trabaja { background: var(--m-superficie); }
-.eq-turno.ausente { background: repeating-linear-gradient(135deg, var(--m-superficie) 0 5px, rgba(0, 0, 0, .09) 5px 6px); }
+.eq-turno.ausente { background: repeating-linear-gradient(135deg, var(--m-superficie) 0 5px, rgb(var(--m-contra-rgb) / .09) 5px 6px); }
 .eq-turno.libra { color: var(--m-tinta-3); }
 .eq-turno.aviso { box-shadow: inset 0 0 0 1px var(--n-aviso); }
 .eq-turno.pendiente { background: none; box-shadow: inset 0 0 0 1px var(--m-tinta-3); }
@@ -97,8 +97,8 @@
 .eq-dia small { font-size: 12px; color: var(--m-tinta-2); }
 .eq-dia.cerrado { background: none; color: var(--m-tinta-3); }
 .eq-dia.hoy strong { color: var(--m-acento); }
-.eq-dia[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-fondo); }
-.eq-dia[aria-pressed="true"] strong, .eq-dia[aria-pressed="true"] small { color: var(--m-fondo); }
+.eq-dia[aria-pressed="true"] { background: var(--m-tinta); color: var(--m-sobre-tinta); }
+.eq-dia[aria-pressed="true"] strong, .eq-dia[aria-pressed="true"] small { color: var(--m-sobre-tinta); }
 
 @media (max-width: 1099px) {
   .eq-raiz.con-ficha .n-pagina { padding-right: 0; }

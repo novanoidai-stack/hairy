@@ -38,8 +38,8 @@
 .i-titulo span { display: block; color: var(--m-tinta-3); }
 .i-nota { margin: -16px 0 24px; font-size: 15px; color: var(--m-tinta-2); }
 .i-pista { margin: 12px 0 0; font-size: 13px; color: var(--m-tinta-2); }
-.i-aviso { margin: 0 0 16px; font-size: 15px; color: #b25000; }
-.i-error { margin: 12px 0 0; font-size: 15px; color: #d70015; }
+.i-aviso { margin: 0 0 16px; font-size: 15px; color: var(--m-aviso); }
+.i-error { margin: 12px 0 0; font-size: 15px; color: var(--m-error); }
 
 /* Campo grande: la respuesta es lo importante */
 .i-grande { width: 100%; height: 56px; font-size: 21px !important; font-weight: 500; border-bottom: 1px solid var(--m-tinta) !important; border-radius: 0; }
@@ -91,14 +91,14 @@
 .i-srv-nombre { height: 46px; font-size: 15px !important; }
 .i-srv-num { display: flex; align-items: center; justify-content: flex-end; gap: 3px; height: 46px; font-size: 15px; color: var(--m-tinta-2); }
 .i-srv-num input { width: 38px; height: 34px; text-align: right; font-size: 15px; color: var(--m-tinta) !important; font-variant-numeric: tabular-nums; }
-.i-srv-num.falta input { border-bottom: 1px solid #b25000 !important; }
+.i-srv-num.falta input { border-bottom: 1px solid var(--m-aviso) !important; }
 .i-srv-reposo { height: 44px; display: flex !important; align-items: center; justify-content: center; font-size: 13px; color: var(--m-tinta-2); border-radius: 8px; }
 .i-srv-reposo.on { color: var(--m-tinta); font-weight: 500; }
 .i-srv .i-quitar { width: 36px; }
 .i-tramos { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 0 0 12px; font-size: 13px; color: var(--m-tinta-2); }
 .i-barra { flex: 1 1 120px; min-width: 96px; max-width: 220px; height: 10px; display: flex; gap: 2px; }
 .i-barra i { display: block; height: 100%; border-radius: 3px; background: var(--m-tinta); }
-.i-barra i.reposo { background: repeating-linear-gradient(135deg, var(--m-tinta-3) 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+.i-barra i.reposo { background: repeating-linear-gradient(135deg, var(--m-tinta-3) 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1px var(--m-linea-2); }
 .i-tramos label { display: inline-flex; align-items: center; gap: 3px; }
 .i-tramos input { width: 34px; height: 30px; text-align: center; font-size: 13px; color: var(--m-tinta) !important; border-bottom: 1px solid var(--m-linea) !important; }
 .i-mas { min-height: 48px; font-size: 15px; font-weight: 500; color: var(--m-acento) !important; }
@@ -125,7 +125,7 @@
 .i-col:first-child { border-left: 0; }
 .i-tramo { position: absolute; left: 1px; right: 1px; border-radius: 6px; background: var(--m-tinta); transition: top .15s var(--m-curva), height .15s var(--m-curva); pointer-events: none; }
 .i-lienzo.arrastrando .i-tramo { transition: none; }
-.i-linea-hora { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0,0,0,.05); pointer-events: none; }
+.i-linea-hora { position: absolute; left: 0; right: 0; height: 1px; background: rgb(var(--m-contra-rgb) / .05); pointer-events: none; }
 .i-cursor { position: absolute; border: 2px solid var(--m-acento); border-radius: 4px; pointer-events: none; }
 .i-resumen { margin: 14px 0 0; font-size: 15px; color: var(--m-tinta-2); min-height: 42px; }
 
@@ -134,13 +134,13 @@
 .i-cita input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--m-acento); }
 .i-cita strong { font-size: 15px; font-weight: 500; }
 .i-cita small { grid-column: 2; font-size: 13px; color: var(--m-tinta-2); }
-.i-cita select { grid-column: 2; height: 36px; font-size: 13px; color: #b25000 !important; }
+.i-cita select { grid-column: 2; height: 36px; font-size: 13px; color: var(--m-aviso) !important; }
 
 /* Pie: la accion principal, siempre a la vista */
-.i-pie { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 20px 0 28px; background: linear-gradient(rgba(255,255,255,0), var(--m-fondo) 18px); }
+.i-pie { position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 20px 0 28px; background: linear-gradient(rgb(var(--m-fondo-rgb) / 0), var(--m-fondo) 18px); }
 .i-pie-fila { display: flex; align-items: center; gap: 20px; }
 .i-boton {
-  min-width: 148px; height: 50px; padding: 0 28px !important; border-radius: 12px; background: var(--m-acento) !important; color: #fff !important;
+  min-width: 148px; height: 50px; padding: 0 28px !important; border-radius: 12px; background: var(--m-acento) !important; color: var(--m-sobre-acento) !important;
   display: inline-flex !important; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; transition: background .15s var(--m-curva), opacity .15s var(--m-curva);
 }
 .i-boton[disabled] { opacity: .4; cursor: default; }
@@ -150,7 +150,7 @@
 .i-tareas { list-style: none; margin: 0; padding: 0; }
 .i-tarea { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--m-linea); font-size: 17px; color: var(--m-tinta-3); transition: color .24s var(--m-curva); }
 .i-tarea.en_marcha, .i-tarea.hecha { color: var(--m-tinta); }
-.i-tarea.fallo { color: #d70015; }
+.i-tarea.fallo { color: var(--m-error); }
 .i-giro { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--m-linea); border-top-color: var(--m-tinta); animation: iGira .8s linear infinite; }
 @keyframes iGira { to { transform: rotate(360deg); } }
 
@@ -167,11 +167,11 @@
 .i-ma-col .i-iniciales { width: 22px; height: 22px; font-size: 10px; }
 .i-ma-rejilla { position: relative; flex: 1; min-height: 0; margin: 0 14px 0 52px; }
 .i-ma-hora { position: absolute; left: -44px; font-size: 12px; color: var(--m-tinta-3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
-.i-ma-linea { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0, 0, 0, .07); }
-.i-ma-pausa { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0,0,0,.08) 0 1px, transparent 1px 7px); }
+.i-ma-linea { position: absolute; left: 0; right: 0; height: 1px; background: var(--ag-linea-hora); }
+.i-ma-pausa { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgb(var(--m-contra-rgb) / .08) 0 1px, transparent 1px 7px); }
 .i-ma-cita { position: absolute; box-sizing: border-box; border-radius: 8px; overflow: hidden; background: var(--m-superficie); animation: iEntra .4s var(--m-curva) both; }
 .i-ma-cita.dentro { box-shadow: 0 0 0 2px var(--m-fondo); }
-.i-ma-reposo { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .15) 0 1px, transparent 1px 6px), #fbfbfc; }
+.i-ma-reposo { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, var(--ag-cita-raya) 0 1px, transparent 1px 6px), var(--ag-cita-reposo); }
 .i-ma-texto { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px; min-width: 0; font-size: 12px; line-height: 1.2; white-space: nowrap; }
 .i-ma-texto strong { flex-shrink: 0; font-weight: 600; }
 .i-ma-texto span { color: var(--m-tinta-2); overflow: hidden; text-overflow: ellipsis; }
@@ -197,7 +197,7 @@
 .i-url { margin: 0 0 12px; font-size: 17px; font-weight: 500; word-break: break-all; }
 .i-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
 .i-accion { height: 44px; padding: 0 16px !important; border-radius: 12px; background: var(--m-superficie) !important; font-size: 15px; font-weight: 500; }
-.i-accion.principal { background: var(--m-acento) !important; color: #fff !important; }
+.i-accion.principal { background: var(--m-acento) !important; color: var(--m-sobre-acento) !important; }
 .i-qr { margin: -14px 0 24px; width: 148px; }
 .i-qr svg { display: block; width: 100%; height: auto; }
 .i-falta { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--m-linea); }
@@ -207,20 +207,20 @@
 .i-panel-pie { font-size: 13px !important; color: var(--m-tinta-2); min-height: 44px; }
 .i-pastilla {
   position: fixed; z-index: 45; right: 16px; bottom: 16px; height: 44px; padding: 0 18px; border: 0; border-radius: 980px; cursor: pointer;
-  background: var(--m-tinta); color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; font-size: 15px; font-weight: 500;
+  background: var(--m-tinta); color: var(--m-sobre-tinta); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; font-size: 15px; font-weight: 500;
   letter-spacing: -.022em; box-shadow: var(--m-flota); animation: iPanel .24s var(--m-curva) both;
 }
-.i-pastilla span { color: #fff; }
+.i-pastilla span { color: var(--m-sobre-tinta); }
 
 /* En tactil el hover se queda pegado tras el toque: solo con raton. */
 @media (hover: hover) {
   .i-enlace:hover { color: var(--m-tinta); }
   .i-sugerencia:hover strong, .i-opcion:hover strong { color: var(--m-acento); }
-  .i-pildora:hover { background: #e8e8ed !important; }
+  .i-pildora:hover { background: var(--m-superficie-2) !important; }
   .i-quitar:hover, .i-srv-reposo:hover, .i-panel-cerrar:hover { color: var(--m-tinta); }
   .i-boton:hover { background: var(--m-acento-encima) !important; }
   .i-falta-item:hover { color: var(--m-acento); }
-  .i-accion:hover { background: #e8e8ed !important; }
+  .i-accion:hover { background: var(--m-superficie-2) !important; }
   .i-accion.principal:hover { background: var(--m-acento-encima) !important; }
 }
 
