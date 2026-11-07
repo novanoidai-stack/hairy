@@ -46,6 +46,7 @@ type CobroFila = CobroListado & ConCita & {
   bizum_cents?: number | null;
   cliente_id?: string | null;
   profesional_id?: string | null;
+  sesion_caja_id?: string | null;
 };
 
 type CobroAbierto =
@@ -58,7 +59,7 @@ type Linea = { nombre: string; precio: string; cantidad: string; ref_id?: string
 // La cita trae sus pagos para saber que parte del cobro es una senal de otro dia.
 const CAMPOS_DINERO = 'total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, citas!cobros_cita_id_fkey(pagos(tipo, importe_cents, estado))';
 // cobros no tiene clave ajena a clientes ni a profesionales: los nombres se piden aparte.
-const CAMPOS_COBRO = `id, cobrado_at, cita_id, cliente_id, profesional_id, idempotency_key, ${CAMPOS_DINERO}`;
+const CAMPOS_COBRO = `id, cobrado_at, cita_id, cliente_id, profesional_id, idempotency_key, sesion_caja_id, ${CAMPOS_DINERO}`;
 
 type ConCita = {
   citas?: { pagos?: Array<{ tipo?: string | null; importe_cents?: number | null; estado?: string | null }> | null } | null;
@@ -355,7 +356,11 @@ function CajaScreen() {
             />
           </div>
 
-          <SesionCajaPanel cobrosHoy={dia.cobros} onCambio={() => void cargar()} />
+          <SesionCajaPanel
+            cobrosHoy={dia.cobros}
+            fueraDeArqueo={cobrosHoy.filter((c) => !c.sesion_caja_id).length}
+            onCambio={() => void cargar()}
+          />
 
           <Seccion titulo="Por cobrar">
             {pendientes.ahora.length === 0 && pendientes.luegoHoy.length === 0 && presupuestos.length === 0 && pendientes.anteriores.length === 0 ? (

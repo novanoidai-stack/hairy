@@ -37,9 +37,11 @@ function modoRecordado(): 'billetes' | 'total' {
   try { return window.localStorage.getItem(CLAVE_MODO) === 'total' ? 'total' : 'billetes'; } catch { return 'billetes'; }
 }
 
-export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
-  /** Cobros de hoy: con la caja cerrada no entran en ningun arqueo, y hay que decirlo. */
+export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: {
+  /** Cambia con cada cobro: lo esperado en el cajon se vuelve a pedir. */
   cobrosHoy?: number;
+  /** Cobros de hoy hechos con la caja cerrada: no entran en ningun arqueo, y hay que decirlo. */
+  fueraDeArqueo?: number;
   onCambio?: () => void;
 }) {
   const [sesion, setSesion] = useState<SesionAbierta | null>(null);
@@ -72,7 +74,7 @@ export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
     setCargando(false);
   }, []);
 
-  useEffect(() => { void cargar(); }, [cargar]);
+  useEffect(() => { void cargar(); }, [cargar, cobrosHoy]);
 
   // El cambio con el que se abrio la ultima vez: casi siempre es el mismo.
   const prepararApertura = () => {
@@ -100,6 +102,8 @@ export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
   };
 
   const contado = modo === 'billetes' ? totalContado(conteo) : (aCentimos(totalTecleado) ?? 0);
+  // Un cajon vacio existe, pero hay que decirlo a proposito: tecleando 0 en "Solo el total".
+  const sinContar = modo === 'billetes' ? contado === 0 : aCentimos(totalTecleado) == null;
 
   const cerrar = async () => {
     setError('');
@@ -120,7 +124,8 @@ export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
     onCambio?.();
   };
 
-  if (cargando) return null;
+  // Solo la primera vez: al recargar tras un cobro la linea no debe parpadear.
+  if (cargando && !sesion) return null;
 
   const desde = sesion?.abierta_at ? parseISO(sesion.abierta_at) : null;
   const deOtroDia = !!desde && !isToday(desde);
@@ -144,8 +149,8 @@ export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
         ) : (
           <Fila
             titulo="La caja está cerrada"
-            detalle={cobrosHoy > 0
-              ? `${contar(cobrosHoy, 'cobro')} de hoy fuera de ningún arqueo.`
+            detalle={fueraDeArqueo > 0
+              ? `${contar(fueraDeArqueo, 'cobro')} de hoy sin arqueo. Ábrela antes de cobrar.`
               : ultimo?.cerrada_at
                 ? `Último cierre ${formatDistanceToNow(parseISO(ultimo.cerrada_at), { addSuffix: true, locale: es })}: ${textoDescuadre(ultimo.descuadre_cents ?? 0).toLowerCase()}`
                 : 'Ábrela para poder cuadrarla al final del día.'}
@@ -189,8 +194,9 @@ export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
                 <span className="n-num" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.022em' }}>{formatEUR(contado)}</span>
               </div>
               {error ? <div className="n-error-texto" style={{ marginBottom: 8 }}>{error}</div> : null}
-              <Boton tipo="principal" grande ancho onClick={cerrar} disabled={cerrando}>
-                {cerrando ? 'Cerrando…' : 'Cerrar caja'}
+              {/* Un cierre no se puede deshacer: con todo a cero lo mas seguro es que no se haya contado. */}
+              <Boton tipo="principal" grande ancho onClick={cerrar} disabled={cerrando || sinContar}>
+                {cerrando ? 'Cerrando…' : sinContar ? 'Cuenta el cajón para cerrar' : 'Cerrar caja'}
               </Boton>
             </>
           )}
@@ -203,13 +209,21 @@ export function SesionCajaPanel({ cobrosHoy = 0, onCambio }: {
           </div>
           {modo === 'billetes' ? (
             <div className="n-billetes">
-              {DENOMINACIONES_EUR.map((d) => (
-                <div key={d} className="n-billete">
-                  <span>{etiquetaDenominacion(d)}</span>
-                  <Paso
-                    etiqueta={etiquetaDenominacion(d)} valor={conteo[d] ?? 0}
-                    onCambio={(v) => setConteo((c) => ({ ...c, [d]: v }))}
-                  />
+              {[
+                { titulo: 'Billetes', lista: DENOMINACIONES_EUR.filter((d) => d >= 500) },
+                { titulo: 'Monedas', lista: DENOMINACIONES_EUR.filter((d) => d < 500) },
+              ].map((g) => (
+                <div key={g.titulo}>
+                  <div className="n-t13 n-suave" style={{ marginBottom: 2 }}>{g.titulo}</div>
+                  {g.lista.map((d) => (
+                    <div key={d} className="n-billete">
+                      <span>{etiquetaDenominacion(d)}</span>
+                      <Paso
+                        etiqueta={etiquetaDenominacion(d)} valor={conteo[d] ?? 0}
+                        onCambio={(v) => setConteo((c) => ({ ...c, [d]: v }))}
+                      />
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
