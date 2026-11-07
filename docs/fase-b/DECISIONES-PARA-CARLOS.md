@@ -28,6 +28,14 @@ Lo que no he querido decidir solo. Se repasa cuando digas «he vuelto».
    servicio, con su bolsa de minutos y su locución legal.
 11. **Identidad legal.** Las páginas legales siguen con «Mecha OS Technologies, S.L. (en
    constitución)».
+12. **Campañas sin envío.** No hay nada que las mande: 0 enviadas y 9 pendientes en toda la BD. Hay que decidir quién las envía, y si exigimos consentimiento expreso o seguimos con quien no lo haya retirado.
+13. **Captcha.** 2 de 6 portales lo tienen apagado y ya no hay interruptor en Ajustes. ¿Se encienden todos?
+14. **Arqueo ciego.** Enseñar lo esperado con la caja abierta le quita control al cierre. La hoja de contar no lo muestra, pero se ve justo antes.
+15. **Recepción.** Puede abrir y cerrar caja por BD, pero la pantalla sigue siendo de dirección, y tampoco entra en Ajustes ni para su contraseña.
+16. **Stock del salón real.** 106 de 106 productos bajo mínimo y ninguno con coste. Puede que la importación guardara costes como precio de venta. Sin comprobar.
+17. **Variantes, precios por categoría y fórmulas guardadas.** Nadie las lee. ¿Se conectan o se quitan?
+18. **Mover y bloquear por frase** funcionan sin el extra del asistente. ¿Se regala o se reserva?
+19. **«Escuchar» en voz alta.** Vuelve como botón, y en julio se quitó a propósito.
 
 ## Decidido por mí, reversible
 

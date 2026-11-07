@@ -15,7 +15,7 @@ Edge functions desplegadas: `ejecutar-vigilancia-bd`, `stripe-webhook`, `chispa-
 Edge functions con la marca nueva, en la rama y sin desplegar:
 
 ```bash
-for f in avisar-fin-prueba send-reset notificar-soporte crear-acceso-empleado enviar-presupuesto notificar-bandeja notificar-solicitud responder-mensaje-bandeja enviar-informe-periodico; do supabase functions deploy "$f" --project-ref vtrggiogjrhqtwbhbgia --use-api </dev/null; done
+for f in agenda-asistente tecnificar-catalogo avisar-fin-prueba send-reset notificar-soporte crear-acceso-empleado enviar-presupuesto notificar-bandeja notificar-solicitud responder-mensaje-bandeja enviar-informe-periodico; do supabase functions deploy "$f" --project-ref vtrggiogjrhqtwbhbgia --use-api </dev/null; done
 ```
 
 ## Pasos
