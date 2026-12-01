@@ -126,7 +126,7 @@ export function mensajeDeError(error: unknown, fallback = 'No se pudo completar 
   const pila = `${e.code || ''} ${e.message || ''} ${e.details || ''}`.trim();
   const lower = `${resultado} ${pila}`.toLowerCase();
   let tipo: 'operativo' | 'ia' | 'creditos' | 'red' = 'operativo';
-  if (/key limit|403|quota|credits?|insufficient_quota|balance|payment required|billing|402/i.test(lower)) {
+  if (/key limit|\b40[23]\b|quota|credits?|insufficient_quota|balance|payment required|billing/i.test(lower)) {
     tipo = 'creditos';
   } else if (/openrouter|chispa|model_not_found|edge function|tokens|completions/i.test(lower)) {
     tipo = 'ia';

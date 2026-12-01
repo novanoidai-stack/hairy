@@ -83,9 +83,12 @@ function deducirOrigen(ruta: string): OrigenError {
   return 'app';
 }
 
-function deducirTipo(mensaje: string, pila?: string): TipoError {
-  const txt = `${mensaje} ${pila || ''}`.toLowerCase();
-  if (/key limit|403|quota|credits?|insufficient_quota|balance|payment required|billing|402/i.test(txt)) {
+// Solo el mensaje: la pila son rutas de chunks y numeros de linea. Un "entry-...js:403:989"
+// marcaba como 'creditos' (critico en el panel) un fallo de la caja que no tenia nada que ver.
+// Misma regla en lib/errores.ts y en registrar_error_cliente (servidor).
+function deducirTipo(mensaje: string): TipoError {
+  const txt = mensaje.toLowerCase();
+  if (/key limit|\b40[23]\b|quota|credits?|insufficient_quota|balance|payment required|billing/i.test(txt)) {
     return 'creditos';
   }
   if (/openrouter|chispa|model_not_found|edge function|tokens|completions/i.test(txt)) {
@@ -115,7 +118,7 @@ export function reportarError(
 
     const pila = (o.pila ?? err?.stack ?? '').slice(0, 2000);
     const origen = o.origen ?? deducirOrigen(ruta);
-    const tipo = o.tipo ?? deducirTipo(mensaje, pila);
+    const tipo = o.tipo ?? deducirTipo(mensaje);
 
     void supabase
       .rpc('registrar_error_cliente', {
