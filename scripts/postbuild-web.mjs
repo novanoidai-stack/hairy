@@ -49,6 +49,19 @@ if (!existsSync(indexPath)) {
 
 let html = readFileSync(indexPath, 'utf8');
 
+// Expo en modo "single" ignora app/+html.tsx y saca <html lang="en">. Con el texto en
+// espanol, Chrome ofrecia traducir la app y, si el salon le daba a "traducir siempre",
+// el traductor cambiaba los nodos de texto por debajo de React: al primer re-render la
+// pantalla caia con "Failed to execute 'removeChild' on 'Node'" (la caja, 1 dic 2026).
+// Va antes del early-exit para que se aplique aunque el splash ya estuviera.
+const etiquetaHtml = /<html[^>]*>/;
+if (!etiquetaHtml.test(html)) {
+  console.error('[postbuild-web] No encuentro la etiqueta <html> en web/app/index.html: no puedo fijar el idioma.');
+  process.exit(1);
+}
+html = html.replace(etiquetaHtml, '<html lang="es" translate="no">');
+writeFileSync(indexPath, html, 'utf8');
+
 if (html.includes('mecha-splash')) {
   console.log('[postbuild-web] index.html ya tiene el splash, nada que hacer.');
   process.exit(0);
