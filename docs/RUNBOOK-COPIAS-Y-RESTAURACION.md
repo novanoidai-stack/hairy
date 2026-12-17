@@ -19,6 +19,28 @@ aplicadas, 123 ficheros). Esta copia es lo único que permite levantar Mecha des
 
 Lleva datos personales: no sale de este ordenador sin cifrar, ni va al repo.
 
+## La segunda copia, en el i7
+
+Hasta el 17 dic 2026 las copias solo estaban en el portátil: si se perdía, se perdían con él. Ahora,
+al terminar, cada copia viaja en un solo paquete **cifrado** (gpg, AES256) a
+`casa-i7:/srv/copias/mecha/mecha-AAAA-MM-DD.tar.zst.gpg`, se comprueba con sha256 y allí se
+guardan las 30 últimas. Lo activa `Environment=COPIA_FUERA=casa-i7:/srv/copias/mecha` en la unidad.
+
+**La frase es de Carlos y vive en el llavero.** Sin ella no se manda nada (nunca en claro) y
+`.ultima.json` lo dice. Se pone una vez, y hay que guardarla también en el gestor de contraseñas:
+sin ella, las copias del i7 no se pueden abrir.
+
+```bash
+secret-tool store --label="Copias de Mecha" servicio mecha-copias clave frase
+```
+
+Si no está, usa la de las copias de casa (`servicio casa-copias clave frase`). Recuperar la más
+reciente (pide la frase):
+
+```bash
+F=$(ssh casa-i7 'ls -1 /srv/copias/mecha/mecha-*.tar.zst.gpg | tail -1'); ssh casa-i7 "cat $F" | gpg -d | zstd -dc | tar -xf - -C ~/Documentos/mecha-copias-bd/
+```
+
 ## Hacer una copia
 
 Corre sola cada día (`mecha-copia.timer`). Si el ordenador estaba apagado, al encenderlo. A mano:
@@ -27,11 +49,18 @@ Corre sola cada día (`mecha-copia.timer`). Si el ordenador estaba apagado, al e
 node scripts/copia-bd.mjs
 ```
 
-Ver cómo fue la última:
+Ver cómo fue la última (y si llegó al i7):
 
 ```bash
-journalctl --user -u mecha-copia -n 20
+cat ~/Documentos/mecha-copias-bd/.ultima.json
 ```
+
+Si falla, sale un aviso en el escritorio. El detalle, en `journalctl --user -u mecha-copia -n 20`.
+
+Estuvo fallando todas las noches del 1 al 17 dic 2026 sin que nadie lo viera: `supabase db query`
+responde con una tabla dibujada cuando la llama systemd y con JSON desde una sesión de agente, y el script
+solo sabía leer el JSON. **Una prueba a mano no demuestra que la copia nocturna funcione**: hay que
+lanzarla por el mismo camino, `systemctl --user start mecha-copia.service`.
 
 ## Probar que restaura
 

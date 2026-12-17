@@ -4,6 +4,9 @@
 //   node scripts/copia-bd.mjs              Hace la copia del dia y borra las antiguas.
 //   node scripts/copia-bd.mjs --sin-ficheros   Igual, sin bajar Storage.
 //
+// Con COPIA_FUERA=host:/ruta (la pone la unidad de systemd) deja ademas una segunda copia CIFRADA
+// en otra maquina por ssh. La frase sale del llavero; sin frase no se manda nada.
+//
 // POR QUE EXISTE. Supabase Free no hace copias, y el historial de migraciones no reconstruye la
 // BD: hay 406 versiones aplicadas y 123 ficheros, y el resto se aplico sin dejar rastro en el
 // repo (H-3.3, H-BD.1). Esta copia es lo unico que permite levantar Mecha desde cero.
@@ -23,7 +26,17 @@
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -232,6 +245,86 @@ function escribirSumas(carpeta) {
   writeFileSync(path.join(carpeta, 'SHA256SUMS'), `${lineas.join('\n')}\n`, { mode: 0o600 });
 }
 
+// ---------------------------------------------------------------------------
+// La segunda copia, fuera de este ordenador (17 dic 2026)
+// ---------------------------------------------------------------------------
+// Las copias solo vivian en el portatil: si se pierde, se lo roban o se rompe el disco, se van con
+// el. Esta lleva cada copia, en un solo paquete cifrado con gpg (AES256), a otra maquina por ssh, y
+// comprueba con sha256 que ha llegado entera. Lleva datos personales: SOLO sale cifrada. La frase es
+// de Carlos y vive en el llavero (secret-tool); si no esta, no se manda nada y queda apuntado.
+
+const FRASES_DEL_LLAVERO = [
+  ['servicio', 'mecha-copias', 'clave', 'frase'],
+  ['servicio', 'casa-copias', 'clave', 'frase'],
+];
+const COPIAS_FUERA = 30;
+
+/** `host:/ruta` -> { host, ruta }, o null. Pura, para probarla. Va dentro de una orden de ssh: sin comillas ni metacaracteres. */
+export function destinoFuera(valor) {
+  const m = /^([A-Za-z0-9][A-Za-z0-9._@-]*):(\/[A-Za-z0-9._/-]+)$/.exec(valor ?? '');
+  if (!m || m[2].split('/').includes('..')) return null;
+  return { host: m[1], ruta: m[2].replace(/\/+$/, '') || '/' };
+}
+
+function fraseDelLlavero() {
+  for (const atributos of FRASES_DEL_LLAVERO) {
+    try {
+      const frase = execFileSync('secret-tool', ['lookup', ...atributos], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 10_000,
+      }).replace(/\n$/, '');
+      if (frase) return frase;
+    } catch {}
+  }
+  return null;
+}
+
+/**
+ * Empaqueta la copia de `fecha`, la cifra y la deja en `destino`. Devuelve el resultado en una
+ * frase; lanza si algo falla con la frase ya puesta, que es cuando hay que avisar.
+ */
+export function llevarFuera(fecha, { destino, frase, carpeta = CARPETA_COPIAS, conservar = COPIAS_FUERA } = {}) {
+  if (!destino) return 'no configurada';
+  if (!frase) return 'sin frase en el llavero: no se ha mandado nada';
+  const paquete = path.join(carpeta, `.${fecha}.tar.zst`);
+  const cifrado = `${paquete}.gpg`;
+  const nombre = `mecha-${fecha}.tar.zst.gpg`;
+  const ssh = (orden, stdin = 'ignore') =>
+    execFileSync('ssh', ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', destino.host, orden], {
+      encoding: 'utf8',
+      stdio: [stdin, 'pipe', 'pipe'],
+      timeout: 20 * 60_000,
+    });
+  try {
+    execFileSync('tar', ['--zstd', '-cf', paquete, '-C', carpeta, fecha], { stdio: ['ignore', 'ignore', 'pipe'] });
+    execFileSync(
+      'gpg',
+      ['--batch', '--yes', '--quiet', '--pinentry-mode', 'loopback', '--passphrase-fd', '0',
+        '--symmetric', '--cipher-algo', 'AES256', '-o', cifrado, paquete],
+      { input: `${frase}\n`, stdio: ['pipe', 'ignore', 'pipe'] },
+    );
+    const huella = createHash('sha256').update(readFileSync(cifrado)).digest('hex');
+    const fd = openSync(cifrado, 'r');
+    try {
+      ssh(`umask 077; mkdir -p '${destino.ruta}' && cat > '${destino.ruta}/${nombre}.parcial'`, fd);
+    } finally {
+      closeSync(fd);
+    }
+    const alli = ssh(`sha256sum '${destino.ruta}/${nombre}.parcial'`).split(/\s/)[0];
+    if (alli !== huella) throw new Error(`la copia de ${destino.host} no coincide (sha256 ${alli.slice(0, 12)} frente a ${huella.slice(0, 12)})`);
+    ssh(
+      `cd '${destino.ruta}' && mv '${nombre}.parcial' '${nombre}' && ` +
+        `ls -1 mecha-????-??-??.tar.zst.gpg | head -n -${conservar} | xargs -r rm -f`,
+    );
+    const mb = (statSync(cifrado).size / 1e6).toFixed(1);
+    return `bien: ${nombre} (${mb} MB) en ${destino.host}:${destino.ruta}`;
+  } finally {
+    rmSync(paquete, { force: true });
+    rmSync(cifrado, { force: true });
+  }
+}
+
 /** Las copias que sobran, de la mas antigua a la mas nueva. Pura, para probarla. */
 export function copiasQueSobran(nombres, conservar = COPIAS_A_CONSERVAR) {
   const fechas = nombres.filter((n) => /^\d{4}-\d{2}-\d{2}$/.test(n)).sort();
@@ -268,36 +361,59 @@ async function main() {
     console.log(`  borrada la copia de ${vieja}`);
   }
   console.log('Hecho.');
+  return fecha;
 }
 
 /**
- * Deja el resultado en ULTIMA.json y, si ha fallado, lo dice en el escritorio. La copia estuvo
- * fallando 17 noches seguidas y solo lo sabia el diario de systemd, que no lee nadie: un fallo
- * que no avisa es una copia que no existe.
+ * Deja el resultado en .ultima.json (oculto: el runbook elige la copia con `ls | tail -1`) y, si
+ * algo ha fallado, lo dice en el escritorio. La copia estuvo fallando 17 noches seguidas y solo lo
+ * sabia el diario de systemd, que no lee nadie: un fallo que no avisa es una copia que no existe.
  */
-function apuntar(resultado, detalle) {
+function apuntar(estado) {
   const ahora = new Date();
   try {
     mkdirSync(CARPETA_COPIAS, { recursive: true, mode: 0o700 });
     writeFileSync(
-      path.join(CARPETA_COPIAS, 'ULTIMA.json'),
-      `${JSON.stringify({ fecha: ahora.toISOString().slice(0, 10), hora: ahora.toTimeString().slice(0, 8), resultado, detalle })}\n`,
+      path.join(CARPETA_COPIAS, '.ultima.json'),
+      `${JSON.stringify({ fecha: ahora.toISOString().slice(0, 10), hora: ahora.toTimeString().slice(0, 8), ...estado })}\n`,
       { mode: 0o600 },
     );
   } catch {}
-  if (resultado === 'bien') return;
+}
+
+function avisar(titulo, detalle) {
   try {
-    execFileSync('notify-send', ['-u', 'critical', '-a', 'Mecha', 'La copia de la base de datos de Mecha ha fallado', String(detalle).slice(0, 300)], { stdio: 'ignore', timeout: 5000 });
+    execFileSync('notify-send', ['-u', 'critical', '-a', 'Mecha', titulo, String(detalle).slice(0, 300)], {
+      stdio: 'ignore',
+      timeout: 5000,
+    });
   } catch {}
 }
 
+const motivoDe = (e) => String(e.stderr || e.message).trim();
+
 if (process.argv[1]?.endsWith('copia-bd.mjs')) {
-  await main()
-    .then(() => apuntar('bien', 'Copia completa.'))
-    .catch((e) => {
-      const motivo = String(e.stderr || e.message).trim();
-      console.error(`\nLa copia ha fallado: ${motivo}\n`);
-      apuntar('falló', motivo);
-      process.exit(1);
-    });
+  let fecha;
+  try {
+    fecha = await main();
+  } catch (e) {
+    console.error(`\nLa copia ha fallado: ${motivoDe(e)}\n`);
+    apuntar({ resultado: 'falló', detalle: motivoDe(e) });
+    avisar('La copia de la base de datos de Mecha ha fallado', motivoDe(e));
+    process.exit(1);
+  }
+  const valor = process.env.COPIA_FUERA;
+  const destino = destinoFuera(valor);
+  let fuera;
+  try {
+    if (valor && !destino) throw new Error(`COPIA_FUERA no tiene la forma host:/ruta («${valor}»)`);
+    fuera = llevarFuera(fecha, { destino, frase: destino ? fraseDelLlavero() : null });
+    console.log(`Fuera: ${fuera}`);
+  } catch (e) {
+    fuera = `falló: ${motivoDe(e)}`;
+    console.error(`\nLa copia esta bien aqui, pero no ha llegado fuera: ${motivoDe(e)}\n`);
+    avisar('La copia de Mecha no ha llegado a la otra maquina', motivoDe(e));
+  }
+  apuntar({ resultado: 'bien', detalle: 'Copia completa.', fuera });
+  if (fuera.startsWith('falló')) process.exit(1);
 }
