@@ -562,6 +562,14 @@ pasos) y se registra SOLO esa versión con `supabase migration repair --status a
 scripts/restaurar-bd-prueba.mjs`). Nunca con la copia diaria en marcha
 (`systemctl --user is-active mecha-copia.service`).
 
+**El informe de cada mañana (17 dic 2026).** `scripts/informe-matinal.mjs` manda por Telegram, a
+las 08:30 desde el portátil (`mecha-informe.timer`, lo instala `scripts/instalar-informe-matinal.sh`),
+lo que hay que mirar: copia de la base de datos, GitHub, vigilancia, errores, leads, soporte y
+pruebas que caducan. Solo cuenta, no manda datos de nadie, y lo que no ha podido mirar lo dice.
+Cuenta los leads con la misma regla que el panel (`es_prueba = false`): si cambia una, cambia la
+otra. Probar sin mandar: `node scripts/informe-matinal.mjs --simular`. Y probarlo **dentro de
+systemd**, no solo a mano: la copia diaria estuvo 17 días rota por esa diferencia.
+
 ## Convenciones de código
 
 - Código en inglés, comentarios en español (sin emojis en código/UI).
