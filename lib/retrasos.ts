@@ -164,6 +164,10 @@ export interface CitaRetraso {
   // hueco. null/undefined = NO se comprime (default: el sistema no acorta el trabajo de
   // nadie salvo que el salon lo diga).
   duracionMinimaMin?: number | null;
+  // Cita a domicilio: minutos de trayecto antes del inicio y despues del fin. Ocupan al
+  // profesional igual que el trabajo (va conduciendo). Mismo nombre que la columna.
+  traslado_antes_min?: number | null;
+  traslado_despues_min?: number | null;
 }
 
 // Update puro para aplicar (el llamador ejecuta el .update() con la sesion del usuario).
@@ -245,7 +249,13 @@ export interface Fases {
   finE: number; // fin reposo/espera
   fin: number; // fin total (incluye 2a fase activa si la hay)
   fasesMultiples?: Array<[number, number]>; // Ventanas activas completas si hay cita_fases
+  // Trayecto de una cita a domicilio, en ms, RELATIVO a ini y fin: al mover la cita se
+  // mueve con ella sin tocarlo. Fuera de [ini, fin], pero ocupa al profesional.
+  trasladoAntes?: number;
+  trasladoDespues?: number;
 }
+
+const MS_MIN = 60_000;
 
 export function fasesDe(c: CitaRetraso): Fases {
   const ini = +new Date(c.inicio);
@@ -260,7 +270,20 @@ export function fasesDe(c: CitaRetraso): Fases {
       fasesMultiples = activas.map((f) => [+new Date(f.inicio), +new Date(f.fin)]);
     }
   }
-  return { id: c.id, ini, finA, finE, fin, fasesMultiples };
+  const f: Fases = { id: c.id, ini, finA, finE, fin, fasesMultiples };
+  const antes = Number(c.traslado_antes_min) || 0;
+  const despues = Number(c.traslado_despues_min) || 0;
+  if (antes > 0) f.trasladoAntes = antes * MS_MIN;
+  if (despues > 0) f.trasladoDespues = despues * MS_MIN;
+  return f;
+}
+
+/** Las ventanas del trayecto (ida y vuelta), vacio si la cita es en el salon. */
+export function ventanasTraslado(f: Fases): Array<[number, number]> {
+  const w: Array<[number, number]> = [];
+  if (f.trasladoAntes) w.push([f.ini - f.trasladoAntes, f.ini]);
+  if (f.trasladoDespues) w.push([f.fin, f.fin + f.trasladoDespues]);
+  return w;
 }
 
 // Un bloqueo ocupa TODO su tramo: sin fase de reposo aprovechable (finE === fin hace que
@@ -271,17 +294,27 @@ export function fasesDeBloqueo(b: BloqueoProfesional): Fases {
   return { id: `bloqueo:${b.inicio}:${b.fin}`, ini, finA: fin, finE: fin, fin };
 }
 
-// Ventanas en que el profesional esta OCUPADO de verdad (fase activa 1 y, si existe, 2).
-// El reposo [finA, finE] NO cuenta: ahi el profesional esta libre.
+// Ventanas en que el profesional esta OCUPADO de verdad (fase activa 1 y, si existe, 2,
+// mas el trayecto si la cita es a domicilio). El reposo [finA, finE] NO cuenta: ahi el
+// profesional esta libre. El trayecto SI: va conduciendo. Es la misma cuenta que sella la
+// BD en citas.ventanas_ocupadas (migracion 20261217160000).
 // Exportada: organizarAgenda.ts la necesita para calcular los huecos reales del dia
 // y no debe reimplementar esta regla (el reposo es hueco aprovechable, no ocupacion).
 export function ventanasActivas(f: Fases): Array<[number, number]> {
+  const traslado = ventanasTraslado(f);
   if (f.fasesMultiples && f.fasesMultiples.length > 0) {
-    return f.fasesMultiples;
+    return traslado.length > 0 ? [...f.fasesMultiples, ...traslado] : f.fasesMultiples;
   }
   const w: Array<[number, number]> = [[f.ini, f.finA]];
   if (f.finE < f.fin) w.push([f.finE, f.fin]);
-  return w;
+  return traslado.length > 0 ? [...w, ...traslado] : w;
+}
+
+/** El choque es SOLO por un trayecto: el trabajo de las dos no se toca. Para decirlo bien. */
+export function chocaSoloPorTraslado(a: Fases, b: Fases): boolean {
+  if (!chocaActivaActiva(a, b)) return false;
+  const sinTraslado = (f: Fases): Fases => ({ ...f, trasladoAntes: undefined, trasladoDespues: undefined });
+  return !chocaActivaActiva(sinTraslado(a), sinTraslado(b));
 }
 
 function solapan(a: [number, number], b: [number, number]): boolean {
@@ -308,7 +341,15 @@ export function hayColision(fs: Fases[]): boolean {
 // Reubica una cita a un nuevo inicio conservando la duracion de todas sus fases.
 export function reubicar(f: Fases, nuevoIniMs: number): Fases {
   const d = nuevoIniMs - f.ini;
-  return { id: f.id, ini: f.ini + d, finA: f.finA + d, finE: f.finE + d, fin: f.fin + d };
+  return {
+    id: f.id,
+    ini: f.ini + d,
+    finA: f.finA + d,
+    finE: f.finE + d,
+    fin: f.fin + d,
+    ...(f.trasladoAntes ? { trasladoAntes: f.trasladoAntes } : {}),
+    ...(f.trasladoDespues ? { trasladoDespues: f.trasladoDespues } : {}),
+  };
 }
 
 export function toUpdate(orig: CitaRetraso, f: Fases): UpdateRetraso {

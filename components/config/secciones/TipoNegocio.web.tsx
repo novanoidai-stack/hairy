@@ -18,7 +18,7 @@ import {
 
 const TIPOS = TIPOS_SALON.map((t) => ({ value: t.id, label: t.nombre }));
 const TRATAMIENTOS: Tratamiento[] = ['clientas', 'clientes'];
-const NOMBRE_MODULO: Record<Modulo, string> = { color: 'el color', fases: 'los reposos', presupuestos: 'los presupuestos' };
+const NOMBRE_MODULO: Record<Modulo, string> = { color: 'el color', fases: 'los reposos', presupuestos: 'los presupuestos', domicilio: 'las citas a domicilio' };
 
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -106,6 +106,7 @@ export function BloqueTipoNegocio() {
       {incluye('presupuestos') ? (
         <Ajuste id="modulo_presupuestos"><Toggle on={perfil.modulos.presupuestos} onChange={(v) => cambiarModulo('presupuestos', v)} /></Ajuste>
       ) : null}
+      <Ajuste id="modulo_domicilio"><Toggle on={perfil.modulos.domicilio} onChange={(v) => cambiarModulo('domicilio', v)} /></Ajuste>
     </Section>
   );
 }

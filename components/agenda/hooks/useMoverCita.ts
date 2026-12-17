@@ -9,6 +9,7 @@ import { CITA_STATUS_BLOQUEAN_SOLAPE } from '@/lib/constants';
 import { mensajeDeError } from '@/lib/errores';
 import { snapshotDe, type PasoAgenda } from '@/lib/agendaUndo';
 import { pisaOtraCitaAlSoltar } from '@/lib/agenda/solapeAlSoltar';
+import { TRASLADO_MAX_MIN } from '@/lib/agenda/operacionesCita';
 import { esReservaGrupo, eslabonesParaOperar } from '@/lib/agenda/cadena';
 import { desplazarFases } from '@/lib/agenda/citaFases';
 import {
@@ -127,14 +128,16 @@ export function useMoverCita(op: Opciones) {
       // mientras se arrastraba ha podido entrar una cita por el portal o por WhatsApp.
       if (!o2.forzar) {
         for (const { cita, payload, col } of cambios) {
+          // Con margen: el trayecto de una cita a domicilio cae fuera de su [inicio, fin].
+          const margen = TRASLADO_MAX_MIN * 60_000;
           const { data: choque, error: errChoque } = await supabase
             .from('citas')
-            .select('id, inicio, fin_activa, fin_espera, fin')
+            .select('id, inicio, fin_activa, fin_espera, fin, traslado_antes_min, traslado_despues_min')
             .eq('profesional_id', payload.profesional_id)
             .in('estado', CITA_STATUS_BLOQUEAN_SOLAPE)
             .neq('id', cita.id)
-            .lt('inicio', payload.fin)
-            .gt('fin', payload.inicio);
+            .lt('inicio', new Date(Date.parse(payload.fin) + margen).toISOString())
+            .gt('fin', new Date(Date.parse(payload.inicio) - margen).toISOString());
           if (errChoque) {
             volverAtras(originales);
             o.avisar(mensajeDeError(errChoque), { error: true });

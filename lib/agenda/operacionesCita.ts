@@ -403,6 +403,8 @@ export interface EntradaComprobacion {
   /** Mirar horario laboral. No hace falta si ni la hora ni el profesional cambian. */
   horario?: boolean;
   sufijo?: string;
+  /** Cita a domicilio: su trayecto tambien tiene que caber. */
+  traslado?: { antesMin: number; despuesMin: number } | null;
 }
 
 /**
@@ -410,8 +412,14 @@ export interface EntradaComprobacion {
  * validaba contra las citas del dia VISIBLE, asi que el destino nunca se miraba.
  */
 export async function comprobarColocacion(e: EntradaComprobacion): Promise<Comprobacion> {
-  const iniIso = e.marcas.inicio.toISOString();
-  const finIso = e.marcas.fin.toISOString();
+  const antes = e.traslado?.antesMin ?? 0;
+  const despues = e.traslado?.despuesMin ?? 0;
+  // El tramo de la candidata, con su trayecto si va a domicilio.
+  const iniIso = new Date(e.marcas.inicio.getTime() - antes * 60_000).toISOString();
+  const finIso = new Date(e.marcas.fin.getTime() + despues * 60_000).toISOString();
+  // Las vecinas se buscan con margen: el trayecto de OTRA cita puede caer encima aunque su
+  // [inicio, fin] no toque. Cuantas solapan de verdad lo decide chequearCandidata.
+  const margen = TRASLADO_MAX_MIN * 60_000;
   const [bloqueos, citas, cierre, errHorario] = await Promise.all([
     supabase
       .from('bloqueos_profesional')
@@ -421,11 +429,11 @@ export async function comprobarColocacion(e: EntradaComprobacion): Promise<Compr
       .gt('fin', iniIso),
     supabase
       .from('citas')
-      .select('id, profesional_id, inicio, fin_activa, fin_espera, fin, estado')
+      .select('id, profesional_id, inicio, fin_activa, fin_espera, fin, estado, traslado_antes_min, traslado_despues_min')
       .eq('profesional_id', e.profesionalId)
       .in('estado', CITA_STATUS_BLOQUEAN_SOLAPE)
-      .lt('inicio', finIso)
-      .gt('fin', iniIso),
+      .lt('inicio', new Date(Date.parse(finIso) + margen).toISOString())
+      .gt('fin', new Date(Date.parse(iniIso) - margen).toISOString()),
     supabase
       .from('cierres_negocio')
       .select('motivo')
@@ -447,6 +455,7 @@ export async function comprobarColocacion(e: EntradaComprobacion): Promise<Compr
     bloqueos: (bloqueos.data ?? []) as BloqueoAgenda[],
     citas: (citas.data ?? []) as CitaDia[],
     errHorario,
+    traslado: e.traslado,
   });
   const avisoCierre = avisoDeCierre(cierre.data as { motivo?: string | null } | null);
   return {
@@ -457,6 +466,9 @@ export async function comprobarColocacion(e: EntradaComprobacion): Promise<Compr
 }
 
 // --- Guardar los cambios de una cita ------------------------------------------
+
+/** Tope del trayecto de ida o de vuelta. El mismo CHECK que citas_traslado_rango. */
+export const TRASLADO_MAX_MIN = 240;
 
 export interface CambiosCita {
   inicio: string;
@@ -472,6 +484,14 @@ export interface CambiosCita {
   formula_tiempo_min: number | null;
   formula_resultado: string | null;
   formula_notas: string | null;
+  /**
+   * Cita a domicilio. Opcionales: solo viajan si la seccion se ha usado, para que una cita normal
+   * se guarde igual que siempre.
+   */
+  domicilio?: boolean;
+  domicilio_direccion?: string | null;
+  traslado_antes_min?: number;
+  traslado_despues_min?: number;
 }
 
 async function aplicarTiempos(updates: ActualizacionTiempos[]): Promise<unknown[]> {
@@ -771,6 +791,33 @@ export interface FormulaEncontrada {
 }
 
 /** La ultima formula de esta clienta: en sus citas y, si no, en su ficha tecnica. */
+export interface DomicilioPrevio {
+  direccion: string;
+  antesMin: number;
+  despuesMin: number;
+}
+
+/** La ultima cita a domicilio de esa persona, para no volver a escribir la direccion. */
+export async function ultimoDomicilio(clienteId: string, excluirId: string): Promise<DomicilioPrevio | null> {
+  const { data, error } = await supabase
+    .from('citas')
+    .select('domicilio_direccion, traslado_antes_min, traslado_despues_min')
+    .eq('cliente_id', clienteId)
+    .eq('domicilio', true)
+    .neq('id', excluirId)
+    .not('domicilio_direccion', 'is', null)
+    .order('inicio', { ascending: false })
+    .limit(1);
+  exigir(error);
+  const previa = data?.[0];
+  if (!previa?.domicilio_direccion) return null;
+  return {
+    direccion: previa.domicilio_direccion,
+    antesMin: previa.traslado_antes_min ?? 0,
+    despuesMin: previa.traslado_despues_min ?? 0,
+  };
+}
+
 export async function ultimaFormula(clienteId: string, excluirId: string): Promise<FormulaEncontrada | null> {
   const { data: citas, error } = await supabase
     .from('citas')
@@ -875,7 +922,7 @@ export async function cargarDia(negocioId: string, dia: Date, profesionalId?: st
   const hasta = new Date(desde.getTime() + 86400000);
   let citas = supabase
     .from('citas')
-    .select('id, inicio, fin, fin_activa, fin_espera, profesional_id, cliente_id, servicio_id, grupo_id, orden_en_grupo, estado')
+    .select('id, inicio, fin, fin_activa, fin_espera, profesional_id, cliente_id, servicio_id, grupo_id, orden_en_grupo, estado, traslado_antes_min, traslado_despues_min')
     .eq('negocio_id', negocioId)
     .gte('inicio', desde.toISOString())
     .lt('inicio', hasta.toISOString())

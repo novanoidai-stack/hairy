@@ -58,6 +58,7 @@ import {
   SeccionFicha,
   SeccionFormula,
   SeccionHistorial,
+  SeccionDomicilio,
   SeccionNotas,
   SeccionPagos,
   SeccionProductos,
@@ -123,6 +124,12 @@ function borradorDe(c: any): Borrador {
       resultado: c.formula_resultado ?? '',
       notas: c.formula_notas ?? '',
     },
+    domicilio: {
+      activo: !!c.domicilio,
+      direccion: c.domicilio_direccion ?? '',
+      antes: Number(c.traslado_antes_min) || 0,
+      despues: Number(c.traslado_despues_min) || 0,
+    },
   };
 }
 
@@ -146,6 +153,7 @@ const SECCION_DE_ZONA: Record<string, string> = {
 
 export function Inspector(props: PropsInspector) {
   const conColor = useModulo('color');
+  const conDomicilio = useModulo('domicilio');
   const { onClose, allCitas, onDuplicate } = props;
   const v = useCitaViva(props);
   const { cita, fase, ahora, cliente, servicio, profesional, resumen, senal, extras } = v;
@@ -337,6 +345,11 @@ export function Inspector(props: PropsInspector) {
       const inicioMovido = o.inicio.getTime() !== new Date(cita.inicio).getTime();
       const profMovido = o.profesionalId !== cita.profesional_id;
       const nombreProf = props.profesionales.find((p: any) => p.id === o.profesionalId)?.nombre ?? 'El profesional';
+      const dom = borrador.domicilio;
+      const traslado = dom.activo ? { antesMin: dom.antes, despuesMin: dom.despues } : null;
+      // Alargar el trayecto (o marcar a domicilio) puede pisar la cita de antes o la de despues.
+      const trasladoCrece =
+        dom.activo && (dom.antes > (Number(cita.traslado_antes_min) || 0) || dom.despues > (Number(cita.traslado_despues_min) || 0));
 
       if (!inicioMovido && excedeReposoAnfitrion(cita.id, o.profesionalId, o.inicio, marcas.finActiva, v.delDia)) {
         setError('El tiempo de trabajo se sale del reposo de la cita en la que está encajada.');
@@ -344,7 +357,7 @@ export function Inspector(props: PropsInspector) {
       }
 
       let solapa = false;
-      if (inicioMovido || profMovido) {
+      if (inicioMovido || profMovido || trasladoCrece) {
         const r = await comprobarColocacion({
           citaId: cita.id,
           negocioId: v.negocioId,
@@ -352,7 +365,8 @@ export function Inspector(props: PropsInspector) {
           profesionalId: o.profesionalId,
           nombreProf,
           modo: v.modo,
-          horario: true,
+          horario: inicioMovido || profMovido,
+          traslado,
         });
         if (r.rechazos.length > 0 || (r.avisos.length > 0 && !o.forzar)) {
           setPuerta({ rechazos: r.rechazos, avisos: r.avisos, etiqueta: 'Guardar igualmente', seguir: () => guardar({ ...o, forzar: true }) });
@@ -390,6 +404,17 @@ export function Inspector(props: PropsInspector) {
         formula_tiempo_min: minutosFormula != null && !Number.isNaN(minutosFormula) ? minutosFormula : null,
         formula_resultado: texto(f.resultado),
         formula_notas: texto(f.notas),
+        // Solo viaja si el salon usa domicilios o esta cita ya lo era: una cita normal se guarda
+        // exactamente como siempre. Sin domicilio no hay trayecto (lo exige la BD) ni direccion
+        // que guardar: es un dato personal sin motivo para quedarse.
+        ...(conDomicilio || cita.domicilio
+          ? {
+              domicilio: dom.activo,
+              domicilio_direccion: dom.activo ? texto(dom.direccion) : null,
+              traslado_antes_min: dom.activo ? dom.antes : 0,
+              traslado_despues_min: dom.activo ? dom.despues : 0,
+            }
+          : {}),
       };
       const fallos = await guardarCambios({
         citaId: cita.id,
@@ -729,6 +754,8 @@ export function Inspector(props: PropsInspector) {
               </div>
 
               <SeccionServicios {...comun} abierta={fase === 'en_salon'} />
+              {/* Sin domicilios en el negocio no se ofrece; una cita que ya lo era si se ve. */}
+              {conDomicilio || base.domicilio.activo ? <SeccionDomicilio {...comun} /> : null}
               <SeccionNotas {...comun} />
               <SeccionFicha {...comun} />
               {/* Sin color en el negocio no se ofrece; una formula ya escrita en esta cita si se ve. */}

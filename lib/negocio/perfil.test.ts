@@ -6,28 +6,34 @@ import { voz } from './voz.ts';
 
 Deno.test('sin nada guardado es una peluqueria con todo encendido', () => {
   const p = perfilDesdeConfig(null);
-  assertEquals(p, { tipo: 'peluqueria', tratamiento: 'clientas', modulos: { color: true, fases: true, presupuestos: true } });
+  assertEquals(p, { tipo: 'peluqueria', tratamiento: 'clientas', modulos: { color: true, fases: true, presupuestos: true, domicilio: false } });
   assertEquals(mismoPerfil(p, perfilPorDefecto()), true);
 });
 
 Deno.test('la barberia habla de clientes y nace sin color, reposos ni presupuestos', () => {
   const p = perfilDesdeConfig({ tipoSalon: 'barberia' });
   assertEquals(p.tratamiento, 'clientes');
-  assertEquals(p.modulos, { color: false, fases: false, presupuestos: false });
+  assertEquals(p.modulos, { color: false, fases: false, presupuestos: false, domicilio: false });
 });
 
 Deno.test('estetica y unas no pierden nada por decir que tipo de local son', () => {
   for (const tipo of ['estetica', 'unas']) {
     const p = perfilDesdeConfig({ tipoSalon: tipo });
     assertEquals(p.tratamiento, 'clientas');
-    assertEquals(p.modulos, { color: true, fases: true, presupuestos: true });
+    assertEquals(p.modulos, { color: true, fases: true, presupuestos: true, domicilio: false });
   }
 });
 
 Deno.test('lo que el salon elige a mano manda sobre lo de su tipo', () => {
   const p = perfilDesdeConfig({ tipoSalon: 'barberia', tratamiento: 'clientas', modulos: { color: true } });
   assertEquals(p.tratamiento, 'clientas');
-  assertEquals(p.modulos, { color: true, fases: false, presupuestos: false });
+  assertEquals(p.modulos, { color: true, fases: false, presupuestos: false, domicilio: false });
+});
+
+Deno.test('las citas a domicilio se encienden a mano, en cualquier tipo de local', () => {
+  assertEquals(perfilDesdeConfig({ tipoSalon: 'barberia', modulos: { domicilio: true } }).modulos.domicilio, true);
+  assertEquals(perfilDesdeConfig({ tipoSalon: 'peluqueria', modulos: { domicilio: true } }).modulos.domicilio, true);
+  assertEquals(perfilDesdeConfig({ tipoSalon: 'estetica' }).modulos.domicilio, false);
 });
 
 Deno.test('lo que no se entiende cae al valor del tipo', () => {

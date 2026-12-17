@@ -3,6 +3,7 @@
 // retraso), la duracion aprendida y el anti-solape al arrastrar.
 // Ejecutar: deno test lib/retrasos.test.ts
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import * as Retrasos from './retrasos.ts';
 import {
   proponerRetrasoPorCita,
   construirUpdatesRetraso,
@@ -528,4 +529,20 @@ Deno.test('comprimir: es la recomendada cuando existe (no mueve a nadie)', () =>
   const est = calcularEstrategiasSolape(citas, 'B', 'A', { ahoraMs: msD(9, 0) });
   assertEquals(est[0].tipo, 'comprimir', 'la menos disruptiva va primero');
   assertEquals(est[0].recomendada, true);
+});
+
+// --- Citas a domicilio -------------------------------------------------------------
+
+Deno.test('domicilio: el trayecto entra en las ventanas ocupadas y viaja con la cita', () => {
+  const { fasesDe, ventanasActivas, reubicar, chocaSoloPorTraslado } = Retrasos;
+  const ms = (h: string) => +new Date(`2026-12-17T${h}:00Z`);
+  const f = fasesDe({ id: 'D', inicio: '2026-12-17T10:00:00Z', fin: '2026-12-17T11:00:00Z', traslado_antes_min: 20, traslado_despues_min: 15 });
+  assertEquals(ventanasActivas(f), [[ms('10:00'), ms('11:00')], [ms('09:40'), ms('10:00')], [ms('11:00'), ms('11:15')]]);
+  const movida = reubicar(f, ms('12:00'));
+  assertEquals(ventanasActivas(movida), [[ms('12:00'), ms('13:00')], [ms('11:40'), ms('12:00')], [ms('13:00'), ms('13:15')]]);
+  const vecina = fasesDe({ id: 'X', inicio: '2026-12-17T09:15:00Z', fin: '2026-12-17T09:50:00Z' });
+  assertEquals(chocaSoloPorTraslado(f, vecina), true);
+  const enSalon = fasesDe({ id: 'S', inicio: '2026-12-17T10:00:00Z', fin: '2026-12-17T11:00:00Z' });
+  assertEquals(ventanasActivas(enSalon), [[ms('10:00'), ms('11:00')]]);
+  assertEquals('trasladoAntes' in reubicar(enSalon, ms('12:00')), false);
 });

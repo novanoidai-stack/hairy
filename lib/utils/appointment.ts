@@ -29,16 +29,22 @@ export interface CitaCandidata {
   finActiva: Date;
   finEspera: Date;
   fin: Date;
+  /** Cita a domicilio: minutos de trayecto antes y despues, que tambien ocupan. */
+  trasladoAntesMin?: number;
+  trasladoDespuesMin?: number;
 }
 
 function fasesDeCandidata(c: CitaCandidata): Fases {
-  return {
+  const f: Fases = {
     id: '__candidata__',
     ini: c.inicio.getTime(),
     finA: c.finActiva.getTime(),
     finE: c.finEspera.getTime(),
     fin: c.fin.getTime(),
   };
+  if (c.trasladoAntesMin) f.trasladoAntes = c.trasladoAntesMin * 60_000;
+  if (c.trasladoDespuesMin) f.trasladoDespues = c.trasladoDespuesMin * 60_000;
+  return f;
 }
 
 // Un tramo suelto se trata como una unica ventana activa (sin reposo propio).

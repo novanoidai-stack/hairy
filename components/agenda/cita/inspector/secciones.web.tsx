@@ -18,6 +18,7 @@ import {
   totalMin,
   type Tiempos,
 } from '@/lib/agenda/reglasCita';
+import { TRASLADO_MAX_MIN } from '@/lib/agenda/operacionesCita';
 import {
   alternarConfirmacionClienta,
   alternarEtiqueta,
@@ -35,6 +36,7 @@ import {
   quitarExtra,
   quitarProducto,
   ultimaFormula,
+  ultimoDomicilio,
   type CobroCita,
   type FichaClienta,
   type FormulaCita,
@@ -47,6 +49,14 @@ import type { CitaViva, PropsInspector } from './useCitaViva';
 import { voz } from '@/lib/negocio/voz';
 import { useModulo } from '@/lib/negocio/usePerfil';
 
+export interface Domicilio {
+  activo: boolean;
+  direccion: string;
+  /** Minutos de trayecto de ida y de vuelta. Ocupan la agenda del profesional. */
+  antes: number;
+  despues: number;
+}
+
 export interface Borrador {
   clienteId: string | null;
   servicioId: string | null;
@@ -54,7 +64,11 @@ export interface Borrador {
   tiempos: Tiempos;
   notas: string;
   formula: FormulaCita;
+  domicilio: Domicilio;
 }
+
+/** Lo que se propone al marcar una cita a domicilio sin datos previos: mejor que 0, que no bloquearia nada. */
+export const TRAYECTO_POR_DEFECTO = 15;
 
 interface Comun {
   v: CitaViva;
@@ -286,6 +300,84 @@ export function SeccionNotas({ borrador, cambiar, editable }: Comun) {
         placeholder="Algo que tener en cuenta en esta cita"
         onChange={(e) => cambiar({ notas: e.target.value })}
       />
+    </Seccion>
+  );
+}
+
+// --- A domicilio ------------------------------------------------------------------
+
+export function SeccionDomicilio({ v, borrador, cambiar, editable }: Comun) {
+  const d = borrador.domicilio;
+  const [mensaje, setMensaje] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const poner = (p: Partial<Domicilio>) => cambiar({ domicilio: { ...d, ...p } });
+
+  // Al marcarla, si esa persona ya tuvo una cita a domicilio, se trae la direccion y sus
+  // trayectos: es casi siempre la misma casa. Si no, un trayecto razonable que se ve y se cambia.
+  const marcar = async (activo: boolean) => {
+    setMensaje('');
+    if (!activo) {
+      poner({ activo: false, antes: 0, despues: 0 });
+      return;
+    }
+    const base: Domicilio = { ...d, activo: true, antes: d.antes || TRAYECTO_POR_DEFECTO, despues: d.despues || TRAYECTO_POR_DEFECTO };
+    cambiar({ domicilio: base });
+    if (d.direccion.trim() || !borrador.clienteId) return;
+    setOcupado(true);
+    try {
+      const previo = await ultimoDomicilio(borrador.clienteId, v.cita.id);
+      if (previo) {
+        cambiar({ domicilio: { activo: true, direccion: previo.direccion, antes: previo.antesMin || base.antes, despues: previo.despuesMin || base.despues } });
+        setMensaje('Dirección y trayecto de su última cita a domicilio.');
+      }
+    } catch (e) {
+      reportarError(e, { origen: 'app', tipo: 'operativo' });
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const resumen = d.activo ? d.direccion.trim().split('\n')[0] || 'Falta la dirección' : 'En el salón';
+  const mapa = d.direccion.trim()
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.direccion.trim())}`
+    : null;
+  return (
+    <Seccion id="domicilio" titulo="A domicilio" resumen={resumen}>
+      <Interruptor etiqueta="Fuera del salón" activo={d.activo} disabled={!editable || ocupado} onChange={marcar} />
+      {d.activo ? (
+        <>
+          <span className="ci-et">Dirección</span>
+          <textarea
+            className="ci-campo"
+            rows={2}
+            maxLength={300}
+            value={d.direccion}
+            disabled={!editable}
+            aria-label="Dirección de la cita a domicilio"
+            placeholder="Calle, número, piso y población"
+            onChange={(e) => poner({ direccion: e.target.value })}
+          />
+          <Fila etiqueta="Trayecto de ida">
+            {editable ? (
+              <Pasos valor={d.antes} texto={textoDuracion(d.antes)} onCambio={(antes) => poner({ antes })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de ida" />
+            ) : textoDuracion(d.antes)}
+          </Fila>
+          <Fila etiqueta="Trayecto de vuelta">
+            {editable ? (
+              <Pasos valor={d.despues} texto={textoDuracion(d.despues)} onCambio={(despues) => poner({ despues })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de vuelta" />
+            ) : textoDuracion(d.despues)}
+          </Fila>
+          <p className="ci-nota" style={{ marginTop: 8 }}>
+            El trayecto también ocupa la agenda: a esas horas no se puede dar otra cita con este profesional, tampoco desde el portal.
+          </p>
+          {mapa ? (
+            <div className="ci-chips" style={{ marginTop: 10 }}>
+              <a className="ci-chip" href={mapa} target="_blank" rel="noopener noreferrer">Abrir en el mapa</a>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+      {mensaje ? <p className="ci-nota" style={{ marginTop: 8 }}>{mensaje}</p> : null}
     </Seccion>
   );
 }

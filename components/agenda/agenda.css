@@ -229,6 +229,7 @@
 .ag-marcas { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; }
 .ag-marca { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0; }
 .ag-marca[data-tipo="senal"] { box-shadow: inset 0 0 0 1px var(--ag-texto); color: var(--ag-texto); }
+.ag-marca[data-tipo="domicilio"] { color: var(--ag-texto); }
 .ag-texto .ag-marca[data-tipo="alergia"] { background: var(--ag-aviso); color: var(--m-sobre-estado); }
 .ag-texto .ag-marca[data-tipo="cobrada"] { color: var(--m-pista); }
 @container (max-width: 150px) { .ag-por-cobrar { display: none; } }
@@ -271,6 +272,13 @@
 .ag-destino[data-estado="rechazo"] span { background: var(--ag-error); color: var(--m-sobre-estado); }
 
 /* --- Problemas (Organizar) ------------------------------------------------------ */
+/* Trayecto de una cita a domicilio: tiempo tomado (el profesional va de camino), no un hueco.
+   Rayado como las ausencias pero pegado a su cita y con su borde, para que se lea como parte de ella. */
+.ag-trayecto { position: absolute; box-sizing: border-box; z-index: 2; border: 1px dashed var(--ag-persiana-filo); border-radius: 8px; background-color: var(--m-fondo); background-image: repeating-linear-gradient(135deg, var(--ag-persiana) 0 2px, transparent 2px 7px); cursor: pointer; overflow: hidden; }
+.ag-trayecto[data-lado="ida"] { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ag-trayecto[data-lado="vuelta"] { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.ag-trayecto:hover { background-color: var(--m-superficie); }
+.ag-trayecto-texto { position: absolute; left: 6px; right: 6px; top: 50%; transform: translateY(-50%); font-size: 11px; line-height: 14px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .ag-zona { position: absolute; left: 2px; right: 2px; box-sizing: border-box; border-radius: 8px; border: 1.5px solid var(--m-acento); background: rgb(var(--m-acento-rgb) / .05); pointer-events: none; z-index: 12; }
 .ag-zona[data-origen="si"] { border-style: dashed; background: none; border-color: var(--m-tinta-2); }
 .ag-zona-texto { position: absolute; left: 6px; top: -10px; max-width: calc(100% - 12px); padding: 0 6px; border-radius: 5px; background: var(--m-acento); color: var(--m-sobre-acento); font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

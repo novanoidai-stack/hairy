@@ -29,6 +29,8 @@ export type FilaSolape = {
   fin: string;
   fin_activa?: string | null;
   fin_espera?: string | null;
+  traslado_antes_min?: number | null;
+  traslado_despues_min?: number | null;
 };
 
 // True si la cita que se acaba de soltar pisa el trabajo real de alguna de las
@@ -52,6 +54,8 @@ export function pisaOtraCitaAlSoltar(
     fin: f.fin,
     fin_activa: f.fin_activa ?? null,
     fin_espera: f.fin_espera ?? null,
+    traslado_antes_min: f.traslado_antes_min ?? 0,
+    traslado_despues_min: f.traslado_despues_min ?? 0,
     profesional_id: profesionalId,
     cliente_id: '',
     servicio_id: '',
