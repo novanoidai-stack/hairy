@@ -30,7 +30,10 @@ Deno.test('un rango fijo manda sobre el del dia', () => {
 
 Deno.test('las franjas salen del rango y se calculan una vez', () => {
   const x = contextoDelDia(DIA, entrada());
-  assertEquals(x.franjasDe('p1') === x.franjasDe('p1'), true);
+  // Dos llamadas, la misma referencia: es lo que prueba que no se recalcula.
+  const primera = x.franjasDe('p1');
+  const segunda = x.franjasDe('p1');
+  assertEquals(primera === segunda, true);
 });
 
 Deno.test('un festivo cierra el dia', () => {

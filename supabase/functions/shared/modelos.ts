@@ -68,24 +68,11 @@ export const CATALOGO: ModeloIA[] = [
     precioIn: 0.40, precioOut: 1.60,
     activo: true,
   },
-  {
-    id: 'google/gemini-2.5-flash',
-    proveedor: 'google',
-    contexto: 1_048_576,
-    entrada: ['texto', 'imagen', 'archivo', 'audio', 'video'],
-    tools: true, json: true, temperatura: true,
-    precioIn: 0.30, precioOut: 2.50,
-    activo: true,
-  },
-  {
-    id: 'mistralai/mistral-medium-3.1',
-    proveedor: 'mistral',
-    contexto: 131_072,
-    entrada: ['texto', 'imagen', 'archivo'],
-    tools: true, json: true, temperatura: true,
-    precioIn: 0.40, precioOut: 2.00,
-    activo: true,
-  },
+  // Retirados el 17 dic 2026: `google/gemini-2.5-flash` y `mistralai/mistral-medium-3.1`
+  // dejaron de existir en OpenRouter y la cascada ya se los saltaba en silencio
+  // (justo el fallo que describe la cabecera). Quitarlos no cambia que modelo
+  // responde; la cascada real son los tres de arriba. Si se quiere un cuarto,
+  // se elige contra el catalogo vivo y se pasa `npm run verificar:modelos`.
 
   // ── Solo tarifas (historico / rutas batch) ───────────────────────────────
   {
