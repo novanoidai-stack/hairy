@@ -51,12 +51,29 @@ function supabase(args) {
   });
 }
 
+/**
+ * Las filas de `supabase db query -o json`. Pura, para probarla.
+ *
+ * El formato de la CLI depende de quien la llama, y eso tuvo la copia diaria rota del 1 al 17 dic
+ * 2026 sin que nadie lo viera: desde una sesion de agente responde con un sobre
+ * `{ boundary, rows, warning }`, y desde systemd (sin terminal) con una tabla dibujada. Probada a
+ * mano, la copia funcionaba; cada noche fallaba al leer los extras. Ahora se pide `-o json`, que
+ * fuera de un agente da la lista de filas tal cual, y se aceptan las dos formas.
+ */
+export function filasDeSalida(salida) {
+  const inicio = salida.search(/[[{]/);
+  if (inicio < 0) throw new Error(`La CLI no ha devuelto JSON: ${salida.slice(0, 200)}`);
+  const json = JSON.parse(salida.slice(inicio));
+  if (Array.isArray(json)) return json;
+  if (Array.isArray(json?.rows)) return json.rows;
+  throw new Error('La CLI ha devuelto JSON sin filas.');
+}
+
 export function consultar(sql) {
   const tmp = path.join(os.tmpdir(), `copia-bd-${process.pid}.sql`);
   writeFileSync(tmp, sql);
   try {
-    const salida = supabase(['db', 'query', '--linked', '-f', tmp]);
-    return JSON.parse(salida.slice(salida.indexOf('{'))).rows;
+    return filasDeSalida(supabase(['db', 'query', '--linked', '-o', 'json', '-f', tmp]));
   } finally {
     rmSync(tmp, { force: true });
   }
@@ -253,9 +270,34 @@ async function main() {
   console.log('Hecho.');
 }
 
+/**
+ * Deja el resultado en ULTIMA.json y, si ha fallado, lo dice en el escritorio. La copia estuvo
+ * fallando 17 noches seguidas y solo lo sabia el diario de systemd, que no lee nadie: un fallo
+ * que no avisa es una copia que no existe.
+ */
+function apuntar(resultado, detalle) {
+  const ahora = new Date();
+  try {
+    mkdirSync(CARPETA_COPIAS, { recursive: true, mode: 0o700 });
+    writeFileSync(
+      path.join(CARPETA_COPIAS, 'ULTIMA.json'),
+      `${JSON.stringify({ fecha: ahora.toISOString().slice(0, 10), hora: ahora.toTimeString().slice(0, 8), resultado, detalle })}\n`,
+      { mode: 0o600 },
+    );
+  } catch {}
+  if (resultado === 'bien') return;
+  try {
+    execFileSync('notify-send', ['-u', 'critical', '-a', 'Mecha', 'La copia de la base de datos de Mecha ha fallado', String(detalle).slice(0, 300)], { stdio: 'ignore', timeout: 5000 });
+  } catch {}
+}
+
 if (process.argv[1]?.endsWith('copia-bd.mjs')) {
-  await main().catch((e) => {
-    console.error(`\nLa copia ha fallado: ${e.stderr || e.message}\n`);
-    process.exit(1);
-  });
+  await main()
+    .then(() => apuntar('bien', 'Copia completa.'))
+    .catch((e) => {
+      const motivo = String(e.stderr || e.message).trim();
+      console.error(`\nLa copia ha fallado: ${motivo}\n`);
+      apuntar('falló', motivo);
+      process.exit(1);
+    });
 }
