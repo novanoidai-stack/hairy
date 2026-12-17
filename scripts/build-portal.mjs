@@ -12,7 +12,9 @@
 //
 // Las URL no cambian: vercel.json y scripts/serve-web.mjs reescriben /app/r/*, /app/cita/*... hacia
 // web/portal/. Lo generado queda gitignorado, como web/app. La clave es la publishable (publica
-// por diseno) y sale de la misma variable que la app: si falta, se falla en voz alta.
+// por diseno) y sale de donde la saca la app: la variable de entorno y, si falta, el valor del
+// proyecto. Vercel solo define la clave, y solo en produccion: exigir las dos variables tumbaba
+// alli el build entero, y el despliegue anterior seguia en pie sin que nadie viera el fallo.
 //
 // Uso: node scripts/build-portal.mjs   (lo llama scripts/postbuild-web.mjs)
 
@@ -21,6 +23,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { loadSupabaseConfig } from './seo/data.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = path.join(RAIZ, 'web', 'portal');
@@ -32,10 +35,10 @@ export const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'cont
 const ficheroEnv = path.join(RAIZ, '.env');
 if (existsSync(ficheroEnv)) process.loadEnvFile(ficheroEnv);
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const clave = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Misma lectura que las paginas SEO: entorno, .env y, al final, los valores del proyecto.
+const { url, key: clave } = loadSupabaseConfig();
 if (!url || !clave) {
-  console.error('[build-portal] Faltan EXPO_PUBLIC_SUPABASE_URL y EXPO_PUBLIC_SUPABASE_ANON_KEY.');
+  console.error('[build-portal] No hay URL o clave publica de Supabase: ni en el entorno ni por defecto.');
   process.exit(1);
 }
 
