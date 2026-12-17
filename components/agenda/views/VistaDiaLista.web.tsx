@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
 import { enDia, horaDe, minutosAHora, type RangoDia } from '@/lib/agenda/tiempo';
+import { voz } from '@/lib/negocio/voz';
 
 export function DayListView({ citas, rango, dia, profesionalId, clienteMap, servicioMap, profesionalMap, modoForma, onAbrir, onHueco }: {
   modoForma: ModoForma;
@@ -60,7 +61,7 @@ export function DayListView({ citas, rango, dia, profesionalId, clienteMap, serv
                 <small>{Math.round((+new Date(c.fin) - +new Date(c.inicio)) / 60000)} min</small>
               </span>
               <span className="ag-lista-datos">
-                <strong>{clienteMap.get(c.cliente_id)?.nombre ?? 'Sin clienta'}</strong>
+                <strong>{clienteMap.get(c.cliente_id)?.nombre ?? voz('Sin clienta', 'Sin cliente')}</strong>
                 <span>{[servicioMap.get(c.servicio_id)?.nombre, (profesionalMap.get(c.profesional_id)?.nombre ?? '').split(' ')[0]].filter(Boolean).join(' · ')}</span>
               </span>
               {v.etiqueta ? <span className="ag-lista-estado">{v.etiqueta}</span> : null}

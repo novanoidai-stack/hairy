@@ -2,6 +2,7 @@
 // gravedad. Determinista: la deteccion la hace el RPC agenda_briefing (SQL); aqui solo se fusiona.
 import { supabase } from '@/lib/supabase';
 import { reportarError } from '@/lib/reportarError';
+import { voz } from './negocio/voz';
 
 export type SeveridadSenal = 'alta' | 'media' | 'baja';
 
@@ -75,7 +76,7 @@ export async function cargarNoShowInminente(scope: 'all' | 'self'): Promise<Brie
     familia: 'operativa',
     severidad: 'media',
     titulo: 'Posibles ausencias mañana',
-    detalle: `${data.length} ${data.length === 1 ? 'cita sin confirmar de una clienta' : 'citas sin confirmar de clientas'} con historial de no-show. Refuerza el recordatorio.`,
+    detalle: `${data.length} ${data.length === 1 ? voz('cita sin confirmar de una clienta', 'cita sin confirmar de un cliente') : voz('citas sin confirmar de clientas', 'citas sin confirmar de clientes')} con historial de no-show. Refuerza el recordatorio.`,
     count: data.length,
     items: data.slice(0, 20) as Array<Record<string, unknown>>,
     accion: { tipo: 'ir_a', label: 'Ver agenda de mañana', payload: { destino: 'agenda' } },

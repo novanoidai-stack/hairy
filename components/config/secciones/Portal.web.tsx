@@ -12,6 +12,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { intervaloEfectivo, slugDe } from '@/lib/ajustes/config';
 import { efectoAntelacion, efectoIntervalo } from '@/lib/ajustes/efectos';
+import { voz } from '@/lib/negocio/voz';
 
 const MAX_FOTO = 5 * 1024 * 1024;
 
@@ -61,7 +62,7 @@ export function SeccionPortal() {
     if (!activo) {
       const ok = await confirmar({
         titulo: 'Apagar las reservas online',
-        texto: 'Tu enlace dirá que no hay reservas. Nadie podrá pedir cita por internet, y tus clientas tampoco podrán cambiar ni cancelar la suya desde el móvil.',
+        texto: voz('Tu enlace dirá que no hay reservas. Nadie podrá pedir cita por internet, y tus clientas tampoco podrán cambiar ni cancelar la suya desde el móvil.', 'Tu enlace dirá que no hay reservas. Nadie podrá pedir cita por internet, y tus clientes tampoco podrán cambiar ni cancelar la suya desde el móvil.'),
         accion: 'Apagar reservas',
         peligro: true,
       });
@@ -213,7 +214,7 @@ export function SeccionPortal() {
 
   if (!portal) {
     return (
-      <Section title="Aún no tienes portal" desc="Es la página donde tus clientas reservan solas. Nace apagada: la enciendes cuando la tengas lista.">
+      <Section title="Aún no tienes portal" desc={voz('Es la página donde tus clientas reservan solas. Nace apagada: la enciendes cuando la tengas lista.', 'Es la página donde tus clientes reservan solos. Nace apagada: la enciendes cuando la tengas lista.')}>
         {errorSlug ? <Mensaje tono="error">{errorSlug}</Mensaje> : null}
         <Btn variant="primary" onClick={crear} disabled={creando}>{creando ? 'Creando…' : 'Crear mi enlace'}</Btn>
       </Section>

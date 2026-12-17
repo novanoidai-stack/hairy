@@ -12,6 +12,7 @@
 //   if (error) { setError(mensajeDeError(error)); return; }
 
 import { reportarError } from './reportarError';
+import { voz } from './negocio/voz';
 
 interface ErrLike {
   code?: string;
@@ -41,7 +42,7 @@ const CAMPOS: Record<string, string> = {
   fin: 'la hora de fin',
   servicio_id: 'el servicio',
   profesional_id: 'el profesional',
-  cliente_id: 'la clienta',
+  cliente_id: voz('la clienta', 'el cliente'),
   negocio_id: 'el negocio',
   puntuacion: 'la puntuación',
   rol: 'el rol',

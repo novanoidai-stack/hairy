@@ -7,6 +7,7 @@ import { extractDocumentContent } from '@/lib/documentExtractor';
 import { CATEGORY_COLOR_TOKENS } from '@/lib/categoryColors';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { instanteDeSalon } from '@/lib/inicio/salon';
+import { voz } from '@/lib/negocio/voz';
 
 const T = DESIGN_TOKENS;
 
@@ -410,7 +411,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
     <div>
       <Section
         title="Sube lo que tengas"
-        desc="Un PDF, un Excel, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta. Sacamos servicios, clientas, equipo, citas y productos. Nada se guarda hasta que lo revises fila a fila."
+        desc={voz('Un PDF, un Excel, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta. Sacamos servicios, clientas, equipo, citas y productos. Nada se guarda hasta que lo revises fila a fila.', 'Un PDF, un Excel, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta. Sacamos servicios, clientes, equipo, citas y productos. Nada se guarda hasta que lo revises fila a fila.')}
       >
 
         {error && (
@@ -468,7 +469,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
         {state.paso === 'procesando' && (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
             <div style={{ fontSize: 17, fontWeight: 600, color: T.text }}>Leyendo tu archivo…</div>
-            <div style={{ fontSize: 13, color: T.textSec, marginTop: 8 }}>Sacando servicios, clientas, citas y equipo.</div>
+            <div style={{ fontSize: 13, color: T.textSec, marginTop: 8 }}>{voz('Sacando servicios, clientas, citas y equipo.', 'Sacando servicios, clientes, citas y equipo.')}</div>
           </div>
         )}
 

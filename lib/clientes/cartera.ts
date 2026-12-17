@@ -15,6 +15,7 @@
 // aplicada, y es ademas la definicion que la RPC tiene que respetar.
 // Modulo puro: `deno test lib/clientes/`.
 import { indexar, type IndiceBusqueda } from './busqueda.ts';
+import { voz } from '../negocio/voz.ts';
 
 const DIA_MS = 86400000;
 
@@ -210,13 +211,13 @@ export type FiltroId =
   | 'mejores' | 'habituales' | 'nuevas' | 'cumple' | 'alergias' | 'con_bono' | 'sin_telefono' | 'bloqueadas';
 
 export const FILTROS: { id: FiltroId; etiqueta: string; aLaVista: boolean }[] = [
-  { id: 'todas', etiqueta: 'Todas', aLaVista: true },
+  { id: 'todas', etiqueta: voz('Todas', 'Todos'), aLaVista: true },
   { id: 'les_toca', etiqueta: 'Les toca', aLaVista: true },
   { id: 'se_van', etiqueta: 'Se van', aLaVista: true },
-  { id: 'dormidas', etiqueta: 'Dormidas', aLaVista: true },
+  { id: 'dormidas', etiqueta: voz('Dormidas', 'Dormidos'), aLaVista: true },
   { id: 'mejores', etiqueta: 'Mejores', aLaVista: false },
   { id: 'habituales', etiqueta: 'Habituales', aLaVista: false },
-  { id: 'nuevas', etiqueta: 'Nuevas', aLaVista: false },
+  { id: 'nuevas', etiqueta: voz('Nuevas', 'Nuevos'), aLaVista: false },
   { id: 'fallan', etiqueta: 'Fallan', aLaVista: false },
   { id: 'cumple', etiqueta: 'Cumplen esta semana', aLaVista: false },
   { id: 'alergias', etiqueta: 'Con alergias', aLaVista: false },

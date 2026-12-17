@@ -15,6 +15,7 @@ import {
   avisoDeAcceso, cargarCuentasEquipo, consultarAltaDeAcceso, estadoLegible, invitarAcceso, reenviarInvitacion, revocarAcceso,
   type AltaDeAcceso, type CuentaEquipo, type RolInvitable,
 } from '@/lib/equipoAccesos';
+import { voz } from '@/lib/negocio/voz';
 
 type Modo = 'individual' | 'compartido';
 
@@ -31,8 +32,8 @@ const ROLES_INVITABLES = ROLES.filter((r) => r.value !== 'owner').reverse();
 const QUE_HACE: Record<string, string> = {
   owner: 'Manda en todo: plan, datos y accesos.',
   admin: 'Todo menos el plan y el borrado de datos.',
-  recepcion: 'Agenda completa y clientas. No toca Ajustes.',
-  employee: 'Su agenda y sus fichas de clienta.',
+  recepcion: voz('Agenda completa y clientas. No toca Ajustes.', 'Agenda completa y clientes. No toca Ajustes.'),
+  employee: voz('Su agenda y sus fichas de clienta.', 'Su agenda y sus fichas de cliente.'),
 };
 
 const ERRORES_ROL: Record<string, string> = {

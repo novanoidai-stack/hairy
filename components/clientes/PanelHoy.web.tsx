@@ -10,6 +10,7 @@ import { borrarContacto, registrarContacto, type Contacto } from '@/lib/datos/co
 import { useHueco } from '@/lib/datos/huecos';
 import type { PropuestaEscribir } from './hojas/EscribirHoja.web';
 import { Boton, Icono, Seccion, useTostada } from './kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 const FILTRO: Partial<Record<MotivoRecordatorio, FiltroId>> = { le_toca: 'les_toca', se_va: 'se_van', cumple: 'cumple' };
 const TIPO: Record<MotivoRecordatorio, TipoMensaje> = { le_toca: 'le_toca', se_va: 'se_va', nueva: 'nueva', cumple: 'cumple' };
@@ -81,9 +82,9 @@ export function PanelHoy({ cola, contactos, cartera, negocioId, slug, servicio, 
   const resultado = useMemo(() => resultadoContactos(contactos.filter((c) => c.canal !== 'ninguno'), cartera), [contactos, cartera]);
   return (
     <div className="mc-contenido" style={{ maxWidth: 760 }}>
-      {onVolver ? <button type="button" className="mc-volver" onClick={onVolver}><Icono nombre="atras" /> Clientas</button> : null}
+      {onVolver ? <button type="button" className="mc-volver" onClick={onVolver}><Icono nombre="atras" /> {voz('Clientas', 'Clientes')}</button> : null}
       <h1 className="mc-hoy-titulo">Para hoy</h1>
-      <p className="mc-hoy-sub">{total > 0 ? `${total} ${total === 1 ? 'clienta a la que escribir' : 'clientas a las que escribir'} · ${hoy}` : `Nadie pendiente · ${hoy}`}</p>
+      <p className="mc-hoy-sub">{total > 0 ? `${total} ${total === 1 ? voz('clienta a la que escribir', 'cliente al que escribir') : voz('clientas a las que escribir', 'clientes a los que escribir')} · ${hoy}` : `Nadie pendiente · ${hoy}`}</p>
       {resultado.escritas > 0 ? <p className="mc-segundo" style={{ marginTop: 6, fontSize: 13 }}>Has escrito a {resultado.escritas} y han vuelto {resultado.volvieron}.</p> : null}
 
       {MOTIVOS.map((m) => {
@@ -95,7 +96,7 @@ export function PanelHoy({ cola, contactos, cartera, negocioId, slug, servicio, 
             key={m.id}
             titulo={m.titulo}
             nota={lista.length}
-            acciones={filtro && lista.length > POR_MOTIVO ? <button type="button" className="mc-enlace" onClick={() => onFiltro(filtro)}>Ver todas</button> : null}
+            acciones={filtro && lista.length > POR_MOTIVO ? <button type="button" className="mc-enlace" onClick={() => onFiltro(filtro)}>{voz('Ver todas', 'Ver todos')}</button> : null}
           >
             {lista.slice(0, POR_MOTIVO).map((r) => (
               <Fila key={r.cliente.id} r={r} negocioId={negocioId} slug={slug} servicio={servicio} profesional={profesional} onAbrir={onAbrir} onEscribir={onEscribir} />

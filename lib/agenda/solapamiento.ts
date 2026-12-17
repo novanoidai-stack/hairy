@@ -13,6 +13,7 @@
 // en un sitio y no mover en otro.
 import { chocaActivaActiva, fasesDe, type CitaRetraso, type Fases } from '../retrasos.ts';
 import { leerAjustesAgenda, type Solapamiento } from './ajustes.ts';
+import { voz } from '../negocio/voz.ts';
 
 export type ModoSolapamiento = Solapamiento;
 
@@ -81,7 +82,7 @@ export function mensajeSolape(
       ? `Esa hora cae en un reposo de ${nombreProf}${sufijo} y tu salón no permite citas dentro de un reposo.`
       : null;
   }
-  const base = `${nombreProf}${sufijo} ya tiene otra clienta a esa hora.`;
+  const base = voz(`${nombreProf}${sufijo} ya tiene otra clienta a esa hora.`, `${nombreProf}${sufijo} ya tiene otro cliente a esa hora.`);
   if (modo === 'siempre') return base;
   return modo === 'nunca'
     ? `${base} Tu salón no permite solapar citas.`

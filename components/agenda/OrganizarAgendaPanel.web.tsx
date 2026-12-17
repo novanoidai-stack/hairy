@@ -29,6 +29,7 @@ import {
 import { proponerCambioCita, avisoRiesgoPropuesta } from '@/lib/propuestasCambio';
 import RetrasoEstrategiasModal from './RetrasoEstrategiasModal';
 import CerebroIAIcon from './CerebroIAIcon';
+import { voz } from '@/lib/negocio/voz';
 
 // Panel "Organizar mi agenda" (Sesion 5, PLAN-IA-CHISPA-V2-REDISENO.md): analiza
 // el dia de HOY (determinista, sin LLM: lib/organizarAgenda.ts) y ofrece un
@@ -487,8 +488,8 @@ export default function OrganizarAgendaPanel({
           ? `Retrasar ${-m.desplazoMin} min`
           : 'Reasignar',
       porQue: m.requiereConsentimiento
-        ? `Necesita el visto bueno de la clienta: ${m.motivoConsentimiento}`
-        : 'Se puede aplicar sin avisar a nadie: la clienta no cambia de hora, o ya está en el salón.',
+        ? voz(`Necesita el visto bueno de la clienta: ${m.motivoConsentimiento}`, `Necesita el visto bueno del cliente: ${m.motivoConsentimiento}`)
+        : voz('Se puede aplicar sin avisar a nadie: la clienta no cambia de hora, o ya está en el salón.', 'Se puede aplicar sin avisar a nadie: el cliente no cambia de hora, o ya está en el salón.'),
       // Fecha LOCAL del salon, no el corte del ISO: `.slice(0,10)` sobre un ISO
       // en UTC devuelve el dia anterior en la madrugada española.
       fechaDia: fechaIsoLocal(+new Date(m.zona.desde)),
@@ -504,7 +505,7 @@ export default function OrganizarAgendaPanel({
       if (!fresco || fresco.aplicablesEnCaliente === 0) {
         setError(
           fresco
-            ? 'La agenda ha cambiado y ya no queda nada de este plan que se pueda aplicar sin avisar a las clientas.'
+            ? voz('La agenda ha cambiado y ya no queda nada de este plan que se pueda aplicar sin avisar a las clientas.', 'La agenda ha cambiado y ya no queda nada de este plan que se pueda aplicar sin avisar a los clientes.')
             : 'La agenda ha cambiado desde que se generó este plan. Vuelve a generarlo.',
         );
         return;
@@ -543,7 +544,7 @@ export default function OrganizarAgendaPanel({
       supabase.rpc('planes_ia_marcar', {
         p_plan_id: plan.id,
         p_estado: parcial ? 'parcial' : 'aplicado',
-        p_resultado: `${movimientos.length} movimiento(s) aplicados${fresco.requierenPropuesta > 0 ? `, ${fresco.requierenPropuesta} pendiente(s) del visto bueno de la clienta` : ''}.`,
+        p_resultado: `${movimientos.length} movimiento(s) aplicados${fresco.requierenPropuesta > 0 ? voz(`, ${fresco.requierenPropuesta} pendiente(s) del visto bueno de la clienta`, `, ${fresco.requierenPropuesta} pendiente(s) del visto bueno del cliente`) : ''}.`,
       }).then(() => {}, () => {});
       setPlanAplicado((prev) => new Set(prev).add(plan.id));
       onAplicado(planAUpdates(fresco));
@@ -721,7 +722,7 @@ export default function OrganizarAgendaPanel({
       if (!res.ok) {
         setError(
           res.sinTelefono
-            ? 'Esta clienta no tiene telefono en ficha: no se le puede avisar por WhatsApp.'
+            ? voz('Esta clienta no tiene telefono en ficha: no se le puede avisar por WhatsApp.', 'Este cliente no tiene telefono en ficha: no se le puede avisar por WhatsApp.')
             : (res.error || 'No se pudo proponer el cambio. Quiza la hora ya no es valida.'),
         );
         return;
@@ -1040,7 +1041,7 @@ export default function OrganizarAgendaPanel({
                           </span>
                           {p.requierenPropuesta > 0 && (
                             <span style={{ padding: '3px 9px', borderRadius: 999, background: T.amberSoft, color: T.amber, fontSize: 11, fontWeight: 700 }}>
-                              {p.requierenPropuesta} necesita{p.requierenPropuesta > 1 ? 'n' : ''} el visto bueno de la clienta
+                              {p.requierenPropuesta} necesita{p.requierenPropuesta > 1 ? 'n' : ''} {voz('el visto bueno de la clienta', 'el visto bueno del cliente')}
                             </span>
                           )}
                         </div>
@@ -1056,7 +1057,7 @@ export default function OrganizarAgendaPanel({
                             </button>
                           ) : (
                             <span style={{ padding: '7px 0', fontSize: 11.5, color: T.textTer, fontWeight: 600, lineHeight: 1.4, maxWidth: 300 }}>
-                              Todo este plan afecta a la hora de alguna clienta, así que no se aplica en frío: hay que proponérselo.
+                              {voz('Todo este plan afecta a la hora de alguna clienta, así que no se aplica en frío: hay que proponérselo.', 'Todo este plan afecta a la hora de algún cliente, así que no se aplica en frío: hay que proponérselo.')}
                             </span>
                           )}
                           {onEnsenarPlan && pasos.length > 0 && (

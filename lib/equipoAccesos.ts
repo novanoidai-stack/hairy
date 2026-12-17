@@ -17,6 +17,7 @@
 
 import { supabase } from './supabase';
 import { reportarError } from './reportarError';
+import { voz } from './negocio/voz';
 
 export type EstadoCuenta = 'activa' | 'pendiente';
 
@@ -230,7 +231,7 @@ export function estadoLegible(c: CuentaEquipo): EstadoLegible {
     etiqueta: 'Invitación pendiente',
     tono: 'warning',
     detalle: c.invitada_en
-      ? `Invitada el ${formatoFecha(c.invitada_en)}. Todavía no ha elegido su contraseña.`
+      ? voz(`Invitada el ${formatoFecha(c.invitada_en)}. Todavía no ha elegido su contraseña.`, `Invitado el ${formatoFecha(c.invitada_en)}. Todavía no ha elegido su contraseña.`)
       : 'Todavía no ha elegido su contraseña, así que aún no puede entrar.',
   };
 }

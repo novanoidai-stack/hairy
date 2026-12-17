@@ -21,12 +21,13 @@ import { Boton, Campo, Estilos, Hoja, Icono, Opciones, ProveedorTostadas, Seccio
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import { withPlanGate, usePlan } from '@/components/PlanGateOverlay';
 import { HistorialMensajes } from '@/components/campanas/HistorialMensajes.web';
+import { voz } from '@/lib/negocio/voz';
 
 type Plantilla = { titulo: string; desc: string; seg: SegmentoCriterios; nombre: string; mensaje: string };
 
 const PLANTILLAS: Plantilla[] = [
-  { titulo: 'Reactivar a las dormidas', desc: 'Llevan 60 días o más sin venir', seg: { inactividad_dias: 60 }, nombre: 'Reactivar dormidas', mensaje: 'Hola {nombre}, hace tiempo que no te vemos. ¿Te busco un hueco esta semana?' },
-  { titulo: 'Premiar a las mejores', desc: 'Cinco visitas o más y buen ticket', seg: { min_ticket: 40, min_visitas: 5 }, nombre: 'Gracias a las mejores', mensaje: 'Hola {nombre}, gracias por tu confianza. Te invitamos a un extra en tu próxima visita.' },
+  { titulo: voz('Reactivar a las dormidas', 'Reactivar a los dormidos'), desc: 'Llevan 60 días o más sin venir', seg: { inactividad_dias: 60 }, nombre: voz('Reactivar dormidas', 'Reactivar dormidos'), mensaje: 'Hola {nombre}, hace tiempo que no te vemos. ¿Te busco un hueco esta semana?' },
+  { titulo: voz('Premiar a las mejores', 'Premiar a los mejores'), desc: 'Cinco visitas o más y buen ticket', seg: { min_ticket: 40, min_visitas: 5 }, nombre: voz('Gracias a las mejores', 'Gracias a los mejores'), mensaje: 'Hola {nombre}, gracias por tu confianza. Te invitamos a un extra en tu próxima visita.' },
   { titulo: 'Difundir una oferta', desc: 'Toda tu clientela con teléfono', seg: {}, nombre: 'Oferta del mes', mensaje: 'Hola {nombre}, este mes tenemos una promoción especial. Escríbenos para reservar tu cita.' },
 ];
 
@@ -85,7 +86,7 @@ function Componer({ inicial, ejemplo, salon, onCerrar, onHecha }: { inicial: Pla
       bloqueada={guardando}
       pie={(
         <>
-          <span className="mc-empuja mc-segundo" aria-live="polite">{contando ? 'Contando…' : conteo === null ? '' : `${conteo} ${conteo === 1 ? 'clienta' : 'clientas'}`}</span>
+          <span className="mc-empuja mc-segundo" aria-live="polite">{contando ? 'Contando…' : conteo === null ? '' : `${conteo} ${conteo === 1 ? voz('clienta', 'cliente') : voz('clientas', 'clientes')}`}</span>
           <Boton tipo="primario" onClick={() => void poner()} disabled={!listo}>{guardando ? 'Guardando…' : 'Poner en cola'}</Boton>
         </>
       )}
@@ -106,7 +107,7 @@ function Componer({ inicial, ejemplo, salon, onCerrar, onHecha }: { inicial: Pla
         </div>
         <p className="mc-segundo" style={{ marginTop: 8, fontSize: 13 }}>{resumirSegmento(seg)}</p>
       </div>
-      <Campo etiqueta="Mensaje" ayuda="{nombre} se cambia por el nombre de cada clienta.">
+      <Campo etiqueta="Mensaje" ayuda={voz('{nombre} se cambia por el nombre de cada clienta.', '{nombre} se cambia por el nombre de cada cliente.')}>
         <textarea className="mc-entrada" rows={4} value={mensaje} onChange={(e) => setMensaje(e.target.value)} placeholder="Hola {nombre}, …" />
       </Campo>
       {mensaje.trim() ? (
@@ -251,7 +252,7 @@ function Pantalla() {
                         <strong>{p.titulo}</strong>
                         <span>{p.desc}</span>
                       </button>
-                      {n === undefined || n < 0 ? null : <span className="mc-segundo" style={{ fontSize: 13 }}>{n} {n === 1 ? 'clienta' : 'clientas'}</span>}
+                      {n === undefined || n < 0 ? null : <span className="mc-segundo" style={{ fontSize: 13 }}>{n} {n === 1 ? voz('clienta', 'cliente') : voz('clientas', 'clientes')}</span>}
                       <Boton pequeno onClick={() => setComponer({ plantilla: p })}>Preparar</Boton>
                     </div>
                   );
@@ -266,7 +267,7 @@ function Pantalla() {
               {campanas.map((c) => (
                 <button key={c.id} type="button" className="mc-visita" onClick={() => setDetalle(c)}>
                   <span className="mc-visita-fecha">{new Date(c.encolada_en ?? c.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span>
-                  <span className="mc-visita-texto"><strong>{c.nombre}</strong><span>{c.total_destinatarios} {c.total_destinatarios === 1 ? 'clienta' : 'clientas'} · {c.canal === 'email' ? 'Correo' : 'WhatsApp'}</span></span>
+                  <span className="mc-visita-texto"><strong>{c.nombre}</strong><span>{c.total_destinatarios} {c.total_destinatarios === 1 ? voz('clienta', 'cliente') : voz('clientas', 'clientes')} · {c.canal === 'email' ? 'Correo' : 'WhatsApp'}</span></span>
                   <span className="mc-segundo" style={{ fontSize: 13, flexShrink: 0 }}>{ESTADO[c.estado]}</span>
                 </button>
               ))}
@@ -285,7 +286,7 @@ function Pantalla() {
           ejemplo={ejemplo}
           salon={salon}
           onCerrar={() => setComponer(null)}
-          onHecha={(c) => { setComponer(null); avisar({ texto: `En cola: ${c.total_destinatarios} clientas` }); void cargar(); }}
+          onHecha={(c) => { setComponer(null); avisar({ texto: voz(`En cola: ${c.total_destinatarios} clientas`, `En cola: ${c.total_destinatarios} clientes`) }); void cargar(); }}
         />
       ) : null}
       {detalle ? <Detalle campana={detalle} negocioId={negocioId} onCerrar={() => setDetalle(null)} onCancelada={() => { setDetalle(null); avisar({ texto: 'Campaña cancelada' }); void cargar(); }} /> : null}

@@ -12,6 +12,7 @@ import { ingresosRealesCents } from '@/lib/metricasNegocio';
 import { contar, formatEUR, formatNumero } from '@/lib/dinero';
 import { diaProfesional, aFecha } from '@/lib/equipo/fechas';
 import { Cabecera, Fila, Lista, Pagina } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 type Apartado = { clave: string; titulo: string; texto: string; href: string; cap?: Capability; plan?: FuncionPlan };
 
@@ -22,7 +23,7 @@ const APARTADOS: Apartado[] = [
   { clave: 'equipo', titulo: 'Equipo', texto: 'Personas, turnos, comisiones y accesos.', href: '/(tabs)/equipo', cap: 'equipo.ver' },
   { clave: 'jornada', titulo: 'Mi jornada', texto: 'Tus fichajes y tus horas.', href: '/(tabs)/mi-jornada' },
   { clave: 'stock', titulo: 'Stock', texto: 'Lo que tienes, lo que gastas y lo que falta.', href: '/(tabs)/inventario', plan: 'inventario' },
-  { clave: 'campanas', titulo: 'Campañas', texto: 'Mensajes a tus clientas, cuando toca.', href: '/(tabs)/campanas', cap: 'informes.ver', plan: 'recordatorios' },
+  { clave: 'campanas', titulo: 'Campañas', texto: voz('Mensajes a tus clientas, cuando toca.', 'Mensajes a tus clientes, cuando toca.'), href: '/(tabs)/campanas', cap: 'informes.ver', plan: 'recordatorios' },
   { clave: 'resenas', titulo: 'Reseñas', texto: 'Lo que dicen de ti y qué contestar.', href: '/(tabs)/resenas', plan: 'resenas' },
   { clave: 'ajustes', titulo: 'Ajustes', texto: 'Horarios, servicios, reservas, pagos y mensajes.', href: '/(tabs)/configuracion' },
 ];

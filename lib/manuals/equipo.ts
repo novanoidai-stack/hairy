@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualEquipo: ManualContent = {
   pageKey: 'equipo',
@@ -23,11 +24,11 @@ export const manualEquipo: ManualContent = {
     },
     {
       titulo: 'Ausencias',
-      texto: 'En la ficha, "Ausencias" enseña el mes y la lista. "Añadir ausencia" sirve para vacaciones, baja, descanso, formación, reunión u otra ausencia: de un día a otro, en días sueltos o repetida. Si hay citas en esas horas te las enseña para que elijas cuáles cancelar; a la clienta no se le avisa desde aquí. Las creadas desde la Agenda salen también aquí. Las peticiones de "Mi jornada" se aprueban en Bandeja.',
+      texto: voz('En la ficha, "Ausencias" enseña el mes y la lista. "Añadir ausencia" sirve para vacaciones, baja, descanso, formación, reunión u otra ausencia: de un día a otro, en días sueltos o repetida. Si hay citas en esas horas te las enseña para que elijas cuáles cancelar; a la clienta no se le avisa desde aquí. Las creadas desde la Agenda salen también aquí. Las peticiones de "Mi jornada" se aprueban en Bandeja.', 'En la ficha, "Ausencias" enseña el mes y la lista. "Añadir ausencia" sirve para vacaciones, baja, descanso, formación, reunión u otra ausencia: de un día a otro, en días sueltos o repetida. Si hay citas en esas horas te las enseña para que elijas cuáles cancelar; al cliente no se le avisa desde aquí. Las creadas desde la Agenda salen también aquí. Las peticiones de "Mi jornada" se aprueban en Bandeja.'),
     },
     {
       titulo: 'Sus números del mes',
-      texto: 'En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, las clientas y las reseñas. La ocupación es el tiempo con clientas sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.',
+      texto: voz('En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, las clientas y las reseñas. La ocupación es el tiempo con clientas sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.', 'En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, los clientes y las reseñas. La ocupación es el tiempo con clientes sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.'),
     },
     {
       titulo: 'Rendimiento, comisiones y control horario',

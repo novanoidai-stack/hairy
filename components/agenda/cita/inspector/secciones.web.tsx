@@ -44,6 +44,8 @@ import {
 import { FasesCitaPanel } from '../../FasesCitaPanel.web';
 import { Aviso, Boton, Fila, FilaBoton, Interruptor, Pasos, Seccion } from '../controles.web';
 import type { CitaViva, PropsInspector } from './useCitaViva';
+import { voz } from '@/lib/negocio/voz';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 export interface Borrador {
   clienteId: string | null;
@@ -140,11 +142,15 @@ export function SeccionServicios({ v, props, borrador, cambiar, editable, onRefr
   );
   const t = borrador.tiempos;
   const total = totalMin(t);
+  // Sin reposos en el negocio la cita es un solo tramo. Si esta cita ya tiene reposo se ensena
+  // igual: ocupa agenda y esconderlo seria esconder por que dura lo que dura.
+  const moduloFases = useModulo('fases');
+  const conFases = moduloFases || t.espera > 0 || t.activo2 > 0;
 
   return (
     <Seccion
       id="servicios"
-      titulo="Servicio y tiempos"
+      titulo={conFases ? 'Servicio y tiempos' : 'Servicio y duración'}
       abiertaAlInicio={abierta}
       resumen={`${textoDuracion(total)}${t.espera ? ` · reposo ${textoDuracion(t.espera)}` : ''}`}
     >
@@ -207,27 +213,37 @@ export function SeccionServicios({ v, props, borrador, cambiar, editable, onRefr
 
       {editable && (
         <>
-          <span className="ci-et">Tiempos</span>
+          <span className="ci-et">{conFases ? 'Tiempos' : 'Duración'}</span>
+          {conFases ? (
           <div className="ci-barra-fases" aria-hidden="true">
             <span style={{ flex: Math.max(1, t.activo) }} />
             {t.espera > 0 && <span className="ci-reposo" style={{ flex: t.espera }} />}
             {t.activo2 > 0 && <span style={{ flex: t.activo2 }} />}
           </div>
-          <Fila etiqueta="Trabajo"><Pasos etiqueta="el trabajo" valor={t.activo} min={5} texto={textoDuracion(t.activo)} onCambio={(n) => cambiar({ tiempos: { ...t, activo: n } })} /></Fila>
-          <Fila etiqueta="Reposo"><Pasos etiqueta="el reposo" valor={t.espera} texto={textoDuracion(t.espera)} onCambio={(n) => cambiar({ tiempos: { ...t, espera: n } })} /></Fila>
-          <Fila etiqueta="Acabado"><Pasos etiqueta="el acabado" valor={t.activo2} texto={textoDuracion(t.activo2)} onCambio={(n) => cambiar({ tiempos: { ...t, activo2: n } })} /></Fila>
+          ) : null}
+          <Fila etiqueta={conFases ? 'Trabajo' : 'Dura'}><Pasos etiqueta="el trabajo" valor={t.activo} min={5} texto={textoDuracion(t.activo)} onCambio={(n) => cambiar({ tiempos: { ...t, activo: n } })} /></Fila>
+          {conFases ? (
+            <>
+              <Fila etiqueta="Reposo"><Pasos etiqueta="el reposo" valor={t.espera} texto={textoDuracion(t.espera)} onCambio={(n) => cambiar({ tiempos: { ...t, espera: n } })} /></Fila>
+              <Fila etiqueta="Acabado"><Pasos etiqueta="el acabado" valor={t.activo2} texto={textoDuracion(t.activo2)} onCambio={(n) => cambiar({ tiempos: { ...t, activo2: n } })} /></Fila>
+            </>
+          ) : null}
         </>
       )}
 
-      <span className="ci-et">Fases</span>
-      <FasesCitaPanel cita={cita} servicios={props.servicios} onFasesUpdated={() => { v.recargarExtras(); onRefrescar(); }} />
+      {conFases ? (
+        <>
+          <span className="ci-et">Fases</span>
+          <FasesCitaPanel cita={cita} servicios={props.servicios} onFasesUpdated={() => { v.recargarExtras(); onRefrescar(); }} />
+        </>
+      ) : null}
 
       {encajadas.length > 0 && (
         <div data-zona="hueco-reposo">
           <span className="ci-et">En el reposo de esta cita</span>
           {encajadas.map((c: any) => (
             <button key={c.id} type="button" className="ci-tramo" onClick={() => props.onAbrirCita?.(c)}>
-              <span>{nombreDe(props.clientes, c.cliente_id, 'Sin clienta')}</span>
+              <span>{nombreDe(props.clientes, c.cliente_id, voz('Sin clienta', 'Sin cliente'))}</span>
               <span className="ci-fase-hora">{hhmm(c.inicio)}–{hhmm(c.fin)}</span>
             </button>
           ))}
@@ -341,13 +357,13 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
     <Seccion
       id="ficha"
       titulo="Ficha"
-      resumen={ficha?.total_visitas ? `${ficha.total_visitas} visitas` : clienteId ? '' : 'Sin clienta'}
+      resumen={ficha?.total_visitas ? `${ficha.total_visitas} visitas` : clienteId ? '' : voz('Sin clienta', 'Sin cliente')}
     >
       <div data-zona="cliente">
-        <FilaBoton etiqueta="Clienta" valor={nombre ?? 'Sin clienta'} disabled={!editable} onClick={() => setEligiendo((x) => !x)} />
+        <FilaBoton etiqueta={voz('Clienta', 'Cliente')} valor={nombre ?? voz('Sin clienta', 'Sin cliente')} disabled={!editable} onClick={() => setEligiendo((x) => !x)} />
         {eligiendo && (
           <div>
-            <input className="ci-campo" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o teléfono" aria-label="Buscar clienta" />
+            <input className="ci-campo" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o teléfono" aria-label={voz('Buscar clienta', 'Buscar cliente')} />
             <div className="ci-resultados">
               {buscarClientas(props.clientes, q, 8).map((c: any) => (
                 <button key={c.id} type="button" className="ci-opcion" onClick={() => { cambiar({ clienteId: c.id }); setEligiendo(false); setQ(''); }}>
@@ -373,7 +389,7 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
           {Number(ficha.noshows_count) > 0 && <Fila etiqueta="Veces que no vino">{ficha.noshows_count}</Fila>}
           {ficha.bebida_preferida && <Fila etiqueta="Bebida">{ficha.bebida_preferida}</Fila>}
           {ficha.sensibilidades_cuero && <Fila etiqueta="Cuero cabelludo">{ficha.sensibilidades_cuero}</Fila>}
-          {ficha.bloqueado && <Aviso tono="aviso">Clienta bloqueada{ficha.bloqueo_motivo ? `: ${ficha.bloqueo_motivo}` : '.'}</Aviso>}
+          {ficha.bloqueado && <Aviso tono="aviso">{voz('Clienta bloqueada', 'Cliente bloqueado')}{ficha.bloqueo_motivo ? `: ${ficha.bloqueo_motivo}` : '.'}</Aviso>}
           {ficha.notas && <p className="ci-nota" style={{ padding: '10px 0' }}>{ficha.notas}</p>}
 
           <span className="ci-et">Alergias</span>
@@ -383,7 +399,7 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
             </button>
           ) : (
             <>
-              <textarea className="ci-campo" rows={2} autoFocus value={alergias} aria-label="Alergias de la clienta" onChange={(e) => setAlergias(e.target.value)} />
+              <textarea className="ci-campo" rows={2} autoFocus value={alergias} aria-label={voz('Alergias de la clienta', 'Alergias del cliente')} onChange={(e) => setAlergias(e.target.value)} />
               <div className="ci-chips" style={{ marginTop: 6 }}>
                 <button
                   type="button"
@@ -434,7 +450,7 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
         </>
       )}
       <Interruptor
-        etiqueta="La clienta ha confirmado que viene"
+        etiqueta={voz('La clienta ha confirmado que viene', 'El cliente ha confirmado que viene')}
         activo={confirmo}
         onChange={(valor) =>
           tocar(async () => {
@@ -474,7 +490,7 @@ export function SeccionFormula({ v, borrador, cambiar, editable }: Comun) {
     setMensaje('');
     try {
       const r = await ultimaFormula(borrador.clienteId, v.cita.id);
-      if (!r) setMensaje('Esta clienta no tiene fórmulas anteriores.');
+      if (!r) setMensaje(voz('Esta clienta no tiene fórmulas anteriores.', 'Este cliente no tiene fórmulas anteriores.'));
       else {
         cambiar({ formula: { ...f, ...r.formula } });
         setMensaje(r.origen === 'ficha' ? 'Cargada de su ficha técnica.' : 'Cargada de su última cita.');
@@ -685,7 +701,7 @@ export function SeccionPagos({ v, onRefrescar, onAnular }: Comun & { onAnular: (
         {textoSenal && <Fila etiqueta="Señal">{textoSenal}</Fila>}
         {senal.tipo === 'pendiente' && (
           <p className="ci-nota" style={{ padding: '8px 0' }}>
-            {senal.enviada ? 'Enlace de pago enviado a la clienta.' : 'La clienta recibirá el enlace de pago por WhatsApp.'} Al pagar, la cita se confirma sola.
+            {senal.enviada ? voz('Enlace de pago enviado a la clienta.', 'Enlace de pago enviado al cliente.') : voz('La clienta recibirá el enlace de pago por WhatsApp.', 'El cliente recibirá el enlace de pago por WhatsApp.')} Al pagar, la cita se confirma sola.
           </p>
         )}
         {hold && (
@@ -712,7 +728,7 @@ export function SeccionPagos({ v, onRefrescar, onAnular }: Comun & { onAnular: (
         )}
         {!cita.cobrada && (fase === 'cancelada' || fase === 'no_vino') && (
           <p className="ci-nota">
-            No se puede cobrar: {fase === 'cancelada' ? 'la cita está cancelada' : 'la clienta no vino'}.
+            No se puede cobrar: {fase === 'cancelada' ? 'la cita está cancelada' : voz('la clienta no vino', 'el cliente no vino')}.
           </p>
         )}
         {error && <Aviso tono="error">{error}</Aviso>}

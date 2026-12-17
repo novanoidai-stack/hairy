@@ -30,6 +30,8 @@ import { crearIndice } from '@/lib/buscador/indice';
 import { reducirImagen } from '@/lib/buscador/imagen.web';
 import { interpretarOrden } from '@/lib/buscador/ordenes';
 import './busca.css';
+// `voz` es aqui el dictado: el vocabulario del negocio entra con otro nombre.
+import { voz as vozNegocio } from '@/lib/negocio/voz';
 
 export interface BuscaPideProps {
   perfil: UserProfile;
@@ -364,8 +366,8 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
     ?? (falloImagen ? 'No se ha podido leer esa imagen. Prueba con otra.' : null)
     ?? (voz.estado === 'transcribiendo' ? 'Pasando tu voz a texto…' : null)
     ?? (voz.estado === 'escuchando' ? (voz.parcial || 'Te escucho…') : null)
-    ?? (datos.fallo ? 'No se han podido cargar tus clientas. Comprueba la conexión.' : null)
-    ?? (datos.cargando && texto.trim() ? 'Cargando tus clientas…' : null);
+    ?? (datos.fallo ? vozNegocio('No se han podido cargar tus clientas. Comprueba la conexión.', 'No se han podido cargar tus clientes. Comprueba la conexión.') : null)
+    ?? (datos.cargando && texto.trim() ? vozNegocio('Cargando tus clientas…', 'Cargando tus clientes…') : null);
   const esClienta = seleccionada?.conModificador?.tipo === 'nueva-cita';
   const nada = filas.length === 0 && clasificacion.tipo !== 'vacio' && !conversando;
 

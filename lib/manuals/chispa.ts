@@ -1,5 +1,6 @@
 // Manual de Chispa (IA) - SESIÓN 9 PLAN-IA-CHISPA-V2-REDISENO.md
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualChispa: ManualContent = {
   pageKey: 'chispa',
@@ -12,7 +13,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Panel Chispa (chatbot)',
-      texto: 'El panel de Chispa (pestaña con icono de estrella) es tu asistente conversacional. Puedes preguntarle cualquier cosa en voz o texto: consultar tus datos (agenda, clientas, caja, informes...) y pedirle acciones rápidas en bloque, como confirmar las citas pendientes, reenviar recordatorios, avisar a la lista de espera o gestionar un retraso del día. Las acciones más específicas (crear una cita o un presupuesto) viven en su pantalla: la propia página de Presupuestos y la Bandeja tienen su ayuda de Chispa. En la conversación siempre ves de un vistazo quién habla y cuándo: cada turno lleva el nombre (tú o Chispa) y la hora, los mensajes seguidos de la misma persona se agrupan y hay separación clara entre turnos. Puedes abrirlo a pantalla completa (icono en la cabecera) para trabajar con más espacio.',
+      texto: voz('El panel de Chispa (pestaña con icono de estrella) es tu asistente conversacional. Puedes preguntarle cualquier cosa en voz o texto: consultar tus datos (agenda, clientas, caja, informes...) y pedirle acciones rápidas en bloque, como confirmar las citas pendientes, reenviar recordatorios, avisar a la lista de espera o gestionar un retraso del día. Las acciones más específicas (crear una cita o un presupuesto) viven en su pantalla: la propia página de Presupuestos y la Bandeja tienen su ayuda de Chispa. En la conversación siempre ves de un vistazo quién habla y cuándo: cada turno lleva el nombre (tú o Chispa) y la hora, los mensajes seguidos de la misma persona se agrupan y hay separación clara entre turnos. Puedes abrirlo a pantalla completa (icono en la cabecera) para trabajar con más espacio.', 'El panel de Chispa (pestaña con icono de estrella) es tu asistente conversacional. Puedes preguntarle cualquier cosa en voz o texto: consultar tus datos (agenda, clientes, caja, informes...) y pedirle acciones rápidas en bloque, como confirmar las citas pendientes, reenviar recordatorios, avisar a la lista de espera o gestionar un retraso del día. Las acciones más específicas (crear una cita o un presupuesto) viven en su pantalla: la propia página de Presupuestos y la Bandeja tienen su ayuda de Chispa. En la conversación siempre ves de un vistazo quién habla y cuándo: cada turno lleva el nombre (tú o Chispa) y la hora, los mensajes seguidos de la misma persona se agrupan y hay separación clara entre turnos. Puedes abrirlo a pantalla completa (icono en la cabecera) para trabajar con más espacio.'),
     },
     {
       titulo: 'Configuración guiada sin ambigüedad',
@@ -24,7 +25,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Respuestas con datos en su mejor formato',
-      texto: 'Cuando le preguntas por cifras de tu negocio, Chispa elige sola el formato que mejor las cuenta: una cifra suelta ("¿cuánto he hecho hoy?") aparece como un indicador grande con su variación respecto al periodo anterior; un reparto por categoría ("ingresos por servicio") como barras; una evolución en el tiempo ("la caja de la última semana") como una gráfica de línea; un listado o histórico ("mis mejores clientas") como una tabla con totales; y el recorrido de una clienta como una línea de tiempo. Todas las cifras son reales de tu negocio, nunca inventadas.',
+      texto: voz('Cuando le preguntas por cifras de tu negocio, Chispa elige sola el formato que mejor las cuenta: una cifra suelta ("¿cuánto he hecho hoy?") aparece como un indicador grande con su variación respecto al periodo anterior; un reparto por categoría ("ingresos por servicio") como barras; una evolución en el tiempo ("la caja de la última semana") como una gráfica de línea; un listado o histórico ("mis mejores clientas") como una tabla con totales; y el recorrido de una clienta como una línea de tiempo. Todas las cifras son reales de tu negocio, nunca inventadas.', 'Cuando le preguntas por cifras de tu negocio, Chispa elige sola el formato que mejor las cuenta: una cifra suelta ("¿cuánto he hecho hoy?") aparece como un indicador grande con su variación respecto al periodo anterior; un reparto por categoría ("ingresos por servicio") como barras; una evolución en el tiempo ("la caja de la última semana") como una gráfica de línea; un listado o histórico ("mis mejores clientes") como una tabla con totales; y el recorrido de un cliente como una línea de tiempo. Todas las cifras son reales de tu negocio, nunca inventadas.'),
     },
     {
       titulo: 'Pregúntale qué sabe hacer',
@@ -32,11 +33,11 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Vigilancia proactiva 24/7',
-      texto: 'Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientas en riesgo de fuga. En la campana de Avisos, bajo "Chispa está vigilando", cada hallazgo aparece con su gravedad y tres acciones de un clic: verlo en su pantalla, marcarlo como resuelto o descartarlo. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o la clienta confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.',
+      texto: voz('Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientas en riesgo de fuga. En la campana de Avisos, bajo "Chispa está vigilando", cada hallazgo aparece con su gravedad y tres acciones de un clic: verlo en su pantalla, marcarlo como resuelto o descartarlo. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o la clienta confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.', 'Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientes en riesgo de fuga. En la campana de Avisos, bajo "Chispa está vigilando", cada hallazgo aparece con su gravedad y tres acciones de un clic: verlo en su pantalla, marcarlo como resuelto o descartarlo. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o el cliente confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.'),
     },
     {
       titulo: 'Próxima mejor acción (iniciativa)',
-      texto: 'Chispa no solo espera a que le preguntes: toma la iniciativa con tacto. Según la pantalla en la que estés y lo que ha detectado el escaneo 24/7, te propone de forma discreta —una tarjeta pequeña abajo— la acción más valiosa en ese momento: recuperar una clienta en fuga cuando estás en Clientes, confirmar las citas de mañana en la Agenda, reponer stock en Inventario, dar un empujón a un presupuesto... Pulsa la acción para hacerlo de un clic, o "Ahora no" para posponerla (la silencia 24 horas). La elección es determinista y aprende de tus descartes: no repite lo que ya has apartado ni te satura.',
+      texto: voz('Chispa no solo espera a que le preguntes: toma la iniciativa con tacto. Según la pantalla en la que estés y lo que ha detectado el escaneo 24/7, te propone de forma discreta —una tarjeta pequeña abajo— la acción más valiosa en ese momento: recuperar una clienta en fuga cuando estás en Clientes, confirmar las citas de mañana en la Agenda, reponer stock en Inventario, dar un empujón a un presupuesto... Pulsa la acción para hacerlo de un clic, o "Ahora no" para posponerla (la silencia 24 horas). La elección es determinista y aprende de tus descartes: no repite lo que ya has apartado ni te satura.', 'Chispa no solo espera a que le preguntes: toma la iniciativa con tacto. Según la pantalla en la que estés y lo que ha detectado el escaneo 24/7, te propone de forma discreta —una tarjeta pequeña abajo— la acción más valiosa en ese momento: recuperar un cliente en fuga cuando estás en Clientes, confirmar las citas de mañana en la Agenda, reponer stock en Inventario, dar un empujón a un presupuesto... Pulsa la acción para hacerlo de un clic, o "Ahora no" para posponerla (la silencia 24 horas). La elección es determinista y aprende de tus descartes: no repite lo que ya has apartado ni te satura.'),
     },
     {
       titulo: 'Coach que te sigue en la pantalla',
@@ -59,7 +60,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Mi Jornada - Coaching de huecos',
-      texto: 'En Mi Jornada, pulsa "Analizar mi día". Chispa te mostrará un resumen de tus citas e ingresos, y te sugerirá cómo aprovechar los huecos libres: contactar a una clienta, descansar, prepararte para el siguiente servicio...',
+      texto: voz('En Mi Jornada, pulsa "Analizar mi día". Chispa te mostrará un resumen de tus citas e ingresos, y te sugerirá cómo aprovechar los huecos libres: contactar a una clienta, descansar, prepararte para el siguiente servicio...', 'En Mi Jornada, pulsa "Analizar mi día". Chispa te mostrará un resumen de tus citas e ingresos, y te sugerirá cómo aprovechar los huecos libres: contactar a un cliente, descansar, prepararte para el siguiente servicio...'),
     },
     {
       titulo: 'Caja - Upsell de productos',
@@ -71,11 +72,11 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Clientes - Riesgo y fuga',
-      texto: 'En la ficha de una clienta, verás pastillas de riesgo de no‑show (ausencia) y fuga (tiempo sin venir). Pulsa "Avisar" para reforzar el recordatorio de una cita, o "Recuperar" para reconectar con una clienta que no viene.',
+      texto: voz('En la ficha de una clienta, verás pastillas de riesgo de no‑show (ausencia) y fuga (tiempo sin venir). Pulsa "Avisar" para reforzar el recordatorio de una cita, o "Recuperar" para reconectar con una clienta que no viene.', 'En la ficha de un cliente, verás pastillas de riesgo de no‑show (ausencia) y fuga (tiempo sin venir). Pulsa "Avisar" para reforzar el recordatorio de una cita, o "Recuperar" para reconectar con un cliente que no viene.'),
     },
     {
       titulo: 'Clientes - Preguntas y respuestas',
-      texto: 'En la ficha de una clienta, usa el input "Pregunta algo sobre..." para preguntar en lenguaje natural: gasto medio, última visita, servicios frecuentes... Chispa responderá con datos reales, sin inventar.',
+      texto: voz('En la ficha de una clienta, usa el input "Pregunta algo sobre..." para preguntar en lenguaje natural: gasto medio, última visita, servicios frecuentes... Chispa responderá con datos reales, sin inventar.', 'En la ficha de un cliente, usa el input "Pregunta algo sobre..." para preguntar en lenguaje natural: gasto medio, última visita, servicios frecuentes... Chispa responderá con datos reales, sin inventar.'),
     },
     {
       titulo: 'Informes narrados',
@@ -99,7 +100,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Listar y analizar tus datos',
-      texto: 'Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para una clienta concreta, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.',
+      texto: voz('Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para una clienta concreta, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.', 'Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para un cliente concreto, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.'),
     },
     {
       titulo: 'Conversación por voz y "Hola Mecha"',

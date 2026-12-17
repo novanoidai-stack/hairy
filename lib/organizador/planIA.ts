@@ -52,6 +52,7 @@ import {
   AGENDA_MARGEN_REACCION_MIN_DEFAULT,
   categoriaCumple,
 } from '../constants.ts';
+import { voz } from '../negocio/voz.ts';
 
 const MIN = 60000;
 
@@ -720,7 +721,7 @@ function validarPaso(
       }
       if (destino.ini < ahoraMs + ctx.margenReaccionMs) {
         return {
-          error: poda(bruto, 'margen_reaccion', `No da tiempo a avisarla: la hora nueva cae a menos de ${Math.round(ctx.margenReaccionMs / MIN)} min de ahora.`),
+          error: poda(bruto, 'margen_reaccion', voz(`No da tiempo a avisarla: la hora nueva cae a menos de ${Math.round(ctx.margenReaccionMs / MIN)} min de ahora.`, `No da tiempo a avisarlo: la hora nueva cae a menos de ${Math.round(ctx.margenReaccionMs / MIN)} min de ahora.`)),
           validados: [],
         };
       }
@@ -781,10 +782,10 @@ function superaAntispam(
   // Se compara con >= porque estamos a punto de sumar UNA mas: si ya iguala el
   // tope, la siguiente lo rompe.
   if (enElDia + yaEnPlan >= ANTISPAM_MAX_DIA) {
-    return `${cita.cliente ?? 'Esta clienta'} ya tiene una propuesta de cambio hoy: no se le manda otra.`;
+    return `${cita.cliente ?? voz('Esta clienta', 'Este cliente')} ya tiene una propuesta de cambio hoy: no se le manda otra.`;
   }
   if (enLaSemana + yaEnPlan >= ANTISPAM_MAX_SEMANA) {
-    return `${cita.cliente ?? 'Esta clienta'} ya ha recibido ${enLaSemana + yaEnPlan} propuestas esta semana: no se le manda otra.`;
+    return `${cita.cliente ?? voz('Esta clienta', 'Este cliente')} ya ha recibido ${enLaSemana + yaEnPlan} propuestas esta semana: no se le manda otra.`;
   }
   return null;
 }

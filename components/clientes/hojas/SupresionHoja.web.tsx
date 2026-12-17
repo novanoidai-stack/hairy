@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { normalizarTexto } from '@/lib/clientes/busqueda';
 import { Banda, Boton, Campo, Hoja } from '../kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 type Respuesta = {
   ok: boolean; error?: string; fotos_paths?: string[]; pdf_paths?: string[];
@@ -74,7 +75,7 @@ export function SupresionHoja({ clienteId, nombre, onCerrar, onExportar, puedeEx
         </>
       )}
     >
-      <p>Hazlo solo si la clienta te lo pide. No se puede deshacer.</p>
+      <p>{voz('Hazlo solo si la clienta te lo pide. No se puede deshacer.', 'Hazlo solo si el cliente te lo pide. No se puede deshacer.')}</p>
 
       <h3 style={{ marginTop: 20, fontSize: 15, fontWeight: 600 }}>Se borra</h3>
       <p className="mc-segundo" style={{ marginTop: 4 }}>

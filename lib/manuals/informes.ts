@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualInformes: ManualContent = {
   pageKey: 'informes',
@@ -19,11 +20,11 @@ export const manualInformes: ManualContent = {
     },
     {
       titulo: 'Agenda',
-      texto: 'La ocupación son los minutos con clienta sobre los minutos de horario de cada persona, descontando ausencias y cierres. "Cuándo se llena" enseña de un vistazo los días y franjas fuertes. Las ausencias se valoran a precio de catálogo, y "por dónde entran las citas" dice cuántas no ha tenido que apuntar nadie.',
+      texto: voz('La ocupación son los minutos con clienta sobre los minutos de horario de cada persona, descontando ausencias y cierres. "Cuándo se llena" enseña de un vistazo los días y franjas fuertes. Las ausencias se valoran a precio de catálogo, y "por dónde entran las citas" dice cuántas no ha tenido que apuntar nadie.', 'La ocupación son los minutos con cliente sobre los minutos de horario de cada persona, descontando ausencias y cierres. "Cuándo se llena" enseña de un vistazo los días y franjas fuertes. Las ausencias se valoran a precio de catálogo, y "por dónde entran las citas" dice cuántas no ha tenido que apuntar nadie.'),
     },
     {
-      titulo: 'Clientas',
-      texto: 'La línea de clientas fieles cuenta, al cierre de cada mes, a las que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son las fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada una, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.',
+      titulo: voz('Clientas', 'Clientes'),
+      texto: voz('La línea de clientas fieles cuenta, al cierre de cada mes, a las que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son las fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada una, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.', 'La línea de clientes fieles cuenta, al cierre de cada mes, a los que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son los fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada uno, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.'),
     },
     {
       titulo: 'Comisiones y liquidaciones',

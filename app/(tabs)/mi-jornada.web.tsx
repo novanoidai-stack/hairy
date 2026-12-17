@@ -37,6 +37,8 @@ import { GestoFichaje } from '@/components/jornada/GestoFichaje.web';
 import { AusenciasTurnos } from '@/components/jornada/AusenciasTurnos.web';
 import { RegistroJornada } from '@/components/jornada/RegistroJornada.web';
 import { FichaColorModal } from '@/app/(tabs)/clientes.web';
+import { voz } from '@/lib/negocio/voz';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 type Periodo = 'hoy' | 'semana' | 'mes';
 
@@ -135,6 +137,7 @@ const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 function MiJornadaScreen() {
   const { isMobile } = useResponsive();
+  const conColor = useModulo('color');
   const { refreshTrigger } = useCalendarRefresh();
   // Reactiva: al cambiar de persona en el mostrador, la pantalla tiene que ser ya de la nueva.
   const identidad = useIdentidadActiva();
@@ -285,7 +288,7 @@ function MiJornadaScreen() {
         citaId = data?.id;
         clienteId = data?.cliente_id ?? null;
       }
-      if (!clienteId) { avisar('Esta cita no tiene una clienta vinculada.', true); return; }
+      if (!clienteId) { avisar(voz('Esta cita no tiene una clienta vinculada.', 'Esta cita no tiene un cliente vinculado.'), true); return; }
 
       const [porCita, porClienta, delaClienta, servicios, equipo] = await Promise.all([
         citaId ? supabase.from('fichas_tecnicas_color').select('*').eq('cita_id', citaId).maybeSingle() : Promise.resolve({ data: null }),
@@ -431,7 +434,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
                   <Fila
                     key={c.id}
                     inicio={<span className="j-hora-cita">{format(parseISO(c.inicio), 'HH:mm', { locale: es })}</span>}
-                    titulo={nombreDe(c.clientes) ?? 'Sin clienta'}
+                    titulo={nombreDe(c.clientes) ?? voz('Sin clienta', 'Sin cliente')}
                     detalle={nombreDe(c.servicios) ?? 'Servicio'}
                     valor={c.estado === CITA_STATUS.COMPLETADA ? <Marca tono="bien">Hecha</Marca> : undefined}
                     flecha
@@ -461,7 +464,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
                 <Cifra grande etiqueta={`Cobrado ${PERIODO_TEXTO[periodo]}`} valor={formatEUR(cobradoCents)} nota={contar(numCobros, 'cobro')} />
               ) : null}
               {visible.comision ? <Cifra grande etiqueta="Comisión estimada" valor={formatEUR(resumen?.comision_cents ?? 0)} nota="Sobre la base sin IVA" /> : null}
-              <Cifra grande etiqueta="Citas completadas" valor={formatNumero(resumen?.citas_completadas ?? 0)} nota={contar(resumen?.tintes ?? 0, 'de color', 'de color')} />
+              <Cifra grande etiqueta="Citas completadas" valor={formatNumero(resumen?.citas_completadas ?? 0)} nota={conColor ? contar(resumen?.tintes ?? 0, 'de color', 'de color') : undefined} />
               <Cifra grande etiqueta="Horas" valor={fmtMinutos((resumen?.horas ?? 0) * 60)} />
             </Cifras>
             <div style={{ marginTop: 18 }}>
@@ -472,7 +475,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
                     <Fila titulo="Ticket medio" detalle="Por cobro" valor={formatEUR(numCobros > 0 ? Math.round(cobradoCents / numCobros) : 0)} />
                   </>
                 ) : null}
-                <Fila titulo="Ver mis citas completadas" detalle="Con su fórmula de color" flecha onPress={() => setVerCitasPeriodo(true)} />
+                <Fila titulo="Ver mis citas completadas" detalle={conColor ? 'Con su fórmula de color' : undefined} flecha onPress={() => setVerCitasPeriodo(true)} />
               </Lista>
             </div>
           </Seccion>
@@ -548,7 +551,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
               {resumen?.citas_lista.map((c) => (
                 <Fila
                   key={`${c.inicio}-${c.cliente}`}
-                  titulo={c.cliente ?? 'Sin clienta'}
+                  titulo={c.cliente ?? voz('Sin clienta', 'Sin cliente')}
                   detalle={`${format(parseISO(c.inicio), "d MMM 'a las' HH:mm", { locale: es })} · ${c.servicio ?? 'Servicio'}`}
                   valor={c.es_tinte ? <Marca>Color</Marca> : undefined}
                   flecha

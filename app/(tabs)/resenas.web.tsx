@@ -18,6 +18,7 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 import { manualResenas } from '@/lib/manuals/resenas';
 import { reportarError } from '@/lib/reportarError';
 import { supabase } from '@/lib/supabase';
+import { voz } from '@/lib/negocio/voz';
 
 interface Resena {
   id: string;
@@ -112,7 +113,7 @@ function ResponderHoja({ r, onCerrar, onGuardada }: { r: Resena; onCerrar: () =>
         className="mc-enlace"
         style={{ marginTop: 8 }}
         disabled={ia.estado.tipo === 'cargando'}
-        onClick={() => void ia.analizar(`Una clienta ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`)}
+        onClick={() => void ia.analizar(voz(`Una clienta ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`, `Un cliente ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`))}
       >{ia.estado.tipo === 'cargando' ? 'Escribiendo…' : 'Sugerir respuesta'}</button>
       {error ? <p className="mc-texto-error" style={{ marginTop: 12 }}>{error}</p> : null}
     </Hoja>
@@ -251,7 +252,7 @@ function Pantalla() {
           </div>
           {error ? <p className="mc-texto-error" style={{ marginTop: 12 }}>{error}</p> : null}
           {cargando ? <Pista>Cargando…</Pista> : null}
-          {!cargando && resenas.length === 0 ? <Pista>Cuando tus clientas dejen opiniones en tu portal, aparecerán aquí.</Pista> : null}
+          {!cargando && resenas.length === 0 ? <Pista>{voz('Cuando tus clientas dejen opiniones en tu portal, aparecerán aquí.', 'Cuando tus clientes dejen opiniones en tu portal, aparecerán aquí.')}</Pista> : null}
 
           {porAtender.length > 0 ? (
             <Seccion titulo="Para atender" nota={porAtender.length}>

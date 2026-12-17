@@ -26,6 +26,7 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 import { manualBandeja } from '@/lib/manuals/bandeja';
 import { eur } from '@/lib/presupuestos';
 import { supabase } from '@/lib/supabase';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 const claveBorrador = (id: string) => `mecha-borrador-${id}`;
 const leerBorrador = (id: string) => { try { return localStorage.getItem(claveBorrador(id)) ?? ''; } catch { return ''; } };
@@ -37,6 +38,7 @@ function origenTexto(c: Conversacion) {
 
 function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () => void; onEstado: (e: 'abierta' | 'resuelta') => void }) {
   const router = useRouter();
+  const conPresupuestos = useModulo('presupuestos');
   const avisar = useTostada();
   const [mensajes, setMensajes] = useState<MensajeConversacion[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -187,7 +189,7 @@ function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <button type="button" className="mc-enlace" onClick={sugerir} disabled={ia.estado.tipo === 'cargando'}>{ia.estado.tipo === 'cargando' ? 'Escribiendo…' : 'Sugerir respuesta'}</button>
             <button type="button" className="mc-enlace" onClick={() => void preparar('cita')} disabled={preparando}>Preparar cita</button>
-            <button type="button" className="mc-enlace" onClick={() => void preparar('presupuesto')} disabled={preparando}>Preparar presupuesto</button>
+            {conPresupuestos ? <button type="button" className="mc-enlace" onClick={() => void preparar('presupuesto')} disabled={preparando}>Preparar presupuesto</button> : null}
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             {whatsapp ? <a className={`mc-btn ${tieneCorreo ? 'mc-btn-secundario' : 'mc-btn-primario'}`} href={whatsapp} target="_blank" rel="noreferrer" onClick={() => { void porWhatsapp(); }}>Abrir WhatsApp</a> : null}

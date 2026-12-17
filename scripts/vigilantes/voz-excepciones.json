@@ -1,0 +1,122 @@
+[
+  {
+    "fichero": "app/(tabs)/informes.web.tsx",
+    "texto": "Necesito una lectura del periodo",
+    "veces": 1,
+    "porque": "Instrucciones a un modelo, no texto de pantalla. Si el modelo debe hablar en masculino a una barberia es decision de quien lleva la IA."
+  },
+  {
+    "fichero": "app/(tabs)/mi-jornada.web.tsx",
+    "texto": "Analiza el día del profesional",
+    "veces": 1,
+    "porque": "Instrucciones a un modelo, no texto de pantalla. Si el modelo debe hablar en masculino a una barberia es decision de quien lleva la IA."
+  },
+  {
+    "fichero": "components/clientes/ficha/FichaCliente.web.tsx",
+    "texto": "Pregunta del equipo sobre una clienta concreta",
+    "veces": 1,
+    "porque": "Instrucciones a un modelo, no texto de pantalla. Si el modelo debe hablar en masculino a una barberia es decision de quien lleva la IA."
+  },
+  {
+    "fichero": "lib/iaCatalogo.ts",
+    "texto": "Consulta la cartera completa",
+    "veces": 1,
+    "porque": "Descripcion de una herramienta para el modelo."
+  },
+  {
+    "fichero": "components/clientes/estilos.web.ts",
+    "texto": ".mc {",
+    "veces": 1,
+    "porque": "Hoja de estilos: la palabra esta en un comentario de CSS."
+  },
+  {
+    "fichero": "lib/buscador/filas.ts",
+    "texto": "clienta-",
+    "veces": 1,
+    "porque": "Clave de una fila del buscador."
+  },
+  {
+    "fichero": "app/(tabs)/clientes.web.tsx",
+    "texto": "clientas",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "app/(tabs)/informes.web.tsx",
+    "texto": "clientas",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "app/screens/agenda-detalle.tsx",
+    "texto": "clienta",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "components/agenda/cita/inspector/paginas.web.tsx",
+    "texto": "clienta",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "components/agenda/modals/ReservaGrupoModal.web.tsx",
+    "texto": "grupo-clientas",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "components/config/secciones/TipoNegocio.web.tsx",
+    "texto": "clientas",
+    "veces": 1,
+    "porque": "El valor del ajuste: los dos tratamientos se llaman asi."
+  },
+  {
+    "fichero": "components/inicio/pasos.web.tsx",
+    "texto": "clientas",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/ayuda/respuestas.ts",
+    "texto": "clientas",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/buscador/catalogo.ts",
+    "texto": "anadir-clienta",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/buscador/filas.ts",
+    "texto": "anadir-clienta",
+    "veces": 2,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/hooks/useAsistenteMecha.web.ts",
+    "texto": "local-clienta",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/inicio/falta.ts",
+    "texto": "clientas",
+    "veces": 2,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/inicio/guardar.ts",
+    "texto": "clientas",
+    "veces": 3,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  },
+  {
+    "fichero": "lib/inicio/tipos.ts",
+    "texto": "clientas",
+    "veces": 1,
+    "porque": "Identificador (id de un paso, de una accion o de un filtro): no se pinta."
+  }
+]

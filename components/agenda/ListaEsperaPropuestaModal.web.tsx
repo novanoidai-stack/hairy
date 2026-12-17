@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { voz } from '@/lib/negocio/voz';
 
 const T = {
   panel: DESIGN_TOKENS.bgPanel,
@@ -123,7 +124,7 @@ export default function ListaEsperaPropuestaModal({
                 {candidata.nombre || 'Cliente'}
               </div>
               <div style={{ fontSize: 12, color: T.textSec, marginTop: 1 }}>
-                {fidelidad === 1 ? `${fidelidad} cita anterior` : fidelidad > 1 ? `${fidelidad} citas anteriores` : 'Nueva clienta'}
+                {fidelidad === 1 ? `${fidelidad} cita anterior` : fidelidad > 1 ? `${fidelidad} citas anteriores` : voz('Nueva clienta', 'Nuevo cliente')}
                 {candidata.franja && <span style={{ color: T.textTer, marginLeft: 6 }}>· {fmtFranja(candidata.franja)}</span>}
               </div>
               {candidata.nota && <div style={{ fontSize: 12, color: T.textTer, marginTop: 2, fontStyle: 'italic' }}>{candidata.nota}</div>}
@@ -144,7 +145,7 @@ export default function ListaEsperaPropuestaModal({
 
         {/* Info del aviso */}
         <div style={{ padding: '0 20px 12px', fontSize: 12, color: T.textSec, lineHeight: 1.5 }}>
-          Al confirmar, se creará una cita tentativa para esta clienta y se encolará un aviso automático por WhatsApp.
+          {voz('Al confirmar, se creará una cita tentativa para esta clienta y se encolará un aviso automático por WhatsApp.', 'Al confirmar, se creará una cita tentativa para este cliente y se encolará un aviso automático por WhatsApp.')}
         </div>
 
         {/* Acciones */}

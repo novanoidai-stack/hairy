@@ -53,6 +53,8 @@ interface Contexto {
   cfg: ConfigAjustes;
   poner: <K extends ClaveAjuste>(clave: K, valor: ConfigAjustes[K] | '') => void;
   ponerVarias: (cambios: Partial<Record<ClaveAjuste, unknown>>) => void;
+  // Escribe ya lo que estuviera esperando y dice si ha quedado guardado. Para antes de recargar.
+  guardarYa: () => Promise<boolean>;
   portal: Portal | null;
   ponerPortal: (cambios: Record<string, unknown>) => void;
   asegurarPortal: () => Promise<Portal | null>;
@@ -202,6 +204,12 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     programar(guardables.every(([, v]) => typeof v === 'boolean') ? 0 : ESPERA_TEXTO_MS);
   }, [programar]);
 
+  const guardarYa = useCallback(async (): Promise<boolean> => {
+    if (IS_DEMO_MODE) return false;
+    await escribir();
+    return !(cola.current as ColaDeGuardado).hayPendientes();
+  }, [escribir]);
+
   const poner = useCallback(<K extends ClaveAjuste>(clave: K, valor: ConfigAjustes[K] | '') => {
     ponerVarias({ [clave]: valor } as Partial<Record<ClaveAjuste, unknown>>);
   }, [ponerVarias]);
@@ -250,6 +258,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     cfg,
     poner,
     ponerVarias,
+    guardarYa,
     portal,
     ponerPortal,
     asegurarPortal,
@@ -263,7 +272,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     confirmar,
     ir,
     foco,
-  }), [negocioId, perfil, cfg, poner, ponerVarias, portal, ponerPortal, asegurarPortal, setPortal, profesionales,
+  }), [negocioId, perfil, cfg, poner, ponerVarias, guardarYa, portal, ponerPortal, asegurarPortal, setPortal, profesionales,
     recargarProfesionales, estado, avisar, confirmar, ir, foco]);
 
   const puedeConfirmar = !dialogo?.escribir || escrito.trim().toLowerCase() === dialogo.escribir.trim().toLowerCase();

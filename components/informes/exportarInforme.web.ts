@@ -3,6 +3,7 @@
 import { formatEUR, formatNumero, formatPct } from '@/lib/dinero';
 import { etiquetaCanal } from '@/lib/informes/lecturaNegocio';
 import { frasesPorQue, type DatosNumeros } from './VistasNumeros.web';
+import { voz } from '@/lib/negocio/voz';
 
 const decimal = (cents: number | null | undefined) => ((cents ?? 0) / 100).toFixed(2).replace('.', ',');
 
@@ -48,7 +49,7 @@ export function descargarCitasCsv(c: CrudoCitas, etiqueta: string) {
   const pro = new Map(c.profesionales.map((p) => [p.id, p.nombre]));
   const srv = new Map(c.servicios.map((s) => [s.id, s]));
   const cli = new Map(c.clientes.map((x) => [x.id, x.nombre]));
-  const filas: Array<Array<string | number>> = [['Fecha', 'Profesional', 'Servicio', 'Clienta', 'Estado', 'Precio de catálogo (EUR)']];
+  const filas: Array<Array<string | number>> = [['Fecha', 'Profesional', 'Servicio', voz('Clienta', 'Cliente'), 'Estado', 'Precio de catálogo (EUR)']];
   c.citas.forEach((x) => {
     const s = srv.get(x.servicio_id ?? '');
     filas.push([
@@ -89,7 +90,7 @@ export function abrirInformePdf(d: DatosNumeros, etiqueta: string) {
   ${lista('Qué hacer', d.acciones.map((a) => `${a.titulo}. ${a.detalle}`))}
   ${tabla('Por servicio', top(d.porServicio, d.nombreServicio))}
   ${tabla('Por profesional', top(d.porProfesional, d.nombreProfesional))}
-  ${tabla('Mejores clientas', top(d.porClienta, d.nombreClienta))}
+  ${tabla(voz('Mejores clientas', 'Mejores clientes'), top(d.porClienta, d.nombreClienta))}
   ${tabla('Agenda', [
     ['Ausencias', String(m.ausencias)],
     ['Se ha dejado de ingresar por ausencias', eur(m.perdidoAusenciasCents)],
@@ -98,8 +99,8 @@ export function abrirInformePdf(d: DatosNumeros, etiqueta: string) {
     ['Hueco medio entre citas', d.huecoMin != null ? `${formatNumero(d.huecoMin)} min` : '—'],
     ...Array.from(d.reservas.porCanal.entries()).map(([c, n]): [string, string] => [`Reservas: ${etiquetaCanal(c)}`, String(n)]),
   ])}
-  ${tabla('Clientas', [
-    ['Clientas nuevas', String(d.nuevas)],
+  ${tabla(voz('Clientas', 'Clientes'), [
+    [voz('Clientas nuevas', 'Clientes nuevos'), String(d.nuevas)],
     ['Volvieron una segunda vez', `${d.embudo.volvieron} (${formatPct(d.embudo.pctVuelven)})`],
     ['Vuelven cada', d.frecuencia.global.intervalos > 0 ? `${formatNumero(d.frecuencia.global.medianaDias)} días` : '—'],
     ['En riesgo', String(d.enRiesgo.length)],

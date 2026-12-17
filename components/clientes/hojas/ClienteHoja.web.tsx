@@ -9,6 +9,7 @@ import { mismoTelefono } from '@/lib/clientes/telefono';
 import { guardarCliente } from '@/lib/datos/cartera';
 import type { ClienteCompleto } from '@/lib/datos/fichaCliente';
 import { Boton, Campo, Hoja } from '../kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -80,13 +81,13 @@ export function ClienteHoja({ cliente, negocioId, cartera, migrada, onCerrar, on
 
   return (
     <Hoja
-      titulo={cliente ? 'Editar datos' : 'Nueva clienta'}
+      titulo={cliente ? 'Editar datos' : voz('Nueva clienta', 'Nuevo cliente')}
       onCerrar={onCerrar}
       bloqueada={guardando}
       pie={(
         <>
           <Boton tipo="texto" onClick={onCerrar}>Cancelar</Boton>
-          <Boton tipo="primario" onClick={() => void guardar()} disabled={guardando}>{guardando ? 'Guardando…' : cliente ? 'Guardar' : 'Crear clienta'}</Boton>
+          <Boton tipo="primario" onClick={() => void guardar()} disabled={guardando}>{guardando ? 'Guardando…' : cliente ? 'Guardar' : voz('Crear clienta', 'Crear cliente')}</Boton>
         </>
       )}
     >

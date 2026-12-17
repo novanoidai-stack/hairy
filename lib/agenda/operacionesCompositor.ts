@@ -9,6 +9,7 @@ import { recurrenciaJson, rangosDeBloqueo, citasBajoBloqueo, type PlanBloqueo } 
 import { clientasRecientes, serviciosHabituales } from './buscadorCita';
 import { avisoDeCierre, chequearCandidata, type Marcas } from './reglasCita';
 import type { ModoSolapamiento } from './solapamiento';
+import { voz } from '../negocio/voz';
 
 const anotar = (e: unknown) => reportarError(e, { origen: 'app', tipo: 'operativo' });
 
@@ -340,7 +341,7 @@ export async function crearCitas(e: EntradaCrear): Promise<ResultadoCrear> {
       .eq('id', e.listaEsperaId);
     if (error) {
       anotar(error);
-      advertencia = 'La cita se creó, pero la clienta sigue en la lista de espera. Quítala a mano.';
+      advertencia = voz('La cita se creó, pero la clienta sigue en la lista de espera. Quítala a mano.', 'La cita se creó, pero el cliente sigue en la lista de espera. Quítalo a mano.');
     }
   }
 

@@ -12,6 +12,7 @@ import { leerNegocioConfig } from '@/lib/datos/configuracionSalon';
 import { modoSolapamiento } from '@/lib/agenda/solapamiento';
 import { AvisosAgendaPanel } from '../AvisosAgendaPanel.web';
 import { Aviso, Boton, IconoCerrar, PanelLateral } from '../cita/controles.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface Integrante {
   id: number;
@@ -198,7 +199,7 @@ export function ReservaGrupoModal({ negocioId, profesionales, servicios, cliente
                 </label>
                 <label>
                   <span className="ci-et">Ficha (opcional)</span>
-                  <input className="ci-campo" list="grupo-clientas" value={p.clienteTexto} placeholder="Buscar clienta" onChange={(e) => elegirClienta(p, e.target.value)} />
+                  <input className="ci-campo" list="grupo-clientas" value={p.clienteTexto} placeholder={voz('Buscar clienta', 'Buscar cliente')} onChange={(e) => elegirClienta(p, e.target.value)} />
                 </label>
                 <label>
                   <span className="ci-et">Servicio</span>

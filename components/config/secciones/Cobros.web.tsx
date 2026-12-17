@@ -11,6 +11,7 @@ import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { efectoPropinas } from '@/lib/ajustes/efectos';
+import { voz } from '@/lib/negocio/voz';
 
 const BASE_FUNCIONES = 'https://vtrggiogjrhqtwbhbgia.supabase.co/functions/v1';
 
@@ -114,7 +115,7 @@ export function SeccionCobros() {
   const desconectar = async () => {
     const ok = await confirmar({
       titulo: 'Desconectar Stripe',
-      texto: 'Tus clientas dejarán de poder pagar online, señales incluidas, hasta que conectes otra pasarela. Lo ya cobrado no cambia.',
+      texto: voz('Tus clientas dejarán de poder pagar online, señales incluidas, hasta que conectes otra pasarela. Lo ya cobrado no cambia.', 'Tus clientes dejarán de poder pagar online, señales incluidas, hasta que conectes otra pasarela. Lo ya cobrado no cambia.'),
       accion: 'Desconectar',
       peligro: true,
     });
@@ -165,7 +166,7 @@ export function SeccionCobros() {
     if (!pruebas) {
       const ok = await confirmar({
         titulo: 'Activar cobros reales',
-        texto: 'Con el modo prueba apagado, Redsys cobrará de verdad a tus clientas. Tus cobros online pasarán a ir por tu banco en vez de por Stripe.',
+        texto: voz('Con el modo prueba apagado, Redsys cobrará de verdad a tus clientas. Tus cobros online pasarán a ir por tu banco en vez de por Stripe.', 'Con el modo prueba apagado, Redsys cobrará de verdad a tus clientes. Tus cobros online pasarán a ir por tu banco en vez de por Stripe.'),
         accion: 'Activar cobros reales',
         peligro: true,
       });

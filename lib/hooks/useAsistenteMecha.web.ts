@@ -28,6 +28,7 @@ import {
   type ContextoOrden, type Orden, type Resolucion,
 } from '@/lib/buscador/ordenes';
 import type { AccionEstado } from '@/components/chispa/BloqueRenderer.web';
+import { voz } from '../negocio/voz';
 
 const DEMO_LIMITE = 15;
 const DEMO_CLAVE = 'mecha-chispa-demo-msgs';
@@ -208,7 +209,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
     }
     if (r.estado === 'elegir-cita' && orden.tipo === 'mover') {
       const bid = nuevoId('local-cita');
-      const nombre = (x: CitaBusqueda) => c.clientes.find((k) => k.id === x.cliente_id)?.nombre ?? 'Sin clienta';
+      const nombre = (x: CitaBusqueda) => c.clientes.find((k) => k.id === x.cliente_id)?.nombre ?? voz('Sin clienta', 'Sin cliente');
       cambiar(id, (t) => ({
         ...t, pensando: false, accionEstado: null,
         bloques: [{ tipo: 'opciones', id: bid, titulo: r.titulo, opciones: r.citas.map((x) => ({ valor: x.id, label: nombre(x), descripcion: fechaCorta(x.inicio) })) }],
@@ -425,7 +426,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
     const id = nuevoId();
     const bid = nuevoId('local-clienta');
     setTurnos((prev) => [...prev, {
-      id, pregunta: 'Añadir clienta', pensando: false, accionEstado: null, bloques: [formularioAlta(bid, nombreInicial, telefonoInicial)],
+      id, pregunta: voz('Añadir clienta', 'Añadir cliente'), pensando: false, accionEstado: null, bloques: [formularioAlta(bid, nombreInicial, telefonoInicial)],
     }]);
     seguir.current[bid] = async (payload) => {
       const c = opciones.current;
@@ -437,14 +438,14 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
         setTurnos((prev) => [...prev, { id: nuevo, pregunta: '', pensando: false, bloques: [{ tipo: 'texto', texto }, ...extra], accionEstado: null }]);
       };
       const repetida = telefono ? c.clientes.find((x) => mismoTelefono(x.telefono, telefono)) : null;
-      if (repetida) { poner(`Ese teléfono ya es de ${repetida.nombre ?? 'otra clienta'}.`, [enlaceFicha(repetida.id)]); return; }
+      if (repetida) { poner(`Ese teléfono ya es de ${repetida.nombre ?? voz('otra clienta', 'otro cliente')}.`, [enlaceFicha(repetida.id)]); return; }
       if (IS_DEMO_MODE) { poner('Es una demostración: en tu cuenta se añadiría al instante.'); return; }
       // En E.164, que es como el portal y WhatsApp reconocen a una clienta cuando vuelve.
       const { data, error } = await supabase.from('clientes')
         .insert({ negocio_id: c.negocioId, nombre, telefono: telefonoParaGuardar(telefono) })
         .select('id').single();
       if (error) { poner(mensajeDeError(error, 'No se ha podido añadir. Vuelve a intentarlo.')); return; }
-      poner(`${nombre} ya está en tus clientas.`, data?.id ? [enlaceFicha(data.id as string)] : []);
+      poner(voz(`${nombre} ya está en tus clientas.`, `${nombre} ya está en tus clientes.`), data?.id ? [enlaceFicha(data.id as string)] : []);
     };
   }, [nuevoId]);
 

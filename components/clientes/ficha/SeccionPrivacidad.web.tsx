@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { useConsentimientos, type ClienteCompleto } from '@/lib/datos/fichaCliente';
 import { Boton, Interruptor, Seccion, useTostada } from '../kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 export const TIPOS_CONSENTIMIENTO = [
   { id: 'tratamiento_datos', etiqueta: 'Guardar sus datos' },
@@ -24,7 +25,7 @@ export async function exportarDatosCliente(id: string, nombre: string): Promise<
   const url = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  const nombreFichero = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'clienta';
+  const nombreFichero = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || voz('clienta', 'cliente');
   a.download = `datos-${nombreFichero}-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();

@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualConfiguracion: ManualContent = {
   pageKey: 'configuracion',
@@ -15,7 +16,7 @@ export const manualConfiguracion: ManualContent = {
     },
     {
       titulo: 'Tu salón',
-      texto: 'En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientas. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.',
+      texto: voz('En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientas. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.', 'En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientes. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.'),
     },
     {
       titulo: 'Agenda y servicios',
@@ -27,7 +28,7 @@ export const manualConfiguracion: ManualContent = {
     },
     {
       titulo: 'Mensajes',
-      texto: 'En «Avisos a clientas» eliges qué WhatsApp se envían y a qué hora no molestar. La lista de espera, las reseñas y la fidelización también están en este grupo.',
+      texto: voz('En «Avisos a clientas» eliges qué WhatsApp se envían y a qué hora no molestar. La lista de espera, las reseñas y la fidelización también están en este grupo.', 'En «Avisos a clientes» eliges qué WhatsApp se envían y a qué hora no molestar. La lista de espera, las reseñas y la fidelización también están en este grupo.'),
     },
     {
       titulo: 'Equipo y accesos',

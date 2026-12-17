@@ -3,11 +3,13 @@
 // no hay build compartido entre la app Expo y la web estática. Ver
 // docs/superpowers/specs/2026-07-03-loading-tips-design.md
 
+import { voz } from './negocio/voz';
+
 export const LOADING_TIPS: string[] = [
   'Desde la ficha de una cita puedes cobrar al momento con el botón "Cobrar": queda registrado en Caja sin pasos extra.',
   'La Lista de espera te deja ofrecer un hueco liberado al siguiente candidato sin llamar uno a uno.',
   'Cada profesional tiene su propio panel en "Mi jornada": horas trabajadas, cobrado y comisión, sin ver la caja del salón entero.',
-  'El portal de reserva genera un QR: pégalo en el mostrador y las clientas reservan solas desde el móvil.',
+  voz('El portal de reserva genera un QR: pégalo en el mostrador y las clientas reservan solas desde el móvil.', 'El portal de reserva genera un QR: pégalo en el mostrador y los clientes reservan solos desde el móvil.'),
   'Puedes bloquear a un cliente conflictivo con un toque desde su ficha — no podrá volver a reservar online.',
   'Las etiquetas de cliente (VIP, alérgica...) se ven de un vistazo en la agenda, sin abrir la ficha.',
   'Los presupuestos se envían con un enlace de pago: el cliente los acepta y paga sin salir del correo.',

@@ -64,6 +64,7 @@ import { ReservaGrupoModal } from '../../modals/ReservaGrupoModal.web';
 import { altoBarra, ANCHO_INSPECTOR, Aviso, Boton, IconoCerrar, Interruptor, PanelLateral } from '../controles.web';
 import { CampoClienta, CampoServicio, type ServicioOfrecido } from './campos.web';
 import { FormBloqueo } from './FormBloqueo.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface Linea {
   clave: number;
@@ -435,7 +436,7 @@ export function Compositor(p: any) {
   };
 
   const faltante = !clienteId && !sinClienta
-    ? 'Elige clienta'
+    ? voz('Elige clienta', 'Elige cliente')
     : lineas.length === 0
       ? 'Elige servicio'
       : !profesionalId
@@ -733,7 +734,7 @@ export function Compositor(p: any) {
       {aprendida && primera && !primera.tiempos && (
         <div className="ci-contexto" style={{ cursor: 'default' }}>
           <span className="ci-nota">
-            Con esta clienta suele durar {textoDuracion(aprendida.minutos)} ({aprendida.muestras} citas)
+            {voz('Con esta clienta suele durar', 'Con este cliente suele durar')} {textoDuracion(aprendida.minutos)} ({aprendida.muestras} citas)
           </span>
           <button
             type="button"

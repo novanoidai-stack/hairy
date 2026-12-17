@@ -4,6 +4,8 @@
  * gasto acumulado histórico y puntualidad, para otorgar prioridad automática en lista de espera y trato preferente.
  */
 
+import { voz } from '../negocio/voz';
+
 export interface DatosHistorialFidelidad {
   clienteId: string;
   totalVisitas: number;
@@ -44,7 +46,7 @@ export function evaluarInsigniaCliente(d: DatosHistorialFidelidad): InsigniaFide
     platino_vip: '👑 Cliente Platino VIP: Máxima prioridad en lista de espera (+3) y tratamiento exprés preferente',
     oro: '⭐ Cliente Oro: Alta prioridad en lista de espera (+2) y aviso preferente de huecos',
     plata: '✨ Cliente Plata: Prioridad estándar (+1) en lista de espera',
-    bronce: 'Clienta habitual sin prioridad adicional',
+    bronce: voz('Clienta habitual sin prioridad adicional', 'Cliente habitual sin prioridad adicional'),
   };
 
   return {

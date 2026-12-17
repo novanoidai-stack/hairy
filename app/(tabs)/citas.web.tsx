@@ -17,6 +17,7 @@ import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import { format, parseISO, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
 import '@/components/agenda/agenda.css';
+import { voz } from '@/lib/negocio/voz';
 
 // Pagina CITAS (barra inferior): CRM/historial unificado de TODAS las citas con
 // filtros (rango de fecha, estado, profesional, servicio, confirmacion, canal) y
@@ -239,7 +240,7 @@ function CitasCRMScreen() {
 
       {/* Filtros: una fila. El resumen es una frase, no cinco tarjetas. */}
       <div data-demo="citas-filtros" className="ag-tabla-filtros">
-        <input className="ag-campo" style={{ flex: '1 1 200px', minWidth: 160, maxWidth: 300 }} placeholder="Buscar clienta, teléfono o servicio" aria-label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="ag-campo" style={{ flex: '1 1 200px', minWidth: 160, maxWidth: 300 }} placeholder={voz('Buscar clienta, teléfono o servicio', 'Buscar cliente, teléfono o servicio')} aria-label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className="ag-campo" aria-label="Cuándo" value={dateRange} onChange={(e) => setDateRange(e.target.value as any)}>
           <option value="hoy">Hoy</option>
           <option value="semana">Esta semana</option>
@@ -265,7 +266,7 @@ function CitasCRMScreen() {
           className="ag-boton"
           data-demo="citas-sinconfirmar"
           aria-pressed={soloSinConfirmar}
-          title="Citas de las próximas 48 h sin respuesta de la clienta (mismo criterio que los avisos y la agenda)"
+          title={voz('Citas de las próximas 48 h sin respuesta de la clienta (mismo criterio que los avisos y la agenda)', 'Citas de las próximas 48 h sin respuesta del cliente (mismo criterio que los avisos y la agenda)')}
           onClick={() => setSoloSinConfirmar((v) => !v)}
         >
           Sin confirmar 48 h
@@ -302,7 +303,7 @@ function CitasCRMScreen() {
                     <span className="ag-tabla-hora">{format(parseISO(c.inicio), 'HH:mm')}</span>
                     <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
                     <span className="ag-lista-datos">
-                      <strong>{cli?.nombre || 'Sin clienta'}</strong>
+                      <strong>{cli?.nombre || voz('Sin clienta', 'Sin cliente')}</strong>
                       {/* En el movil el estado baja aqui: en su columna dejaba los nombres en «Sara Domíng…». */}
                       <span>{[isMobile ? v.etiqueta : null, srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
                     </span>
@@ -329,7 +330,7 @@ function CitasCRMScreen() {
         return (
           <div className="ag-velo" onClick={() => setSelectedCita(null)}>
             <div className="ag-dialogo" role="dialog" aria-label={cli?.nombre || 'Cita'} onClick={(e) => e.stopPropagation()}>
-              <h3>{cli?.nombre || 'Sin clienta'}</h3>
+              <h3>{cli?.nombre || voz('Sin clienta', 'Sin cliente')}</h3>
               <p>{srv?.nombre || 'Sin servicio'}</p>
               <div>
                 <Fila k="Estado" val={v.etiqueta || 'Confirmada'} />
@@ -337,7 +338,7 @@ function CitasCRMScreen() {
                 <Fila k="Hora" val={`${format(parseISO(c.inicio), 'HH:mm')} – ${format(parseISO(c.fin), 'HH:mm')}`} />
                 <Fila k="Profesional" val={prof?.nombre || '-'} />
                 <Fila k="Canal" val={c.canal ? (CANAL_LABEL[c.canal] || c.canal) : '-'} />
-                <Fila k="Confirmada por la clienta" val={c.confirmada_cliente ? 'Sí' : 'No'} />
+                <Fila k={voz('Confirmada por la clienta', 'Confirmada por el cliente')} val={c.confirmada_cliente ? 'Sí' : 'No'} />
                 <Fila k="Importe" val={importe(c)} />
                 <Fila k="Cobrada" val={c.cobrada ? 'Sí' : 'No'} />
                 {cli?.telefono ? <Fila k="Teléfono" val={cli.telefono} /> : null}

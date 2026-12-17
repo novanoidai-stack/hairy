@@ -1,6 +1,8 @@
 // Frases que ensenan el efecto de un ajuste con sus valores de ahora. Un porcentaje no dice nada;
 // «por 50 € cobrados, 6,20 € para quien lo hace» se entiende sin manual.
 
+import { voz } from '../negocio/voz';
+
 export function euros(n: number): string {
   const redondeado = Math.round(n * 100) / 100;
   const texto = Number.isInteger(redondeado) ? String(redondeado) : redondeado.toFixed(2).replace('.', ',');
@@ -51,8 +53,8 @@ export function efectoListaEspera(ventanaMin: number, topeHoras: number): string
   const ventana = Math.max(1, Number(ventanaMin) || 1);
   const candidatas = Math.max(1, Math.floor(((Number(topeHoras) || 0) * 60) / ventana));
   return candidatas === 1
-    ? 'Da tiempo a ofrecer el hueco a una sola clienta.'
-    : `Da tiempo a ofrecer el hueco a ${candidatas} clientas, una detrás de otra.`;
+    ? voz('Da tiempo a ofrecer el hueco a una sola clienta.', 'Da tiempo a ofrecer el hueco a un solo cliente.')
+    : voz(`Da tiempo a ofrecer el hueco a ${candidatas} clientas, una detrás de otra.`, `Da tiempo a ofrecer el hueco a ${candidatas} clientes, uno detrás de otro.`);
 }
 
 export function efectoIntervalo(minutos: number): string {

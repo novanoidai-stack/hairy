@@ -8,6 +8,7 @@ import { reportarError } from '@/lib/reportarError';
 import { contar, formatEUR, formatNumero } from '@/lib/dinero';
 import { BarrasLista } from '@/components/charts/Graficas.web';
 import { Aviso, Boton, Cargando, Cifra, Cifras, Fila, Lista, Pliegue, Seccion, Vacio } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Sección "Productos vendidos" para la pestaña Informes.
@@ -212,7 +213,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
                 titulo={`${l.cantidad > 1 ? `${l.cantidad} × ` : ''}${l.nombre}`}
                 detalle={[
                   c.cobrado_at ? format(parseISO(c.cobrado_at), 'd MMM · H:mm', { locale: es }) : '',
-                  cliente ?? 'Sin clienta',
+                  cliente ?? voz('Sin clienta', 'Sin cliente'),
                   prof,
                   c.cita_id ? 'En cita' : 'Suelto',
                 ].filter(Boolean).join(' · ')}
@@ -230,7 +231,7 @@ export function ProductosVendidosSection({ negocioId, desde, hasta, clientesMap,
 
       {stats.rankingClientes.length > 0 ? (
         <div style={{ marginTop: 24 }}>
-          <Pliegue titulo="Clientas que más compran">
+          <Pliegue titulo={voz('Clientas que más compran', 'Clientes que más compran')}>
             <Lista>
               {stats.rankingClientes.slice(0, 8).map((c) => (
                 <Fila key={c.id} titulo={c.nombre} detalle={`${c.unidades} u.`} valor={fmtEur(c.ingresosCents)} />

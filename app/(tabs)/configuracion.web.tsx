@@ -48,6 +48,8 @@ import { SeccionPlan } from '@/components/config/secciones/Plan.web';
 import { SeccionReferidos } from '@/components/config/secciones/Referidos.web';
 import { SeccionPrivacidad } from '@/components/config/secciones/Privacidad.web';
 import { SeccionAyuda } from '@/components/config/secciones/Ayuda.web';
+import { voz } from '@/lib/negocio/voz';
+import { usePerfilNegocio } from '@/lib/negocio/usePerfil';
 
 function Recursos() { const { negocioId } = useAjustes(); return <TabRecursos negocioId={negocioId} />; }
 function Presupuestos() { const { negocioId } = useAjustes(); return <TabPresupuestoConceptos negocioId={negocioId} />; }
@@ -440,7 +442,7 @@ function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen
     case 'fiscal': return r && !r.nif ? { texto: 'Falta el NIF', aviso: true } : {};
     case 'reserva': return { texto: c.portal?.portal_activo ? 'Activo' : 'Apagado' };
     case 'directorio': return { texto: c.portal?.directorio_visible ? 'Listado' : 'No listado' };
-    case 'politicas': return { texto: c.cfg.depositoDinamicoActivo ? 'Según la clienta' : 'Por servicio' };
+    case 'politicas': return { texto: c.cfg.depositoDinamicoActivo ? voz('Según la clienta', 'Según el cliente') : 'Por servicio' };
     case 'lista_espera': return { texto: c.cfg.listaEsperaMatchingActivo ? 'Sola' : 'A mano' };
     case 'asistente': return c.incluye('ia_chispa') ? { texto: c.cfg.asistenteAgendaActivo ? 'Activo' : 'Apagado' } : {};
     case 'comisiones': return { texto: `${c.cfg.comisionBase} %` };
@@ -450,6 +452,7 @@ function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen
 
 function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | null }) {
   const c = useAjustes();
+  usePerfilNegocio();
   const titulo = grupoDe(grupo)?.titulo ?? '';
   return (
     <>

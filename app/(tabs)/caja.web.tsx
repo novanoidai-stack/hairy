@@ -36,6 +36,8 @@ import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import {
   Aviso, Boton, Cabecera, Cargando, Cifra, Delta, Enlace, Fila, Lista, Pagina, Pestanas, Pliegue, Seccion, useBreve, Vacio,
 } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 type Vista = 'hoy' | 'gastos' | 'cierres' | 'presupuestos';
 
@@ -96,6 +98,7 @@ function detalleConcepto(c: Concepto, conDia = false): string {
 
 function CajaScreen() {
   const router = useRouter();
+  const moduloPresupuestos = useModulo('presupuestos');
   const { isMobile } = useResponsive();
   const params = useLocalSearchParams<{ seccion?: string }>();
   const [vista, setVista] = useState<Vista>(params.seccion === 'gastos' ? 'gastos' : 'hoy');
@@ -252,7 +255,7 @@ function CajaScreen() {
   };
 
   const descargarDia = () => {
-    const filas: Array<Array<string | number>> = [['Hora', 'Clienta', 'Método', 'Total (€)', 'Efectivo (€)', 'Tarjeta (€)', 'Propina (€)']];
+    const filas: Array<Array<string | number>> = [['Hora', voz('Clienta', 'Cliente'), 'Método', 'Total (€)', 'Efectivo (€)', 'Tarjeta (€)', 'Propina (€)']];
     cobrosHoy.forEach((c) => filas.push([
       format(parseISO(c.cobrado_at), 'HH:mm'), c.clienteNombre ?? '', METODO_LABEL[c.metodo ?? ''] ?? c.metodo ?? '',
       decimal(c.total_cents), decimal(c.efectivo_cents), decimal(c.datafono_cents), decimal(c.propina_cents),
@@ -268,7 +271,7 @@ function CajaScreen() {
   const filaConcepto = (c: Concepto, conDia = false, marca?: Record<string, string>) => (
     <Fila
       key={c.clave}
-      titulo={c.clienteNombre || 'Sin clienta'}
+      titulo={c.clienteNombre || voz('Sin clienta', 'Sin cliente')}
       detalle={detalleConcepto(c, conDia)}
       importe
       valor={<>{formatEUR(c.pendienteCents, { decimales: 'auto' })}{c.senalCents > 0 ? <small>señal {formatEUR(c.senalCents, { decimales: 'auto' })}</small> : null}</>}
@@ -276,7 +279,7 @@ function CajaScreen() {
       accion={c.items.length > 1 ? (
         <Enlace neutro onClick={(e) => {
           e.stopPropagation();
-          setEleccion({ titulo: c.clienteNombre || 'Sin clienta', citas: c.items, preseleccion: c.items.map((i) => i.id) });
+          setEleccion({ titulo: c.clienteNombre || voz('Sin clienta', 'Sin cliente'), citas: c.items, preseleccion: c.items.map((i) => i.id) });
         }}>Elegir</Enlace>
       ) : undefined}
       {...marca}
@@ -318,7 +321,7 @@ function CajaScreen() {
           { valor: 'hoy', etiqueta: 'Hoy' },
           { valor: 'gastos', etiqueta: 'Gastos' },
           { valor: 'cierres', etiqueta: 'Cierres' },
-          ...(conPresupuestos ? [{ valor: 'presupuestos' as Vista, etiqueta: 'Presupuestos' }] : []),
+          ...(conPresupuestos && moduloPresupuestos ? [{ valor: 'presupuestos' as Vista, etiqueta: 'Presupuestos' }] : []),
         ]}
       />
 
@@ -357,7 +360,7 @@ function CajaScreen() {
               grande={totalPendienteHoy > 0}
               etiqueta="Por cobrar hoy"
               valor={formatEUR(totalPendienteHoy, { decimales: 'auto' })}
-              nota={contar(pendientes.ahora.length + pendientes.luegoHoy.length + presupuestos.length, 'clienta')}
+              nota={contar(pendientes.ahora.length + pendientes.luegoHoy.length + presupuestos.length, voz('clienta', 'cliente'))}
             />
           </div>
 
@@ -399,7 +402,7 @@ function CajaScreen() {
                 {pendientes.luegoHoy.length > 0 ? (
                   <Pliegue
                     titulo="Más tarde hoy"
-                    nota={`${contar(pendientes.luegoHoy.length, 'clienta')} · ${formatEUR(pendientes.luegoHoy.reduce((s, c) => s + c.pendienteCents, 0), { decimales: 'auto' })}`}
+                    nota={`${contar(pendientes.luegoHoy.length, voz('clienta', 'cliente'))} · ${formatEUR(pendientes.luegoHoy.reduce((s, c) => s + c.pendienteCents, 0), { decimales: 'auto' })}`}
                   >
                     <Lista>{pendientes.luegoHoy.map((c) => filaConcepto(c))}</Lista>
                   </Pliegue>
@@ -420,7 +423,7 @@ function CajaScreen() {
                     <Fila
                       key={c.id}
                       inicio={<span className="n-fila-hora">{format(parseISO(c.cobrado_at), 'H:mm')}</span>}
-                      titulo={c.clienteNombre || 'Sin clienta'}
+                      titulo={c.clienteNombre || voz('Sin clienta', 'Sin cliente')}
                       detalle={[METODO_LABEL[c.metodo ?? ''] ?? c.metodo, c.profesionalNombre].filter(Boolean).join(' · ')}
                       importe
                       valor={formatEUR(c.total_cents, { decimales: 'auto' })}

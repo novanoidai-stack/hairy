@@ -6,6 +6,7 @@ import { casaTelefono, consultaTelefono, indexarTelefono, pareceTelefono, type T
 import { telefonoLegible } from '../clientes/telefono.ts';
 import { diaClave, leerFecha } from './fechaHora.ts';
 import type { EntradaCatalogo } from './catalogo.ts';
+import { voz } from '../negocio/voz.ts';
 
 export interface ClienteBusqueda { id: string; nombre: string | null; telefono: string | null; email?: string | null }
 export interface ServicioBusqueda { id: string; nombre: string; precio?: number | null; duracion_activa_min?: number | null; duracion_espera_min?: number | null; activo?: boolean | null }
@@ -172,7 +173,7 @@ export function buscar(ix: Indice, consulta: string, ahora: number = Date.now(),
   }
 
   const grupos: Grupo[] = [
-    { id: 'clientas', titulo: 'Clientas', filas: clientas },
+    { id: 'clientas', titulo: voz('Clientas', 'Clientes'), filas: clientas },
     { id: 'hacer', titulo: 'Hacer', filas: top(hacer, TOPES.hacer) },
     { id: 'ir', titulo: 'Ir a', filas: top(ir, TOPES.ir) },
     { id: 'citas', titulo: 'Citas', filas: citas.slice(0, TOPES.citas) },

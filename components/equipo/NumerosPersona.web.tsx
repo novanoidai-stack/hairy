@@ -13,6 +13,7 @@ import { numerosDelMes, ocupacion, traerTodo, type CitaMes, type NumerosMes, typ
 import type { FilaCierre, FilaHorario } from '@/lib/equipo/turnos';
 import type { Cobro } from '@/lib/metricasNegocio';
 import { leerBloqueos, type Persona } from './datosEquipo';
+import { voz } from '@/lib/negocio/voz';
 
 type Resenas = { media: number; total: number } | null;
 
@@ -104,7 +105,7 @@ export function NumerosPersona({ persona, negocioId, horarios, cierres, usuarioI
         <Cifras>
           <Cifra etiqueta="Citas" valor={formatNumero(n.citasHechas)} nota={n.citasPorVenir > 0 ? `${formatNumero(n.citasPorVenir)} por venir` : undefined} />
           <Cifra etiqueta="Ticket medio" valor={n.numCobros ? formatEUR(n.ticketMedioCents, { decimales: 'auto' }) : '—'} />
-          <Cifra etiqueta="Clientas" valor={formatNumero(n.clientas)} />
+          <Cifra etiqueta={voz('Clientas', 'Clientes')} valor={formatNumero(n.clientas)} />
           {n.propinasCents > 0 ? <Cifra etiqueta="Propinas" valor={formatEUR(n.propinasCents, { decimales: 'auto' })} /> : null}
           {n.noVinieron > 0 ? <Cifra etiqueta="No vinieron" valor={formatNumero(n.noVinieron)} /> : null}
           {resenas ? <Cifra etiqueta="Reseñas" valor={`${formatNumero(Math.round(resenas.media * 10) / 10, 1)} de 5`} nota={resenas.total === 1 ? 'Una opinión' : `${formatNumero(resenas.total)} opiniones`} /> : null}

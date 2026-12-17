@@ -28,6 +28,7 @@ import {
 } from './reglasCita';
 import type { ModoSolapamiento } from './solapamiento';
 import { tiemposEfectivos, type ServicioTiempos, type Tiempos } from './reglasCita';
+import { voz } from '../negocio/voz';
 
 const anotar = (e: unknown) => reportarError(e, { origen: 'app', tipo: 'operativo' });
 
@@ -381,7 +382,7 @@ export async function avisarCandidata(
   usuarioId: string,
 ): Promise<void> {
   const r = await ejecutarAccion(accion, usuarioId);
-  if (!r.ok) throw new Error(r.error || 'No se pudo avisar a la clienta.');
+  if (!r.ok) throw new Error(r.error || voz('No se pudo avisar a la clienta.', 'No se pudo avisar al cliente.'));
 }
 
 // --- Comprobar una colocacion --------------------------------------------------

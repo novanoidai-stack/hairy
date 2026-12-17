@@ -1,13 +1,14 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualCampanas: ManualContent = {
   pageKey: 'campanas',
   tituloPagina: 'Campañas',
-  avisoTexto: 'Aquí preparas mensajes a un grupo de clientas y ves todo lo que ha salido del salón.',
+  avisoTexto: voz('Aquí preparas mensajes a un grupo de clientas y ves todo lo que ha salido del salón.', 'Aquí preparas mensajes a un grupo de clientes y ves todo lo que ha salido del salón.'),
   secciones: [
     {
       titulo: 'Qué puedes hacer',
-      texto: 'Cada propuesta dice a cuántas clientas llegaría. «Preparar» rellena el grupo y un mensaje base, que puedes cambiar.',
+      texto: voz('Cada propuesta dice a cuántas clientas llegaría. «Preparar» rellena el grupo y un mensaje base, que puedes cambiar.', 'Cada propuesta dice a cuántos clientes llegaría. «Preparar» rellena el grupo y un mensaje base, que puedes cambiar.'),
     },
     {
       titulo: 'A quién',
@@ -15,7 +16,7 @@ export const manualCampanas: ManualContent = {
     },
     {
       titulo: 'Poner en cola',
-      texto: '«Poner en cola» deja la campaña preparada con sus destinatarias. Desde su detalle puedes ver a quién le llega y, si no quieres esperar, abrir WhatsApp con cada una. Mientras esté en cola se puede cancelar.',
+      texto: voz('«Poner en cola» deja la campaña preparada con sus destinatarias. Desde su detalle puedes ver a quién le llega y, si no quieres esperar, abrir WhatsApp con cada una. Mientras esté en cola se puede cancelar.', '«Poner en cola» deja la campaña preparada con sus destinatarios. Desde su detalle puedes ver a quién le llega y, si no quieres esperar, abrir WhatsApp con cada uno. Mientras esté en cola se puede cancelar.'),
     },
     {
       titulo: 'Lo que ha salido del salón',

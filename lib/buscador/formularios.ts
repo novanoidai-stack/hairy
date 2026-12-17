@@ -3,6 +3,7 @@
 import type { Bloque } from '@/lib/chispaBloques';
 import { diaClave } from './fechaHora.ts';
 import type { ProfesionalBusqueda } from './indice.ts';
+import { voz } from '../negocio/voz.ts';
 
 type Formulario = Extract<Bloque, { tipo: 'formulario' }>;
 
@@ -32,7 +33,7 @@ export function formularioBloqueo(id: string, d: {
 
 export function formularioAlta(id: string, nombre: string, telefono: string): Formulario {
   return {
-    tipo: 'formulario', id, titulo: '', enviarLabel: 'Añadir clienta',
+    tipo: 'formulario', id, titulo: '', enviarLabel: voz('Añadir clienta', 'Añadir cliente'),
     campos: [
       { key: 'nombre', label: 'Nombre', tipo: 'texto', requerido: true, valor: nombre },
       { key: 'telefono', label: 'Teléfono', tipo: 'tel', valor: telefono },

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { supabase, SUPABASE_ANON_KEY } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { Boton, Hoja } from './kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 const TONES = [
   { name: 'Rubio Platino', value: 'rubio_platino', hex: '#E6D3A8' },
@@ -143,12 +144,12 @@ export function ColorTryOnModal({ cliente, negocioId, onClose, onSaved }: { clie
       {error ? <p className="mc-texto-error" style={{ marginBottom: 12 }}>{error}</p> : null}
 
       {step === 'consent' ? (
-        <p className="mc-segundo">La foto se procesa con un proveedor externo (LightX), que la borra de sus servidores en 24 horas. Necesitas que la clienta lo acepte.</p>
+        <p className="mc-segundo">{voz('La foto se procesa con un proveedor externo (LightX), que la borra de sus servidores en 24 horas. Necesitas que la clienta lo acepte.', 'La foto se procesa con un proveedor externo (LightX), que la borra de sus servidores en 24 horas. Necesitas que el cliente lo acepte.')}</p>
       ) : null}
 
       {step === 'upload' ? (
         <button type="button" onClick={() => fileInputRef.current?.click()} style={{ width: '100%', padding: '40px 16px', borderRadius: 18, background: 'var(--m-superficie)', textAlign: 'center' }}>
-          <span style={{ display: 'block', fontWeight: 500 }}>Sube una foto de la clienta</span>
+          <span style={{ display: 'block', fontWeight: 500 }}>{voz('Sube una foto de la clienta', 'Sube una foto del cliente')}</span>
           <span className="mc-segundo" style={{ fontSize: 13 }}>JPEG o PNG</span>
         </button>
       ) : null}
@@ -156,7 +157,7 @@ export function ColorTryOnModal({ cliente, negocioId, onClose, onSaved }: { clie
 
       {step === 'select' && photoPreview ? (
         <>
-          <img src={photoPreview} alt="Foto de la clienta" style={{ display: 'block', maxWidth: '100%', maxHeight: 220, margin: '0 auto 16px', borderRadius: 12 }} />
+          <img src={photoPreview} alt={voz('Foto de la clienta', 'Foto del cliente')} style={{ display: 'block', maxWidth: '100%', maxHeight: 220, margin: '0 auto 16px', borderRadius: 12 }} />
           <div className="mc-opciones" role="group" aria-label="Color a probar">
             {TONES.map((t) => (
               <button key={t.value} type="button" className="mc-opcion" aria-pressed={selectedColor === t.value} onClick={() => setSelectedColor(t.value)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>

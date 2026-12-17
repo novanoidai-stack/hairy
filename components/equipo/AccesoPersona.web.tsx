@@ -10,12 +10,13 @@ import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { avisoDeAcceso, consultarAltaDeAcceso, estadoLegible, invitarAcceso, reenviarInvitacion, revocarAcceso, type AltaDeAcceso, type CuentaEquipo } from '@/lib/equipoAccesos';
 import type { Persona } from './datosEquipo';
+import { voz } from '@/lib/negocio/voz';
 
 // Que ve cada ficha al identificarse en los salones de un solo correo. Propietario y Direccion piden
 // PIN (lib/identidadActiva.ts).
 const ROLES_FICHA = [
-  { valor: 'employee', etiqueta: 'Profesional', texto: 'Su agenda y sus clientas.' },
-  { valor: 'recepcion', etiqueta: 'Recepción', texto: 'La agenda de todo el salón y las clientas.' },
+  { valor: 'employee', etiqueta: 'Profesional', texto: voz('Su agenda y sus clientas.', 'Su agenda y sus clientes.') },
+  { valor: 'recepcion', etiqueta: 'Recepción', texto: voz('La agenda de todo el salón y las clientas.', 'La agenda de todo el salón y los clientes.') },
   { valor: 'admin', etiqueta: 'Dirección', texto: 'Además: equipo, informes y configuración. Al elegirse en la tablet le pedirá el PIN.' },
   { valor: 'owner', etiqueta: 'Propietario', texto: 'Todo, incluida la caja. Al elegirse en la tablet le pedirá el PIN.' },
 ];

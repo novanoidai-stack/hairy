@@ -19,6 +19,8 @@ import { useAjustes, type Profesional } from '@/components/config/AjustesContext
 import { BotonArchivo, Mensaje, PanelLateral, Plegable } from '@/components/config/piezas.web';
 import { EditorFases } from './EditorFases.web';
 import { SelectorColor } from './HojaCategorias.web';
+import { voz } from '@/lib/negocio/voz';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 export interface CategoriaServicio {
   id: string;
@@ -121,6 +123,8 @@ export function InspectorServicio({
   onCrearCategoria: (input: { nombre: string; color: string }) => Promise<CategoriaServicio | null>;
 }) {
   const { negocioId, incluye, confirmar, ir, foco } = useAjustes();
+  // Un servicio que ya tiene reposo lo sigue ensenando: esconderlo seria esconder por que dura lo que dura.
+  const conFases = useModulo('fases');
   const nuevo = !servicio.id;
   const efectivo = efectivoDe(servicio, override, duracionProf);
 
@@ -480,6 +484,7 @@ export function InspectorServicio({
 
       <div style={{ height: 16 }} />
 
+      {conFases || fases.length > 1 ? (
       <Plegable titulo="Fases y reposo" abierto={fases.length > 1}>
         {desajuste ? (
           <Mensaje tono="aviso">
@@ -493,6 +498,7 @@ export function InspectorServicio({
           <NumberInput value={minima} onChange={setMinima} unit="min" step={5} min={0} max={600} />
         </FieldRow>
       </Plegable>
+      ) : null}
 
       <Plegable titulo="Reserva y señal">
         <FieldRow label="Reservable online" hint="Sale en tu portal de reservas.">
@@ -501,12 +507,12 @@ export function InspectorServicio({
         <FieldRow label="Antelación mínima" hint="Para este servicio. Con 0, vale la del portal.">
           <NumberInput value={antelacion} onChange={setAntelacion} unit="min" step={15} min={0} max={20160} />
         </FieldRow>
-        <FieldRow label="Plazo para cancelar" hint="Por debajo, se avisa a la clienta de tu política.">
+        <FieldRow label="Plazo para cancelar" hint={voz('Por debajo, se avisa a la clienta de tu política.', 'Por debajo, se avisa al cliente de tu política.')}>
           <NumberInput value={cancelacion} onChange={setCancelacion} unit="h" min={0} max={336} />
         </FieldRow>
         <FieldRow
           label="Pedir señal"
-          hint={conSenal ? 'La clienta paga una parte para reservar.' : 'Pedir señal va con el plan Estudio.'}
+          hint={conSenal ? voz('La clienta paga una parte para reservar.', 'El cliente paga una parte para reservar.') : 'Pedir señal va con el plan Estudio.'}
           disabled={!conSenal}
         >
           <Toggle on={prepago} onChange={setPrepago} disabled={!conSenal} />

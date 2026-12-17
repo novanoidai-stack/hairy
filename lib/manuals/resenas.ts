@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualResenas: ManualContent = {
   pageKey: 'resenas',
@@ -7,7 +8,7 @@ export const manualResenas: ManualContent = {
   secciones: [
     {
       titulo: 'De dónde salen',
-      texto: 'Las deja la clienta desde el portal tras su cita o desde el enlace que le llega por WhatsApp.',
+      texto: voz('Las deja la clienta desde el portal tras su cita o desde el enlace que le llega por WhatsApp.', 'Las deja el cliente desde el portal tras su cita o desde el enlace que le llega por WhatsApp.'),
     },
     {
       titulo: 'Para atender',

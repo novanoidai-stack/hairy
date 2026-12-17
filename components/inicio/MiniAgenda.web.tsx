@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { aMinutos } from '@/lib/inicio/horario';
 import { Iniciales } from './piezas.web';
 import type { Borrador, DiaHorario, ServicioBorrador } from '@/lib/inicio/tipos';
+import { voz } from '@/lib/negocio/voz';
 
 const MAX_COLUMNAS = 6;
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -21,7 +22,7 @@ function diaAMostrar(semana: DiaHorario[]): { indice: number; dia: DiaHorario } 
 }
 
 function nombreDe(nombre: string): string {
-  return nombre.trim().split(/\s+/)[0] || 'Clienta';
+  return nombre.trim().split(/\s+/)[0] || voz('Clienta', 'Cliente');
 }
 
 export function MiniAgenda({ b, pie = 'Así se verá tu agenda' }: { b: Borrador; pie?: string }) {

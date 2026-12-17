@@ -14,6 +14,7 @@ import {
   Badge, Btn, IconBtn, SettingsIcon,
 } from '@/components/ui/SettingsAtoms';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { voz } from '@/lib/negocio/voz';
 
 const T = DESIGN_TOKENS;
 
@@ -225,7 +226,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteRecompensa = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = await confirmar({ titulo: 'Eliminar esta recompensa', texto: 'Deja de ofrecerse a tus clientas. No se puede deshacer.', accion: 'Eliminar', peligro: true });
+    const ok = await confirmar({ titulo: 'Eliminar esta recompensa', texto: voz('Deja de ofrecerse a tus clientas. No se puede deshacer.', 'Deja de ofrecerse a tus clientes. No se puede deshacer.'), accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -303,7 +304,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
 
   const handleDeleteNivel = useCallback(async (id: string) => {
     if (!negocioId) return;
-    const ok = await confirmar({ titulo: 'Eliminar este nivel', texto: 'Las clientas de este nivel se recolocan por sus puntos. No se puede deshacer.', accion: 'Eliminar', peligro: true });
+    const ok = await confirmar({ titulo: 'Eliminar este nivel', texto: voz('Las clientas de este nivel se recolocan por sus puntos. No se puede deshacer.', 'Los clientes de este nivel se recolocan por sus puntos. No se puede deshacer.'), accion: 'Eliminar', peligro: true });
     if (!ok) return;
 
     try {
@@ -558,7 +559,7 @@ export function TabRecompensas({ negocioId }: TabRecompensasProps) {
       {/* Sección de Logros */}
       <Section
         title="Logros desbloqueables"
-        desc="Méritos que desbloquean tus clientas. Se ven en su ficha."
+        desc={voz('Méritos que desbloquean tus clientas. Se ven en su ficha.', 'Méritos que desbloquean tus clientes. Se ven en su ficha.')}
         action={
           <Btn variant="primary" size="md" icon="plus" onClick={() => setEditLogro({
             id: '',
@@ -1316,7 +1317,7 @@ function ModalLogro({ logro, onClose, onSave, saving }: ModalLogroProps) {
               {logro.id ? 'Editar logro' : 'Nuevo logro'}
             </h2>
             <div style={{ fontSize: 12, color: T.textTertiary, marginTop: 2 }}>
-              Mérito que desbloquean tus clientas
+              {voz('Mérito que desbloquean tus clientas', 'Mérito que desbloquean tus clientes')}
             </div>
           </div>
           <button onClick={onClose} style={{

@@ -7,6 +7,7 @@ import { buscar, prepararConsulta } from '@/lib/clientes/busqueda';
 import { FILTROS, haceTexto, ORDENES, ordenar, pasaFiltro, type ClienteCartera, type FiltroId, type Orden } from '@/lib/clientes/cartera';
 import { telefonoLegible } from '@/lib/clientes/telefono';
 import { Avatar, Icono, Menu, Pista } from './kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 const ALTO_FILA = 60;
 const ALTO_LETRA = 28;
@@ -111,11 +112,11 @@ export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtr
     <>
       <label className="mc-busca">
         <Icono nombre="buscar" tam={16} />
-        <input ref={entrada} value={q} onChange={(e) => onBuscar(e.target.value)} placeholder="Nombre, teléfono o correo" aria-label="Buscar clientas" autoComplete="off" />
+        <input ref={entrada} value={q} onChange={(e) => onBuscar(e.target.value)} placeholder="Nombre, teléfono o correo" aria-label={voz('Buscar clientas', 'Buscar clientes')} autoComplete="off" />
         {q ? <button type="button" aria-label="Borrar búsqueda" onClick={() => onBuscar('')}><Icono nombre="cerrar" tam={14} /></button> : null}
       </label>
 
-      <div className="mc-filtros" role="group" aria-label="Filtrar clientas">
+      <div className="mc-filtros" role="group" aria-label={voz('Filtrar clientas', 'Filtrar clientes')}>
         {FILTROS.filter((f) => f.aLaVista).map((f) => (
           <button key={f.id} type="button" className="mc-filtro" aria-pressed={filtro === f.id} onClick={() => onFiltro(f.id)}>{f.etiqueta} <span>{conteos[f.id]}</span></button>
         ))}
@@ -139,7 +140,7 @@ export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtr
         )) : null}
         {error ? <Pista>{error}</Pista> : null}
         {!cargando && !error && visibles.length === 0 ? (
-          <Pista>{clientes.length === 0 ? 'Aún no tienes clientas. Crea la primera o trae tu lista de otro programa.' : q ? `Nadie coincide con «${q}».` : 'Nadie en este filtro.'}</Pista>
+          <Pista>{clientes.length === 0 ? voz('Aún no tienes clientas. Crea la primera o trae tu lista de otro programa.', 'Aún no tienes clientes. Crea el primero o trae tu lista de otro programa.') : q ? `Nadie coincide con «${q}».` : 'Nadie en este filtro.'}</Pista>
         ) : null}
         {!cargando && visibles.length > 0 ? (
           <div style={{ position: 'relative', height: alto }}>

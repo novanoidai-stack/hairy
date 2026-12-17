@@ -18,6 +18,7 @@
 // staff que enciende el modo, para que nadie lo venda como lo que no es.
 
 import { useEffect, useState } from 'react';
+import { voz } from './negocio/voz';
 
 export type RolAcceso = 'owner' | 'admin' | 'recepcion' | 'employee';
 
@@ -123,8 +124,8 @@ export const ROL_ACCESO_LABEL: Record<RolAcceso, string> = {
 export const ROL_ACCESO_DESC: Record<RolAcceso, string> = {
   owner: 'Todo el salón: caja, informes, equipo y configuración.',
   admin: 'Agenda completa, equipo, informes y configuración.',
-  recepcion: 'Agenda de todo el salón y clientas.',
-  employee: 'Su agenda y sus clientas.',
+  recepcion: voz('Agenda de todo el salón y clientas.', 'Agenda de todo el salón y clientes.'),
+  employee: voz('Su agenda y sus clientas.', 'Su agenda y sus clientes.'),
 };
 
 // Los roles que piden PIN al elegirlos: son los que abren la caja, los informes

@@ -2,11 +2,13 @@
 import { NumberInput, Section, Segmented, Toggle } from '@/components/ui/SettingsAtoms';
 import { Ajuste, ListaOpciones, Plegable } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 const ORGANIZADOR = ['agendaUmbralHuecoMin', 'agendaMargenReaccionMin', 'agendaMaxAdelantoMin'];
 
 export function SeccionAgenda() {
   const { cfg, poner, foco } = useAjustes();
+  const conFases = useModulo('fases');
   return (
     <>
       <Section title="Vista">
@@ -51,6 +53,7 @@ export function SeccionAgenda() {
         <Ajuste id="recolocarRetraso"><Toggle on={cfg.recolocarRetraso} onChange={(v) => poner('recolocarRetraso', v)} /></Ajuste>
       </Section>
 
+      {conFases ? (
       <Section title="Reposos">
         <Ajuste id="aprovecharReposo"><Toggle on={cfg.aprovecharReposo} onChange={(v) => poner('aprovecharReposo', v)} /></Ajuste>
         <Ajuste id="reposoMargen" disabled={!cfg.aprovecharReposo}>
@@ -68,6 +71,7 @@ export function SeccionAgenda() {
           </div>
         ) : null}
       </Section>
+      ) : null}
 
       <Plegable titulo="Organizador de la agenda" foco={foco} ids={ORGANIZADOR}>
         <Ajuste id="agendaUmbralHuecoMin">

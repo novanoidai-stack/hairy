@@ -12,6 +12,7 @@ import { PhoneInput } from '@/components/ui/PhoneInput';
 import { PageLoader } from '@/components/ui/DesignComponents';
 // Trae los estilos de pagina de Ajustes: esta pantalla es Ajustes para quien es profesional.
 import '@/components/config/piezas.web';
+import { voz } from '@/lib/negocio/voz';
 
 const T = DESIGN_TOKENS;
 
@@ -120,7 +121,7 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
       <main className="aj">
         <h1>Mi perfil</h1>
 
-        <Section title="Contacto" desc="Tu correo puede usarse para que te lleguen las respuestas de los presupuestos que envíes a tus clientas.">
+        <Section title="Contacto" desc={voz('Tu correo puede usarse para que te lleguen las respuestas de los presupuestos que envíes a tus clientas.', 'Tu correo puede usarse para que te lleguen las respuestas de los presupuestos que envíes a tus clientes.')}>
           <FieldRow label="Teléfono">
             <div style={{ width: 240 }}>
               <PhoneInput compact value={telefono} onChange={setTelefono} placeholder="600 000 000" />

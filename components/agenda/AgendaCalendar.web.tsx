@@ -70,6 +70,7 @@ import { SelectorCreacionAgenda } from './SelectorCreacionAgenda.web';
 import OrganizarAgendaPanel from './OrganizarAgendaPanel.web';
 import RetrasoEstrategiasModal from './RetrasoEstrategiasModal';
 import './agenda.css';
+import { voz } from '@/lib/negocio/voz';
 
 const PX_HORA: Record<DensidadAgenda, number> = { compacta: 64, normal: 96, amplia: 144 };
 const CLAVE_DENSIDAD = 'agenda:densidad';
@@ -1190,7 +1191,7 @@ export default function AgendaCalendar() {
                 setMenuCita(null);
               }}
             >
-              Historial de la clienta
+              {voz('Historial de la clienta', 'Historial del cliente')}
             </button>
           </>
         ) : null}

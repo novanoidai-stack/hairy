@@ -8,6 +8,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { formatEUR } from '@/lib/dinero';
 import { METODO_LABEL } from '@/lib/caja/resumenDia';
 import { Boton, Campo, Dialogo, Entrada, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 export type CobroListado = {
   id: string;
@@ -153,7 +154,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
       {reembolsando ? (
         <Dialogo
           titulo={`Devolver ${formatEUR(cobro.total_cents)}`}
-          texto="El dinero vuelve a la clienta por la pasarela y la cita queda por cobrar."
+          texto={voz('El dinero vuelve a la clienta por la pasarela y la cita queda por cobrar.', 'El dinero vuelve al cliente por la pasarela y la cita queda por cobrar.')}
           confirmar={ocupado ? 'Reembolsando…' : 'Reembolsar'}
           peligro ocupado={ocupado}
           onConfirmar={reembolsar}

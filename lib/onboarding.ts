@@ -9,6 +9,7 @@
 // useOnboardingStatus leyendo los datos reales del negocio.
 
 import { Platform } from 'react-native';
+import { voz } from './negocio/voz';
 
 export type OnboardingLevel = 'imprescindible' | 'necesario' | 'recomendado';
 
@@ -97,7 +98,7 @@ const PASOS_NATIVOS: OnboardingStepDef[] = [
   {
     id: 'reserva_online',
     titulo: 'Activa la reserva online',
-    porque: 'Tu página de reservas, con enlace y QR, para que pidan cita solas a cualquier hora.',
+    porque: voz('Tu página de reservas, con enlace y QR, para que pidan cita solas a cualquier hora.', 'Tu página de reservas, con enlace y QR, para que pidan cita solos a cualquier hora.'),
     nivel: 'recomendado',
     icon: 'globe',
     cta: 'Activar reserva',

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { Btn, IconBtn, NumberInput } from '@/components/ui/SettingsAtoms';
 import { ETIQUETA_TIPO, faseNueva, problemaDeFases, reposoDeFases, siguienteTipo, totalDeFases, type Fase } from '@/lib/ajustes/fases';
+import { voz } from '@/lib/negocio/voz';
 
 if (typeof document !== 'undefined') {
   const id = 'editor-fases-css';
@@ -42,7 +43,7 @@ export function Secuencia({ fases }: { fases: Fase[] }) {
         ))}
       </div>
       <p style={{ margin: '0 0 12px', fontSize: 13, lineHeight: 1.4, color: 'var(--m-tinta)' }}>
-        {total} min en total.{reposo > 0 ? ` En ${reposo} min de reposo puede entrar otra clienta.` : ''}
+        {total} min en total.{reposo > 0 ? voz(` En ${reposo} min de reposo puede entrar otra clienta.`, ` En ${reposo} min de reposo puede entrar otro cliente.`) : ''}
       </p>
     </div>
   );

@@ -1,9 +1,10 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualClientes: ManualContent = {
   pageKey: 'clientes',
-  tituloPagina: 'Clientas',
-  avisoTexto: 'Aquí está cada clienta: quién es, cuándo vino, qué se hace, qué gasta y si falla.',
+  tituloPagina: voz('Clientas', 'Clientes'),
+  avisoTexto: voz('Aquí está cada clienta: quién es, cuándo vino, qué se hace, qué gasta y si falla.', 'Aquí está cada cliente: quién es, cuándo vino, qué se hace, qué gasta y si falla.'),
   secciones: [
     {
       titulo: 'Buscar',
@@ -11,10 +12,10 @@ export const manualClientes: ManualContent = {
     },
     {
       titulo: 'Para hoy',
-      texto: 'Sin ninguna ficha abierta ves a quién escribir hoy: a quien le toca volver, quien se está yendo, quien vino una vez y quien cumple años. Si hay un hueco que le encaje, se te propone. «Ahora no» la aparta un mes. Al escribirle queda apuntado y deja de salir unos días.',
+      texto: voz('Sin ninguna ficha abierta ves a quién escribir hoy: a quien le toca volver, quien se está yendo, quien vino una vez y quien cumple años. Si hay un hueco que le encaje, se te propone. «Ahora no» la aparta un mes. Al escribirle queda apuntado y deja de salir unos días.', 'Sin ninguna ficha abierta ves a quién escribir hoy: a quien le toca volver, quien se está yendo, quien vino una vez y quien cumple años. Si hay un hueco que le encaje, se te propone. «Ahora no» lo aparta un mes. Al escribirle queda apuntado y deja de salir unos días.'),
     },
     {
-      titulo: 'Escribir a una clienta',
+      titulo: voz('Escribir a una clienta', 'Escribir a un cliente'),
       texto: 'Se abre WhatsApp con el mensaje preparado y lo envías tú. Puedes cambiar el texto antes. Nada sale sin que lo hayas visto.',
     },
     {
@@ -26,8 +27,8 @@ export const manualClientes: ManualContent = {
       texto: '«Repetir» copia la última para hoy. Puedes dictarla con el micrófono y guardar base, canas y resultado en los apartados plegados. La prueba de alergia se apunta en la misma sección.',
     },
     {
-      titulo: 'Crear o traer clientas',
-      texto: '«Nueva clienta» da de alta una a mano (tecla N). «Traer clientas» sube un Excel o CSV de otro programa como Booksy. Las que ya están en tu lista no se duplican.',
+      titulo: voz('Crear o traer clientas', 'Crear o traer clientes'),
+      texto: voz('«Nueva clienta» da de alta una a mano (tecla N). «Traer clientas» sube un Excel o CSV de otro programa como Booksy. Las que ya están en tu lista no se duplican.', '«Nuevo cliente» da de alta uno a mano (tecla N). «Traer clientes» sube un Excel o CSV de otro programa como Booksy. Los que ya están en tu lista no se duplican.'),
     },
     {
       titulo: 'Privacidad',

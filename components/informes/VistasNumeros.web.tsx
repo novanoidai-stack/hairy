@@ -15,6 +15,7 @@ import {
   type Accion, type ClientaEnRiesgo, type Medidas, type Periodos, type PuntoAcumulado,
 } from '@/lib/informes/lecturaNegocio';
 import type { Cohortes, EmbudoFidelizacion, FrecuenciaRetorno } from '@/lib/informes/retencionClientes';
+import { voz } from '@/lib/negocio/voz';
 
 const eur0 = (c: number) => formatEUR(c, { decimales: 'nunca' });
 
@@ -101,7 +102,7 @@ export function frasesPorQue(d: DatosNumeros): string[] {
     }
     const difTicket = (m.ticketMedioCents ?? 0) - (mAnt.ticketMedioCents ?? 0);
     if (Math.abs(difTicket) >= 50) {
-      frases.push(`Cada clienta gasta ${formatEUR(Math.abs(difTicket), { decimales: 'auto' })} ${difTicket > 0 ? 'más' : 'menos'} de media: ${motivos.porTicketCents >= 0 ? 'suma' : 'resta'} ${eur0(Math.abs(motivos.porTicketCents))}.`);
+      frases.push(voz(`Cada clienta gasta ${formatEUR(Math.abs(difTicket), { decimales: 'auto' })} ${difTicket > 0 ? 'más' : 'menos'} de media: ${motivos.porTicketCents >= 0 ? 'suma' : 'resta'} ${eur0(Math.abs(motivos.porTicketCents))}.`, `Cada cliente gasta ${formatEUR(Math.abs(difTicket), { decimales: 'auto' })} ${difTicket > 0 ? 'más' : 'menos'} de media: ${motivos.porTicketCents >= 0 ? 'suma' : 'resta'} ${eur0(Math.abs(motivos.porTicketCents))}.`));
     }
   }
   const srv = mayoresCambios(d.porServicio, d.porServicioAnt);
@@ -179,7 +180,7 @@ export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; ana
               nota={d.ocupacionAntPct != null ? <Delta puntos={d.ocupacionPct - d.ocupacionAntPct} /> : undefined}
             />
           ) : null}
-          <Cifra etiqueta="Clientas nuevas" valor={formatNumero(d.nuevas)} nota={<Delta pct={variacion(d.nuevas, d.nuevasAnt)} />} />
+          <Cifra etiqueta={voz('Clientas nuevas', 'Clientes nuevos')} valor={formatNumero(d.nuevas)} nota={<Delta pct={variacion(d.nuevas, d.nuevasAnt)} />} />
           {d.gastosCents > 0 ? (
             <Cifra etiqueta="Tras gastos" valor={eur0(resultado)} nota="Sin nóminas ni comisiones si no están apuntadas" />
           ) : null}
@@ -261,8 +262,8 @@ export function VistaIngresos({ d }: { d: DatosNumeros }) {
         </Seccion>
       ) : null}
 
-      <Seccion titulo="Mejores clientas">
-        {d.porClienta.size === 0 ? <Vacio>Sin cobros con clienta.</Vacio> : <BarrasLista filas={filasReparto(d.porClienta, d.nombreClienta)} formato={eur0} />}
+      <Seccion titulo={voz('Mejores clientas', 'Mejores clientes')}>
+        {d.porClienta.size === 0 ? <Vacio>{voz('Sin cobros con clienta.', 'Sin cobros con cliente.')}</Vacio> : <BarrasLista filas={filasReparto(d.porClienta, d.nombreClienta)} formato={eur0} />}
       </Seccion>
 
       {d.combos.length > 0 ? (
@@ -285,7 +286,7 @@ export function VistaAgenda({ d }: { d: DatosNumeros }) {
   return (
     <>
       <Cifras>
-        <Cifra grande etiqueta="Ocupación" valor={d.ocupacionPct != null ? formatPct(d.ocupacionPct) : '—'} nota={d.ocupacionPct != null ? 'Minutos con clienta sobre minutos de horario' : 'Falta el horario del equipo'} />
+        <Cifra grande etiqueta="Ocupación" valor={d.ocupacionPct != null ? formatPct(d.ocupacionPct) : '—'} nota={d.ocupacionPct != null ? voz('Minutos con clienta sobre minutos de horario', 'Minutos con cliente sobre minutos de horario') : 'Falta el horario del equipo'} />
         <Cifra grande etiqueta="Ausencias" valor={formatNumero(m.ausencias)} nota={m.tasaAusenciaPct != null ? `${formatPct(m.tasaAusenciaPct, 1)} de las citas` : undefined} />
         <Cifra grande etiqueta="Canceladas" valor={formatNumero(m.canceladas)} nota={<Delta pct={variacion(m.canceladas, mAnt.canceladas)} />} />
       </Cifras>
@@ -364,20 +365,20 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
   return (
     <>
       <Cifras>
-        <Cifra grande etiqueta="Clientas fieles" valor={formatNumero(hoyBase)} nota="Dos visitas o más y vivas" />
+        <Cifra grande etiqueta={voz('Clientas fieles', 'Clientes fieles')} valor={formatNumero(hoyBase)} nota="Dos visitas o más y vivas" />
         <Cifra grande etiqueta="Vuelven cada" valor={frecuencia.global.intervalos > 0 ? `${formatNumero(frecuencia.global.medianaDias)} días` : '—'} nota="Mediana de 13 meses" />
         {d.valoracion ? <Cifra grande etiqueta="Valoración" valor={formatNumero(d.valoracion.media, 1)} nota={contar(d.valoracion.total, 'reseña')} /> : null}
       </Cifras>
       {d.historicoRecortado ? <p className="n-t13 n-suave" style={{ marginTop: 10 }}>Hay tantas citas en 13 meses que esta lectura va recortada.</p> : null}
 
-      <Seccion titulo="Tu base de clientas" texto="Al cerrar cada mes, cuántas habían venido al menos dos veces y seguían viniendo. Si esta línea sube, vas bien.">
-        <GraficaLinea puntos={puntos} formato={(v) => formatNumero(v)} etiquetaValor="Fieles" alto={180} resumen={`${hoyBase} clientas fieles.`} />
+      <Seccion titulo={voz('Tu base de clientas', 'Tu base de clientes')} texto="Al cerrar cada mes, cuántas habían venido al menos dos veces y seguían viniendo. Si esta línea sube, vas bien.">
+        <GraficaLinea puntos={puntos} formato={(v) => formatNumero(v)} etiquetaValor="Fieles" alto={180} resumen={voz(`${hoyBase} clientas fieles.`, `${hoyBase} clientes fieles.`)} />
       </Seccion>
 
       {d.enRiesgo.length > 0 ? (
         <Seccion
           titulo="Se te pueden ir"
-          nota={contar(d.enRiesgo.length, 'clienta')}
+          nota={contar(d.enRiesgo.length, voz('clienta', 'cliente'))}
           accion={<Enlace onClick={() => d.ir('/(tabs)/campanas')}>Escribirles</Enlace>}
         >
           <Lista>
@@ -388,8 +389,8 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
         </Seccion>
       ) : null}
 
-      <Seccion titulo="Las nuevas, ¿vuelven?">
-        {embudo.nuevos === 0 ? <Vacio>Ninguna clienta ha estrenado el salón en este periodo.</Vacio> : (
+      <Seccion titulo={voz('Las nuevas, ¿vuelven?', 'Los nuevos, ¿vuelven?')}>
+        {embudo.nuevos === 0 ? <Vacio>{voz('Ninguna clienta ha estrenado el salón en este periodo.', 'Ningún cliente ha estrenado el salón en este periodo.')}</Vacio> : (
           <Lista>
             <Fila titulo="Estrenaron el salón" valor={embudo.nuevos} />
             <Fila titulo="Volvieron una segunda vez" detalle="Quien no vuelve una segunda vez casi nunca vuelve" valor={<>{embudo.volvieron}<small>{formatPct(embudo.pctVuelven)}</small></>} />
@@ -401,8 +402,8 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
       {frecuencia.global.intervalos > 0 ? (
         <Seccion titulo="Cada cuánto vuelven" texto={`Con ese ciclo, quien lleva más de ${formatNumero(frecuencia.global.medianaDias * 1.4)} días sin aparecer ya se está yendo.`}>
           <Lista>
-            {frecuencia.fieles.intervalos > 0 ? <Fila titulo="Las que ya son del salón" valor={`${formatNumero(frecuencia.fieles.medianaDias)} días`} /> : null}
-            {frecuencia.ocasionales.intervalos > 0 ? <Fila titulo="Las que han venido dos veces" valor={`${formatNumero(frecuencia.ocasionales.medianaDias)} días`} /> : null}
+            {frecuencia.fieles.intervalos > 0 ? <Fila titulo={voz('Las que ya son del salón', 'Los que ya son del salón')} valor={`${formatNumero(frecuencia.fieles.medianaDias)} días`} /> : null}
+            {frecuencia.ocasionales.intervalos > 0 ? <Fila titulo={voz('Las que han venido dos veces', 'Los que han venido dos veces')} valor={`${formatNumero(frecuencia.ocasionales.medianaDias)} días`} /> : null}
             {frecuencia.porServicio.slice(0, 4).map((f) => (
               <Fila key={f.servicioId} titulo={d.nombreServicio(f.servicioId)} valor={`${formatNumero(f.medianaDias)} días`} />
             ))}
@@ -412,7 +413,7 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
 
       <div style={{ marginTop: 24 }}>
         <Pliegue titulo="Análisis por cohortes">
-          <p className="n-parrafo" style={{ marginBottom: 12 }}>Cada fila son las clientas que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.</p>
+          <p className="n-parrafo" style={{ marginBottom: 12 }}>{voz('Cada fila son las clientas que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.', 'Cada fila son los clientes que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.')}</p>
           <div className="n-tabla-marco">
             <table className="n-tabla" style={{ minWidth: 420 }}>
               <thead>

@@ -8,6 +8,7 @@ import { fundirPorConfirmar, type PorConfirmar, type SinLlegar } from '@/lib/age
 import { horaDe } from '@/lib/agenda/tiempo';
 import { ColaDiaPanel } from '@/components/cola/ColaDiaPanel.web';
 import { Trazo } from '../ui/Trazo.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface EnEspera {
   id: string;
@@ -106,7 +107,7 @@ export function PanelCola({
               return (
                 <div key={c.id} className="ag-persona">
                   <div className="ag-persona-datos" style={{ cursor: 'pointer' }} onClick={() => onVerCita(c.id, c.inicio)}>
-                    <strong>{(c.cliente_id && clienteMap.get(c.cliente_id)?.nombre) || 'Clienta'}</strong>
+                    <strong>{(c.cliente_id && clienteMap.get(c.cliente_id)?.nombre) || voz('Clienta', 'Cliente')}</strong>
                     <span>{d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })} · {horaDe(d)}</span>
                     {c.vencida ? <em>Lleva demasiado sin responder</em> : null}
                   </div>
@@ -141,7 +142,7 @@ export function PanelCola({
             {sinLlegar.map(({ cita, llegada }) => (
               <div key={cita.id} className="ag-persona">
                 <div className="ag-persona-datos" style={{ cursor: 'pointer' }} onClick={() => onLlegada(cita)}>
-                  <strong>{clienteMap.get(cita.cliente_id)?.nombre || 'Clienta'}</strong>
+                  <strong>{clienteMap.get(cita.cliente_id)?.nombre || voz('Clienta', 'Cliente')}</strong>
                   <span>{horaDe(cita.inicio)} · {servicioMap.get(cita.servicio_id)?.nombre || ''}</span>
                   <em>{llegada.texto}</em>
                 </div>

@@ -2,6 +2,7 @@
 import { NumberInput, Section, Toggle } from '@/components/ui/SettingsAtoms';
 import { Ajuste, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { voz } from '@/lib/negocio/voz';
 
 export function SeccionJornada() {
   const { cfg, poner, confirmar } = useAjustes();
@@ -10,7 +11,7 @@ export function SeccionJornada() {
     if (v) {
       const ok = await confirmar({
         titulo: 'Exigir fichar para trabajar',
-        texto: 'Nadie podrá usar la agenda ni la caja hasta fichar la entrada. Si alguien se olvida, se queda sin acceso delante de una clienta.',
+        texto: voz('Nadie podrá usar la agenda ni la caja hasta fichar la entrada. Si alguien se olvida, se queda sin acceso delante de una clienta.', 'Nadie podrá usar la agenda ni la caja hasta fichar la entrada. Si alguien se olvida, se queda sin acceso delante de un cliente.'),
         accion: 'Exigir fichar',
         peligro: true,
       });

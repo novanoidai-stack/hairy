@@ -12,6 +12,7 @@ import type { PuertoInicio } from '@/lib/inicio/puerto';
 import type { Borrador, CitaBorrador, ClientaBorrador, LecturaDocumento, ServicioBorrador, SugerenciaSalon } from '@/lib/inicio/tipos';
 import { BarraTiempo, Cruz, esTactil, Flecha, Iniciales, Leyendo, Pie, SubirArchivo, Titulo, useLectura } from './piezas.web';
 import { RejillaHorario } from './RejillaHorario.web';
+import { voz } from '@/lib/negocio/voz';
 
 export interface PropsPaso {
   b: Borrador;
@@ -114,7 +115,7 @@ export function PasoSalon({ b, cambiar, seguir, puerto, textoSeguir, saludo, pri
         onClick={continuar}
         desactivado={!nombre.trim() || telefonoMal}
         legal={privacidadPendiente ? (
-          <>Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientas. <a href="/privacidad.html" target="_blank" rel="noopener">Privacidad</a></>
+          <>{voz('Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientas.', 'Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientes.')} <a href="/privacidad.html" target="_blank" rel="noopener">Privacidad</a></>
         ) : undefined}
       />
     </div>
@@ -522,7 +523,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }
     cambiar((x) => ({ ...aplicarLectura(x, r), clientasModo: 'importar' }));
   };
 
-  const titulo = '¿Traes a tus clientas?';
+  const titulo = voz('¿Traes a tus clientas?', '¿Traes a tus clientes?');
 
   if (lectura.leyendo) {
     return (
@@ -547,7 +548,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }
           <SubirArchivo titulo="Sube un archivo" detalle="Lo que exporta tu programa, o un Excel." onArchivo={leer} />
           <button type="button" className="i-opcion" onClick={() => { cambiar({ clientasModo: 'sin' }); seguir(); }}>
             <span>
-              <strong>Empiezo sin clientas</strong>
+              <strong>{voz('Empiezo sin clientas', 'Empiezo sin clientes')}</strong>
               <small>Se guardan solas con cada cita.</small>
             </span>
             <Flecha />
@@ -562,7 +563,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }
     <div className="i-paso">
       <Titulo antes={saludo}>{titulo}</Titulo>
       <div className="i-cabecera-lista">
-        <p>{b.clientas.length === 1 ? 'He encontrado una clienta.' : `He encontrado ${b.clientas.length} clientas.`} Revísalas antes de seguir.</p>
+        <p>{b.clientas.length === 1 ? voz('He encontrado una clienta.', 'He encontrado un cliente.') : voz(`He encontrado ${b.clientas.length} clientas.`, `He encontrado ${b.clientas.length} clientes.`)} Revísalas antes de seguir.</p>
       </div>
       {avisos.map((a) => <p key={a} className="i-aviso">{a}</p>)}
       <ul className="i-lista">
@@ -579,7 +580,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }
         <button type="button" className="i-mas" onClick={() => setVisibles((v) => v + POR_PAGINA * 5)}>Ver las {b.clientas.length - visibles} restantes</button>
       ) : null}
       <div className="i-mas-linea">
-        <button type="button" className="i-mas" onClick={() => cambiar((x) => ({ clientas: [...x.clientas, clientaNueva()] }))}>Añadir clienta</button>
+        <button type="button" className="i-mas" onClick={() => cambiar((x) => ({ clientas: [...x.clientas, clientaNueva()] }))}>{voz('Añadir clienta', 'Añadir cliente')}</button>
       </div>
       {b.citas.length > 0 ? (
         <>

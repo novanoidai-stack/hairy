@@ -5,8 +5,9 @@ import { calcularEstrategiasRetraso, type EstrategiaRetraso } from '@/lib/retras
 import { sigueViva } from '@/lib/constants';
 import { horaDe } from '@/lib/agenda/tiempo';
 import type { DialogoMover } from '../hooks/useMoverCita';
+import { voz } from '@/lib/negocio/voz';
 
-const primerNombre = (n?: string | null) => (n || '').split(' ')[0] || 'la clienta';
+const primerNombre = (n?: string | null) => (n || '').split(' ')[0] || voz('la clienta', 'el cliente');
 
 export function DialogoMoverCita({
   dialogo,
@@ -54,7 +55,7 @@ export function DialogoMoverCita({
         <Dialogo titulo="No cabe del todo" onCerrar={cerrar}>
           <p>
             A las <strong>{dialogo.horaTxt}</strong> aprovecha el reposo de {primerNombre(dialogo.hostNombre)}, pero se pasa{' '}
-            <strong>{dialogo.overflowMin} min</strong>. Si la pones, irás justa con ella.
+            <strong>{dialogo.overflowMin} min</strong>{voz('. Si la pones, irás justa con ella.', '. Si la pones, irás justo con él.')}
           </p>
           <div className="ag-dialogo-acciones">
             {Cancelar}
@@ -81,7 +82,7 @@ export function DialogoMoverCita({
       return (
         <Dialogo titulo="Esta cita va encadenada" onCerrar={cerrar}>
           <p>
-            Movida sola, la clienta estaría en dos sillas a la vez.
+            {voz('Movida sola, la clienta estaría en dos sillas a la vez.', 'Movida sola, el cliente estaría en dos sillas a la vez.')}
             {dialogo.choca ? ' Toda la cadena tampoco cabe a esa hora.' : ' Puedes mover toda la cadena el mismo tiempo.'}
           </p>
           <div className="ag-dialogo-acciones">
@@ -120,7 +121,7 @@ export function DialogoCierreSalon({ dia, citas, clienteMap, servicioMap, cargan
         <div className="ag-lista-dialogo">
           {citas.map((c: any) => (
             <div key={c.id} className="ag-fila">
-              <b>{clienteMap.get(c.cliente_id)?.nombre ?? 'Clienta'}</b>
+              <b>{clienteMap.get(c.cliente_id)?.nombre ?? voz('Clienta', 'Cliente')}</b>
               <span>{horaDe(c.inicio)} · {servicioMap.get(c.servicio_id)?.nombre ?? ''}</span>
             </div>
           ))}
@@ -224,7 +225,7 @@ export function DialogoListaCitas({ titulo, citas, clienteMap, servicioMap, onAb
             const ini = new Date(c.inicio);
             return (
               <div key={c.id} className="ag-fila" style={{ cursor: 'pointer' }} onClick={() => onAbrir(c)}>
-                <b>{clienteMap.get(c.cliente_id)?.nombre || 'Clienta'}</b>
+                <b>{clienteMap.get(c.cliente_id)?.nombre || voz('Clienta', 'Cliente')}</b>
                 <span>
                   {ini.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} · {horaDe(ini)} · {servicioMap.get(c.servicio_id)?.nombre || ''}
                 </span>

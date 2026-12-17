@@ -46,6 +46,7 @@ import migraciones from './migraciones.mjs';
 import husos from './husos.mjs';
 import planes from './planes.mjs';
 import horariosConvenio from './horarios-convenio.mjs';
+import voz from './voz.mjs';
 import inmutabilidadCobros from './inmutabilidad-cobros.mjs';
 import workflows from './workflows.mjs';
 import ecosistemaCuentas from './ecosistema-cuentas.mjs';
@@ -85,6 +86,7 @@ export const ESTATICOS = [
   husos,
   planes,
   horariosConvenio,
+  voz,
   inmutabilidadCobros,
   workflows,
   ecosistemaCuentas,

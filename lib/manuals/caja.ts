@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { voz } from '../negocio/voz';
 
 export const manualCaja: ManualContent = {
   pageKey: 'caja',
@@ -7,12 +8,12 @@ export const manualCaja: ManualContent = {
   secciones: [
     {
       titulo: 'Cobrar una cita',
-      texto: 'Pulsa la clienta en "Por cobrar", elige el método y pulsa el botón de cobrar: el importe ya descuenta la señal pagada por adelantado. Lo de otros días está en una línea, "De días anteriores", donde puedes elegir varias. Cobrar desde Caja está reservado al propietario y a dirección.',
+      texto: voz('Pulsa la clienta en "Por cobrar", elige el método y pulsa el botón de cobrar: el importe ya descuenta la señal pagada por adelantado. Lo de otros días está en una línea, "De días anteriores", donde puedes elegir varias. Cobrar desde Caja está reservado al propietario y a dirección.', 'Pulsa el cliente en "Por cobrar", elige el método y pulsa el botón de cobrar: el importe ya descuenta la señal pagada por adelantado. Lo de otros días está en una línea, "De días anteriores", donde puedes elegir varias. Cobrar desde Caja está reservado al propietario y a dirección.'),
       captura: '/manuals/caja/cobrar.png',
     },
     {
       titulo: 'Cobros que no vienen de una cita',
-      texto: 'Arriba a la derecha: "Nueva venta" (una clienta sin reserva, un producto o lo que sea), "Vender bono" y "Tarjeta regalo".',
+      texto: voz('Arriba a la derecha: "Nueva venta" (una clienta sin reserva, un producto o lo que sea), "Vender bono" y "Tarjeta regalo".', 'Arriba a la derecha: "Nueva venta" (un cliente sin reserva, un producto o lo que sea), "Vender bono" y "Tarjeta regalo".'),
       captura: '/manuals/caja/cobro-rapido.png',
       highlight: { top: '10%', left: '74%', width: '25%', height: '6%' },
     },

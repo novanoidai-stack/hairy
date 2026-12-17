@@ -16,6 +16,7 @@ import { claveDia, etiquetaBloqueo, hhmm, type BloqueoAgenda } from '@/lib/agend
 import { citasDebajoDelBloqueo, crearBloqueos, quitarBloqueo } from '@/lib/agenda/operacionesCompositor';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { Aviso, Boton, Interruptor } from '../controles.web';
+import { voz } from '@/lib/negocio/voz';
 
 const DIAS = [
   [1, 'L'], [2, 'M'], [3, 'X'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D'],
@@ -99,7 +100,7 @@ export function FormBloqueo({
         const citas = await citasDebajoDelBloqueo(negocioId, plan, quienes);
         if (citas.length > 0) {
           setDebajo(
-            citas.slice(0, 6).map((c) => `${hhmm(c.inicio)} · ${c.cliente?.nombre ?? 'Sin clienta'}${c.servicio?.nombre ? ` · ${c.servicio.nombre}` : ''}`),
+            citas.slice(0, 6).map((c) => `${hhmm(c.inicio)} · ${c.cliente?.nombre ?? voz('Sin clienta', 'Sin cliente')}${c.servicio?.nombre ? ` · ${c.servicio.nombre}` : ''}`),
           );
           return;
         }

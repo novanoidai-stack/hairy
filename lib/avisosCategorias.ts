@@ -5,6 +5,7 @@
 // inline; nativo = Ionicons por su nombre en CATEGORIA_META.ionicon).
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import type { Hallazgo } from '@/lib/hallazgos';
+import { voz } from './negocio/voz';
 
 // Categorias en las que agrupamos TODOS los avisos del negocio. El icono + la
 // etiqueta las distinguen; el color de cada fila lo marca la URGENCIA (abajo),
@@ -69,7 +70,7 @@ export const CATEGORIA_META: Record<AvisoCategoria, CategoriaMeta> = {
   agenda:       { label: 'Agenda',       ionicon: 'time-outline',          tint: T.primaryHi },
   ineficiencia: { label: 'Eficiencia',   ionicon: 'sparkles',              tint: T.primaryHi },
   mensajes:     { label: 'Mensajes',     ionicon: 'mail-outline',          tint: T.cyan },
-  clientes:     { label: 'Clientas',     ionicon: 'people-outline',        tint: T.rose },
+  clientes:     { label: voz('Clientas', 'Clientes'),     ionicon: 'people-outline',        tint: T.rose },
   inventario:   { label: 'Inventario',   ionicon: 'cube-outline',          tint: T.warning },
   presupuestos: { label: 'Presupuestos', ionicon: 'document-text-outline', tint: T.cyan },
   otros:        { label: 'Otros',        ionicon: 'sparkles-outline',      tint: T.textTertiary },

@@ -44,6 +44,7 @@ import {
   AGENDA_MARGEN_REACCION_MIN_DEFAULT,
   AGENDA_UMBRAL_HUECO_MIN_DEFAULT,
 } from './constants.ts';
+import { voz } from './negocio/voz.ts';
 
 const MIN = 60000;
 // Exportados (Fase 4): agenda-optimizador los inyecta en el system prompt del
@@ -517,7 +518,7 @@ function detectarRetrasos(
       profesionalId: candidata.c.profesional_id,
       profesionalNombre: '',
       titulo: `Retraso de ${minutos} min`,
-      descripcion: `${candidata.c.cliente ?? 'La clienta'} deberia haber terminado ${fmtFechaHora(candidata.c.fin_activa || candidata.c.fin)} y la cita sigue abierta.`,
+      descripcion: `${candidata.c.cliente ?? voz('La clienta', 'El cliente')} deberia haber terminado ${fmtFechaHora(candidata.c.fin_activa || candidata.c.fin)} y la cita sigue abierta.`,
       citaIds: Array.from(citaIds),
       estrategias,
       minutos,
@@ -778,7 +779,7 @@ function detectarHuecosVacios(
       estrategias: [],
       zona: zona(citasProf[0].profesional_id, ini, fin),
       accionCorta: `${min} min libres`,
-      porQue: `Ninguna cita del dia puede adelantarse hasta aqui sin romper otra cosa (o su clienta tendria que venir demasiado antes de su hora). Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`,
+      porQue: voz(`Ninguna cita del dia puede adelantarse hasta aqui sin romper otra cosa (o su clienta tendria que venir demasiado antes de su hora). Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`, `Ninguna cita del dia puede adelantarse hasta aqui sin romper otra cosa (o su cliente tendria que venir demasiado antes de su hora). Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`),
     });
   }
   return problemas;
@@ -880,7 +881,7 @@ function detectarSinConfirmar(
       profesionalId: c.profesional_id,
       profesionalNombre: '',
       titulo: 'Cita sin confirmar',
-      descripcion: `${c.cliente ?? 'Una clienta'} llega ${fmtFechaHora(c.inicio)} y la cita sigue pendiente de confirmar.`,
+      descripcion: `${c.cliente ?? voz('Una clienta', 'Un cliente')} llega ${fmtFechaHora(c.inicio)} y la cita sigue pendiente de confirmar.`,
       citaIds: [c.id],
       estrategias: [],
       zona: zona(c.profesional_id, ini, +new Date(c.fin)),

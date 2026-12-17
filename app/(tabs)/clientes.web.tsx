@@ -30,6 +30,7 @@ import { usePerfil } from '@/lib/hooks/usePerfil';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { manualClientes } from '@/lib/manuals/clientes';
 import { traerAlFoco } from '@/lib/demoScroll';
+import { voz } from '@/lib/negocio/voz';
 
 // La ficha de color la usan tambien la agenda y Mi jornada.
 export { FichaColorModal } from '@/components/clientes/FichaColorModal.web';
@@ -179,13 +180,13 @@ function Pantalla() {
           acciones={(
             <>
               {!isMobile ? <Boton tipo="texto" onClick={() => setManual(true)}>Ayuda</Boton> : null}
-              {!isMobile ? <Boton tipo="texto" onClick={() => setImportar(true)}>Traer clientas</Boton> : null}
-              <Boton tipo={cliente ? 'secundario' : 'primario'} onClick={() => setNueva(true)}>{isMobile ? 'Nueva' : 'Nueva clienta'}</Boton>
+              {!isMobile ? <Boton tipo="texto" onClick={() => setImportar(true)}>{voz('Traer clientas', 'Traer clientes')}</Boton> : null}
+              <Boton tipo={cliente ? 'secundario' : 'primario'} onClick={() => setNueva(true)}>{isMobile ? 'Nueva' : voz('Nueva clienta', 'Nuevo cliente')}</Boton>
               {isMobile ? (
                 <Menu etiqueta="Más opciones">
                   {(cerrar) => (
                     <>
-                      <button type="button" role="menuitem" onClick={() => { cerrar(); setImportar(true); }}>Traer clientas</button>
+                      <button type="button" role="menuitem" onClick={() => { cerrar(); setImportar(true); }}>{voz('Traer clientas', 'Traer clientes')}</button>
                       <button type="button" role="menuitem" onClick={() => { cerrar(); setManual(true); }}>Ayuda</button>
                     </>
                   )}
@@ -223,10 +224,10 @@ function Pantalla() {
       <DemoSpotlight targetRef={objetivoDemo} active={!!foco} label={foco ? ETIQUETA_DEMO[foco] ?? '' : ''} padding={12} radius={14} />
 
       {nueva && negocioId ? (
-        <ClienteHoja cliente={null} negocioId={negocioId} cartera={clientes} migrada={migrada} onCerrar={() => setNueva(false)} onAbrir={(id) => { setNueva(false); elegir(id); }} onGuardada={(id) => { setNueva(false); elegir(id); avisar({ texto: 'Clienta creada' }); }} />
+        <ClienteHoja cliente={null} negocioId={negocioId} cartera={clientes} migrada={migrada} onCerrar={() => setNueva(false)} onAbrir={(id) => { setNueva(false); elegir(id); }} onGuardada={(id) => { setNueva(false); elegir(id); avisar({ texto: voz('Clienta creada', 'Cliente creado') }); }} />
       ) : null}
       {importar && negocioId ? (
-        <ImportarHoja negocioId={negocioId} cartera={clientes} onCerrar={() => setImportar(false)} onHecho={(n) => { setImportar(false); void qc.invalidateQueries({ queryKey: ['clientes', negocioId] }); if (n) avisar({ texto: `${n} clientas importadas` }); }} />
+        <ImportarHoja negocioId={negocioId} cartera={clientes} onCerrar={() => setImportar(false)} onHecho={(n) => { setImportar(false); void qc.invalidateQueries({ queryKey: ['clientes', negocioId] }); if (n) avisar({ texto: voz(`${n} clientas importadas`, `${n} clientes importados`) }); }} />
       ) : null}
       {escribir && negocioId ? <EscribirHoja propuesta={escribir} salon={perfil?.nombre_negocio ?? null} negocioId={negocioId} onCerrar={() => setEscribir(null)} /> : null}
       {manual ? <ManualPanel content={manualClientes} isMobile={isMobile} onClose={() => setManual(false)} /> : null}

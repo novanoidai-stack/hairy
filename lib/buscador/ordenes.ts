@@ -9,6 +9,7 @@
 import { normalizar, palabras } from './texto.ts';
 import { dia0, diaEnPalabras, GRUPOS_HORA, HORA, hhmm, hora24, leerDuracion, leerFecha, leerHora, type HoraDicha } from './fechaHora.ts';
 import type { CitaBusqueda, ClienteBusqueda, ProfesionalBusqueda } from './indice.ts';
+import { voz } from '../negocio/voz.ts';
 
 // "Optimiza mi agenda" se resuelve con el organizador de la agenda, que da varias estrategias y es
 // determinista, en vez de con una propuesta unica de texto.
@@ -171,20 +172,20 @@ export function resolverMover(o: Extract<Orden, { tipo: 'mover' }>, c: ContextoO
   }
   if (citas.length === 0) {
     const nombre = clientas[0].nombre ?? o.quien;
-    return { estado: 'mensaje', texto: clientas.length === 1 ? `${nombre} no tiene citas pendientes.` : `Ninguna clienta con ese nombre tiene citas pendientes.`, clienteId: clientas.length === 1 ? clientas[0].id : undefined };
+    return { estado: 'mensaje', texto: clientas.length === 1 ? `${nombre} no tiene citas pendientes.` : voz(`Ninguna clienta con ese nombre tiene citas pendientes.`, `Ningún cliente con ese nombre tiene citas pendientes.`), clienteId: clientas.length === 1 ? clientas[0].id : undefined };
   }
   // Varias personas distintas, o dos citas el mismo dia: decide quien lo pide. Una sola persona con
   // citas en dias distintos: la mas cercana, que es de la que se esta hablando.
   const personas = new Set(citas.map((x) => x.cliente_id));
   const primeraDia = dia0(new Date(citas[0].inicio)).getTime();
   const mismoDia = citas.filter((x) => dia0(new Date(x.inicio)).getTime() === primeraDia);
-  if (personas.size > 1) return { estado: 'elegir-cita', titulo: '¿Cuál de ellas?', citas: citas.slice(0, 6) };
+  if (personas.size > 1) return { estado: 'elegir-cita', titulo: voz('¿Cuál de ellas?', '¿Cuál de ellos?'), citas: citas.slice(0, 6) };
   if (mismoDia.length > 1) return { estado: 'elegir-cita', titulo: '¿Cuál de sus citas?', citas: mismoDia.slice(0, 6) };
   return proponerMovimiento(o, citas[0], c);
 }
 
 export function proponerMovimiento(o: Extract<Orden, { tipo: 'mover' }>, cita: CitaBusqueda, c: ContextoOrden): Resolucion {
-  const nombre = (cita.cliente_id ? c.clientes.find((x) => x.id === cita.cliente_id)?.nombre : null) ?? 'la clienta';
+  const nombre = (cita.cliente_id ? c.clientes.find((x) => x.id === cita.cliente_id)?.nombre : null) ?? voz('la clienta', 'el cliente');
   // Una cadena son varias filas que se mueven juntas: eso lo hace la agenda, no una orden suelta.
   if (cita.grupo_id) return { estado: 'mensaje', texto: `${nombre} viene con varias citas seguidas. Ábrela para moverlas juntas.`, citaId: cita.id };
   if (c.alcance === 'self' && cita.profesional_id !== c.miProfesionalId) {

@@ -23,6 +23,7 @@ import { AvatarProfesional } from '../ui/AvatarProfesional.web';
 import { Trazo } from '../ui/Trazo.web';
 import { TarjetaCita, type AccionesTarjeta } from './TarjetaCita.web';
 import { useArrastreCita, type DestinoArrastre } from './useArrastreCita';
+import { voz } from '@/lib/negocio/voz';
 
 const PAD_TOP = 10;
 
@@ -257,7 +258,7 @@ export const Columna = memo(function Columna({
             bloque={b}
             forma={formaDeCita(c, ahoraMs, modoForma)}
             llegada={estadoLlegada(c, ahoraMs, cfgLlegada, { clientaDentro: clientaDentroPorCadena(c, citasDia) })}
-            nombre={nombrePila ? (cli?.nombre || 'Clienta').split(' ')[0] : cli?.nombre || (c.cliente_id ? 'Clienta' : 'Sin clienta')}
+            nombre={nombrePila ? (cli?.nombre || voz('Clienta', 'Cliente')).split(' ')[0] : cli?.nombre || (c.cliente_id ? voz('Clienta', 'Cliente') : voz('Sin clienta', 'Sin cliente'))}
             servicio={srv?.nombre || ''}
             alergias={!!cli?.alergias}
             grupoTexto={grupo ? (boda ? 'Boda' : 'Grupo') : null}
@@ -554,7 +555,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
                   <span>{prof.id === COLUMNA_SIN_ASIGNAR ? prof.nombre : nombreCorto(prof, columnas)}</span>
                 </button>
                 {alerta ? (
-                  <span className="ag-alerta-reposo" title={`${alerta.clientas} clientas en reposo a la vez a las ${horaDe(alerta.inicioMs)}`}>
+                  <span className="ag-alerta-reposo" title={voz(`${alerta.clientas} clientas en reposo a la vez a las ${horaDe(alerta.inicioMs)}`, `${alerta.clientas} clientes en reposo a la vez a las ${horaDe(alerta.inicioMs)}`)}>
                     {alerta.clientas} en reposo
                   </span>
                 ) : null}

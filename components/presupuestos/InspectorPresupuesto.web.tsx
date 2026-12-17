@@ -16,6 +16,7 @@ import {
   fechaValidez, fraseSituacion, telefonoWhatsapp, textoWhatsapp, type Situacion,
 } from '@/lib/presupuestosEstado';
 import { Aviso, Boton, Cargando, Dialogo, Enlace, Fila, Hoja, Lista, Marca, Pliegue } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 export interface SalonPdf { nombre: string; color: string; direccion: string | null; telefono: string | null; }
 export interface CitaEnlazada { id: string; inicio: string; estado: string; cobrada: boolean | null; }
@@ -121,7 +122,7 @@ export function InspectorPresupuesto({ p, situacion, ahora, salon, gestor, cita,
 
   const renovar = () => cambiar('renovar', {
     valido_hasta: fechaValidez(30, Date.now()), ...(p.estado === 'caducado' ? { estado: 'enviado' as const } : {}),
-  }, 'Vale 30 días más. Reenvíalo si quieres avisarla.');
+  }, voz('Vale 30 días más. Reenvíalo si quieres avisarla.', 'Vale 30 días más. Reenvíalo si quieres avisarlo.'));
 
   const eliminar = () => hacer('borrar', async () => {
     await eliminarPresupuesto(p.id);
@@ -180,12 +181,12 @@ export function InspectorPresupuesto({ p, situacion, ahora, salon, gestor, cita,
 
       {mensajes.length > 0 ? (
         <>
-          <p className="p-etiqueta">Lo que ha dicho la clienta</p>
+          <p className="p-etiqueta">{voz('Lo que ha dicho la clienta', 'Lo que ha dicho el cliente')}</p>
           {mensajes.slice(-3).map((m) => (
             <div className="p-mensaje" key={m.id}>
               {m.tipo === 'rechazo' ? <Marca tono="error">Rechazo</Marca> : m.tipo === 'cambio' ? <Marca tono="aviso">Pide un cambio</Marca> : null}
               <div>{m.cuerpo}</div>
-              <small>{m.autor === 'cliente' ? 'Clienta' : 'Salón'} · {dia(m.created_at)}</small>
+              <small>{m.autor === 'cliente' ? voz('Clienta', 'Cliente') : 'Salón'} · {dia(m.created_at)}</small>
             </div>
           ))}
           <div style={{ marginTop: 8 }}><Enlace onClick={() => router.push('/(tabs)/bandeja' as never)}>Contestar en la bandeja</Enlace></div>
@@ -209,7 +210,7 @@ export function InspectorPresupuesto({ p, situacion, ahora, salon, gestor, cita,
 
       {borrar ? (
         <Dialogo
-          titulo={`¿Eliminar P-${p.numero}?`} texto="La clienta dejará de poder abrir su enlace. No se puede deshacer." peligro
+          titulo={`¿Eliminar P-${p.numero}?`} texto={voz('La clienta dejará de poder abrir su enlace. No se puede deshacer.', 'El cliente dejará de poder abrir su enlace. No se puede deshacer.')} peligro
           confirmar="Eliminar" ocupado={ocupado === 'borrar'} onConfirmar={eliminar} onCancelar={() => setBorrar(false)}
         />
       ) : null}

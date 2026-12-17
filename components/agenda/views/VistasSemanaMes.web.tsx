@@ -9,6 +9,7 @@ import { columnasDelDia } from "@/lib/agenda/columnas";
 import { contextoDelDia, type EntradaContexto } from "@/lib/agenda/contextoDia";
 import { ocupacionDelDia, textoFaltan, textoLibre, type OcupacionDia } from "@/lib/agenda/ocupacion";
 import type { PrimerDia } from "@/lib/agenda/ajustes";
+import { voz } from '@/lib/negocio/voz';
 
 export function MonthView({
   entrada,
@@ -63,7 +64,7 @@ export function MonthView({
       const fn = new Date(cl.fecha_nacimiento);
       if (isNaN(fn.getTime()) || fn.getMonth() !== mes) continue;
       const l = m.get(fn.getDate()) ?? [];
-      l.push(cl.nombre || "Clienta");
+      l.push(cl.nombre || voz("Clienta", "Cliente"));
       m.set(fn.getDate(), l);
     }
     return m;

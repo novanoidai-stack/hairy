@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Section, SSelect, Btn, Badge, IconBtn } from '@/components/ui/SettingsAtoms';
 import { useResponsive } from '@/lib/hooks/useResponsive';
+import { voz } from '@/lib/negocio/voz';
 
 // Ajustes -> Servicios -> "Lo que se suele añadir".
 //
@@ -130,7 +131,7 @@ export function SugerenciasServicios({
   return (
     <Section
       title="Lo que se suele añadir"
-      desc="Cuando una clienta elige un servicio en tu página de reservas, le proponemos estos antes de que elija la hora. Así reservas el tiempo real de la visita en vez de quedarte corta."
+      desc={voz('Cuando una clienta elige un servicio en tu página de reservas, le proponemos estos antes de que elija la hora. Así reservas el tiempo real de la visita en vez de quedarte corta.', 'Cuando un cliente elige un servicio en tu página de reservas, le proponemos estos antes de que elija la hora. Así reservas el tiempo real de la visita en vez de quedarte corto.')}
     >
       {error ? (
         <div style={{ marginBottom: 10, fontSize: 12.5, color: 'var(--m-acento-hondo)' }}>{error}</div>

@@ -8,6 +8,7 @@ import { format, parseISO } from 'date-fns';
 import { supabase } from '@/lib/supabase';
 import { reportarError } from '@/lib/reportarError';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { voz } from './negocio/voz';
 
 export type TipoMensaje = 'confirmacion' | 'recordatorio' | 'resena' | 'senal' | 'campana' | 'lista_espera';
 export type EstadoMensaje = 'enviado' | 'entregado' | 'leido' | 'fallido';
@@ -76,8 +77,8 @@ const ERRORES_WHATSAPP: Record<number, string> = {
   131026: 'el número no tiene WhatsApp o no existe',
   131042: 'problema de facturación de la cuenta de WhatsApp',
   131047: 'pasaron más de 24 h desde su último mensaje',
-  131049: 'WhatsApp lo frenó para no saturar a la clienta',
-  131050: 'la clienta ha bloqueado los mensajes de empresas',
+  131049: voz('WhatsApp lo frenó para no saturar a la clienta', 'WhatsApp lo frenó para no saturar al cliente'),
+  131050: voz('la clienta ha bloqueado los mensajes de empresas', 'el cliente ha bloqueado los mensajes de empresas'),
   130429: 'se alcanzó el límite de envíos',
   132001: 'la plantilla del mensaje no estaba disponible',
 };

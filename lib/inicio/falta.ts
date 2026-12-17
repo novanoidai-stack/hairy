@@ -1,6 +1,8 @@
 // La lista corta de despues: lo que aun no esta hecho, sacado de los datos reales y no
 // de lo que alguien marco. Un paso hecho desaparece solo y se reabre si se deshace.
 
+import { voz } from '../negocio/voz';
+
 export interface HechosSalon {
   servicios: number;
   personas: number;
@@ -49,7 +51,7 @@ export function calcularFalta(h: HechosSalon): ItemFalta[] {
   const puedeReservar = h.servicios > 0 && h.personas > 0 && h.horarioSalon;
   add(puedeReservar && h.citas === 0, 'cita', 'Apunta tu primera cita', { tipo: 'nueva_cita' });
   add(puedeReservar && h.enlaceActivo && !h.enlaceCompartido && h.citas === 0, 'enlace', 'Comparte tu enlace de reservas', { tipo: 'compartir' });
-  add(h.clientas === 0, 'clientas', 'Trae a tus clientas', { tipo: 'paso', paso: 'clientas' });
+  add(h.clientas === 0, 'clientas', voz('Trae a tus clientas', 'Trae a tus clientes'), { tipo: 'paso', paso: 'clientas' });
   add(!h.direccion || !h.telefono, 'direccion', 'Completa la dirección y el teléfono', { tipo: 'paso', paso: 'salon' });
   add(h.personas > 1 && h.conAcceso === 0 && !h.modoCompartido, 'accesos', 'Da acceso a tu equipo', { tipo: 'ruta', pathname: '/(tabs)/equipo' });
   add(!h.fiscal, 'fiscal', 'Rellena tus datos de facturación', { tipo: 'ruta', pathname: '/(tabs)/configuracion', params: { tab: 'pagos' } });

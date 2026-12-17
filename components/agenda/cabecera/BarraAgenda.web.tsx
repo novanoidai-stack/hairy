@@ -12,6 +12,7 @@ import { celdasDeMes, claveDia, diasDeSemana, letrasDeSemana, mismoDia } from '@
 import { ESTADOS_FILTRO, hayFiltros, type FiltrosAgenda } from '@/lib/agenda/filtros';
 import { textoAusentes, type ResumenOrganizar } from '@/lib/agenda/resumen';
 import type { PrimerDia } from '@/lib/agenda/ajustes';
+import { voz } from '@/lib/negocio/voz';
 
 export type DensidadAgenda = 'compacta' | 'normal' | 'amplia';
 type Vista = 'day' | 'week' | 'month';
@@ -178,7 +179,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
                   cerrar();
                 }}
               >
-                {p.clienteMap.get(c.cliente_id)?.nombre ?? 'Clienta'}
+                {p.clienteMap.get(c.cliente_id)?.nombre ?? voz('Clienta', 'Cliente')}
                 <small>{d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</small>
               </button>
             );
@@ -386,7 +387,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
 
         {!p.esMovil && !p.compacta ? (
           <>
-            <button type="button" className="ag-boton" aria-expanded={p.colaAbierta} data-aviso={p.colaCuenta > 0 ? 'si' : 'no'} onClick={p.onCola} title="Reservas por confirmar, clientas sin llegar, turnos y lista de espera">
+            <button type="button" className="ag-boton" aria-expanded={p.colaAbierta} data-aviso={p.colaCuenta > 0 ? 'si' : 'no'} onClick={p.onCola} title={voz('Reservas por confirmar, clientas sin llegar, turnos y lista de espera', 'Reservas por confirmar, clientes sin llegar, turnos y lista de espera')}>
               Cola {p.colaCuenta > 0 ? <small>{p.colaCuenta}</small> : null}
             </button>
             <button type="button" className="ag-boton" data-aviso={p.problemas.urgente ? 'si' : 'no'} onClick={p.onOrganizar} title={p.problemas.largo || 'Revisar el día y arreglar lo que no encaja'}>

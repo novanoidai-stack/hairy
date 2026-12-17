@@ -21,6 +21,11 @@ export const DEFECTOS = {
   email: '',
   timezone: 'Europe/Madrid',
   tamanoTexto: 'pequeno' as string,
+  // El perfil del negocio. Quien lo interpreta es lib/negocio/perfil.ts: 'auto' y {} quieren decir
+  // «lo que toque por el tipo». El servidor no lee ninguna de las tres.
+  tipoSalon: 'peluqueria' as string,
+  tratamiento: 'auto' as string,
+  modulos: {} as Record<string, boolean>,
   // Reservas online. `reglas_reserva` trata 60 como 30: el portal solo sabe de 15 y 30.
   slotInterval: 15,
   antelacionGlobal: 0,

@@ -31,6 +31,8 @@ import { SeccionMensajes } from './SeccionMensajes.web';
 import { SeccionNotas } from './SeccionNotas.web';
 import { exportarDatosCliente, SeccionPrivacidad } from './SeccionPrivacidad.web';
 import { SeccionVisitas } from './SeccionVisitas.web';
+import { voz } from '@/lib/negocio/voz';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 function cuandoCita(iso: string) {
   const d = new Date(iso);
@@ -153,6 +155,9 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
   // Quien solo tiene formulas apuntadas en sus citas antiguas tambien las ve en el vistazo.
   const formulaAntigua = useMemo(() => (ultimaFormula ? null : formulasAntiguas(citas.data ?? [])[0] ?? null), [ultimaFormula, citas.data]);
   const colorCargando = fichas.isLoading || citas.isLoading;
+  // Sin color en el negocio la ficha no lo ofrece; quien ya tiene una formula apuntada la conserva a la vista.
+  const moduloColor = useModulo('color');
+  const conColor = moduloColor || Boolean(ultimaFormula || formulaAntigua);
   const prueba = estadoPrueba(pruebas.data ?? []);
   const alergias = (completo.data?.alergias ?? c.alergias ?? '').trim();
   const bloqueado = completo.data?.bloqueado ?? c.bloqueado;
@@ -217,7 +222,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
 
   return (
     <div className="mc-contenido" ref={raiz}>
-      {onVolver ? <button type="button" className="mc-volver" onClick={onVolver}><Icono nombre="atras" /> Clientas</button> : null}
+      {onVolver ? <button type="button" className="mc-volver" onClick={onVolver}><Icono nombre="atras" /> {voz('Clientas', 'Clientes')}</button> : null}
 
       <div id="ficha-cabecera">
         <div className="mc-ficha-cabeza">
@@ -277,6 +282,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
                 ? <small>{[nombreServicio(c.proxima_servicio_id), nombreProf(c.proxima_profesional_id) ? `con ${nombreProf(c.proxima_profesional_id)}` : ''].filter(Boolean).join(' ')}</small>
                 : f && ritmo && c.momento !== 'al_dia' ? <small>Sin cita</small> : null}
             </Fila>
+            {conColor ? (
             <Fila etiqueta="Color" onClick={ultimaFormula || formulaAntigua ? () => raiz.current?.querySelector('#ficha-color')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : undefined}>
               {ultimaFormula
                 ? formulaEnUnaLinea(ultimaFormula) || TIPOS_COLOR[ultimaFormula.tipo_servicio]
@@ -286,6 +292,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
               {ultimaFormula ? <small>{TIPOS_COLOR[ultimaFormula.tipo_servicio]} · {haceTexto(diasEntre(ultimaFormula.created_at, new Date())).toLowerCase()}</small> : null}
               {formulaAntigua ? <small>{haceTexto(diasEntre(formulaAntigua.fecha, new Date()))}</small> : null}
             </Fila>
+            ) : null}
             <Fila etiqueta="Gasta">
               {c.ticket_medio_cents ? `${euros(c.ticket_medio_cents)} por visita` : <span className="mc-apagado">Sin cobros todavía</span>}
               {c.gasto_cents > 0 ? <small>{euros(c.gasto_cents)} en total</small> : null}
@@ -305,7 +312,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
             ? <p className="mc-segundo" style={{ marginTop: 12, fontSize: 13 }}>No ha dado su consentimiento para usar sus datos en el asistente.</p>
             : <Preguntar id={c.id} nombre={c.nombre} />}
 
-          <SeccionColor negocioId={negocioId} clienteId={c.id} alergias={alergias} consienteIa={completo.data?.consiente_ia !== false} nombreProf={nombreProf} servicios={servicios} profesionales={profesionales} />
+          {conColor ? <SeccionColor negocioId={negocioId} clienteId={c.id} alergias={alergias} consienteIa={completo.data?.consiente_ia !== false} nombreProf={nombreProf} servicios={servicios} profesionales={profesionales} /> : null}
           <SeccionVisitas negocioId={negocioId} clienteId={c.id} servicios={servicios} profesionales={profesionales} />
           <div className="mc-orden-3"><SeccionMensajes negocioId={negocioId} clienteId={c.id} telefono={c.telefono} puedeVerEnvios={puedeVerEnvios} contactos={contactos} /></div>
         </div>

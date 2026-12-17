@@ -13,6 +13,7 @@ import {
 } from '@/components/numeros/kit.web';
 import { SelectorCatalogo, type ItemCatalogo, type TipoCatalogo } from './SelectorCatalogo';
 import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
+import { voz } from '@/lib/negocio/voz';
 
 export type CobroMetodo = 'efectivo' | 'datafono' | 'bizum' | 'mixto';
 
@@ -892,7 +893,7 @@ export function CobroSheet(props: CobroSheetProps) {
               </Selector>
             </Campo>
             <div className="n-campo">
-              <span className="n-campo-etiqueta">Clienta</span>
+              <span className="n-campo-etiqueta">{voz('Clienta', 'Cliente')}</span>
               <BuscaClienta valor={clienta} onCambio={setClienta} placeholder="Opcional" />
             </div>
           </div>

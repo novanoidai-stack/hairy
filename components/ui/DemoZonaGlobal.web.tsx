@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DemoSpotlight } from './DemoSpotlight';
 import { traerAlFoco } from '@/lib/demoScroll';
+import { voz } from '@/lib/negocio/voz';
 
 // Enfoque guiado GENERICO para la demo (web).
 //
@@ -47,7 +48,7 @@ const ETIQUETAS: Record<string, string> = {
   'informes-evolucion': 'Evolución mes a mes',
   'informes-ocupacion': 'Reparto de las citas',
   'portal-cabecera': 'Tu página de reservas',
-  'portal-servicios': 'Tu catálogo, tal y como lo ve la clienta',
+  'portal-servicios': voz('Tu catálogo, tal y como lo ve la clienta', 'Tu catálogo, tal y como lo ve el cliente'),
   'portal-extras': 'Lo que se suele olvidar',
   'portal-profesional': 'Elegir con quién',
   'portal-hora': 'Solo huecos reales',

@@ -18,6 +18,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { metaEstadoCita } from '@/lib/citasEstadoUi';
 import { formatEUR } from '@/lib/dinero';
 import { Aviso, Boton, Buscador, Cargando, Fila, Lista, Segmento, Vacio } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface Props {
   desde: Date;
@@ -182,7 +183,7 @@ export function AuditoriaSection({ desde, hasta, clientesMap, profesionalesMap }
           onCambio={setFiltroModulo}
           opciones={[{ valor: 'todos', etiqueta: 'Todo' }, { valor: 'citas', etiqueta: 'Citas' }, { valor: 'caja', etiqueta: 'Caja y gastos' }]}
         />
-        <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Persona, clienta o motivo" />
+        <Buscador valor={busqueda} onCambio={setBusqueda} placeholder={voz('Persona, clienta o motivo', 'Persona, cliente o motivo')} />
       </div>
       {loading ? <Cargando /> : error ? <Aviso tono="error" titulo={error} /> : filtrados.length === 0 ? (
         <Vacio>{asientos.length === 0 ? 'Aún no hay movimientos en este periodo.' : 'Ningún movimiento coincide con el filtro.'}</Vacio>

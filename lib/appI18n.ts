@@ -10,6 +10,7 @@
 // hook useAppLang lo expone. Selector visible en Configuracion > Cuenta.
 
 import { IS_DEMO_MODE } from '@/lib/supabase';
+import { voz } from './negocio/voz';
 
 export type AppLang = 'es' | 'en';
 export const APP_LANGS: { code: AppLang; label: string }[] = [
@@ -56,7 +57,7 @@ const es: Dict = {
   hdr_bienvenido: 'Bienvenido/a',
   // Idioma
   idioma_titulo: 'Idioma de la aplicación',
-  idioma_desc: 'Interfaz del software. Los mensajes automáticos a clientas usan el idioma del portal del salón.',
+  idioma_desc: voz('Interfaz del software. Los mensajes automáticos a clientas usan el idioma del portal del salón.', 'Interfaz del software. Los mensajes automáticos a clientes usan el idioma del portal del salón.'),
   // Inventario
   inv_todos: 'Todos',
   inv_titulo: 'Inventario & Stock',

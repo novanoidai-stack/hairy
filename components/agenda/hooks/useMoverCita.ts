@@ -25,6 +25,7 @@ import { decidirEstirado, type DecisionEstirar, type PayloadEstirar } from '@/li
 import { horaDe, mismoDia } from '@/lib/agenda/tiempo';
 import type { ContextoDia } from '@/lib/agenda/contextoDia';
 import type { Solapamiento } from '@/lib/agenda/ajustes';
+import { voz } from '@/lib/negocio/voz';
 
 export type DialogoMover =
   | { tipo: 'alternativa'; cita: any; horaTxt: string; payload: PayloadMover; col: Colocacion; overflowMin: number | null }
@@ -50,7 +51,7 @@ interface Opciones {
 }
 
 const nombreDe = (id: string | null | undefined, mapa: Map<string, any>) =>
-  (id && mapa.get(id)?.nombre) || 'esa clienta';
+  (id && mapa.get(id)?.nombre) || voz('esa clienta', 'ese cliente');
 
 const diaDe = (instante: number | string) => {
   const d = new Date(instante);

@@ -6,6 +6,7 @@ import type { ClienteCartera } from '@/lib/clientes/cartera';
 import { leerFilas, separarNuevas, type ClientaImportada } from '@/lib/clientes/importar';
 import { telefonoLegible } from '@/lib/clientes/telefono';
 import { Banda, Boton, Hoja } from '../kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 const TANDA = 50;
 
@@ -33,7 +34,7 @@ export function ImportarHoja({ negocioId, cartera, onCerrar, onHecho }: {
       const libro = XLSX.read(datos, { type: 'array' });
       const filas = XLSX.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]], { header: 1 }) as (string | number)[][];
       const lectura = leerFilas(filas);
-      if (lectura.clientas.length === 0) { setError('No se ha encontrado ninguna clienta en ese fichero.'); setFichero(null); return; }
+      if (lectura.clientas.length === 0) { setError(voz('No se ha encontrado ninguna clienta en ese fichero.', 'No se ha encontrado ningún cliente en ese fichero.')); setFichero(null); return; }
       const r = separarNuevas(lectura.clientas, cartera);
       setNuevas(r.nuevas);
       setYaEstan(r.yaEstan.length);
@@ -76,7 +77,7 @@ export function ImportarHoja({ negocioId, cartera, onCerrar, onHecho }: {
 
   return (
     <Hoja
-      titulo="Traer tus clientas"
+      titulo={voz('Traer tus clientas', 'Traer tus clientes')}
       subtitulo="Desde Booksy, un Excel o un CSV"
       onCerrar={onCerrar}
       bloqueada={trabajando}

@@ -17,6 +17,7 @@ import { fechaValidez, fechaLocal } from '@/lib/presupuestosEstado';
 import {
   Area, Aviso, Boton, Buscador, Campo, Entrada, Enlace, Fila, Hoja, Lista, Paso, Pliegue, Segmento, Selector,
 } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 export interface Prof { id: string; nombre: string; }
 export interface Serv { id: string; nombre: string; precio: number; duracion_activa_min: number | null; }
@@ -190,7 +191,7 @@ export function EditorPresupuesto({ negocioId, profesionales, servicios, concept
       {aviso ? (
         <div style={{ marginBottom: 12 }}>
           <Aviso
-            tono="aviso" titulo="La clienta aceptó otro importe"
+            tono="aviso" titulo={voz('La clienta aceptó otro importe', 'El cliente aceptó otro importe')}
             texto="Si lo guardas, vuelve a por enviar y tendrá que aceptarlo de nuevo."
             acciones={<Boton compacto onClick={() => guardar(true)}>Guardar igual</Boton>}
           />
@@ -221,7 +222,7 @@ export function EditorPresupuesto({ negocioId, profesionales, servicios, concept
       ) : null}
 
       <p className="p-etiqueta">Quién</p>
-      <Buscador valor={clienteQuery} onCambio={setClienteQuery} placeholder="Buscar clienta por nombre o teléfono" />
+      <Buscador valor={clienteQuery} onCambio={setClienteQuery} placeholder={voz('Buscar clienta por nombre o teléfono', 'Buscar cliente por nombre o teléfono')} />
       {clientes.length > 0 ? (
         <div className="p-resultados">
           <Lista>

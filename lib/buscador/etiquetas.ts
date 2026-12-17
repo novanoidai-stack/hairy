@@ -3,6 +3,8 @@
 // Regla de la casa: el boton dice lo que pasa al pulsarlo. "Confirmar" a secas no vale cuando va a
 // tocar tres citas: tiene que leerse sin mirar el resto de la pantalla.
 
+import { voz } from '../negocio/voz';
+
 type AccionSuelta = {
   tipo: string;
   resumen?: string;
@@ -28,7 +30,7 @@ export function etiquetaConfirmar(accion: unknown): string {
   const n = a.citas?.length ?? 0;
   switch (a.tipo) {
     case 'confirmar_citas': return `Confirmar ${plural(n, 'cita', 'citas')}`;
-    case 'reenviar_confirmacion': return `Reenviar el aviso a ${plural(n, 'clienta', 'clientas')}`;
+    case 'reenviar_confirmacion': return `Reenviar el aviso a ${plural(n, voz('clienta', 'cliente'), voz('clientas', 'clientes'))}`;
     case 'crear_presupuesto': {
       const total = a.total_cents != null ? ` de ${(a.total_cents / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })} €` : '';
       return `Crear presupuesto${total}`;

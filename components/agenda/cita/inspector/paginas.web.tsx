@@ -28,6 +28,7 @@ import {
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { Aviso, Boton, IconoCheck, Interruptor } from '../controles.web';
 import type { CitaViva, PropsInspector } from './useCitaViva';
+import { voz } from '@/lib/negocio/voz';
 
 const dosCifras = (n: number) => String(n).padStart(2, '0');
 const VENTANA_SALON = {
@@ -194,7 +195,7 @@ export function PaginaCancelar({
           <div className="ci-segmento" role="tablist">
             {(['clienta', 'negocio'] as const).map((op) => (
               <button key={op} type="button" role="tab" aria-selected={quien === op} onClick={() => setQuien(op)}>
-                {op === 'clienta' ? 'La clienta' : 'El salón'}
+                {op === 'clienta' ? voz('La clienta', 'El cliente') : 'El salón'}
               </button>
             ))}
           </div>
@@ -251,18 +252,18 @@ export function PaginaHueco({ v, props, hueco, onHecho }: { v: CitaViva; props: 
           negocio_id: v.negocioId,
           lista_espera_id: c.lista_espera_id,
           cita_origen_id: hueco.propuesta?.citaOrigen?.id ?? v.cita.id,
-          cliente_nombre: c.nombre || 'Clienta',
+          cliente_nombre: c.nombre || voz('Clienta', 'Cliente'),
           servicio_nombre: nombreServicio,
           profesional_nombre: nombreProf,
           inicio: hueco.propuesta?.citaOrigen?.inicio ?? v.cita.inicio,
           fidelidad_citas: c.fidelidad_citas ?? 0,
-          resumen: `Avisar a ${c.nombre || 'clienta'} por el hueco liberado`,
+          resumen: `Avisar a ${c.nombre || voz('clienta', 'cliente')} por el hueco liberado`,
         },
         perfil.id,
       );
       onHecho();
     } catch (e) {
-      setError(mensajeDeError(e, 'No se pudo avisar a la clienta.'));
+      setError(mensajeDeError(e, voz('No se pudo avisar a la clienta.', 'No se pudo avisar al cliente.')));
       setOcupado(null);
     }
   };
@@ -273,8 +274,8 @@ export function PaginaHueco({ v, props, hueco, onHecho }: { v: CitaViva; props: 
       <p className="ci-pagina-texto">Hueco libre el {cuando}: {nombreServicio} con {nombreProf}.</p>
       {c ? (
         <>
-          <p className="ci-sub">{c.nombre || 'Clienta'}</p>
-          <p className="ci-meta">{c.fidelidad_citas ? `${c.fidelidad_citas} citas anteriores` : 'Nueva clienta'}</p>
+          <p className="ci-sub">{c.nombre || voz('Clienta', 'Cliente')}</p>
+          <p className="ci-meta">{c.fidelidad_citas ? `${c.fidelidad_citas} citas anteriores` : voz('Nueva clienta', 'Nuevo cliente')}</p>
           {c.nota && <p className="ci-nota">{c.nota}</p>}
           <p className="ci-pagina-texto">Se crea una cita tentativa y se le avisa por WhatsApp.</p>
           <div className="ci-puerta-botones">
@@ -396,7 +397,7 @@ export function PaginaRetraso({ v, props, onHecho }: Omit<Base, 'onVolver'>) {
           </div>
           {props.avisarRetrasoActivo && (estrategia?.avisos.length ?? 0) > 0 && (
             <Interruptor
-              etiqueta={estrategia?.avisos.length === 1 ? 'Avisar por WhatsApp a la clienta' : `Avisar por WhatsApp a ${estrategia?.avisos.length} clientas`}
+              etiqueta={estrategia?.avisos.length === 1 ? voz('Avisar por WhatsApp a la clienta', 'Avisar por WhatsApp al cliente') : voz(`Avisar por WhatsApp a ${estrategia?.avisos.length} clientas`, `Avisar por WhatsApp a ${estrategia?.avisos.length} clientes`)}
               activo={avisar}
               onChange={setAvisar}
             />
@@ -543,7 +544,7 @@ export function PaginaCobro({ v, onCobrada, onVolver }: { v: CitaViva; onCobrada
         lineasIniciales={lineas}
         pendienteCents={resumen.pendienteCents}
         senalCents={resumen.senalCents}
-        subtitulo={juntas ? `${cliente?.nombre ?? 'Clienta'} · ${ids.length} servicios` : `${cliente?.nombre ?? 'Sin clienta'} · ${servicio?.nombre ?? 'Servicio'}`}
+        subtitulo={juntas ? `${cliente?.nombre ?? voz('Clienta', 'Cliente')} · ${ids.length} servicios` : `${cliente?.nombre ?? voz('Sin clienta', 'Sin cliente')} · ${servicio?.nombre ?? 'Servicio'}`}
         onClose={onVolver}
         onSuccess={() => onCobrada(ids)}
       />

@@ -5,6 +5,7 @@ import { Ajuste, FilaIr } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { ajusteDe } from '@/lib/ajustes/registro';
 import { efectoSenal } from '@/lib/ajustes/efectos';
+import { voz } from '@/lib/negocio/voz';
 
 // Lo que solo tiene sentido con la senal segun la clienta encendida. Si el buscador apunta aqui, se
 // ensena igual, apagado: llegar a una pantalla sin el ajuste buscado seria peor.
@@ -25,7 +26,7 @@ export function SeccionSenal() {
     if (activo) {
       const ok = await confirmar({
         titulo: 'Cobrar la retención sola',
-        texto: 'Al marcar una cita como «no vino», se cobrará de la tarjeta de esa clienta sin más pasos. Si te equivocas de cita, tendrás que devolverlo.',
+        texto: voz('Al marcar una cita como «no vino», se cobrará de la tarjeta de esa clienta sin más pasos. Si te equivocas de cita, tendrás que devolverlo.', 'Al marcar una cita como «no vino», se cobrará de la tarjeta de ese cliente sin más pasos. Si te equivocas de cita, tendrás que devolverlo.'),
         accion: 'Cobrar sola',
         peligro: true,
       });

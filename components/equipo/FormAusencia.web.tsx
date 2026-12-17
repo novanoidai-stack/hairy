@@ -12,6 +12,7 @@ import { aFecha, DIAS_LUNES_PRIMERO, deFecha, INICIALES_DIA, inicioDeMes, mayusc
 import { traerTodo } from '@/lib/equipo/numeros';
 import { horaDeIso, Mes } from './AusenciasPersona.web';
 import type { Persona } from './datosEquipo';
+import { voz } from '@/lib/negocio/voz';
 
 type Modo = 'tramo' | 'dias' | 'repetir';
 type Conflicto = { id: string; profesional_id: string; inicio: string; fin: string; cliente?: { nombre?: string } | null; servicio?: { nombre?: string } | null };
@@ -142,7 +143,7 @@ export function NuevaAusencia({ persona, personas, negocioId, multiple, fechaIni
     return (
       <>
         <p className="n-parrafo" style={{ marginBottom: 12 }}>
-          {conflictos.length === 1 ? 'Hay una cita' : `Hay ${conflictos.length} citas`} en esas horas. Marca las que quieras cancelar; las demás se quedan y tendrás que moverlas. A la clienta no se le avisa desde aquí.
+          {conflictos.length === 1 ? 'Hay una cita' : `Hay ${conflictos.length} citas`} {voz('en esas horas. Marca las que quieras cancelar; las demás se quedan y tendrás que moverlas. A la clienta no se le avisa desde aquí.', 'en esas horas. Marca las que quieras cancelar; las demás se quedan y tendrás que moverlas. Al cliente no se le avisa desde aquí.')}
         </p>
         <Lista>
           {conflictos.map((c) => {
@@ -150,9 +151,9 @@ export function NuevaAusencia({ persona, personas, negocioId, multiple, fechaIni
             const ini = new Date(c.inicio);
             return (
               <Fila
-                key={c.id} titulo={c.cliente?.nombre ?? 'Clienta'}
+                key={c.id} titulo={c.cliente?.nombre ?? voz('Clienta', 'Cliente')}
                 detalle={`${mayuscula(textoLargo(aFecha(ini)))} · ${horaDeIso(c.inicio)}${c.servicio?.nombre ? ` · ${c.servicio.nombre}` : ''}${elegidas.length > 1 && quien ? ` · ${quien}` : ''}`}
-                accion={<Interruptor etiqueta={`Cancelar la cita de ${c.cliente?.nombre ?? 'esta clienta'}`} activo={!!cancelar[c.id]} onCambio={(v) => setCancelar((s) => ({ ...s, [c.id]: v }))} />}
+                accion={<Interruptor etiqueta={`Cancelar la cita de ${c.cliente?.nombre ?? voz('esta clienta', 'este cliente')}`} activo={!!cancelar[c.id]} onCambio={(v) => setCancelar((s) => ({ ...s, [c.id]: v }))} />}
               />
             );
           })}

@@ -7,6 +7,7 @@ import { buscar, citaPorCobrar, euros, fechaCorta, siguienteCita, type CitaBusqu
 import { normalizar, palabras, puntuar } from './texto.ts';
 import { pareceTelefono } from './telefono.ts';
 import { telefonoLegible } from '../clientes/telefono.ts';
+import { voz } from '../negocio/voz.ts';
 
 export type Intencion =
   | { tipo: 'abrir-clienta'; id: string }
@@ -72,7 +73,7 @@ function filaCita(c: CitaBusqueda, ctx: ContextoFilas, clave = `cita-${c.id}`): 
   const pro = c.profesional_id ? ix.profesionalPorId.get(c.profesional_id)?.nombre : null;
   return {
     clave,
-    titulo: [nombreDe(ix, c.cliente_id) || 'Sin clienta', servicio].filter(Boolean).join(' · '),
+    titulo: [nombreDe(ix, c.cliente_id) || voz('Sin clienta', 'Sin cliente'), servicio].filter(Boolean).join(' · '),
     detalle: [
       fechaCorta(c.inicio, new Date(ctx.ahora)),
       pro ? `con ${pro}` : '',
@@ -153,7 +154,7 @@ function seccionesAhora(ctx: ContextoFilas): Seccion[] {
   return [
     { id: 'seguir', filas: seguir },
     { id: 'ahora', titulo: 'Ahora', filas: ahora },
-    { id: 'recientes', titulo: 'Últimas clientas', filas: recientes },
+    { id: 'recientes', titulo: voz('Últimas clientas', 'Últimos clientes'), filas: recientes },
     { id: 'hacer', titulo: 'Hacer', filas: hacer },
     { id: 'preguntas', titulo: 'Puedes pedir', filas: preguntas },
   ].filter((s) => s.filas.length > 0);
@@ -253,8 +254,8 @@ function seccionesBusqueda(texto: string, ctx: ContextoFilas): Seccion[] {
       id: 'alta',
       filas: [{
         clave: 'alta',
-        titulo: esTelefono ? `Añadir clienta con el ${escrito}` : `Añadir a ${escrito}`,
-        detalle: 'No está en tus clientas',
+        titulo: esTelefono ? voz(`Añadir clienta con el ${escrito}`, `Añadir cliente con el ${escrito}`) : `Añadir a ${escrito}`,
+        detalle: voz('No está en tus clientas', 'No está en tus clientes'),
         pista: 'Abrir',
         intencion: { tipo: 'hacer', hacer: 'anadir-clienta', ...(esTelefono ? { telefono: escrito } : { nombre: escrito }) },
       }],

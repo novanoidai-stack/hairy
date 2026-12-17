@@ -7,6 +7,7 @@ import {
   type AvisoItem, type AvisoUrgencia,
 } from '@/lib/avisosCategorias';
 import { analizarAgendaDia, type ProblemaAgenda } from '@/lib/organizarAgenda';
+import { voz } from '../negocio/voz';
 
 // Hallazgos (S13/S14) que YA se muestran como su propia seccion nativa de Avisos:
 // se excluyen de la seccion "Chispa esta vigilando" para no duplicar.
@@ -424,7 +425,7 @@ function construirItems(d: Datos): AvisoItem[] {
       id: 'fuga',
       categoria: 'clientes',
       urgencia: 'media',
-      titulo: `${clientesFuga} ${clientesFuga === 1 ? 'clienta en riesgo de fuga' : 'clientas en riesgo de fuga'}`,
+      titulo: `${clientesFuga} ${clientesFuga === 1 ? voz('clienta en riesgo de fuga', 'cliente en riesgo de fuga') : voz('clientas en riesgo de fuga', 'clientes en riesgo de fuga')}`,
       subtitulo: 'Hace tiempo que no vienen',
       ts: ahora,
       ruta: '/(tabs)/clientes?filtro=fuga',

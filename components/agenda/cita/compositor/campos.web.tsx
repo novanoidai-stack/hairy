@@ -9,6 +9,7 @@ import { textoDuracion } from '@/lib/agenda/reglasCita';
 import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
 import type { DetalleClienta } from '@/lib/agenda/operacionesCompositor';
 import { Alergia, Aviso, Boton, IconoCerrar } from '../controles.web';
+import { voz } from '@/lib/negocio/voz';
 
 function useListaTeclado(longitud: number, onElegir: (i: number) => void, onSalir?: () => void) {
   const [activo, setActivo] = useState(0);
@@ -91,7 +92,7 @@ export function CampoClienta({
 
   const crear = async () => {
     if (!nueva?.nombre.trim()) {
-      setError('Escribe el nombre de la clienta.');
+      setError(voz('Escribe el nombre de la clienta.', 'Escribe el nombre del cliente.'));
       return;
     }
     setOcupado(true);
@@ -101,7 +102,7 @@ export function CampoClienta({
       setNueva(null);
       setQ('');
     } catch (e) {
-      setError(mensajeDeError(e, 'No se pudo crear la clienta.'));
+      setError(mensajeDeError(e, voz('No se pudo crear la clienta.', 'No se pudo crear el cliente.')));
     } finally {
       setOcupado(false);
     }
@@ -113,14 +114,14 @@ export function CampoClienta({
       <div data-zona="cliente">
         <div className="ci-elegido">
           <span className="ci-elegido-txt">
-            <span className="ci-elegido-nombre">{elegida?.nombre ?? 'Sin clienta'}</span>
+            <span className="ci-elegido-nombre">{elegida?.nombre ?? voz('Sin clienta', 'Sin cliente')}</span>
             {elegida?.telefono && <span className="ci-elegido-detalle">{elegida.telefono}</span>}
           </span>
-          <button type="button" className="ci-quitar" aria-label="Cambiar clienta" onClick={onQuitar}><IconoCerrar /></button>
+          <button type="button" className="ci-quitar" aria-label={voz('Cambiar clienta', 'Cambiar cliente')} onClick={onQuitar}><IconoCerrar /></button>
         </div>
         {alergia && <Alergia texto={alergia} estilo={{ margin: '8px 0 0' }} />}
         {detalle?.bloqueado && (
-          <Aviso tono="aviso">Clienta bloqueada{detalle.bloqueo_motivo ? `: ${detalle.bloqueo_motivo}` : '.'}</Aviso>
+          <Aviso tono="aviso">{voz('Clienta bloqueada', 'Cliente bloqueado')}{detalle.bloqueo_motivo ? `: ${detalle.bloqueo_motivo}` : '.'}</Aviso>
         )}
         {Number(detalle?.noshows_count) > 0 && (
           <Aviso tono="info">No vino {detalle?.noshows_count} {detalle?.noshows_count === 1 ? 'vez' : 'veces'}.</Aviso>
@@ -136,8 +137,8 @@ export function CampoClienta({
           className="ci-entrada"
           autoFocus
           value={nueva.nombre}
-          placeholder="Nombre de la clienta"
-          aria-label="Nombre de la clienta"
+          placeholder={voz('Nombre de la clienta', 'Nombre del cliente')}
+          aria-label={voz('Nombre de la clienta', 'Nombre del cliente')}
           onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -153,7 +154,7 @@ export function CampoClienta({
         {error && <Aviso tono="error">{error}</Aviso>}
         <div className="ci-puerta-botones">
           <Boton onClick={() => setNueva(null)} disabled={ocupado}>Volver</Boton>
-          <Boton variante="principal" cargando={ocupado} onClick={crear}>Crear clienta</Boton>
+          <Boton variante="principal" cargando={ocupado} onClick={crear}>{voz('Crear clienta', 'Crear cliente')}</Boton>
         </div>
       </div>
     );
@@ -166,12 +167,12 @@ export function CampoClienta({
         className="ci-entrada"
         value={q}
         placeholder="¿Quién viene?"
-        aria-label="Clienta"
+        aria-label={voz('Clienta', 'Cliente')}
         autoComplete="off"
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={teclado.onKeyDown}
       />
-      <div className="ci-resultados" role="listbox" aria-label="Clientas">
+      <div className="ci-resultados" role="listbox" aria-label={voz('Clientas', 'Clientes')}>
         {!q.trim() && recientes.length > 0 && <div className="ci-grupo-lista">Recientes</div>}
         {opciones.map((o, i) => (
           <button
@@ -193,7 +194,7 @@ export function CampoClienta({
               <span className="ci-opcion-txt"><span className="ci-opcion-nombre">Crear «{q.trim()}»</span></span>
             )}
             {o.tipo === 'sin' && (
-              <span className="ci-opcion-txt"><span className="ci-opcion-nombre" style={{ color: 'var(--m-tinta-2)' }}>Sin clienta</span></span>
+              <span className="ci-opcion-txt"><span className="ci-opcion-nombre" style={{ color: 'var(--m-tinta-2)' }}>{voz('Sin clienta', 'Sin cliente')}</span></span>
             )}
           </button>
         ))}

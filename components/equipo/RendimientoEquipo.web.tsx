@@ -23,6 +23,7 @@ import {
   Aviso, Avatar, Barra, Boton, Campo, Cargando, Cifra, Cifras, Delta, Dialogo, Entrada, Fila, Hoja, Lista, Marca, Seccion,
   Segmento, Selector, Vacio, useBreve,
 } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface ObjetivoEquipo {
   id: string;
@@ -131,7 +132,7 @@ function DetallePersona({ persona, periodo, onCerrar }: { persona: Persona; peri
           <div className="r-reposo">
             <Barra pct={persona.reposoPct} />
             <span>
-              {formatPct(persona.reposoPct)} · {formatNumero(persona.reposoUsadoMin)} de {formatNumero(persona.reposoTotalMin)} min con otra clienta
+              {formatPct(persona.reposoPct)} · {formatNumero(persona.reposoUsadoMin)} de {formatNumero(persona.reposoTotalMin)} {voz('min con otra clienta', 'min con otro cliente')}
             </span>
           </div>
         </>

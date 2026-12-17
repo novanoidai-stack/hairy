@@ -3,11 +3,14 @@
 // el final, en un solo sitio (guardar.ts). Por eso se puede contestar sin conexion,
 // volver atras sin dejar basura y abandonar a mitad sin dejar el salon a medias.
 
+import type { TipoNegocio } from '../negocio/perfil';
+
 export type PasoId = 'salon' | 'equipo' | 'servicios' | 'horario' | 'clientas';
 
 export const PASOS: readonly PasoId[] = ['salon', 'equipo', 'servicios', 'horario', 'clientas'];
 
-export type TipoSalon = 'peluqueria' | 'barberia' | 'estetica' | 'unas';
+// El mismo tipo que usa el perfil del negocio: lo que se elige aqui decide el vocabulario y los modulos.
+export type TipoSalon = TipoNegocio;
 
 export interface SalonBorrador {
   nombre: string;

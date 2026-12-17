@@ -5,6 +5,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { guardarCliente } from '@/lib/datos/cartera';
 import { useNotasInternas } from '@/lib/datos/fichaCliente';
 import { Seccion, useTostada } from '../kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 export function SeccionNotas({ negocioId, clienteId, notas, plantillas, verInternas }: {
   negocioId: string; clienteId: string; notas: string; plantillas: { nombre: string; texto: string }[]; verInternas: boolean;
@@ -84,7 +85,7 @@ export function SeccionNotas({ negocioId, clienteId, notas, plantillas, verInter
         onChange={(e) => { setTexto(e.target.value); setEstado(''); }}
         onBlur={() => void guardar(texto)}
         placeholder="Cómo le gusta el pelo, de qué habla, qué bebe…"
-        aria-label="Notas de la clienta"
+        aria-label={voz('Notas de la clienta', 'Notas del cliente')}
       />
       {verInternas ? (
         <details className="mc-pliegue" open={(internas.data?.length ?? 0) > 0}>

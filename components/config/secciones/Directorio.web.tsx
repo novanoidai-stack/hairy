@@ -11,6 +11,7 @@ import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
+import { voz } from '@/lib/negocio/voz';
 
 type NegocioFoto = { id: string; url: string; alt: string | null; orden: number };
 
@@ -168,7 +169,7 @@ function VistaPrevia({ datos, avisos }: {
   return (
     <Section
       title="Vista previa"
-      desc="Cómo te ve una clienta en el directorio, con lo que tienes escrito ahora."
+      desc={voz('Cómo te ve una clienta en el directorio, con lo que tienes escrito ahora.', 'Cómo te ve un cliente en el directorio, con lo que tienes escrito ahora.')}
       action={<Btn variant="soft" size="sm" onClick={() => setAbierto((v) => !v)}>{abierto ? 'Ocultar' : 'Ver'}</Btn>}
     >
       {abierto ? (

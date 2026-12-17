@@ -7,6 +7,7 @@ import { Ajuste, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
+import { voz } from '@/lib/negocio/voz';
 
 export function SeccionPrivacidad() {
   const { perfil, confirmar, avisar } = useAjustes();
@@ -49,13 +50,13 @@ export function SeccionPrivacidad() {
 
       const candidatas = cuenta.candidatos ?? 0;
       if (candidatas === 0) {
-        setMensaje({ tono: 'neutro', texto: 'Ninguna clienta lleva 3 años sin venir. No se ha tocado nada.' });
+        setMensaje({ tono: 'neutro', texto: voz('Ninguna clienta lleva 3 años sin venir. No se ha tocado nada.', 'Ningún cliente lleva 3 años sin venir. No se ha tocado nada.') });
         return;
       }
       const tanda = Math.min(candidatas, cuenta.por_tanda ?? 100);
       const seguir = await confirmar({
-        titulo: `Anonimizar ${tanda} ${tanda === 1 ? 'clienta' : 'clientas'}`,
-        texto: `${candidatas === 1 ? 'Hay 1 clienta' : `Hay ${candidatas} clientas`} sin actividad en más de 3 años. `
+        titulo: `Anonimizar ${tanda} ${tanda === 1 ? voz('clienta', 'cliente') : voz('clientas', 'clientes')}`,
+        texto: `${candidatas === 1 ? voz('Hay 1 clienta', 'Hay 1 cliente') : voz(`Hay ${candidatas} clientas`, `Hay ${candidatas} clientes`)} sin actividad en más de 3 años. `
           + `Se borran los datos personales, la ficha de color y las notas de ${tanda}. No se puede deshacer.\n\nEscribe ANONIMIZAR para seguir.`,
         accion: 'Anonimizar',
         peligro: true,
@@ -70,7 +71,7 @@ export function SeccionPrivacidad() {
       const quedan = res.quedan ?? 0;
       setMensaje({
         tono: 'bien',
-        texto: `Clientas anonimizadas: ${res.clientes_anonimizados ?? 0}.${quedan > 0 ? ` Quedan ${quedan}: vuelve a pulsar para la siguiente tanda.` : ''}`,
+        texto: voz(`Clientas anonimizadas: ${res.clientes_anonimizados ?? 0}.${quedan > 0 ? ` Quedan ${quedan}: vuelve a pulsar para la siguiente tanda.` : ''}`, `Clientes anonimizados: ${res.clientes_anonimizados ?? 0}.${quedan > 0 ? ` Quedan ${quedan}: vuelve a pulsar para la siguiente tanda.` : ''}`),
       });
     } catch (e) {
       setMensaje({ tono: 'error', texto: mensajeDeError(e, 'No se ha podido completar. Inténtalo de nuevo.') });
@@ -84,7 +85,7 @@ export function SeccionPrivacidad() {
   const solicitarBaja = async () => {
     const seguir = await confirmar({
       titulo: 'Solicitar la baja del salón',
-      texto: 'Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientas, conservando solo lo que la ley obliga.',
+      texto: voz('Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientas, conservando solo lo que la ley obliga.', 'Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientes, conservando solo lo que la ley obliga.'),
       accion: 'Solicitar la baja',
       peligro: true,
     });

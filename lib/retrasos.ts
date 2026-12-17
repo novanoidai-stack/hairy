@@ -3,6 +3,7 @@
 // desplazan las citas siguientes ABSORBIENDO los huecos. No toca BD ni UI.
 // Spec: docs/superpowers/specs/2026-06-18-retrasos-encadenados-design.md
 import { categoriaCumple, CATEGORIA_ORDEN, type CategoriaProfesional } from './constants.ts';
+import { voz } from './negocio/voz.ts';
 
 const MIN = 60000;
 
@@ -468,8 +469,8 @@ function estrategiaMoverUna(
       ? `Atender a ${bOrig.cliente ?? 'la siguiente'} en un reposo`
       : `Mover a ${bOrig.cliente ?? 'la siguiente'} a otro hueco`,
     resumen: soloReposo
-      ? `Aprovechas un tiempo muerto: ${bOrig.cliente ?? 'la siguiente clienta'} pasa a las ${horaB} (durante un reposo) y el resto del día no se mueve.`
-      : `${bOrig.cliente ?? 'La siguiente clienta'} pasa a las ${horaB} y el resto del día se mantiene.`,
+      ? `Aprovechas un tiempo muerto: ${bOrig.cliente ?? voz('la siguiente clienta', 'el siguiente cliente')} pasa a las ${horaB} (durante un reposo) y el resto del día no se mueve.`
+      : `${bOrig.cliente ?? voz('La siguiente clienta', 'El siguiente cliente')} pasa a las ${horaB} y el resto del día se mantiene.`,
     citasMovidas: 1,
     retrasoCierreMin: cierreDelta(citas, updates),
     updates,
@@ -831,8 +832,8 @@ function estrategiaComprimirFija(
   const hora = new Date(intrusaIni).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   return {
     tipo: 'comprimir',
-    titulo: `Acortar la cita de ${fija.cliente ?? 'la otra clienta'}`,
-    resumen: `${fija.servicio ?? 'El servicio'} de ${fija.cliente ?? 'la otra clienta'} pasa de ${durOrigMin} a ${nuevaDurMin} min y acaba a las ${hora}. Nadie cambia de hora.`,
+    titulo: `Acortar la cita de ${fija.cliente ?? voz('la otra clienta', 'el otro cliente')}`,
+    resumen: `${fija.servicio ?? 'El servicio'} de ${fija.cliente ?? voz('la otra clienta', 'el otro cliente')} pasa de ${durOrigMin} a ${nuevaDurMin} min y acaba a las ${hora}. Nadie cambia de hora.`,
     citasMovidas: 0,
     retrasoCierreMin: 0,
     updates: [update],

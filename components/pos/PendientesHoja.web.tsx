@@ -6,6 +6,7 @@ import { es } from 'date-fns/locale';
 import { contar, formatEUR } from '@/lib/dinero';
 import type { CitaPendiente } from '@/lib/caja/pendientes';
 import { Boton, Buscador, Fila, Hoja, Lista, Segmento, Vacio } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 type Rango = 'todo' | 'ayer' | 'mes' | 'anterior';
 
@@ -60,7 +61,7 @@ export function PendientesHoja({ citas, titulo, preseleccion, onCobrar, onCerrar
     >
       {citas.length > 6 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
-          <Buscador valor={texto} onCambio={setTexto} placeholder="Clienta, servicio o profesional" />
+          <Buscador valor={texto} onCambio={setTexto} placeholder={voz('Clienta, servicio o profesional', 'Cliente, servicio o profesional')} />
           <Segmento
             ancho etiqueta="Fecha" valor={rango} onCambio={setRango}
             opciones={[
@@ -88,7 +89,7 @@ export function PendientesHoja({ citas, titulo, preseleccion, onCobrar, onCerrar
             {visibles.slice(0, TOPE_FILAS).map((c) => (
               <Fila
                 key={c.id}
-                titulo={c.clienteNombre || 'Sin clienta'}
+                titulo={c.clienteNombre || voz('Sin clienta', 'Sin cliente')}
                 detalle={[format(parseISO(c.inicio), "d MMM · H:mm", { locale: es }), c.servicioNombre, c.profesionalNombre].filter(Boolean).join(' · ')}
                 valor={formatEUR(c.pendienteCents)}
                 inicio={<input type="checkbox" className="n-casilla" checked={elegidas.has(c.id)} readOnly tabIndex={-1} aria-hidden="true" />}

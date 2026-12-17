@@ -9,6 +9,7 @@
 //   - Lo perdido por ausencias se valora a precio de catalogo y se llama "se ha dejado de ingresar".
 import { esActiva, esCancelada, esNoShow } from '../citasMetrics';
 import { ingresosRealesCents, numCobros, propinasCents } from '../metricasNegocio';
+import { voz } from '../negocio/voz';
 
 export type TipoPeriodo = 'semana' | 'mes' | 'trimestre' | 'anio' | 'rango';
 export type Rango = { desde: Date; hasta: Date };
@@ -387,8 +388,8 @@ export function accionesDelPeriodo(d: DatosAcciones): Accion[] {
   if (d.enRiesgo > 0) {
     a.push({
       id: 'riesgo',
-      titulo: `${d.enRiesgo === 1 ? 'Una clienta fiel lleva' : `${d.enRiesgo} clientas fieles llevan`} más de lo suyo sin venir`,
-      detalle: 'No tienen cita. Un mensaje a tiempo cuesta menos que una clienta nueva.',
+      titulo: `${d.enRiesgo === 1 ? voz('Una clienta fiel lleva', 'Un cliente fiel lleva') : voz(`${d.enRiesgo} clientas fieles llevan`, `${d.enRiesgo} clientes fieles llevan`)} más de lo suyo sin venir`,
+      detalle: voz('No tienen cita. Un mensaje a tiempo cuesta menos que una clienta nueva.', 'No tienen cita. Un mensaje a tiempo cuesta menos que un cliente nuevo.'),
       etiqueta: 'Escribirles',
       destino: '/(tabs)/campanas',
     });
@@ -405,7 +406,7 @@ export function accionesDelPeriodo(d: DatosAcciones): Accion[] {
   if (d.nuevas >= 5 && d.pctVuelven != null && d.pctVuelven < 40) {
     a.push({
       id: 'vuelven',
-      titulo: `De cada 10 clientas nuevas vuelven ${Math.round(d.pctVuelven / 10)}`,
+      titulo: voz(`De cada 10 clientas nuevas vuelven ${Math.round(d.pctVuelven / 10)}`, `De cada 10 clientes nuevos vuelven ${Math.round(d.pctVuelven / 10)}`),
       detalle: 'Quien no vuelve una segunda vez casi nunca vuelve.',
       etiqueta: 'Crear campaña',
       destino: '/(tabs)/campanas',

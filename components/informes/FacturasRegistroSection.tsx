@@ -22,6 +22,7 @@ import { todasLasFilas } from '@/lib/datos/todasLasFilas';
 import { contar, formatEUR } from '@/lib/dinero';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { Aviso, Boton, Buscador, Cargando, Enlace, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface Props {
   negocioId: string;
@@ -282,7 +283,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Número, clienta, servicio o huella" />
+          <Buscador valor={busqueda} onCambio={setBusqueda} placeholder={voz('Número, clienta, servicio o huella', 'Número, cliente, servicio o huella')} />
         </div>
         {filtradas.length > 0 ? <Boton onClick={descargarCSV}>Descargar</Boton> : null}
       </div>
@@ -308,7 +309,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
               <tr>
                 <th>Número</th>
                 <th>Fecha</th>
-                <th>Clienta</th>
+                <th>{voz('Clienta', 'Cliente')}</th>
                 <th>Método</th>
                 <th className="n-derecha">Importe</th>
               </tr>
@@ -355,7 +356,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
           </div>
 
           <Lista>
-            {selected.cliente ? <Fila titulo="Clienta" valor={selected.cliente} /> : null}
+            {selected.cliente ? <Fila titulo={voz('Clienta', 'Cliente')} valor={selected.cliente} /> : null}
             {lineasSel.length === 0 ? <Fila titulo="Sin desglose de líneas" /> : lineasSel.map((l: any, i: number) => (
               <Fila key={i} titulo={`${(l.cantidad ?? 1) > 1 ? `${l.cantidad} × ` : ''}${l.nombre}`} valor={formatEUR((l.precio_cents ?? 0) * (l.cantidad ?? 1))} />
             ))}

@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FieldRow, SettingsIcon } from '@/components/ui/SettingsAtoms';
-import { ajusteDe } from '@/lib/ajustes/registro';
+import { ajusteDe, ajusteEnUso } from '@/lib/ajustes/registro';
+import { usePerfilNegocio } from '@/lib/negocio/usePerfil';
 
 if (typeof document !== 'undefined') {
   const id = 'ajustes-css';
@@ -132,6 +133,9 @@ export function Ajuste({ id, children, efecto, full, disabled, action }: {
   action?: ReactNode;
 }) {
   const a = ajusteDe(id);
+  // Un ajuste de un modulo que este negocio no usa no se pinta. El hook es para repintar al cambiarlo.
+  usePerfilNegocio();
+  if (!ajusteEnUso(a)) return null;
   return (
     <div className="aj-ancla" data-ajuste={id}>
       <FieldRow label={a?.etiqueta ?? id} hint={a?.ayuda} full={full} disabled={disabled} action={action}>

@@ -72,6 +72,8 @@ import {
   PaginaMover,
   PaginaRetraso,
 } from './paginas.web';
+import { voz } from '@/lib/negocio/voz';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 type Pagina =
   | { tipo: 'mover' }
@@ -143,6 +145,7 @@ const SECCION_DE_ZONA: Record<string, string> = {
 };
 
 export function Inspector(props: PropsInspector) {
+  const conColor = useModulo('color');
   const { onClose, allCitas, onDuplicate } = props;
   const v = useCitaViva(props);
   const { cita, fase, ahora, cliente, servicio, profesional, resumen, senal, extras } = v;
@@ -519,7 +522,7 @@ export function Inspector(props: PropsInspector) {
     : null;
 
   return (
-    <PanelLateral etiqueta={`Cita de ${cliente?.nombre ?? 'sin clienta'}`} onCerrar={onClose}>
+    <PanelLateral etiqueta={`Cita de ${cliente?.nombre ?? voz('sin clienta', 'sin cliente')}`} onCerrar={onClose}>
       <DemoSpotlight targetRef={objetivoDemo} active={!!zonaDemo} padding={10} radius={14} />
       <div ref={raiz} style={{ display: 'contents' }}>
         <div className="ci-barra-sup" style={{ position: 'relative' }}>
@@ -692,7 +695,7 @@ export function Inspector(props: PropsInspector) {
               {alergia && (
                 <Alergia texto={alergia} />
               )}
-              <h2 className="ci-titulo">{cliente?.nombre ?? 'Sin clienta'}</h2>
+              <h2 className="ci-titulo">{cliente?.nombre ?? voz('Sin clienta', 'Sin cliente')}</h2>
               <p className="ci-sub">{servicio?.nombre ?? 'Sin servicio'}</p>
               <p className="ci-meta" style={{ marginTop: 6 }}>
                 {fechaTxt} · {hhmm(cita.inicio)}–{hhmm(cita.fin)} · {textoDuracion(total)}
@@ -728,7 +731,8 @@ export function Inspector(props: PropsInspector) {
               <SeccionServicios {...comun} abierta={fase === 'en_salon'} />
               <SeccionNotas {...comun} />
               <SeccionFicha {...comun} />
-              <SeccionFormula {...comun} />
+              {/* Sin color en el negocio no se ofrece; una formula ya escrita en esta cita si se ve. */}
+              {conColor || borrador.formula.producto || borrador.formula.tono ? <SeccionFormula {...comun} /> : null}
               <SeccionProductos {...comun} />
               <SeccionPagos {...comun} onAnular={() => setPagina({ tipo: 'anular' })} />
               <SeccionHistorial {...comun} />

@@ -5,6 +5,8 @@ import { can, type Capability } from '@/lib/permissions';
 import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { buscarAjustes } from '../ajustes/buscar.ts';
 import { seccionDe } from '../ajustes/registro.ts';
+import { voz } from '../negocio/voz.ts';
+import { enUso, type Modulo } from '../negocio/perfil.ts';
 
 export type Hacer = 'nueva-cita' | 'bloquear' | 'anadir-clienta' | 'ensenar-pantalla';
 
@@ -21,6 +23,8 @@ export interface EntradaCatalogo {
   destino: Destino;
   cap?: Capability;
   plan?: FuncionPlan;
+  // Solo para el negocio que usa ese modulo. Ver lib/negocio/perfil.ts.
+  modulo?: Modulo;
   // Solo quien puede escribir en la agenda (lo decide asistenteWriteScope, no un rol suelto).
   escribeAgenda?: boolean;
   soloGestor?: boolean;
@@ -33,7 +37,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'nueva-cita', tipo: 'accion', titulo: 'Nueva cita', claves: ['cita', 'reserva', 'reservar', 'crear cita', 'apuntar'], destino: { hacer: 'nueva-cita' } },
   { id: 'bloquear', tipo: 'accion', titulo: 'Bloquear', detalle: 'Un rato de la agenda', claves: ['bloqueo', 'ausencia', 'descanso', 'hueco', 'comida', 'pausa', 'vacaciones'], destino: { hacer: 'bloquear' }, escribeAgenda: true },
   { id: 'cobrar', tipo: 'accion', titulo: 'Cobrar', claves: ['cobro', 'pagar', 'pago', 'ticket', 'tpv'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
-  { id: 'anadir-clienta', tipo: 'accion', titulo: 'Añadir clienta', claves: ['nueva clienta', 'nuevo cliente', 'crear clienta', 'alta', 'cliente'], destino: { hacer: 'anadir-clienta' }, cap: 'clientes.editar' },
+  { id: 'anadir-clienta', tipo: 'accion', titulo: voz('Añadir clienta', 'Añadir cliente'), claves: ['nueva clienta', 'nuevo cliente', 'crear clienta', 'alta', 'cliente'], destino: { hacer: 'anadir-clienta' }, cap: 'clientes.editar' },
   { id: 'abrir-caja', tipo: 'accion', titulo: 'Abrir caja', detalle: 'Apertura, arqueo y cierre del día', claves: ['arqueo', 'cierre de caja', 'cajon', 'efectivo', 'apertura'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
   { id: 'ensenar', tipo: 'accion', titulo: 'Enséñame esta pantalla', claves: ['ayuda', 'como funciona', 'guia', 'explicame'], destino: { hacer: 'ensenar-pantalla' } },
 
@@ -45,7 +49,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'mensajes', tipo: 'pantalla', titulo: 'Mensajes', detalle: 'La bandeja de WhatsApp y correo', claves: ['bandeja', 'whatsapp', 'conversaciones', 'chat'], destino: { ruta: '/(tabs)/bandeja' } },
   { id: 'caja', tipo: 'pantalla', titulo: 'Caja', claves: ['cobros', 'tickets', 'dinero'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
   { id: 'gastos', tipo: 'pantalla', titulo: 'Gastos', claves: ['compras', 'facturas de proveedor'], destino: { ruta: '/(tabs)/caja', params: { seccion: 'gastos' } }, cap: 'config.ver' },
-  { id: 'presupuestos', tipo: 'pantalla', titulo: 'Presupuestos', claves: ['presupuesto', 'bodas', 'novias'], destino: { ruta: '/(tabs)/presupuestos' }, plan: 'presupuestos' },
+  { id: 'presupuestos', tipo: 'pantalla', titulo: 'Presupuestos', claves: ['presupuesto', 'bodas', 'novias'], destino: { ruta: '/(tabs)/presupuestos' }, plan: 'presupuestos', modulo: 'presupuestos' },
   { id: 'salon', tipo: 'pantalla', titulo: 'Salón', claves: ['negocio', 'resumen'], destino: { ruta: '/(tabs)/salon' } },
   { id: 'numeros', tipo: 'pantalla', titulo: 'Números', detalle: 'Facturación, ocupación y equipo', claves: ['informes', 'estadisticas', 'facturacion', 'metricas', 'registros'], destino: { ruta: '/(tabs)/informes' }, cap: 'informes.ver' },
   { id: 'equipo', tipo: 'pantalla', titulo: 'Equipo', claves: ['profesionales', 'empleados', 'turnos', 'nominas', 'comisiones'], destino: { ruta: '/(tabs)/equipo' }, cap: 'equipo.ver' },
@@ -64,6 +68,7 @@ export interface Permisos {
 }
 
 export function entradaPermitida(e: EntradaCatalogo, p: Permisos): boolean {
+  if (!enUso(e)) return false;
   // Mientras carga el perfil no se ofrece nada que dependa de el: mejor una lista corta un instante
   // que enseñar Caja a quien luego no la tiene.
   if ((e.cap || e.plan || e.escribeAgenda) && !p.profile) return false;

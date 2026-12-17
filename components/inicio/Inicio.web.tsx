@@ -31,6 +31,8 @@ import { MiniAgenda } from './MiniAgenda.web';
 import { PanelLista } from './PanelLista.web';
 import { PasoClientas, PasoEquipo, PasoHorario, PasoSalon, PasoServicios, type PropsPaso } from './pasos.web';
 import './inicio.css';
+import { voz } from '@/lib/negocio/voz';
+import { reconciliarPerfilConCuenta } from '@/lib/negocio/cuenta';
 
 const almacen = () => (typeof window !== 'undefined' ? window.localStorage : null);
 const sesion = () => (typeof window !== 'undefined' ? window.sessionStorage : null);
@@ -114,7 +116,7 @@ const NOMBRE_TAREA = (t: TareaId, b: Borrador): string => {
   if (t === 'servicios') return b.servicios.length === 1 ? 'Tu servicio' : `Tus ${b.servicios.length} servicios`;
   if (t === 'equipo') return b.personas.length === 1 ? 'Tu columna en la agenda' : `${b.personas.length} columnas en la agenda`;
   if (t === 'horario') return 'Tu horario';
-  if (t === 'clientas') return b.clientas.length === 1 ? 'Tu clienta' : `Tus ${b.clientas.length} clientas`;
+  if (t === 'clientas') return b.clientas.length === 1 ? voz('Tu clienta', 'Tu cliente') : voz(`Tus ${b.clientas.length} clientas`, `Tus ${b.clientas.length} clientes`);
   if (t === 'citas') return 'Tus citas';
   return 'Tu enlace de reservas';
 };
@@ -408,6 +410,11 @@ export function Inicio() {
       borrarLocal(a.carga.negocioId, almacen());
       sesion()?.setItem(SESION_LISTO, JSON.stringify({ slug, descartadas }));
     }
+    // Quien ha dicho «barberia» entra ya hablando de clientes y sin color ni reposos. Cambiar el
+    // vocabulario pide cargar la pagina entera: cientos de textos se leyeron al abrirla.
+    const cambio = await reconciliarPerfilConCuenta(a.carga.negocioId).catch(() => 'igual' as const);
+    const raiz = window.location.pathname.replace(/\/inicio\/?$/, '');
+    if (cambio === 'voz' && raiz !== window.location.pathname) { window.location.replace(raiz || '/'); return; }
     entrar();
   }, [a, cola, entrar, privacidad, soloPaso]);
 

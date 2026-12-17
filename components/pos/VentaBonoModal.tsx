@@ -6,6 +6,7 @@ import { reportarError } from '@/lib/reportarError';
 import { aCentimos, formatEUR, formatEuros } from '@/lib/dinero';
 import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
 import { Boton, Campo, Cargando, Entrada, Hoja, Interruptor, Segmento, Selector } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 interface VentaBonoModalProps {
   onClose: () => void;
@@ -60,7 +61,7 @@ export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
   };
 
   const handleSubmit = async () => {
-    if (!clienta) { setError('Elige la clienta.'); return; }
+    if (!clienta) { setError(voz('Elige la clienta.', 'Elige el cliente.')); return; }
     if (!servicioId) { setError('Selecciona un servicio'); return; }
     const numSesiones = parseInt(sesiones, 10);
     if (isNaN(numSesiones) || numSesiones <= 0) { setError('Número de sesiones inválido'); return; }
@@ -120,7 +121,7 @@ export function VentaBonoModal({ onClose, onSuccess }: VentaBonoModalProps) {
       {loading ? <Cargando lineas={4} /> : (
         <>
           <div className="n-campo">
-            <span className="n-campo-etiqueta">Clienta</span>
+            <span className="n-campo-etiqueta">{voz('Clienta', 'Cliente')}</span>
             <BuscaClienta valor={clienta} onCambio={setClienta} />
           </div>
           <Campo etiqueta="Servicio">

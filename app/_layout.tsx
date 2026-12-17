@@ -33,6 +33,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import './globals.css';
+import { reconciliarPerfil } from '@/lib/negocio/perfil';
 
 // Una sola cache para toda la app, creada al cargar el modulo y no dentro del
 // render: si se creara en el cuerpo de RootLayout, cada re-render fabricaria un
@@ -258,12 +259,19 @@ export default function RootLayout() {
     (async () => {
       const profile = await getUserProfile();
       if (cancelado || !profile?.negocio_id) return;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('negocio_config')
         .select('config')
         .eq('negocio_id', profile.negocio_id)
         .maybeSingle();
       if (cancelado) return;
+      // El perfil del negocio (barberia, clientes, que se ensena) sale de la misma fila. Si cambia
+      // el vocabulario hay que recargar: cientos de textos se leyeron al cargar la pagina. Con un
+      // fallo de lectura no se toca nada: la red no puede convertir una barberia en peluqueria.
+      if (!error && reconciliarPerfil((data?.config ?? {}) as Record<string, unknown>) === 'voz') {
+        window.location.reload();
+        return;
+      }
       const v = (data?.config as Record<string, unknown> | null)?.tamanoTexto;
       // Sin clave guardada (nunca configurado): manda lo que ya habia aqui.
       if (esTamanoTexto(v)) sincronizarTamanoTexto(normalizarTamanoTexto(v));

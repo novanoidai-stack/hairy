@@ -26,6 +26,7 @@ import { supabase } from '@/lib/supabase';
 import { CITA_STATUS, CITA_CANAL } from '@/lib/constants';
 import { guardarPresupuesto } from '@/lib/presupuestos';
 import { reportarError } from '@/lib/reportarError';
+import { voz } from './negocio/voz';
 
 // --- Tipos ---
 
@@ -885,8 +886,8 @@ export async function ejecutarAccion(
         return {
           ok: true,
           mensaje: res.ya_existia
-            ? `Ya habia una propuesta de vuelta pendiente para ${a.cliente_nombre ?? 'la clienta'}. El equipo la gestiona.`
-            : `Propuesta de vuelta registrada para ${a.cliente_nombre ?? 'la clienta'}. El envio lo gestiona el equipo.`,
+            ? `Ya habia una propuesta de vuelta pendiente para ${a.cliente_nombre ?? voz('la clienta', 'el cliente')}. El equipo la gestiona.`
+            : `Propuesta de vuelta registrada para ${a.cliente_nombre ?? voz('la clienta', 'el cliente')}. El envio lo gestiona el equipo.`,
         };
       }
 

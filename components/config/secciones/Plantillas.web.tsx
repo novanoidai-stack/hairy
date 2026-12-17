@@ -6,9 +6,11 @@ import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { ajusteDe } from '@/lib/ajustes/registro';
 import { mensajeDeError } from '@/lib/errores';
 import { ALERGIAS_HABITUALES, normalizarPlantillas, type PlantillaTexto } from '@/lib/ajustes/config';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 export function SeccionPlantillas() {
   const { cfg, poner, incluye } = useAjustes();
+  const conColor = useModulo('color');
   const [nueva, setNueva] = useState('');
   const alergias = cfg.catalogoAlergias ?? [];
   const ayuda = ajusteDe('catalogoAlergias');
@@ -44,14 +46,16 @@ export function SeccionPlantillas() {
         </Section>
       </div>
 
+      {conColor ? (
       <div data-demo-config="plantillas">
         <ListaPlantillas id="plantillasFormula" valores={normalizarPlantillas(cfg.plantillasFormula)} onCambio={(v) => poner('plantillasFormula', v)}
           nombre="Cobrizo intenso" texto="7-77 + 8-77 a partes iguales, oxidante 20 vol, 35 min" />
       </div>
+      ) : null}
       <ListaPlantillas id="plantillasNota" valores={normalizarPlantillas(cfg.plantillasNota)} onCambio={(v) => poner('plantillasNota', v)}
         nombre="Cuero sensible" texto="Proteger el contorno. Evitar amoniaco." />
 
-      {incluye('inventario') ? (
+      {conColor && incluye('inventario') ? (
         <Section title="Stock">
           <Ajuste id="merma_pct">
             <NumberInput value={cfg.merma_pct} onChange={(v) => poner('merma_pct', v as number)} unit="%" min={0} max={50} />

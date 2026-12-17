@@ -14,6 +14,7 @@ import { HojaCategorias } from './HojaCategorias.web';
 import {
   InspectorServicio, efectivoDe, type CategoriaServicio, type DuracionProf, type Override, type Servicio,
 } from './InspectorServicio.web';
+import { useModulo } from '@/lib/negocio/usePerfil';
 
 // Estos ajustes viven dentro de cada servicio. El buscador lleva hasta aqui, y sin esta pista la
 // persona se quedaria mirando una lista sin saber donde esta lo que ha buscado.
@@ -25,6 +26,7 @@ const DENTRO_DEL_SERVICIO: Record<string, string> = {
 
 export function SeccionServicios() {
   const { negocioId, profesionales, esPropietario, avisar, confirmar, ir, foco } = useAjustes();
+  const conFases = useModulo('fases');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [servicios, setServicios] = useState<Servicio[]>([]);
@@ -347,6 +349,7 @@ export function SeccionServicios() {
               <FilaIr titulo="Categorías" sub="Agrupan el catálogo en la agenda y en el portal." valor={String(categorias.length)} onClick={() => setVerCategorias(true)} />
             </div>
           ) : null}
+          {conFases ? (
           <div className="aj-ancla" data-ajuste="tecnificar">
             <FilaIr
               titulo="Completar tiempos de reposo"
@@ -355,6 +358,7 @@ export function SeccionServicios() {
               onClick={() => setVerTecnificar(true)}
             />
           </div>
+          ) : null}
         </div>
       ) : null}
 

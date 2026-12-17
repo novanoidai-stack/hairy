@@ -40,6 +40,7 @@ import { abrirInformePdf, descargarCitasCsv } from '@/components/informes/export
 import {
   Aviso, Boton, Cabecera, Cargando, Campo, Entrada, Hoja, Pagina, Pestanas, Pliegue, Segmento, useBreve, Vacio,
 } from '@/components/numeros/kit.web';
+import { voz } from '@/lib/negocio/voz';
 
 type Vista = 'resumen' | 'ingresos' | 'agenda' | 'clientas' | 'registros';
 
@@ -402,7 +403,7 @@ function InformesScreen() {
       }),
       nombreServicio: (id) => nSrv.get(id) ?? 'Servicio',
       nombreProfesional: (id) => nPro.get(id) ?? 'Sin asignar',
-      nombreClienta: (id) => nCli.get(id) ?? 'Clienta',
+      nombreClienta: (id) => nCli.get(id) ?? voz('Clienta', 'Cliente'),
       baseFidelizada: serieBaseFidelizada(visitas, { meses: 12, hasta: new Date() }),
       embudo,
       frecuencia,
@@ -541,7 +542,7 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
           { valor: 'resumen', etiqueta: 'Resumen' },
           { valor: 'ingresos', etiqueta: 'Ingresos' },
           { valor: 'agenda', etiqueta: 'Agenda' },
-          { valor: 'clientas', etiqueta: 'Clientas' },
+          { valor: 'clientas', etiqueta: voz('Clientas', 'Clientes') },
           { valor: 'registros', etiqueta: 'Registros' },
         ]}
       />
