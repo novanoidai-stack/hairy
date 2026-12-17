@@ -40,6 +40,7 @@ import {
   aplicarEstado,
   cargarReconocimiento,
   cerrarTrasCobro,
+  visitasDeCliente,
   comprobarColocacion,
   deshacerLlegada,
   guardarCambios,
@@ -50,6 +51,7 @@ import {
   type HuecoLiberado,
   type Reconocimiento,
 } from '@/lib/agenda/operacionesCita';
+import { fechaDentroDe, proponerProxima, type PropuestaProxima } from '@/lib/agenda/proximaVisita';
 import { alergiaQueImporta } from '@/lib/agenda/presentacionCita';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { Alergia, Aviso, Boton, Forma, IconoAtras, IconoCerrar, IconoMas, PanelLateral } from '../controles.web';
@@ -158,6 +160,8 @@ export function Inspector(props: PropsInspector) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [menu, setMenu] = useState(false);
+  // Tras cobrar: su proxima cita, o la propuesta para darsela ya.
+  const [proxima, setProxima] = useState<{ yaTiene: string | null; propuesta: PropuestaProxima } | null>(null);
   const [motivoAnular, setMotivoAnular] = useState('');
   const [reconocimiento, setReconocimiento] = useState<Reconocimiento | null>(null);
   const [puerta, setPuerta] = useState<{ rechazos: string[]; avisos: string[]; etiqueta: string; seguir: () => void } | null>(null);
@@ -310,6 +314,7 @@ export function Inspector(props: PropsInspector) {
     else if (accion.tipo === 'cobrar') setPagina({ tipo: 'cobro' });
     else if (accion.tipo === 'terminar') terminar();
     else if (accion.tipo === 'restaurar') restaurar();
+    else if (accion.tipo === 'proxima' && proxima?.propuesta.ritmo && !proxima.yaTiene) reservarProxima(proxima.propuesta.ritmo);
     else onDuplicate?.();
   };
 
@@ -426,6 +431,34 @@ export function Inspector(props: PropsInspector) {
       if (ids.includes(cita.id)) v.parchear({ estado: CITA_STATUS.COMPLETADA });
       window.dispatchEvent(new CustomEvent('mecha-toast', { detail: { text: 'Cobro hecho.' } }));
     }, 'El cobro está hecho, pero la cita no se ha podido cerrar.');
+  };
+
+  // Volver a reservar: el mejor momento para dar la siguiente cita es mientras paga. Con la cita
+  // cobrada (recien cobrada o abierta despues) se mira su ritmo y si ya tiene otra. No bloquea
+  // nada y no es una pantalla mas: es una tarjeta en la vista normal, y "Dar la proxima cita"
+  // va directa a la fecha de su ritmo. En grupos no, que cada cual tiene el suyo.
+  const conProxima = fase === 'cobrada' && !!cita.cliente_id && !cita.grupo_id && !!props.onReservarProxima;
+  useEffect(() => {
+    if (!conProxima || !v.negocioId) return;
+    let vigente = true;
+    visitasDeCliente(v.negocioId, cita.cliente_id)
+      .then((visitas) => {
+        if (vigente) setProxima({ yaTiene: visitas.proxima, propuesta: proponerProxima(visitas.hechas) });
+      })
+      .catch((e) => reportarError(e, { origen: 'app', tipo: 'operativo' }));
+    return () => {
+      vigente = false;
+    };
+  }, [conProxima, v.negocioId, cita.cliente_id]);
+
+  const reservarProxima = (semanas: number) => {
+    props.onReservarProxima?.({
+      clienteId: cita.cliente_id,
+      servicioId: cita.servicio_id ?? null,
+      profId: cita.profesional_id ?? null,
+      fecha: fechaDentroDe(cita.inicio, semanas),
+      hora: hhmm(cita.inicio),
+    });
   };
 
   useEffect(() => {
@@ -706,6 +739,8 @@ export function Inspector(props: PropsInspector) {
                 <Aviso tono="aviso">Esperando la señal de {fmtEuros(senal.cents)}.</Aviso>
               )}
 
+              {proxima && <TarjetaProxima {...proxima} inicio={cita.inicio} onElegir={reservarProxima} />}
+
               <div className="ci-acciones" style={{ marginTop: 16 }}>
                 {accion && (
                   <Boton variante="principal" cargando={ocupado} onClick={hacerPrincipal}>{accion.etiqueta}</Boton>
@@ -763,5 +798,50 @@ export function Inspector(props: PropsInspector) {
         )}
       </div>
     </PanelLateral>
+  );
+}
+
+const SEMANAS = (n: number) => (n === 1 ? '1 semana' : `${n} semanas`);
+
+function TarjetaProxima({
+  yaTiene,
+  propuesta,
+  inicio,
+  onElegir,
+}: {
+  yaTiene: string | null;
+  propuesta: PropuestaProxima;
+  inicio: string;
+  onElegir: (semanas: number) => void;
+}) {
+  const dia = (d: Date) => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+  if (yaTiene) {
+    return (
+      <p className="ci-nota ci-proxima" style={{ marginTop: 12 }}>
+        Ya tiene la próxima: {dia(new Date(yaTiene))} a las {hhmm(yaTiene)}.
+      </p>
+    );
+  }
+  const { ritmo, opciones } = propuesta;
+  return (
+    <div className="ci-proxima" data-zona="proxima" style={{ marginTop: 12 }}>
+      <p className="ci-et">Próxima cita</p>
+      <p className="ci-nota" style={{ marginBottom: 8 }}>
+        {ritmo ? `Suele venir cada ${ritmo === 1 ? 'semana' : SEMANAS(ritmo)}.` : '¿Le das ya la siguiente?'}
+      </p>
+      <div className="ci-chips">
+        {opciones.map((n) => (
+          <button
+            key={n}
+            type="button"
+            className={`ci-chip${n === ritmo ? ' ci-chip--activo' : ''}`}
+            title={n === ritmo ? 'Su ritmo de visitas' : undefined}
+            onClick={() => onElegir(n)}
+          >
+            En {SEMANAS(n)} · {dia(fechaDentroDe(inicio, n))}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -5,7 +5,7 @@
 // lanza, resuelve con { error }, asi que cada llamada mira su error. Lo que falla
 // y no se puede arreglar en el sitio se lanza para que la pantalla lo diga.
 import { supabase } from '@/lib/supabase';
-import { CITA_STATUS, CITA_STATUS_BLOQUEAN_SOLAPE } from '@/lib/constants';
+import { CITA_STATUS, CITA_STATUS_ACTIVOS, CITA_STATUS_BLOQUEAN_SOLAPE } from '@/lib/constants';
 import { ejecutarAccion, type AccionPropuesta } from '@/lib/chispaOps';
 import { validarHorarioLaboral } from '@/lib/horarios';
 import { reportarError } from '@/lib/reportarError';
@@ -771,6 +771,44 @@ export interface FormulaEncontrada {
 }
 
 /** La ultima formula de esta clienta: en sus citas y, si no, en su ficha tecnica. */
+export interface VisitasCliente {
+  /** Inicio de sus visitas hechas, de la mas reciente a la mas antigua. */
+  hechas: string[];
+  /** Su proxima cita viva, si ya tiene una: entonces no se le propone otra. */
+  proxima: string | null;
+}
+
+/** Lo que hace falta para proponer la proxima cita al cobrar (lib/agenda/proximaVisita.ts). */
+export async function visitasDeCliente(negocioId: string, clienteId: string): Promise<VisitasCliente> {
+  const ahora = new Date().toISOString();
+  const [hechas, futura] = await Promise.all([
+    supabase
+      .from('citas')
+      .select('inicio')
+      .eq('negocio_id', negocioId)
+      .eq('cliente_id', clienteId)
+      .eq('estado', CITA_STATUS.COMPLETADA)
+      .lte('inicio', ahora)
+      .order('inicio', { ascending: false })
+      .limit(24),
+    supabase
+      .from('citas')
+      .select('inicio')
+      .eq('negocio_id', negocioId)
+      .eq('cliente_id', clienteId)
+      .in('estado', CITA_STATUS_ACTIVOS)
+      .gt('inicio', ahora)
+      .order('inicio', { ascending: true })
+      .limit(1),
+  ]);
+  exigir(hechas.error);
+  exigir(futura.error);
+  return {
+    hechas: (hechas.data ?? []).map((c: any) => c.inicio),
+    proxima: futura.data?.[0]?.inicio ?? null,
+  };
+}
+
 export async function ultimaFormula(clienteId: string, excluirId: string): Promise<FormulaEncontrada | null> {
   const { data: citas, error } = await supabase
     .from('citas')

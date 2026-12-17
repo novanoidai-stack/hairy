@@ -24,6 +24,8 @@ export interface PropsInspector {
   onClose: () => void;
   onSaved?: (campos?: any) => void;
   onDuplicate?: () => void;
+  /** Abrir el alta de la siguiente cita de esta persona, ya rellena (volver a reservar al cobrar). */
+  onReservarProxima?: (d: { clienteId: string; servicioId: string | null; profId: string | null; fecha: Date; hora: string }) => void;
   onAbrirCita?: (c: any) => void;
   cita: any;
   servicios: any[];

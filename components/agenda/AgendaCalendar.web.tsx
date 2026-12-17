@@ -1318,6 +1318,14 @@ export default function AgendaCalendar() {
             });
             setShowNewCita(true);
           }}
+          onReservarProxima={(d) => {
+            setShowEditCita(false);
+            router.replace('/(tabs)/' as never);
+            citaConsumida.current = null;
+            irA(d.fecha);
+            setNewCitaPrefill({ clienteId: d.clienteId, servicioId: d.servicioId, profId: d.profId, hora: d.hora });
+            setShowNewCita(true);
+          }}
           onClose={() => {
             setShowEditCita(false);
             router.replace('/(tabs)/' as never);
