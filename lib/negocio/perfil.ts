@@ -18,7 +18,7 @@ export const TIPOS_NEGOCIO: readonly TipoNegocio[] = ['peluqueria', 'barberia', 
 
 // Partes del programa que un negocio puede no usar. Apagar una NO borra nada: solo deja
 // de ensenarse. Lo que ya estaba guardado sigue ahi y vuelve al encenderla.
-export const MODULOS = ['color', 'fases', 'presupuestos'] as const;
+export const MODULOS = ['color', 'fases', 'presupuestos', 'domicilio'] as const;
 export type Modulo = (typeof MODULOS)[number];
 
 export interface PerfilNegocio {
@@ -29,10 +29,11 @@ export interface PerfilNegocio {
 
 // Solo la barberia cambia algo de partida. Estetica y unas siguen como estaban: quien ya
 // usaba el programa no pierde de vista nada por haber dicho en el alta que tipo de local es.
-const TODO: Record<Modulo, boolean> = { color: true, fases: true, presupuestos: true };
+// Las citas a domicilio nacen apagadas en todos: son de pocos salones y se encienden a mano.
+const TODO: Record<Modulo, boolean> = { color: true, fases: true, presupuestos: true, domicilio: false };
 const POR_TIPO: Record<TipoNegocio, { tratamiento: Tratamiento; modulos: Record<Modulo, boolean> }> = {
   peluqueria: { tratamiento: 'clientas', modulos: TODO },
-  barberia: { tratamiento: 'clientes', modulos: { color: false, fases: false, presupuestos: false } },
+  barberia: { tratamiento: 'clientes', modulos: { color: false, fases: false, presupuestos: false, domicilio: false } },
   estetica: { tratamiento: 'clientas', modulos: TODO },
   unas: { tratamiento: 'clientas', modulos: TODO },
 };

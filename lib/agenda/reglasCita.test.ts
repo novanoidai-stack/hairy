@@ -430,3 +430,58 @@ Deno.test('mismoValor: la misma hora escrita de dos formas es la misma', () => {
   assertEquals(mismoValor(null, undefined), false);
   assertEquals(mismoValor({ a: 1 }, { a: 1 }), true);
 });
+
+// --- Citas a domicilio: el trayecto ocupa ----------------------------------------
+
+const base = { nombreProf: 'Laura', profesionalId: 'P1', bloqueos: [] };
+
+Deno.test('domicilio: no se puede dar una cita encima del trayecto de ida de otra', () => {
+  const fuera = cita('D', '10:45', '11:30', { traslado_antes_min: 30 });
+  const r = chequearCandidata(marcasDe('10:00', '10:30'), { ...base, modo: 'siempre', citas: [fuera] });
+  assertEquals(r.ocupacion, 'encima');
+  assertEquals(r.solapa, true);
+  assertEquals(r.avisos, ['Laura va o vuelve de una cita a domicilio a esa hora.']);
+});
+
+Deno.test('domicilio: sin trayecto, esas mismas horas estan libres', () => {
+  const enSalon = cita('D', '10:45', '11:30');
+  const r = chequearCandidata(marcasDe('10:00', '10:30'), { ...base, modo: 'siempre', citas: [enSalon] });
+  assertEquals(r.ocupacion, 'libre');
+});
+
+Deno.test('domicilio: el trayecto de la que se coloca tambien choca, y en modo reposo no se fuerza', () => {
+  const antes = cita('X', '10:00', '10:45');
+  const r = chequearCandidata(marcasDe('11:00', '11:30'), {
+    ...base,
+    modo: 'reposo',
+    citas: [antes],
+    traslado: { antesMin: 30, despuesMin: 0 },
+  });
+  assertEquals(r.ocupacion, 'encima');
+  assertEquals(r.solapa, false);
+  assertEquals(r.rechazos, ['Laura va o vuelve de una cita a domicilio a esa hora. Tu salón solo deja encajar citas dentro de un reposo.']);
+});
+
+Deno.test('domicilio: la vuelta tambien cuenta', () => {
+  const fuera = cita('D', '09:00', '09:45', { traslado_despues_min: 20 });
+  const r = chequearCandidata(marcasDe('09:50', '10:20'), { ...base, modo: 'nunca', citas: [fuera] });
+  assertEquals(r.ocupacion, 'encima');
+  assertEquals(r.rechazos.length, 1);
+});
+
+Deno.test('domicilio: si tambien choca el trabajo, se dice lo de siempre', () => {
+  const fuera = cita('D', '10:15', '11:00', { traslado_antes_min: 30 });
+  const r = chequearCandidata(marcasDe('10:00', '10:30'), { ...base, modo: 'siempre', citas: [fuera] });
+  assertEquals(r.avisos, ['Laura ya tiene otra clienta a esa hora.']);
+});
+
+Deno.test('domicilio: una ausencia en mitad del trayecto tambien se avisa', () => {
+  const r = chequearCandidata(marcasDe('11:00', '11:30'), {
+    ...base,
+    modo: 'reposo',
+    bloqueos: [{ profesional_id: 'P1', inicio: iso('10:30'), fin: iso('10:50'), tipo: 'reunion' }],
+    citas: [],
+    traslado: { antesMin: 30, despuesMin: 0 },
+  });
+  assertEquals(r.avisos, ['Laura tiene una ausencia a esa hora: Reunión.']);
+});

@@ -5,7 +5,7 @@
 // Una columna no pinta 44 celdas por hora: las lineas son una capa comun y el hueco se
 // calcula con la posicion del raton. La columna es casi solo sus tarjetas.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ALTO_MIN_PX, disenarColumna, MARGEN_COLUMNA_PX, pxMedida, SANGRIA_REPOSO_IZQ_PX, type BloqueCita } from '@/lib/agenda/disenoColumna';
+import { ALTO_MIN_PX, cssMedida, disenarColumna, MARGEN_COLUMNA_PX, pxMedida, SANGRIA_REPOSO_IZQ_PX, type BloqueCita } from '@/lib/agenda/disenoColumna';
 import { lineasDeEscala, minutoDePx, pxDeMinuto, type EscalaDia } from '@/lib/agenda/escala';
 import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
 import { clientaDentroPorCadena, estadoLlegada, type CfgLlegada } from '@/lib/agenda/llegada';
@@ -19,6 +19,7 @@ import type { DecisionSuelta } from '@/lib/agenda/soltar';
 import type { Solapamiento } from '@/lib/agenda/ajustes';
 import type { ProblemaAgenda } from '@/lib/organizarAgenda';
 import { CITA_STATUS } from '@/lib/constants';
+import { tramosDeTrayecto, type TramoTrayecto } from '@/lib/agenda/trayecto';
 import { AvatarProfesional } from '../ui/AvatarProfesional.web';
 import { Trazo } from '../ui/Trazo.web';
 import { TarjetaCita, type AccionesTarjeta } from './TarjetaCita.web';
@@ -135,6 +136,69 @@ export interface ColumnaProps {
   onSoltarEspera: RejillaProps['onSoltarEspera'];
 }
 
+/**
+ * El trayecto de las citas a domicilio, por encima y por debajo de su tarjeta. Ocupa al
+ * profesional (la BD lo cuenta en el candado de solapes), asi que se pinta como tiempo tomado,
+ * no como hueco: pulsar ahi abre la cita, no crea otra.
+ */
+function Trayectos({
+  bloques,
+  escala,
+  dia,
+  acciones,
+}: {
+  bloques: BloqueCita<any>[];
+  escala: EscalaDia;
+  dia: Date;
+  acciones: AccionesTarjeta;
+}) {
+  const bandas = bloques.flatMap((b) => (b.muerta ? [] : tramosDeTrayecto(b.cita).map((t) => ({ b, t }))));
+  return (
+    <>
+      {bandas.map(({ b, t }) => (
+        <BandaTrayecto key={`tr-${b.id}-${t.lado}`} bloque={b} tramo={t} escala={escala} dia={dia} acciones={acciones} />
+      ))}
+    </>
+  );
+}
+
+function BandaTrayecto({
+  bloque,
+  tramo,
+  escala,
+  dia,
+  acciones,
+}: {
+  bloque: BloqueCita<any>;
+  tramo: TramoTrayecto;
+  escala: EscalaDia;
+  dia: Date;
+  acciones: AccionesTarjeta;
+}) {
+  const y = (ms: number) => pxDeMinuto(escala, minutosEnDia(new Date(ms).toISOString(), dia));
+  const top = y(tramo.desdeMs);
+  const alto = Math.max(4, y(tramo.hastaMs) - top);
+  const abrir = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!acciones.ignorarClick()) acciones.onAbrir(bloque.cita);
+  };
+  return (
+    <div
+      className="ag-trayecto"
+      data-lado={tramo.lado}
+      role="button"
+      tabIndex={-1}
+      title={`Trayecto de la cita a domicilio: ${tramo.texto.toLowerCase()}`}
+      style={{ top, height: alto, left: cssMedida(bloque.izq), width: cssMedida(bloque.ancho) }}
+      onClick={abrir}
+    >
+      {alto >= 16 ? (
+        <span className="ag-trayecto-texto">{tramo.texto}</span>
+      ) : null}
+    </div>
+  );
+}
+
 export const Columna = memo(function Columna({
   prof,
   bloques,
@@ -182,7 +246,7 @@ export const Columna = memo(function Columna({
         const s = sombra.current;
         if (!s || sinAsignar) return;
         const t = e.target as HTMLElement;
-        if (t.closest('.ag-cita') || t.closest('.ag-franja[data-clase="bloqueo"],.ag-franja[data-clase="pausa"],.ag-franja[data-clase="reserva"]')) {
+        if (t.closest('.ag-cita') || t.closest('.ag-trayecto') || t.closest('.ag-franja[data-clase="bloqueo"],.ag-franja[data-clase="pausa"],.ag-franja[data-clase="reserva"]')) {
           s.dataset.visible = 'no';
           return;
         }
@@ -198,7 +262,7 @@ export const Columna = memo(function Columna({
         // Al soltar una cita el click cae en la columna, no en la tarjeta.
         if (acciones.ignorarClick() || sinAsignar) return;
         const t = e.target as HTMLElement;
-        if (t.closest('.ag-cita')) return;
+        if (t.closest('.ag-cita') || t.closest('.ag-trayecto')) return;
         onHueco({ hora: minutosAHora(minutoDe(e)), profId: prof.id, dia });
       }}
       onDragOver={(e) => {
@@ -228,6 +292,7 @@ export const Columna = memo(function Columna({
     >
       <Franjas franjas={franjas} escala={escala} />
       <div ref={sombra} className="ag-sombra-hueco" data-visible="no" style={{ height: altoHueco }} />
+      <Trayectos bloques={bloques} escala={escala} dia={dia} acciones={acciones} />
       {bloques.map((b) => {
         const c = b.cita;
         const srv = servicioMap.get(c.servicio_id);

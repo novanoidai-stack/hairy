@@ -339,12 +339,17 @@ export const TarjetaCita = memo(function TarjetaCita({
   const ahoraMs = enDia(dia, ahoraMin).getTime();
   const titulo = `${hora} ${nombre}`;
 
-  const etiquetaAria = [hora, nombre, servicio, forma.etiqueta, llegada.texto, fueraHorario ? 'Fuera de horario' : ''].filter(Boolean).join(', ');
+  const etiquetaAria = [hora, nombre, servicio, cita.domicilio ? 'A domicilio' : '', forma.etiqueta, llegada.texto, fueraHorario ? 'Fuera de horario' : ''].filter(Boolean).join(', ');
 
   const marcas = (
     <span className="ag-marcas">
       {alergias ? <span className="ag-marca" data-tipo="alergia" title="Tiene alergias anotadas">!</span> : null}
       {senal ? <span className="ag-marca" data-tipo="senal" title="Señal sin pagar">€</span> : null}
+      {cita.domicilio ? (
+        <span className="ag-marca" data-tipo="domicilio" title={cita.domicilio_direccion ? `A domicilio: ${cita.domicilio_direccion}` : 'A domicilio'}>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 4.6 5 1.6l3.5 3V8.6H6.2V6.2H3.8v2.4H1.5z" fill="currentColor" /></svg>
+        </span>
+      ) : null}
       {forma.forma === 'cobrada' ? <span className="ag-marca" data-tipo="cobrada" title="Cobrada">✓</span> : null}
       {forma.pendienteCobro ? <span className="ag-por-cobrar">Sin cobrar</span> : null}
     </span>
@@ -475,6 +480,7 @@ export const TarjetaCita = memo(function TarjetaCita({
               {nivel === 'completo' && (llegada.estado === 'a_tiempo' || bloque.altoTextoPx >= 84) ? (
                 <span className="ag-meta">
                   {hora} – {horaFin}
+                  {cita.domicilio ? ' · A domicilio' : ''}
                   {grupoTexto ? ` · ${grupoTexto}` : ''}
                   {cadenaTexto ? ` · ${cadenaTexto}` : ''}
                   {propuestaHora ? ` · Cambio a las ${propuestaHora}` : ''}

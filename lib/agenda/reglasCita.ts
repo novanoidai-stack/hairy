@@ -7,7 +7,7 @@
 // version, pura y con tests. La ocupacion real sigue delegando en
 // `citaSolapaOcupacion` (regla unica de la casa, lib/utils/appointment.ts).
 import { calcularCascada, construirUpdatesRetraso, type CitaTiempos } from '../retrasos.ts';
-import { fasesDe, type CitaRetraso } from '../retrasos.ts';
+import { chocaActivaActiva, chocaSoloPorTraslado, fasesDe, type CitaRetraso } from '../retrasos.ts';
 import { sigueViva } from '../constants.ts';
 import {
   fasesDeOtras,
@@ -168,6 +168,9 @@ export interface CitaDia extends CitaConMarcas {
   estado?: string | null;
   cliente_id?: string | null;
   servicio_id?: string | null;
+  /** Cita a domicilio: el trayecto ocupa al profesional antes y despues. */
+  traslado_antes_min?: number | null;
+  traslado_despues_min?: number | null;
 }
 
 /**
@@ -240,6 +243,8 @@ export interface ChequeoAgenda {
   excluirId?: string;
   /** Texto de `validarHorarioLaboral`, o null si cabe. */
   errHorario?: string | null;
+  /** Cita a domicilio: el trayecto de la que se coloca tambien ocupa. */
+  traslado?: { antesMin: number; despuesMin: number } | null;
 }
 
 export interface ResultadoChequeo {
@@ -264,8 +269,11 @@ export interface ResultadoChequeo {
 export function chequearCandidata(marcas: Marcas, ctx: ChequeoAgenda): ResultadoChequeo {
   const avisos: string[] = [];
   const sufijo = ctx.sufijo ?? '';
-  const iniMs = marcas.inicio.getTime();
-  const finMs = marcas.fin.getTime();
+  const antesMin = ctx.traslado?.antesMin ?? 0;
+  const despuesMin = ctx.traslado?.despuesMin ?? 0;
+  // Una ausencia que cae en el trayecto tambien impide ir: se mira el tramo entero.
+  const iniMs = marcas.inicio.getTime() - antesMin * 60_000;
+  const finMs = marcas.fin.getTime() + despuesMin * 60_000;
 
   const bloqueo = ctx.bloqueos.find(
     (b) =>
@@ -282,21 +290,34 @@ export function chequearCandidata(marcas: Marcas, ctx: ChequeoAgenda): Resultado
     const turnos = ctx.errHorario.replace(/^Fuera del horario laboral\s*/i, '');
     avisos.push(`${ctx.nombreProf}${sufijo} está fuera de su horario${turnos ? ` ${turnos}` : ''}.`);
   }
-  const ocupacion = ocupacionDe(
-    fasesDe({
-      id: '__candidata__',
-      inicio: marcas.inicio.toISOString(),
-      fin: marcas.fin.toISOString(),
-      fin_activa: marcas.finActiva.toISOString(),
-      fin_espera: marcas.finEspera.toISOString(),
-    } as CitaRetraso),
-    fasesDeOtras(ctx.citas, ctx.profesionalId, ctx.excluirId),
-  );
+  const candidata = fasesDe({
+    id: '__candidata__',
+    inicio: marcas.inicio.toISOString(),
+    fin: marcas.fin.toISOString(),
+    fin_activa: marcas.finActiva.toISOString(),
+    fin_espera: marcas.finEspera.toISOString(),
+    traslado_antes_min: antesMin,
+    traslado_despues_min: despuesMin,
+  } as CitaRetraso);
+  const otras = fasesDeOtras(ctx.citas, ctx.profesionalId, ctx.excluirId);
+  const ocupacion = ocupacionDe(candidata, otras);
   const veredicto = veredictoSolape(ctx.modo, ocupacion);
-  const mensaje = mensajeSolape(ctx.modo, ocupacion, ctx.nombreProf, sufijo);
+  let mensaje = mensajeSolape(ctx.modo, ocupacion, ctx.nombreProf, sufijo);
+  // Si lo unico que choca es un trayecto, «ya tiene otra cita a esa hora» confunde: no la tiene.
+  if (mensaje && ocupacion === 'encima' && otras.every((o) => !chocaActivaConTrabajo(candidata, o))) {
+    mensaje = mensaje.replace(
+      /^.*? a esa hora\./,
+      `${ctx.nombreProf}${sufijo} va o vuelve de una cita a domicilio a esa hora.`,
+    );
+  }
   const rechazos: string[] = [];
   if (!veredicto.permitido && mensaje) (veredicto.forzable ? avisos : rechazos).push(mensaje);
   return { avisos, rechazos, solapa: veredicto.forzable, ocupacion };
+}
+
+/** Choca de verdad por trabajo, no solo por un trayecto. */
+function chocaActivaConTrabajo(a: ReturnType<typeof fasesDe>, b: ReturnType<typeof fasesDe>): boolean {
+  return chocaActivaActiva(a, b) && !chocaSoloPorTraslado(a, b);
 }
 
 export function avisoDeCierre(cierre?: { motivo?: string | null } | null): string | null {

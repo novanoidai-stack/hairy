@@ -91,11 +91,16 @@ export function payloadDe(c: CitaMovible, col: Colocacion, profesionalId: string
 export function candidataDe(c: CitaMovible, col: Colocacion) {
   const finActiva = c.fin_activa ? col.finActivaMs : col.finMs;
   const finEspera = c.fin_espera ? col.finEsperaMs : finActiva;
+  const antes = Number((c as { traslado_antes_min?: number | null }).traslado_antes_min) || 0;
+  const despues = Number((c as { traslado_despues_min?: number | null }).traslado_despues_min) || 0;
   return {
     inicio: new Date(col.inicioMs),
     finActiva: new Date(finActiva),
     finEspera: new Date(finEspera),
     fin: new Date(col.finMs),
+    // Una cita a domicilio se lleva su trayecto a donde se suelte.
+    ...(antes ? { trasladoAntesMin: antes } : {}),
+    ...(despues ? { trasladoDespuesMin: despues } : {}),
   };
 }
 

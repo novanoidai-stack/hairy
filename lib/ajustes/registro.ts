@@ -102,6 +102,7 @@ export const AJUSTES: Ajuste[] = [
   { id: 'modulo_color', seccion: 'general', etiqueta: 'Color y fórmulas', ayuda: 'La ficha de color, la fórmula de cada cita y sus plantillas.', sinonimos: ['tinte', 'formula', 'mechas', 'ficha tecnica', 'quitar color'] },
   { id: 'modulo_fases', seccion: 'general', etiqueta: 'Reposos', ayuda: 'Servicios con un tiempo de espera en medio, para dar otra cita mientras tanto.', sinonimos: ['fases', 'tiempo de exposicion', 'reposo', 'quitar reposos'] },
   { id: 'modulo_presupuestos', seccion: 'general', etiqueta: 'Presupuestos', ayuda: 'Para bodas y eventos, con su página para aceptarlos y pagarlos.', sinonimos: ['bodas', 'eventos', 'cotizacion', 'quitar presupuestos'] },
+  { id: 'modulo_domicilio', seccion: 'general', etiqueta: 'Citas a domicilio', ayuda: 'Citas en casa de la persona, con su dirección. El trayecto también ocupa la agenda.', sinonimos: ['domicilio', 'a casa', 'en casa', 'desplazamiento', 'trayecto', 'servicio a domicilio', 'movil'] },
 
   // --- Tu salon: horario
   { id: 'horario', seccion: 'horarios', etiqueta: 'Horario de apertura', ayuda: 'Cuándo abre el local. El de cada persona se pone en su ficha, en Equipo.', sinonimos: ['abrir', 'cerrar', 'dias', 'turnos', 'cierre de mediodia', 'comer', 'siesta', 'horas de apertura', 'sabado'] },
