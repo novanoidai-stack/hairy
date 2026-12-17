@@ -1,7 +1,7 @@
 // Datos del salon. Antes habia tres nombres que no se hablaban: el de negocio_config, el publico del
 // portal y el de la cuenta. Aqui se escribe una vez y llega a los tres.
 import { useEffect, useRef, useState } from 'react';
-import { IconBtn, SSelect, STextInput, Section } from '@/components/ui/SettingsAtoms';
+import { IconBtn, SSelect, STextInput, Section, Toggle } from '@/components/ui/SettingsAtoms';
 import { PhoneInput } from '@/components/ui/PhoneInput';
 import { Ajuste, BotonArchivo, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
@@ -11,6 +11,7 @@ import { reportarError } from '@/lib/reportarError';
 import { ZONAS_HORARIAS, cambiosDeZona } from '@/lib/ajustes/config';
 import { contrasteConBlanco } from '@/lib/ajustes/efectos';
 import { BloqueTipoNegocio } from '@/components/config/secciones/TipoNegocio.web';
+import { fijarMarca, marcaDesde } from '@/lib/negocio/marca';
 
 const COLORES = ['#D83A00', '#1D1D1F', '#0A7A5C', '#1F5FBF', '#7A3EB1', '#B3246B'];
 const COLOR_DEFECTO = '#f4501e';
@@ -96,6 +97,7 @@ export function SeccionDatos() {
         throw error;
       }
       setPortal({ ...fila, logo_url: data.publicUrl });
+      if (cfg.marcaEnPrograma) pintarMarca(true, { ...fila, logo_url: data.publicUrl });
       await limpiarLogo(anterior);
       avisar('Logo guardado');
     } catch (e) {
@@ -112,14 +114,32 @@ export function SeccionDatos() {
     const { error } = await supabase.from('negocio_portal').update({ logo_url: null }).eq('negocio_id', negocioId);
     if (error) { setErrorLogo(mensajeDeError(error, 'No se ha podido quitar.')); return; }
     setPortal({ ...portal, logo_url: null });
+    if (cfg.marcaEnPrograma) pintarMarca(true, { ...portal, logo_url: null });
     await limpiarLogo(anterior);
   };
 
+  // Tu marca en el programa: se pinta al momento con lo que hay en pantalla. En la demo vale
+  // para esta visita y no se guarda.
+  const pintarMarca = (encendida: boolean, p: object | null) =>
+    fijarMarca(marcaDesde({ marcaEnPrograma: encendida }, p), !IS_DEMO_MODE);
+
+  const cambiarMarcaEnPrograma = (v: boolean) => {
+    poner('marcaEnPrograma', v);
+    pintarMarca(v, portal);
+  };
+
   const cambiarColor = async (color: string) => {
-    if (IS_DEMO_MODE) { avisar('En la demo no se guarda'); return; }
+    if (IS_DEMO_MODE) {
+      // Para que se pueda probar: el color se ve, aqui y en el programa, pero no se guarda.
+      if (portal) setPortal({ ...portal, color_acento: color });
+      if (cfg.marcaEnPrograma) pintarMarca(true, { ...portal, color_acento: color });
+      avisar('En la demo no se guarda');
+      return;
+    }
     try {
       await asegurarPortal();
       ponerPortal({ color_acento: color });
+      if (cfg.marcaEnPrograma) pintarMarca(true, { ...portal, color_acento: color });
     } catch (e) {
       avisar(mensajeDeError(e, 'No se ha podido guardar.'));
     }
@@ -185,8 +205,14 @@ export function SeccionDatos() {
                 <ColorLibre valor={color} onCambio={cambiarColor} />
               </div>
             </div>
-            {colorValido ? <span className="aj-muestra" style={{ background: color }}>Reservar</span> : null}
+            {colorValido ? <span className="aj-muestra-boton" style={{ background: color }}>Reservar</span> : null}
           </div>
+        </Ajuste>
+        <Ajuste
+          id="marcaEnPrograma"
+          efecto={cfg.marcaEnPrograma && !marcaDesde({ marcaEnPrograma: true }, portal) ? 'Elige un color o sube un logo: sin ellos el programa sigue como está.' : null}
+        >
+          <Toggle on={cfg.marcaEnPrograma} onChange={cambiarMarcaEnPrograma} />
         </Ajuste>
       </Section>
     </>

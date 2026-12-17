@@ -34,6 +34,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import './globals.css';
 import { reconciliarPerfil } from '@/lib/negocio/perfil';
+import { reconciliarMarcaConCuenta } from '@/lib/negocio/cuenta';
 
 // Una sola cache para toda la app, creada al cargar el modulo y no dentro del
 // render: si se creara en el cuerpo de RootLayout, cada re-render fabricaria un
@@ -272,6 +273,7 @@ export default function RootLayout() {
         window.location.reload();
         return;
       }
+      if (!error) void reconciliarMarcaConCuenta(profile.negocio_id, (data?.config ?? {}) as Record<string, unknown>);
       const v = (data?.config as Record<string, unknown> | null)?.tamanoTexto;
       // Sin clave guardada (nunca configurado): manda lo que ya habia aqui.
       if (esTamanoTexto(v)) sincronizarTamanoTexto(normalizarTamanoTexto(v));

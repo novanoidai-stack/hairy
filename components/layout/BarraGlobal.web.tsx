@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { MechaMark } from '@/components/ui/MechaMark';
+import { useMarca } from '@/lib/negocio/usePerfil';
 import { AvisosSheet } from '@/components/avisos/AvisosSheet';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { getUserProfile, can, roleLabel, signOut, type UserProfile, type Capability } from '@/lib/auth';
@@ -24,6 +25,15 @@ const DESTINOS: Destino[] = [
     rutas: ['/salon', '/informes', '/equipo', '/mi-jornada', '/inventario', '/campanas', '/resenas'],
   },
 ];
+
+// El logo del salon si ha pedido su marca en el programa; si no, la llama de Mecha.
+// Y si el logo no carga (lo borraron, no hay red), tambien la llama: la barra no se queda sin nada.
+function MarcaDeLaBarra() {
+  const logo = useMarca()?.logo ?? null;
+  const [roto, setRoto] = useState<string | null>(null);
+  if (!logo || roto === logo) return <MechaMark size={20} />;
+  return <img className="m-barra-logo" src={logo} alt="" onError={() => setRoto(logo)} />;
+}
 
 export function BarraGlobal() {
   const router = useRouter();
@@ -84,7 +94,7 @@ export function BarraGlobal() {
     <header className="m-barra">
       <nav className="m-barra-dentro" aria-label="Principal">
         <button type="button" className="m-barra-marca" onClick={() => ir('/(tabs)')} aria-label="Ir a Hoy">
-          <MechaMark size={20} />
+          <MarcaDeLaBarra />
         </button>
 
         {DESTINOS.filter((d) => permitido(d.cap)).map((d) => {

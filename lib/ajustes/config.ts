@@ -34,6 +34,9 @@ export const DEFECTOS = {
   // 'auto' a proposito: 'manual' dejaria cada reserva esperando a alguien que no lo ha pedido.
   confirmacionModo: 'auto' as 'auto' | 'manual',
   confirmacionTimeout: 120,
+  // El programa con el color y el logo del salon (lib/negocio/marca.ts). Apagado: nadie ve
+  // cambiar su programa sin pedirlo.
+  marcaEnPrograma: false,
   // Agenda
   defaultView: 'dia',
   startOfWeek: 'lun',

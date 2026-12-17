@@ -528,6 +528,40 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      ajuste nuevo de color, reposos o presupuestos se marca con su `modulo` en el mismo commit.
    - Demo: `demo.html?tipo=barberia` la enseña como barbería solo en esa pestaña y sin guardar nada.
 
+12. **Citas a domicilio: el trayecto ocupa la agenda (17 dic 2026).** Módulo `domicilio` del perfil
+   (decisión 11), apagado en todos los tipos de negocio. La cita lleva `domicilio`,
+   `domicilio_direccion`, `traslado_antes_min` y `traslado_despues_min` (migración
+   `20261217160000_citas_a_domicilio.sql`).
+   - **La ida y la vuelta son ocupación de verdad, no un dibujo.** Las sella el trigger
+     `citas_sellar_ventanas_ocupadas` dentro de `ventanas_ocupadas`, así que las defiende la misma
+     exclusión que el resto de solapes (`citas_solape_profesional_excl`), y `hueco_libre` las
+     descuenta en el portal. El cliente calcula lo mismo en `lib/retrasos.ts` (`ventanasActivas`)
+     solo para avisar antes: quien manda es la base de datos. Si tocas una de las dos, toca la otra.
+   - La dirección es un dato personal: `limpiar_clientas_y_citas` la borra al anonimizar. Los
+     minutos de trayecto no identifican a nadie y se quedan.
+   - El portal no reserva a domicilio (lo marca el salón desde la agenda) y una reserva de grupo no
+     mira el trayecto. Repetir una cita no copia el domicilio.
+
+13. **La marca del salón dentro del programa (17 dic 2026).** `config.marcaEnPrograma` (apagado
+   por defecto) hace que la app use el color y el logo del salón en vez de los de Mecha. La fuente
+   es la del portal (`negocio_portal.color_acento` y `logo_url`): una sola, no dos.
+   - Todo pasa por `lib/negocio/marca.ts`, que **pisa las variables `--m-acento*`** con una hoja
+     de estilos; el resto del programa no se entera. Por eso un color escrito a mano
+     (`#D83A00` en vez de `var(--m-acento)` o `T.primary`) no sigue la marca del salón.
+   - El salón puede elegir cualquier color, así que el módulo garantiza la lectura: oscurece o
+     aclara lo justo para pasar AA en claro y en oscuro. Hay un test que barre 4.096 colores. Si
+     añades una variable de acento a `app/globals.css`, añádela también ahí (el test compara la lista).
+   - Arranca síncrono desde localStorage (sin parpadeo naranja) y la cuenta manda al entrar. Con la
+     marca apagada no se hace ninguna consulta de más.
+
+**Aplicar una migración (17 dic 2026).** `supabase db push` no funciona en este proyecto
+(`LegacyDbPushMissingLocalError`: el historial remoto tiene versiones que no están en local). Se
+aplica con `supabase db query --linked -o json -f <fichero>` (con `begin; … commit;` si tiene varios
+pasos) y se registra SOLO esa versión con `supabase migration repair --status applied <versión>
+--linked`. Antes, probarla sobre la copia restaurada (`CONSERVAR_CONTENEDOR=1 node
+scripts/restaurar-bd-prueba.mjs`). Nunca con la copia diaria en marcha
+(`systemctl --user is-active mecha-copia.service`).
+
 ## Convenciones de código
 
 - Código en inglés, comentarios en español (sin emojis en código/UI).

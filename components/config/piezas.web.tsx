@@ -65,7 +65,7 @@ if (typeof document !== 'undefined') {
       .aj-buscador input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; color: var(--m-tinta); font: inherit; font-size: 15px; }
       .aj-buscador input::placeholder { color: var(--m-tinta-2); }
       .aj-activa .aj-fila-titulo { color: var(--m-acento-encima); }
-      .aj-muestra { flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 980px; color: #fff; font-size: 13px; font-weight: 500; }
+      .aj-muestra-boton { flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 980px; color: #fff; font-size: 13px; font-weight: 500; }
       .aj-colores { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .aj-color { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
       .aj-color[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--m-fondo), 0 0 0 4px var(--m-tinta); }
