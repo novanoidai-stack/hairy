@@ -4,9 +4,9 @@ Lo que no he querido decidir solo. Se repasa cuando digas «he vuelto».
 
 ## Pendiente de tu sí
 
-1. **Subir a producción.** Nada del rework ni del front de la Fase A está publicado. Las migraciones
-   de BD y las edge functions sí están en producción. Subir a `master` despliega a un salón real: lo
-   hacemos juntos.
+1. **Subir a producción.** Hecho el 17 dic 2026 con tu sí («puedes hacerlo ya todo en prod»): merge
+   `8bc96856` y las 11 edge functions de `SUBIDA.md` desplegadas. Vuelta atrás: promocionar en Vercel
+   el despliegue de `d3846402`; la base de datos no cambia.
 2. **Propinas en el ticket.** Hoy el ticket calcula el IVA sobre el total con propina. Lo normal es
    que la propina voluntaria quede fuera de la base. Afecta a 17 de 411 cobros. Está sin tocar porque
    es fiscal: pregúntalo a tu asesor y lo cambio en una línea para los tickets nuevos.
@@ -45,6 +45,9 @@ Lo que no he querido decidir solo. Se repasa cuando digas «he vuelto».
 - El no-show nunca se marca solo: la agenda pregunta y una persona decide, porque puede capturar una
   fianza y muchos salones no hacen check-in.
 - `confirmacionTimeout` deja de cancelar. Sube el tono del aviso al salón.
+- Modo barbería (17 dic, en producción): una barbería habla de clientes y nace sin color, reposos
+  ni presupuestos. Cada salón lo cambia en Ajustes → Datos del salón → Tu negocio. Las instrucciones a
+  los modelos de IA siguen en femenino: si cambian para las barberías lo decide Alexandro.
 - `confirmacionModo` pasa a tener `auto` por defecto. Los dos únicos salones en `manual` son de
   pruebas.
 

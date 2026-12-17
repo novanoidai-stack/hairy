@@ -505,6 +505,29 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
       Chromium entero **24 veces al día**. La clave va por `package-lock.json`; con acierto
       solo se instalan las librerías del sistema, que no viven en `~/.cache`.
 
+11. **Cada negocio habla lo suyo: perfil y vocabulario (17 dic 2026).** `lib/negocio/perfil.ts`
+   define el tipo (`peluqueria | barberia | estetica | unas`), el tratamiento (`clientas | clientes`)
+   y los módulos (`color`, `fases`, `presupuestos`). Solo la barbería cambia los defectos: habla de
+   clientes y nace sin color, reposos ni presupuestos. Vive en `negocio_config.config` (`tipoSalon`,
+   `tratamiento`, `modulos`): son preferencias del salón, no límites, así que pueden estar en una
+   tabla que escribe el propio salón (al revés que el tope de profesionales de la auditoría del 30 ago).
+   - **Ningún texto de pantalla escribe «clienta» a pelo**: `voz('Sin clienta', 'Sin cliente')`, de
+     `lib/negocio/voz.ts`. La concordancia va entera dentro del par (`voz('Todas', 'Todos')`), nunca
+     se calcula. Lo vigila `scripts/vigilantes/voz.mjs` (bloqueante); las excepciones (instrucciones a
+     modelos de IA, CSS, claves de búsqueda, identificadores) van en `voz-excepciones.json` con su
+     motivo y su número de veces. El portal público (`components/portal/`) es otra compilación y no
+     conoce el perfil: se escribe sin género.
+   - `perfil.ts` no importa nada y no usa tipos del DOM: también lo compilan las edge functions
+     (`deno task check:edges` falla con `document` o `window.top`).
+   - El perfil arranca síncrono desde localStorage y se reconcilia con la cuenta al entrar. Cambiar
+     el vocabulario recarga la página una vez (los textos se leen al cargar cada módulo); los módulos
+     se aplican en caliente con `usePerfilNegocio()` / `useModulo()`.
+   - **Un módulo apagado esconde la oferta, nunca el dato**: una fórmula escrita, una cita con
+     reposo o un presupuesto pendiente siguen a la vista.
+   - Ajustes, el buscador y el catálogo filtran con `enUso()` por el campo `modulo`. Una pantalla o un
+     ajuste nuevo de color, reposos o presupuestos se marca con su `modulo` en el mismo commit.
+   - Demo: `demo.html?tipo=barberia` la enseña como barbería solo en esa pestaña y sin guardar nada.
+
 ## Convenciones de código
 
 - Código en inglés, comentarios en español (sin emojis en código/UI).

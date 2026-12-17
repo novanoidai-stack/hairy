@@ -1,5 +1,8 @@
 # Subida del rework a producción
 
+> **Subido el 17 dic 2026** (merge `8bc96856`, con las 11 edge functions de abajo desplegadas).
+> Lo que sigue es el registro de cómo se preparó; donde dice «nada está en `master`», era antes.
+
 La rama es `fase-b/rework`. Nada está en `master`. Subir a `master` publica la web y la app en Vercel,
 y hay un salón real usándolas: se hace con Carlos delante y en una hora tranquila.
 
