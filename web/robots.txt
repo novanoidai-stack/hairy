@@ -4,6 +4,7 @@
 # Reglas para Motores de Inteligencia Artificial (AIO / LLMs / Modelos Generativos)
 User-agent: GPTBot
 User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
 User-agent: PerplexityBot
 User-agent: ClaudeBot
 User-agent: Claude-Web

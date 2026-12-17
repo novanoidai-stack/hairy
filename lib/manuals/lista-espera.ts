@@ -13,15 +13,15 @@ export const manualListaEspera: ManualContent = {
     },
     {
       titulo: 'Avisar cuando hay hueco',
-      texto: 'El icono de teléfono (solo aparece si guardaste su número) abre WhatsApp con esa persona. "Avisar" cambia su estado a avisada para saber a quién ya has contactado. Desde el ordenador, "Agendar" abre la agenda con sus datos ya rellenos para darle el hueco de un clic.',
+      texto: '"WhatsApp" (solo aparece si guardaste su número) abre la conversación con esa persona. En los tres puntos, "Marcar avisada" apunta que ya la has contactado. Desde el ordenador, "Agendar" abre la agenda con sus datos ya rellenos para darle el hueco de un clic.',
     },
     {
       titulo: 'Marcar como resuelta',
-      texto: 'Cuando consigue su cita, pulsa "Resuelta": deja de contar como activa y la fila queda atenuada, sin perder el historial (la sigues viendo con el chip "Todas").',
+      texto: 'Cuando consigue su cita, abre los tres puntos y pulsa "Marcar resuelta": deja de contar como activa y la fila queda atenuada, sin perder el historial (la sigues viendo con el chip "Todas").',
     },
     {
       titulo: 'Quitar de la lista',
-      texto: 'La "X" la borra de la lista para siempre y te pide confirmación antes. Si solo quieres dejar constancia de que ya está atendida, usa "Resuelta" en su lugar.',
+      texto: '"Quitar de la lista", en los tres puntos, la borra para siempre y te pide confirmación antes. Si solo quieres dejar constancia de que ya está atendida, usa "Marcar resuelta" en su lugar.',
     },
     {
       titulo: 'Filtrar la lista',

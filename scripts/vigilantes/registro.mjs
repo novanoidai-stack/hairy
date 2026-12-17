@@ -51,6 +51,7 @@ import workflows from './workflows.mjs';
 import ecosistemaCuentas from './ecosistema-cuentas.mjs';
 import codigoMuerto from './codigo-muerto.mjs';
 import claimsFiscales from './claims-fiscales.mjs';
+import claimsCompetencia from './claims-competencia.mjs';
 import modulosDesconectados from './modulos-desconectados.mjs';
 import metaAnclas from './meta-anclas.mjs';
 import metaCobertura from './meta-cobertura.mjs';
@@ -68,8 +69,10 @@ import fugasListeners from './fugas-listeners.mjs';
 import modalesFantasma from './modales-fantasma.mjs';
 import addonsCargador from './addons-cargador.mjs';
 import gastosCategorias from './gastos-categorias.mjs';
+import portalLigero from './portal-ligero.mjs';
 
 export const ESTATICOS = [
+  portalLigero,
   precios,
   referidos,
   rutasPublicas,
@@ -87,6 +90,7 @@ export const ESTATICOS = [
   ecosistemaCuentas,
   codigoMuerto,
   claimsFiscales,
+  claimsCompetencia,
   modulosDesconectados,
   metaAnclas,
   metaCobertura,

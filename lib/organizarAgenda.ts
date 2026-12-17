@@ -313,6 +313,9 @@ export interface TramoJornada {
 }
 
 export interface AnalisisAgendaOpts {
+  // El salon no marca llegadas ni cierra citas: una cita que ya deberia haber acabado no
+  // dice nada, porque nadie la iba a cerrar. Sin esto todo lo pasado salia como retraso.
+  sinRetrasos?: boolean;
   ahoraMs?: number;
   // Dia que se esta MIRANDO en la agenda (cualquier instante dentro de el).
   // Por defecto, el dia de ahoraMs. Sin esto el analisis solo veia HOY y el
@@ -1054,7 +1057,7 @@ export function analizarAgendaDia(
     // El retraso solo tiene sentido HOY: en un dia futuro nadie llega tarde
     // todavia, y mirando un dia pasado saldria todo retrasado. Fase 4: ahora se
     // reportan TODOS los retrasos del profesional (tope 3), no solo el primero.
-    const retrasos = esHoy
+    const retrasos = esHoy && !opts?.sinRetrasos
       ? detectarRetrasos(citasProf, ahoraMs, cierreMs, aperturaMs, maxAdelantoMs, comprometidas)
       : [];
     for (const r of retrasos) {

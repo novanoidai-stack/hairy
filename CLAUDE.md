@@ -64,6 +64,13 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
    Las rutas `r`, `resena`, `cita`, `pago`, `pagar`, `presupuesto` y `contacto` están
   exentas de los guards de auth en `app/_layout.tsx` (la lista exacta la vigila
   `scripts/vigilantes/rutas-publicas.mjs`: tocarla sin actualizar el vigilante para la CI).
+   **Desde nov 2026 esas páginas NO son la app:** viven en `components/portal/` (React normal, sin
+   React Native ni supabase-js) y `scripts/build-portal.mjs` las compila a `web/portal/` (gitignorado,
+   lo llama `postbuild-web.mjs`) sustituyendo `react` por `preact/compat`. `vercel.json` y `scripts/serve-web.mjs` reescriben `/app/r/*` y las
+   demás hacia ahí: las URL no cambian. `app/r/[slug].web.tsx` y hermanas son solo un redirect para
+   la navegación interna de la demo. Medido en 4G lento con CPU x4: de 969 KB de JS y 10,9 s a 35 KB
+   y 1,4 s. El build falla si una página pública importa algo de la app, y `portal-ligero` vigila
+   rutas, peso y que Mecha no se nombre.
 3. **Fotos de clientas:** bucket `cliente-fotos` PRIVADO, políticas por carpeta de negocio,
    render con `createSignedUrls` (no `getPublicUrl`).
 4. **Seguridad:** tras CUALQUIER migración, pasar los advisors de Supabase (security).

@@ -3,6 +3,7 @@
 // formulario "Contactar con el salón" (/app/contacto/<slug>).
 import { supabase } from './supabase';
 import { reportarError } from './reportarError';
+import { DESIGN_TOKENS } from './designTokens';
 
 export type ConversacionOrigen = 'presupuesto' | 'contacto';
 export type ConversacionEstado = 'abierta' | 'resuelta';
@@ -43,9 +44,9 @@ export interface Conversacion {
 }
 
 export const TIPO_META: Record<MensajeTipo, { label: string; color: string }> = {
-  mensaje: { label: 'Mensaje', color: '#5c5249' },
-  rechazo: { label: 'Rechazo', color: '#e23b34' },
-  cambio: { label: 'Petición de cambio', color: '#e08a00' },
+  mensaje: { label: 'Mensaje', color: DESIGN_TOKENS.textSecondary },
+  rechazo: { label: 'Rechazo', color: DESIGN_TOKENS.danger },
+  cambio: { label: 'Petición de cambio', color: DESIGN_TOKENS.warning },
 };
 
 // ── Staff (autenticado, scope por negocio via RLS) ──
@@ -136,15 +137,13 @@ export async function responderConversacion(conversacionId: string, cuerpo: stri
   }
 }
 
-// Guarda un borrador de respuesta en el hilo SIN enviar por correo (Sesion 8).
-// Útil para que el salón pueda guardar un borrador generado por IA y revisarlo
-// antes de enviarlo realmente. El mensaje queda con enviado_email_at = null.
-export async function guardarBorradorConversacion(conversacionId: string, cuerpo: string): Promise<void> {
+// Apunta en el hilo una respuesta que ya ha salido por otro canal (WhatsApp), sin mandar correo.
+export async function apuntarRespuesta(conversacionId: string, cuerpo: string): Promise<void> {
   const limpio = cuerpo.trim();
-  if (!limpio) throw new Error('El borrador no puede estar vacío.');
+  if (!limpio) return;
   const { error } = await supabase
     .from('mensajes_conversacion')
-    .insert({ conversacion_id: conversacionId, autor: 'salon', tipo: 'mensaje', cuerpo: `[BORRADOR] ${limpio}` });
+    .insert({ conversacion_id: conversacionId, autor: 'salon', tipo: 'mensaje', cuerpo: limpio });
   if (error) {
     reportarError(error, { origen: 'app', tipo: 'operativo' });
     throw error;

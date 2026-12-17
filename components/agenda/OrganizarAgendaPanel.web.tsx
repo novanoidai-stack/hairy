@@ -95,6 +95,8 @@ export interface OrganizarAgendaPanelProps {
   // Dia que se esta viendo en la agenda. Sin esto el panel analizaba siempre HOY
   // y el numero de problemas no cuadraba con lo que hay en pantalla.
   fechaVista?: Date;
+  /** El salon no marca llegadas: lo pasado sin cerrar no es un retraso. */
+  sinRetrasos?: boolean;
   onClose: () => void;
   onAplicado: (updates: UpdateRetraso[]) => void;
   // Resalta el problema en la rejilla ("Enseñamelo"). Si no se pasa, no se ofrece.
@@ -162,7 +164,7 @@ function fechaIsoLocal(ms: number): string {
 
 export default function OrganizarAgendaPanel({
   citas, profesionales, clientes, servicios, bloqueos, horarios, horariosProfesional, cierres, limites, negocioId, isMobile,
-  fechaVista, onClose, onAplicado, onEnsenar, onEnsenarPlan,
+  fechaVista, sinRetrasos, onClose, onAplicado, onEnsenar, onEnsenarPlan,
 }: OrganizarAgendaPanelProps) {
   const esDemoCompartida = IS_DEMO_MODE || negocioId === 'demo_salon_001';
   // Arnes de pruebas SOLO con ?orgnow=<ISO> en la URL (mismo espiritu que
@@ -282,6 +284,7 @@ export default function OrganizarAgendaPanel({
       const ahora = ahoraOverrideMs ?? Date.now();
       const base = {
         ahoraMs: ahora,
+        sinRetrasos,
         bloqueos,
         horarios,
         // Fixes Fase 1: horario real del profesional + cierres del salon. Sin
@@ -306,7 +309,7 @@ export default function OrganizarAgendaPanel({
       return analizarAgendaDia(citasHoy, profesionales, { ...base, diaMs });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [citasHoy, profesionales, ahoraOverrideMs, diaMs, bloqueos, horarios, horariosProfesional, cierres, limites, vista, latidoTick],
+    [citasHoy, profesionales, ahoraOverrideMs, diaMs, sinRetrasos, bloqueos, horarios, horariosProfesional, cierres, limites, vista, latidoTick],
   );
 
   // Fase 2 — motor de propuestas. Para cada cita movible evalua miles de
@@ -732,13 +735,13 @@ export default function OrganizarAgendaPanel({
   const bloqueado = aplicandoTodo || aplicandoId !== null;
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(8,6,4,0.42)', display: 'flex', alignItems: isMobile ? 'flex-end' : 'center', justifyContent: 'center', padding: isMobile ? 0 : 16 }}>
-      <div
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 200, background: DESIGN_TOKENS.overlayHi, display: 'flex', alignItems: isMobile ? 'flex-end' : 'center', justifyContent: 'center', padding: isMobile ? 0 : 16 }}>
+      <div className="m-flotante"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, maxHeight: isMobile ? '86vh' : '85vh', overflowY: 'auto',
           background: T.panel, borderRadius: isMobile ? '20px 20px 0 0' : 20, border: `1px solid ${T.border}`,
-          boxShadow: '0 24px 60px rgba(40,30,24,0.22)', fontFamily: 'Inter, system-ui, sans-serif',
+          boxShadow: '0 24px 60px rgba(0,0,0,0.22)', fontFamily: 'Inter, system-ui, sans-serif',
         }}
       >
         {/* Cabecera */}
@@ -906,7 +909,7 @@ export default function OrganizarAgendaPanel({
                         <button
                           onClick={() => aplicarRecomendada(p)}
                           disabled={bloqueado}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : '#fff', fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
                         >
                           {aplicandoEsta ? 'Aplicando...' : 'Aplicar'}
                         </button>
@@ -914,7 +917,7 @@ export default function OrganizarAgendaPanel({
                         <button
                           onClick={() => aplicarCandidato(p.id, citaPrincipal, motorDirecto)}
                           disabled={bloqueado}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : '#fff', fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
                         >
                           {aplicandoEsta ? 'Aplicando...' : 'Aplicar'}
                         </button>
@@ -1047,7 +1050,7 @@ export default function OrganizarAgendaPanel({
                             <button
                               onClick={() => aplicarPlan(p)}
                               disabled={bloqueado}
-                              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEste ? T.primarySoft : FIRE, color: aplicandoEste ? T.primaryHi : '#fff', fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEste ? 0.5 : 1 }}
+                              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEste ? T.primarySoft : FIRE, color: aplicandoEste ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEste ? 0.5 : 1 }}
                             >
                               {aplicandoEste ? 'Aplicando...' : `Aplicar ${p.aplicablesEnCaliente}`}
                             </button>
@@ -1199,7 +1202,7 @@ export default function OrganizarAgendaPanel({
                           <button
                             onClick={() => aplicarCandidato(cita.id, cita, cand)}
                             disabled={bloqueado}
-                            style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : '#fff', fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
+                            style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
                           >
                             {aplicandoEsta ? 'Aplicando...' : 'Aplicar'}
                           </button>
@@ -1231,7 +1234,7 @@ export default function OrganizarAgendaPanel({
             <button
               onClick={aplicarTodos}
               disabled={bloqueado}
-              style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: FIRE, color: '#fff', fontSize: 14.5, fontWeight: 800, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.7 : 1, boxShadow: '0 10px 26px rgba(192,38,10,0.25)' }}
+              style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: FIRE, color: DESIGN_TOKENS.onPrimary, fontSize: 14.5, fontWeight: 800, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.7 : 1, boxShadow: '0 10px 26px rgba(181,48,0,0.25)' }}
             >
               {aplicandoTodo ? 'Aplicando todo...' : `Aplicar los ${aplicables.length}`}
             </button>

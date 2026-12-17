@@ -1,0 +1,22 @@
+/* Rendimiento del equipo. Lo comun viene del kit de numeros: aqui solo lo que es de esta vista. */
+.r-raiz, .r-raiz * { box-sizing: border-box; }
+.r-raiz { font-family: var(--n-letra); font-size: 15px; line-height: 1.45; letter-spacing: -.011em; color: var(--m-tinta); -webkit-font-smoothing: antialiased; }
+.r-mandos { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-bottom: 24px; }
+.r-lectura { margin-bottom: 8px; }
+.r-lectura p { margin: 0; max-width: 34em; }
+.r-lectura p + p { margin-top: 6px; color: var(--m-tinta-2); }
+.r-sin-actividad { margin: 10px 2px 0; font-size: 13px; color: var(--m-tinta-2); }
+.r-apartado { margin: 24px 0 8px; font-size: 15px; font-weight: 600; letter-spacing: -.014em; }
+.r-apartado:first-child { margin-top: 0; }
+.r-motivo { margin: 10px 0 20px; color: var(--m-tinta-2); }
+.r-reposo { display: flex; flex-direction: column; gap: 6px; }
+.r-reposo span { font-size: 13px; color: var(--m-tinta-2); }
+
+.r-objetivo { padding-bottom: 12px; border-bottom: 1px solid var(--m-linea); }
+.r-objetivo .n-fila { min-height: 44px; padding-bottom: 6px; border-bottom: 0; }
+.r-objetivo .n-btn.compacto { flex-shrink: 0; width: 44px; height: 44px; padding: 0; }
+
+@media (max-width: 767px) {
+  .r-mandos { flex-direction: column; }
+  .r-objetivo .n-fila-titulo { white-space: normal; }
+}

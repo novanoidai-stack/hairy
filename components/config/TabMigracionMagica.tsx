@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { Section, Btn, SettingsIcon } from '@/components/ui/SettingsAtoms';
-import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { extractDocumentContent } from '@/lib/documentExtractor';
 import { CATEGORY_COLOR_TOKENS } from '@/lib/categoryColors';
+import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
+import { instanteDeSalon } from '@/lib/inicio/salon';
 
 const T = DESIGN_TOKENS;
 
@@ -51,6 +53,14 @@ const CATEGORIAS: { id: Categoria; label: string; icono: string }[] = [
   { id: 'citas', label: 'Citas', icono: 'calendar-outline' },
   { id: 'lineas', label: 'Productos', icono: 'cube-outline' },
 ];
+
+// Con el + delante, como el portal y Clientes: guardado de otra forma, la misma clienta se duplica.
+function telefonoGuardable(valor?: string | null): string | null {
+  const limpio = String(valor ?? '').trim();
+  if (!limpio) return null;
+  const { e164, esValido } = normalizarTelefonoE164(limpio);
+  return esValido ? e164 : limpio.replace(/\D/g, '') || null;
+}
 
 export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
   const [state, setState] = useState<ImportState>({
@@ -115,7 +125,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
         avisos: [
           ...(Array.isArray(parsedData?.avisos) ? parsedData.avisos : []),
           ...(origen === 'local'
-            ? [`No se ha podido usar la IA (${motivoLocal}). Los datos de abajo salen del lector básico: revísalos con más atención de lo normal.`]
+            ? ['No hemos podido leerlo a fondo. Lo de abajo sale del lector básico: revísalo con más atención.']
             : []),
         ],
         profesionales: (parsedData?.profesionales || []).map((p: any, i: number) => ({
@@ -246,7 +256,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
           email: p.email || null,
           telefono: p.telefono ? String(p.telefono).replace(/\D/g, '') : null,
           activo: true,
-          color: '#f4501e',
+          color: T.primary,
         });
         if (profErr) errores.push(`Profesional ${p.nombre}: ${profErr.message}`);
         else creadas++;
@@ -258,7 +268,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
         const { error: cliErr } = await supabase.from('clientes').upsert({
           negocio_id: negocioId,
           nombre: c.nombre,
-          telefono: c.telefono ? String(c.telefono).replace(/\D/g, '') : null,
+          telefono: telefonoGuardable(c.telefono),
           email: c.email || null,
           notas: c.notas || null,
         }, { onConflict: 'negocio_id,telefono' });
@@ -303,26 +313,30 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
 
       // 4. Citas
       const citasSeleccionadas = (data.citas || []).filter(c => c.seleccionado && c.fecha && c.hora_inicio);
+      const { data: equipo } = await supabase.from('profesionales').select('id, nombre').eq('negocio_id', negocioId).eq('activo', true);
+      const { data: ajustes } = await supabase.from('negocio_config').select('config').eq('negocio_id', negocioId).maybeSingle();
+      const zona = (ajustes?.config as { timezone?: string } | null)?.timezone || 'Europe/Madrid';
       for (const c of citasSeleccionadas) {
         const { data: srvs } = await supabase.from('servicios').select('id, duracion_activa_min').eq('negocio_id', negocioId).eq('nombre', c.servicio_nombre).limit(1);
         const servicio = srvs?.[0];
 
         let clienteId = null;
         if (c.cliente_telefono) {
-          const telefonoLimpio = String(c.cliente_telefono).replace(/\D/g, '');
+          const telefonoLimpio = telefonoGuardable(c.cliente_telefono);
           const { data: cls } = await supabase.from('clientes').select('id').eq('negocio_id', negocioId).eq('telefono', telefonoLimpio).limit(1);
           if (cls && cls[0]) clienteId = cls[0].id;
         }
 
-        const { data: profs } = await supabase.from('profesionales').select('id').eq('negocio_id', negocioId).eq('activo', true).limit(1);
-        const profId = profs?.[0]?.id;
+        // Cada cita con su profesional. Sin nombre que case, a la primera ficha.
+        const buscado = (c.profesional_nombre ?? '').trim().toLowerCase();
+        const profId = (equipo ?? []).find(p => buscado && (p.nombre ?? '').toLowerCase().includes(buscado))?.id ?? equipo?.[0]?.id;
 
         if (!servicio || !profId) {
           errores.push(`Cita ${c.fecha} ${c.hora_inicio}: Servicio o profesional no asignado`);
           continue;
         }
 
-        const inicio = new Date(`${c.fecha}T${c.hora_inicio}:00`);
+        const inicio = instanteDeSalon(c.fecha, c.hora_inicio, zona);
         const fin = new Date(inicio.getTime() + (servicio.duracion_activa_min * 60000));
 
         const { error: citaErr } = await supabase.from('citas').insert({
@@ -333,6 +347,9 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
           inicio: inicio.toISOString(),
           fin: fin.toISOString(),
           estado: 'confirmada',
+          // Son citas que la clienta ya conoce: importarlas no debe mandarle una
+          // confirmacion por cada una. El recordatorio de 24 h si sale.
+          confirmacion_enviada: true,
         });
         if (citaErr) errores.push(`Cita ${c.fecha} ${c.hora_inicio}: ${citaErr.message}`);
         else creadas++;
@@ -391,14 +408,13 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
 
   return (
     <div>
-      <Section title="Migración Mágica Universal con IA">
-        <p style={{ fontSize: 13.5, color: T.textSec, marginBottom: 20, lineHeight: 1.5 }}>
-          Arrastra o sube cualquier documento o foto de tu salón (PDF escaneado, Excel, CSV, Word, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta de precios).
-          La IA extraerá servicios, clientes, equipo, citas y productos. <strong>Nada se guarda hasta que tú lo confirmes</strong>: primero lo revisas y lo editas fila a fila.
-        </p>
+      <Section
+        title="Sube lo que tengas"
+        desc="Un PDF, un Excel, capturas de Booksy, Treatwell o Fresha, o una foto de tu carta. Sacamos servicios, clientas, equipo, citas y productos. Nada se guarda hasta que lo revises fila a fila."
+      >
 
         {error && (
-          <div style={{ padding: '12px 16px', borderRadius: 8, background: 'rgba(226,59,52,0.10)', color: '#e23b34', fontSize: 13, marginBottom: 16, border: '1px solid rgba(226,59,52,0.25)' }}>
+          <div style={{ padding: '12px 16px', borderRadius: 8, background: alfa(T.danger, 0.1), color: T.danger, fontSize: 13, marginBottom: 16, border: `1px solid ${alfa(T.danger, 0.25)}` }}>
             {error}
           </div>
         )}
@@ -407,10 +423,11 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
           <div>
             <div
               style={{
+                marginTop: 16,
                 padding: '48px 24px',
-                borderRadius: 14,
-                border: `2px dashed ${T.border}`,
-                background: T.bgCard,
+                borderRadius: 18,
+                border: `1px dashed ${T.borderHi}`,
+                background: 'var(--m-superficie)',
                 textAlign: 'center',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
@@ -434,34 +451,24 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                 if (file) handleFileUpload(file);
               }}
             >
-              <div style={{ marginBottom: 12, color: T.primary }}>
-                <SettingsIcon name="upload" size={36} />
+              <div style={{ marginBottom: 12, color: T.textSecondary }}>
+                <SettingsIcon name="upload" size={28} />
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: T.text, marginBottom: 6 }}>
-                Haz clic o arrastra cualquier archivo o foto aquí
+              <div style={{ fontSize: 17, fontWeight: 600, color: T.text, marginBottom: 6 }}>
+                Pulsa o arrastra tu archivo aquí
               </div>
               <div style={{ fontSize: 13, color: T.textSec, maxWidth: 500, margin: '0 auto' }}>
-                Soporta PDF (incluso escaneados), Excel (.xlsx/.xls), CSV, Word (.docx), fotos de listas de precios (JPG, PNG) o exports de Booksy, Treatwell y Fresha.
+                PDF, también escaneado, Excel, CSV, Word, JPG o PNG.
               </div>
             </div>
 
-            <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Servicios y tarifas</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Clientes y teléfonos</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Equipo</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Citas</span>
-              <span style={{ fontSize: 12, padding: '4px 10px', background: T.bg, border: `1px solid ${T.border}`, borderRadius: 20, color: T.textSec }}>Productos de albarán</span>
-            </div>
           </div>
         )}
 
         {state.paso === 'procesando' && (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <div style={{ marginBottom: 16, color: T.primary }}>
-              <SettingsIcon name="upload" size={32} />
-            </div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: T.text }}>Analizando y estructurando datos con IA...</div>
-            <div style={{ fontSize: 13, color: T.textSec, marginTop: 8 }}>Extrayendo servicios, clientes, citas y equipo en tiempo real.</div>
+            <div style={{ fontSize: 17, fontWeight: 600, color: T.text }}>Leyendo tu archivo…</div>
+            <div style={{ fontSize: 13, color: T.textSec, marginTop: 8 }}>Sacando servicios, clientas, citas y equipo.</div>
           </div>
         )}
 
@@ -499,17 +506,12 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                 {(data.avisos?.length ?? 0) > 0 && (
                   <ul style={{ margin: data.resumen ? '10px 0 0' : 0, paddingLeft: 18 }}>
                     {data.avisos!.map((aviso, i) => (
-                      <li key={i} style={{ fontSize: 12.5, color: T.warning ?? '#b26a00', lineHeight: 1.5, marginBottom: 3 }}>
+                      <li key={i} style={{ fontSize: 12.5, color: T.warning, lineHeight: 1.5, marginBottom: 3 }}>
                         {aviso}
                       </li>
                     ))}
                   </ul>
                 )}
-                <div style={{ marginTop: 10, fontSize: 11, color: T.textTer, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  <span>{state.origen === 'ia' ? `Analizado por ${state.meta?.modelo ?? 'IA'}` : 'Lector básico (sin IA)'}</span>
-                  {state.meta?.latencia_ms != null && <span>{(state.meta.latencia_ms / 1000).toFixed(1)} s</span>}
-                  {state.meta?.degradado && <span>Se usó un modelo de respaldo</span>}
-                </div>
               </div>
             )}
 
@@ -586,7 +588,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Categoría"
                         style={{ flex: 1, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('servicios', s.idTemp!)} style={{ background: 'none', border: 'none', color: '#e23b34', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('servicios', s.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -633,7 +635,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Email"
                         style={{ flex: 1.5, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('clientes', c.idTemp!)} style={{ background: 'none', border: 'none', color: '#e23b34', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('clientes', c.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -673,7 +675,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Puesto (ej. Barbero)"
                         style={{ flex: 1.5, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('profesionales', p.idTemp!)} style={{ background: 'none', border: 'none', color: '#e23b34', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('profesionales', p.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -725,7 +727,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Servicio"
                         style={{ flex: 1.5, padding: '6px 8px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 12 }}
                       />
-                      <button onClick={() => deleteItem('citas', ct.idTemp!)} style={{ background: 'none', border: 'none', color: '#e23b34', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('citas', ct.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -772,7 +774,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
                         placeholder="Coste €"
                         style={{ width: 80, padding: '6px 10px', borderRadius: 6, border: `1px solid ${T.border}`, fontSize: 13 }}
                       />
-                      <button onClick={() => deleteItem('lineas', l.idTemp!)} style={{ background: 'none', border: 'none', color: '#e23b34', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
+                      <button onClick={() => deleteItem('lineas', l.idTemp!)} style={{ background: 'none', border: 'none', color: T.danger, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center' }} aria-label="Quitar de la importación">
                         <SettingsIcon name="close" size={16} />
                       </button>
                     </div>
@@ -790,12 +792,12 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 16 }}>
-              <div style={{ padding: 18, borderRadius: 12, background: 'rgba(15,157,107,0.10)', border: '1px solid rgba(15,157,107,0.3)', textAlign: 'center' }}>
-                <div style={{ fontSize: 32, fontWeight: 800, color: '#0f9d6b' }}>{state.resultado.creadas}</div>
+              <div style={{ padding: 18, borderRadius: 12, background: alfa(T.success, 0.1), border: `1px solid ${alfa(T.success, 0.3)}`, textAlign: 'center' }}>
+                <div style={{ fontSize: 32, fontWeight: 800, color: T.success }}>{state.resultado.creadas}</div>
                 <div style={{ fontSize: 13, color: T.textSec, marginTop: 4, fontWeight: 600 }}>Elementos importados con éxito</div>
               </div>
-              <div style={{ padding: 18, borderRadius: 12, background: state.resultado.errores.length > 0 ? 'rgba(226,59,52,0.10)' : 'rgba(0,0,0,0.03)', border: `1px solid ${state.resultado.errores.length > 0 ? 'rgba(226,59,52,0.3)' : T.border}`, textAlign: 'center' }}>
-                <div style={{ fontSize: 32, fontWeight: 800, color: state.resultado.errores.length > 0 ? '#e23b34' : T.textSec }}>{state.resultado.errores.length}</div>
+              <div style={{ padding: 18, borderRadius: 12, background: state.resultado.errores.length > 0 ? alfa(T.danger, 0.1) : T.bgCardHi, border: `1px solid ${state.resultado.errores.length > 0 ? alfa(T.danger, 0.3) : T.border}`, textAlign: 'center' }}>
+                <div style={{ fontSize: 32, fontWeight: 800, color: state.resultado.errores.length > 0 ? T.danger : T.textSec }}>{state.resultado.errores.length}</div>
                 <div style={{ fontSize: 13, color: T.textSec, marginTop: 4, fontWeight: 600 }}>Incidencias</div>
               </div>
             </div>
@@ -804,7 +806,7 @@ export function TabMigracionMagica({ negocioId }: { negocioId: string }) {
               <div style={{ background: T.bgCard, borderRadius: 10, padding: 16, marginBottom: 16, border: `1px solid ${T.border}` }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: T.textTertiary, marginBottom: 8 }}>Detalles:</div>
                 {state.resultado.errores.map((err, i) => (
-                  <div key={i} style={{ fontSize: 12, color: '#e23b34', marginBottom: 4 }}>• {err}</div>
+                  <div key={i} style={{ fontSize: 12, color: T.danger, marginBottom: 4 }}>• {err}</div>
                 ))}
               </div>
             )}

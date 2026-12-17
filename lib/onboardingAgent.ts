@@ -289,7 +289,7 @@ export async function ejecutarAccion(
           negocio_id: ctx.negocioId,
           nombre,
           categoria,
-          color: '#f4501e',
+          color: '#D83A00',
           activo: true,
         }).select('id').single();
         if (error) throw error;
@@ -316,7 +316,7 @@ export async function ejecutarAccion(
             negocio_id: ctx.negocioId,
             nombre,
             categoria,
-            color: '#f4501e',
+            color: '#D83A00',
             activo: true,
           }).select('id').single();
           if (error) throw error;
@@ -367,7 +367,8 @@ export async function ejecutarAccion(
         const abiertos = rows.filter((r) => r.abierto && r.apertura && r.cierre);
         if (ctx.profesionalesCreados.length > 0 && abiertos.length > 0) {
           const horarioRows = ctx.profesionalesCreados.flatMap((p) =>
-            abiertos.map((d) => ({ profesional_id: p.id, dia_semana: d.dia_semana, turno: 1, hora_inicio: d.apertura, hora_fin: d.cierre })),
+            // negocio_horarios cuenta desde el lunes y horarios_profesional desde el domingo.
+            abiertos.map((d) => ({ profesional_id: p.id, dia_semana: (d.dia_semana + 1) % 7, turno: 1, hora_inicio: d.apertura, hora_fin: d.cierre })),
           );
           // Borrar horarios de profesionales previos de esta sesión para soportar edición
           const profIds = ctx.profesionalesCreados.map(p => p.id);
@@ -410,7 +411,7 @@ export async function ejecutarAccion(
 
         const rows = sinHorario.flatMap((p) =>
           abiertos.map((d: any) => ({
-            profesional_id: p.id, dia_semana: d.dia_semana, turno: 1,
+            profesional_id: p.id, dia_semana: (d.dia_semana + 1) % 7, turno: 1,
             hora_inicio: d.apertura, hora_fin: d.cierre,
           })),
         );

@@ -25,8 +25,8 @@ try {
   const tab = page.locator('#tabLogin');
   if (await tab.isVisible().catch(() => false)) await tab.click({ force: true }).catch(() => {});
   await page.locator('input#loginEmail').waitFor({ state: 'visible', timeout: 30000 });
-  await page.locator('input#loginEmail').fill('carlitosocanamartinez@gmail.com');
-  await page.locator('input#loginPw').fill('minicharlie2007');
+  await page.locator('input#loginEmail').fill(process.env.E2E_EMAIL);
+  await page.locator('input#loginPw').fill(process.env.E2E_PASSWORD);
   const t1 = Date.now();
   await page.locator('button#loginBtn').click();
   // Tras el login aparece el selector "¿Qué quieres hacer?": entrar al software.

@@ -51,6 +51,14 @@ Deno.test('retraso: cita confirmada que ya deberia haber acabado genera un probl
   assert(problemas[0].estrategias[0].updates.some((u) => u.id === 'A'));
 });
 
+Deno.test('retraso: en un salon que no marca llegadas no se inventa ninguno', () => {
+  const citas = [cita('A', 'P1', 10, 0, 30)];
+  const con = analizarAgendaDia(citas, PROFS, { ahoraMs: ms(10, 50) });
+  const sin = analizarAgendaDia(citas, PROFS, { ahoraMs: ms(10, 50), sinRetrasos: true });
+  assertEquals(con.some((p) => p.tipo === 'retraso'), true);
+  assertEquals(sin.some((p) => p.tipo === 'retraso'), false);
+});
+
 Deno.test('retraso: por debajo del umbral (10 min) no genera problema', () => {
   const citas = [cita('A', 'P1', 10, 0, 30)];
   const problemas = analizarAgendaDia(citas, PROFS, { ahoraMs: ms(10, 33) }); // 3 min tarde

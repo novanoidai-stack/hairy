@@ -25,8 +25,8 @@ interface Props {
 }
 
 const LEVEL_META: Record<OnboardingLevel, { label: string; color: string; bg: string }> = {
-  imprescindible: { label: 'Imprescindible', color: T.primary, bg: `rgba(244,80,30,0.12)` },
-  necesario: { label: 'Necesario', color: T.warning, bg: `rgba(224,138,0,0.16)` },
+  imprescindible: { label: 'Imprescindible', color: T.primary, bg: `rgba(216,58,0,0.12)` },
+  necesario: { label: 'Necesario', color: T.warning, bg: `rgba(178,80,0,0.16)` },
   recomendado: { label: 'Recomendado', color: T.textTertiary, bg: 'rgba(115,102,88,0.12)' },
 };
 
@@ -302,7 +302,7 @@ const s = StyleSheet.create({
   progressBarTrack: {
     height: 7,
     borderRadius: 999,
-    backgroundColor: 'rgba(40,30,24,0.1)',
+    backgroundColor: 'rgba(0,0,0,0.1)',
     overflow: 'hidden',
   },
   progressBarFill: {
@@ -315,9 +315,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 10,
-    backgroundColor: `rgba(15,157,107,0.14)`,
+    backgroundColor: `rgba(30,127,79,0.14)`,
     borderWidth: 1,
-    borderColor: 'rgba(15,157,107,0.2)',
+    borderColor: 'rgba(30,127,79,0.2)',
     borderRadius: 12,
   },
   operativoText: {
@@ -363,7 +363,7 @@ const s = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 9,
-    backgroundColor: `rgba(15,157,107,0.14)`,
+    backgroundColor: `rgba(30,127,79,0.14)`,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -376,7 +376,7 @@ const s = StyleSheet.create({
     textDecorationColor: 'rgba(92,82,73,0.4)',
   },
   badgeDone: {
-    backgroundColor: `rgba(15,157,107,0.14)`,
+    backgroundColor: `rgba(30,127,79,0.14)`,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 3,
@@ -402,7 +402,7 @@ const s = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 9,
-    backgroundColor: 'rgba(40,30,24,0.06)',
+    backgroundColor: 'rgba(0,0,0,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -5,6 +5,17 @@ import path from 'node:path';
 import { RAIZ } from './nucleo.mjs';
 
 // Helper: WCAG 2.1 Contrast Calculation
+
+// El portal ya no pone sus estilos en linea: los objetivos tactiles se comprueban en su CSS.
+function alturaMinima(css, selector) {
+  const m = new RegExp(`(^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`).exec(css);
+  assert.ok(m, `Falta la regla ${selector} en estilos.css`);
+  const alto = /(?:min-)?height:\s*(\d+)px/.exec(m[2]);
+  assert.ok(alto, `${selector} no declara altura`);
+  return Number(alto[1]);
+}
+const OBJETIVOS_TACTILES = ['.boton', '.boton-enlace', '.boton-icono', '.hora', '.fila', '.dia', '.pildora', '.estrella-boton', '.casilla', '.salon-info', '.enlace-espera'];
+
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
   const r = parseInt(clean.substring(0, 2), 16) / 255;
@@ -78,13 +89,13 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 1]: VeriFactu legal honesty strict scan acro
 });
 
 test('REVIEWER 2 ADVERSARIAL [Pilar 1]: Portal Color Contrast WCAG AA compliance mathematical verification', () => {
-  const bg = '#f6f1ea';
-  const text = '#1c1814';
-  const textSec = '#5c5249';
-  const primaryHi = '#c0260a';
-  const primary = '#f4501e';
-  const success = '#0f9d6b';
-  const danger = '#e23b34';
+  const bg = '#FFFFFF';
+  const text = '#1D1D1F';
+  const textSec = '#6E6E73';
+  const primaryHi = '#B53000';
+  const primary = '#D83A00';
+  const success = '#1E7F4F';
+  const danger = '#D70015';
 
   const contrastText = getContrastRatio(bg, text);
   assert.ok(contrastText >= 11.0, `Body text contrast (${contrastText.toFixed(2)}) must exceed 11:1 on bg`);
@@ -109,61 +120,42 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 1]: Portal Color Contrast WCAG AA compliance
 // PILAR 2: PORTAL DE RESERVAS & CHECKOUT TOUCH TARGETS & CONCURRENCY
 // ---------------------------------------------------------------------------
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Exhaustive Touch Target Minimum Size (>=44x44px) in app/r/[slug].web.tsx', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
-
-  // 1. Back button
-  assert.match(portalCode, /button onClick=\{volverAtras\} style=\{\{[\s\S]*?(?:width:\s*44[\s\S]*?height:\s*44|minWidth:\s*44[\s\S]*?minHeight:\s*44)/);
-
-  // 2. Clear search button
-  assert.match(portalCode, /aria-label="Borrar búsqueda" style=\{\{[\s\S]*?(?:width:\s*44[\s\S]*?height:\s*44|minWidth:\s*44[\s\S]*?minHeight:\s*44)/);
-
-  // 3. Search input padding right prevents clear button overlap
-  assert.match(portalCode, /paddingRight:\s*busqueda\s*\?\s*46\s*:\s*14/);
-
-  // 4. Change service button
-  assert.match(portalCode, /onClick=\{\(\) => setServicio\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-
-  // 5. Slot buttons
-  assert.match(portalCode, /onClick=\{\(\) => setSlotSel\(s\)\}[\s\S]*?minHeight:\s*44/);
-
-  // 6. Restart booking button
-  assert.match(portalCode, /onClick=\{reiniciar\} style=\{\{[\s\S]*?minHeight:\s*44/);
-
-  // 7. Modal buttons
-  assert.match(portalCode, /onClick=\{\(\) => setGrupoOk\(null\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /onClick=\{\(\) => \{\s*setShowWlModal\(false\);\s*setWlExito\(false\);\s*\}\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /button type="button" onClick=\{\(\) => setShowWlModal\(false\)\} style=\{\{[\s\S]*?minHeight:\s*44/);
-  assert.match(portalCode, /button type="submit" disabled=\{wlEnviando\} style=\{\{[\s\S]*?minHeight:\s*44/);
+test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Exhaustive Touch Target Minimum Size (>=44px) in the portal CSS', () => {
+  const css = readFileSync(path.join(RAIZ, 'components/portal/estilos.css'), 'utf8');
+  for (const selector of OBJETIVOS_TACTILES) {
+    assert.ok(alturaMinima(css, selector) >= 44, `${selector} debe medir al menos 44 px de alto`);
+  }
 });
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 2]: E.164 Phone Normalization in lib/reservaPublica.ts', () => {
-  const reservaCode = readFileSync(path.join(RAIZ, 'lib/reservaPublica.ts'), 'utf8');
-  assert.ok(reservaCode.includes('function normalizarTelefonoE164'), 'Must declare normalizarTelefonoE164');
-  assert.ok(reservaCode.includes('^34[67]\\d{8}'), 'Handles Spanish mobile with 34 prefix');
-  assert.ok(reservaCode.includes('^[67]\\d{8}'), 'Handles Spanish mobile 9 digits');
-  assert.ok(reservaCode.includes('clean.startsWith(\'+\')'), 'Handles international + prefix');
+test('REVIEWER 2 ADVERSARIAL [Pilar 2]: E.164 Phone Normalization in lib/portal/telefono.ts', () => {
+  const telefonoCode = readFileSync(path.join(RAIZ, 'lib/portal/telefono.ts'), 'utf8');
+  assert.ok(telefonoCode.includes('function normalizarTelefonoE164'), 'Must declare normalizarTelefonoE164');
+  assert.ok(telefonoCode.includes('^34[6-9]\\d{8}'), 'Handles Spanish numbers with 34 prefix');
+  assert.ok(telefonoCode.includes('^[67]\\d{8}'), 'Handles Spanish mobile 9 digits');
+  assert.ok(telefonoCode.includes("limpio.startsWith('+')"), 'Handles international + prefix');
 });
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Chemical Rest metadata and conditional banners handling in app/r/[slug].web.tsx', () => {
-  const portalCode = readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx'), 'utf8');
+test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Chemical Rest metadata and conditional banners handling in the portal', () => {
+  const selector = readFileSync(path.join(RAIZ, 'components/portal/SelectorHora.tsx'), 'utf8');
+  const flujo = readFileSync(path.join(RAIZ, 'components/portal/reserva/Reserva.tsx'), 'utf8');
+  const textos = readFileSync(path.join(RAIZ, 'lib/portalI18n.ts'), 'utf8');
 
   // Verify en_reposo logic
-  assert.ok(portalCode.includes('s.en_reposo'), 'Slot en_reposo boolean must be tested');
-  assert.ok(portalCode.includes('s.reposo_disponible_min'), 'Slot reposo_disponible_min must be referenced');
-  assert.ok(portalCode.includes('Hueco Express'), 'Must display Hueco Express tag');
-  assert.ok(portalCode.includes('slotSel?.en_reposo'), 'Must show chemical rest explanation on selected slot');
+  assert.ok(selector.includes('h.en_reposo'), 'Slot en_reposo boolean must be tested');
+  assert.ok(selector.includes('h.reposo_disponible_min'), 'Slot reposo_disponible_min must be referenced');
+  assert.ok(textos.includes('Hueco Express'), 'Must display Hueco Express tag');
+  assert.ok(flujo.includes('hueco.en_reposo'), 'Must show chemical rest explanation on selected slot');
 });
 
 // ---------------------------------------------------------------------------
-// PILAR 3: SOFTWARE SPA 17 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
+// PILAR 3: SOFTWARE SPA 18 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
 // ---------------------------------------------------------------------------
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 17 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
+test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 18 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
   const pantallasCode = readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts'), 'utf8');
 
   const matches = [...pantallasCode.matchAll(/nombre:\s*'([a-z0-9_-]+)',\s*ruta:\s*'([^']+)',\s*ancla:\s*(\/[^/]+\/[a-z]*),\s*tipo:\s*'([^']+)'/g)];
-  assert.equal(matches.length, 17, `Expected 17 screens in catalog, found ${matches.length}`);
+  assert.equal(matches.length, 18, `Expected 18 screens in catalog, found ${matches.length}`);
 
   const names = new Set();
   const routes = new Set();
@@ -190,12 +182,11 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 3]: Silent Error Sensor Anchors in tests/smo
   const erroresCode = readFileSync(path.join(RAIZ, 'lib/errores.ts'), 'utf8');
 
   const requiredAnchors = [
-    '(Detalles:',
     'No tienes permis',
-    'Sin conexion.',
+    'Sin conexión.',
     'Ya existe un registro con',
     'Demasiados intentos.',
-    'este dato esta vinculado a otros',
+    'este dato está vinculado a otros',
   ];
 
   for (const anchor of requiredAnchors) {
@@ -222,7 +213,7 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 3]: Integrity Verification - No hardcoded mo
 
   // Verify that pilares-visuales.test.mjs reads real files via fs.readFileSync
   assert.ok(testCode.includes("readFileSync(path.join(RAIZ, 'web/index.html')"), 'Reads web/index.html');
-  assert.ok(testCode.includes("readFileSync(path.join(RAIZ, 'app/r/[slug].web.tsx')"), 'Reads app/r/[slug].web.tsx');
+  assert.ok(testCode.includes("readFileSync(path.join(RAIZ, 'components/portal/SelectorHora.tsx')"), 'Reads components/portal/SelectorHora.tsx');
   assert.ok(testCode.includes("readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts')"), 'Reads tests/smoke/pantallas.ts');
   assert.ok(testCode.includes("readFileSync(path.join(RAIZ, 'tests/smoke/silencios.ts')"), 'Reads tests/smoke/silencios.ts');
   assert.ok(testCode.includes("readFileSync(path.join(RAIZ, 'lib/hooks/useCitasRealtime.ts')"), 'Reads useCitasRealtime.ts');

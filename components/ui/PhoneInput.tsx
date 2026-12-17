@@ -38,21 +38,21 @@ export function PhoneInput({ value, onChange, defaultCountry = 'ES', placeholder
   return (
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <Pressable disabled={disabled} onPress={() => setOpen(true)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 46, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(28,24,20,0.14)', backgroundColor: '#f6f1ea' }}>
-        <Text style={{ fontSize: 14, color: '#1c1814' }}>+{getCountryCallingCode(country)}</Text>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 46, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(28,24,20,0.14)', backgroundColor: '#FFFFFF' }}>
+        <Text style={{ fontSize: 14, color: '#1D1D1F' }}>+{getCountryCallingCode(country)}</Text>
       </Pressable>
       <TextInput value={national} editable={!disabled} keyboardType="phone-pad" placeholder={placeholder} onChangeText={onNat}
-        style={{ flex: 1, height: 46, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(28,24,20,0.14)', backgroundColor: '#f6f1ea', fontSize: 15, color: '#1c1814' }} />
+        style={{ flex: 1, height: 46, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(28,24,20,0.14)', backgroundColor: '#FFFFFF', fontSize: 15, color: '#1D1D1F' }} />
       <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
         <Pressable onPress={() => { setOpen(false); setSearch(''); }} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'flex-end' }}>
-          <Pressable onPress={() => {}} style={{ backgroundColor: '#fffdfb', maxHeight: '70%', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 12 }}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: '#FFFFFF', maxHeight: '70%', borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 12 }}>
             <TextInput value={search} onChangeText={setSearch} placeholder="Buscar país o prefijo…" autoFocus
-              style={{ height: 46, paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#f6f1ea', fontSize: 15, marginBottom: 8 }} />
+              style={{ height: 46, paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#FFFFFF', fontSize: 15, marginBottom: 8 }} />
             <FlatList data={filtered} keyExtractor={c => c.iso} keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => (
                 <Pressable onPress={() => { setCountry(item.iso); setOpen(false); setSearch(''); emit(item.iso, national); }}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 6 }}>
-                  <Text style={{ flex: 1, color: '#1c1814', fontSize: 15 }}>{item.name}</Text>
+                  <Text style={{ flex: 1, color: '#1D1D1F', fontSize: 15 }}>{item.name}</Text>
                   <Text style={{ opacity: 0.6 }}>+{item.code}</Text>
                 </Pressable>
               )} />

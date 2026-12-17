@@ -2,7 +2,7 @@
 // El index.html que genera Expo es un cascaron vacio: mientras el bundle (~7 MB)
 // descarga y arranca, el usuario veia una pantalla BLANCA varios segundos.
 // Este script inyecta en web/app/index.html:
-//   1. Un splash de marca inline (fondo crema + logo + spinner CSS puro) dentro
+//   1. Un splash de marca inline (fondo blanco + la m + spinner CSS puro) dentro
 //      de #root: pinta al instante y React lo reemplaza solo al montar.
 //   2. preconnect a Supabase y a las fuentes + la hoja de Google Fonts, para que
 //      esas conexiones avancen en paralelo con la descarga del bundle (antes las
@@ -10,6 +10,7 @@
 // Y ademas copia el motor de comisiones a web/assets (ver mas abajo).
 // Vercel ejecuta build:web, asi que el deploy lleva esto siempre.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -40,6 +41,10 @@ for (const fichero of ['motor.js', 'parametrosLegales.js']) {
 }
 console.log('[postbuild-web] Motor de comisiones copiado a web/assets/comisiones/');
 
+// Las paginas publicas tienen su propio build. Va aqui, antes de los early-exit de abajo, para que
+// salga tambien cuando el index.html ya estuviera parcheado.
+execFileSync(process.execPath, [join(root, 'scripts', 'build-portal.mjs')], { stdio: 'inherit' });
+
 const indexPath = join(root, 'web', 'app', 'index.html');
 
 if (!existsSync(indexPath)) {
@@ -67,8 +72,15 @@ if (html.includes('mecha-splash')) {
   process.exit(0);
 }
 
+// El tema se pone antes de pintar nada, y por eso va en linea: como fichero aparte seria un viaje
+// mas por la red antes del primer pixel, y con el bundle seria un destello blanco de varios segundos
+// en cada recarga. /app tiene 'unsafe-inline' en su CSP (ver vercel.json); las paginas publicas no
+// llevan este script. Misma logica que lib/tema.ts: scripts/vigilantes/tema.test.mjs lo comprueba.
+const SCRIPT_TEMA = `(function(){try{var m=localStorage.getItem('mecha:tema');if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-tema','oscuro');document.querySelector('meta[name="theme-color"]').setAttribute('content','#000000')}}catch(e){}})()`;
+
 const headInject = `
-    <meta name="theme-color" content="#f4501e" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <script>${SCRIPT_TEMA}</script>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="preconnect" href="https://vtrggiogjrhqtwbhbgia.supabase.co" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,36 +95,35 @@ const headInject = `
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" /></noscript>
     <style id="mecha-splash-css">
-      #root { background: #f6f1ea; }
+      #root { background: #fff; }
       .mecha-splash {
-        position: fixed; inset: 0; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; gap: 18px;
-        background: #f6f1ea; z-index: 0;
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; background: #fff; z-index: 0;
       }
-      .mecha-splash-mark {
-        font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-        font-size: 34px; font-weight: 800; letter-spacing: -1.2px; color: #1c1814;
-      }
-      .mecha-splash-mark span { color: #f4501e; }
+      .mecha-splash-mark { width: 34px; height: 34px; fill: #1D1D1F; }
       .mecha-splash-spinner {
-        width: 26px; height: 26px; border-radius: 999px;
-        border: 3px solid rgba(244,80,30,0.18); border-top-color: #f4501e;
-        animation: mecha-spin 0.8s linear infinite;
+        width: 22px; height: 22px; border-radius: 50%;
+        border: 2px solid rgba(0,0,0,0.12); border-top-color: #1D1D1F; animation: mecha-splash-gira .8s linear infinite;
       }
-      .mecha-splash-hint { font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; color: #736658; }
-      @keyframes mecha-spin { to { transform: rotate(360deg); } }
+      .mecha-splash-hint { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; color: #6E6E73; }
+      @keyframes mecha-splash-gira { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .mecha-splash-spinner { animation-duration: 2.4s; } }
+      html[data-tema="oscuro"], html[data-tema="oscuro"] body, html[data-tema="oscuro"] #root, html[data-tema="oscuro"] .mecha-splash { background: #000; color-scheme: dark; }
+      html[data-tema="oscuro"] .mecha-splash-mark { fill: #F5F5F7; }
+      html[data-tema="oscuro"] .mecha-splash-spinner { border-color: rgba(255,255,255,0.18); border-top-color: #F5F5F7; }
+      html[data-tema="oscuro"] .mecha-splash-hint { color: #86868B; }
     </style>
 `;
 
 const splashHtml = `<div class="mecha-splash" id="mecha-splash" aria-hidden="true">
-      <div class="mecha-splash-mark">Mecha<span>.</span></div>
+      <svg class="mecha-splash-mark" viewBox="0 0 64 64" role="img" aria-label="Mecha"><path d="M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z"/></svg>
       <div class="mecha-splash-spinner"></div>
-      <div class="mecha-splash-hint">Cargando tu salon…</div>
+      <div class="mecha-splash-hint">Cargando tu salón…</div>
     </div>`;
 
 html = html.replace('</head>', `${headInject}</head>`);
 html = html.replace('<div id="root"></div>', `<div id="root">${splashHtml}</div>`);
-html = html.replace('<title>Mecha</title>', '<title>Mecha — Software de gestion para salones</title>');
+html = html.replace('<title>Mecha</title>', '<title>Mecha — Software de gestión para salones</title>');
 
 writeFileSync(indexPath, html, 'utf8');
 console.log('[postbuild-web] Splash + preconnects inyectados en web/app/index.html');

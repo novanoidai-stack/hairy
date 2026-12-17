@@ -2,6 +2,11 @@
 // Define especificaciones técnicas, precios medios en España, duraciones,
 // pasos de tratamiento, cuidados posteriores, generador de FAQs y Offers Schema.org.
 
+// Una sola respuesta para "como reservar": estas paginas salen para cada ciudad, haya o no
+// salones en Mecha, asi que no pueden prometer valoraciones ni agenda que quiza no existan.
+const comoReservar = (ciudad) =>
+  `En el directorio de Mecha están los salones que reservan online, con sus precios y su agenda. Si alguno de ${ciudad} ofrece este servicio, aparece en esta misma página.`;
+
 export const SERVICIOS_TECNICOS = [
   {
     slug: 'balayage',
@@ -37,7 +42,7 @@ export const SERVICIOS_TECNICOS = [
     generarFaqs: (ciudad, provincia, precioMedio, duracion) => [
       {
         q: `¿Cuánto cuesta hacerse un balayage en ${ciudad}?`,
-        a: `En ${ciudad}, el precio medio de un balayage completo con matiz oscila entre los 75 € y 160 € (precio promedio de ${precioMedio} €). El coste final depende del largo, la densidad de tu melena y si se combina con corte o tratamiento reconstructor.`
+        a: `Como referencia, el precio medio de un balayage completo con matiz oscila entre los 75 € y 160 € (precio promedio de ${precioMedio} €). El coste final depende del largo, la densidad de tu melena y si se combina con corte o tratamiento reconstructor.`
       },
       {
         q: `¿Cuánto tiempo dura la sesión de balayage en salones de ${ciudad}?`,
@@ -52,8 +57,8 @@ export const SERVICIOS_TECNICOS = [
         a: `Gracias a su degradado progresivo, el balayage solo requiere retoque en el salón cada 4 a 6 meses. Se recomienda realizar una sesión rápida de matiz o gloss cada 6 a 8 semanas para reavivar el brillo del color.`
       },
       {
-        q: `¿Cómo reservar cita para balayage en ${ciudad} con confirmación inmediata?`,
-        a: `A través de Mecha puedes ver los salones especialistas en balayage en ${ciudad}, consultar precios cerrados, ver valoraciones reales y reservar directamente en la agenda online del estilista sin esperas telefónicas.`
+        q: `¿Cómo reservar cita para balayage en ${ciudad}?`,
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -119,15 +124,15 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Dañan las babylights el cabello fino o castigado?`,
-        a: `Al tomar secciones de cabello extremadamente finas, la exposición al decolorante es más breve y controlada. Los salones de Mecha en ${ciudad} aplican protectores de enlaces para preservar la salud capilar durante todo el proceso.`
+        a: `Al tomar secciones de cabello extremadamente finas, la exposición al decolorante es más breve y controlada. Además, es habitual aplicar protectores de enlaces para preservar la salud capilar durante todo el proceso.`
       },
       {
         q: `¿Cuánto dura la sesión en peluquería para babylights?`,
         a: `La sesión suele durar en torno a ${duracion} minutos (2 horas aprox.), ya que el proceso de tejer las micro-secciones con papel de plata requiere gran destreza y precisión técnica.`
       },
       {
-        q: `¿Cómo reservar las mejores especialistas en babylights en ${ciudad}?`,
-        a: `Con Mecha puedes comparar los salones con mejores valoraciones en mechas babylights en ${ciudad}, consultar su catálogo de trabajos y reservar cita previa online 24/7 sin llamadas.`
+        q: `¿Cómo reservar cita para babylights en ${ciudad}?`,
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -179,7 +184,7 @@ export const SERVICIOS_TECNICOS = [
     generarFaqs: (ciudad, provincia, precioMedio, duracion) => [
       {
         q: `¿Cuánto cuesta un alisado de keratina en ${ciudad}?`,
-        a: `En ${ciudad}, el precio del alisado de keratina profesional varía entre los 85 € y 220 € (media de ${precioMedio} €). El precio depende de la longitud del cabello (corto, medio o extra largo) y la tecnología empleada (keratina orgánica, nanoplastia o taninoplastia).`
+        a: `Como referencia, el precio del alisado de keratina profesional varía entre los 85 € y 220 € (media de ${precioMedio} €). El precio depende de la longitud del cabello (corto, medio o extra largo) y la tecnología empleada (keratina orgánica, nanoplastia o taninoplastia).`
       },
       {
         q: `¿Cuánto tiempo dura el efecto del alisado de keratina?`,
@@ -195,7 +200,7 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Cómo reservar cita para alisado de keratina en ${ciudad}?`,
-        a: `En Mecha puedes consultar los salones con mejores reseñas en alisado y tratamientos en ${ciudad}, revisar el tipo de producto que utilizan y reservar tu cita online con confirmación garantizada.`
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -260,11 +265,11 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Puedo combinar el corte degradado con arreglo de barba en ${ciudad}?`,
-        a: `Sí. En Mecha puedes reservar packs combinados de Corte Degradado + Arreglo de Barba con toalla caliente y perfilado a navaja en una sola reserva.`
+        a: `Sí, es lo más habitual: muchas barberías ofrecen el corte degradado y el arreglo de barba en una misma cita.`
       },
       {
         q: `¿Cómo encontrar y reservar en las mejores barberías de ${ciudad}?`,
-        a: `A través de Mecha puedes ver las mejores barberías de ${ciudad} en tiempo real, filtrar por fotos de trabajos, leer valoraciones de clientes y reservar cita online 24/7 sin esperas.`
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -332,7 +337,7 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Cómo reservar cita para afeitado tradicional en ${ciudad}?`,
-        a: `En Mecha puedes localizar las barberías más especializadas en afeitado a navaja en ${ciudad} y reservar tu hora al instante desde tu móvil.`
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -384,7 +389,7 @@ export const SERVICIOS_TECNICOS = [
     generarFaqs: (ciudad, provincia, precioMedio, duracion) => [
       {
         q: `¿Cuánto cuesta hacerse las uñas semipermanentes en ${ciudad}?`,
-        a: `En ${ciudad}, el precio de la manicura con esmalte semipermanente oscila entre los 18 € y 45 € (media de ${precioMedio} €). El precio varía si incluye manicura rusa, retirada de esmalte anterior o nail art.`
+        a: `Como referencia, el precio de la manicura con esmalte semipermanente oscila entre los 18 € y 45 € (media de ${precioMedio} €). El precio varía si incluye manicura rusa, retirada de esmalte anterior o nail art.`
       },
       {
         q: `¿Cuánto tiempo duran las uñas semipermanentes?`,
@@ -399,8 +404,8 @@ export const SERVICIOS_TECNICOS = [
         a: `No si se aplica y retira por profesionales cualificados. El daño solo ocurre si se arrancan los esmaltes en casa a la fuerza o si se lima en exceso la placa ungueal.`
       },
       {
-        q: `¿Cómo reservar en los mejores salones de uñas de ${ciudad}?`,
-        a: `En Mecha puedes explorar los salones de manicura y uñas con mejores valoraciones en ${ciudad}, consultar fotos de sus decoraciones y reservar al instante con confirmación por WhatsApp.`
+        q: `¿Cómo reservar cita para uñas en ${ciudad}?`,
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -460,7 +465,7 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Se puede hacer Olaplex el mismo día de las mechas o tinte?`,
-        a: `Sí, es el momento ideal. Los estilistas de Mecha en ${ciudad} mezclan Olaplex Nº1 directamente con la decoloración o el tinte para proteger el pelo mientras aclara, aplicando luego el Nº2 en lavacabezas.`
+        a: `Sí, es el momento ideal. Los estilistas suelen mezclar Olaplex Nº1 directamente con la decoloración o el tinte para proteger el pelo mientras aclara, aplicando luego el Nº2 en lavacabezas.`
       },
       {
         q: `¿Cuántas sesiones de Olaplex se necesitan para recuperar el pelo?`,
@@ -468,7 +473,7 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Cómo reservar tratamiento Olaplex en salones certificados de ${ciudad}?`,
-        a: `A través de Mecha puedes encontrar salones oficiales que trabajan con la línea profesional de Olaplex en ${ciudad} y reservar cita online en tiempo real.`
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [
@@ -536,7 +541,7 @@ export const SERVICIOS_TECNICOS = [
       },
       {
         q: `¿Cómo reservar cita de botox capilar en ${ciudad}?`,
-        a: `Con Mecha puedes localizar las peluquerías expertas en salud capilar y botox en ${ciudad}, comparar opiniones y reservar cita online al instante.`
+        a: comoReservar(ciudad)
       }
     ],
     generarOffers: (ciudad, path) => [

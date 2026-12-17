@@ -2,43 +2,40 @@ import type { ManualContent } from './types';
 
 export const manualConfiguracion: ManualContent = {
   pageKey: 'configuracion',
-  tituloPagina: 'Configuración',
-  avisoTexto: 'Aquí ajustas cómo funciona tu salón: datos del negocio, horarios, servicios, notificaciones y reserva online.',
+  tituloPagina: 'Ajustes',
+  avisoTexto: 'Aquí decides cómo funciona tu salón. Busca lo que quieras o entra en uno de los seis grupos.',
   secciones: [
     {
       titulo: 'Cómo se organiza',
-      texto: 'El menú lateral agrupa los ajustes en cuatro bloques (Negocio, Operativa, Comunicación y Cuenta) con sus apartados dentro: General, Horarios, Servicios, Agenda, Comisiones, Notificaciones, Reserva online, Accesos y roles... Elige uno para ver y editar sus opciones. En móvil el menú ocupa la pantalla y se abre el apartado al tocarlo.',
-      captura: '/manuals/configuracion/menu.png',
+      texto: 'Una sola página con un buscador y seis grupos: Tu salón, Agenda y servicios, Reservas y pagos, Mensajes, Equipo y accesos, y Tu cuenta. El buscador entiende frases: escribe «quiero cobrar señal» y te lleva al ajuste. Cada fila explica para qué sirve.',
     },
     {
       titulo: 'Guardar cambios',
-      texto: 'Arriba a la derecha verás "Todo guardado" o, en cuanto toques algo, "Cambios sin guardar". Pulsa "Guardar cambios" ("Guardar" en móvil) para aplicarlos, o "Descartar" para volver atrás.',
+      texto: 'Se guarda solo. Al tocar algo aparece «Guardado» abajo. Si algo no se ha podido guardar, ahí mismo sale «Reintentar». Solo piden pulsar un botón los datos fiscales, las pasarelas de cobro y tu contraseña.',
     },
     {
-      titulo: 'Datos del negocio y horarios',
-      texto: 'En "General" están el nombre, dirección y contacto del salón. En "Horarios" defines los días y franjas en que el salón abre, más los festivos y cierres: la reserva online no ofrece huecos esos días.',
-      captura: '/manuals/configuracion/general.png',
-      highlight: { top: '33%', left: '33%', width: '65%', height: '44%' },
+      titulo: 'Tu salón',
+      texto: 'En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientas. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.',
     },
     {
-      titulo: 'Servicios y precios',
-      texto: 'Da de alta cada servicio con su precio y duración, y ajusta variaciones por profesional si algunos tardan distinto o cobran distinto por el mismo servicio.',
+      titulo: 'Agenda y servicios',
+      texto: 'Da de alta cada servicio con su precio y su tiempo. Elige a una persona en la lista para ajustar lo suyo sin tocar el catálogo. En «Agenda» decides qué pasa con dos citas a la vez, los retrasos y los reposos.',
     },
     {
-      titulo: 'Reserva online y notificaciones',
-      texto: 'Activa el portal de reserva pública con su propio enlace, y configura qué recordatorios o avisos por WhatsApp se envían automáticamente a tus clientes.',
+      titulo: 'Reservas y pagos',
+      texto: 'En «Portal de reservas» están tu enlace y tu QR, con cuánta antelación se reserva y si las reservas entran confirmadas o pendientes de revisar. En «Señal y fianza» decides cuánto se pide por adelantado y a quién. Sin conectar una pasarela en «Cobros online» no se puede cobrar online.',
     },
     {
-      titulo: 'Cobros, señales y roles',
-      texto: 'En los apartados de cobro conectas la pasarela de pago, decides si pides señal (y a quién, según el riesgo) y ajustas propinas y fiscalidad. En "Accesos y roles" das de alta las cuentas de tu equipo y eliges qué ve cada rol: Propietario, Dirección, Recepción o Profesional.',
+      titulo: 'Mensajes',
+      texto: 'En «Avisos a clientas» eliges qué WhatsApp se envían y a qué hora no molestar. La lista de espera, las reseñas y la fidelización también están en este grupo.',
     },
     {
-      titulo: 'Control horario',
-      texto: 'Aquí decides cómo funciona el registro de jornada de tu equipo. "Recordar fichar al entrar" muestra un aviso a quien abre la aplicación sin haber fichado; "Exigir fichar para poder trabajar" además bloquea el resto de la aplicación hasta que fiche (aunque nunca el acceso a "Mi jornada", porque cada persona tiene derecho a consultar su registro). También fijas la jornada semanal de referencia y la zona horaria del centro, que es la que decide a qué día pertenece cada fichaje. El registro en sí se consulta y descarga desde Informes → Control horario.',
+      titulo: 'Equipo y accesos',
+      texto: 'En «Accesos y roles» invitas a tu equipo y decides qué ve cada persona. En «Comisiones» pones el porcentaje general y el de cada persona. En «Jornada y fichajes» decides si recordar o exigir fichar: la ley obliga a registrar la jornada, no a bloquear la aplicación.',
     },
     {
-      titulo: 'Chispa (Asistente de IA)',
-      texto: 'Chispa es el asistente de inteligencia artificial que atiende dudas y reserva citas por WhatsApp. En "Qué hace la IA" consultas todo lo que puede hacer en tu salón, y en "Voz de Chispa" eliges cómo suena y con qué tono habla.',
+      titulo: 'Asistente',
+      texto: 'Si tienes contratado el asistente, en Agenda y servicios › Asistente lo enciendes, eliges si te da el resumen al entrar y si tu equipo puede pedirle cambios.',
     },
   ],
 };

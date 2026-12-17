@@ -555,7 +555,7 @@ export function validarPlan(plan: PlanIABruto, opts: ValidarPlanOpts): PlanIAVal
     id: plan.id || nuevoIdPlan(),
     origen: 'ia',
     tipoProblema: (plan.tipoProblema || 'otro').slice(0, 60),
-    titulo: plan.titulo ?? 'Plan de Chispa',
+    titulo: plan.titulo ?? 'Plan de Mecha',
     diagnostico: plan.diagnostico ?? '',
     razonamiento: plan.razonamiento ?? '',
     confianza: plan.confianza === 'alta' || plan.confianza === 'baja' ? plan.confianza : 'media',

@@ -38,11 +38,11 @@ const TIPOS_BLOQUEO = [
   { key: 'vacaciones', label: 'Vacaciones', color: '#f59e0b' },
   { key: 'reunion', label: 'Reunión', color: '#3b82f6' },
   { key: 'baja', label: 'Baja', color: '#ef4444' },
-  { key: 'formacion', label: 'Formación', color: '#c0260a' },
+  { key: 'formacion', label: 'Formación', color: '#B53000' },
   { key: 'descanso', label: 'Descanso', color: '#10b981' },
 ];
 
-const COLORES = ['#f4501e', '#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#c0260a', '#ec4899'];
+const COLORES = ['#D83A00', '#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#B53000', '#ec4899'];
 
 export default function EquipoScreen() {
   const { c } = useTheme();
@@ -54,7 +54,7 @@ export default function EquipoScreen() {
 
   const [modalProfVisible, setModalProfVisible] = useState(false);
   const [nombreProf, setNombreProf] = useState('');
-  const [colorProf, setColorProf] = useState('#f4501e');
+  const [colorProf, setColorProf] = useState('#D83A00');
   const [guardandoProf, setGuardandoProf] = useState(false);
 
   const [modalBloquesVisible, setModalBloquesVisible] = useState(false);
@@ -112,7 +112,7 @@ export default function EquipoScreen() {
     }
     setModalProfVisible(false);
     setNombreProf('');
-    setColorProf('#f4501e');
+    setColorProf('#D83A00');
     cargarEquipo();
   }
 

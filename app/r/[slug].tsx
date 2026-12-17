@@ -7,11 +7,11 @@ import { TText } from '@/components/ui/TText';
 export default function PortalReservaNative() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f6f1ea', padding: 24 }}>
-      <TText style={{ fontSize: 16, fontWeight: '700', color: '#1c1814', textAlign: 'center', marginBottom: 6 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', padding: 24 }}>
+      <TText style={{ fontSize: 16, fontWeight: '700', color: '#1D1D1F', textAlign: 'center', marginBottom: 6 }}>
         Reserva online
       </TText>
-      <TText style={{ fontSize: 14, color: '#5c5249', textAlign: 'center' }}>
+      <TText style={{ fontSize: 14, color: '#6E6E73', textAlign: 'center' }}>
         Abre el enlace de reserva ({String(slug)}) desde el navegador para reservar tu cita.
       </TText>
     </View>

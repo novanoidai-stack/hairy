@@ -22,10 +22,12 @@ import { aplicarTamanoTexto, leerTamanoTexto, esTamanoTexto, normalizarTamanoTex
 import { ChispaLauncher } from '@/components/chispa/ChispaLauncher';
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary';
 import { DemoZonaGlobal } from '@/components/ui/DemoZonaGlobal';
-import { ProximaAccionLauncher } from '@/components/chispa/ProximaAccionLauncher';
-import { CoachLauncher } from '@/components/chispa/CoachLauncher';
-import { TourLauncher } from '@/components/chispa/TourLauncher';
+import { AyudaPantalla } from '@/components/ayuda/AyudaPantalla';
+import { GuardaInicio } from '@/components/inicio/GuardaInicio';
+import { ListaInicio } from '@/components/inicio/ListaInicio';
+import { esRutaVistaPrevia } from '@/lib/inicio/vistaPrevia';
 import { useTheme } from '@/lib/theme';
+import { DESIGN_TOKENS } from '@/lib/designTokens';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
 import { Analytics } from '@vercel/analytics/react';
@@ -44,18 +46,14 @@ const queryClient = crearQueryClient();
 // scripts/postbuild-web.mjs. Antes se pedia ademas desde aqui y desde
 // WebScrollbarStyles, asi que el navegador descargaba la MISMA hoja tres veces.
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
-  // PWA: manifest + theme-color. No se puede usar app/+html.tsx (este proyecto
-  // exporta en modo SPA, no static; +html.tsx no se aplica), asi que se inyecta
-  // en runtime igual que las fuentes de arriba.
+  // PWA: manifest. No se puede usar app/+html.tsx (este proyecto exporta en modo
+  // SPA, no static; +html.tsx no se aplica), asi que se inyecta en runtime igual
+  // que las fuentes de arriba. El theme-color ya viene en index.html y lo mueve el
+  // tema (lib/tema.ts).
   const manifestLink = document.createElement('link');
   manifestLink.rel = 'manifest';
   manifestLink.href = '/app/manifest.json';
   document.head.appendChild(manifestLink);
-
-  const themeColorMeta = document.createElement('meta');
-  themeColorMeta.name = 'theme-color';
-  themeColorMeta.content = '#f4501e';
-  document.head.appendChild(themeColorMeta);
 
   // Inject global CSS with warm charcoal as default text on light bg.
   // (Aqui habia un @font-face de Ionicons apuntando a un CDN. Sobraba: la fuente
@@ -63,10 +61,10 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   // la CSP bloqueaba esa peticion y solo dejaba un error en consola.)
   const style = document.createElement('style');
   style.textContent = `
-    * { color: #1c1814; }
-    input::placeholder, textarea::placeholder { color: #8a7d70 !important; }
-    input, select, textarea { background-color: #f6f1ea; color: #1c1814 !important; border-color: rgba(40,30,24,0.14); }
-    option { background-color: #f6f1ea; color: #1c1814 !important; }
+    * { color: var(--m-tinta); }
+    input::placeholder, textarea::placeholder { color: var(--m-pista) !important; }
+    input, select, textarea { background-color: var(--m-fondo); color: var(--m-tinta) !important; border-color: var(--m-linea-2); }
+    option { background-color: var(--m-panel); color: var(--m-tinta) !important; }
   `;
   document.head.appendChild(style);
 }
@@ -75,22 +73,27 @@ if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync();
 }
 
-function ThemedRoot({ children, isPublicRoute }: { children: React.ReactNode; isPublicRoute?: boolean }) {
+function ThemedRoot({ children, isPublicRoute, enInicio }: { children: React.ReactNode; isPublicRoute?: boolean; enInicio?: boolean }) {
   const { c, isDark } = useTheme();
+  // Inicio es a pantalla completa: la barra de prueba, Chispa y el aviso de privacidad
+  // no pueden pisar una pregunta. El aviso se acepta dentro, en la primera pantalla.
+  const conApp = !isPublicRoute && !enInicio;
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
       <WebScrollbarStyles />
       <MotionStyles />
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <OfflineBanner />
-      {!isPublicRoute && <PrivacyConsentModal />}
+      {conApp && <PrivacyConsentModal />}
       {/* Salon con un solo correo: antes de nada, quien eres (solo en panel interno, nunca en reservas publicas del marketplace). */}
       {!isPublicRoute && <GuardaIdentidad />}
       {/* Estado de suscripcion: aviso de dias restantes en prueba y bloqueo al caducar */}
-      {!isPublicRoute && <GuardaSuscripcion />}
-      {!isPublicRoute && <ChispaLauncher />}
-      {!isPublicRoute && <CoachLauncher />}
-      {!isPublicRoute && <TourLauncher />}
+      {conApp && <GuardaSuscripcion />}
+      {conApp && <ChispaLauncher />}
+      {/* Quien tiene que pasar por la puesta en marcha, y lo que le falta despues. */}
+      {conApp && <GuardaInicio />}
+      {conApp && <ListaInicio />}
+      {conApp && <AyudaPantalla />}
       {children}
     </GestureHandlerRootView>
   );
@@ -212,6 +215,9 @@ export default function RootLayout() {
   // de cita (app/cita/[id]): son anonimos, sin sesion. Quedan exentos de los guards de auth
   // (web y nativo) para que el cliente final pueda reservar / gestionar su cita.
   const isPublicRoute = ['r', 'resena', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto'].includes(String(segments[0]));
+  const enInicio = String(segments[0]) === 'inicio';
+  // Solo en localhost y solo con ?vista=: recorrer Inicio con datos simulados, sin sesion.
+  const vistaPreviaInicio = isWeb && esRutaVistaPrevia();
 
   useEffect(() => {
     if (fontError) {
@@ -287,7 +293,7 @@ export default function RootLayout() {
     // web: si no hay sesion, siempre se vuelve a la landing para entrar por
     // "Entrar al software". (El login interno solo existe en nativo, ver abajo.)
     if (Platform.OS === 'web') {
-      if (!session && !isPublicRoute && typeof window !== 'undefined') {
+      if (!session && !isPublicRoute && !vistaPreviaInicio && typeof window !== 'undefined') {
         // Modo demo (iframe de demo.html): sesion aislada con la cuenta demo
         // compartida. Asi TODOS los visitantes ven la misma demo, sin tocar la
         // sesion personal del sitio. Si el login de demo falla, no redirigimos
@@ -424,8 +430,8 @@ export default function RootLayout() {
 
   if (session === undefined || esperandoDemo || recuperandoSesion) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f6f1ea' }}>
-        <ActivityIndicator size="large" color="#f4501e" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: DESIGN_TOKENS.bg }}>
+        <ActivityIndicator size="large" color={DESIGN_TOKENS.primary} />
       </View>
     );
   }
@@ -437,15 +443,16 @@ export default function RootLayout() {
     <CalendarProvider>
     <ThemeProvider>
     <SafeAreaProvider>
-    <ThemedRoot isPublicRoute={isPublicRoute}>
+    <ThemedRoot isPublicRoute={isPublicRoute} enInicio={enInicio}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="inicio" />
         <Stack.Screen name="r/[slug]" />
         <Stack.Screen name="resena/[slug]" />
-        <Stack.Screen name="screens/agenda-detalle" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Cita', headerStyle: { backgroundColor: '#fffdfb' }, headerTintColor: '#1c1814' }} />
-        <Stack.Screen name="screens/nueva-cita" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Nueva cita', headerBackTitle: 'Agenda', headerStyle: { backgroundColor: '#fffdfb' }, headerTintColor: '#1c1814' }} />
-        <Stack.Screen name="screens/configuracion" options={{ headerShown: true, title: 'Configuración', headerStyle: { backgroundColor: '#fffdfb' }, headerTintColor: '#1c1814' }} />
+        <Stack.Screen name="screens/agenda-detalle" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Cita', headerStyle: { backgroundColor: DESIGN_TOKENS.bg }, headerTintColor: DESIGN_TOKENS.text }} />
+        <Stack.Screen name="screens/nueva-cita" options={{ ...webModal, headerShown: Platform.OS !== 'web', title: 'Nueva cita', headerBackTitle: 'Agenda', headerStyle: { backgroundColor: DESIGN_TOKENS.bg }, headerTintColor: DESIGN_TOKENS.text }} />
+        <Stack.Screen name="screens/configuracion" options={{ headerShown: true, title: 'Configuración', headerStyle: { backgroundColor: DESIGN_TOKENS.bg }, headerTintColor: DESIGN_TOKENS.text }} />
       </Stack>
       {/* Foco guiado generico de la demo: enfoca cualquier `data-demo` de cualquier pantalla. */}
       {isWeb && IS_DEMO_MODE && <DemoZonaGlobal />}

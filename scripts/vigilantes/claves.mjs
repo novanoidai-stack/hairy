@@ -52,6 +52,21 @@ const SECRETA = /sb_secret_[A-Za-z0-9_-]{20,}/;
 // Partido en dos por el mismo motivo que la JWT: para no denunciarse solo.
 const PERSONAL = new RegExp('sbp' + '_[A-Za-z0-9]{20,}');
 
+// Una CONTRASENA de usuario escrita en el codigo. El 28 sep 2026 aparecio la de una
+// cuenta staff de produccion en 8 ficheros de un repo publico, y este vigilante no
+// la vio: solo buscaba claves de Supabase. Una contrasena no tiene prefijo, asi que
+// se caza por la forma en que se usa: `password: '...'` o rellenando el input de
+// contrasena en un script. El lookahead deja pasar las plantillas `${...}`.
+const CONTRASENA_LITERAL = new RegExp(
+  '\\bpassword\\s*:\\s*([\'"`])(?!\\$\\{)([^\'"`\\n]{6,})\\1' +
+    '|(?:pw|pass|password)[^\\n]{0,40}\\.fill\\(\\s*([\'"`])(?!\\$\\{)([^\'"`\\n]{6,})\\3',
+  'i',
+);
+
+// La cuenta de la demo es publica A PROPOSITO (decision 1 de CLAUDE.md): esta en el
+// bundle y cualquiera la ve. Partida en dos por lo mismo que la JWT.
+const CONTRASENAS_PUBLICAS = new Set(['MechaDemoView' + '_2026']);
+
 const PUERTA = 'supabase/functions/shared/claveServicio.ts';
 
 // Si esto vale '1', quien corre el vigilante afirma que el bundle TIENE que
@@ -177,6 +192,25 @@ export function revisarTexto(rel, texto) {
           'el Vault, y quien la lee falla ruidosamente si falta. Decision 9 de CLAUDE.md.',
         fichero: rel,
         linea: lineaDelLiteral(texto, secreta[0]),
+      }),
+    );
+  }
+
+  const contrasena = esTest(rel) ? null : CONTRASENA_LITERAL.exec(texto);
+  if (contrasena && !CONTRASENAS_PUBLICAS.has(contrasena[2] ?? contrasena[4])) {
+    hallazgos.push(
+      hallazgo({
+        clave: `claves/contrasena-en-codigo:${rel}`,
+        nivel: 'bloqueante',
+        ambito: 'seguridad',
+        titulo: `${rel} lleva una contrasena escrita en el codigo`,
+        detalle:
+          'Una contrasena en un fichero del repo es de todo el que lea el repo, y el ' +
+          'historial la conserva aunque luego se borre. Va en .env (E2E_EMAIL / ' +
+          'E2E_PASSWORD para scripts y pruebas). Si era de una cuenta real, quitarla del ' +
+          'codigo NO basta: hay que cambiarla y cerrar sus sesiones.',
+        fichero: rel,
+        linea: lineaDelLiteral(texto, contrasena[0]),
       }),
     );
   }

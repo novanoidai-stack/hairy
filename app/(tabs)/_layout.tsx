@@ -2,9 +2,10 @@ import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useTheme } from '@/lib/theme';
 import { useResponsive } from '@/lib/hooks/useResponsive';
-import { Sidebar } from '@/components/layout/Sidebar';
+import { BarraGlobal } from '@/components/layout/BarraGlobal';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import { GateFichaje } from '@/components/jornada/GateFichaje';
+import { AvisoCobroFallido } from '@/components/acceso/AvisoCobroFallido';
 
 export default function TabsLayout({ children }: { children?: React.ReactNode }) {
   const { c } = useTheme();
@@ -12,11 +13,13 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
 
   if (isDesktop) {
     return (
-      <View style={{ flex: 1, flexDirection: 'row', backgroundColor: c.bg }}>
-        <Sidebar />
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+        <BarraGlobal />
+        <AvisoCobroFallido />
         <View style={{ flex: 1 }}>
-          <Tabs screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } as any, unmountOnBlur: true, sceneStyle: { backgroundColor: '#f6f1ea' } } as any}>
+          <Tabs screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } as any, unmountOnBlur: true, sceneStyle: { backgroundColor: c.bg } } as any}>
             <Tabs.Screen name="index" />
+            <Tabs.Screen name="salon" />
             <Tabs.Screen name="mi-jornada" />
             <Tabs.Screen name="caja" />
             <Tabs.Screen name="presupuestos" />
@@ -47,6 +50,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
   return (
     <>
     <GateFichaje />
+    <AvisoCobroFallido />
     <Tabs
       tabBar={(props) => <MobileTabBar state={props.state} navigation={props.navigation} />}
       screenOptions={{
@@ -54,10 +58,11 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
         unmountOnBlur: true,
         // sceneStyle: fondo solido en el contenedor de escena de bottom-tabs. Sin
         // esto, una pantalla mas corta que el viewport dejaba ver la de detras.
-        sceneStyle: { backgroundColor: '#f6f1ea' },
+        sceneStyle: { backgroundColor: c.bg },
       } as any}
     >
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="salon" />
       <Tabs.Screen name="mi-jornada" />
       <Tabs.Screen name="caja" />
       <Tabs.Screen name="presupuestos" />

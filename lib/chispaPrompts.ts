@@ -1,5 +1,5 @@
-// Biblioteca de prompts prefabricados y consejos de carga dinámicos para Chispa V3.
-// Diseñada para potenciar la proactividad e interactividad en cada pantalla del software.
+// Preguntas ya escritas para el asistente. Salen como filas en "Busca o pide algo", primero las de
+// la pantalla en la que se esta, y se buscan como cualquier otra cosa.
 
 export interface PromptBiblioteca {
   id: string;
@@ -83,7 +83,7 @@ export const BIBLIOTECA_PROMPTS: PromptBiblioteca[] = [
   {
     id: 'upsell-sugerencia',
     icono: '🧴',
-    label: 'Upsell de producto',
+    label: 'Qué producto ofrecer',
     prompt: 'Recomiéndame productos de reventa para complementar un servicio de corte o color y cómo ofrecérselo al cliente.',
     descripcion: 'Asesoramiento de productos para aumentar el ticket medio.',
     categoria: 'marketing',
@@ -125,7 +125,7 @@ export const BIBLIOTECA_PROMPTS: PromptBiblioteca[] = [
     id: 'rendimiento-equipo',
     icono: '👥',
     label: 'Rendimiento de profesionales',
-    prompt: 'Compara la ocupación and facturación de los miembros del equipo en lo que va de mes.',
+    prompt: 'Compara la ocupación y facturación de los miembros del equipo en lo que va de mes.',
     descripcion: 'Verifica quién tiene mayor ocupación y ventas.',
     categoria: 'gestion',
     paginas: ['/equipo', '/informes'],
@@ -147,30 +147,10 @@ export const BIBLIOTECA_PROMPTS: PromptBiblioteca[] = [
     icono: '✨',
     label: '¿Qué sabes hacer?',
     prompt: 'Cuéntame detalladamente qué puedes hacer y en qué pantallas me puedes ayudar con inteligencia artificial.',
-    descripcion: 'Muestra un listado de todas las habilidades de Chispa.',
+    descripcion: 'Lo que puedes pedir y en qué pantallas.',
     categoria: 'general',
   },
 ];
-
-export const TIPS_CARGA = [
-  "Chispa puede ayudarte a organizar tu agenda de hoy y sugerir cambios si hay retrasos.",
-  "Pídele a Chispa: 'cierra el día' para ver un informe de la facturación y citas cobradas.",
-  "Chispa vigila tu inventario y te avisará en la campana de alertas si el stock de tintes es bajo.",
-  "¿Quieres recuperar clientes? Chispa analiza quién lleva tiempo sin venir y te redacta un mensaje personalizado.",
-  "Puedes dictarle a Chispa usando el icono del micrófono para gestionar el salón con manos libres.",
-  "Si te equivocas confirmando una acción en el chat, tienes 10 segundos para pulsar 'Deshacer'.",
-  "Pulsa 'Enséñame esta pantalla' (icono de diana) para que Chispa te guíe flotando por el menú actual.",
-  "Chispa escanea tu agenda en segundo plano y te avisa si hay citas con alto riesgo de no-show para mañana.",
-  "Pregunta a Chispa '¿qué sabes hacer?' para consultar el catálogo completo de funciones inteligentes.",
-  "Puedes enviar campañas de WhatsApp redactando una plantilla que Chispa personalizará por ti.",
-  "Sube un CSV o foto de tus precios en Migración Mágica para que Chispa importe tus datos en bloque."
-];
-
-export function obtenerTipCarga(): string {
-  if (typeof Math === 'undefined') return TIPS_CARGA[0];
-  const idx = Math.floor(Math.random() * TIPS_CARGA.length);
-  return TIPS_CARGA[idx];
-}
 
 // ---------------------------------------------------------------------------
 // Prompt de IA POR PAGINA (rework KISS, Titular -> Visual -> Accion).

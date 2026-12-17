@@ -6,6 +6,7 @@ import vigilante, {
   calcularComplejidadCiclomatica,
   detectarDuplicacion,
   revisarArchivo,
+  contarImportesAMano,
   LIMITE_LINEAS_COMPONENTE,
   LIMITE_PROFUNDIDAD_ANIDAMIENTO,
 } from './calidad-codigo.mjs';
@@ -156,4 +157,18 @@ test('ejecutar en el repositorio real analiza componentes sin reventar', async (
     assert.ok(['aviso', 'bloqueante'].includes(h.nivel));
     assert.ok(h.fichero);
   }
+});
+
+test('contarImportesAMano caza el importe pintado a mano y deja en paz el CSV', () => {
+  assert.equal(contarImportesAMano('const a = `${(c / 100).toFixed(2)}€`;'), 1);
+  assert.equal(contarImportesAMano('<b>{(x / 100).toFixed(2)} €</b>'), 1);
+  assert.equal(contarImportesAMano('<b>{(x / 100).toFixed(2)} &euro;</b>'), 1);
+  assert.equal(contarImportesAMano('const csv = (c / 100).toFixed(2);'), 0);
+  assert.equal(contarImportesAMano('const t = formatEUR(c);'), 0);
+});
+
+test('revisarArchivo avisa de los importes a mano sin bloquear', () => {
+  const { hallazgos } = revisarArchivo('components/x.web.tsx', 'const a = `${(c / 100).toFixed(2)} €`;');
+  assert.equal(hallazgos.length, 1);
+  assert.equal(hallazgos[0].nivel, 'aviso');
 });

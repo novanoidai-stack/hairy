@@ -243,7 +243,7 @@ export function cohortesRetencion(
 export function frasesCohortes(c: Cohortes): string {
   // Se promedian solo las cohortes con datos reales y con gente dentro.
   const conDatos = c.cohortes.filter((x) => x.tamano > 0);
-  if (conDatos.length === 0) return 'Todavía no hay clientes nuevos suficientes para medir cohortes.';
+  if (conDatos.length === 0) return 'Todavía no hay clientas nuevas suficientes para medir cohortes.';
 
   const mediaOffset = (off: number): number | null => {
     const vals = conDatos.map((x) => x.retencion[off]).filter((v): v is number => v !== null);
@@ -255,7 +255,7 @@ export function frasesCohortes(c: Cohortes): string {
   if (mes1 === null) return 'Las cohortes son demasiado recientes: hace falta al menos un mes cumplido para medir si vuelven.';
 
   const deCada10 = Math.round((mes1 / 100) * 10);
-  let frase = `De cada 10 clientes nuevos, ${deCada10} vuelven al mes siguiente.`;
+  let frase = `De cada 10 clientas nuevas, ${deCada10} vuelven al mes siguiente.`;
   if (mes6 !== null) {
     frase += ` Al medio año siguen viniendo ${Math.round((mes6 / 100) * 10)} de cada 10.`;
   }

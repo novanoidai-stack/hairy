@@ -8,6 +8,7 @@
 // Respuestas: 200 { ok:true, user_id } | 4xx { error: codigo }
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { ipDelVisitante } from '../shared/limiteIA.ts';
 
 const ALLOWED_ORIGINS = [
   'https://www.mechaa.es',
@@ -147,7 +148,7 @@ Deno.serve(async (req: Request) => {
   // hora desde la misma IP: un salon de verdad no crea mas ni queriendo.
   // Si la comprobacion falla (BD caida), NO bloqueamos: preferimos dejar entrar
   // a un cliente real antes que cerrar el alta por un fallo nuestro.
-  const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim();
+  const ip = ipDelVisitante(req);
   if (ip) {
     const { data: permitido, error: rlErr } = await admin.rpc('check_rate_limit', {
       p_cubo: 'signup_ip', p_clave: ip, p_max: 4, p_minutos: 60,

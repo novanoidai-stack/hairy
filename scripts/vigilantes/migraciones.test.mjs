@@ -180,6 +180,22 @@ $$;`;
   assert.deepEqual(claves(sql), []);
 });
 
+test('defensa valida 4: leer lo que el portal ya ensena, sin negocio_id y sin poder escribir', () => {
+  const sql = `
+create or replace function public.huecos(p_slug text, p_profesional_id uuid default null)
+returns setof timestamptz language plpgsql stable security definer as $fn$
+begin
+  select negocio_id into v_negocio from public.negocio_portal where slug = p_slug;
+end;
+$fn$;`;
+  assert.deepEqual(claves(sql), []);
+  assert.deepEqual(claves(sql.replace('stable ', '')), ['parametro-sin-atar-public.huecos']);
+  assert.deepEqual(
+    claves(sql.replace('p_slug text,', 'p_slug text, p_negocio_id text,')),
+    ['parametro-sin-atar-public.huecos'],
+  );
+});
+
 test('pero el portal sin secreto sigue siendo un hallazgo', () => {
   const sql = `
 create or replace function public.fuga(p_slug text, p_cita_id uuid)

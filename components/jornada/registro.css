@@ -1,0 +1,39 @@
+/* Registro de jornada: lo que no esta en el kit porque solo tiene sentido aqui. Se lee como un
+   documento: quien, entrada, salida, pausas, total e incidencias, y lo raro salta a la vista. */
+.r-registro { display: flex; flex-direction: column; gap: 28px; font-family: var(--n-letra); color: var(--m-tinta); font-size: 15px; line-height: 1.45; letter-spacing: -.011em; }
+.r-registro * { box-sizing: border-box; }
+.r-registro > .n-seccion { margin-top: 8px; }
+.r-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.r-periodo { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.r-periodo-texto { min-width: 168px; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: -.014em; }
+.r-flecha { width: 44px; padding: 0 !important; }
+.r-barra-acciones { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.r-barra-acciones .n-selector { width: auto; min-width: 190px; }
+
+.r-tabla tbody tr { cursor: pointer; transition: background .15s var(--m-curva); }
+.r-tabla tbody tr:hover { background: var(--m-superficie); }
+.r-tabla td:first-child, .r-tabla th:first-child { padding-left: 2px; }
+.r-tabla .r-falta td { color: var(--m-tinta-2); }
+.r-tabla .n-enlace { color: inherit; font-weight: 500; white-space: nowrap; }
+.r-tabla .r-tachado { text-decoration: line-through; color: var(--m-tinta-2); }
+.r-incidencias { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+
+.r-caso { padding: 12px 2px; border-bottom: 1px solid var(--m-linea); }
+.r-caso-titulo { font-weight: 500; }
+.r-caso-texto { margin-top: 1px; font-size: 13px; color: var(--m-tinta-2); overflow-wrap: anywhere; }
+.r-caso-acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.r-caso-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.r-pliegue-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+/* WebScrollbarStyles deja input y textarea transparentes con !important, y en una hoja blanca el
+   campo desaparece. Se repite aqui con la misma fuerza; lo suyo es llevarlo al kit. */
+.n-hoja .n-entrada, .n-hoja .n-area, .n-dialogo .n-entrada, .n-dialogo .n-area { background: var(--m-superficie) !important; }
+.n-hoja .n-entrada:focus, .n-hoja .n-area:focus, .n-dialogo .n-entrada:focus, .n-dialogo .n-area:focus { background: var(--m-fondo) !important; }
+
+@media (max-width: 767px) {
+  .r-registro { gap: 24px; }
+  .r-periodo { width: 100%; justify-content: space-between; }
+  .r-periodo-texto { min-width: 0; flex: 1; }
+  .r-barra-acciones { width: 100%; }
+  .r-barra-acciones .n-selector, .r-barra-acciones .n-btn { width: 100%; }
+}

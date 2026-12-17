@@ -2,6 +2,7 @@ import Stripe from 'npm:stripe@16';
 import forge from 'npm:node-forge@1';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { PasarelaNoConfigurada, stripeParaNegocio, urlDeVuelta } from '../_shared/stripeNegocio.ts';
 
 // Cobro del TOTAL de una cita. S5: cuenta Stripe del negocio o plataforma. S6: si proveedor='redsys',
 // firma y devuelve los params del form Redsys en vez del checkout de Stripe. Propina (S4) incluida en el importe.
@@ -19,21 +20,6 @@ const supabase = createClient(
   claveServicio(),
 );
 const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const PLATFORM_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-
-async function stripeParaNegocio(negocioId: string | null): Promise<Stripe> {
-  if (negocioId) {
-    try {
-      const { data: acct } = await supabase.rpc('pasarela_stripe_account', { p_negocio_id: negocioId });
-      if (typeof acct === 'string' && acct.startsWith('acct_')) {
-        return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20', stripeAccount: acct });
-      }
-      const { data: sk } = await supabase.rpc('pasarela_stripe_secret', { p_negocio_id: negocioId });
-      if (typeof sk === 'string' && sk.length > 10) return new Stripe(sk, { apiVersion: '2024-06-20' });
-    } catch { /* fallback plataforma */ }
-  }
-  return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20' });
-}
 
 const REDSYS_URLS = { test: 'https://sis-t.redsys.es:25443/sis/realizarPago', prod: 'https://sis.redsys.es/sis/realizarPago' };
 const NUL = String.fromCharCode(0);
@@ -126,8 +112,8 @@ Deno.serve(async (req) => {
     }
     if (pago.estado === 'pagado') return json({ ya_pagado: true });
 
-    const okUrl = success_url ?? 'https://www.mechaa.es/app/pago/ok';
-    const koUrl = cancel_url ?? 'https://www.mechaa.es/app';
+    const okUrl = urlDeVuelta(success_url, 'https://www.mechaa.es/app/pago/ok');
+    const koUrl = urlDeVuelta(cancel_url, 'https://www.mechaa.es/app');
     const negocioId = pago.negocio_id ?? null;
 
     if (negocioId) {
@@ -135,7 +121,7 @@ Deno.serve(async (req) => {
       if (redsys) return json(redsys);
     }
 
-    const stripe = await stripeParaNegocio(negocioId);
+    const stripe = await stripeParaNegocio(supabase, negocioId);
     const currency = (pago.moneda ?? 'eur').toLowerCase();
     const propCents = Math.max(0, Number((pago.metadata as Record<string, unknown> | undefined)?.propina_cents ?? 0) || 0);
     const baseCents = Math.max(0, pago.importe_cents - propCents);
@@ -161,6 +147,8 @@ Deno.serve(async (req) => {
 
     return json({ checkout_url: session.url, pago_id: pago.id, importe_cents: pago.importe_cents, propina_cents: propCents });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    if (e instanceof PasarelaNoConfigurada) return json({ error: 'pasarela_no_configurada' }, 409);
+    console.error('[crear-checkout-cobro]', e);
+    return json({ error: 'error_interno' }, 500);
   }
 });

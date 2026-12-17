@@ -1,8 +1,14 @@
-// Pasos del checklist de puesta en marcha del salon ("Pon en marcha tu salon").
+// Pasos del checklist de puesta en marcha, que solo queda en la app nativa. En web lo que
+// falta lo dice la lista de Inicio (lib/inicio/falta.ts), y por eso ahi ONBOARDING_STEPS
+// va vacio: quien aun lo recorre, como el boton de la agenda, deja de mostrar nada sin
+// tener que tocarlo. Dos listas con cuentas distintas en la misma pantalla es justo la
+// doble capa que Inicio viene a quitar.
+//
 // Definicion estatica y ordenada por NECESIDAD OBJETIVA de operar (no por valor de
 // producto). El estado "hecho" de cada paso NO se guarda a mano: lo calcula
-// useOnboardingStatus leyendo los datos reales del negocio. Asi un paso se reabre
-// solo si, por ejemplo, se borra el ultimo servicio.
+// useOnboardingStatus leyendo los datos reales del negocio.
+
+import { Platform } from 'react-native';
 
 export type OnboardingLevel = 'imprescindible' | 'necesario' | 'recomendado';
 
@@ -38,11 +44,11 @@ export const CORE_STEP_IDS: OnboardingStepId[] = [
   'datos_negocio',
 ];
 
-export const ONBOARDING_STEPS: OnboardingStepDef[] = [
+const PASOS_NATIVOS: OnboardingStepDef[] = [
   {
     id: 'servicios',
     titulo: 'Crea tus servicios',
-    porque: 'Cada cita es un servicio (corte, color, peinado...). Sin al menos uno no puedes agendar ni cobrar nada.',
+    porque: 'Cada cita es un servicio. Sin al menos uno no puedes dar citas ni cobrar.',
     nivel: 'imprescindible',
     icon: 'scissors',
     cta: 'Crear servicios',
@@ -52,7 +58,7 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   {
     id: 'equipo',
     titulo: 'Da de alta tu equipo',
-    porque: 'Cada profesional es una columna de la agenda y quien presta el servicio. Necesitas al menos uno.',
+    porque: 'Cada persona es una columna de la agenda. Hace falta al menos una.',
     nivel: 'imprescindible',
     icon: 'users',
     cta: 'Gestionar equipo',
@@ -60,8 +66,8 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   },
   {
     id: 'horarios_profesional',
-    titulo: 'Define el horario de cada profesional',
-    porque: 'De aqui salen los huecos reservables. Sin horario, la agenda no sabe cuando hay disponibilidad con esa persona.',
+    titulo: 'Pon el horario de cada persona',
+    porque: 'De aquí salen los huecos reservables. Sin horario, la agenda no sabe cuándo hay sitio con esa persona.',
     nivel: 'imprescindible',
     icon: 'clock',
     cta: 'Configurar horarios',
@@ -70,8 +76,8 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   },
   {
     id: 'horario_salon',
-    titulo: 'Fija el horario del salon',
-    porque: 'Marca los dias y horas de apertura. Ordena la agenda y limita la reserva online a tu horario real.',
+    titulo: 'Marca cuándo abres',
+    porque: 'Ordena la agenda y limita la reserva online a tu horario real.',
     nivel: 'necesario',
     icon: 'calendar',
     cta: 'Configurar horario',
@@ -81,7 +87,7 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   {
     id: 'datos_negocio',
     titulo: 'Completa los datos del negocio',
-    porque: 'Nombre, direccion y telefono aparecen en el portal de reserva, en los mensajes al cliente y en el ticket.',
+    porque: 'Nombre, dirección y teléfono aparecen en el portal de reserva, en los mensajes y en el ticket.',
     nivel: 'necesario',
     icon: 'store',
     cta: 'Completar datos',
@@ -91,7 +97,7 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   {
     id: 'reserva_online',
     titulo: 'Activa la reserva online',
-    porque: 'Abre tu pagina publica de reservas (enlace y QR) para que tus clientes pidan cita solos, las 24 horas.',
+    porque: 'Tu página de reservas, con enlace y QR, para que pidan cita solas a cualquier hora.',
     nivel: 'recomendado',
     icon: 'globe',
     cta: 'Activar reserva',
@@ -101,17 +107,17 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
   {
     id: 'fotos_servicios',
     titulo: 'Sube fotos a tus servicios',
-    porque: 'El portal funciona sin fotos, pero con ellas entra por los ojos y reserva mas gente.',
+    porque: 'El portal funciona sin fotos, pero con ellas entra por los ojos.',
     nivel: 'recomendado',
     icon: 'image',
-    cta: 'Anadir fotos',
+    cta: 'Añadir fotos',
     pathname: '/(tabs)/configuracion',
     params: { tab: 'servicios' },
   },
   {
     id: 'notificaciones',
     titulo: 'Activa los recordatorios por WhatsApp',
-    porque: 'Avisos automaticos de confirmacion y recordatorio que reducen los plantones (no-shows).',
+    porque: 'Confirmación y recordatorio automáticos: reducen los plantones.',
     nivel: 'recomendado',
     icon: 'message',
     cta: 'Activar avisos',
@@ -119,5 +125,7 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
     params: { tab: 'notificaciones' },
   },
 ];
+
+export const ONBOARDING_STEPS: OnboardingStepDef[] = Platform.OS === 'web' ? [] : PASOS_NATIVOS;
 
 export const isCoreStep = (id: OnboardingStepId) => CORE_STEP_IDS.includes(id);

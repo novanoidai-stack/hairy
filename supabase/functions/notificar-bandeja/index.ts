@@ -77,11 +77,10 @@ Deno.serve(async (req: Request) => {
     : `${nombre} te ha escrito desde tu pagina de contacto`;
   const cuerpoCorto = (claimed.cuerpo || '').slice(0, 280);
 
-  const html = `<div style='background:#f6f1ea;padding:24px 14px'><div style='max-width:480px;margin:0 auto;background:#fffdfb;border:1px solid rgba(40,30,24,.1);border-radius:14px;padding:26px'>
-    <p style='margin:0 0 4px;font:12px Arial;letter-spacing:1px;text-transform:uppercase;color:#8a7d70'>Bandeja de Mecha</p>
-    <h1 style='margin:0 0 14px;font:bold 20px Arial;color:#1c1814'>${asunto}</h1>
-    ${cuerpoCorto ? `<p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#5c5249;white-space:pre-wrap'>${cuerpoCorto}</p>` : ''}
-    <a href='${link}' style='display:inline-block;padding:12px 28px;background:#f4501e;color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:10px'>Ver y responder</a>
+  const html = `<div style='background:#F5F5F7;padding:24px 14px'><div style='max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:26px'>
+    <h1 style='margin:0 0 14px;font:bold 20px Arial;color:#1D1D1F'>${asunto}</h1>
+    ${cuerpoCorto ? `<p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#6E6E73;white-space:pre-wrap'>${cuerpoCorto}</p>` : ''}
+    <a href='${link}' style='display:inline-block;padding:12px 28px;background:#D83A00;color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:10px'>Ver y responder</a>
   </div></div>`;
 
   const client = new SMTPClient({ connection: { hostname: host, port, tls: true, auth: { username: usr, password: pass } } });

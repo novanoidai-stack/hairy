@@ -1,6 +1,9 @@
 // Generación del PDF del presupuesto (SOLO web — usa jsPDF, carga diferida).
 // El nativo usa el stub presupuestoPdf.ts (el nativo va por detrás).
-import { eur } from './presupuestos';
+import { eur as eurConEspacioDuro } from './presupuestos';
+
+// jsPDF con la fuente base: mejor un espacio normal que confiar en como pinta el duro.
+const eur = (cents: number) => eurConEspacioDuro(cents).replace(/\u00a0/g, ' ');
 
 export interface PresupuestoPdfLinea {
   nombre: string;

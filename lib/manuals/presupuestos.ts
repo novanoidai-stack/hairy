@@ -3,33 +3,31 @@ import type { ManualContent } from './types';
 export const manualPresupuestos: ManualContent = {
   pageKey: 'presupuestos',
   tituloPagina: 'Presupuestos',
-  avisoTexto: 'Aquí creas presupuestos, los envías en PDF por correo y los cobras en Caja cuando la clienta acepte.',
+  avisoTexto: 'Aquí ves qué hay que hacer con cada presupuesto: enviarlo, darle cita o cobrarlo.',
   secciones: [
     {
       titulo: 'Crear un presupuesto',
-      texto: 'Pulsa "Nuevo presupuesto" arriba a la derecha. Añade conceptos (servicios o líneas libres) con su precio; el total se calcula solo.',
-      captura: '/manuals/presupuestos/lista.png',
-      highlight: { top: '10%', left: '85%', width: '13%', height: '6%' },
-    },
-    {
-      titulo: 'Crearlo escribiéndolo',
-      texto: 'Pulsa "Crear con IA" para abrir "Crear presupuesto rápido". Describe lo que quieres ("presupuesto para María, balayage y corte") y pulsa "Crear": Chispa propone las líneas con los precios de tu catálogo y las abre en el editor para que las revises antes de guardar.',
+      texto: 'Pulsa "Nuevo presupuesto". Escríbelo en una frase ("María, balayage y corte de puntas") y pulsa "Rellenar", o hazlo a mano: quién, qué y cuánto. Busca la clienta por nombre o teléfono y añade servicios, conceptos guardados o líneas libres. Nada se guarda hasta que pulses "Guardar".',
     },
     {
       titulo: 'Enviarlo a la clienta',
-      texto: 'Desde la ficha puedes descargarlo en PDF o pulsar "Enviar por correo" (necesita el email del cliente; al enviarlo pasa a estado "Enviado"). Para mandarlo por WhatsApp usa el icono de enlace de la fila en la lista: copia el enlace y pégalo tú en el chat.',
+      texto: 'Al abrir uno, el botón principal lo manda por correo con el PDF. Si solo tienes su teléfono, abre WhatsApp con el mensaje y el enlace ya escritos: el envío lo haces tú desde WhatsApp. También puedes copiar el enlace. Con cualquiera de las tres formas, la clienta puede abrirlo y aceptarlo desde el móvil.',
     },
     {
-      titulo: 'Filtrar por estado',
-      texto: 'Los chips "Todos", "Borradores", "Enviados", "Aceptados" y "Cobrados" filtran la lista según en qué punto está cada presupuesto; los rechazados y caducados solo aparecen en "Todos". Al lado tienes un buscador por nombre, número o título.',
+      titulo: 'Qué hay que hacer con cada uno',
+      texto: 'La lista se ordena por lo que toca: por cobrar, sin cita, sin respuesta, por enviar, esperando y caducados. Arriba ves cuánto dinero hay abierto, cuánto aceptado sin cobrar y qué porcentaje se acepta. Los enviados pasan a "Sin respuesta" a los tres días del último envío, y a "Caducados" cuando pasa su fecha de validez.',
     },
     {
-      titulo: 'Presupuestos sin respuesta',
-      texto: 'Si uno enviado lleva tres días o más sin contestación, aparece arriba en el aviso de presupuestos sin respuesta, con un botón "Reenviar" que se lo manda otra vez por correo.',
+      titulo: 'Si te contesta sin pasar por el enlace',
+      texto: 'Si te dice que sí o que no en persona o por teléfono, márcalo en "Más acciones". Si te escribe desde su enlace, la fila avisa y puedes contestarle en la bandeja.',
     },
     {
-      titulo: 'Cobrar un presupuesto aceptado',
-      texto: 'Cuando la clienta lo acepta, aparece automáticamente en Caja como pendiente de cobro: se cobra con el mismo botón "Cobrar" que una cita normal.',
+      titulo: 'De aceptado a cobrado',
+      texto: 'Con un presupuesto aceptado, "Convertir en cita" abre la cita con la clienta ya puesta y la deja enlazada. Después, "Cobrar" lo cobra aquí mismo; también aparece en Caja. Si prefieres no darle cita, en "Más acciones" tienes "Cobrar sin cita". Cobrar el presupuesto marca también su cita como cobrada.',
+    },
+    {
+      titulo: 'Cambiar uno ya enviado o aceptado',
+      texto: 'Puedes editarlo: la clienta verá los cambios en su enlace. Si cambias el importe de uno aceptado, vuelve a "Por enviar" y tendrá que aceptarlo de nuevo. Editarlo no cambia su validez salvo que tú la cambies.',
     },
   ],
 };

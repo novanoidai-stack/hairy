@@ -27,6 +27,32 @@ test('caza una secret key incrustada', () => {
   assert.deepEqual(claves(hs), ['claves/secreta-en-codigo']);
 });
 
+test('caza una contrasena escrita en el codigo', () => {
+  const hs = revisarTexto('inspect-db.mjs', "await sb.auth.signInWithPassword({ email: 'a@b.c', password: '" + 'unaClaveReal' + "' });");
+  assert.deepEqual(claves(hs), ['claves/contrasena-en-codigo']);
+  assert.equal(hs[0].nivel, 'bloqueante');
+});
+
+test('caza la contrasena al rellenar el input en un script', () => {
+  const hs = revisarTexto('scripts/seo/medir.mjs', "await page.locator('input#loginPw').fill('" + 'unaClaveReal' + "');");
+  assert.deepEqual(claves(hs), ['claves/contrasena-en-codigo']);
+});
+
+test('leer la contrasena de .env no es un hallazgo', () => {
+  assert.deepEqual(revisarTexto('inspect-db.mjs', 'password: process.env.E2E_PASSWORD,'), []);
+  assert.deepEqual(revisarTexto('x.mjs', "await page.locator('input#loginPw').fill(process.env.E2E_PASSWORD);"), []);
+  assert.deepEqual(revisarTexto('x.ts', 'password: `${prefijo}1234`,'), []);
+});
+
+test('la contrasena de la demo es publica por diseno', () => {
+  const demo = 'MechaDemoView' + '_2026';
+  assert.deepEqual(revisarTexto('lib/supabase.ts', `password: '${demo}',`), []);
+});
+
+test('un test puede fabricar credenciales de mentira', () => {
+  assert.deepEqual(revisarTexto('tests/e2e/tier4.test.mjs', "password: '" + 'deMentira1' + "',"), []);
+});
+
 test('la publishable es publica por diseno: no es un hallazgo', () => {
   assert.deepEqual(revisarTexto('web/assets/auth.js', `var k = '${PUBLICABLE}';`), []);
 });

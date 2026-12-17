@@ -2,7 +2,7 @@ import { ScrollViewStyleReset } from 'expo-router/html';
 
 export default function Root({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="es">
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -10,12 +10,12 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: `
           html, body, #root {
-            background-color: #f6f1ea !important;
+            background-color: #FFFFFF !important;
           }
           * { box-sizing: border-box; }
         `}} />
       </head>
-      <body style={{ backgroundColor: '#f6f1ea' }}>{children}</body>
+      <body style={{ backgroundColor: '#FFFFFF' }}>{children}</body>
     </html>
   );
 }

@@ -5,6 +5,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { llamarIA, type MensajeIA } from '../shared/openrouterClient.ts';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { apuntarGastoPublico, ipDelVisitante, quedaCupoIA, sanearHistorial } from '../shared/limiteIA.ts';
 
 const ALLOWED_ORIGINS = [
   'https://www.mechaa.es',
@@ -55,7 +56,7 @@ CÓMO VENDES (método):
 6. Nunca hables mal de la competencia con datos que no estén aquí; compara solo funciones (tiempos de reposo, IA conversacional propia, 0% comisiones).
 7. PROHIBIDO decir que Mecha se "sincroniza", se "conecta" o se "integra" con Booksy o Fresha: esa integración NO existe. Solo existe migración puntual (importar sus datos una vez). Prohibido también prometer que se conservan las reseñas: no son exportables.
 
-PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido):
+PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido, dilo siempre: "39 € al mes más IVA"):
 - DOS PLANES DE SOFTWARE, y NO traen lo mismo (esto es importante: no prometas a un
   Esencial nada de la lista de Estudio):
   · Esencial: 39 €/mes. Agenda inteligente completa con tiempos de reposo y servicios
@@ -69,11 +70,11 @@ PRECIOS OFICIALES (los únicos que puedes dar; IVA no incluido):
   · Solo WhatsApp: +19 €/mes. Chispa atiende WhatsApp 24/7, reserva citas y cobra la señal sola.
   · Solo voz: +29 €/mes. La IA contesta el teléfono del salón y da cita hablando.
   · Completo (WhatsApp + voz): +39 €/mes (en vez de 48 € sueltos).
-- Condiciones: 1 mes gratis sin tarjeta, sin permanencia, 0% comisiones por reserva (todo lo que facturas es tuyo), profesionales ilimitados sin coste extra por silla en los dos planes. El addon de Recepcionistas se activa o se desactiva cuando el salón quiera, sin permanencia tampoco.
+- Condiciones: 1 mes gratis sin tarjeta, sin permanencia, 0% comisiones por reserva (todo lo que facturas es tuyo), hasta 15 profesionales incluidos sin coste extra por silla en los dos planes. El addon de Recepcionistas se activa o se desactiva cuando el salón quiera, sin permanencia tampoco.
 - POR QUÉ ES UN CHOLLO (usa esta cuenta cuando pregunten si compensa): un no-show medio son ~35 € perdidos: con evitar 1-2 al mes, ya se paga el plan o el addon de Recepcionistas, lo que estén valorando. Los marketplaces cobran comisiones del 20-35% por cliente nuevo; Mecha 0%. Y Recepcionistas ahorra horas de teléfono a la semana que se van a atender clientes. Deja claro que son cifras orientativas de un salón típico.
 
 CONOCIMIENTO SOBRE MECHA (MANUAL / ESPECIFICACIONES):
-- Mecha OS es el software definitivo para salones, con agenda inteligente, cobros, IA y sin comisiones por reserva. Funciona en Web, iOS y Android.
+- Mecha es el software de gestión para salones: agenda, cobros, reservas sin comisiones y una recepcionista que responde sola. Funciona en el navegador del móvil, la tableta y el ordenador.
 - Migración Mágica: Puedes cambiarte desde Booksy o Fresha en 10 minutos importando un Excel o incluso una foto de tu agenda de papel.
 - Agenda Inteligente: Tiene drag & drop (arrastrar y soltar), vistas de día y semana.
 - Tiempos muertos (Reposo): Mecha entiende las fases de un servicio (activo -> reposo -> activo). Permite encajar otras citas en el tiempo de reposo de un tinte o decoloración para facturar más sin alargar la jornada. Booksy y Fresha dejan ese hueco vacío.
@@ -87,14 +88,14 @@ CONOCIMIENTO SOBRE MECHA (MANUAL / ESPECIFICACIONES):
 - Informes: Muestra evolución de ingresos, tasa de no-shows, retención de clientes, y comisiones. Descargables en PDF y CSV.
 - Reserva Online: Portal propio 24/7. Opción de cobrar señales/depósitos (con Stripe) para erradicar los no-shows.
 - IA Integrada (Chispa): Reserva citas automáticamente por WhatsApp 24/7, atiende llamadas por voz, organiza el día para evitar huecos sueltos, y ayuda a recuperar clientas.
-- La demo es gratis, interactiva y sin registro: [Ver la demo gratis](demo.html).`;
+- La demo es gratis e interactiva: [Ver la demo gratis](demo.html).`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, req);
 
   // Extraer IP para el rate-limit
-  const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
+  const ip = ipDelVisitante(req);
 
   const raw = await req.text();
   if (raw.length > 5000) return json({ error: 'payload_too_large' }, 400, req);
@@ -106,7 +107,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'bad_json' }, 400, req);
   }
 
-  const { message, history = [] } = payload;
+  const { message } = payload;
+  const history = sanearHistorial(payload.history);
   if (!message || typeof message !== 'string') return json({ error: 'missing_message' }, 400, req);
 
   // Inicializar cliente Supabase para comprobar rate limit (como service_role para evitar RLS)
@@ -116,14 +118,9 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Check rate limit: 15 mensajes por hora
-  if (ip !== 'unknown') {
-    const { data: isAllowed, error: rlErr } = await adminClient.rpc('check_landing_rate_limit', { p_ip: ip });
-    if (rlErr) {
-      console.error('Error in rate limit:', rlErr);
-    } else if (!isAllowed) {
-      return json({ error: 'rate_limit_exceeded', message: 'Has alcanzado el límite de preguntas. Por favor, [Reserva una llamada](reservar.html) para continuar.' }, 429, req);
-    }
+  // 15 mensajes por hora y tope global diario. Falla cerrado: ver shared/limiteIA.ts.
+  if (!(await quedaCupoIA(adminClient, ip))) {
+    return json({ error: 'rate_limit_exceeded', message: 'Has alcanzado el límite de preguntas. Por favor, [Reserva una llamada](reservar.html) para continuar.' }, 429, req);
   }
 
   const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
@@ -146,13 +143,14 @@ Deno.serve(async (req: Request) => {
       const resultado = await llamarIA(OPENROUTER_API_KEY, {
         funcion: 'chispa-landing',
         mensajes: messages as MensajeIA[],
-        maxTokens: 280,
+        maxTokens: 420,
         temperatura: 0.4,
         // Es un chat comercial de texto en la web publica: prima el coste.
         perfil: 'economico',
         timeoutMs: 25_000,
       });
       reply = resultado.texto.trim();
+      await apuntarGastoPublico(adminClient, 'chispa-landing', resultado);
     } catch (e) {
       console.error('[chispa-landing] sin respuesta de IA:', e instanceof Error ? e.message : e);
     }

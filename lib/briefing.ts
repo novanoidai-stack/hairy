@@ -1,16 +1,13 @@
-// Briefing proactivo del copiloto (Fase 3). Agrega senales de tres fuentes y las
-// rankea segun la etapa de vida del salon. Determinista: la deteccion operativa la
-// hace el RPC agenda_briefing (SQL); aqui solo se fusiona y ordena.
+// Avisos operativos para "Busca o pide algo". Agrega senales de tres fuentes y las ordena por
+// gravedad. Determinista: la deteccion la hace el RPC agenda_briefing (SQL); aqui solo se fusiona.
 import { supabase } from '@/lib/supabase';
 import { reportarError } from '@/lib/reportarError';
-import { ONBOARDING_STEPS } from '@/lib/onboarding';
-import type { OnboardingStatus } from '@/lib/hooks/useOnboardingStatus';
 
 export type SeveridadSenal = 'alta' | 'media' | 'baja';
 
 export interface BriefingSignal {
   tipo: string;
-  familia: 'operativa' | 'recuperar' | 'setup';
+  familia: 'operativa' | 'recuperar';
   severidad: SeveridadSenal;
   titulo: string;
   detalle: string;
@@ -77,42 +74,18 @@ export async function cargarNoShowInminente(scope: 'all' | 'self'): Promise<Brie
     tipo: 'no_show_inminente',
     familia: 'operativa',
     severidad: 'media',
-    titulo: 'Posibles ausencias manana',
+    titulo: 'Posibles ausencias mañana',
     detalle: `${data.length} ${data.length === 1 ? 'cita sin confirmar de una clienta' : 'citas sin confirmar de clientas'} con historial de no-show. Refuerza el recordatorio.`,
     count: data.length,
     items: data.slice(0, 20) as Array<Record<string, unknown>>,
-    accion: { tipo: 'ir_a', label: 'Ver agenda de manana', payload: { destino: 'agenda' } },
+    accion: { tipo: 'ir_a', label: 'Ver agenda de mañana', payload: { destino: 'agenda' } },
   };
-}
-
-// Senales de puesta en marcha: un paso pendiente del onboarding = una senal.
-// Reusa ONBOARDING_STEPS (titulo/porque/cta/pathname) para no duplicar textos ni destinos.
-export function senalesSetup(status: OnboardingStatus): BriefingSignal[] {
-  if (!status.ready) return [];
-  return ONBOARDING_STEPS.filter((s) => status.done[s.id] === false).map((s) => ({
-    tipo: `setup_${s.id}`,
-    familia: 'setup',
-    severidad: s.nivel === 'imprescindible' ? 'alta' : s.nivel === 'necesario' ? 'media' : 'baja',
-    titulo: s.titulo,
-    detalle: s.porque,
-    count: 1,
-    items: [],
-    accion: { tipo: 'ir_a', label: s.cta, payload: { pathname: s.pathname, params: s.params ?? {} } },
-  }));
 }
 
 const SEV_ORDEN: Record<SeveridadSenal, number> = { alta: 0, media: 1, baja: 2 };
 
-// Si el nucleo del onboarding no esta completo, mandan las senales de puesta en marcha;
-// cuando el salon ya es operativo, mandan las operativas.
-export function rankearSenales(
-  setup: BriefingSignal[],
-  operativas: BriefingSignal[],
-  recuperar: BriefingSignal | null,
-  coreDone: boolean,
-): BriefingSignal[] {
-  const porSeveridad = (a: BriefingSignal, b: BriefingSignal) => SEV_ORDEN[a.severidad] - SEV_ORDEN[b.severidad];
-  const ops = [...operativas.filter((s) => s.count > 0), ...(recuperar ? [recuperar] : [])].sort(porSeveridad);
-  const setupOrdenado = [...setup].sort(porSeveridad);
-  return coreDone ? [...ops, ...setupOrdenado] : [...setupOrdenado, ...ops];
+// Lo mas grave primero. Lo que queda por poner en marcha ya no va aqui: lo lleva la lista de Inicio.
+export function ordenarSenales(operativas: BriefingSignal[], recuperar: BriefingSignal | null): BriefingSignal[] {
+  return [...operativas.filter((s) => s.count > 0), ...(recuperar ? [recuperar] : [])]
+    .sort((a, b) => SEV_ORDEN[a.severidad] - SEV_ORDEN[b.severidad]);
 }

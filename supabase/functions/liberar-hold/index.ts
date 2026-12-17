@@ -1,6 +1,6 @@
-import Stripe from 'npm:stripe@16';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { clavePublicable, claveServicio } from '../shared/claveServicio.ts';
+import { PasarelaNoConfigurada, stripeParaNegocio } from '../_shared/stripeNegocio.ts';
 
 // Libera un hold (fianza retenida). Auth staff (verify_jwt). S5: cuenta Stripe del negocio o plataforma.
 
@@ -14,21 +14,6 @@ const json = (b: unknown, status = 200) =>
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const service = createClient(url, claveServicio());
-const PLATFORM_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-
-async function stripeParaNegocio(negocioId: string | null): Promise<Stripe> {
-  if (negocioId) {
-    try {
-      const { data: acct } = await service.rpc('pasarela_stripe_account', { p_negocio_id: negocioId });
-      if (typeof acct === 'string' && acct.startsWith('acct_')) {
-        return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20', stripeAccount: acct });
-      }
-      const { data: sk } = await service.rpc('pasarela_stripe_secret', { p_negocio_id: negocioId });
-      if (typeof sk === 'string' && sk.length > 10) return new Stripe(sk, { apiVersion: '2024-06-20' });
-    } catch { /* fallback plataforma */ }
-  }
-  return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20' });
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -50,7 +35,7 @@ Deno.serve(async (req) => {
     if (!info?.ok) return json({ error: 'no_liberable' }, 400);
 
     const { data: pg } = await service.from('pagos').select('negocio_id').eq('id', info.pago_id).maybeSingle();
-    const stripe = await stripeParaNegocio((pg as { negocio_id?: string } | null)?.negocio_id ?? null);
+    const stripe = await stripeParaNegocio(service, (pg as { negocio_id?: string } | null)?.negocio_id ?? null);
 
     await stripe.paymentIntents.cancel(info.payment_intent as string);
 
@@ -58,6 +43,8 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, pago_id: info.pago_id });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    if (e instanceof PasarelaNoConfigurada) return json({ error: 'pasarela_no_configurada' }, 409);
+    console.error('[liberar-hold]', e);
+    return json({ error: 'error_interno' }, 500);
   }
 });

@@ -261,7 +261,7 @@
 
     var ratingHtml = s.valoracion != null
       ? '<div class="mecha-pop-rating">' +
-          '<svg width="12" height="12" viewBox="0 0 24 24" fill="#f4501e"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>' +
+          '<svg width="12" height="12" viewBox="0 0 24 24" fill="#1D1D1F"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>' +
           '<strong>' + esc(String(s.valoracion).replace('.', ',')) + '</strong>' +
           '<span>(' + esc(s.resenas || 0) + ')</span>' +
         '</div>'

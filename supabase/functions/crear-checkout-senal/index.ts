@@ -1,7 +1,7 @@
-import Stripe from 'npm:stripe@16';
 import forge from 'npm:node-forge@1';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { PasarelaNoConfigurada, stripeParaNegocio, urlDeVuelta } from '../_shared/stripeNegocio.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -16,21 +16,6 @@ const supabase = createClient(
   claveServicio(),
 );
 const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const PLATFORM_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-
-async function stripeParaNegocio(negocioId: string | null): Promise<Stripe> {
-  if (negocioId) {
-    try {
-      const { data: acct } = await supabase.rpc('pasarela_stripe_account', { p_negocio_id: negocioId });
-      if (typeof acct === 'string' && acct.startsWith('acct_')) {
-        return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20', stripeAccount: acct });
-      }
-      const { data: sk } = await supabase.rpc('pasarela_stripe_secret', { p_negocio_id: negocioId });
-      if (typeof sk === 'string' && sk.length > 10) return new Stripe(sk, { apiVersion: '2024-06-20' });
-    } catch { /* fallback plataforma */ }
-  }
-  return new Stripe(PLATFORM_KEY, { apiVersion: '2024-06-20' });
-}
 
 // --- Redsys (S6): firma 3DES (node-forge, relleno de CEROS) + HMAC-SHA256 (Web Crypto). ---
 const REDSYS_URLS = { test: 'https://sis-t.redsys.es:25443/sis/realizarPago', prod: 'https://sis.redsys.es/sis/realizarPago' };
@@ -100,15 +85,15 @@ Deno.serve(async (req) => {
     }
     if (pago.estado === 'pagado' || pago.estado === 'retenido') return json({ ya_pagado: true });
 
-    const okUrl = success_url ?? 'https://www.mechaa.es/app/pago/ok';
-    const koUrl = cancel_url ?? 'https://www.mechaa.es/app/pago/cancelado';
+    const okUrl = urlDeVuelta(success_url, 'https://www.mechaa.es/app/pago/ok');
+    const koUrl = urlDeVuelta(cancel_url, 'https://www.mechaa.es/app/pago/cancelado');
 
     // Redsys: si el salon usa esa pasarela, la senal se COBRA (Redsys no hace holds).
     const redsys = await redsysCheckout(pago.id, pago.importe_cents, pago.negocio_id, okUrl, koUrl, 'Senal de tu cita');
     if (redsys) return json(redsys);
 
     // Stripe
-    const stripe = await stripeParaNegocio(pago.negocio_id);
+    const stripe = await stripeParaNegocio(supabase, pago.negocio_id);
     const { data: cfg } = await supabase
       .from('negocio_config').select('config').eq('negocio_id', pago.negocio_id).maybeSingle();
     const esHold = ((cfg?.config as Record<string, unknown> | null)?.depositoModoFianza ?? 'cobro') === 'hold';
@@ -136,6 +121,8 @@ Deno.serve(async (req) => {
 
     return json({ checkout_url: session.url, pago_id: pago.id, importe_cents: pago.importe_cents, modo: esHold ? 'hold' : 'cobro' });
   } catch (e) {
-    return json({ error: String((e as Error)?.message ?? e) }, 500);
+    if (e instanceof PasarelaNoConfigurada) return json({ error: 'pasarela_no_configurada' }, 409);
+    console.error('[crear-checkout-senal]', e);
+    return json({ error: 'error_interno' }, 500);
   }
 });

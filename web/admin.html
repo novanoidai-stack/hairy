@@ -777,6 +777,7 @@
 
   var TIPO_LABEL = { demo: 'Demo', reserva_llamada: 'Reserva de llamada', signup: 'Alta', mensaje: 'Mensaje', quiero_software: 'Quiere el software' };
   var ESTADOS = ['nueva', 'contactada', 'ganada', 'descartada'];
+  var MSG_BAJA_SALON = 'Es titular de un salón con datos: borrar la cuenta dejaría sus datos huérfanos. Hay que tramitar la baja del salón (docs/RUNBOOK-BAJA-SALON.md).';
 
   function esc(s) {
     if (s == null) return '';
@@ -2133,7 +2134,7 @@
         btn.disabled = true;
         api.client.rpc('staff_delete_account', { target_user_id: id }).then(function (res) {
           if (res.error) {
-            alert('Error eliminando la cuenta: ' + res.error.message);
+            alert(res.error.message === 'baja_salon_requerida' ? MSG_BAJA_SALON : 'Error eliminando la cuenta: ' + res.error.message);
             btn.disabled = false;
           } else {
             alert('Cuenta eliminada con éxito.');
@@ -2171,7 +2172,7 @@
         btnDelEmail.disabled = false;
         btnDelEmail.textContent = originalText;
         if (res.error) {
-          alert('Error al eliminar la cuenta por correo: ' + res.error.message);
+          alert(res.error.message === 'baja_salon_requerida' ? MSG_BAJA_SALON : 'Error al eliminar la cuenta por correo: ' + res.error.message);
         } else {
           alert('Cuenta eliminada con éxito y correo liberado.');
           delEmailInput.value = '';

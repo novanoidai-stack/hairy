@@ -7,6 +7,7 @@
 
 import { supabase } from '@/lib/supabase';
 import { reportarError } from '@/lib/reportarError';
+import { DESIGN_TOKENS } from '@/lib/designTokens';
 
 export type CampanaCanal = 'whatsapp' | 'email';
 export type CampanaEstado = 'borrador' | 'encolada' | 'enviando' | 'enviada' | 'cancelada';
@@ -103,9 +104,9 @@ export async function listarCampanas(): Promise<Campana[]> {
 }
 
 export const CAMPANA_ESTADO_META: Record<CampanaEstado, { label: string; color: string }> = {
-  borrador: { label: 'Borrador', color: '#736658' },
-  encolada: { label: 'Encolada (envío pendiente)', color: '#e08a00' },
-  enviando: { label: 'Enviando', color: '#0891b2' },
-  enviada: { label: 'Enviada', color: '#0f9d6b' },
-  cancelada: { label: 'Cancelada', color: '#b3a89d' },
+  borrador: { label: 'Borrador', color: DESIGN_TOKENS.textSecondary },
+  encolada: { label: 'Encolada (envío pendiente)', color: DESIGN_TOKENS.warning },
+  enviando: { label: 'Enviando', color: DESIGN_TOKENS.cyan },
+  enviada: { label: 'Enviada', color: DESIGN_TOKENS.success },
+  cancelada: { label: 'Cancelada', color: DESIGN_TOKENS.textMuted },
 };

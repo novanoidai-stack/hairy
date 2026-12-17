@@ -1,4 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+process.loadEnvFile?.();
+if (!process.env.E2E_EMAIL || !process.env.E2E_PASSWORD) {
+  console.error('Faltan E2E_EMAIL / E2E_PASSWORD en .env (ver .env.example).');
+  process.exit(1);
+}
 
 const supabaseUrl = 'https://vtrggiogjrhqtwbhbgia.supabase.co';
 const supabaseKey = 'sb_publishable_7cHF-908rCrGKTaFoYZ4Wg__Znc3kLR';
@@ -6,8 +11,8 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function run() {
   await supabase.auth.signInWithPassword({
-    email: 'carlitosocanamartinez@gmail.com',
-    password: 'minicharlie2007',
+    email: process.env.E2E_EMAIL,
+    password: process.env.E2E_PASSWORD,
   });
   const negocioId = 'nose_03801';
 

@@ -571,7 +571,7 @@
 
     var starsSvg = '';
     for (var i = 0; i < 5; i++) {
-      starsSvg += '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (i < Math.round(score) ? '#f4501e' : 'rgba(40,30,24,0.16)') + '"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>';
+      starsSvg += '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (i < Math.round(score) ? '#1D1D1F' : 'rgba(40,30,24,0.16)') + '"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>';
     }
 
     var filtros = [
@@ -591,7 +591,7 @@
     var reviewsHtml = filtradas.length ? filtradas.map(function (r) {
       var rStars = '';
       for (var s = 0; s < 5; s++) {
-        rStars += '<svg width="12" height="12" viewBox="0 0 24 24" fill="' + (s < r.puntuacion ? '#f4501e' : 'rgba(40,30,24,0.14)') + '"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>';
+        rStars += '<svg width="12" height="12" viewBox="0 0 24 24" fill="' + (s < r.puntuacion ? '#1D1D1F' : 'rgba(40,30,24,0.14)') + '"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>';
       }
       var fechaTxt = r.fecha ? new Date(r.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Reciente';
 
@@ -817,7 +817,7 @@
     estadoFicha.datos = d;
     var zona = [d.direccion, d.ciudad, d.provincia].filter(Boolean).join(', ');
     var val = d.valoracion != null
-      ? '<span class="f-star"><svg width="14" height="14" viewBox="0 0 24 24" fill="#f4501e"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>' +
+      ? '<span class="f-star"><svg width="14" height="14" viewBox="0 0 24 24" fill="#1D1D1F"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77 5.82 21l1.18-6.88-5-4.87 7.1-1.01L12 2z"/></svg>' +
         esc(String(d.valoracion).replace('.', ',')) + '</span><span style="font-weight:600">' + esc(d.resenas_total) +
         (Number(d.resenas_total) === 1 ? ' reseña verificada' : ' reseñas verificadas') + '</span>'
       : '<span style="color:var(--d-text-ter)">Sin valoraciones todavía</span>';
@@ -875,7 +875,7 @@
 
         // Aside de Conversión
         '<aside class="f-side">' +
-          '<div class="f-card" style="border-color:rgba(244,80,30,0.3);box-shadow:0 6px 24px rgba(224,52,14,0.08);">' +
+          '<div class="f-card" style="border-color:rgba(0,0,0,0.3);box-shadow:0 6px 24px rgba(0,0,0,0.08);">' +
             '<a class="f-reservar" href="' + esc(linkReserva) + '">' +
               'Reservar cita' +
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +

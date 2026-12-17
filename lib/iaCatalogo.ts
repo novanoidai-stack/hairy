@@ -22,7 +22,7 @@ export const CATALOGO_IA: FuncionIA[] = [
     titulo: 'Consultas de Clientes',
     descripcion: 'Consulta la cartera completa, segmentos (VIP, nuevos, en riesgo, inactivos), última visita, gasto, frecuencia, ficha 360 de una clienta, y riesgo de no-show y fuga.',
     ubicacion: '/app?chispa=1',
-    uso: 'Pregunta a Chispa: "Enséñame mis clientes VIP" o "Quién lleva tiempo sin venir".',
+    uso: 'Pregunta a Mecha: "Enséñame mis clientes VIP" o "Quién lleva tiempo sin venir".',
     categoria: 'panel',
   },
   {
@@ -30,7 +30,7 @@ export const CATALOGO_IA: FuncionIA[] = [
     titulo: 'Consultas de Agenda',
     descripcion: 'Consulta citas de hoy o de un rango, por profesional, cliente o estado. Revisa la disponibilidad de huecos y los horarios del equipo.',
     ubicacion: '/app?chispa=1',
-    uso: 'Pregunta a Chispa: "¿Qué citas tengo hoy?" o "Huecos libres mañana".',
+    uso: 'Pregunta a Mecha: "¿Qué citas tengo hoy?" o "Huecos libres mañana".',
     categoria: 'panel',
   },
   {
@@ -38,7 +38,7 @@ export const CATALOGO_IA: FuncionIA[] = [
     titulo: 'Caja y Finanzas',
     descripcion: 'Consulta el dinero cobrado hoy, esta semana o este mes (efectivo, datáfono, propinas). Revisa ingresos por periodo y comparativas.',
     ubicacion: '/app?chispa=1',
-    uso: 'Pregunta a Chispa: "¿Cuánto he cobrado hoy?" o "Compara ingresos con el mes pasado".',
+    uso: 'Pregunta a Mecha: "¿Cuánto he cobrado hoy?" o "Compara ingresos con el mes pasado".',
     categoria: 'panel',
     soloGestor: true,
   },
@@ -47,7 +47,7 @@ export const CATALOGO_IA: FuncionIA[] = [
     titulo: 'Informes y Evolución',
     descripcion: 'Obtén resúmenes de citas (confirmadas, no-shows, canceladas) y observa la evolución de tu salón con gráficas día a día.',
     ubicacion: '/app?chispa=1',
-    uso: 'Pregunta a Chispa: "Resumen de citas canceladas" o "Evolución de citas de este mes".',
+    uso: 'Pregunta a Mecha: "Resumen de citas canceladas" o "Evolución de citas de este mes".',
     categoria: 'panel',
     soloGestor: true,
   },
@@ -56,7 +56,7 @@ export const CATALOGO_IA: FuncionIA[] = [
     titulo: 'Gestión de Equipo',
     descripcion: 'Revisa los objetivos mensuales y su progreso, comisiones liquidadas y las fichas de los profesionales.',
     ubicacion: '/app?chispa=1',
-    uso: 'Pregunta a Chispa: "Progreso de objetivos del equipo" o "Comisiones de este mes".',
+    uso: 'Pregunta a Mecha: "Progreso de objetivos del equipo" o "Comisiones de este mes".',
     categoria: 'panel',
   },
   {
@@ -64,7 +64,7 @@ export const CATALOGO_IA: FuncionIA[] = [
     titulo: 'Inventario y Stock',
     descripcion: 'Consulta el stock actual, alertas de bajo stock y el historial de tus productos.',
     ubicacion: '/app?chispa=1',
-    uso: 'Pregunta a Chispa: "¿Qué productos tienen bajo stock?" o "Dime el stock actual".',
+    uso: 'Pregunta a Mecha: "¿Qué productos tienen bajo stock?" o "Dime el stock actual".',
     categoria: 'panel',
   }
 ];

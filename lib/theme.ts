@@ -1,51 +1,68 @@
+import { Platform } from 'react-native';
 import { useThemeMode } from './themeContext';
 
 export const colors = {
   // Fuego Mecha
-  primary: '#f4501e',
+  primary: '#D83A00',
   primaryLight: '#ff8a3d',
-  primaryDark: '#c0260a',
+  primaryDark: '#B53000',
   primarySoft: '#fdece6',
 
-  success: '#0f9d6b',
+  success: '#1E7F4F',
   successSoft: '#dff5ec',
-  warning: '#e08a00',
+  warning: '#B25000',
   warningSoft: '#fdeccd',
-  danger: '#e23b34',
+  danger: '#D70015',
   dangerSoft: '#fbe2e0',
 
   light: {
-    bg: '#f6f1ea',
-    bgSecondary: '#fffdfb',
-    bgTertiary: '#fbf6f0',
+    bg: '#FFFFFF',
+    bgSecondary: '#FFFFFF',
+    bgTertiary: '#F5F5F7',
     surface: '#ffffff',
-    surfaceHover: '#fbf6f0',
-    border: 'rgba(40,30,24,0.08)',
-    borderStrong: 'rgba(40,30,24,0.14)',
-    text: '#1c1814',
-    textSecondary: '#5c5249',
-    textTertiary: '#736658',
-    tabBar: '#fffdfb',
-    tabBarBorder: 'rgba(40,30,24,0.08)',
+    surfaceHover: '#F5F5F7',
+    border: 'rgba(0,0,0,0.08)',
+    borderStrong: 'rgba(0,0,0,0.14)',
+    text: '#1D1D1F',
+    textSecondary: '#6E6E73',
+    textTertiary: '#6E6E73',
+    tabBar: '#FFFFFF',
+    tabBarBorder: 'rgba(0,0,0,0.08)',
   },
+  // La tabla de docs/fase-b/LENGUAJE.md. En nativo es lo unico que cambia con el tema: las pantallas
+  // que usan DESIGN_TOKENS siguen en claro, y por eso el selector completo solo esta en web.
   dark: {
-    // Design tokens from Claude Design
-    bg: '#0b1220',
-    bgPanel: '#0f172a',
-    bgCard: '#141f33',
-    bgCardHi: '#1a2540',
-    bgSecondary: '#0f172a',
-    bgTertiary: '#141f33',
-    surface: '#0f172a',
-    surfaceHover: '#141f33',
-    border: 'rgba(148,163,184,0.10)',
-    borderStrong: 'rgba(148,163,184,0.18)',
-    text: '#f8fafc',
-    textSecondary: '#94a3b8',
-    textTertiary: '#64748b',
-    textMuted: '#475569',
-    tabBar: '#0f172a',
-    tabBarBorder: '#0f172a',
+    bg: '#000000',
+    bgPanel: '#161617',
+    bgCard: '#161617',
+    bgCardHi: '#2c2c2e',
+    bgSecondary: '#161617',
+    bgTertiary: '#2c2c2e',
+    surface: '#161617',
+    surfaceHover: '#2c2c2e',
+    border: 'rgba(255,255,255,0.14)',
+    borderStrong: 'rgba(255,255,255,0.22)',
+    text: '#F5F5F7',
+    textSecondary: '#86868B',
+    textTertiary: '#6E6E73',
+    textMuted: '#48484a',
+    tabBar: '#161617',
+    tabBarBorder: 'rgba(255,255,255,0.14)',
+  },
+  // En web una sola tabla sirve para los dos temas: son variables y las cambia app/globals.css.
+  web: {
+    bg: 'var(--m-fondo)',
+    bgSecondary: 'var(--m-fondo)',
+    bgTertiary: 'var(--m-superficie)',
+    surface: 'var(--m-tarjeta)',
+    surfaceHover: 'var(--m-tarjeta-hi)',
+    border: 'var(--m-linea)',
+    borderStrong: 'var(--m-linea-2)',
+    text: 'var(--m-tinta)',
+    textSecondary: 'var(--m-tinta-2)',
+    textTertiary: 'var(--m-tinta-2)',
+    tabBar: 'var(--m-panel)',
+    tabBarBorder: 'var(--m-linea)',
   },
 };
 
@@ -103,6 +120,6 @@ export const shadow = {
 
 export function useTheme() {
   const { isDark } = useThemeMode();
-  const c = isDark ? colors.dark : colors.light;
+  const c = Platform.OS === 'web' ? colors.web : isDark ? colors.dark : colors.light;
   return { isDark, c, colors, spacing, radius, fontSize, fontWeight, shadow };
 }

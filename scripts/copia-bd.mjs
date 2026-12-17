@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+// Copia completa de produccion. Procedimiento: docs/RUNBOOK-COPIAS-Y-RESTAURACION.md
+//
+//   node scripts/copia-bd.mjs              Hace la copia del dia y borra las antiguas.
+//   node scripts/copia-bd.mjs --sin-ficheros   Igual, sin bajar Storage.
+//
+// POR QUE EXISTE. Supabase Free no hace copias, y el historial de migraciones no reconstruye la
+// BD: hay 406 versiones aplicadas y 123 ficheros, y el resto se aplico sin dejar rastro en el
+// repo (H-3.3, H-BD.1). Esta copia es lo unico que permite levantar Mecha desde cero.
+//
+// `supabase db dump` no trae los crons, los buckets, las politicas de Storage, la publicacion
+// de Realtime ni los triggers sobre auth.users. Sin ellos la BD restaurada arranca, pero no
+// envia nada, no deja subir fotos y no crea perfiles al registrarse. Van en extras.sql.
+//
+// Y sobre todo, los permisos. Un proyecto nuevo de Supabase da EXECUTE a anon y authenticated al
+// crear cada funcion, y el REVOKE ... FROM PUBLIC del dump no se lo quita: la copia, restaurada
+// tal cual, reabria a anon las 391 funciones. Lo cazo la prueba de restauracion el 6 nov 2026.
+// extras.sql fija el permiso exacto de cada funcion, tabla y secuencia.
+//
+// Se guarda fuera del repo: lleva datos personales, y el esquema entero no debe publicarse
+// mientras el repo sea publico.
+
+import { createClient } from '@supabase/supabase-js';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
+import { CLAVE, URL_BASE, hayCredencial } from './vigilantes/bd-comun.mjs';
+import { RAIZ } from './vigilantes/nucleo.mjs';
+
+export const CARPETA_COPIAS = path.join(os.homedir(), 'Documentos', 'mecha-copias-bd');
+const COPIAS_A_CONSERVAR = 14;
+
+// El CLI ejecuta pg_dump dentro de un contenedor. En Fedora no hay Docker: es Podman.
+const SOCKET_PODMAN = `/run/user/${process.getuid?.() ?? 1000}/podman/podman.sock`;
+export const ENTORNO_CLI = {
+  ...process.env,
+  SUPABASE_TELEMETRY_DISABLED: '1',
+  ...(!process.env.DOCKER_HOST && existsSync(SOCKET_PODMAN) ? { DOCKER_HOST: `unix://${SOCKET_PODMAN}` } : {}),
+};
+
+function supabase(args) {
+  return execFileSync('supabase', args, {
+    cwd: RAIZ,
+    env: ENTORNO_CLI,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 256 * 1024 * 1024,
+  });
+}
+
+export function consultar(sql) {
+  const tmp = path.join(os.tmpdir(), `copia-bd-${process.pid}.sql`);
+  writeFileSync(tmp, sql);
+  try {
+    const salida = supabase(['db', 'query', '--linked', '-f', tmp]);
+    return JSON.parse(salida.slice(salida.indexOf('{'))).rows;
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+}
+
+const literal = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replaceAll("'", "''")}'`);
+
+// Segun la version del CLI, `db dump` trae o no alguna de estas piezas: extras.sql tiene que
+// poder aplicarse en los dos casos.
+const siNoExiste = (sentencia) =>
+  `do $extra$ begin ${sentencia}; exception when duplicate_object then null; end $extra$;`;
+
+/** Lo que `db dump` se deja, como SQL que se puede volver a ejecutar. Pura, para probarla. */
+export function extrasSql({ crons, publicacion, buckets, politicas, triggers, secretos, permisos }) {
+  const partes = [
+    '-- Lo que `supabase db dump` no trae. Va despues de esquema.sql.',
+    '',
+    '-- Crons',
+    ...crons.map(
+      (c) => `select cron.schedule(${literal(c.jobname)}, ${literal(c.schedule)}, $cron$${c.command}$cron$);`,
+    ),
+    '',
+    '-- Realtime',
+    ...publicacion.map((p) => siNoExiste(`alter publication supabase_realtime add table ${p.tabla}`)),
+    '',
+    '-- Buckets',
+    ...buckets.map(
+      (b) =>
+        `insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ` +
+        `(${literal(b.id)}, ${literal(b.name)}, ${b.public}, ${b.file_size_limit ?? 'null'}, ` +
+        `${b.allowed_mime_types ? `array[${b.allowed_mime_types.map(literal).join(', ')}]` : 'null'}) ` +
+        'on conflict (id) do nothing;',
+    ),
+    '',
+    '-- Politicas de Storage',
+    ...politicas.map((p) =>
+      siNoExiste(
+        `create policy ${JSON.stringify(p.policyname)} on storage.${p.tablename} as ${p.permissive} ` +
+          `for ${p.cmd} to ${p.roles}` +
+          `${p.qual ? ` using (${p.qual})` : ''}${p.with_check ? ` with check (${p.with_check})` : ''}`,
+      ),
+    ),
+    '',
+    '-- Triggers sobre auth y storage',
+    ...triggers.map((t) => `${t.def.replace('CREATE TRIGGER', 'CREATE OR REPLACE TRIGGER')};`),
+    '',
+    '-- Permisos exactos de produccion. Lo ultimo, y no es opcional: ver la cabecera de copia-bd.mjs.',
+    ...permisos.map((p) => p.sentencia),
+    '',
+    '-- Secretos del Vault: hay que volver a crearlos a mano. Aqui solo van los nombres.',
+    ...secretos.map((s) => `-- ${s.name}`),
+    '',
+  ];
+  return partes.join('\n');
+}
+
+// Una sentencia por objeto: quita lo que trae el proyecto nuevo y pone lo que hay en produccion.
+const PERMISOS_SQL = `
+  with objetos as (
+    select 'function' as clase, format('%I.%I(%s)', s.nspname, p.proname, pg_get_function_identity_arguments(p.oid)) as nombre,
+           coalesce(p.proacl, acldefault('f', p.proowner)) as acl, p.proowner as dueno
+      from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+     where s.nspname = 'public' and p.prokind in ('f', 'p')
+       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+    union all
+    select 'table', format('%I.%I', s.nspname, c.relname), coalesce(c.relacl, acldefault('r', c.relowner)), c.relowner
+      from pg_class c join pg_namespace s on s.oid = c.relnamespace
+     where s.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p')
+    union all
+    select 'sequence', format('%I.%I', s.nspname, c.relname), coalesce(c.relacl, acldefault('S', c.relowner)), c.relowner
+      from pg_class c join pg_namespace s on s.oid = c.relnamespace
+     where s.nspname = 'public' and c.relkind = 'S'
+  ),
+  concesiones as (
+    select o.clase, o.nombre, case when a.grantee = 0 then 'public' else quote_ident(r.rolname) end as rol,
+           string_agg(a.privilege_type, ', ' order by a.privilege_type) as privilegios
+      from objetos o
+     cross join lateral aclexplode(o.acl) a
+      left join pg_roles r on r.oid = a.grantee
+     where a.grantee <> o.dueno
+     group by 1, 2, 3
+  )
+  select format('revoke all on %s %s from public, anon, authenticated, service_role;', o.clase, o.nombre) ||
+         coalesce((select string_agg(format(' grant %s on %s %s to %s;', c.privilegios, c.clase, c.nombre, c.rol), '' order by c.rol)
+                     from concesiones c where c.clase = o.clase and c.nombre = o.nombre), '') as sentencia
+    from objetos o
+   order by o.clase, o.nombre`;
+
+function leerExtras() {
+  return extrasSql({
+    crons: consultar('select jobname, schedule, command from cron.job where active order by jobname'),
+    publicacion: consultar(
+      `select format('%I.%I', schemaname, tablename) as tabla from pg_publication_tables
+        where pubname = 'supabase_realtime' order by 1`,
+    ),
+    buckets: consultar(
+      'select id, name, public, file_size_limit, allowed_mime_types from storage.buckets order by id',
+    ),
+    politicas: consultar(
+      `select tablename, policyname, permissive, cmd, array_to_string(roles, ', ') as roles, qual, with_check
+         from pg_policies where schemaname = 'storage' order by tablename, policyname`,
+    ),
+    triggers: consultar(
+      `select replace(pg_get_triggerdef(t.oid), 'EXECUTE FUNCTION ', 'EXECUTE FUNCTION public.') as def
+         from pg_trigger t
+         join pg_class c on c.oid = t.tgrelid
+         join pg_namespace n on n.oid = c.relnamespace
+         join pg_proc p on p.oid = t.tgfoid
+         join pg_namespace pn on pn.oid = p.pronamespace
+        where n.nspname in ('auth', 'storage') and not t.tgisinternal and pn.nspname = 'public'
+        order by 1`,
+    ),
+    secretos: consultar('select name from vault.secrets order by name'),
+    permisos: consultar(PERMISOS_SQL),
+  });
+}
+
+async function bajarFicheros(carpeta) {
+  const cliente = createClient(URL_BASE, CLAVE, { auth: { persistSession: false } });
+  const { data: buckets, error } = await cliente.storage.listBuckets();
+  if (error) throw new Error(`No se pueden listar los buckets: ${error.message}`);
+  let total = 0;
+  const recorrer = async (bucket, ruta) => {
+    const { data: entradas, error: errorLista } = await cliente.storage.from(bucket).list(ruta, { limit: 1000 });
+    if (errorLista) throw new Error(`No se puede listar ${bucket}/${ruta}: ${errorLista.message}`);
+    for (const entrada of entradas) {
+      const hija = ruta ? `${ruta}/${entrada.name}` : entrada.name;
+      if (!entrada.id) {
+        await recorrer(bucket, hija);
+        continue;
+      }
+      const { data, error: errorBajada } = await cliente.storage.from(bucket).download(hija);
+      if (errorBajada) throw new Error(`No se puede bajar ${bucket}/${hija}: ${errorBajada.message}`);
+      const destino = path.join(carpeta, 'ficheros', bucket, hija);
+      mkdirSync(path.dirname(destino), { recursive: true, mode: 0o700 });
+      writeFileSync(destino, Buffer.from(await data.arrayBuffer()), { mode: 0o600 });
+      total += 1;
+    }
+  };
+  for (const { name } of buckets) await recorrer(name, '');
+  return total;
+}
+
+function ficherosDe(carpeta, base = carpeta) {
+  return readdirSync(carpeta, { withFileTypes: true }).flatMap((e) => {
+    const ruta = path.join(carpeta, e.name);
+    return e.isDirectory() ? ficherosDe(ruta, base) : [path.relative(base, ruta)];
+  });
+}
+
+function escribirSumas(carpeta) {
+  const lineas = ficherosDe(carpeta)
+    .filter((f) => f !== 'SHA256SUMS')
+    .sort()
+    .map((f) => `${createHash('sha256').update(readFileSync(path.join(carpeta, f))).digest('hex')}  ${f}`);
+  writeFileSync(path.join(carpeta, 'SHA256SUMS'), `${lineas.join('\n')}\n`, { mode: 0o600 });
+}
+
+/** Las copias que sobran, de la mas antigua a la mas nueva. Pura, para probarla. */
+export function copiasQueSobran(nombres, conservar = COPIAS_A_CONSERVAR) {
+  const fechas = nombres.filter((n) => /^\d{4}-\d{2}-\d{2}$/.test(n)).sort();
+  return fechas.slice(0, Math.max(0, fechas.length - conservar));
+}
+
+async function main() {
+  if (!hayCredencial()) throw new Error('Faltan EXPO_PUBLIC_SUPABASE_URL y SUPABASE_SECRET_KEY en .env.');
+  const sinFicheros = process.argv.includes('--sin-ficheros');
+  const fecha = new Date().toISOString().slice(0, 10);
+  const carpeta = path.join(CARPETA_COPIAS, fecha);
+  mkdirSync(carpeta, { recursive: true, mode: 0o700 });
+
+  const dump = (nombre, ...args) => {
+    supabase(['db', 'dump', '--linked', '-f', path.join(carpeta, nombre), ...args]);
+    if (statSync(path.join(carpeta, nombre)).size === 0) throw new Error(`${nombre} ha salido vacio`);
+    console.log(`  ${nombre}`);
+  };
+
+  console.log(`Copia en ${carpeta}`);
+  dump('esquema.sql');
+  dump('esquema-auth.sql', '--schema', 'auth');
+  dump('roles.sql', '--role-only');
+  dump('datos-public.sql', '--data-only', '--use-copy', '--schema', 'public');
+  dump('datos-auth.sql', '--data-only', '--use-copy', '--schema', 'auth');
+  dump('historial-migraciones.sql', '--data-only', '--use-copy', '--schema', 'supabase_migrations');
+  writeFileSync(path.join(carpeta, 'extras.sql'), leerExtras(), { mode: 0o600 });
+  console.log('  extras.sql');
+  if (!sinFicheros) console.log(`  ficheros/ (${await bajarFicheros(carpeta)})`);
+  escribirSumas(carpeta);
+
+  for (const vieja of copiasQueSobran(readdirSync(CARPETA_COPIAS))) {
+    rmSync(path.join(CARPETA_COPIAS, vieja), { recursive: true, force: true });
+    console.log(`  borrada la copia de ${vieja}`);
+  }
+  console.log('Hecho.');
+}
+
+if (process.argv[1]?.endsWith('copia-bd.mjs')) {
+  await main().catch((e) => {
+    console.error(`\nLa copia ha fallado: ${e.stderr || e.message}\n`);
+    process.exit(1);
+  });
+}

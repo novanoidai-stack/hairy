@@ -46,7 +46,7 @@ export function useAyudaIA(): AyudaIA {
 
     const res = await invocarChispa(prompt, contexto, opciones);
     if (!res.ok) {
-      setEstado({ tipo: 'error', mensaje: mensajeDeError({ message: res.error }, 'Chispa no ha podido analizarlo ahora mismo.') });
+      setEstado({ tipo: 'error', mensaje: mensajeDeError({ message: res.error }, 'Mecha no ha podido analizarlo ahora mismo.') });
       return;
     }
     setEstado(hayContenidoUtil(res.bloques) ? { tipo: 'listo', bloques: res.bloques } : { tipo: 'vacio' });

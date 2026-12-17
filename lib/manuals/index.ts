@@ -16,7 +16,6 @@ import { manualResenas } from './resenas';
 import type { ManualContent } from './types';
 
 export * from './types';
-export * from './faqs';
 
 export interface ManualCategoria {
   id: string;
@@ -51,7 +50,7 @@ export const CATEGORIAS_MANUALES: ManualCategoria[] = [
     titulo: 'Operativa & Agenda',
     descripcion: 'Gestión diaria de tu salón, turnos, citas y lista de espera.',
     icono: 'calendar-outline',
-    color: '#f4501e',
+    color: '#D83A00',
     manuales: [manualAgenda, manualMiJornada, manualCitas, manualListaEspera],
   },
   {

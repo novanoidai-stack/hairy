@@ -45,6 +45,39 @@ export type Propuesta = {
   motivo: string;
 };
 
+// Tope de una lista enviada por el cliente. La edge no guarda nada con ella, pero cada
+// fila acaba en el prompt: sin topes, seria una forma de gastar tokens a discrecion.
+const MAX_SERVICIOS_ENTRADA = 50;
+const MAX_TEXTO_ENTRADA = 120;
+
+/**
+ * La lista que manda la puesta en marcha para servicios que aun no existen. Devuelve null
+ * si no es una lista valida, y entonces se usa el catalogo guardado. Los ids son temporales
+ * del cliente: `sanear` solo los compara con esta misma lista, no llegan a ninguna tabla.
+ */
+export function serviciosDeEntrada(crudo: unknown): Servicio[] | null {
+  if (!Array.isArray(crudo) || crudo.length === 0) return null;
+  const limpios: Servicio[] = [];
+  for (const item of crudo.slice(0, MAX_SERVICIOS_ENTRADA)) {
+    const s = (item ?? {}) as Record<string, unknown>;
+    const id = typeof s.id === 'string' ? s.id.slice(0, 64) : '';
+    const nombre = typeof s.nombre === 'string' ? s.nombre.trim().slice(0, MAX_TEXTO_ENTRADA) : '';
+    if (!id || !nombre) continue;
+    const minutos = entero(s.duracion_activa_min);
+    limpios.push({
+      id,
+      nombre,
+      descripcion: null,
+      categoria: typeof s.categoria === 'string' ? s.categoria.trim().slice(0, MAX_TEXTO_ENTRADA) : null,
+      duracion_activa_min: minutos !== null && minutos > 0 && minutos <= 600 ? minutos : null,
+      duracion_espera_min: null,
+      recurso_tipo: null,
+      recurso_fase: null,
+    });
+  }
+  return limpios.length > 0 ? limpios : null;
+}
+
 const entero = (v: unknown): number | null => {
   const n = typeof v === 'number' ? v : Number.parseInt(String(v ?? ''), 10);
   return Number.isFinite(n) ? Math.round(n) : null;

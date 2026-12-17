@@ -8,7 +8,10 @@ import { AvisosSheet } from '@/components/avisos/AvisosSheet';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { getUserProfile, can, roleOf, roleLabel, type UserProfile, type Capability } from '@/lib/auth';
 import { IS_DEMO_MODE } from '@/lib/supabase';
+import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { useAppLang } from '@/lib/hooks/useAppLang';
+import { useThemeMode } from '@/lib/themeContext';
+import { OPCIONES_TEMA } from '@/lib/tema';
 
 const tokens = DESIGN_TOKENS;
 
@@ -20,28 +23,23 @@ type NavItem = {
   route: string;       // ruta expo-router para router.navigate
   cap?: Capability;    // capacidad requerida (gating por rol)
   managerOnly?: boolean;
+  plan?: FuncionPlan;   // funcion del plan que hace falta (gating por plan contratado)
+  agrupa?: string[];
 };
 
-// Destinos PRIMARIOS (siempre visibles en la barra). Maximo 4 + el boton "Mas".
+// Los cuatro destinos de la app, igual que en la barra de escritorio. `agrupa`: las pantallas que
+// viven dentro de ese destino, para que siga marcado al entrar en ellas.
 const PRIMARY: NavItem[] = [
-  { name: 'index', label: 'Agenda', labelKey: 'nav_agenda', icon: 'calendar', route: '/(tabs)' },
-  { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true },
-  { name: 'lista-espera', label: 'Espera', labelKey: 'nav_lista_espera_corta', icon: 'time', route: '/(tabs)/lista-espera' },
-  { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver' },
+  { name: 'index', label: 'Hoy', labelKey: 'nav_hoy', icon: 'today', route: '/(tabs)', agrupa: ['citas', 'lista-espera'] },
+  { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver', agrupa: ['bandeja'] },
+  { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true, agrupa: ['presupuestos'] },
+  { name: 'salon', label: 'Salón', labelKey: 'nav_salon', icon: 'storefront', route: '/(tabs)/salon', agrupa: ['informes', 'equipo', 'mi-jornada', 'inventario', 'campanas', 'resenas'] },
 ];
 
-// Destinos SECUNDARIOS (viven en la hoja "Mas").
+// La hoja "Mas": lo que en escritorio vive en el menu de la persona.
 const MORE: NavItem[] = [
-  { name: 'mi-jornada', label: 'Mi jornada', labelKey: 'nav_mi_jornada', icon: 'person-circle', route: '/(tabs)/mi-jornada' },
+  { name: 'configuracion', label: 'Ajustes', labelKey: 'nav_configuracion', icon: 'settings', route: '/(tabs)/configuracion' },
   { name: 'ayuda', label: 'Ayuda', labelKey: 'nav_ayuda', icon: 'help-buoy', route: '/(tabs)/ayuda' },
-  { name: 'presupuestos', label: 'Presupuestos', labelKey: 'nav_presupuestos', icon: 'document-text', route: '/(tabs)/presupuestos' },
-  { name: 'bandeja', label: 'Bandeja', labelKey: 'nav_bandeja', icon: 'mail', route: '/(tabs)/bandeja' },
-  { name: 'resenas', label: 'Reseñas', labelKey: 'nav_resenas', icon: 'star', route: '/(tabs)/resenas' },
-  { name: 'campanas', label: 'Campañas', labelKey: 'nav_campanas', icon: 'megaphone', route: '/(tabs)/campanas', cap: 'informes.ver' },
-  { name: 'equipo', label: 'Equipo', labelKey: 'nav_equipo', icon: 'person', route: '/(tabs)/equipo', cap: 'equipo.ver' },
-  { name: 'inventario', label: 'Inventario', labelKey: 'nav_inventario', icon: 'cube', route: '/(tabs)/inventario' },
-  { name: 'informes', label: 'Informes y Registros', labelKey: 'nav_informes', icon: 'bar-chart', route: '/(tabs)/informes', cap: 'informes.ver' },
-  { name: 'configuracion', label: 'Ajustes', labelKey: 'nav_configuracion', icon: 'settings', route: '/(tabs)/configuracion', cap: 'config.ver' },
 ];
 
 // Padding inferior respetando la zona segura del notch en web; valor fijo en nativo.
@@ -64,6 +62,7 @@ export function MobileTabBar({ state }: TabBarProps) {
   // Avisos globales: accesibles desde cualquier pagina via la hoja "Mas".
   const [avisosOpen, setAvisosOpen] = useState(false);
   const avisos = useAvisos();
+  const { mode, setMode } = useThemeMode();
 
   // Gating por rol (mismo criterio que el Sidebar de escritorio). Defensivo:
   // mientras carga (undefined) o sin sesion (null) se muestra todo.
@@ -71,6 +70,8 @@ export function MobileTabBar({ state }: TabBarProps) {
     getUserProfile().then(setProfile).catch(() => setProfile(null));
   }, []);
   const allows = (item: NavItem) => {
+    // Plan contratado: mismo criterio que el Sidebar. La demo lo ensena todo.
+    if (item.plan && !IS_DEMO_MODE && profile && !incluyePlan(profile, item.plan)) return false;
     if (item.managerOnly) {
       return profile === undefined || profile === null
         || profile.role === 'owner' || profile.role === 'admin';
@@ -92,7 +93,8 @@ export function MobileTabBar({ state }: TabBarProps) {
   // pestana activa pero deja la escena anterior pintada encima. Evitamos
   // re-navegar si ya estamos en la ruta.
   const go = (item: NavItem) => {
-    if (currentName === item.name) return;
+    // Ajustes es la excepcion: dentro de una seccion, tocarlo vuelve a la portada.
+    if (currentName === item.name && item.name !== 'configuracion') return;
     router.replace(item.route as any);
   };
 
@@ -113,8 +115,8 @@ export function MobileTabBar({ state }: TabBarProps) {
   };
 
   const renderTab = (item: NavItem) => {
-    const active = currentName === item.name;
-    const color = active ? tokens.primary : tokens.textTertiary;
+    const active = currentName === item.name || !!item.agrupa?.includes(currentName);
+    const color = active ? tokens.text : tokens.textTertiary;
     return (
       <TouchableOpacity
         key={item.name}
@@ -125,23 +127,6 @@ export function MobileTabBar({ state }: TabBarProps) {
       >
         <Ionicons name={(active ? item.icon : `${item.icon}-outline`) as any} size={23} color={color} />
         <TText style={[s.tabLabel, { color }]} numberOfLines={1}>{t(item.labelKey) || item.label}</TText>
-        {/* Pill fuego bajo el tab activo (fx kit): refuerza dónde estás sin gritar */}
-        {active && (
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 2,
-              width: 16,
-              height: 3,
-              borderRadius: 3,
-              backgroundColor: tokens.primary,
-              shadowColor: tokens.primary,
-              shadowOpacity: 0.6,
-              shadowRadius: 6,
-              shadowOffset: { width: 0, height: 0 },
-            }}
-          />
-        )}
       </TouchableOpacity>
     );
   };
@@ -150,6 +135,20 @@ export function MobileTabBar({ state }: TabBarProps) {
     <>
       <View style={s.bar}>
         {primaryItems.map(renderTab)}
+        {/* "Busca o pide algo": lo que en escritorio esta en la barra de arriba. Aqui va en la de abajo
+            y no flotando: un boton encima del contenido chocaria con el de "Nueva cita" de la agenda.
+            Solo en web, que es donde vive la ventana. */}
+        {Platform.OS === 'web' && (
+          <TouchableOpacity
+            style={s.tab}
+            onPress={() => window.dispatchEvent(new CustomEvent('mecha-chispa-open'))}
+            activeOpacity={0.7}
+            {...({ accessibilityRole: 'button', accessibilityLabel: 'Busca o pide algo', dataSet: { coach: 'chispa-bubble' } } as any)}
+          >
+            <Ionicons name="search-outline" size={23} color={tokens.textTertiary} />
+            <TText style={[s.tabLabel, { color: tokens.textTertiary }]} numberOfLines={1}>Buscar</TText>
+          </TouchableOpacity>
+        )}
         {/* Boton "Mas": abre la hoja con el resto de secciones. Lleva
             data-coach="nav-mas" porque el recorrido guiado lo enfoca cuando la
             pantalla que presenta no tiene pestana propia en movil. */}
@@ -166,7 +165,7 @@ export function MobileTabBar({ state }: TabBarProps) {
               color={moreActive || moreOpen ? tokens.primary : tokens.textTertiary}
             />
             {avisos.total > 0 && (
-              <View style={{ position: 'absolute', top: -1, right: -3, width: 7, height: 7, borderRadius: 999, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.danger : '#fb923c' }} />
+              <View style={{ position: 'absolute', top: -1, right: -3, width: 7, height: 7, borderRadius: 999, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.danger : tokens.warning }} />
             )}
           </View>
           <TText style={[s.tabLabel, { color: moreActive || moreOpen ? tokens.primary : tokens.textTertiary }]} numberOfLines={1}>
@@ -208,12 +207,33 @@ export function MobileTabBar({ state }: TabBarProps) {
             </View>
             <TText style={s.rowLabel} numberOfLines={1}>Avisos</TText>
             {avisos.total > 0 && (
-              <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.dangerSoft : 'rgba(251,146,60,0.14)' }}>
-                <TText style={{ fontSize: 11, fontWeight: '700', color: avisos.sinConfirmar.length > 0 ? tokens.danger : '#fb923c' }}>{avisos.total}</TText>
+              <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.dangerSoft : tokens.warningSoft }}>
+                <TText style={{ fontSize: 11, fontWeight: '700', color: avisos.sinConfirmar.length > 0 ? tokens.danger : tokens.warning }}>{avisos.total}</TText>
               </View>
             )}
             <Ionicons name="chevron-forward" size={18} color={tokens.textTertiary} />
           </TouchableOpacity>
+
+          {/* Lo que en escritorio esta en el menu de la persona. Solo en web: en nativo el tema aun no
+              llega a todas las pantallas. */}
+          {Platform.OS === 'web' && (
+            <View style={s.temaFila} {...({ role: 'radiogroup', 'aria-label': 'Aspecto' } as any)}>
+              {OPCIONES_TEMA.map((o) => {
+                const activo = mode === o.value;
+                return (
+                  <TouchableOpacity
+                    key={o.value}
+                    style={[s.temaOpcion, activo && s.temaOpcionActiva]}
+                    onPress={() => setMode(o.value)}
+                    activeOpacity={0.7}
+                    {...({ role: 'radio', 'aria-checked': activo } as any)}
+                  >
+                    <TText style={[s.temaTexto, activo && s.temaTextoActivo]} numberOfLines={1}>{o.label}</TText>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           <TText style={s.sheetLabel}>SECCIONES</TText>
 
@@ -288,7 +308,7 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(8,6,4,0.45)',
+    backgroundColor: tokens.overlayHi,
   },
   sheet: {
     position: 'absolute',
@@ -334,7 +354,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   accountInitial: {
-    color: '#fff',
+    color: tokens.onPrimary,
     fontWeight: '700',
     fontSize: 14,
   },
@@ -347,6 +367,33 @@ const s = StyleSheet.create({
     fontSize: tokens.fontSize.xs,
     color: tokens.textTertiary,
     marginTop: 2,
+  },
+  temaFila: {
+    flexDirection: 'row',
+    gap: 1,
+    padding: 2,
+    marginTop: tokens.spacing.sm,
+    borderRadius: 12,
+    backgroundColor: tokens.bgCardHi,
+  },
+  temaOpcion: {
+    flex: 1,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
+  temaOpcionActiva: {
+    backgroundColor: tokens.bgElevated,
+  },
+  temaTexto: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: tokens.text,
+  },
+  temaTextoActivo: {
+    fontWeight: '600',
+    color: tokens.text,
   },
   sheetLabel: {
     fontSize: 10,
@@ -373,12 +420,12 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: tokens.radius.lg,
-    backgroundColor: 'rgba(40,30,24,0.05)',
+    backgroundColor: tokens.bgCardHi,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowIconActive: {
-    backgroundColor: 'rgba(244,80,30,0.14)',
+    backgroundColor: tokens.primarySoft,
   },
   rowLabel: {
     flex: 1,

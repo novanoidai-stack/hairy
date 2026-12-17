@@ -10,8 +10,8 @@ import { entrarAlSoftware } from './helpers/software';
 //
 // Lo que vigila:
 //   - el panel aparece en la pantalla de Caja;
-//   - caja_sesion_abierta NO devuelve el teorico mientras esta abierta. Ese es
-//     el arqueo ciego, y es lo unico que hace que contar sirva de algo;
+//   - caja_sesion_abierta da cambio, efectivo y gastos para saber lo que deberia
+//     haber en el cajon, pero nunca el descuadre: eso solo sale al cerrar;
 //   - cerrar devuelve el descuadre correcto y un numero de Z.
 //
 // La aritmetica del conteo esta en lib/caja/sesionCaja.test.ts, sin navegador.
@@ -65,8 +65,8 @@ test('la caja se abre, no canta el teorico, y al cerrar da el Z', async ({ page 
 
   expect(res.apertura?.ok, 'No se pudo abrir la caja').toBe(true);
 
-  // ── Lo importante: con la caja abierta no hay forma de saber cuanto deberia
-  //    haber. Si algun dia se añade, el arqueo deja de ser ciego.
+  // ── Con la caja abierta se enseña lo esperado (cambio + efectivo - gastos), para
+  //    que el arqueo no sea una sorpresa. El teorico sellado y el descuadre son del cierre.
   expect(res.abierta?.abierta).toBe(true);
   const clavesMientrasAbierta = Object.keys(res.abierta ?? {});
   expect(clavesMientrasAbierta).not.toContain('teorico_efectivo_cents');

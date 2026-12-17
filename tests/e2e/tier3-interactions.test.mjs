@@ -11,8 +11,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 export async function runTier3Tests(recordResult) {
   const indexHtml = fs.readFileSync(path.join(ROOT, 'web', 'index.html'), 'utf8');
-  const accesoHtml = fs.readFileSync(path.join(ROOT, 'web', 'acceso.html'), 'utf8');
-  const demoHtml = fs.readFileSync(path.join(ROOT, 'web', 'demo.html'), 'utf8');
+  const accesoHtml = fs.readFileSync(path.join(ROOT, 'web', 'acceso.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'web', 'assets', 'acceso.js'), 'utf8');
+  const demoHtml = fs.readFileSync(path.join(ROOT, 'web', 'demo.html'), 'utf8') + fs.readFileSync(path.join(ROOT, 'web', 'assets', 'demo.js'), 'utf8');
 
   // ==========================================
   // FLOW 1: LANDING CTA -> SIGNUP -> AUTO-REDIRECT -> DEMO

@@ -1,0 +1,76 @@
+/* Mecha · reservar una llamada. Una columna y tres pasos. */
+.bk-shell { flex: 1; width: min(640px, 100% - 2 * var(--lateral)); margin-inline: auto; padding: clamp(40px, 7vw, 72px) 0 72px; }
+.bk-h1 { font-size: clamp(40px, 6vw, 56px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.bk-lead { margin-top: 12px; color: var(--tinta-2); font-size: clamp(19px, 1.9vw, 21px); line-height: 1.38; text-wrap: pretty; }
+.bk-steps { display: flex; align-items: center; gap: 10px; margin-top: 32px; padding-bottom: 14px; border-bottom: 1px solid var(--linea); color: var(--tinta-2); font-size: 13px; }
+.bk-step { display: inline-flex; align-items: center; gap: 6px; }
+.bk-step .n { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--linea-fuerte); font-size: 11px; }
+.bk-step .n svg { width: 11px; height: 11px; }
+.bk-step.active { color: var(--tinta); }
+.bk-step.active .n, .bk-step.done .n { background: var(--tinta); color: #fff; box-shadow: none; }
+.bk-step-line { flex: 1; height: 1px; background: var(--linea); }
+.bk-step-line.fill { background: var(--tinta); }
+.bk-panel { display: none; padding-top: 26px; }
+.bk-panel.show { display: block; }
+.bk-pt { font-size: 28px; line-height: 1.14; letter-spacing: -.018em; }
+.bk-ps { margin-top: 6px; color: var(--tinta-2); }
+.bk-label { margin-top: 22px; margin-bottom: 8px; font-size: 15px; font-weight: 500; }
+.bk-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.bk-cal-title { font-weight: 600; text-transform: capitalize; }
+.bk-cal-nav { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); display: grid; place-items: center; }
+.bk-cal-nav svg { width: 18px; height: 18px; }
+.bk-cal-nav:disabled { opacity: .3; }
+.bk-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.bk-cal-dow span { padding: 4px 0; color: var(--tinta-2); font-size: 13px; text-align: center; }
+.bk-cal-day { position: relative; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--tinta); font-size: 15px; font-variant-numeric: tabular-nums; }
+.bk-cal-day:hover:not(.off):not(.empty):not(.sel) { background: var(--superficie); }
+.bk-cal-day.off { color: var(--tinta-3); opacity: .5; cursor: default; }
+.bk-cal-day.today::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--acento); }
+.bk-cal-day.sel { background: var(--tinta); color: #fff; }
+.bk-cal-legend { margin-top: 8px; color: var(--tinta-2); font-size: 13px; }
+.bk-cal-legend .dotmark { display: inline-block; width: 4px; height: 4px; margin: 0 6px 2px 2px; border-radius: 50%; background: var(--acento); }
+.bk-slot-empty, .bk-tz { color: var(--tinta-2); font-size: 15px; }
+.bk-tz { margin-top: 14px; font-size: 13px; }
+.bk-slot-group { margin-top: 10px; }
+.bk-slot-group .gh { margin-bottom: 6px; color: var(--tinta-2); font-size: 13px; }
+.bk-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.bk-slot { height: 44px; padding: 0; border: 1px solid var(--linea-fuerte); border-radius: 12px; background: none; color: var(--tinta); font-size: 15px; font-variant-numeric: tabular-nums; }
+.bk-slot.off { opacity: .35; cursor: default; }
+.bk-slot.sel { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.bk-summary { margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.bk-summary .hd { color: var(--tinta-2); font-size: 13px; }
+.bk-summary .when { font-weight: 600; }
+.bk-summary .meta { color: var(--tinta-2); font-size: 15px; }
+.bk-summary .ic { display: none; }
+.bk-actions { display: flex; gap: 10px; margin-top: 24px; }
+.bk-actions .grow2 { flex: 1; }
+.bk-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.bk-field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.bk-field label { font-size: 15px; font-weight: 500; }
+.bk-field .opt { color: var(--tinta-2); font-weight: 400; }
+.bk-input, .bk-select, .bk-area { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--linea-fuerte); border-radius: 12px; background: var(--superficie); color: var(--tinta); font-size: 17px; }
+.bk-area { min-height: 88px; resize: vertical; }
+.bk-input:focus, .bk-select:focus, .bk-area:focus { outline: none; border-color: var(--tinta); }
+.bk-err { display: none; color: var(--error); font-size: 13px; }
+.bk-field.invalid .bk-err { display: block; }
+.bk-field.invalid .bk-input, .bk-field.invalid .bk-select { border-color: var(--error); }
+.bk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--linea-fuerte); border-radius: 980px; background: none; color: var(--tinta); font-size: 15px; }
+.bk-chip.sel { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.bk-hint { display: none; color: var(--tinta-2); font-size: 15px; }
+.bk-hint.show { display: block; }
+.bk-hint svg { display: none; }
+.bk-done h2 { font-size: clamp(32px, 4.4vw, 40px); line-height: 1.08; letter-spacing: -.02em; }
+.bk-done .conf { margin-top: 10px; font-size: 21px; font-weight: 600; }
+.bk-done .note { margin-top: 8px; color: var(--tinta-2); }
+.bk-done .note b { color: var(--tinta); font-weight: 600; }
+.bk-next { margin-top: 28px; }
+.bk-next .nh { padding-bottom: 8px; color: var(--tinta-2); font-size: 13px; border-bottom: 1px solid var(--linea); }
+.bk-next .step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.bk-next .num { color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.bk-next .tt { font-weight: 500; }
+.bk-next .dd { color: var(--tinta-2); font-size: 15px; }
+.bk-done-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.bk-foot { margin-top: 22px; color: var(--tinta-2); font-size: 13px; }
+.bk-foot a { text-decoration: underline; text-underline-offset: .18em; }
+@media (max-width: 520px) { .bk-row2 { grid-template-columns: minmax(0, 1fr); gap: 0; } .bk-step .lbl { display: none; } .bk-step.active .lbl { display: inline; } }

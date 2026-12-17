@@ -14,13 +14,7 @@ export function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
-const LOGO_SVG = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-        <defs><linearGradient id="mGradSeo" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stop-color="#e0340e" /><stop offset=".5" stop-color="#ff7a2e" /><stop offset="1" stop-color="#ffcf4a" />
-        </linearGradient></defs>
-        <path d="M22.5 3.5c-1 5.5 2.5 8 3 12.5.4 3.4-1.8 5.6-4.2 5.6-2 0-3.3-1.4-3.3-3.3 0-1.6 1-2.8 1-4.4-3.2 2-6.5 5.6-6.5 11.2a9.5 9.5 0 0 0 19 .3c0-6.4-4.6-10.4-7-16.2-.6-1.5-1.2-3.4-2-5.7Z" fill="url(#mGradSeo)" />
-        <path d="M21.8 22.5c-.4 2.6-2.6 3.8-2.4 6.2.15 1.9 1.5 3.1 3.1 3.1 1.9 0 3.3-1.4 3.3-3.4 0-2.8-2-4.3-4-5.9Z" fill="#fffdfb" opacity=".92" />
-      </svg>`;
+const LOGO_SVG = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z"/></svg>`;
 
 /** Cabecera compartida del directorio. `active` marca el enlace activo. */
 export function headerHtml(active = '') {
@@ -30,13 +24,13 @@ export function headerHtml(active = '') {
   <div class="d-wrap d-top-in">
     <a class="d-logo" href="/" aria-label="Mecha, inicio">
       ${LOGO_SVG}
-      <span class="nm">Mecha<span class="dot" style="color:#f4501e">.</span></span>
+      <span class="nm">Mecha</span>
     </a>
     <span class="d-top-sp"></span>
     <a class="d-top-link" href="/salones">Buscar salones</a>
     <a class="d-top-link" href="/especificaciones.html">Que es Mecha</a>
     ${link('/#precios', 'Precios', 'precios')}
-    <a class="d-top-link d-top-pro" href="/#contacto">Probar Mecha</a>
+    <a class="d-top-link d-top-pro" href="/acceso.html#signup">Empezar gratis</a>
   </div>
 </header>`;
 }
@@ -48,10 +42,10 @@ export function footerHtml() {
     <div class="d-foot-cols">
       <div>
         <div class="marca">
-          ${LOGO_SVG.replace('mGradSeo', 'mGradFoot')}
-          <span class="nm">Mecha<span class="dot" style="color:#f4501e">.</span></span>
+          ${LOGO_SVG}
+          <span class="nm">Mecha</span>
         </div>
-        <p class="desc">Software de gestion para peluquerias y barberias con IA. El directorio lo forman los salones que lo usan.</p>
+        <p class="desc">Software de gestión para peluquerías y barberías con IA. El directorio lo forman los salones que lo usan.</p>
       </div>
       <div>
         <h4>Directorio</h4>
@@ -68,7 +62,7 @@ export function footerHtml() {
       <div>
         <h4>Legal</h4>
         <a href="/privacidad.html">Privacidad</a>
-        <a href="/terminos.html">Terminos</a>
+        <a href="/terminos.html">Términos</a>
         <a href="/cookies.html">Cookies</a>
       </div>
     </div>
@@ -136,20 +130,14 @@ export function pageHtml(o) {
 <meta name="twitter:description" content="${esc(o.description)}" />
 <meta name="twitter:image" content="${ogImage}" />
 
-<meta name="theme-color" content="#f6f1ea" />
+<meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<!-- Fuentes sin bloquear el render: se pide en paralelo y se aplica al llegar. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" />
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
 <link rel="stylesheet" href="/assets/directorio.css" />
 ${ldBlocks}
 </head>
 <body class="directorio">
 ${headerHtml(o.active)}
-<main class="d-wrap d-sec" style="padding-top:28px">
+<main class="d-wrap d-sec d-sec-seo">
 ${o.bodyHtml}
 </main>
 ${footerHtml()}

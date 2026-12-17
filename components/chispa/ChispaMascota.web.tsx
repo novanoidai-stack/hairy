@@ -9,16 +9,16 @@ export type ChispaMood = 'idle' | 'wave' | 'think' | 'happy' | 'confused';
 const MASCOTA_STYLES = `
   @keyframes chispaFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   @keyframes chispaGlow {
-    0%, 100% { box-shadow: 0 0 8px 2px rgba(244,80,30,0.25), 0 0 20px 4px rgba(255,140,66,0.12); }
-    50% { box-shadow: 0 0 14px 4px rgba(244,80,30,0.40), 0 0 32px 8px rgba(255,140,66,0.20); }
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(216,58,0,0.25), 0 0 20px 4px rgba(255,140,66,0.12); }
+    50% { box-shadow: 0 0 14px 4px rgba(216,58,0,0.40), 0 0 32px 8px rgba(255,140,66,0.20); }
   }
   @keyframes chispaThink {
-    0%, 100% { box-shadow: 0 0 8px 2px rgba(224,138,0,0.25); }
-    50% { box-shadow: 0 0 16px 6px rgba(224,138,0,0.40); }
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(178,80,0,0.25); }
+    50% { box-shadow: 0 0 16px 6px rgba(178,80,0,0.40); }
   }
   @keyframes chispaHappy {
-    0%, 100% { box-shadow: 0 0 8px 2px rgba(15,157,107,0.25); transform: scale(1) translateY(0); }
-    50% { box-shadow: 0 0 16px 6px rgba(15,157,107,0.35); transform: scale(1.06) translateY(-3px); }
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(30,127,79,0.25); transform: scale(1) translateY(0); }
+    50% { box-shadow: 0 0 16px 6px rgba(30,127,79,0.35); transform: scale(1.06) translateY(-3px); }
   }
   @keyframes chispaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   .chispa-avatar-idle { animation: chispaFloat 3s ease-in-out infinite, chispaGlow 3s ease-in-out infinite; }
@@ -26,7 +26,7 @@ const MASCOTA_STYLES = `
   .chispa-avatar-happy { animation: chispaHappy 1.8s ease-in-out infinite; }
   .chispa-avatar-wave { animation: chispaFloat 2s ease-in-out infinite, chispaGlow 2s ease-in-out infinite; }
   .chispa-avatar-confused { animation: chispaFloat 4s ease-in-out infinite; }
-  .chispa-avatar-static { box-shadow: 0 0 8px 2px rgba(244,80,30,0.20); }
+  .chispa-avatar-static { box-shadow: 0 0 8px 2px rgba(216,58,0,0.20); }
   @media (prefers-reduced-motion: reduce) {
     .chispa-avatar-idle, .chispa-avatar-think, .chispa-avatar-happy,
     .chispa-avatar-wave, .chispa-avatar-confused { animation: none !important; }

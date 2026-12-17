@@ -14,11 +14,11 @@ export const MARCA_LABEL: Record<TipoMarca, string> = {
 
 export const ORIGEN_LABEL: Record<string, string> = {
   app: 'App',
-  movil: 'Movil',
+  movil: 'Móvil',
   quiosco: 'Quiosco',
-  correccion: 'Correccion autorizada',
+  correccion: 'Corrección autorizada',
   importado: 'Importado',
-  automatico: 'Automatico',
+  automatico: 'Automático',
 };
 
 export interface MarcaHoy {

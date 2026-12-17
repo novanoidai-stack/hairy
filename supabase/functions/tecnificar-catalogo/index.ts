@@ -28,7 +28,7 @@ import { auditar, auditarFallo } from '../shared/chispa-auditoria.ts';
 import { clavePublicable } from '../shared/claveServicio.ts';
 // El saneador vive en su propio modulo para que se pueda testear sin arrancar
 // el servidor HTTP de esta funcion. Ver el comentario de cabecera de sanear.ts.
-import { sanear, type Propuesta, type Servicio } from './sanear.ts';
+import { sanear, serviciosDeEntrada, type Propuesta, type Servicio } from './sanear.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -161,23 +161,32 @@ Deno.serve(async (req) => {
   if (!OPENROUTER_API_KEY) return json({ error: 'openrouter_no_configurado', codigo: 'sin_api_key' }, 501);
 
   const body = await req.json().catch(() => ({}));
-  const { incluir_todos = false, desde = 0 } = body as { incluir_todos?: boolean; desde?: number };
+  const { incluir_todos = false, desde = 0, servicios: enElCuerpo } = body as {
+    incluir_todos?: boolean; desde?: number; servicios?: unknown;
+  };
 
   const cupo = await comprobarCupo(userClient, 'tecnificar_catalogo', MAX_POR_HORA);
   if (!cupo.permitido) {
     return json({ error: 'Has repasado el catalogo demasiadas veces esta hora.', codigo: 'limite_horario' }, 429);
   }
 
-  const { data: servicios, error } = await userClient
-    .from('servicios')
-    .select('id, nombre, descripcion, categoria, duracion_activa_min, duracion_espera_min, recurso_tipo, recurso_fase')
-    .eq('negocio_id', negocioId)
-    .eq('activo', true)
-    .order('nombre');
+  // La puesta en marcha pregunta por una carta recien leida, que aun no esta guardada:
+  // la duena la revisa antes de escribir nada. Sin esa lista, se repasa el catalogo real.
+  const propios = serviciosDeEntrada(enElCuerpo);
+  let todos: Servicio[];
+  if (propios) {
+    todos = propios;
+  } else {
+    const { data: servicios, error } = await userClient
+      .from('servicios')
+      .select('id, nombre, descripcion, categoria, duracion_activa_min, duracion_espera_min, recurso_tipo, recurso_fase')
+      .eq('negocio_id', negocioId)
+      .eq('activo', true)
+      .order('nombre');
 
-  if (error) return json({ error: 'No se pudo leer el catalogo', codigo: 'lectura' }, 500);
-
-  const todos = (servicios ?? []) as Servicio[];
+    if (error) return json({ error: 'No se pudo leer el catalogo', codigo: 'lectura' }, 500);
+    todos = (servicios ?? []) as Servicio[];
+  }
   // Por defecto solo los que NO tienen reposo puesto: no se le rehace el trabajo
   // a quien ya lo hizo a mano.
   const candidatos = incluir_todos

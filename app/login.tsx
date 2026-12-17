@@ -117,7 +117,7 @@ export default function LoginScreen() {
         <View style={s.card}>
           <View style={s.brandRow}>
             <MechaMark size={40} />
-            <Text style={s.wordmark}>Mecha<Text style={{ color: '#f4501e' }}>.</Text></Text>
+            <Text style={s.wordmark}>Mecha<Text style={{ color: '#D83A00' }}>.</Text></Text>
             <View style={s.tag}><Text style={s.tagText}>OS</Text></View>
           </View>
           <Text style={s.sub}>{mode === 'login' ? 'Gestión inteligente de tu salón' : 'Crea tu cuenta'}</Text>
@@ -127,28 +127,28 @@ export default function LoginScreen() {
               <TextInput
                 style={s.input}
                 placeholder="Nombre"
-                placeholderTextColor="#8a7d70"
+                placeholderTextColor="#86868B"
                 value={nombre}
                 onChangeText={setNombre}
               />
               <TextInput
                 style={s.input}
                 placeholder="Apellido"
-                placeholderTextColor="#8a7d70"
+                placeholderTextColor="#86868B"
                 value={apellido}
                 onChangeText={setApellido}
               />
               <TextInput
                 style={s.input}
                 placeholder="Nombre del negocio"
-                placeholderTextColor="#8a7d70"
+                placeholderTextColor="#86868B"
                 value={nombreNegocio}
                 onChangeText={setNombreNegocio}
               />
               <TextInput
                 style={s.input}
                 placeholder="Código postal"
-                placeholderTextColor="#8a7d70"
+                placeholderTextColor="#86868B"
                 value={codigoPostal}
                 onChangeText={setCodigoPostal}
                 keyboardType="number-pad"
@@ -156,7 +156,7 @@ export default function LoginScreen() {
               <TextInput
                 style={s.input}
                 placeholder="Teléfono (opcional)"
-                placeholderTextColor="#8a7d70"
+                placeholderTextColor="#86868B"
                 value={telefono}
                 onChangeText={setTelefono}
                 keyboardType="phone-pad"
@@ -166,7 +166,7 @@ export default function LoginScreen() {
           <TextInput
             style={s.input}
             placeholder="Email"
-            placeholderTextColor="#8a7d70"
+            placeholderTextColor="#86868B"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -175,7 +175,7 @@ export default function LoginScreen() {
           <TextInput
             style={s.input}
             placeholder="Contraseña"
-            placeholderTextColor="#8a7d70"
+            placeholderTextColor="#86868B"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -221,19 +221,19 @@ export default function LoginScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f6f1ea' },
+  container: { flex: 1, backgroundColor: '#FFFFFF' },
   inner: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   card: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#fffdfb',
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
     paddingVertical: 32,
     paddingHorizontal: 28,
     borderWidth: 1,
-    borderColor: 'rgba(40,30,24,0.08)',
+    borderColor: 'rgba(0,0,0,0.08)',
     ...Platform.select({
-      web: { boxShadow: '0 18px 50px rgba(40,30,24,0.10)' } as any,
+      web: { boxShadow: '0 18px 50px rgba(0,0,0,0.10)' } as any,
       default: {
         shadowColor: '#281e18',
         shadowOpacity: 0.1,
@@ -244,40 +244,40 @@ const s = StyleSheet.create({
     }),
   },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  wordmark: { fontSize: 32, fontWeight: '800', color: '#1c1814', letterSpacing: -0.5, fontFamily: WORDMARK_FONT },
+  wordmark: { fontSize: 32, fontWeight: '800', color: '#1D1D1F', letterSpacing: -0.5, fontFamily: WORDMARK_FONT },
   tag: {
-    backgroundColor: 'rgba(244,80,30,0.12)',
+    backgroundColor: 'rgba(216,58,0,0.12)',
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
     marginTop: 4,
   },
-  tagText: { color: '#c0260a', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
-  sub: { color: '#5c5249', textAlign: 'center', marginTop: 8, marginBottom: 28, fontSize: 15 },
+  tagText: { color: '#B53000', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
+  sub: { color: '#6E6E73', textAlign: 'center', marginTop: 8, marginBottom: 28, fontSize: 15 },
   input: {
     backgroundColor: '#ffffff',
-    color: '#1c1814',
+    color: '#1D1D1F',
     borderRadius: 12,
     padding: 15,
     marginBottom: 12,
     fontSize: 15,
     borderWidth: 1,
-    borderColor: 'rgba(40,30,24,0.14)',
+    borderColor: 'rgba(0,0,0,0.14)',
   },
   btn: {
-    backgroundColor: '#f4501e',
+    backgroundColor: '#D83A00',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
     marginTop: 4,
     ...Platform.select({
-      web: { boxShadow: '0 8px 22px rgba(244,80,30,0.30)' } as any,
+      web: { boxShadow: '0 8px 22px rgba(216,58,0,0.30)' } as any,
       default: {},
     }),
   },
   btnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  error: { color: '#e23b34', marginBottom: 8, textAlign: 'center', fontSize: 14 },
-  successText: { color: '#0f9d6b', marginBottom: 8, textAlign: 'center', fontSize: 14 },
+  error: { color: '#D70015', marginBottom: 8, textAlign: 'center', fontSize: 14 },
+  successText: { color: '#1E7F4F', marginBottom: 8, textAlign: 'center', fontSize: 14 },
   switchBtn: { marginTop: 18, alignItems: 'center' },
-  switchText: { color: '#f4501e', fontSize: 14, fontWeight: '600' },
+  switchText: { color: '#D83A00', fontSize: 14, fontWeight: '600' },
 });

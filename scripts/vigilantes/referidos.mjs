@@ -3,7 +3,7 @@
 //   1. la funcion recompute_referral_discount de la BD  (la mira vigilancia_bd())
 //   2. la seccion #hermano de web/index.html + su FAQ en los datos estructurados
 //   3. el modal "Recomendar" de web/demo.html
-//   4. TabReferidos en app/(tabs)/configuracion.web.tsx
+//   4. SeccionReferidos en components/config/secciones/Referidos.web.tsx
 //
 // Aqui no hay un lib/*.ts que mande, asi que la tabla se declara AQUI y los
 // cuatro sitios se comparan contra ella. Que este fichero sea el quinto sitio es
@@ -22,7 +22,7 @@ export const TABLA_REFERIDOS = {
 
 const LANDING = 'web/index.html';
 const DEMO = 'web/demo.html';
-const CONFIG = 'app/(tabs)/configuracion.web.tsx';
+const CONFIG = 'components/config/secciones/Referidos.web.tsx';
 
 // El guion se escribe unas veces con signo menos (U+2212) y otras con guion
 // normal. Esa diferencia tipografica no es el invariante que nos importa: el
@@ -35,7 +35,11 @@ const ANCLAS = [
   [LANDING, 'tope', /hasta un máximo del (\d+)\s*%/, 'FAQ JSON-LD tope'],
   [LANDING, 'bienvenida', /recibe un (\d+)\s*% de bienvenida/, 'FAQ JSON-LD bienvenida'],
   // --- Landing: la seccion #hermano que ve el visitante ---
-  [LANDING, 'nivel1', /[−-](\d+)%<\/b><span>Por cada salón que traes tú/, 'seccion #hermano nivel 1'],
+  [LANDING, 'nivel1', /data-referido="nivel1">[−-](\d+)\s*%</, 'seccion #hermano nivel 1'],
+  [LANDING, 'nivel2', /data-referido="nivel2">[−-](\d+)\s*%</, 'seccion #hermano nivel 2'],
+  [LANDING, 'nivel3', /data-referido="nivel3">[−-](\d+)\s*%</, 'seccion #hermano nivel 3'],
+  [LANDING, 'tope', /data-referido="tope">[−-](\d+)\s*%</, 'seccion #hermano tope'],
+  [LANDING, 'bienvenida', /data-referido="bienvenida">[−-](\d+)\s*%</, 'seccion #hermano bienvenida'],
   // --- Demo: el modal "Recomendar" ---
   [DEMO, 'nivel1', /[−-](\d+)% por cada salón que traes/, 'modal Recomendar nivel 1'],
   [DEMO, 'nivel2', /[−-](\d+)% y [−-]\d+% por los que traen ellos/, 'modal Recomendar nivel 2'],

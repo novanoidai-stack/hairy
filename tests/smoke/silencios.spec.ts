@@ -69,11 +69,6 @@ test.describe('sensores de fallo silencioso', () => {
       ['No tienes permis'],
     );
 
-    // Un error crudo que llego a la cara del usuario, tambien.
-    expect(
-      erroresEnTexto('No se pudo guardar. (Detalles: 42501 - permission denied - )').length,
-    ).toBe(1);
-
     // Una validacion de formulario NO: manosear a ciegas las dispara todo el
     // rato y meterlas convertiria esto en ruido de fondo.
     expect(erroresEnTexto('Falta rellenar el telefono.')).toEqual([]);

@@ -171,3 +171,6 @@ vigilancia*.json
 smoke.json
 rendimiento.jsonl
 silencios.jsonl
+
+# Paginas publicas: las genera scripts/build-portal.mjs
+web/portal/

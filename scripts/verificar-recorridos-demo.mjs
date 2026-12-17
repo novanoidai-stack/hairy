@@ -7,7 +7,7 @@
 //   node scripts/verificar-recorridos-demo.mjs
 import { readFileSync } from 'node:fs';
 
-const html = readFileSync(new URL('../web/demo.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../archive/web/demo-con-recorridos.html', import.meta.url), 'utf8');
 
 function bloque(nombre) {
   const ini = html.indexOf(`var ${nombre}=[`);

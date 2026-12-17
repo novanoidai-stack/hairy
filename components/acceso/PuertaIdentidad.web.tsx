@@ -10,22 +10,23 @@
 // el panel de staff que enciende el modo.
 
 import { useEffect, useState } from 'react';
+import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { supabase } from '@/lib/supabase';
 import { elegirIdentidad, pidePin, ROL_ACCESO_DESC, ROL_ACCESO_LABEL, type RolAcceso } from '@/lib/identidadActiva';
 import type { FichaElegible } from '@/lib/hooks/useAccesoSalon';
 
 const T = {
-  bg: '#f6f1ea',
-  panel: '#fffdfb',
-  card: '#ffffff',
-  border: 'rgba(40,30,24,0.10)',
-  borderHi: 'rgba(40,30,24,0.16)',
-  text: '#1c1814',
-  textSec: '#5c5249',
-  textTer: '#8a7d70',
-  primary: '#f4501e',
-  primaryHi: '#c0260a',
-  danger: '#e23b34',
+  bg: DESIGN_TOKENS.bg,
+  panel: DESIGN_TOKENS.bgPanel,
+  card: DESIGN_TOKENS.bgCard,
+  border: DESIGN_TOKENS.border,
+  borderHi: DESIGN_TOKENS.borderHi,
+  text: DESIGN_TOKENS.text,
+  textSec: DESIGN_TOKENS.textSecondary,
+  textTer: DESIGN_TOKENS.textTertiary,
+  primary: DESIGN_TOKENS.primary,
+  primaryHi: DESIGN_TOKENS.primaryHi,
+  danger: DESIGN_TOKENS.danger,
 };
 
 interface Props {
@@ -162,7 +163,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'translateY(-2px)';
                     e.currentTarget.style.borderColor = f.color || T.primary;
-                    e.currentTarget.style.boxShadow = `0 10px 30px ${(f.color || T.primary)}26`;
+                    e.currentTarget.style.boxShadow = `0 10px 30px ${alfa(f.color || T.primary, 0.15)}`;
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'translateY(0)';
@@ -236,7 +237,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
             )}
           </>
         ) : (
-          <div
+          <div className="m-flotante"
             style={{
               maxWidth: 340,
               margin: '0 auto',
@@ -267,7 +268,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
                 textAlign: 'center',
                 borderRadius: 12,
                 border: `1px solid ${error ? T.danger : T.borderHi}`,
-                background: '#f6f1ea',
+                background: T.bg,
                 color: T.text,
                 marginBottom: 10,
               }}
@@ -281,8 +282,8 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
                 padding: '12px 16px',
                 borderRadius: 12,
                 border: 'none',
-                background: pin.length < 4 || comprobando ? 'rgba(244,80,30,0.35)' : `linear-gradient(180deg,#ff7a2e,#f4501e)`,
-                color: '#fff',
+                background: pin.length < 4 || comprobando ? alfa(T.primary, 0.35) : T.primary,
+                color: DESIGN_TOKENS.onPrimary,
                 fontSize: 14.5,
                 fontWeight: 700,
                 cursor: pin.length < 4 || comprobando ? 'default' : 'pointer',

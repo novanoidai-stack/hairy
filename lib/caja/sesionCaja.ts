@@ -5,6 +5,8 @@
 // cierre (cerrar_caja) y lo devuelve ya con la diferencia. Por eso aqui no hay
 // nada que "prevea" el descuadre: solo se ayuda a contar.
 
+import { formatEUR } from '../dinero';
+
 /** Billetes y monedas de euro, de mayor a menor, en centimos. */
 export const DENOMINACIONES_EUR: readonly number[] = [
   50000, 20000, 10000, 5000, 2000, 1000, // billetes
@@ -42,10 +44,8 @@ export function gravedadDescuadre(descuadreCents: number): Gravedad {
 /** Texto del descuadre en lenguaje de mostrador. */
 export function textoDescuadre(descuadreCents: number): string {
   if (descuadreCents === 0) return 'La caja cuadra.';
-  const euros = (Math.abs(descuadreCents) / 100).toFixed(2).replace('.', ',');
-  return descuadreCents > 0
-    ? `Sobran ${euros} €.`
-    : `Faltan ${euros} €.`;
+  const importe = formatEUR(Math.abs(descuadreCents));
+  return descuadreCents > 0 ? `Sobran ${importe}.` : `Faltan ${importe}.`;
 }
 
 export type ResumenCierre = {
@@ -57,6 +57,8 @@ export type ResumenCierre = {
   teoricoDatafonoCents?: number;
   teoricoOnlineCents?: number;
   teoricoBizumCents?: number;
+  gastosEfectivoCents?: number;
+  movimientosCents?: number;
   gravedad: Gravedad;
   texto: string;
 };
@@ -71,6 +73,8 @@ export function resumenDeCierre(respuesta: {
   teorico_datafono_cents?: number;
   teorico_online_cents?: number;
   teorico_bizum_cents?: number;
+  gastos_efectivo_cents?: number;
+  movimientos_cents?: number;
 }): ResumenCierre {
   return {
     numeroZ: respuesta.numero_z,
@@ -81,15 +85,21 @@ export function resumenDeCierre(respuesta: {
     teoricoDatafonoCents: respuesta.teorico_datafono_cents,
     teoricoOnlineCents: respuesta.teorico_online_cents,
     teoricoBizumCents: respuesta.teorico_bizum_cents,
+    gastosEfectivoCents: respuesta.gastos_efectivo_cents,
+    movimientosCents: respuesta.movimientos_cents,
     gravedad: gravedadDescuadre(respuesta.descuadre_cents),
     texto: textoDescuadre(respuesta.descuadre_cents),
   };
 }
 
-/** "12,50 €" a partir de centimos. */
-export function euros(cents: number | null | undefined): string {
-  if (cents == null) return '—';
-  return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
+/** Lo que deberia haber en el cajon: cambio, mas lo cobrado en efectivo, menos lo gastado de ahi, mas lo metido o sacado a mano. */
+export function efectivoEsperado(s: {
+  fondo_inicial_cents?: number | null;
+  efectivo_cents?: number | null;
+  gastos_efectivo_cents?: number | null;
+  movimientos_cents?: number | null;
+}): number {
+  return (s.fondo_inicial_cents ?? 0) + (s.efectivo_cents ?? 0) - (s.gastos_efectivo_cents ?? 0) + (s.movimientos_cents ?? 0);
 }
 
 /** Etiqueta de una denominacion: "50 €" o "20 cent". */

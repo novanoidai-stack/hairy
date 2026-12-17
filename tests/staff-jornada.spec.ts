@@ -24,7 +24,7 @@ test.use({ storageState: STORAGE_STATE });
 // textos de una pantalla en la que no estaba.
 async function entrarAMiJornada(page: any) {
   await abrirSoftware(page, '/app/mi-jornada');
-  await expect(page.getByText(/Tu fichaje de hoy|Fichar entrada|Mi jornada/i).first()).toBeVisible({
+  await expect(page.getByText(/Empezar jornada|Terminar jornada|Mi jornada/i).first()).toBeVisible({
     timeout: 30000,
   });
 }
@@ -73,7 +73,7 @@ test.describe('Staff Panel & Mi Jornada E2E Suite (R4 / Art. 34.9 ET)', () => {
     await entrarAMiJornada(page);
 
     // Verify main clocking actions container
-    const clockingArea = page.locator('text=/Fichar entrada|Fichar salida|Pausa|Reanudar|Tu fichaje de hoy/i').first();
+    const clockingArea = page.locator('text=/Empezar jornada|Terminar jornada|Pausa|Volver/i').first();
     await expect(clockingArea).toBeAttached({ timeout: 15000 });
   });
 
@@ -114,7 +114,7 @@ test.describe('Staff Panel & Mi Jornada E2E Suite (R4 / Art. 34.9 ET)', () => {
     await entrarAMiJornada(page);
 
     // Trigger clock in button if visible
-    const entradaBtn = page.locator('button:has-text("Fichar entrada")').first();
+    const entradaBtn = page.locator('button:has-text("Empezar jornada")').first();
     if (await entradaBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await entradaBtn.click();
       await page.waitForTimeout(1000);
@@ -182,7 +182,7 @@ test.describe('Staff Panel & Mi Jornada E2E Suite (R4 / Art. 34.9 ET)', () => {
     await entrarAMiJornada(page);
 
     // Verify presence of staff panel and color formulas integration
-    const staffPanel = page.locator('div:has-text("Mi jornada"), div:has-text("Fichar"), div:has-text("Tu fichaje de hoy")').first();
+    const staffPanel = page.locator('div:has-text("Mi jornada"), div:has-text("Empezar jornada"), div:has-text("Mis fichajes")').first();
     await expect(staffPanel).toBeAttached({ timeout: 15000 });
   });
 
@@ -232,7 +232,7 @@ test.describe('Staff Panel & Mi Jornada E2E Suite (R4 / Art. 34.9 ET)', () => {
     await entrarAMiJornada(page);
 
     // Test transition: fuera -> trabajando
-    const btnEntrada = page.locator('button:has-text("Fichar entrada")').first();
+    const btnEntrada = page.locator('button:has-text("Empezar jornada")').first();
     if (await btnEntrada.isVisible({ timeout: 5000 }).catch(() => false)) {
       await btnEntrada.click();
       await page.waitForTimeout(500);
@@ -289,7 +289,7 @@ test.describe('Staff Panel & Mi Jornada E2E Suite (R4 / Art. 34.9 ET)', () => {
     await page.waitForTimeout(1500);
 
     // Verify RegistroJornada component or totals section mounted
-    const registroSec = page.locator('text=/Registro de jornada|Control horario|Totalización|Tu fichaje de hoy|Mi jornada/i').first();
+    const registroSec = page.locator('text=/Registro de jornada|Control horario|Mis fichajes|Mi jornada/i').first();
     await expect(registroSec).toBeAttached({ timeout: 15000 });
   });
 
@@ -302,7 +302,7 @@ test.describe('Staff Panel & Mi Jornada E2E Suite (R4 / Art. 34.9 ET)', () => {
     await page.waitForTimeout(1000);
 
     // Verify presence of staff member details or link notice
-    const staffPanel = page.locator('div:has-text("Mi jornada"), div:has-text("Fichar"), div:has-text("Tu fichaje de hoy")').first();
+    const staffPanel = page.locator('div:has-text("Mi jornada"), div:has-text("Empezar jornada"), div:has-text("Mis fichajes")').first();
     await expect(staffPanel).toBeAttached({ timeout: 15000 });
 
     // Verify period selection tabs (hoy / semana / mes)

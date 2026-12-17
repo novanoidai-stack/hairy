@@ -12,6 +12,7 @@
 // -> 200 { ok: true, captcha_token: uuid } | { ok: false, error }
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { ipDelVisitante } from '../shared/limiteIA.ts';
 
 const SECRET = Deno.env.get('TURNSTILE_SECRET_KEY') ?? '';
 const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', claveServicio());
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405, req);
   if (!SECRET) return json({ ok: false, error: 'captcha_no_configurado' }, 500, req);
 
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+  const ip = ipDelVisitante(req);
 
   // Rate Limiting por IP: max 5 intentos por minuto
   if (ip) {

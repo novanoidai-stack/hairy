@@ -2,30 +2,32 @@ import type { ManualContent } from './types';
 
 export const manualInventario: ManualContent = {
   pageKey: 'inventario',
-  tituloPagina: 'Inventario',
-  avisoTexto: 'Aquí controlas el stock de tus productos: qué tienes, qué se agota y el historial de entradas y salidas.',
+  tituloPagina: 'Stock',
+  avisoTexto: 'Aquí ves lo que falta, lo que hay que pedir y lo que se gasta. Debajo está tu catálogo entero.',
   secciones: [
     {
-      titulo: 'Añadir un producto',
-      texto: 'Pulsa "Nuevo Producto" (arriba a la derecha) y rellena nombre, categoría, precio PVP, inventario inicial y, sobre todo, el stock mínimo de alerta: ese mínimo es el que dispara los avisos de reposición. Confirma con "Crear Referencia" y a partir de ahí el sistema lleva la cuenta sola.',
-      captura: '/manuals/inventario/kpis.png',
-      highlight: { top: '63%', left: '71%', width: '14%', height: '6%' },
+      titulo: 'Lo que falta',
+      texto: 'Arriba salen los productos agotados, los que están por debajo de su mínimo y los que se acabarán en menos de dos semanas. La fecha solo aparece si hay salidas suficientes para calcularla. Si casi todo sale bajo mínimo, normalmente el mínimo es alto: puedes cambiarlo de una vez desde el aviso.',
     },
     {
-      titulo: 'Registrar un movimiento',
-      texto: 'Pulsa "Ajustar Stock" en el producto y elige "Entrada" (llega mercancía), "Salida" (uso, venta o merma) o "Ajuste" (recuento: escribes el inventario total que has contado). Antes de confirmar ves el stock resultante y si quedará bajo mínimo.',
+      titulo: 'Hay que pedir',
+      texto: 'Un pedido por proveedor, con la cantidad sugerida: la que cubre 30 días si conocemos el consumo y, si no, la que falta hasta el mínimo. Retoca las cantidades, cópialo para mandarlo por WhatsApp o correo, descárgalo para abrirlo en Excel y, cuando llegue, pulsa "Recibido": la entrada de stock se apunta sola.',
     },
     {
-      titulo: 'Alertas de stock bajo',
-      texto: 'La tarjeta "Bajo Mínimo" cuenta los productos por debajo de su mínimo. Cuando hay alguno aparece el aviso de stock insuficiente con el botón "Ver Sólo Críticos", que deja en pantalla solo esos productos (vuelves con "Mostrar Todos"). Al cambiar de categoría el filtro se desactiva.',
+      titulo: 'Lo que se gasta',
+      texto: 'Cuánto ha salido este mes, comparado con los mismos días del mes pasado, en unidades y en euros de coste. Lo que no tiene coste puesto no se cuenta como cero: se dice cuántos productos faltan. El coste se pone en cada producto, en "Cómo se mide y qué cuesta".',
     },
     {
-      titulo: 'Qué reponer, propuesto por Chispa',
-      texto: 'La predicción de pedido mira tus productos críticos y su consumo para proponerte qué comprar y en qué cantidad. Es una propuesta: la revisas antes de darla por buena.',
+      titulo: 'Abrir un producto',
+      texto: 'Pulsa un producto para ver cuánto queda, sumar o restar con + y −, apuntar una entrada, una salida o un recuento, cambiar sus datos y ver sus movimientos. En el ordenador, los botones + y − también aparecen en la fila al pasar el ratón. Dar de baja lo saca del catálogo y conserva sus movimientos.',
     },
     {
-      titulo: 'Buscar, filtrar y ver el historial',
-      texto: 'Busca por nombre, código de barras o descripción; las pestañas de arriba filtran por categoría y con "Mosaico" o "Tabla" cambias de vista (en móvil siempre se ve en mosaico). El icono de reloj de cada producto abre su historial con todos los movimientos pasados.',
+      titulo: 'Código de barras',
+      texto: 'Pasa el lector en esta pantalla y se abre el producto. Con el producto abierto, cada lectura suma una unidad: así entra una caja entera. Si el código no está en tu catálogo, se abre el alta con el código puesto.',
+    },
+    {
+      titulo: 'Buscar, filtrar y cambiar varios',
+      texto: 'Busca por nombre, código o proveedor. En "Filtros" eliges categoría, proveedor o qué mostrar (agotados, sin coste, sin proveedor...). Desde ahí puedes cambiar proveedor, categoría o mínimo de todos los productos de esa vista a la vez.',
     },
   ],
 };

@@ -7,11 +7,11 @@ import { TText } from '@/components/ui/TText';
 export default function GestionCitaNative() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f6f1ea', padding: 24 }}>
-      <TText style={{ fontSize: 16, fontWeight: '700', color: '#1c1814', textAlign: 'center', marginBottom: 6 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', padding: 24 }}>
+      <TText style={{ fontSize: 16, fontWeight: '700', color: '#1D1D1F', textAlign: 'center', marginBottom: 6 }}>
         Gestiona tu cita
       </TText>
-      <TText style={{ fontSize: 14, color: '#5c5249', textAlign: 'center' }}>
+      <TText style={{ fontSize: 14, color: '#6E6E73', textAlign: 'center' }}>
         Abre el enlace desde el navegador para ver, cambiar o cancelar tu cita ({String(id)}).
       </TText>
     </View>

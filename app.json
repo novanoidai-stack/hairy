@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#f6f1ea"
+      "backgroundColor": "#000000"
     },
     "ios": {
       "supportsTablet": false,
@@ -19,12 +19,12 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#f6f1ea"
+        "backgroundColor": "#000000"
       },
       "package": "com.hairy.app"
     },
     "web": {
-      "backgroundColor": "#f6f1ea"
+      "backgroundColor": "#000000"
     },
     "plugins": [
       [

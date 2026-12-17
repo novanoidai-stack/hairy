@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-// PILAR 2: PORTAL PÚBLICO DE RESERVAS (/r/[slug] y /r/demo)
+// PILAR 2: PORTAL Pï¿½BLICO DE RESERVAS (/app/r/[slug] y /app/r/demo)
 //
 // Invariantes vigilados:
-//  1. Carga limpia y sin errores en /r/demo.
-//  2. Flujo completo de reserva E2E: catálogo -> profesional -> día/hora -> datos -> confirmación.
-//  3. Responsive estricto a 390px (viewport móvil estándar).
+//  1. Carga limpia y sin errores en /app/r/demo.
+//  2. Flujo completo de reserva E2E: catï¿½logo -> profesional -> dï¿½a/hora -> datos -> confirmaciï¿½n.
+//  3. Responsive estricto a 390px (viewport mï¿½vil estï¿½ndar).
 //  4. Cero desbordamiento horizontal (scrollWidth <= clientWidth).
-//  5. Touch targets mínimos de 44x44px en botones y slots interactivos.
+//  5. Touch targets mï¿½nimos de 44x44px en botones y slots interactivos.
 
 const VIEWPORT_MOVIL_PORTAL = { width: 390, height: 844 };
 
@@ -22,14 +22,14 @@ test.describe('Pilar 2: Portal de Reservas & Checkout', () => {
       if (msg.type() === 'error') erroresConsola.push(msg.text());
     });
 
-    await page.goto('/r/demo');
+    await page.goto('/app/r/demo');
     await page.waitForLoadState('networkidle');
 
     expect(erroresConsola).toHaveLength(0);
   });
 
-  test('sin desbordamiento horizontal en 390px móvil', async ({ page }) => {
-    await page.goto('/r/demo');
+  test('sin desbordamiento horizontal en 390px mï¿½vil', async ({ page }) => {
+    await page.goto('/app/r/demo');
     await page.waitForLoadState('networkidle');
 
     const tieneScrollHorizontal = await page.evaluate(() => {
@@ -39,8 +39,8 @@ test.describe('Pilar 2: Portal de Reservas & Checkout', () => {
     expect(tieneScrollHorizontal).toBe(false);
   });
 
-  test('los botones principales cumplen touch target mínimo de 44px', async ({ page }) => {
-    await page.goto('/r/demo');
+  test('los botones principales cumplen touch target mï¿½nimo de 44px', async ({ page }) => {
+    await page.goto('/app/r/demo');
     await page.waitForLoadState('networkidle');
 
     const botonesPequenos = await page.evaluate(() => {
@@ -49,7 +49,7 @@ test.describe('Pilar 2: Portal de Reservas & Checkout', () => {
       for (const btn of botones) {
         const rect = btn.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          if (rect.width < 40 || rect.height < 40) {
+          if (rect.width < 44 || rect.height < 44) {
             fallos.push(`${btn.textContent?.trim().slice(0, 20)} (${Math.round(rect.width)}x${Math.round(rect.height)}px)`);
           }
         }
@@ -57,14 +57,17 @@ test.describe('Pilar 2: Portal de Reservas & Checkout', () => {
       return fallos;
     });
 
-    expect(botonesPequenos.length).toBeLessThanOrEqual(2); // Tolerancia controlada
+    expect(botonesPequenos).toHaveLength(0);
   });
 
-  test('renderizado correcto del encabezado y catálogo de servicios', async ({ page }) => {
-    await page.goto('/r/demo');
+  test('renderizado correcto del encabezado y catï¿½logo de servicios', async ({ page }) => {
+    await page.goto('/app/r/demo');
     await page.waitForLoadState('networkidle');
 
-    const tituloSalon = page.locator('h1, h2, [data-testid="nombre-salon"]').first();
+    const tituloSalon = page.locator('[data-testid="nombre-salon"]');
     await expect(tituloSalon).toBeVisible();
+    // Antes este test iba a /r/demo, que es un 404: pasaba viendo el <h1>404</h1>.
+    await expect(tituloSalon).not.toHaveText('404');
+    await expect(page.locator('.fila').first()).toBeVisible();
   });
 });

@@ -17,6 +17,8 @@
 // - Requiere GITHUB_TOKEN y GITHUB_REPOSITORY (los da Actions).
 // - Sin token: avisa y sale 0, como enviar.mjs. Con token y error de la API:
 //   sale 1 — un canal configurado y mudo es peor que no tenerlo.
+// - En un repo publico solo se dice QUE vigilante salto. Un issue con el detalle de un bloqueante
+//   de seguridad es publicar el agujero antes de taparlo (H-3.7). El detalle esta en el panel.
 
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -67,6 +69,9 @@ const api = async (url, init = {}) => {
   return { ok: r.ok, status: r.status, cuerpo: await r.json().catch(() => ({})) };
 };
 
+const datosRepo = await api(`/repos/${repo}`);
+const repoPublico = datosRepo.cuerpo?.private !== true;
+
 // Deduplicar por clave: el titulo lleva la clave para que el match sea exacto.
 const porClave = new Map();
 for (const h of bloqueantes) {
@@ -80,11 +85,13 @@ let comentados = 0;
 let fallos = 0;
 
 for (const hall of porClave.values()) {
-  const titulo = `[vigilancia] ${hall.titulo}`.slice(0, 250);
+  const vigilante = hall.clave.split('/')[0];
+  const nombre = repoPublico ? `${vigilante}: hay bloqueantes, ver el panel de Salud` : hall.titulo;
+  const titulo = `[vigilancia] ${nombre}`.slice(0, 250);
 
   // Buscar issue abierto con el mismo titulo (state=open en la busqueda).
   const busqueda = await api(
-    `/search/issues?q=${encodeURIComponent(`repo:${repo} is:issue is:open in:title "${hall.titulo}"`)}`,
+    `/search/issues?q=${encodeURIComponent(`repo:${repo} is:issue is:open in:title "${nombre}"`)}`,
   );
   if (!busqueda.ok) {
     console.error(`[issues] busqueda fallida ${busqueda.status}: ${JSON.stringify(busqueda.cuerpo).slice(0, 200)}`);
@@ -93,8 +100,9 @@ for (const hall of porClave.values()) {
   }
 
   const existente = (busqueda.cuerpo.items ?? [])[0];
-  const cuerpo =
-    `**Hallazgo bloqueante de vigilancia** (clave: \`${hall.clave}\`)` +
+  const cuerpo = repoPublico
+    ? `El vigilante \`${vigilante}\` tiene bloqueantes. El repositorio es público: el detalle está en el panel de Salud.`
+    : `**Hallazgo bloqueante de vigilancia** (clave: \`${hall.clave}\`)` +
     (informe.commit ? `\nCommit: ${informe.commit}` : '') +
     (informe.rama ? ` · Rama: ${informe.rama}` : '') +
     (hall.fichero ? `\nFichero: \`${hall.fichero}\`` : '') +

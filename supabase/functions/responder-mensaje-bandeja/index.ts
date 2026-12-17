@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
   if (base.endsWith('/')) base = base.slice(0, -1);
   const salon = portal?.nombre_publico || 'tu salon';
   const rawColor = portal?.color_acento || '';
-  const color = /^#?[0-9a-f]{6}$/i.test(rawColor) ? (rawColor.startsWith('#') ? rawColor : `#${rawColor}`) : '#f4501e';
+  const color = /^#?[0-9a-f]{6}$/i.test(rawColor) ? (rawColor.startsWith('#') ? rawColor : `#${rawColor}`) : '#D83A00';
   const logoUrl = (portal?.logo_url || '').trim();
   const salonEmail = (owner?.email || '').trim().toLowerCase();
   const nombre = (conv.contacto_nombre || '').split(' ')[0] || '';
@@ -88,13 +88,13 @@ Deno.serve(async (req: Request) => {
 
   const marca = logoUrl
     ? `<img src='${logoUrl}' alt='${salon}' style='max-height:56px;max-width:220px;display:inline-block'/>`
-    : `<span style='font:bold 23px Arial;color:#1c1814'>${salon}</span>`;
+    : `<span style='font:bold 23px Arial;color:#1D1D1F'>${salon}</span>`;
 
-  const html = `<div style='background:#f6f1ea;padding:24px 14px'><div style='max-width:520px;margin:0 auto'><div style='text-align:center;padding:6px 0 18px'>${marca}</div><div style='background:#fffdfb;border:1px solid rgba(40,30,24,.1);border-radius:14px;overflow:hidden'><div style='height:6px;background:${color}'></div><div style='padding:26px'>
-    <p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#1c1814'>Hola ${nombre}, ${salon} te ha respondido:</p>
-    <p style='margin:0 0 20px;padding:14px 16px;background:#f6f1ea;border-radius:10px;font:14px Arial;line-height:1.6;color:#1c1814;white-space:pre-wrap'>${(msg.cuerpo || '').slice(0, 2000)}</p>
+  const html = `<div style='background:#F5F5F7;padding:24px 14px'><div style='max-width:520px;margin:0 auto'><div style='text-align:center;padding:6px 0 18px'>${marca}</div><div style='background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden'><div style='padding:26px'>
+    <p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#1D1D1F'>Hola ${nombre}, ${salon} te ha respondido:</p>
+    <p style='margin:0 0 20px;padding:14px 16px;background:#F5F5F7;border-radius:10px;font:14px Arial;line-height:1.6;color:#1D1D1F;white-space:pre-wrap'>${(msg.cuerpo || '').slice(0, 2000)}</p>
     ${presupuestoLink ? `<a href='${presupuestoLink}' style='display:inline-block;padding:12px 28px;background:${color};color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:10px'>Ver tu presupuesto</a>` : ''}
-  </div></div><div style='text-align:center;padding:16px 6px 0;font:12px Arial;color:#8a7d70'><div style='font:bold 13px Arial;color:#5c5249'>${salon}</div></div></div></div>`;
+  </div></div><div style='text-align:center;padding:16px 6px 0;font:12px Arial;color:#6E6E73'><div style='font:bold 13px Arial;color:#6E6E73'>${salon}</div></div></div></div>`;
 
   const fromName = salon.replace(/[<>"]/g, '').slice(0, 60);
   const client = new SMTPClient({ connection: { hostname: host, port, tls: true, auth: { username: usr, password: pass } } });
