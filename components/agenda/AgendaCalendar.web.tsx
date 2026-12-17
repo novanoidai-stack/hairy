@@ -36,6 +36,8 @@ import { escalaDelDia } from '@/lib/agenda/escala';
 import { cierreDe, horarioSalonDe, salonCerradoElDia, type Franja } from '@/lib/agenda/franjas';
 import { contextoDelDia, rangoComun, type ContextoDia } from '@/lib/agenda/contextoDia';
 import { hayFiltros, pasaFiltros, SIN_FILTROS, type FiltrosAgenda } from '@/lib/agenda/filtros';
+import { contarFormas } from '@/lib/agenda/leyenda';
+import { useModulo } from '@/lib/negocio/usePerfil';
 import { clientaDentroPorCadena, estadoLlegada, usaCheckIn } from '@/lib/agenda/llegada';
 import { usaCobros, type ModoForma } from '@/lib/agenda/formaCita';
 import { alertasDeReposo, resumenOrganizar, usoDeReposos, usoGlobalDeReposos } from '@/lib/agenda/resumen';
@@ -746,6 +748,13 @@ export default function AgendaCalendar() {
   const conCheckIn = useMemo(() => usaCheckIn(citas, Date.now()), [citas]);
   const conCobros = useMemo(() => usaCobros(citas, Date.now()), [citas]);
   const modoForma = useMemo<ModoForma>(() => ({ porHora: !conCheckIn, sinCobros: !conCobros }), [conCheckIn, conCobros]);
+  // La leyenda explica solo lo que este negocio usa, y en la vista de dia cuenta lo que se ve.
+  const conFases = useModulo('fases');
+  const conDomicilio = useModulo('domicilio');
+  const leyenda = useMemo(() => ({ ...modoForma, fases: conFases, domicilio: conDomicilio }), [modoForma, conFases, conDomicilio]);
+  const cuentaFormas = vista === 'day'
+    ? contarFormas(citasDia.filter((c: any) => foco === 'todos' || c.profesional_id === foco), ahoraMs, modoForma)
+    : null;
   const cfgLlegada = useMemo(
     () => ({ retrasoGraceMin: ajustes.retrasoGraceMin, noShowGraceMin: ajustes.noShowGraceMin, contadorRetraso: ajustes.contadorRetraso, conCheckIn }),
     [ajustes.contadorRetraso, ajustes.noShowGraceMin, ajustes.retrasoGraceMin, conCheckIn],
@@ -877,6 +886,8 @@ export default function AgendaCalendar() {
         primerDia={ajustes.primerDiaSemana}
         diasConCitas={diasConCitas}
         resumen={resumen}
+        leyenda={leyenda}
+        cuentaFormas={cuentaFormas}
         focoNombre={(focoProf as any)?.nombre ?? null}
         focoFoto={(focoProf as any)?.foto_perfil}
         filtros={filtros}

@@ -13,6 +13,8 @@ import { ESTADOS_FILTRO, hayFiltros, type FiltrosAgenda } from '@/lib/agenda/fil
 import { textoAusentes, type ResumenOrganizar } from '@/lib/agenda/resumen';
 import type { PrimerDia } from '@/lib/agenda/ajustes';
 import { voz } from '@/lib/negocio/voz';
+import { Leyenda } from './Leyenda.web';
+import type { CuentaFormas, OpcionesLeyenda } from '@/lib/agenda/leyenda';
 
 export type DensidadAgenda = 'compacta' | 'normal' | 'amplia';
 type Vista = 'day' | 'week' | 'month';
@@ -91,6 +93,9 @@ export interface BarraAgendaProps {
   colaAbierta: boolean;
   problemas: ResumenOrganizar;
   ensenando: boolean;
+  /** Que formas explica la leyenda en este negocio, y cuantas citas hay de cada una (null fuera del dia). */
+  leyenda: OpcionesLeyenda;
+  cuentaFormas: CuentaFormas | null;
   /** Quien falta hoy: sus columnas no estan, y es lo primero que se pregunta al telefono. */
   ausentes: string[];
   onboarding: ReactNode;
@@ -137,7 +142,7 @@ function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: b
 }
 
 export function BarraAgenda(p: BarraAgendaProps) {
-  const [menu, setMenu] = useState<null | 'fecha' | 'filtros' | 'mas' | 'crear'>(null);
+  const [menu, setMenu] = useState<null | 'fecha' | 'filtros' | 'mas' | 'crear' | 'leyenda'>(null);
   const botonFecha = useRef<HTMLButtonElement>(null);
   const botonFiltros = useRef<HTMLButtonElement>(null);
   const botonMas = useRef<HTMLButtonElement>(null);
@@ -186,7 +191,10 @@ export function BarraAgenda(p: BarraAgendaProps) {
           })}
         </div>
       ) : null}
-      <div className="ag-seccion">Estado</div>
+      <div className="ag-seccion ag-seccion-con-enlace">
+        Estado
+        <button type="button" onClick={() => setMenu('leyenda')}>Qué significa cada forma</button>
+      </div>
       <div className="ag-etiquetas">
         {ESTADOS_FILTRO.map((e) => (
           <button key={e.valor} type="button" aria-pressed={p.filtros.estado === e.valor} onClick={() => p.onFiltros({ ...p.filtros, estado: e.valor })}>
@@ -291,6 +299,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
       <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onEnsenar(); }}>
         {p.ensenando ? 'Dejar de resaltar problemas' : 'Enseñarme los problemas'}
       </button>
+      <button type="button" className="ag-opcion" onClick={() => setMenu('leyenda')}>Qué significa cada cosa</button>
       <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onManual(); }}>Cómo funciona la agenda</button>
       <button type="button" className="ag-opcion" data-peligro="si" onClick={() => { cerrar(); p.onCerrarSalon(); }}>Cerrar el salón hoy</button>
       {!p.esMovil ? (
@@ -416,6 +425,9 @@ export function BarraAgenda(p: BarraAgendaProps) {
       <Flotante abierto={menu === 'fecha'} ancla={botonFecha.current} onCerrar={cerrar} etiqueta="Ir a una fecha">{contenidoFecha}</Flotante>
       <Flotante abierto={menu === 'filtros'} ancla={botonFiltros.current ?? botonMas.current} alinear="derecha" ancho={320} onCerrar={cerrar} etiqueta="Filtros">{contenidoFiltros}</Flotante>
       <Flotante abierto={menu === 'mas'} ancla={botonMas.current} alinear="derecha" ancho={300} onCerrar={cerrar} etiqueta="Más">{contenidoMas}</Flotante>
+      <Flotante abierto={menu === 'leyenda'} ancla={botonMas.current} alinear="derecha" ancho={380} onCerrar={cerrar} etiqueta="Qué significa cada cosa">
+        <Leyenda opciones={p.leyenda} cuenta={p.cuentaFormas} />
+      </Flotante>
       <Flotante abierto={menu === 'crear'} ancla={botonCrear.current} alinear="derecha" ancho={240} onCerrar={cerrar} etiqueta="Crear">
         <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onGrupo(); }}>Reserva de grupo o boda</button>
         <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onBloquear(); }}>Bloquear un hueco</button>

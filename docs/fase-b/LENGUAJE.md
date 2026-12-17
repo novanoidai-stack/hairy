@@ -115,11 +115,21 @@ Patrones comunes:
 | Sin confirmar | Contorno discontinuo, fondo blanco |
 | Confirmada | Superficie gris clara, sin borde |
 | En el salón | Tinta: fondo negro, texto blanco. De un vistazo, quién está en silla |
-| Terminada, sin cobrar | Superficie con marca de cobro pendiente |
+| Terminada, sin cobrar | Superficie con filo de tinta y pastilla llena «Sin cobrar»: es lo único de la rejilla que pide hacer algo ya |
 | Cobrada | Muy tenue, con ✓ |
 | No vino | Rayada y tachada |
 | Cancelada | Fuera de la rejilla salvo que se pida |
 | Reposo | Rayas finas: es tiempo libre y en él cabe otra cita |
+| Trayecto (a domicilio) | Rayas con contorno discontinuo, pegado a la cita: ocupa |
+| Cadena | Línea con dos puntos que une las citas de una misma persona |
+| Pausa o bloqueo | Persiana de líneas horizontales |
+
+**La leyenda.** Más → «Qué significa cada cosa» (también desde Filtros → Estado) lo explica con las
+tarjetas de verdad en pequeño y, en la vista de día, cuenta cuántas hay de cada una. Las muestras
+llevan las mismas clases que la rejilla y las reglas salen de `formaDeCita`: no hay una segunda
+definición que pueda quedarse atrás. Una forma, pieza o marca nueva se añade en
+`lib/agenda/leyenda.ts` en el mismo commit; solo se explica lo que ese negocio usa (una barbería
+no ve «Reposo»).
 
 En oscuro la confirmada sube a `#2C2C2E` con un filo, porque sobre negro la superficie no se despega. En el
 salón se invierte: blanca con texto negro, y sigue siendo la más fuerte de la rejilla.

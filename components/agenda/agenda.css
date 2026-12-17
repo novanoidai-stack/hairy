@@ -190,7 +190,8 @@
    de 15 minutos y en la semana, donde no cabe ningun texto. */
 .ag-cita[data-cobro="pendiente"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--m-tinta); pointer-events: none; z-index: 6; }
 .ag-cita[data-cobro="pendiente"] .ag-texto { padding-left: 12px; }
-.ag-texto .ag-por-cobrar { padding-left: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--m-tinta); white-space: nowrap; }
+/* «Sin cobrar» es lo unico de la rejilla que pide hacer algo ya: va en pastilla llena, no en texto suelto. */
+.ag-texto .ag-por-cobrar { margin-left: 6px; padding: 0 7px; border-radius: 980px; background: var(--m-tinta); font-size: 11.5px; line-height: 18px; font-weight: 600; color: var(--m-sobre-tinta); white-space: nowrap; }
 /* Lo pasado en un salon que no cobra aqui: ya no pide nada. */
 .ag-cita[data-forma="terminada"][data-cobro="no"] { --ag-fondo: var(--ag-cita-pasada); --ag-texto: var(--m-tinta-2); --ag-texto-2: var(--m-tinta-2); --ag-raya: var(--ag-pasada-raya); --ag-fondo-reposo: var(--m-fondo); }
 .ag-cita[data-forma="cobrada"] { --ag-fondo: var(--ag-cita-pasada); --ag-texto: var(--m-tinta-2); --ag-texto-2: var(--m-tinta-2); --ag-raya: var(--ag-pasada-raya); --ag-fondo-reposo: var(--m-fondo); }
@@ -555,3 +556,25 @@
 @media (prefers-reduced-motion: reduce) {
   .ag-destino { transition: none; }
 }
+
+/* Leyenda (cabecera/Leyenda.web.tsx). Las muestras son tarjetas, reposos y franjas de verdad en
+   pequeno: aqui solo se les quita lo que las coloca en la rejilla. */
+.ag-ley { padding: 2px 2px 6px; --ag-texto: var(--m-tinta); }
+.ag-ley-fila { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 5px 10px; }
+.ag-ley .ag-ley-muestra { position: relative; inset: auto; display: block; width: 52px; height: 28px; border-radius: 6px; cursor: default; pointer-events: none; z-index: 0; }
+.ag-ley .ag-ley-muestra .ag-tramo { top: 0; bottom: 0; }
+.ag-ley .ag-franja[data-clase="fuera"].ag-ley-muestra { background: var(--ag-cerrado); box-shadow: inset 0 0 0 1px var(--m-linea); }
+.ag-ley-hecha { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); z-index: 7; font-size: 11px; font-weight: 700; color: var(--m-pista); }
+.ag-ley .ag-ley-cadena { position: static; display: block; }
+.ag-ley-ahora { position: relative; display: block; width: 52px; height: 2px; background: var(--m-acento); }
+.ag-ley-ahora::before { content: ""; position: absolute; left: 0; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--m-acento); }
+.ag-ley-marca { display: grid; place-items: center; width: 52px; }
+.ag-ley .ag-marca[data-tipo="alergia"] { background: var(--ag-aviso); color: var(--m-sobre-estado); }
+.ag-ley-texto { display: flex; flex-direction: column; min-width: 0; }
+.ag-ley-texto strong { font-size: 14px; line-height: 19px; font-weight: 600; color: var(--m-tinta); }
+.ag-ley-texto small { font-size: 12px; line-height: 16px; color: var(--m-tinta-2); }
+.ag-ley-cuenta { min-width: 22px; text-align: right; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
+.ag-ley-cuenta[data-cero="si"] { font-weight: 400; color: var(--m-tinta-4); }
+.ag-ley-nota { padding: 2px 10px 6px; font-size: 12px; color: var(--m-tinta-3); }
+.ag-seccion-con-enlace { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ag-flotante .ag-seccion-con-enlace button, .ag-hoja .ag-seccion-con-enlace button { font: inherit; font-size: 13px; color: var(--m-acento-hondo); background: none; border: 0; padding: 0; cursor: pointer; }
