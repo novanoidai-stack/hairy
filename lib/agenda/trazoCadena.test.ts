@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { trazarCadena } from './trazoCadena.ts';
+import { trazarCadena, trazarCadenaEnUnaColumna } from './trazoCadena.ts';
 
 const rect = (columna: number, x: number, y: number, ancho = 100, alto = 50) => ({ columna, x, y, ancho, alto });
 
@@ -52,4 +52,28 @@ Deno.test('tarjetas estrechas: el enganche no se sale de ellas', () => {
 
 Deno.test('tres eslabones: dos tramos, en orden', () => {
   assertEquals(trazarCadena([rect(0, 0, 0), rect(1, 200, 60), rect(2, 400, 120)]).length, 2);
+});
+
+Deno.test('una columna por pantalla: el salto de columna son dos colas que no cruzan nada', () => {
+  // Maria (0) -> Laura (2): la linea de antes cruzaba la columna de Carlos entera.
+  const tramos = trazarCadenaEnUnaColumna([rect(0, 0, 0, 300, 50), rect(2, 620, 50, 300, 50)]);
+  assertEquals(tramos.length, 2);
+  assert(tramos.every((t) => t.cola));
+  // La de la primera sale por su derecha y no pasa de su columna.
+  assertEquals(tramos[0].desde, { x: 270, y: 50 });
+  assertEquals(tramos[0].hasta, { x: 310, y: 50 });
+  // La de la segunda entra por su izquierda.
+  assertEquals(tramos[1].desde, { x: 650, y: 50 });
+  assertEquals(tramos[1].hasta, { x: 610, y: 50 });
+});
+
+Deno.test('una columna por pantalla: dentro de la misma columna, la costura de siempre', () => {
+  const rects = [rect(1, 200, 0), rect(1, 200, 80)];
+  assertEquals(trazarCadenaEnUnaColumna(rects), trazarCadena(rects));
+});
+
+Deno.test('una columna por pantalla: hacia la izquierda, las colas salen por la izquierda', () => {
+  const [a, b] = trazarCadenaEnUnaColumna([rect(2, 620, 0, 300, 50), rect(0, 0, 50, 300, 50)]);
+  assert(a.hasta.x < a.desde.x);
+  assert(b.hasta.x > b.desde.x);
 });

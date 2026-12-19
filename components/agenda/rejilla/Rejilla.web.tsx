@@ -10,7 +10,7 @@ import { lineasDeEscala, minutoDePx, pxDeMinuto, type EscalaDia } from '@/lib/ag
 import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
 import { clientaDentroPorCadena, estadoLlegada, type CfgLlegada } from '@/lib/agenda/llegada';
 import { esReservaGrupo, eslabonesParaPintar } from '@/lib/agenda/cadena';
-import { trazarCadena, type RectEslabon } from '@/lib/agenda/trazoCadena';
+import { trazarCadena, trazarCadenaEnUnaColumna, type RectEslabon } from '@/lib/agenda/trazoCadena';
 import { COLUMNA_SIN_ASIGNAR, nombreCorto } from '@/lib/agenda/columnas';
 import { enDia, horaDe, minutosAHora, minutosDelDia, minutosEnDia, mismoDia } from '@/lib/agenda/tiempo';
 import { fueraDeHorario, type Franja } from '@/lib/agenda/franjas';
@@ -38,6 +38,8 @@ export interface RejillaProps {
   escala: EscalaDia;
   pasoMin: number;
   colMinPx: number;
+  /** Movil: una columna por pantalla. El salto de columna no se ve entero y tacharia otras citas. */
+  unaColumnaPorPantalla?: boolean;
   gutterPx: number;
   solapamiento: Solapamiento;
   cfgLlegada: CfgLlegada;
@@ -386,18 +388,19 @@ export function DestinoArrastrado({ destino }: { destino: DestinoArrastre | null
   );
 }
 
-export function Cadenas({ grupos, activa }: { grupos: { id: string; rects: RectEslabon[] }[]; activa: string | null }) {
+export function Cadenas({ grupos, activa, soloMismaColumna }: { grupos: { id: string; rects: RectEslabon[] }[]; activa: string | null; soloMismaColumna?: boolean }) {
   if (grupos.length === 0) return null;
+  const tramos = soloMismaColumna ? trazarCadenaEnUnaColumna : trazarCadena;
   return (
     <svg className="ag-cadenas" width="100%" height="100%" aria-hidden>
       {grupos.map((g) => (
         <g key={g.id} data-activa={activa === g.id ? 'si' : 'no'}>
-          {trazarCadena(g.rects).map((t, i) => (
+          {tramos(g.rects).map((t, i) => (
             <g key={i}>
               <path className="ag-cadena-halo" d={t.d} />
               <path d={t.d} />
               <circle cx={t.desde.x} cy={t.desde.y} r="3" />
-              <circle cx={t.hasta.x} cy={t.hasta.y} r="3" />
+              {t.cola ? null : <circle cx={t.hasta.x} cy={t.hasta.y} r="3" />}
             </g>
           ))}
         </g>
@@ -485,6 +488,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
     escala,
     pasoMin,
     colMinPx,
+    unaColumnaPorPantalla,
     gutterPx,
     solapamiento,
     cfgLlegada,
@@ -690,7 +694,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
           ))}
 
           <div className="ag-capa-cadenas" style={{ left: gutterPx }}>
-            <Cadenas grupos={grupos} activa={cadenaActiva} />
+            <Cadenas grupos={grupos} activa={cadenaActiva} soloMismaColumna={unaColumnaPorPantalla} />
           </div>
           <LineaAhora dia={dia} escala={escala} ahoraMs={ahoraMs} />
 

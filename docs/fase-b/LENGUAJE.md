@@ -121,7 +121,7 @@ Patrones comunes:
 | Cancelada | Fuera de la rejilla salvo que se pida |
 | Reposo | Rayas finas: es tiempo libre y en él cabe otra cita |
 | Trayecto (a domicilio) | Rayas con contorno discontinuo, pegado a la cita: ocupa |
-| Cadena | Línea con dos puntos que une las citas de una misma persona |
+| Cadena | Línea con dos puntos que une las citas de una misma persona. En el móvil, una cola corta por el lado de la columna con la que sigue |
 | Pausa o bloqueo | Persiana de líneas horizontales |
 
 **La leyenda.** Más → «Qué significa cada cosa» (también desde Filtros → Estado) lo explica con las
@@ -130,6 +130,12 @@ llevan las mismas clases que la rejilla y las reglas salen de `formaDeCita`: no 
 definición que pueda quedarse atrás. Una forma, pieza o marca nueva se añade en
 `lib/agenda/leyenda.ts` en el mismo commit; solo se explica lo que ese negocio usa (una barbería
 no ve «Reposo»).
+
+**La agenda en el móvil.** Día, Semana y Mes van siempre a la vista en la barra, nunca dentro de
+«···». En el día se ve una persona por pantalla, entera, y se desliza a la siguiente; quién se mira
+lo dice la tira de nombres. La semana de todo el equipo es una lista por días (la rejilla eran
+veintiuna calles sin un nombre legible); eligiendo a una persona vuelve a ser rejilla. En semana y
+mes, deslizar a los lados cambia de periodo.
 
 En oscuro la confirmada sube a `#2C2C2E` con un filo, porque sobre negro la superficie no se despega. En el
 salón se invierte: blanca con texto negro, y sigue siendo la más fuerte de la rejilla.

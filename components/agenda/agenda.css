@@ -515,11 +515,13 @@
 @media (max-width: 767px) {
   .ag-raiz { --ag-gutter: 44px; }
   .ag-barra { height: 52px; padding: 0 8px 0 10px; }
-  .ag-fecha { font-size: 21px !important; padding-left: 4px !important; }
+  .ag-fecha, .ag-fecha small { font-size: 19px !important; }
+  .ag-fecha { padding-left: 4px !important; min-width: 0; overflow: hidden; }
   .ag-prof-mas { opacity: 1; }
   .ag-aviso, .ag-navegador { bottom: 84px; }
-  .ag-lienzo { scroll-snap-type: x proximity; scroll-padding-left: var(--ag-gutter); }
-  .ag-prof { scroll-snap-align: start; }
+  .ag-lienzo { scroll-snap-type: x mandatory; scroll-padding-left: var(--ag-gutter); }
+  /* La cabecera de columnas va escondida cuando hay tira: el iman va en las columnas. */
+  .ag-prof, .ag-lienzo:not([data-vista="semana"]) .ag-col { scroll-snap-align: start; }
   .ag-pie { height: 96px; }
   .ag-panel { position: absolute; inset: 0; width: auto; z-index: 46; border-left: 0; }
   .ag-espera-fila { flex-wrap: wrap; }
@@ -578,3 +580,16 @@
 .ag-ley-nota { padding: 2px 10px 6px; font-size: 12px; color: var(--m-tinta-3); }
 .ag-seccion-con-enlace { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ag-flotante .ag-seccion-con-enlace button, .ag-hoja .ag-seccion-con-enlace button { font: inherit; font-size: 13px; color: var(--m-acento-hondo); background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* Movil: el selector de vista en la barra (BarraAgenda, VistasMovil). */
+.ag-vistas-movil { flex-shrink: 0; margin-left: 4px; padding: 2px; gap: 0; border-radius: 10px; background: var(--m-superficie); }
+.ag-vistas-movil button { height: 32px; padding: 0 9px !important; border-radius: 8px; font-size: 14px !important; }
+.ag-vistas-movil button[aria-pressed="true"] { background: var(--m-fondo) !important; box-shadow: 0 1px 3px rgb(var(--m-contra-rgb) / .14); }
+
+/* Movil: la semana en lista (views/SemanaEnLista). */
+.ag-semana-lista { padding-top: 0; }
+.ag-semana-bloque { margin-bottom: 6px; }
+.ag-semana-dia { position: sticky; top: 0; z-index: 2; width: 100%; padding: 14px 4px 8px !important; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; background: var(--m-fondo) !important; border-bottom: 1px solid var(--m-linea) !important; text-align: left; }
+.ag-semana-dia strong { font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--m-tinta); }
+.ag-semana-dia span { font-size: 13px; color: var(--m-tinta-2); font-variant-numeric: tabular-nums; }
+.ag-semana-dia[data-hoy="si"] strong { color: var(--m-acento); }

@@ -17,12 +17,16 @@ export interface TramoCadena {
   d: string;
   desde: { x: number; y: number };
   hasta: { x: number; y: number };
+  /** Solo el arranque: la otra punta esta en una columna que no se ve. Un punto, no dos. */
+  cola?: boolean;
 }
 
 /** Lo que se aparta el enganche de la esquina: el nombre vive en la esquina contraria. */
 const ESQUINA_PX = 30;
 /** Con menos largo que esto, una costura vertical no se lee. */
 const COSTURA_MIN_PX = 14;
+/** Lo que asoma la cola por fuera de la tarjeta, hacia la columna de al lado. */
+const COLA_PX = 10;
 
 // Se engancha por el borde de las tarjetas, nunca por dentro: dentro esta el texto. Va por
 // encima de ellas y con largo de sobra, porque lo normal es que el segundo eslabon empiece
@@ -62,6 +66,33 @@ export function trazarCadena(rects: RectEslabon[]): TramoCadena[] {
       desde: { x: x1, y: y1 },
       hasta: { x: x2, y: y2 },
     });
+  }
+  return tramos;
+}
+
+/**
+ * En el movil se ve una columna por pantalla: el salto de columna no se puede ver entero y,
+ * trazado igual, cruzaba por encima de las citas de en medio como si las tachara. Ahi cada
+ * tarjeta lleva solo su cola, saliendo por el lado de la columna con la que sigue.
+ */
+export function trazarCadenaEnUnaColumna(rects: RectEslabon[]): TramoCadena[] {
+  const tramos: TramoCadena[] = [];
+  for (let i = 0; i < rects.length - 1; i++) {
+    const a = rects[i];
+    const b = rects[i + 1];
+    if (a.columna === b.columna) {
+      tramos.push(...trazarCadena([a, b]));
+      continue;
+    }
+    const haciaDerecha = b.columna > a.columna;
+    const ya = a.y + a.alto;
+    const xa = haciaDerecha ? a.x + a.ancho - Math.min(ESQUINA_PX, a.ancho / 2) : a.x + Math.min(ESQUINA_PX, a.ancho / 2);
+    const bordeA = haciaDerecha ? a.x + a.ancho + COLA_PX : a.x - COLA_PX;
+    tramos.push({ d: `M ${xa} ${ya} L ${bordeA} ${ya}`, desde: { x: xa, y: ya }, hasta: { x: bordeA, y: ya }, cola: true });
+    const yb = b.y;
+    const xb = haciaDerecha ? b.x + Math.min(ESQUINA_PX, b.ancho / 2) : b.x + b.ancho - Math.min(ESQUINA_PX, b.ancho / 2);
+    const bordeB = haciaDerecha ? b.x - COLA_PX : b.x + b.ancho + COLA_PX;
+    tramos.push({ d: `M ${xb} ${yb} L ${bordeB} ${yb}`, desde: { x: xb, y: yb }, hasta: { x: bordeB, y: yb }, cola: true });
   }
   return tramos;
 }

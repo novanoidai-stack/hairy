@@ -52,6 +52,7 @@ import { BarraAgenda, TiraSemana, type DensidadAgenda } from './cabecera/BarraAg
 import { TiraProfesionales } from './cabecera/TiraProfesionales.web';
 import { Rejilla } from './rejilla/Rejilla.web';
 import { RejillaSemana } from './rejilla/RejillaSemana.web';
+import { SemanaEnLista } from './views/SemanaEnLista.web';
 import { MonthView, ClienteHistorialModal } from './views/VistasSemanaMes.web';
 import { DayListView } from './views/VistaDiaLista.web';
 import { PanelCola } from './paneles/PanelCola.web';
@@ -641,6 +642,24 @@ export default function AgendaCalendar() {
     setVista('day');
   }, [irA, setVista]);
   const moverFecha = useCallback((dir: -1 | 1) => setFecha((f) => moverPeriodo(f, vista, dir)), [vista]);
+  // Movil, semana y mes: deslizar a los lados cambia de periodo, como la tira del dia. En el dia
+  // no: alli deslizar mueve entre profesionales.
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const deslizar = useMemo(() => ({
+    inicio: (e: React.TouchEvent) => {
+      const t = e.touches[0];
+      toque.current = isMobile && vista !== 'day' && t ? { x: t.clientX, y: t.clientY } : null;
+    },
+    fin: (e: React.TouchEvent) => {
+      const a = toque.current;
+      const t = e.changedTouches[0];
+      toque.current = null;
+      if (!a || !t) return;
+      const dx = t.clientX - a.x;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(t.clientY - a.y)) return;
+      moverFecha(dx < 0 ? 1 : -1);
+    },
+  }), [isMobile, moverFecha, vista]);
   const abrirCita = useCallback((c: any) => {
     setSelectedCitaEdit(c);
     setShowEditCita(true);
@@ -836,7 +855,10 @@ export default function AgendaCalendar() {
     setShowCierre(false);
   };
 
-  const anchoColMovil = Math.max(180, anchoVentana - 44 - 36);
+  // Movil: una persona por pantalla, entera, y se desliza a la siguiente. Antes asomaba un trozo
+  // cortado de la siguiente columna y parecia un fallo; con dos a la vez los nombres no cabian
+  // y no se sabia que columna era de quien. Quien se mira lo dice la tira de arriba.
+  const anchoColMovil = Math.max(180, anchoVentana - 44);
   const colMinPx = isMobile ? (columnas.length > 1 ? anchoColMovil : 0) : 168;
   const gutterPx = isMobile ? 44 : 52;
   const compacta = anchoVentana < 1120;
@@ -981,7 +1003,7 @@ export default function AgendaCalendar() {
         />
       ) : null}
 
-      <div className="ag-cuerpo-vista">
+      <div className="ag-cuerpo-vista" onTouchStart={deslizar.inicio} onTouchEnd={deslizar.fin}>
         {cargando ? (
           <div className="ag-esqueleto">Cargando la agenda…</div>
         ) : errorCarga && citas.length === 0 ? (
@@ -1017,6 +1039,7 @@ export default function AgendaCalendar() {
               escala={escala}
               pasoMin={ajustes.pasoMin}
               colMinPx={colMinPx}
+              unaColumnaPorPantalla={isMobile && columnas.length > 1}
               gutterPx={gutterPx}
               solapamiento={ajustes.solapamiento}
               cfgLlegada={cfgLlegada}
@@ -1043,6 +1066,18 @@ export default function AgendaCalendar() {
               onSoltarEspera={soltarEspera}
             />
           )
+        ) : vista === 'week' && semana && isMobile && foco === 'todos' ? (
+          <SemanaEnLista
+            dias={semana.dias}
+            foco={foco}
+            filtros={filtros}
+            clienteMap={clienteMap}
+            servicioMap={servicioMap}
+            profesionalMap={profesionalMap}
+            modoForma={modoForma}
+            onAbrir={abrirCita}
+            onElegirDia={verDia}
+          />
         ) : vista === 'week' && semana ? (
           <RejillaSemana
             dias={semana.dias}

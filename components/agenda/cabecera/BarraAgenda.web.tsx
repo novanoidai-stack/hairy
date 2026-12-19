@@ -124,7 +124,7 @@ export interface BarraAgendaProps {
 
 function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: boolean, corto: boolean): ReactNode {
   if (vista === 'month') {
-    const mes = fecha.toLocaleDateString('es-ES', { month: 'long' });
+    const mes = fecha.toLocaleDateString('es-ES', { month: esMovil ? 'short' : 'long' }).replace('.', '');
     return <>{mes.charAt(0).toUpperCase() + mes.slice(1)} <small>{fecha.getFullYear()}</small></>;
   }
   if (vista === 'week') {
@@ -134,11 +134,22 @@ function tituloFecha(fecha: Date, vista: Vista, primerDia: PrimerDia, esMovil: b
     const mes = b.toLocaleDateString('es-ES', { month: esMovil ? 'short' : 'long' });
     return <>{a.getDate()} – {b.getDate()} <small>{mes}</small></>;
   }
-  const dia = fecha.toLocaleDateString('es-ES', { weekday: 'long' });
+  const dia = fecha.toLocaleDateString('es-ES', { weekday: esMovil ? 'short' : 'long' }).replace('.', '');
   const titulo = dia.charAt(0).toUpperCase() + dia.slice(1);
   // En una tableta la fila entera no cabe por poco: el boton de crear se salia de la pantalla.
-  const mes = fecha.toLocaleDateString('es-ES', { month: corto ? 'short' : 'long' });
+  const mes = fecha.toLocaleDateString('es-ES', { month: corto || esMovil ? 'short' : 'long' }).replace('.', '');
   return <>{titulo} {fecha.getDate()} <small>{mes}</small></>;
+}
+
+// En el movil, a la vista y no dentro de un menu: era la pregunta de siempre, como se ve la semana.
+function VistasMovil({ vista, onVista }: { vista: Vista; onVista: (v: Vista) => void }) {
+  return (
+    <div className="ag-vistas ag-vistas-movil" role="group" aria-label="Vista">
+      {VISTAS.map((v) => (
+        <button key={v.id} type="button" aria-pressed={vista === v.id} onClick={() => onVista(v.id)}>{v.texto}</button>
+      ))}
+    </div>
+  );
 }
 
 export function BarraAgenda(p: BarraAgendaProps) {
@@ -250,24 +261,6 @@ export function BarraAgenda(p: BarraAgendaProps) {
     <div>
       {p.esMovil || p.compacta ? (
         <>
-          {p.esMovil ? <div className="ag-fila-menu">
-            <span>Ver</span>
-            <div className="ag-densidad">
-              {VISTAS.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  aria-pressed={p.vista === v.id}
-                  onClick={() => {
-                    p.onVista(v.id);
-                    cerrar();
-                  }}
-                >
-                  {v.texto}
-                </button>
-              ))}
-            </div>
-          </div> : null}
           {p.esMovil && p.vista === 'day' ? (
             <div className="ag-fila-menu">
               <span>Día en lista</span>
@@ -364,9 +357,13 @@ export function BarraAgenda(p: BarraAgendaProps) {
             <Trazo nombre="derecha" />
           </button>
         ) : null}
-        <span className="ag-ahora-barra" title="Hora actual">
-          {reloj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
-        </span>
+        {!p.esMovil ? (
+          <span className="ag-ahora-barra" title="Hora actual">
+            {reloj.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        ) : null}
+        {p.esMovil ? <VistasMovil vista={p.vista} onVista={p.onVista} /> : null}
+        {p.esMovil ? <div className="ag-barra-hueco" /> : null}
         <button type="button" className="ag-boton" onClick={p.onHoy} disabled={esHoy && p.vista === 'day'} title="Ir a hoy (T)">Hoy</button>
 
         {!p.esMovil ? (
@@ -390,7 +387,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
           <span className="ag-ausentes" title={p.ausentes.join(', ')}>{textoAusentes(p.ausentes)}</span>
         ) : null}
 
-        <div className="ag-barra-hueco" />
+        {!p.esMovil ? <div className="ag-barra-hueco" /> : null}
 
         {!p.esMovil ? p.onboarding : null}
 
