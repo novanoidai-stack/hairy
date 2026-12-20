@@ -17,6 +17,7 @@ import { reportarError } from '@/lib/reportarError';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { todasLasFilas } from '@/lib/datos/todasLasFilas';
 import { centimosATexto, contar, formatEUR } from '@/lib/dinero';
+import { aCents, lineaDesplazamiento } from '@/lib/agenda/dineroCita';
 import {
   aPendiente, clasificarPendientes, ESTADOS_COBRABLES, estaPorCobrar, SENAL_PAGADA,
   type CitaPendiente, type Concepto, type FilaCitaBD,
@@ -56,7 +57,7 @@ type CobroAbierto =
   | { tipo: 'walkin' }
   | { tipo: 'presupuesto'; presupuesto: Presupuesto };
 
-type Linea = { nombre: string; precio: string; cantidad: string; ref_id?: string };
+type Linea = { nombre: string; precio: string; cantidad: string; ref_id?: string; tipo?: 'servicio' | 'producto' | 'suplemento' };
 
 // La cita trae sus pagos para saber que parte del cobro es una senal de otro dia.
 const CAMPOS_DINERO = 'total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, citas!cobros_cita_id_fkey(pagos(tipo, importe_cents, estado))';
@@ -234,15 +235,32 @@ function CajaScreen() {
 
   // Los productos gastados en la cita entran como lineas del ticket para que se cobren con el servicio.
   const cobrarCitas = useCallback(async (lista: CitaPendiente[]) => {
-    const { data } = await supabase
-      .from('cita_productos').select('producto_id, nombre, precio_cents, cantidad')
-      .in('cita_id', lista.map((c) => c.id));
-    setLineasCita((data ?? []).map((r: { producto_id: string | null; nombre: string; precio_cents: number | null; cantidad: number | null }) => ({
-      nombre: r.nombre,
-      precio: centimosATexto(Number(r.precio_cents ?? 0)),
-      cantidad: String(r.cantidad ?? 1),
-      ref_id: r.producto_id ?? undefined,
-    })));
+    const ids = lista.map((c) => c.id);
+    let lineas: Linea[] = [];
+    try {
+      const [productos, aDomicilio] = await Promise.all([
+        supabase.from('cita_productos').select('producto_id, nombre, precio_cents, cantidad').in('cita_id', ids),
+        // Lo que cuesta ir a domicilio se cobra aparte del servicio, como linea propia del ticket.
+        supabase.from('citas').select('domicilio_tarifa').in('id', ids).eq('domicilio', true).not('domicilio_tarifa', 'is', null),
+      ]);
+      if (productos.error) throw productos.error;
+      if (aDomicilio.error) throw aDomicilio.error;
+      const desplazamientoCents = (aDomicilio.data ?? []).reduce((t: number, r: { domicilio_tarifa: number | string | null }) => t + aCents(r.domicilio_tarifa), 0);
+      lineas = [
+        ...(productos.data ?? []).map((r: { producto_id: string | null; nombre: string; precio_cents: number | null; cantidad: number | null }) => ({
+          nombre: r.nombre,
+          precio: centimosATexto(Number(r.precio_cents ?? 0)),
+          cantidad: String(r.cantidad ?? 1),
+          ref_id: r.producto_id ?? undefined,
+        })),
+        ...lineaDesplazamiento(desplazamientoCents),
+      ];
+    } catch (e) {
+      // Se puede cobrar igual, pero quien cobra tiene que saber que falta algo en el ticket.
+      reportarError(e, { origen: 'app', tipo: 'operativo' });
+      breve.mostrar('No se han podido traer los productos ni el desplazamiento de la cita: añádelos a mano.');
+    }
+    setLineasCita(lineas);
     setEleccion(null);
     setCobro({ tipo: 'citas', citas: lista });
   }, []);

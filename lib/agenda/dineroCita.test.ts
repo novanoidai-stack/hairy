@@ -4,6 +4,7 @@ import {
   citasACobrar,
   estadoSenal,
   fianzaRetenida,
+  lineaDesplazamiento,
   resumenCobro,
   senalPagadaCents,
   type CitaCobrable,
@@ -99,8 +100,26 @@ Deno.test('si no hay agenda cargada se cobra la que hay', () => {
 Deno.test('resumen de una cita con todo', () => {
   assertEquals(
     resumenCobro([{ servicioCents: 4500, extrasCents: 500, productosCents: 1000, senalCents: 1000 }]),
-    { pendienteCents: 3500, senalCents: 1000, extrasCents: 500, productosCents: 1000, totalCents: 5000, brutoCents: 6000 },
+    { pendienteCents: 3500, senalCents: 1000, extrasCents: 500, productosCents: 1000, desplazamientoCents: 0, totalCents: 5000, brutoCents: 6000 },
   );
+});
+
+Deno.test('el desplazamiento suma al total pero no al servicio que recibe el cobro', () => {
+  // Va como linea propia del ticket (lineaDesplazamiento): si entrara en pendienteCents se cobraria dos veces.
+  const r = resumenCobro([
+    { servicioCents: 3000, desplazamientoCents: 500, senalCents: 1000 },
+    { servicioCents: 2000 },
+  ]);
+  assertEquals(r.pendienteCents, 4000);
+  assertEquals(r.desplazamientoCents, 500);
+  assertEquals(r.totalCents, 4500);
+  assertEquals(r.brutoCents, 5500);
+});
+
+Deno.test('la linea del desplazamiento solo existe si se cobra algo', () => {
+  assertEquals(lineaDesplazamiento(0), []);
+  assertEquals(lineaDesplazamiento(-5), []);
+  assertEquals(lineaDesplazamiento(750), [{ nombre: 'Desplazamiento', precio: '7.5', cantidad: '1', tipo: 'servicio' }]);
 });
 
 Deno.test('una senal mayor que el servicio no deja negativo', () => {

@@ -11,6 +11,7 @@ import { reportarError } from '@/lib/reportarError';
 import { ZONAS_HORARIAS, cambiosDeZona } from '@/lib/ajustes/config';
 import { contrasteConBlanco } from '@/lib/ajustes/efectos';
 import { BloqueTipoNegocio } from '@/components/config/secciones/TipoNegocio.web';
+import { BloqueDomicilio } from '@/components/config/secciones/Domicilio.web';
 import { fijarMarca, marcaDesde } from '@/lib/negocio/marca';
 
 const COLORES = ['#D83A00', '#1D1D1F', '#0A7A5C', '#1F5FBF', '#7A3EB1', '#B3246B'];
@@ -169,6 +170,7 @@ export function SeccionDatos() {
       </div>
 
       <BloqueTipoNegocio />
+      <BloqueDomicilio />
 
       <Section title="Tu marca">
         <Ajuste id="logo">

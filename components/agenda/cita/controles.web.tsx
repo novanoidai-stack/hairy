@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { claseForma, etiquetaForma, partesAlergia } from '@/lib/agenda/presentacionCita';
 import type { FaseCita } from '@/lib/agenda/estadoCita';
+import { tarifaDe } from '@/lib/portal/domicilio';
 import './cita.css';
 
 const SVG = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -99,6 +100,28 @@ export function Interruptor({
       <input type="checkbox" checked={activo} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span className="ci-interruptor-pista" />
     </label>
+  );
+}
+
+// Euros con coma o con punto, sin perder lo que se esta escribiendo («7,» camino de «7,50»).
+export function CampoEuros({ valor, onCambio, etiqueta }: { valor: number; onCambio: (v: number) => void; etiqueta: string }) {
+  const comoTexto = (n: number) => (n ? String(n).replace('.', ',') : '');
+  const [texto, setTexto] = useState(() => comoTexto(valor));
+  // Si cambia desde fuera (al marcar domicilio llega la tarifa del salon), se ve; si es lo mismo, no se toca.
+  useEffect(() => { setTexto((t) => (tarifaDe(t) === valor ? t : comoTexto(valor))); }, [valor]);
+  return (
+    <input
+      className="ci-campo"
+      style={{ width: 84, textAlign: 'right' }}
+      inputMode="decimal"
+      value={texto}
+      placeholder="0"
+      aria-label={etiqueta}
+      onChange={(e) => {
+        setTexto(e.target.value);
+        onCambio(Math.min(1000, tarifaDe(e.target.value)));
+      }}
+    />
   );
 }
 

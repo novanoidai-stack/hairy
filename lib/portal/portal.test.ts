@@ -8,6 +8,7 @@ import { coloresDeAcento, contraste } from './acento.ts';
 import { contenidoIcs, enlaceGoogle, enlaceMapa } from './calendario.ts';
 import { clasificarErrorReserva } from './erroresReserva.ts';
 import { desenlaceReserva, estadoCita } from './desenlace.ts';
+import { codigoPostalValido, direccionValida, leerCodigosPostales, llegaA, normalizarCodigoPostal, tarifaDe } from './domicilio.ts';
 
 const hueco = (slot: string, prof = 'a', reposo = false): Hueco => ({
   profesional_id: prof, profesional_nombre: prof, slot, en_reposo: reposo, reposo_disponible_min: reposo ? 30 : null,
@@ -222,6 +223,45 @@ Deno.test('errores: cada mensaje del servidor tiene su salida', () => {
     ['Portal no disponible', 'cerrado'],
     ['El servicio de reserva online no esta disponible temporalmente para este salon.', 'cerrado'],
     ['duplicate key value violates unique constraint', 'generico'],
+    // A domicilio: los textos exactos de crear_cita_publica_domicilio y validar_reserva.
+    ['Ese codigo postal queda fuera de la zona a domicilio', 'zona'],
+    ['Falta la direccion de la cita a domicilio', 'direccion'],
+    ['Falta el codigo postal de la cita a domicilio', 'direccion'],
+    ['La direccion es demasiado larga', 'direccion'],
+    ['Este salon ya no reserva citas a domicilio por internet', 'sin_domicilio'],
+    ['Ese profesional no hace citas a domicilio', 'sin_domicilio'],
   ];
   for (const [mensaje, motivo] of casos) assertEquals(clasificarErrorReserva(mensaje), motivo, mensaje);
+});
+
+Deno.test('domicilio: los codigos postales se leen y comparan como el servidor', () => {
+  assertEquals(leerCodigosPostales('28001, 28002 ;28001\n sw1a 1aa'), ['28001', '28002', 'SW1A', '1AA']);
+  assertEquals(leerCodigosPostales('  '), []);
+  assertEquals(normalizarCodigoPostal(' 28 001 '), '28001');
+  assert(codigoPostalValido('28001'));
+  assert(!codigoPostalValido('28'));
+  assert(!codigoPostalValido('280 01!'));
+  // Lista vacia: el salon va a cualquier sitio.
+  assert(llegaA('99999', []));
+  assert(llegaA(' 28001', ['28001']));
+  assert(!llegaA('28003', ['28001', '28002']));
+});
+
+Deno.test('domicilio: direccion y tarifa', () => {
+  assert(direccionValida('Calle Mayor 1'));
+  assert(!direccionValida('   C/1 '));
+  assert(!direccionValida('x'.repeat(241)));
+  assertEquals(tarifaDe('5.00'), 5);
+  assertEquals(tarifaDe('7,5'), 7.5);
+  assertEquals(tarifaDe(null), 0);
+  assertEquals(tarifaDe(-3), 0);
+});
+
+Deno.test('los valores del salon para una cita a domicilio, como los lee el servidor', async () => {
+  const { defectosDomicilio } = await import('./domicilio.ts');
+  assertEquals(defectosDomicilio(null), { ida: 20, vuelta: 20, tarifa: 0 });
+  assertEquals(defectosDomicilio({ domicilioIdaMin: 0, domicilioVueltaMin: '35', domicilioTarifa: '7,5' }), { ida: 0, vuelta: 35, tarifa: 7.5 });
+  // Basura y extremos: lo de siempre o el tope, nunca un numero imposible.
+  assertEquals(defectosDomicilio({ domicilioIdaMin: -10, domicilioVueltaMin: 999, domicilioTarifa: 5000 }), { ida: 20, vuelta: 240, tarifa: 1000 });
+  assertEquals(defectosDomicilio({ domicilioIdaMin: 12.5, domicilioTarifa: 'gratis' }), { ida: 20, vuelta: 20, tarifa: 0 });
 });

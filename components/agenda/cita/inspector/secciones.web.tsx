@@ -44,7 +44,7 @@ import {
   type VisitaClienta,
 } from '@/lib/agenda/operacionesCita';
 import { FasesCitaPanel } from '../../FasesCitaPanel.web';
-import { Aviso, Boton, Fila, FilaBoton, Interruptor, Pasos, Seccion } from '../controles.web';
+import { Aviso, Boton, CampoEuros, Fila, FilaBoton, Interruptor, Pasos, Seccion } from '../controles.web';
 import type { CitaViva, PropsInspector } from './useCitaViva';
 import { voz } from '@/lib/negocio/voz';
 import { useModulo } from '@/lib/negocio/usePerfil';
@@ -55,6 +55,8 @@ export interface Domicilio {
   /** Minutos de trayecto de ida y de vuelta. Ocupan la agenda del profesional. */
   antes: number;
   despues: number;
+  /** Lo que se cobra por ir. Sale solo al cobrar. 0: nada. */
+  tarifa: number;
 }
 
 export interface Borrador {
@@ -66,9 +68,6 @@ export interface Borrador {
   formula: FormulaCita;
   domicilio: Domicilio;
 }
-
-/** Lo que se propone al marcar una cita a domicilio sin datos previos: mejor que 0, que no bloquearia nada. */
-export const TRAYECTO_POR_DEFECTO = 15;
 
 interface Comun {
   v: CitaViva;
@@ -317,17 +316,19 @@ export function SeccionDomicilio({ v, borrador, cambiar, editable }: Comun) {
   const marcar = async (activo: boolean) => {
     setMensaje('');
     if (!activo) {
-      poner({ activo: false, antes: 0, despues: 0 });
+      poner({ activo: false, antes: 0, despues: 0, tarifa: 0 });
       return;
     }
-    const base: Domicilio = { ...d, activo: true, antes: d.antes || TRAYECTO_POR_DEFECTO, despues: d.despues || TRAYECTO_POR_DEFECTO };
+    // Lo que el salon puso en Ajustes: su trayecto habitual y su tarifa.
+    const def = v.domicilioDefecto;
+    const base: Domicilio = { ...d, activo: true, antes: d.antes || def.ida, despues: d.despues || def.vuelta, tarifa: d.tarifa || def.tarifa };
     cambiar({ domicilio: base });
     if (d.direccion.trim() || !borrador.clienteId) return;
     setOcupado(true);
     try {
       const previo = await ultimoDomicilio(borrador.clienteId, v.cita.id);
       if (previo) {
-        cambiar({ domicilio: { activo: true, direccion: previo.direccion, antes: previo.antesMin || base.antes, despues: previo.despuesMin || base.despues } });
+        cambiar({ domicilio: { ...base, direccion: previo.direccion, antes: previo.antesMin || base.antes, despues: previo.despuesMin || base.despues } });
         setMensaje('Dirección y trayecto de su última cita a domicilio.');
       }
     } catch (e) {
@@ -366,6 +367,14 @@ export function SeccionDomicilio({ v, borrador, cambiar, editable }: Comun) {
             {editable ? (
               <Pasos valor={d.despues} texto={textoDuracion(d.despues)} onCambio={(despues) => poner({ despues })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de vuelta" />
             ) : textoDuracion(d.despues)}
+          </Fila>
+          <Fila etiqueta="Desplazamiento">
+            {editable ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <CampoEuros valor={d.tarifa} onCambio={(tarifa) => poner({ tarifa })} etiqueta="Precio del desplazamiento en euros" />
+                <span>€</span>
+              </span>
+            ) : d.tarifa ? fmtEuros(Math.round(d.tarifa * 100)) : 'Sin coste'}
           </Fila>
           <p className="ci-nota" style={{ marginTop: 8 }}>
             El trayecto también ocupa la agenda: a esas horas no se puede dar otra cita con este profesional, tampoco desde el portal.
@@ -806,6 +815,7 @@ export function SeccionPagos({ v, onRefrescar, onAnular }: Comun & { onAnular: (
           <>
             {resumen.extrasCents > 0 && <Fila etiqueta="Extras">{fmtEuros(resumen.extrasCents)}</Fila>}
             {resumen.productosCents > 0 && <Fila etiqueta="Productos">{fmtEuros(resumen.productosCents)}</Fila>}
+            {resumen.desplazamientoCents > 0 && <Fila etiqueta="Desplazamiento">{fmtEuros(resumen.desplazamientoCents)}</Fila>}
             {resumen.senalCents > 0 && <Fila etiqueta="Señal descontada">−{fmtEuros(resumen.senalCents)}</Fila>}
             <Fila etiqueta="Por cobrar">{fmtEuros(resumen.totalCents)}</Fila>
           </>

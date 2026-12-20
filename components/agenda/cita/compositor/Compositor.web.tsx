@@ -47,7 +47,9 @@ import {
 import { modoSolapamiento } from '@/lib/agenda/solapamiento';
 import { colocarJuntoAlHueco, type Punto } from '@/lib/agenda/presentacionCita';
 import { punteroReciente } from '@/lib/agenda/ultimoPuntero';
-import { cargarDia, type DiaProfesional } from '@/lib/agenda/operacionesCita';
+import { cargarDia, TRASLADO_MAX_MIN, ultimoDomicilio, type DiaProfesional } from '@/lib/agenda/operacionesCita';
+import { defectosDomicilio } from '@/lib/portal/domicilio';
+import { useModulo } from '@/lib/negocio/usePerfil';
 import {
   cargarDetalleClienta,
   cargarDuracionAprendida,
@@ -58,10 +60,11 @@ import {
   sugerirPorFoto,
   tienePruebaNegativa,
   type DetalleClienta,
+  type DomicilioNuevo,
 } from '@/lib/agenda/operacionesCompositor';
 import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { ReservaGrupoModal } from '../../modals/ReservaGrupoModal.web';
-import { altoBarra, ANCHO_INSPECTOR, Aviso, Boton, IconoCerrar, Interruptor, PanelLateral } from '../controles.web';
+import { altoBarra, ANCHO_INSPECTOR, Aviso, Boton, CampoEuros, IconoCerrar, Interruptor, PanelLateral, Pasos } from '../controles.web';
 import { CampoClienta, CampoServicio, type ServicioOfrecido } from './campos.web';
 import { FormBloqueo } from './FormBloqueo.web';
 import { voz } from '@/lib/negocio/voz';
@@ -96,6 +99,7 @@ export function Compositor(p: any) {
     prefillNotas,
     prefillWaitlistId,
     prefillReposoContext,
+    prefillDomicilio,
     negocioIdIni,
     userIdIni,
     clientesIni,
@@ -147,6 +151,14 @@ export function Compositor(p: any) {
   const [ajustes, setAjustes] = useState<any[]>([]);
   const [recursos, setRecursos] = useState<Recurso[]>([]);
   const [config, setConfig] = useState<Record<string, unknown> | null>(null);
+  // A domicilio. «Repetir» trae el de la cita de origen: es casi siempre la misma casa.
+  const [dom, setDom] = useState<DomicilioNuevo & { activo: boolean }>(() =>
+    prefillDomicilio
+      ? { activo: true, direccion: prefillDomicilio.direccion ?? '', antesMin: prefillDomicilio.antesMin ?? 0, despuesMin: prefillDomicilio.despuesMin ?? 0, tarifa: prefillDomicilio.tarifa ?? 0 }
+      : { activo: false, direccion: '', antesMin: 0, despuesMin: 0, tarifa: 0 },
+  );
+  const [buscandoDom, setBuscandoDom] = useState(false);
+  const conDomicilio = useModulo('domicilio');
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [puerta, setPuerta] = useState<{ rechazos: string[]; avisos: string[] } | null>(null);
@@ -162,6 +174,27 @@ export function Compositor(p: any) {
 
   const clienta = clientes.find((c) => c.id === clienteId) ?? null;
   const modo = modoSolapamiento(config);
+  const ponerDom = (cambio: Partial<DomicilioNuevo>) => setDom((d) => ({ ...d, ...cambio }));
+  // Al marcarla se propone lo del salon (Ajustes) y, si esa persona ya tuvo una cita a domicilio,
+  // su direccion y su trayecto.
+  const marcarDomicilio = async (activo: boolean) => {
+    if (!activo) {
+      setDom((d) => ({ ...d, activo: false }));
+      return;
+    }
+    const def = defectosDomicilio(config);
+    setDom((d) => ({ ...d, activo: true, antesMin: d.antesMin || def.ida, despuesMin: d.despuesMin || def.vuelta, tarifa: d.tarifa || def.tarifa }));
+    if (dom.direccion.trim() || !clienteId) return;
+    setBuscandoDom(true);
+    try {
+      const previo = await ultimoDomicilio(clienteId);
+      if (previo) setDom((d) => ({ ...d, direccion: d.direccion || previo.direccion, antesMin: previo.antesMin || d.antesMin, despuesMin: previo.despuesMin || d.despuesMin }));
+    } catch (e) {
+      reportarError(e, { origen: 'app', tipo: 'operativo' });
+    } finally {
+      setBuscandoDom(false);
+    }
+  };
   const claveFecha = claveDia(fecha);
   const servicioDe = useCallback((id: string) => servicios.find((s) => s.id === id), [servicios]);
 
@@ -322,7 +355,7 @@ export function Compositor(p: any) {
 
   const disponibles = useMemo(() => {
     if (!dia || !profPrimera) return null;
-    return horasDisponibles({
+    const r = horasDisponibles({
       dia: new Date(`${claveFecha}T12:00:00`),
       profesionalId: profPrimera,
       franjas,
@@ -333,7 +366,27 @@ export function Compositor(p: any) {
       intervaloMin: INTERVALO_MINUTOS,
       modo,
     });
-  }, [dia, profPrimera, franjas, tiemposPrimera, claveFecha, modo]);
+    // Los trayectos no los ve horasDisponibles: ni el de esta cita si va a domicilio ni el de otra
+    // que ya vaya. Se pasa cada hora por la misma regla que avisa al elegirla, para no ofrecer
+    // una hora que luego diga que no. A domicilio tampoco vale el reposo de otra cita: el
+    // profesional no esta en el salon.
+    const conTrayecto = dom.activo || dia.citas.some((c) => Number(c.traslado_antes_min) > 0 || Number(c.traslado_despues_min) > 0);
+    if (!conTrayecto) return r;
+    const traslado = dom.activo ? { antesMin: dom.antesMin, despuesMin: lineas.length <= 1 ? dom.despuesMin : 0 } : null;
+    const base = new Date(`${claveFecha}T12:00:00`);
+    const horas = r.horas.filter((h) => {
+      const o = chequearCandidata(marcasDesde(fechaConHora(base, h.hora), tiemposPrimera), {
+        nombreProf: '',
+        modo,
+        profesionalId: profPrimera,
+        bloqueos: dia.bloqueos,
+        citas: dia.citas,
+        traslado,
+      });
+      return o.ocupacion === 'libre' || (o.ocupacion === 'reposo' && !dom.activo);
+    });
+    return { ...r, horas };
+  }, [dia, profPrimera, franjas, tiemposPrimera, claveFecha, modo, dom.activo, dom.antesMin, dom.despuesMin, lineas.length]);
 
   // Para hoy no se sugiere lo que ya paso. A mano sigue pudiendo escribirse: a veces se
   // apunta despues una cita que ya se hizo.
@@ -360,9 +413,11 @@ export function Compositor(p: any) {
       profesionalId: profPrimera,
       bloqueos: dia.bloqueos,
       citas: dia.citas,
+      // La vuelta solo cuenta aqui si no hay mas servicios detras.
+      traslado: dom.activo ? { antesMin: dom.antesMin, despuesMin: lineas.length <= 1 ? dom.despuesMin : 0 } : null,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [marcasPrimera?.inicio.getTime(), marcasPrimera?.fin.getTime(), dia, profPrimera, modo]);
+  }, [marcasPrimera?.inicio.getTime(), marcasPrimera?.fin.getTime(), dia, profPrimera, modo, dom.activo, dom.antesMin, dom.despuesMin, lineas.length]);
   const alternativa = chequeo && chequeo.ocupacion === 'encima' && disponibles ? horaLibreMasCercana(disponibles.horas, hora) : null;
 
   const avisoRecurso = useMemo(() => {
@@ -445,7 +500,8 @@ export function Compositor(p: any) {
           ? 'Elige hora'
           : null;
   const totalCitas = repetir && lineas.length === 1 ? veces : lineas.length;
-  const totalPrecio = lineas.reduce((s, l) => {
+  const tarifaCents = dom.activo ? Math.round(dom.tarifa * 100) : 0;
+  const totalPrecio = tarifaCents + lineas.reduce((s, l) => {
     const ov = overrides.find((o) => o.professional_id === (l.profesionalId || profesionalId) && o.service_id === l.servicioId);
     return s + Math.round(precioEfectivo(servicioDe(l.servicioId), ov) * 100);
   }, 0) + lineas.reduce(
@@ -480,6 +536,9 @@ export function Compositor(p: any) {
         alergia48h: sinPrueba && pedirAlergia,
         listaEsperaId: prefillWaitlistId ?? null,
         forzar,
+        domicilio: dom.activo
+          ? { direccion: dom.direccion, antesMin: dom.antesMin, despuesMin: dom.despuesMin, tarifa: dom.tarifa }
+          : null,
       });
       if (!r.creadas) {
         setPuerta({ rechazos: r.rechazos, avisos: r.avisos });
@@ -754,6 +813,40 @@ export function Compositor(p: any) {
       {sinPrueba && (
         <Interruptor etiqueta="Sin prueba de alergia: agendarla 48 h antes" activo={pedirAlergia} onChange={setPedirAlergia} />
       )}
+      {conDomicilio || dom.activo ? (
+        <div data-zona="domicilio">
+          <Interruptor etiqueta="A domicilio" activo={dom.activo} disabled={buscandoDom} onChange={(v) => { void marcarDomicilio(v); }} />
+          {dom.activo && (
+            <>
+              <span className="ci-et">Dirección</span>
+              <textarea
+                className="ci-campo"
+                rows={2}
+                maxLength={300}
+                value={dom.direccion}
+                aria-label="Dirección de la cita a domicilio"
+                placeholder="Calle, número, piso y población"
+                onChange={(e) => ponerDom({ direccion: e.target.value })}
+              />
+              <div className="ci-rejilla-2" style={{ marginTop: 6 }}>
+                <label>
+                  <span className="ci-et">Ida</span>
+                  <Pasos valor={dom.antesMin} texto={textoDuracion(dom.antesMin)} onCambio={(antesMin) => ponerDom({ antesMin })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de ida" />
+                </label>
+                <label>
+                  <span className="ci-et">Vuelta</span>
+                  <Pasos valor={dom.despuesMin} texto={textoDuracion(dom.despuesMin)} onCambio={(despuesMin) => ponerDom({ despuesMin })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de vuelta" />
+                </label>
+              </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                <span className="ci-et" style={{ margin: 0 }}>Desplazamiento</span>
+                <CampoEuros valor={dom.tarifa} onCambio={(tarifa) => ponerDom({ tarifa })} etiqueta="Precio del desplazamiento en euros" />
+                <span>€</span>
+              </label>
+            </>
+          )}
+        </div>
+      ) : null}
       {avisoRecurso && <Aviso tono="aviso">{avisoRecurso.mensaje} Puedes seguir: es un aviso.</Aviso>}
       {chequeo && chequeo.rechazos.length > 0 && <Aviso tono="error">{chequeo.rechazos[0]}</Aviso>}
       {chequeo && chequeo.avisos.length > 0 && !puerta && <Aviso tono="aviso">{chequeo.avisos[0]}</Aviso>}

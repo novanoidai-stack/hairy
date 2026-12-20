@@ -1,8 +1,16 @@
 // Dias y horas con memoria corta. Todo lo que se pide al elegir un servicio se reaprovecha en los
 // pasos siguientes: al llegar a «¿Cuándo?» las horas ya estan aqui y no hay pantalla de espera.
 // La memoria dura poco porque la agenda cambia; quien manda al reservar es siempre el servidor.
+//
+// A domicilio son otras horas (el trayecto ocupa la agenda y solo cuenta quien va), asi que el
+// lugar va en la clave: una hora libre en el salon no dice nada de una a domicilio.
 
-import { getDiasDisponiblesCadena, getDisponibilidadCadena, type SlotDisponible } from '../reservaPublica';
+import {
+  getDiasDisponiblesCadena, getDiasDomicilio, getDisponibilidadCadena, getDisponibilidadDomicilio,
+  type SlotDisponible,
+} from '../reservaPublica';
+
+export type Lugar = 'salon' | 'domicilio';
 
 const VIDA_DIAS_MS = 60000;
 const VIDA_HORAS_MS = 30000;
@@ -18,12 +26,14 @@ function recordar<T>(clave: string, vida: number, pedir: () => Promise<T>): Prom
   return valor;
 }
 
-export function diasLibres(slug: string, ids: string[], prof: string | null): Promise<string[]> {
-  return recordar(`d|${ids}|${prof}`, VIDA_DIAS_MS, () => getDiasDisponiblesCadena(slug, ids, prof));
+export function diasLibres(slug: string, ids: string[], prof: string | null, lugar: Lugar = 'salon'): Promise<string[]> {
+  return recordar(`d|${lugar}|${ids}|${prof}`, VIDA_DIAS_MS, () =>
+    lugar === 'domicilio' ? getDiasDomicilio(slug, ids, prof) : getDiasDisponiblesCadena(slug, ids, prof));
 }
 
-export function horasLibres(slug: string, ids: string[], prof: string | null, dia: string): Promise<SlotDisponible[]> {
-  return recordar(`h|${ids}|${prof}|${dia}`, VIDA_HORAS_MS, () => getDisponibilidadCadena(slug, ids, dia, prof));
+export function horasLibres(slug: string, ids: string[], prof: string | null, dia: string, lugar: Lugar = 'salon'): Promise<SlotDisponible[]> {
+  return recordar(`h|${lugar}|${ids}|${prof}|${dia}`, VIDA_HORAS_MS, () =>
+    lugar === 'domicilio' ? getDisponibilidadDomicilio(slug, ids, dia, prof) : getDisponibilidadCadena(slug, ids, dia, prof));
 }
 
 // Tras un «hueco ocupado» lo guardado ya no es de fiar.

@@ -10,7 +10,9 @@ import {
   actualizarConsentimientoIa, cancelarCitaPublica, confirmarCitaOferta, getCitaPublica, getNegocioContacto,
   modificarCitaPublica, responderPropuestaCambio, type CitaPublica, type NegocioContacto,
 } from '@/lib/reservaPublica';
-import { diasLibres, horasLibres, olvidarDisponibilidad } from '@/lib/portal/disponibilidad';
+import { diasLibres, horasLibres, olvidarDisponibilidad, type Lugar } from '@/lib/portal/disponibilidad';
+import { tarifaDe } from '@/lib/portal/domicilio';
+import { fmtPrecio } from '@/lib/portal/cesta';
 import { fmtFechaLarga, fmtHora, mayusculaInicial } from '@/lib/portal/tiempo';
 import { estadoCita } from '@/lib/portal/desenlace';
 import { clasificarErrorReserva } from '@/lib/portal/erroresReserva';
@@ -30,6 +32,8 @@ function DatosCita({ cita, inicio }: { cita: CitaPublica; inicio?: string }) {
       <div className="cita-datos">
         <Dato etiqueta={tramos.length > 1 ? t('c_servicios') : t('c_servicio')}>{tramos.length > 1 ? tramos.map((x) => x.servicio).join(' + ') : cita.servicio}</Dato>
         {cita.profesional ? <Dato etiqueta={t('c_profesional')}>{cita.profesional}</Dato> : null}
+        {cita.domicilio ? <Dato etiqueta={t('c_donde')}>{cita.domicilio_direccion || t('a_domicilio')}</Dato> : null}
+        {cita.domicilio && tarifaDe(cita.domicilio_tarifa) > 0 ? <Dato etiqueta={t('desplazamiento')}>{fmtPrecio(tarifaDe(cita.domicilio_tarifa), loc)}</Dato> : null}
       </div>
     </div>
   );
@@ -95,12 +99,14 @@ function Cita() {
   }, []);
 
   const ids = useMemo(() => (cita?.servicio_id ? [cita.servicio_id] : []), [cita]);
+  // Una cita a domicilio se cambia a otra hora a domicilio: con su trayecto y con quien va.
+  const lugar: Lugar = cita?.domicilio ? 'domicilio' : 'salon';
 
   useEffect(() => {
     if (vista !== 'cambiar' || ids.length === 0) return;
     let vivo = true;
     setDias(null);
-    diasLibres(slug, ids, null).then(
+    diasLibres(slug, ids, null, lugar).then(
       (d) => {
         if (vivo) setDias(d);
       },
@@ -111,9 +117,9 @@ function Cita() {
     return () => {
       vivo = false;
     };
-  }, [vista, ids, slug]);
+  }, [vista, ids, slug, lugar]);
 
-  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, null, dia), [slug, ids]);
+  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, null, dia, lugar), [slug, ids, lugar]);
 
   async function enviarTelefono(e: { preventDefault(): void }) {
     e.preventDefault();

@@ -29,7 +29,7 @@ import { aplicarOrden } from '@/lib/agenda/columnas';
 // created_at: la cola del dia enseña desde cuando espera una reserva.
 // domicilio/traslado_*: el trayecto de una cita a domicilio ocupa al profesional y se pinta.
 const COLUMNAS_CITA =
-  'id, inicio, fin, fin_activa, fin_espera, estado, profesional_id, servicio_id, cliente_id, notas, confirmada_cliente, confirmada_at, formula_producto, formula_tono, formula_tiempo_min, formula_resultado, formula_notas, oculta_en_calendario, grupo_id, orden_en_grupo, serie_id, cobrada, cobro_id, solape_forzado, deposito_requerido, deposito_pagado, created_at, domicilio, domicilio_direccion, traslado_antes_min, traslado_despues_min, cita_fases(id, orden, tipo, inicio, fin, profesional_id, recurso_tipo, etiqueta, iniciada_at, cerrada_at)';
+  'id, inicio, fin, fin_activa, fin_espera, estado, profesional_id, servicio_id, cliente_id, notas, confirmada_cliente, confirmada_at, formula_producto, formula_tono, formula_tiempo_min, formula_resultado, formula_notas, oculta_en_calendario, grupo_id, orden_en_grupo, serie_id, cobrada, cobro_id, solape_forzado, deposito_requerido, deposito_pagado, created_at, domicilio, domicilio_direccion, domicilio_tarifa, traslado_antes_min, traslado_despues_min, cita_fases(id, orden, tipo, inicio, fin, profesional_id, recurso_tipo, etiqueta, iniciada_at, cerrada_at)';
 
 const claveOrden = (negocioId: string) => `agenda:ordenProf:${negocioId}`;
 

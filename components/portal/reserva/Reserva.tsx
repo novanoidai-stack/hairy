@@ -14,11 +14,12 @@ import { Grupo } from './Grupo';
 import { AvisoCookies } from './AvisoCookies';
 import { PasoListo } from './PasoListo';
 import {
-  crearCitaPublica, crearCitaPublicaCadena, getSugerenciasPortal,
+  crearCitaPublica, crearCitaPublicaCadena, crearCitaPublicaDomicilio, getSugerenciasPortal,
   type CrearCitaResult, type PortalInfo, type PortalServicio, type ResenaResumen, type ServicioSugerido,
 } from '@/lib/reservaPublica';
 import { alternar, cabeOtro, duracionTotal, fmtPrecio, nombreVisita, pideSenal, precioTotal, type ServicioCesta } from '@/lib/portal/cesta';
-import { diasLibres, horasLibres, olvidarDisponibilidad } from '@/lib/portal/disponibilidad';
+import { diasLibres, horasLibres, olvidarDisponibilidad, type Lugar } from '@/lib/portal/disponibilidad';
+import { codigoPostalValido, direccionValida, llegaA, normalizarCodigoPostal, tarifaDe } from '@/lib/portal/domicilio';
 import { claveDia, diferenciaDias, fmtDiaClave, fmtDuracion, fmtFechaLarga, fmtHora, hoyEnSalon, mayusculaInicial } from '@/lib/portal/tiempo';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
@@ -29,9 +30,11 @@ import { ErrorPortal } from '@/lib/portal/red';
 import type { Hueco } from '@/lib/portal/huecos';
 import type { ClaveTexto } from '@/lib/portalI18n';
 
-export type Paso = 'servicios' | 'extras' | 'profesional' | 'cuando' | 'datos' | 'listo' | 'espera' | 'grupo';
+export type Paso = 'servicios' | 'extras' | 'donde' | 'profesional' | 'cuando' | 'datos' | 'listo' | 'espera' | 'grupo';
 
 const PASOS_PRINCIPALES: Paso[] = ['servicios', 'extras', 'profesional', 'cuando', 'datos'];
+// Con domicilio hay una pregunta mas, y solo entonces: un salon que no va a casa no la ve.
+const PASOS_CON_DONDE: Paso[] = ['servicios', 'extras', 'donde', 'profesional', 'cuando', 'datos'];
 const MAX_PROS_CON_PRIMER_HUECO = 8;
 const ESPERA_SUGERENCIAS_MS = 700;
 
@@ -43,6 +46,9 @@ interface Flujo {
   dia: string | null;
   hueco: Hueco | null;
   perdido: Hueco | null;
+  lugar: Lugar;
+  direccion: string;
+  cp: string;
   nombre: string;
   telefono: string;
   email: string;
@@ -55,13 +61,18 @@ interface Flujo {
 
 const VACIO: Flujo = {
   paso: 'servicios', cesta: [], anadiendo: false, prof: null, dia: null, hueco: null, perdido: null,
+  lugar: 'salon', direccion: '', cp: '',
   nombre: '', telefono: '', email: '', notas: '', consiente: false, consienteSalud: false, consienteIa: false, resultado: null,
 };
 
 // Lo guardado solo vale si el salon sigue ofreciendo lo que habia en la cesta.
 function restaurar(slug: string, info: PortalInfo): Flujo {
-  const f = leerSesion<Flujo>(`flujo:${slug}`);
-  if (!f) return VACIO;
+  const guardado = leerSesion<Partial<Flujo>>(`flujo:${slug}`);
+  if (!guardado) return VACIO;
+  // Lo guardado por una version anterior no trae el lugar: se completa con lo de siempre.
+  const f: Flujo = { ...VACIO, ...guardado };
+  // Si el salon ha dejado de ir a domicilio mientras tanto, se vuelve a preguntar desde el principio.
+  if (f.lugar === 'domicilio' && !info.negocio.domicilio?.activo) return VACIO;
   const ids = new Set(info.servicios.map((s) => s.id));
   if (f.cesta.some((s) => !ids.has(s.id))) return VACIO;
   if (f.resultado) return { ...f, paso: 'listo' };
@@ -89,8 +100,15 @@ function iniciales(nombre: string): string {
 export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: ResenaResumen | null; slug: string }) {
   const { t, loc, zona } = useAjustes();
   const n = info.negocio;
-  const pros = info.profesionales;
+  const dom = n.domicilio?.activo ? n.domicilio : null;
+  const tarifa = tarifaDe(dom?.tarifa);
   const [f, setF] = useState<Flujo>(() => restaurar(slug, info));
+  // A domicilio solo cuenta quien va. Lista vacia: todo el equipo.
+  const pros = useMemo(() => {
+    const quien = dom?.profesionales ?? [];
+    return f.lugar === 'domicilio' && quien.length > 0 ? info.profesionales.filter((p) => quien.includes(p.id)) : info.profesionales;
+  }, [dom, f.lugar, info.profesionales]);
+  const extraLugar = f.lugar === 'domicilio' ? tarifa : 0;
   const poner = useCallback((c: Partial<Flujo>) => setF((p) => ({ ...p, ...c })), []);
   const [sugerencias, setSugerencias] = useState<ServicioSugerido[]>([]);
   const [pensando, setPensando] = useState<string | null>(null);
@@ -111,7 +129,8 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const modoPrecio = n.mostrar_precios as string;
   const precioEnLista = modoPrecio === 'catalogo' || modoPrecio === 'siempre';
   const precioEnResumen = modoPrecio !== 'nunca';
-  const conEspera = n.funciones?.lista_espera !== false;
+  // La lista de espera ofrece huecos del salon: a domicilio no se ofrece.
+  const conEspera = n.funciones?.lista_espera !== false && f.lugar !== 'domicilio';
   const conResenas = n.funciones?.resenas !== false;
   const telefonoSalon = n.telefono ? `tel:${n.telefono.replace(/[^\d+]/g, '')}` : null;
 
@@ -151,10 +170,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     if (ids.length === 0) return;
     let vivo = true;
     // Refrescar al volver a la pestaña no debe hacer parpadear la pantalla: solo se vacia si cambia lo pedido.
-    const pedido = `${claveIds}|${f.prof}`;
+    const pedido = `${claveIds}|${f.prof}|${f.lugar}`;
     if (ultimoPedido.current !== pedido) setDias(null);
     ultimoPedido.current = pedido;
-    diasLibres(slug, ids, f.prof).then(
+    diasLibres(slug, ids, f.prof, f.lugar).then(
       (d) => {
         if (vivo) setDias(d);
       },
@@ -165,7 +184,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     return () => {
       vivo = false;
     };
-  }, [claveIds, f.prof, slug, recarga]);
+  }, [claveIds, f.prof, f.lugar, slug, recarga]);
 
   // Primer hueco de cada profesional. Quien no tiene ninguno para esto no se ofrece: o no hace el
   // servicio, o esta fuera. Es lo que distingue elegir a alguien de dar con una pantalla vacia.
@@ -177,14 +196,14 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     let vivo = true;
     setPrimeros(null);
     Promise.all(
-      pros.map((p) => diasLibres(slug, ids, p.id).then((d) => [p.id, d[0] ?? null] as const, () => [p.id, undefined] as const)),
+      pros.map((p) => diasLibres(slug, ids, p.id, f.lugar).then((d) => [p.id, d[0] ?? null] as const, () => [p.id, undefined] as const)),
     ).then((pares) => {
       if (vivo) setPrimeros(Object.fromEntries(pares));
     });
     return () => {
       vivo = false;
     };
-  }, [claveIds, slug]);
+  }, [claveIds, slug, f.lugar, pros]);
 
   // Volver a la pestaña tras mirar el calendario: lo que habia puede haber cambiado.
   useEffect(() => {
@@ -201,9 +220,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     if (f.paso === 'cuando') precargarCaptcha();
   }, [f.paso]);
 
-  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, f.prof, dia), [slug, claveIds, f.prof]);
+  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, f.prof, dia, f.lugar), [slug, claveIds, f.prof, f.lugar]);
 
-  const trasExtras = useCallback((): Paso => (pros.length > 1 ? 'profesional' : 'cuando'), [pros.length]);
+  const trasDonde = useCallback((): Paso => (pros.length > 1 ? 'profesional' : 'cuando'), [pros.length]);
+  const trasExtras = useCallback((): Paso => (dom ? 'donde' : trasDonde()), [dom, trasDonde]);
 
   async function elegirServicio(s: PortalServicio) {
     const cesta = f.anadiendo ? alternar(f.cesta, aCesta(s)) : [aCesta(s)];
@@ -232,6 +252,22 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
         return [...puestas, ...sug.filter((x) => !puestas.some((p) => p.id === x.id))];
       });
     });
+  }
+
+  // En el salon pasa directo; a domicilio, antes hay que saber a donde (lo valida PasoDonde).
+  function elegirLugar(lugar: Lugar) {
+    setFallo(null);
+    const quien = dom?.profesionales ?? [];
+    // Quien no va a domicilio deja de valer al cambiar de lugar; la hora elegida tambien.
+    const prof = lugar === 'domicilio' && quien.length > 0 && f.prof && !quien.includes(f.prof) ? null : f.prof;
+    poner({ lugar, prof, hueco: lugar === f.lugar ? f.hueco : null, perdido: null });
+    if (lugar === 'salon') ir(info.profesionales.length > 1 ? 'profesional' : 'cuando');
+  }
+
+  function confirmarDireccion() {
+    const quien = dom?.profesionales ?? [];
+    const cuantos = quien.length > 0 ? info.profesionales.filter((p) => quien.includes(p.id)).length : info.profesionales.length;
+    ir(cuantos > 1 ? 'profesional' : 'cuando');
   }
 
   function elegirProfesional(id: string | null) {
@@ -267,14 +303,18 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
       };
       // Con un solo servicio se usa la RPC de siempre: no tiene sentido marcar como encadenada
       // (grupo_id) una cita que no lo es.
-      const r = f.cesta.length > 1
-        ? await crearCitaPublicaCadena({ ...comun, servicioIds: ids })
-        : await crearCitaPublica({ ...comun, servicioId: ids[0] });
+      const r = f.lugar === 'domicilio'
+        ? await crearCitaPublicaDomicilio({
+          ...comun, servicioIds: ids, direccion: f.direccion.trim(), codigoPostal: normalizarCodigoPostal(f.cp),
+        })
+        : f.cesta.length > 1
+          ? await crearCitaPublicaCadena({ ...comun, servicioIds: ids })
+          : await crearCitaPublica({ ...comun, servicioId: ids[0] });
       guardarSesion(`cita:${r.cita_id}`, tel.e164);
       quizaGuardada.current = false;
       history.replaceState({ paso: 'listo' }, '');
       poner({ resultado: r, paso: 'listo' });
-      void medirReserva(r.cita_id, nombreVisita(f.cesta), f.hueco.profesional_nombre, precioTotal(f.cesta), slug);
+      void medirReserva(r.cita_id, nombreVisita(f.cesta), f.hueco.profesional_nombre, precioTotal(f.cesta) + extraLugar, slug);
     } catch (e) {
       alFallar(e);
     } finally {
@@ -303,6 +343,12 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
       ir('cuando');
       return;
     }
+    if (motivo === 'direccion' || motivo === 'zona') {
+      // Lo escrito se queda: solo hay que corregir donde.
+      setFallo(motivo);
+      ir('donde');
+      return;
+    }
     if (motivo === 'catalogo') {
       olvidarDisponibilidad();
       setFallo('catalogo');
@@ -329,6 +375,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
       captcha: 'e_captcha', limite: 'e_limite', max_citas: 'e_max_citas', saturado: 'e_saturado', bloqueado: 'e_bloqueado',
       catalogo: 'e_catalogo', cerrado: 'e_cerrado', red: 'e_red', generico: 'e_generico', telefono: 'err_tel', nombre: 'err_nombre',
       quiza_guardada: 'e_quiza_guardada', hueco: 'e_generico',
+      direccion: 'e_direccion', zona: 'e_zona', sin_domicilio: 'e_sin_domicilio',
     };
     return t(claves[m]);
   };
@@ -342,9 +389,15 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   };
 
   const nombreSalon = n.nombre || t('salon_generico');
-  const indice = PASOS_PRINCIPALES.indexOf(f.paso);
+  const pasos = dom ? PASOS_CON_DONDE : PASOS_PRINCIPALES;
+  const indice = pasos.indexOf(f.paso);
   const profNombre = f.prof ? pros.find((p) => p.id === f.prof)?.nombre ?? null : null;
-  const lineaResumen = [nombreVisita(f.cesta), f.cesta.length ? fmtDuracion(duracionTotal(f.cesta)) : '', precioEnResumen && f.cesta.length ? fmtPrecio(precioTotal(f.cesta), loc) : ''].filter(Boolean).join(' · ');
+  const total = precioTotal(f.cesta) + extraLugar;
+  const lineaResumen = [
+    nombreVisita(f.cesta), f.cesta.length ? fmtDuracion(duracionTotal(f.cesta)) : '',
+    f.lugar === 'domicilio' ? t('a_domicilio') : '',
+    precioEnResumen && f.cesta.length ? fmtPrecio(total, loc) : '',
+  ].filter(Boolean).join(' · ');
 
   // Al añadir otro servicio se vuelve a la lista: tambien ahi hay que poder volver.
   const conVuelta = f.paso !== 'servicios' || f.anadiendo;
@@ -377,7 +430,9 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
             {f.hueco || profNombre ? <Dato etiqueta={t('c_profesional')}>{profNombre ?? f.hueco?.profesional_nombre}</Dato> : null}
             {f.hueco ? <Dato etiqueta={t('pg_cuando')}>{mayusculaInicial(fmtFechaLarga(f.hueco.slot, loc, zona))}, {fmtHora(f.hueco.slot, loc, zona)}</Dato> : null}
             <Dato etiqueta={t('duracion')}>{fmtDuracion(duracionTotal(f.cesta))}</Dato>
-            {precioEnResumen ? <Dato etiqueta={t('total')} fuerte>{fmtPrecio(precioTotal(f.cesta), loc)}</Dato> : null}
+            {f.lugar === 'domicilio' ? <Dato etiqueta={t('c_donde')}>{f.direccion.trim() || t('a_domicilio')}</Dato> : null}
+            {precioEnResumen && extraLugar > 0 ? <Dato etiqueta={t('desplazamiento')}>{fmtPrecio(extraLugar, loc)}</Dato> : null}
+            {precioEnResumen ? <Dato etiqueta={t('total')} fuerte>{fmtPrecio(total, loc)}</Dato> : null}
           </div>
         ) : null}
       </aside>
@@ -388,7 +443,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
             {f.paso !== 'listo' ? <button type="button" className="boton-icono" aria-label={t('atras')} onClick={() => history.back()}><Icono nombre="izquierda" /></button> : null}
             <Logo src={n.logo_url} />
             <span className="barra-nombre">{nombreSalon}</span>
-            {indice > 0 ? <i className="progreso" style={{ width: `${((indice + 1) / PASOS_PRINCIPALES.length) * 100}%` }} /> : null}
+            {indice > 0 ? <i className="progreso" style={{ width: `${((indice + 1) / pasos.length) * 100}%` }} /> : null}
           </header>
         ) : null}
         {f.cesta.length > 0 && !['servicios', 'listo', 'datos', 'grupo'].includes(f.paso) ? <p className="resumen-linea">{lineaResumen}</p> : null}
@@ -430,6 +485,14 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
               {cabeOtro(f.cesta) ? <button type="button" className="enlace-espera" onClick={() => { poner({ anadiendo: true }); ir('servicios'); }}>{t('anadir_otro')}</button> : <p className="nota">{t('extras_tope')}</p>}
               <div className="acciones"><Boton onClick={() => ir(trasExtras())}>{f.cesta.length > 1 ? t('continuar') : t('extras_sin_nada')}</Boton></div>
             </>
+          ) : null}
+
+          {f.paso === 'donde' && dom ? (
+            <PasoDonde
+              f={f} poner={poner} refTitulo={titulo} tarifa={tarifa} codigos={dom.codigos_postales ?? []} salonDireccion={n.direccion}
+              precioEnLista={precioEnResumen} textoFallo={fallo === 'direccion' || fallo === 'zona' ? textoFallo(fallo) : null}
+              alElegir={elegirLugar} alConfirmar={confirmarDireccion}
+            />
           ) : null}
 
           {f.paso === 'profesional' ? (
@@ -490,14 +553,18 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
             <PasoDatos
               f={f} poner={poner} refTitulo={titulo} enviando={enviando} pideCasilla={pideCasilla} precioEnResumen={precioEnResumen}
               textoFallo={textoFallo(fallo)} quizaGuardada={fallo === 'quiza_guardada'}
-              telefonoSalon={fallo && ['limite', 'max_citas', 'saturado', 'bloqueado', 'cerrado', 'quiza_guardada'].includes(fallo) ? telefonoSalon : null}
+              telefonoSalon={fallo && ['limite', 'max_citas', 'saturado', 'bloqueado', 'cerrado', 'quiza_guardada', 'sin_domicilio'].includes(fallo) ? telefonoSalon : null}
+              extraLugar={extraLugar}
               profElegida={!!f.prof}
               alCambiar={() => ir('cuando')} alEnviar={reservar}
             />
           ) : null}
 
           {f.paso === 'listo' && f.resultado && f.hueco ? (
-            <PasoListo info={info} slug={slug} cesta={f.cesta} hueco={f.hueco} resultado={f.resultado} refTitulo={titulo} alOtra={reiniciar} conResenas={conResenas} />
+            <PasoListo
+              info={info} slug={slug} cesta={f.cesta} hueco={f.hueco} resultado={f.resultado} refTitulo={titulo} alOtra={reiniciar} conResenas={conResenas}
+              domicilio={f.lugar === 'domicilio' ? { direccion: f.direccion.trim(), tarifa: extraLugar } : null}
+            />
           ) : null}
 
           {f.paso === 'espera' ? (
@@ -610,8 +677,9 @@ function fmtDuracionServicio(min: number): string {
   return fmtDuracion(min);
 }
 
-function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen, textoFallo, quizaGuardada, telefonoSalon, profElegida, alCambiar, alEnviar }: {
+function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen, textoFallo, quizaGuardada, telefonoSalon, profElegida, extraLugar, alCambiar, alEnviar }: {
   f: Flujo;
+  extraLugar: number;
   poner: (c: Partial<Flujo>) => void;
   refTitulo: { current: HTMLHeadingElement | null };
   enviando: boolean;
@@ -659,8 +727,13 @@ function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen
       <div className="cita">
         <p className="cita-cuando">{mayusculaInicial(fmtFechaLarga(hueco.slot, loc, zona))}, {fmtHora(hueco.slot, loc, zona)}</p>
         <p className="cita-que">
-          {nombreVisita(f.cesta)} · {fmtDuracion(duracionTotal(f.cesta))}{precioEnResumen ? ` · ${fmtPrecio(precioTotal(f.cesta), loc)}` : ''}
+          {nombreVisita(f.cesta)} · {fmtDuracion(duracionTotal(f.cesta))}{precioEnResumen ? ` · ${fmtPrecio(precioTotal(f.cesta) + extraLugar, loc)}` : ''}
         </p>
+        {f.lugar === 'domicilio' ? (
+          <p className="cita-que">
+            {t('a_domicilio')}: {f.direccion.trim()}{precioEnResumen && extraLugar > 0 ? ` · ${t('desplazamiento').toLowerCase()} ${fmtPrecio(extraLugar, loc)}` : ''}
+          </p>
+        ) : null}
         <p className="cita-que">{profElegida ? t('con_pro', { pro: hueco.profesional_nombre }) : t('con_pro', { pro: hueco.profesional_nombre.split(' ')[0] })}</p>
         {hueco.en_reposo ? <p className="cita-que">{t('express_recap')}</p> : null}
         <Boton variante="enlace" onClick={alCambiar}>{t('cambiar')}</Boton>
@@ -701,6 +774,78 @@ function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen
         {telefonoSalon ? <BotonEnlace href={telefonoSalon}>{t('llamar_salon')}</BotonEnlace> : null}
         <p className="nota-final">{pideSenal(f.cesta) ? t('pago_senal') : t('pago_salon')}</p>
       </form>
+    </>
+  );
+}
+
+// «¿Dónde?»: solo se pregunta si el salon va a domicilio. En el salon pasa directo; a domicilio pide la
+// direccion y el codigo postal, y dice antes de seguir si el salon llega ahi.
+function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, precioEnLista, textoFallo, alElegir, alConfirmar }: {
+  f: Flujo;
+  poner: (c: Partial<Flujo>) => void;
+  refTitulo: { current: HTMLHeadingElement | null };
+  tarifa: number;
+  codigos: string[];
+  salonDireccion: string | null;
+  precioEnLista: boolean;
+  textoFallo: string | null;
+  alElegir: (lugar: Lugar) => void;
+  alConfirmar: () => void;
+}) {
+  const { t, loc } = useAjustes();
+  const [errores, setErrores] = useState<{ direccion?: string; cp?: string }>({});
+  const domicilio = f.lugar === 'domicilio';
+
+  function comprobar(e: { preventDefault(): void }) {
+    e.preventDefault();
+    const nuevos: typeof errores = {};
+    if (!direccionValida(f.direccion)) nuevos.direccion = t('err_direccion');
+    if (!codigoPostalValido(f.cp)) nuevos.cp = t('err_cp');
+    else if (!llegaA(f.cp, codigos)) nuevos.cp = t('err_cp_fuera');
+    setErrores(nuevos);
+    if (Object.keys(nuevos).length === 0) alConfirmar();
+  }
+
+  const sub = [
+    tarifa > 0 && precioEnLista ? t('donde_tarifa', { imp: fmtPrecio(tarifa, loc) }) : t('donde_sin_tarifa'),
+    codigos.length > 0 ? t('donde_zona') : '',
+  ].filter(Boolean).join(' · ');
+
+  return (
+    <>
+      <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_donde')}</h2>
+      <div className="grupo-filas">
+        <button type="button" className="fila" onClick={() => alElegir('salon')}>
+          <span className="fila-texto">
+            <span className="fila-titulo">{t('donde_salon')}</span>
+            {salonDireccion ? <span className="fila-sub">{salonDireccion}</span> : null}
+          </span>
+          <span className="fila-flecha"><Icono nombre="derecha" /></span>
+        </button>
+        <button type="button" className="fila" aria-pressed={domicilio} onClick={() => alElegir('domicilio')}>
+          <span className="fila-texto">
+            <span className="fila-titulo">{t('donde_domicilio')}</span>
+            <span className="fila-sub">{sub}</span>
+          </span>
+          <span className="conmutador"><Icono nombre={domicilio ? 'check' : 'mas'} tam={18} /></span>
+        </button>
+      </div>
+      {domicilio ? (
+        <form className="formulario" onSubmit={comprobar} noValidate>
+          <p className="entradilla">{t('donde_nota')}</p>
+          <Campo
+            etiqueta={t('f_direccion')} value={f.direccion} placeholder={t('f_direccion_ph')} autoComplete="street-address"
+            maxLength={240} enterKeyHint="next" error={errores.direccion}
+            onInput={(e) => poner({ direccion: e.currentTarget.value })}
+          />
+          <Campo
+            etiqueta={t('f_cp')} value={f.cp} autoComplete="postal-code" maxLength={10} enterKeyHint="done" error={errores.cp}
+            onInput={(e) => poner({ cp: e.currentTarget.value })}
+          />
+          {textoFallo ? <MensajeError>{textoFallo}</MensajeError> : null}
+          <Boton type="submit">{t('continuar')}</Boton>
+        </form>
+      ) : null}
     </>
   );
 }

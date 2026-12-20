@@ -1333,6 +1333,7 @@ export default function AgendaCalendar() {
           prefillNotas={newCitaPrefill?.notas}
           prefillWaitlistId={newCitaPrefill?.waitlistId}
           prefillReposoContext={newCitaPrefill?.reposoContext}
+          prefillDomicilio={newCitaPrefill?.domicilio ?? null}
         />
       ) : null}
 
@@ -1361,6 +1362,15 @@ export default function AgendaCalendar() {
               servicioId: selectedCitaEdit.servicio_id,
               profId: selectedCitaEdit.profesional_id,
               notas: selectedCitaEdit.notas || '',
+              // Repetir una cita a domicilio es volver a la misma casa: direccion, trayecto y tarifa.
+              domicilio: selectedCitaEdit.domicilio
+                ? {
+                    direccion: selectedCitaEdit.domicilio_direccion ?? '',
+                    antesMin: Number(selectedCitaEdit.traslado_antes_min) || 0,
+                    despuesMin: Number(selectedCitaEdit.traslado_despues_min) || 0,
+                    tarifa: Number(selectedCitaEdit.domicilio_tarifa) || 0,
+                  }
+                : null,
             });
             setShowNewCita(true);
           }}

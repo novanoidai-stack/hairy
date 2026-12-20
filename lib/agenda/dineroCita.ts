@@ -91,6 +91,8 @@ export interface LineaResumen {
   servicioCents: number;
   extrasCents?: number;
   productosCents?: number;
+  /** Lo que se cobra por ir a domicilio. Va como linea propia del ticket, no dentro del servicio. */
+  desplazamientoCents?: number;
   senalCents?: number;
 }
 
@@ -100,6 +102,7 @@ export interface ResumenCobro {
   senalCents: number;
   extrasCents: number;
   productosCents: number;
+  desplazamientoCents: number;
   /** Lo que queda por pagar. */
   totalCents: number;
   /** Lo que vale todo, sin descontar la señal. */
@@ -115,21 +118,32 @@ export function resumenCobro(lineas: LineaResumen[]): ResumenCobro {
   let senalCents = 0;
   let extrasCents = 0;
   let productosCents = 0;
+  let desplazamientoCents = 0;
   let totalCents = 0;
   let brutoCents = 0;
   for (const l of lineas) {
     const extras = l.extrasCents ?? 0;
-    const productos = l.productosCents ?? 0;
+    const productos = (l.productosCents ?? 0) + (l.desplazamientoCents ?? 0);
     const senal = l.senalCents ?? 0;
     pendienteCents += Math.max(0, l.servicioCents - senal);
     senalCents += senal;
     extrasCents += extras;
-    productosCents += productos;
+    productosCents += l.productosCents ?? 0;
+    desplazamientoCents += l.desplazamientoCents ?? 0;
     totalCents += Math.max(0, l.servicioCents + extras + productos - senal);
     brutoCents += l.servicioCents + extras + productos;
   }
-  return { pendienteCents, senalCents, extrasCents, productosCents, totalCents, brutoCents };
+  return { pendienteCents, senalCents, extrasCents, productosCents, desplazamientoCents, totalCents, brutoCents };
 }
 
 export const aCents = (euros: number | string | null | undefined): number =>
   Math.round(Number(euros ?? 0) * 100) || 0;
+
+/**
+ * La linea del ticket que cobra el desplazamiento de una cita a domicilio. Sin catalogo detras
+ * (no hay ref_id) y como servicio: es trabajo, no un producto, y asi lo cuenta Informes.
+ */
+export function lineaDesplazamiento(cents: number): Array<{ nombre: string; precio: string; cantidad: string; tipo: 'servicio' }> {
+  if (!(cents > 0)) return [];
+  return [{ nombre: 'Desplazamiento', precio: String(cents / 100), cantidad: '1', tipo: 'servicio' }];
+}

@@ -52,6 +52,17 @@ export interface PortalNegocio {
   zona?: string | null;
   funciones?: { lista_espera?: boolean; resenas?: boolean; senales?: boolean } | null;
   link_resena_google?: string | null;
+  // Reservar a domicilio desde el portal (migracion domicilio_en_el_portal). Sin ella no llega y el
+  // portal solo reserva en el salon. El trayecto no viene: lo pone el servidor.
+  domicilio?: PortalDomicilio | null;
+}
+
+export interface PortalDomicilio {
+  activo: boolean;
+  tarifa?: number | string | null;
+  codigos_postales?: string[] | null;
+  // Quien va. Vacio: todo el equipo.
+  profesionales?: string[] | null;
 }
 
 export interface PortalInfo {
@@ -194,6 +205,65 @@ export interface CrearCitaCadenaResult extends CrearCitaResult {
   grupo_id: string;
   precio_total: number;
   tramos: { cita_id: string; servicio_id: string; inicio: string; fin: string }[];
+}
+
+// A domicilio: los mismos dias y horas, pero con el trayecto de ida y vuelta del salon dentro y solo
+// con quien va a domicilio. El trayecto lo pone el servidor; aqui no se manda.
+export async function getDiasDomicilio(
+  slug: string,
+  servicioIds: string[],
+  profesionalId?: string | null,
+  dias = HORIZONTE_DIAS,
+): Promise<string[]> {
+  const datos = await leer<{ dia: string }[] | null>('portal_dias_domicilio', {
+    p_slug: slug,
+    p_servicio_ids: servicioIds,
+    p_profesional_id: profesionalId ?? null,
+    p_dias: dias,
+  });
+  return (datos ?? []).map((r) => r.dia);
+}
+
+export async function getDisponibilidadDomicilio(
+  slug: string,
+  servicioIds: string[],
+  fecha: string,
+  profesionalId?: string | null,
+): Promise<SlotDisponible[]> {
+  const datos = await leer<SlotDisponible[] | null>('disponibilidad_publica_domicilio', {
+    p_slug: slug,
+    p_servicio_ids: servicioIds,
+    p_fecha: fecha,
+    p_profesional_id: profesionalId ?? null,
+  });
+  return datos ?? [];
+}
+
+export interface CrearCitaDomicilioResult extends CrearCitaResult {
+  grupo_id?: string | null;
+  domicilio: true;
+  domicilio_tarifa: number | string | null;
+}
+
+// Reserva a domicilio, de uno o de varios servicios. El servidor comprueba que el salon lo ofrece, el
+// codigo postal, quien va y que el trayecto cabe; despues hace lo de siempre (captcha, telefono, senal).
+export function crearCitaPublicaDomicilio(
+  args: Omit<CrearCitaArgs, 'servicioId' | 'canal'> & { servicioIds: string[]; direccion: string; codigoPostal: string },
+): Promise<CrearCitaDomicilioResult> {
+  return escribir<CrearCitaDomicilioResult>('crear_cita_publica_domicilio', {
+    p_slug: args.slug,
+    p_servicio_ids: args.servicioIds,
+    p_profesional_id: args.profesionalId,
+    p_inicio: args.inicioISO,
+    p_nombre: args.clienteNombre,
+    p_telefono: args.clienteTelefono,
+    p_direccion: args.direccion,
+    p_codigo_postal: args.codigoPostal,
+    p_email: args.clienteEmail ?? null,
+    p_notas: args.notas ?? null,
+    p_consiente_ia: args.consienteIa ?? false,
+    p_captcha_token: args.captchaToken ?? null,
+  });
 }
 
 // Crea la visita entera: una cita por servicio, encadenadas y con `grupo_id`
@@ -420,6 +490,10 @@ export interface CitaPublica {
   tramos?: { cita_id: string; servicio_id: string; servicio: string; inicio: string; fin: string }[] | null;
   // Token del enlace de pago, si la senal sigue pendiente. Lo anade esa misma migracion.
   pago_token?: string | null;
+  // A domicilio (migracion domicilio_en_el_portal). La direccion solo llega a quien trae el telefono.
+  domicilio?: boolean | null;
+  domicilio_direccion?: string | null;
+  domicilio_tarifa?: number | string | null;
 }
 
 // Datos de una cita gated por (cita_id + telefono). ok=false si el par no casa.

@@ -131,6 +131,7 @@ function borradorDe(c: any): Borrador {
       direccion: c.domicilio_direccion ?? '',
       antes: Number(c.traslado_antes_min) || 0,
       despues: Number(c.traslado_despues_min) || 0,
+      tarifa: Number(c.domicilio_tarifa) || 0,
     },
   };
 }
@@ -418,6 +419,8 @@ export function Inspector(props: PropsInspector) {
               domicilio_direccion: dom.activo ? texto(dom.direccion) : null,
               traslado_antes_min: dom.activo ? dom.antes : 0,
               traslado_despues_min: dom.activo ? dom.despues : 0,
+              // La BD solo admite tarifa en una cita a domicilio.
+              domicilio_tarifa: dom.activo && dom.tarifa > 0 ? dom.tarifa : null,
             }
           : {}),
       };

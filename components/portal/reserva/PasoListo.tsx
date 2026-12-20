@@ -21,7 +21,7 @@ function descargarIcs(evento: EventoCita, salon: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOtra, conResenas }: {
+export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOtra, conResenas, domicilio }: {
   info: PortalInfo;
   slug: string;
   cesta: ServicioCesta[];
@@ -30,6 +30,8 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
   refTitulo: { current: HTMLHeadingElement | null };
   alOtra: () => void;
   conResenas: boolean;
+  // A domicilio: donde y cuanto cuesta ir. null en el salon.
+  domicilio?: { direccion: string; tarifa: number } | null;
 }) {
   const { t, loc, zona } = useAjustes();
   const n = info.negocio;
@@ -38,12 +40,12 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
   const hora = fmtHora(hueco.slot, loc, zona);
   const importe = resultado.deposito_importe ? fmtPrecio(Number(resultado.deposito_importe), loc) : null;
   const salon = n.nombre || t('salon_generico');
-  const evento: EventoCita = { titulo: nombreVisita(cesta), salon, inicioISO: hueco.slot, minutos: duracionTotal(cesta), direccion: n.direccion };
+  const evento: EventoCita = { titulo: nombreVisita(cesta), salon, inicioISO: hueco.slot, minutos: duracionTotal(cesta), direccion: domicilio ? domicilio.direccion : n.direccion };
   const gestionar = `/app/cita/${resultado.cita_id}?s=${encodeURIComponent(slug)}`;
 
   const titular = desenlace === 'confirmada' ? t('ok_confirmada') : desenlace === 'senal' ? t('ok_senal') : t('ok_solicitud');
   const texto = desenlace === 'confirmada'
-    ? t('ok_esperamos', { fecha, hora })
+    ? t(domicilio ? 'ok_vamos' : 'ok_esperamos', { fecha, hora })
     : desenlace === 'solicitud'
       ? t('ok_solicitud_texto', { fecha, hora })
       : importe ? t('ok_senal_texto', { fecha, hora, imp: importe }) : t('ok_senal_sin_importe', { fecha, hora });
@@ -57,7 +59,9 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
         <Dato etiqueta={cesta.length > 1 ? t('c_servicios') : t('c_servicio')}>{nombreVisita(cesta)}</Dato>
         <Dato etiqueta={t('c_profesional')}>{hueco.profesional_nombre}</Dato>
         <Dato etiqueta={t('duracion')}>{fmtDuracion(duracionTotal(cesta))}</Dato>
-        {n.direccion ? <Dato etiqueta={n.direccion}><Enlace href={enlaceMapa(n.direccion, n.ciudad)}>{t('como_llegar')}</Enlace></Dato> : null}
+        {domicilio ? <Dato etiqueta={t('c_donde')}>{domicilio.direccion}</Dato> : null}
+        {domicilio && domicilio.tarifa > 0 && n.mostrar_precios !== 'nunca' ? <Dato etiqueta={t('desplazamiento')}>{fmtPrecio(domicilio.tarifa, loc)}</Dato> : null}
+        {!domicilio && n.direccion ? <Dato etiqueta={n.direccion}><Enlace href={enlaceMapa(n.direccion, n.ciudad)}>{t('como_llegar')}</Enlace></Dato> : null}
       </div>
 
       {desenlace === 'senal' ? (

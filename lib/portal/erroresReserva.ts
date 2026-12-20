@@ -12,10 +12,17 @@ export type MotivoReserva =
   | 'nombre'
   | 'catalogo'   // el servicio o la profesional han cambiado mientras elegia
   | 'cerrado'    // el salon ya no admite reservas online
+  | 'direccion'  // a domicilio: falta la direccion o el codigo postal
+  | 'zona'       // a domicilio: el salon no va a ese codigo postal
+  | 'sin_domicilio' // el salon ha dejado de reservar a domicilio por internet
   | 'red'
   | 'generico';
 
 const REGLAS: [RegExp, MotivoReserva][] = [
+  // Los del domicilio, antes que nada: «no hace citas a domicilio» no es un catalogo cambiado.
+  [/fuera de la zona/i, 'zona'],
+  [/direccion|codigo postal/i, 'direccion'],
+  [/a domicilio/i, 'sin_domicilio'],
   [/hueco|ocupad|no esta disponible$|horario|antelacion|mismo dia|cerrado ese dia|no cabe/i, 'hueco'],
   [/verificaci/i, 'captcha'],
   [/demasiados intentos/i, 'limite'],

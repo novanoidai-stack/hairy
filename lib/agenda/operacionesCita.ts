@@ -492,6 +492,7 @@ export interface CambiosCita {
   domicilio_direccion?: string | null;
   traslado_antes_min?: number;
   traslado_despues_min?: number;
+  domicilio_tarifa?: number | null;
 }
 
 async function aplicarTiempos(updates: ActualizacionTiempos[]): Promise<unknown[]> {
@@ -836,16 +837,16 @@ export interface DomicilioPrevio {
 }
 
 /** La ultima cita a domicilio de esa persona, para no volver a escribir la direccion. */
-export async function ultimoDomicilio(clienteId: string, excluirId: string): Promise<DomicilioPrevio | null> {
-  const { data, error } = await supabase
+export async function ultimoDomicilio(clienteId: string, excluirId?: string | null): Promise<DomicilioPrevio | null> {
+  let q = supabase
     .from('citas')
     .select('domicilio_direccion, traslado_antes_min, traslado_despues_min')
     .eq('cliente_id', clienteId)
     .eq('domicilio', true)
-    .neq('id', excluirId)
-    .not('domicilio_direccion', 'is', null)
-    .order('inicio', { ascending: false })
-    .limit(1);
+    .not('domicilio_direccion', 'is', null);
+  // Desde una cita abierta no se cuenta ella misma; desde «Nueva cita» todavia no hay ninguna.
+  if (excluirId) q = q.neq('id', excluirId);
+  const { data, error } = await q.order('inicio', { ascending: false }).limit(1);
   exigir(error);
   const previa = data?.[0];
   if (!previa?.domicilio_direccion) return null;

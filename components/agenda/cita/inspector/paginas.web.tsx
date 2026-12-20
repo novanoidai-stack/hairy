@@ -10,6 +10,7 @@ import { calcularEstrategiasRetraso, type CitaRetraso, type EstrategiaRetraso } 
 import { HORARIO_APERTURA, HORARIO_CIERRE, INTERVALO_MINUTOS, LOCALE, sigueViva } from '@/lib/constants';
 import { buscarServicios } from '@/lib/agenda/buscadorCita';
 import { fmtEuros } from '@/lib/agenda/estadoCita';
+import { lineaDesplazamiento } from '@/lib/agenda/dineroCita';
 import { horasDisponibles, type HoraOfrecida } from '@/lib/agenda/disponibilidad';
 import { idsParaCancelar, inicioTrasCadena, siguienteOrden } from '@/lib/agenda/cadenaOperaciones';
 import { claveDia, fechaConHora, hhmm, marcasDesde, textoDuracion, totalMin, type Tiempos } from '@/lib/agenda/reglasCita';
@@ -521,12 +522,16 @@ export function PaginaCobro({ v, onCobrada, onVolver }: { v: CitaViva; onCobrada
   const juntas = citasCobro.length > 1;
   const pendientesCadena = tramos.filter((c: any) => !c.cobrada && c.estado !== 'cancelada' && c.estado !== 'no_presentada').length;
   if (!resumen) return <p className="ci-pagina-texto">Calculando el importe…</p>;
-  const lineas = (v.extras?.cita_productos ?? []).map((p) => ({
-    nombre: p.nombre,
-    precio: String(p.precio_cents / 100),
-    cantidad: String(p.cantidad),
-    ref_id: p.producto_id,
-  }));
+  const lineas = [
+    ...(v.extras?.cita_productos ?? []).map((p) => ({
+      nombre: p.nombre,
+      precio: String(p.precio_cents / 100),
+      cantidad: String(p.cantidad),
+      ref_id: p.producto_id,
+    })),
+    // Ir a domicilio se cobra aparte del servicio, una vez por visita: va en la primera cita.
+    ...lineaDesplazamiento(resumen.desplazamientoCents),
+  ];
   return (
     <div data-zona="cobrar" className="ci-externo">
       {pendientesCadena > 1 && (

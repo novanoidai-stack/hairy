@@ -17,6 +17,7 @@ import { tramosDeLaCadena } from '@/lib/agenda/cadenaOperaciones';
 import { esReservaGrupo } from '@/lib/agenda/cadena';
 import { faseDeCita, type FaseCita } from '@/lib/agenda/estadoCita';
 import { modoSolapamiento, type ModoSolapamiento } from '@/lib/agenda/solapamiento';
+import { defectosDomicilio, type DefectosDomicilio } from '@/lib/portal/domicilio';
 import { cargarExtras, type ExtrasCita } from '@/lib/agenda/operacionesCita';
 import { mismoValor, type CitaDia } from '@/lib/agenda/reglasCita';
 
@@ -51,6 +52,8 @@ export interface CitaViva {
   extras: ExtrasCita | null;
   negocioId: string;
   modo: ModoSolapamiento;
+  /** Trayecto y tarifa que propone el salon al marcar una cita a domicilio (Ajustes). */
+  domicilioDefecto: DefectosDomicilio;
   /** Lo que ocupa hueco el dia de la cita. */
   delDia: CitaDia[];
   tramos: any[];
@@ -153,6 +156,7 @@ export function useCitaViva(p: PropsInspector): CitaViva {
           servicioCents: aCents(srv?.precio),
           extrasCents: (e?.cita_addons ?? []).reduce((s, a) => s + aCents(a.service_addons?.precio), 0),
           productosCents: (e?.cita_productos ?? []).reduce((s, x) => s + x.precio_cents * x.cantidad, 0),
+          desplazamientoCents: c.domicilio ? aCents(c.domicilio_tarifa) : 0,
           senalCents: senalPagadaCents(e?.pagos),
         };
       }),
@@ -171,6 +175,7 @@ export function useCitaViva(p: PropsInspector): CitaViva {
     extras,
     negocioId,
     modo: modoSolapamiento(config),
+    domicilioDefecto: defectosDomicilio(config),
     delDia,
     tramos,
     esGrupo: esReservaGrupo(cita.grupo_id, allCitas),

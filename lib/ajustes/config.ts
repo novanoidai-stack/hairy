@@ -26,6 +26,14 @@ export const DEFECTOS = {
   tipoSalon: 'peluqueria' as string,
   tratamiento: 'auto' as string,
   modulos: {} as Record<string, boolean>,
+  // Citas a domicilio (modulo domicilio). Las lee tambien el servidor, en config_domicilio():
+  // el trayecto y la tarifa los pone el salon, nunca quien reserva. Listas vacias = sin limite.
+  domicilioIdaMin: 20,
+  domicilioVueltaMin: 20,
+  domicilioTarifa: 0,
+  domicilioEnPortal: false,
+  domicilioCodigosPostales: [] as string[],
+  domicilioProfesionales: [] as string[],
   // Reservas online. `reglas_reserva` trata 60 como 30: el portal solo sabe de 15 y 30.
   slotInterval: 15,
   antelacionGlobal: 0,

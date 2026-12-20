@@ -187,6 +187,30 @@ export interface EntradaCrear {
   listaEsperaId?: string | null;
   /** Segunda pasada, con los avisos ya leidos y aceptados. */
   forzar?: boolean;
+  /**
+   * Cita a domicilio. La ida va antes del primer servicio y la vuelta despues del ultimo; la
+   * tarifa, en la primera cita, para que el cobro la sume una vez.
+   */
+  domicilio?: DomicilioNuevo | null;
+}
+
+export interface DomicilioNuevo {
+  direccion: string;
+  antesMin: number;
+  despuesMin: number;
+  tarifa: number;
+}
+
+/** Las columnas de domicilio de la cita `i` de `n` (una reserva puede ser una cadena). */
+export function columnasDomicilio(d: DomicilioNuevo | null | undefined, i: number, n: number): Record<string, unknown> {
+  if (!d) return {};
+  return {
+    domicilio: true,
+    domicilio_direccion: d.direccion.trim() || null,
+    traslado_antes_min: i === 0 ? d.antesMin : 0,
+    traslado_despues_min: i === n - 1 ? d.despuesMin : 0,
+    domicilio_tarifa: i === 0 && d.tarifa > 0 ? d.tarifa : null,
+  };
 }
 
 export interface ResultadoCrear {
@@ -219,6 +243,10 @@ export async function crearCitas(e: EntradaCrear): Promise<ResultadoCrear> {
         modo: e.modo,
         horario: true,
         sufijo: varias ? ` (servicio ${i + 1})` : '',
+        // El trayecto tambien tiene que caber: la ida antes del primero, la vuelta tras el ultimo.
+        traslado: e.domicilio
+          ? { antesMin: i === 0 ? e.domicilio.antesMin : 0, despuesMin: i === e.lineas.length - 1 ? e.domicilio.despuesMin : 0 }
+          : null,
       }),
     ),
   );
@@ -275,6 +303,7 @@ export async function crearCitas(e: EntradaCrear): Promise<ResultadoCrear> {
     solape_forzado: forzadas.has(i),
     ...(grupoId ? { grupo_id: grupoId, orden_en_grupo: i } : {}),
     ...(conSenal ? { deposito_requerido: true, deposito_importe: e.senalEuros, senal_enviada: false } : {}),
+    ...columnasDomicilio(e.domicilio, i, e.lineas.length),
   }));
 
   let creadas: any[] = [];
@@ -295,6 +324,22 @@ export async function crearCitas(e: EntradaCrear): Promise<ResultadoCrear> {
     creadas = nuevas ?? [];
     if (r.omitidas?.length) {
       advertencia = `Se han creado ${r.creadas} de ${e.repetir.veces} citas. Omitidas: ${r.omitidas.join(', ')}.`;
+    }
+    // La serie la arma el servidor sin saber de domicilios: se marcan despues, una a una, porque
+    // el trayecto de una puede chocar aunque su hora no.
+    if (e.domicilio && creadas.length > 0) {
+      const sinMarcar: string[] = [];
+      for (const c of creadas) {
+        const { error: errDom } = await supabase.from('citas').update(columnasDomicilio(e.domicilio, 0, 1)).eq('id', c.id);
+        if (errDom) {
+          anotar(errDom);
+          sinMarcar.push(new Date(c.inicio).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }));
+        } else Object.assign(c, columnasDomicilio(e.domicilio, 0, 1));
+      }
+      if (sinMarcar.length > 0) {
+        advertencia = [advertencia, `En ${sinMarcar.join(', ')} no cabe el trayecto: esas citas se han quedado en el salón. Ábrelas y muévelas.`]
+          .filter(Boolean).join(' ');
+      }
     }
   } else {
     const { data, error } = await supabase.from('citas').insert(filas).select();

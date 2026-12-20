@@ -539,8 +539,29 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      solo para avisar antes: quien manda es la base de datos. Si tocas una de las dos, toca la otra.
    - La dirección es un dato personal: `limpiar_clientas_y_citas` la borra al anonimizar. Los
      minutos de trayecto no identifican a nadie y se quedan.
-   - El portal no reserva a domicilio (lo marca el salón desde la agenda) y una reserva de grupo no
-     mira el trayecto. Repetir una cita no copia el domicilio.
+   - **Desde el 19 dic 2026 el portal SÍ reserva a domicilio** (migración
+     `20261219120000_domicilio_en_el_portal.sql`), si el salón enciende `domicilioEnPortal` en
+     Ajustes → Tu salón → A domicilio. La configuración vive en `negocio_config.config`
+     (`domicilioIdaMin`, `domicilioVueltaMin`, `domicilioTarifa`, `domicilioCodigosPostales`,
+     `domicilioProfesionales`) y en el servidor la lee **solo** `config_domicilio()`; el cliente la
+     lee con `defectosDomicilio()` de `lib/portal/domicilio.ts`. Si cambias una, cambia la otra.
+   - El trayecto se comprueba llamando a `hueco_libre` (misma firma de siempre) con el inicio
+     adelantado la ida y la duración alargada ida+vuelta. A domicilio no se ofrece el reposo de
+     otra cita, y una cita a domicilio ya puesta no presta su reposo (`p_aprovecha and not
+     c.domicilio`): mientras se tiñe en casa de alguien, el profesional no está en el salón.
+   - RPCs públicas nuevas: `portal_dias_domicilio`, `disponibilidad_publica_domicilio` y
+     `crear_cita_publica_domicilio` (esta valida dirección, código postal y quién va, y luego
+     reutiliza `crear_cita_publica`/`_cadena`, así que el anti-abuso es el mismo). Están en la
+     lista blanca de `vigilancia_bd_superficie_anon()`: si añades otra pública, añádela ahí.
+   - **Tarifa de desplazamiento**: `citas.domicilio_tarifa`, solo en la PRIMERA cita de una cadena
+     (se cobra una vez por visita). Al cobrar sale como línea propia «Desplazamiento» del ticket
+     (`lineaDesplazamiento()` de `lib/agenda/dineroCita.ts`), tipo `servicio` y sin `ref_id`;
+     nunca dentro de `pendienteCents`, o se cobraría dos veces.
+   - «Nueva cita» tiene «A domicilio» (dirección, ida, vuelta y precio, con los valores del salón y
+     la última dirección de esa persona) y «Repetir» copia el domicilio de la cita de origen. Una
+     serie repetida se marca a domicilio cita a cita después de crearla; la que no tenga sitio para
+     el trayecto se queda en el salón y se avisa.
+   - Una reserva de grupo sigue sin mirar el trayecto.
 
 13. **La marca del salón dentro del programa (17 dic 2026).** `config.marcaEnPrograma` (apagado
    por defecto) hace que la app use el color y el logo del salón en vez de los de Mecha. La fuente
