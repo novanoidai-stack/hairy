@@ -48,7 +48,7 @@ import { modoSolapamiento } from '@/lib/agenda/solapamiento';
 import { colocarJuntoAlHueco, type Punto } from '@/lib/agenda/presentacionCita';
 import { punteroReciente } from '@/lib/agenda/ultimoPuntero';
 import { cargarDia, TRASLADO_MAX_MIN, ultimoDomicilio, type DiaProfesional } from '@/lib/agenda/operacionesCita';
-import { defectosDomicilio } from '@/lib/portal/domicilio';
+import { defectosDomicilio, noVanADomicilio, reglasEquipo } from '@/lib/portal/domicilio';
 import { useModulo } from '@/lib/negocio/usePerfil';
 import {
   cargarDetalleClienta,
@@ -399,6 +399,33 @@ export function Compositor(p: any) {
   };
 
   const nombreProf = (id: string) => profesionales.find((x: any) => x.id === id)?.nombre ?? 'El profesional';
+
+  // Donde trabaja cada uno y que no se hace en casa (Ajustes > A domicilio). En la agenda manda el
+  // salon: se avisa, no se prohibe.
+  const reglas = useMemo(() => reglasEquipo(config, conDomicilio), [config, conDomicilio]);
+  const avisoDomicilio = useMemo(() => {
+    if (!profPrimera) return null;
+    const primero = nombreProf(profPrimera).split(' ')[0];
+    const donde = reglas.donde(profPrimera);
+    if (dom.activo && donde === 'salon') return `${primero} no va a domicilio.`;
+    if (!dom.activo && donde === 'domicilio') return `${primero} solo va a domicilio.`;
+    if (!dom.activo) return null;
+    const fuera = noVanADomicilio(lineas.map((l) => l.servicioId), reglas.sinDomicilio);
+    if (fuera.length === 0) return null;
+    const nombres = fuera.map((id) => servicioDe(id)?.nombre ?? 'Ese servicio');
+    return nombres.length === 1 ? `${nombres[0]} no se hace a domicilio.` : `${nombres.join(', ')} no se hacen a domicilio.`;
+    // nombreProf y servicioDe leen de profesionales y servicios, que ya van en las dependencias.
+  }, [profPrimera, reglas, dom.activo, lineas, profesionales, servicioDe]);
+
+  // Quien solo va a domicilio: la cita nace a domicilio. Una vez por persona elegida, para que se
+  // pueda quitar (y entonces sale el aviso).
+  const domPorQuien = useRef<string | null>(null);
+  useEffect(() => {
+    if (!profPrimera || domPorQuien.current === profPrimera || !config) return;
+    domPorQuien.current = profPrimera;
+    if (reglas.donde(profPrimera) === 'domicilio' && !dom.activo) void marcarDomicilio(true);
+    // Solo al cambiar de persona: marcarDomicilio y dom.activo no deben volver a dispararlo.
+  }, [profPrimera, reglas, config]);
   const cierre = useMemo(
     () => ((cierresIni ?? []) as any[]).find((c) => c.fecha === claveFecha) ?? null,
     [cierresIni, claveFecha],
@@ -847,6 +874,7 @@ export function Compositor(p: any) {
           )}
         </div>
       ) : null}
+      {avisoDomicilio && <Aviso tono="aviso">{avisoDomicilio} Puedes seguir: es un aviso.</Aviso>}
       {avisoRecurso && <Aviso tono="aviso">{avisoRecurso.mensaje} Puedes seguir: es un aviso.</Aviso>}
       {chequeo && chequeo.rechazos.length > 0 && <Aviso tono="error">{chequeo.rechazos[0]}</Aviso>}
       {chequeo && chequeo.avisos.length > 0 && !puerta && <Aviso tono="aviso">{chequeo.avisos[0]}</Aviso>}

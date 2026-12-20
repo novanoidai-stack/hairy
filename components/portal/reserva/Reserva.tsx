@@ -19,7 +19,7 @@ import {
 } from '@/lib/reservaPublica';
 import { alternar, cabeOtro, duracionTotal, fmtPrecio, nombreVisita, pideSenal, precioTotal, type ServicioCesta } from '@/lib/portal/cesta';
 import { diasLibres, horasLibres, olvidarDisponibilidad, type Lugar } from '@/lib/portal/disponibilidad';
-import { codigoPostalValido, direccionValida, llegaA, normalizarCodigoPostal, tarifaDe } from '@/lib/portal/domicilio';
+import { atiendenEn, codigoPostalValido, direccionValida, llegaA, noVanADomicilio, normalizarCodigoPostal, tarifaDe } from '@/lib/portal/domicilio';
 import { claveDia, diferenciaDias, fmtDiaClave, fmtDuracion, fmtFechaLarga, fmtHora, hoyEnSalon, mayusculaInicial } from '@/lib/portal/tiempo';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
@@ -73,6 +73,8 @@ function restaurar(slug: string, info: PortalInfo): Flujo {
   const f: Flujo = { ...VACIO, ...guardado };
   // Si el salon ha dejado de ir a domicilio mientras tanto, se vuelve a preguntar desde el principio.
   if (f.lugar === 'domicilio' && !info.negocio.domicilio?.activo) return VACIO;
+  // O si ha dejado de hacer en casa algo de lo que llevaba.
+  if (f.lugar === 'domicilio' && noVanADomicilio(f.cesta.map((s) => s.id), info.negocio.domicilio?.sin_servicios).length > 0) return VACIO;
   const ids = new Set(info.servicios.map((s) => s.id));
   if (f.cesta.some((s) => !ids.has(s.id))) return VACIO;
   if (f.resultado) return { ...f, paso: 'listo' };
@@ -103,11 +105,19 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const dom = n.domicilio?.activo ? n.domicilio : null;
   const tarifa = tarifaDe(dom?.tarifa);
   const [f, setF] = useState<Flujo>(() => restaurar(slug, info));
-  // A domicilio solo cuenta quien va. Lista vacia: todo el equipo.
-  const pros = useMemo(() => {
-    const quien = dom?.profesionales ?? [];
-    return f.lugar === 'domicilio' && quien.length > 0 ? info.profesionales.filter((p) => quien.includes(p.id)) : info.profesionales;
-  }, [dom, f.lugar, info.profesionales]);
+  // Quien atiende en cada sitio: a domicilio no va quien es solo del salon, y en el salon no esta quien
+  // solo va a domicilio (eso cuenta aunque el portal no reserve a domicilio).
+  const fuera = useMemo(
+    () => ({ soloSalon: dom?.solo_salon ?? [], soloDomicilio: n.domicilio?.solo_domicilio ?? [] }),
+    [dom, n.domicilio],
+  );
+  const equipoEn = useCallback((lugar: Lugar) => atiendenEn(info.profesionales, lugar, fuera), [info.profesionales, fuera]);
+  const pros = useMemo(() => equipoEn(f.lugar), [equipoEn, f.lugar]);
+  // Lo que de esta visita no se hace en una casa: con algo asi, «A domicilio» no se puede elegir.
+  const noVan = useMemo(() => {
+    const fueraIds = new Set(noVanADomicilio(f.cesta.map((c) => c.id), dom?.sin_servicios));
+    return f.cesta.filter((c) => fueraIds.has(c.id)).map((c) => c.nombre);
+  }, [f.cesta, dom]);
   const extraLugar = f.lugar === 'domicilio' ? tarifa : 0;
   const poner = useCallback((c: Partial<Flujo>) => setF((p) => ({ ...p, ...c })), []);
   const [sugerencias, setSugerencias] = useState<ServicioSugerido[]>([]);
@@ -228,16 +238,18 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   async function elegirServicio(s: PortalServicio) {
     const cesta = f.anadiendo ? alternar(f.cesta, aCesta(s)) : [aCesta(s)];
     const anadia = f.anadiendo;
-    poner({ cesta, anadiendo: false, perdido: null, hueco: anadia ? f.hueco : null });
+    const lista = cesta.map((c) => c.id);
+    // Iba a domicilio y ha añadido algo que no se hace en casa: vuelve a «¿Dónde?», que lo explica.
+    const dejaCasa = f.lugar === 'domicilio' && noVanADomicilio(lista, dom?.sin_servicios).length > 0;
+    poner({ cesta, anadiendo: false, perdido: null, hueco: anadia && !dejaCasa ? f.hueco : null, ...(dejaCasa ? { lugar: 'salon' as const, prof: null } : {}) });
     setFallo(null);
     setPensando(s.id);
-    const lista = cesta.map((c) => c.id);
     // Se piden ya: cuando llegue a la hora, ya estaran aqui.
     void diasLibres(slug, lista, null).then((d) => (d[0] ? horasLibres(slug, lista, null, d[0]) : [])).catch(() => undefined);
     const sug = await conTope(getSugerenciasPortal(slug, lista), ESPERA_SUGERENCIAS_MS, []);
     setSugerencias(sug);
     setPensando(null);
-    ir(sug.length > 0 ? 'extras' : anadia ? 'cuando' : trasExtras());
+    ir(sug.length > 0 ? 'extras' : anadia && !dejaCasa ? 'cuando' : trasExtras());
   }
 
   // La hora elegida no se toca: si con la cesta nueva deja de caber, «¿Cuándo?» lo dice (H-14.2).
@@ -257,17 +269,15 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   // En el salon pasa directo; a domicilio, antes hay que saber a donde (lo valida PasoDonde).
   function elegirLugar(lugar: Lugar) {
     setFallo(null);
-    const quien = dom?.profesionales ?? [];
-    // Quien no va a domicilio deja de valer al cambiar de lugar; la hora elegida tambien.
-    const prof = lugar === 'domicilio' && quien.length > 0 && f.prof && !quien.includes(f.prof) ? null : f.prof;
+    // Quien no atiende en el sitio nuevo deja de valer al cambiar de lugar; la hora elegida tambien.
+    const quien = equipoEn(lugar);
+    const prof = f.prof && !quien.some((p) => p.id === f.prof) ? null : f.prof;
     poner({ lugar, prof, hueco: lugar === f.lugar ? f.hueco : null, perdido: null });
-    if (lugar === 'salon') ir(info.profesionales.length > 1 ? 'profesional' : 'cuando');
+    if (lugar === 'salon') ir(quien.length > 1 ? 'profesional' : 'cuando');
   }
 
   function confirmarDireccion() {
-    const quien = dom?.profesionales ?? [];
-    const cuantos = quien.length > 0 ? info.profesionales.filter((p) => quien.includes(p.id)).length : info.profesionales.length;
-    ir(cuantos > 1 ? 'profesional' : 'cuando');
+    ir(equipoEn('domicilio').length > 1 ? 'profesional' : 'cuando');
   }
 
   function elegirProfesional(id: string | null) {
@@ -490,6 +500,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
           {f.paso === 'donde' && dom ? (
             <PasoDonde
               f={f} poner={poner} refTitulo={titulo} tarifa={tarifa} codigos={dom.codigos_postales ?? []} salonDireccion={n.direccion}
+              noVan={noVan} sinSalon={equipoEn('salon').length === 0}
               precioEnLista={precioEnResumen} textoFallo={fallo === 'direccion' || fallo === 'zona' ? textoFallo(fallo) : null}
               alElegir={elegirLugar} alConfirmar={confirmarDireccion}
             />
@@ -780,13 +791,16 @@ function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen
 
 // «¿Dónde?»: solo se pregunta si el salon va a domicilio. En el salon pasa directo; a domicilio pide la
 // direccion y el codigo postal, y dice antes de seguir si el salon llega ahi.
-function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, precioEnLista, textoFallo, alElegir, alConfirmar }: {
+function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, noVan, sinSalon, precioEnLista, textoFallo, alElegir, alConfirmar }: {
   f: Flujo;
   poner: (c: Partial<Flujo>) => void;
   refTitulo: { current: HTMLHeadingElement | null };
   tarifa: number;
   codigos: string[];
   salonDireccion: string | null;
+  // Lo de la visita que no se hace en una casa, y si nadie atiende en el salon.
+  noVan: string[];
+  sinSalon: boolean;
   precioEnLista: boolean;
   textoFallo: string | null;
   alElegir: (lugar: Lugar) => void;
@@ -794,7 +808,7 @@ function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, preci
 }) {
   const { t, loc } = useAjustes();
   const [errores, setErrores] = useState<{ direccion?: string; cp?: string }>({});
-  const domicilio = f.lugar === 'domicilio';
+  const domicilio = f.lugar === 'domicilio' && noVan.length === 0;
 
   function comprobar(e: { preventDefault(): void }) {
     e.preventDefault();
@@ -810,26 +824,33 @@ function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, preci
     tarifa > 0 && precioEnLista ? t('donde_tarifa', { imp: fmtPrecio(tarifa, loc) }) : t('donde_sin_tarifa'),
     codigos.length > 0 ? t('donde_zona') : '',
   ].filter(Boolean).join(' · ');
+  // El porque va fuera del boton apagado: dentro se leeria a media luz.
+  const porQueNo = noVan.length === 0 ? null
+    : noVan.length === 1 ? t('donde_no_va_uno', { servicio: noVan[0] }) : t('donde_no_va_varios', { servicios: noVan.join(', ') });
 
   return (
     <>
       <h2 className="titular" ref={refTitulo} tabIndex={-1}>{t('p_donde')}</h2>
       <div className="grupo-filas">
-        <button type="button" className="fila" onClick={() => alElegir('salon')}>
-          <span className="fila-texto">
-            <span className="fila-titulo">{t('donde_salon')}</span>
-            {salonDireccion ? <span className="fila-sub">{salonDireccion}</span> : null}
-          </span>
-          <span className="fila-flecha"><Icono nombre="derecha" /></span>
-        </button>
-        <button type="button" className="fila" aria-pressed={domicilio} onClick={() => alElegir('domicilio')}>
+        {/* Si nadie atiende en el salon, no se ofrece: solo queda ir a casa. */}
+        {sinSalon ? null : (
+          <button type="button" className="fila" onClick={() => alElegir('salon')}>
+            <span className="fila-texto">
+              <span className="fila-titulo">{t('donde_salon')}</span>
+              {salonDireccion ? <span className="fila-sub">{salonDireccion}</span> : null}
+            </span>
+            <span className="fila-flecha"><Icono nombre="derecha" /></span>
+          </button>
+        )}
+        <button type="button" className="fila" aria-pressed={domicilio} disabled={noVan.length > 0} onClick={() => alElegir('domicilio')}>
           <span className="fila-texto">
             <span className="fila-titulo">{t('donde_domicilio')}</span>
             <span className="fila-sub">{sub}</span>
           </span>
-          <span className="conmutador"><Icono nombre={domicilio ? 'check' : 'mas'} tam={18} /></span>
+          {noVan.length > 0 ? null : <span className="conmutador"><Icono nombre={domicilio ? 'check' : 'mas'} tam={18} /></span>}
         </button>
       </div>
+      {porQueNo ? <p className="nota">{porQueNo}</p> : null}
       {domicilio ? (
         <form className="formulario" onSubmit={comprobar} noValidate>
           <p className="entradilla">{t('donde_nota')}</p>

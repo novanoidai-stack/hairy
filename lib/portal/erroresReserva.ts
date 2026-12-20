@@ -19,6 +19,8 @@ export type MotivoReserva =
   | 'generico';
 
 const REGLAS: [RegExp, MotivoReserva][] = [
+  // Quien solo va a domicilio ha dejado de atender en el salon mientras elegia: como un catalogo cambiado.
+  [/no atiende en el salon/i, 'catalogo'],
   // Los del domicilio, antes que nada: «no hace citas a domicilio» no es un catalogo cambiado.
   [/fuera de la zona/i, 'zona'],
   [/direccion|codigo postal/i, 'direccion'],

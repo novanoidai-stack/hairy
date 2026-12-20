@@ -8,6 +8,7 @@ import { Boton, Campo, CampoTelefono, Cargando, Casilla, Enlace, Icono, MensajeE
 import { SelectorHora } from '../SelectorHora';
 import { crearGrupoPublico, getDisponibilidadCadena, type PortalInfo } from '@/lib/reservaPublica';
 import { diasLibres } from '@/lib/portal/disponibilidad';
+import { atiendenEn } from '@/lib/portal/domicilio';
 import { horasDeGrupo, type Hueco } from '@/lib/portal/huecos';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
@@ -32,8 +33,13 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
 }) {
   const { t, loc, zona } = useAjustes();
   const primerServicio = info.servicios[0]?.id ?? '';
+  // El grupo es en el salon: quien solo va a domicilio no cuenta.
+  const equipo = useMemo(
+    () => atiendenEn(info.profesionales, 'salon', { soloDomicilio: info.negocio.domicilio?.solo_domicilio }),
+    [info.profesionales, info.negocio.domicilio],
+  );
   // Empiezan a la vez, asi que no caben mas personas que profesionales.
-  const tope = Math.min(MAX_GRUPO, info.profesionales.length);
+  const tope = Math.min(MAX_GRUPO, equipo.length);
   const [personas, setPersonas] = useState<Persona[]>([
     { nombre: '', servicioId: primerServicio, profesionalId: null },
     { nombre: '', servicioId: primerServicio, profesionalId: null },
@@ -219,7 +225,7 @@ export function Grupo({ info, slug, refTitulo, alTerminar }: {
             <label htmlFor={`grupo-p-${i}`}>{t('grupo_profesional')}</label>
             <select id={`grupo-p-${i}`} value={p.profesionalId ?? ''} onChange={(e) => cambiar(i, { profesionalId: e.currentTarget.value || null })}>
               <option value="">{t('cualquiera')}</option>
-              {info.profesionales.map((pr) => <option key={pr.id} value={pr.id}>{pr.nombre}</option>)}
+              {equipo.map((pr) => <option key={pr.id} value={pr.id}>{pr.nombre}</option>)}
             </select>
           </div>
         </div>

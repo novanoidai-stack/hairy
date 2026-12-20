@@ -17,7 +17,8 @@ import { tramosDeLaCadena } from '@/lib/agenda/cadenaOperaciones';
 import { esReservaGrupo } from '@/lib/agenda/cadena';
 import { faseDeCita, type FaseCita } from '@/lib/agenda/estadoCita';
 import { modoSolapamiento, type ModoSolapamiento } from '@/lib/agenda/solapamiento';
-import { defectosDomicilio, type DefectosDomicilio } from '@/lib/portal/domicilio';
+import { defectosDomicilio, reglasEquipo, type DefectosDomicilio, type ReglasEquipo } from '@/lib/portal/domicilio';
+import { useModulo } from '@/lib/negocio/usePerfil';
 import { cargarExtras, type ExtrasCita } from '@/lib/agenda/operacionesCita';
 import { mismoValor, type CitaDia } from '@/lib/agenda/reglasCita';
 
@@ -54,6 +55,8 @@ export interface CitaViva {
   modo: ModoSolapamiento;
   /** Trayecto y tarifa que propone el salon al marcar una cita a domicilio (Ajustes). */
   domicilioDefecto: DefectosDomicilio;
+  /** Donde trabaja cada uno y que no se hace en casa (Ajustes > A domicilio). */
+  domicilioReglas: ReglasEquipo;
   /** Lo que ocupa hueco el dia de la cita. */
   delDia: CitaDia[];
   tramos: any[];
@@ -69,6 +72,7 @@ export interface CitaViva {
 
 export function useCitaViva(p: PropsInspector): CitaViva {
   const { cita: foto, allCitas, citasHoy, clientes, servicios, profesionales } = p;
+  const conDomicilio = useModulo('domicilio');
   const qc = useQueryClient();
   const [parche, setParche] = useState<Record<string, unknown>>({});
   const [extrasLista, setExtrasLista] = useState<ExtrasCita[] | null>(null);
@@ -176,6 +180,7 @@ export function useCitaViva(p: PropsInspector): CitaViva {
     negocioId,
     modo: modoSolapamiento(config),
     domicilioDefecto: defectosDomicilio(config),
+    domicilioReglas: reglasEquipo(config, conDomicilio),
     delDia,
     tramos,
     esGrupo: esReservaGrupo(cita.grupo_id, allCitas),

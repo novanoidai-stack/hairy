@@ -64,3 +64,64 @@ export function defectosDomicilio(cfg: Record<string, unknown> | null | undefine
     tarifa: Math.min(tarifaDe(c.domicilioTarifa), 1000),
   };
 }
+
+// --- Quien va a donde y que se hace en casa -----------------------------------------------------
+
+/** Donde atiende cada profesional cuando el salon va a domicilio. Sin decir nada: en los dos. */
+export type DondeAtiende = 'salon' | 'ambos' | 'domicilio';
+
+const DONDE: readonly DondeAtiende[] = ['salon', 'ambos', 'domicilio'];
+
+/**
+ * negocio_config.config.domicilioEquipo, limpio: solo valores que se entienden. «ambos» no hace falta
+ * guardarlo, asi que no se devuelve. Lo mismo que lee config_domicilio() en el servidor.
+ */
+export function leerEquipoDomicilio(valor: unknown): Record<string, DondeAtiende> {
+  const limpio: Record<string, DondeAtiende> = {};
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return limpio;
+  for (const [id, donde] of Object.entries(valor as Record<string, unknown>)) {
+    if (DONDE.includes(donde as DondeAtiende) && donde !== 'ambos') limpio[id] = donde as DondeAtiende;
+  }
+  return limpio;
+}
+
+/** Los servicios que el salon no hace a domicilio, de negocio_config.config.domicilioSinServicios. */
+export function leerSinServicios(valor: unknown): string[] {
+  return Array.isArray(valor) ? [...new Set(valor.filter((x): x is string => typeof x === 'string' && x !== ''))] : [];
+}
+
+export interface ReglasEquipo {
+  /** Donde atiende esa persona. Con el modulo apagado, todos en los dos sitios. */
+  donde: (profesionalId: string | null | undefined) => DondeAtiende;
+  /** Los nombres de la lista que no se hacen a domicilio. */
+  sinDomicilio: readonly string[];
+}
+
+/** Las reglas del salon leidas de su configuracion. `activo`: el modulo domicilio encendido. */
+export function reglasEquipo(cfg: Record<string, unknown> | null | undefined, activo: boolean): ReglasEquipo {
+  const equipo = activo ? leerEquipoDomicilio(cfg?.domicilioEquipo) : {};
+  return {
+    donde: (id) => (id ? equipo[id] ?? 'ambos' : 'ambos'),
+    sinDomicilio: activo ? leerSinServicios(cfg?.domicilioSinServicios) : [],
+  };
+}
+
+/**
+ * Quien atiende en ese lugar, de una lista. El mismo criterio que slots_portal en el servidor: a
+ * domicilio no va quien es solo del salon, y en el salon no esta quien solo va a domicilio.
+ */
+export function atiendenEn<T extends { id: string }>(
+  lista: readonly T[],
+  lugar: 'salon' | 'domicilio',
+  fuera: { soloSalon?: readonly string[] | null; soloDomicilio?: readonly string[] | null },
+): T[] {
+  const excluidos = new Set((lugar === 'domicilio' ? fuera.soloSalon : fuera.soloDomicilio) ?? []);
+  return lista.filter((p) => !excluidos.has(p.id));
+}
+
+/** De una lista de servicios, los que el salon no hace a domicilio. */
+export function noVanADomicilio(ids: readonly string[], sin: readonly string[] | null | undefined): string[] {
+  if (!sin || sin.length === 0) return [];
+  const fuera = new Set(sin);
+  return ids.filter((id) => fuera.has(id));
+}

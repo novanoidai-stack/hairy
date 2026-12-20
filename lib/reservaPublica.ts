@@ -61,8 +61,11 @@ export interface PortalDomicilio {
   activo: boolean;
   tarifa?: number | string | null;
   codigos_postales?: string[] | null;
-  // Quien va. Vacio: todo el equipo.
-  profesionales?: string[] | null;
+  // Quien no va a domicilio, quien no atiende en el salon (llega aunque el portal no reserve a
+  // domicilio) y los servicios que no se hacen en casa. Vacias: nadie, nadie y ninguno.
+  solo_salon?: string[] | null;
+  solo_domicilio?: string[] | null;
+  sin_servicios?: string[] | null;
 }
 
 export interface PortalInfo {

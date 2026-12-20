@@ -265,3 +265,34 @@ Deno.test('los valores del salon para una cita a domicilio, como los lee el serv
   assertEquals(defectosDomicilio({ domicilioIdaMin: -10, domicilioVueltaMin: 999, domicilioTarifa: 5000 }), { ida: 20, vuelta: 240, tarifa: 1000 });
   assertEquals(defectosDomicilio({ domicilioIdaMin: 12.5, domicilioTarifa: 'gratis' }), { ida: 20, vuelta: 20, tarifa: 0 });
 });
+
+Deno.test('domicilio: quien atiende en cada sitio, como slots_portal', async () => {
+  const { atiendenEn, leerEquipoDomicilio, reglasEquipo } = await import('./domicilio.ts');
+  const equipo = [{ id: 'ana' }, { id: 'beto' }, { id: 'carla' }];
+  const fuera = { soloSalon: ['ana'], soloDomicilio: ['beto'] };
+  assertEquals(atiendenEn(equipo, 'salon', fuera).map((p) => p.id), ['ana', 'carla']);
+  assertEquals(atiendenEn(equipo, 'domicilio', fuera).map((p) => p.id), ['beto', 'carla']);
+  // Sin listas (modulo apagado o portal viejo): todos en los dos sitios.
+  assertEquals(atiendenEn(equipo, 'salon', {}).length, 3);
+  // Lo guardado, limpio: «ambos» no se guarda y lo que no se entiende se ignora.
+  assertEquals(leerEquipoDomicilio({ ana: 'salon', beto: 'domicilio', carla: 'ambos', dani: 'luna', eva: 3 }), { ana: 'salon', beto: 'domicilio' });
+  assertEquals(leerEquipoDomicilio(['ana']), {});
+  assertEquals(leerEquipoDomicilio(null), {});
+  const r = reglasEquipo({ domicilioEquipo: { ana: 'salon', beto: 'domicilio' }, domicilioSinServicios: ['mechas', 'mechas', 7] }, true);
+  assertEquals([r.donde('ana'), r.donde('beto'), r.donde('carla'), r.donde(null)], ['salon', 'domicilio', 'ambos', 'ambos']);
+  assertEquals(r.sinDomicilio, ['mechas']);
+  // Con el modulo apagado nadie queda fuera de nada: un modulo apagado no deja el salon sin gente.
+  const apagado = reglasEquipo({ domicilioEquipo: { beto: 'domicilio' }, domicilioSinServicios: ['mechas'] }, false);
+  assertEquals([apagado.donde('beto'), apagado.sinDomicilio.length], ['ambos', 0]);
+});
+
+Deno.test('domicilio: lo que no se hace en una casa', async () => {
+  const { noVanADomicilio } = await import('./domicilio.ts');
+  assertEquals(noVanADomicilio(['corte', 'mechas'], ['mechas', 'color']), ['mechas']);
+  assertEquals(noVanADomicilio(['corte'], ['mechas']), []);
+  assertEquals(noVanADomicilio(['corte'], null), []);
+  // Quien solo va a domicilio y ya no atiende en el salon: se trata como un catalogo cambiado.
+  assertEquals(clasificarErrorReserva('Ese profesional no atiende en el salon'), 'catalogo');
+  assertEquals(clasificarErrorReserva('Ese servicio no se hace a domicilio'), 'sin_domicilio');
+  assertEquals(clasificarErrorReserva('Ese profesional no hace citas a domicilio'), 'sin_domicilio');
+});

@@ -305,7 +305,7 @@ export function SeccionNotas({ borrador, cambiar, editable }: Comun) {
 
 // --- A domicilio ------------------------------------------------------------------
 
-export function SeccionDomicilio({ v, borrador, cambiar, editable }: Comun) {
+export function SeccionDomicilio({ v, props, borrador, cambiar, editable }: Comun) {
   const d = borrador.domicilio;
   const [mensaje, setMensaje] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -339,12 +339,22 @@ export function SeccionDomicilio({ v, borrador, cambiar, editable }: Comun) {
   };
 
   const resumen = d.activo ? d.direccion.trim().split('\n')[0] || 'Falta la dirección' : 'En el salón';
+  // Lo que dijo el salon en Ajustes: aqui solo se avisa, la cita la decide quien la pone.
+  const reglas = v.domicilioReglas;
+  const donde = reglas.donde(borrador.profesionalId);
+  const quien = (props.profesionales.find((x: any) => x.id === borrador.profesionalId)?.nombre ?? 'Esta persona').split(' ')[0];
+  const servicio = props.servicios.find((x: any) => x.id === borrador.servicioId)?.nombre ?? 'Este servicio';
+  const aviso = d.activo && donde === 'salon' ? `${quien} no va a domicilio.`
+    : !d.activo && donde === 'domicilio' ? `${quien} solo va a domicilio.`
+    : d.activo && borrador.servicioId && reglas.sinDomicilio.includes(borrador.servicioId) ? `${servicio} no se hace a domicilio.`
+    : null;
   const mapa = d.direccion.trim()
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.direccion.trim())}`
     : null;
   return (
     <Seccion id="domicilio" titulo="A domicilio" resumen={resumen}>
       <Interruptor etiqueta="Fuera del salón" activo={d.activo} disabled={!editable || ocupado} onChange={marcar} />
+      {aviso ? <Aviso tono="aviso">{aviso}</Aviso> : null}
       {d.activo ? (
         <>
           <span className="ci-et">Dirección</span>
