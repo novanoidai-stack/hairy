@@ -543,14 +543,27 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      `20261219120000_domicilio_en_el_portal.sql`), si el salón enciende `domicilioEnPortal` en
      Ajustes → Tu salón → A domicilio. La configuración vive en `negocio_config.config`
      (`domicilioIdaMin`, `domicilioVueltaMin`, `domicilioTarifa`, `domicilioCodigosPostales`,
-     `domicilioProfesionales`) y en el servidor la lee **solo** `config_domicilio()`; el cliente la
-     lee con `defectosDomicilio()` de `lib/portal/domicilio.ts`. Si cambias una, cambia la otra.
+     `domicilioEquipo`, `domicilioSinServicios`) y en el servidor la lee **solo** `config_domicilio()`;
+     el cliente la lee con `defectosDomicilio()` y `reglasEquipo()` de `lib/portal/domicilio.ts`. Si
+     cambias una, cambia la otra.
+   - **Quién va a dónde y qué se hace en casa (21 dic 2026,
+     `20261221120000_domicilio_quien_y_que.sql`).** `domicilioEquipo` es
+     `{ profesional: 'salon' | 'domicilio' }` (sin apuntar = en los dos) y `domicilioSinServicios` la
+     lista de lo que NO se hace en casa (de exclusión a propósito: un servicio nuevo nace pudiéndose
+     hacer). `config_domicilio()` devuelve `solo_salon`, `solo_domicilio` y `sin_servicios`, **vacías
+     con el módulo apagado**: un módulo apagado no deja el salón sin gente. Lo cumplen `slots_portal`
+     y `dias_con_hueco` (lo que se ofrece), `validar_reserva` (lo que se guarda o se mueve; al mover
+     una cita ya puesta solo cuenta si cambia de profesional) y `crear_cita_publica_grupo_interna`,
+     que no pasa por `validar_reserva`. Una reserva a domicilio se crea A TRAVÉS de
+     `crear_cita_publica`, que no sabe del domicilio: `crear_cita_publica_domicilio` lo marca con
+     `set_config('mecha.reserva_a_domicilio', 'on', true)` y `validar_reserva` lo respeta. En la agenda
+     manda el salón: «Nueva cita» y la ficha avisan, no prohíben.
    - El trayecto se comprueba llamando a `hueco_libre` (misma firma de siempre) con el inicio
      adelantado la ida y la duración alargada ida+vuelta. A domicilio no se ofrece el reposo de
      otra cita, y una cita a domicilio ya puesta no presta su reposo (`p_aprovecha and not
      c.domicilio`): mientras se tiñe en casa de alguien, el profesional no está en el salón.
    - RPCs públicas nuevas: `portal_dias_domicilio`, `disponibilidad_publica_domicilio` y
-     `crear_cita_publica_domicilio` (esta valida dirección, código postal y quién va, y luego
+     `crear_cita_publica_domicilio` (esta valida dirección y código postal, y luego
      reutiliza `crear_cita_publica`/`_cadena`, así que el anti-abuso es el mismo). Están en la
      lista blanca de `vigilancia_bd_superficie_anon()`: si añades otra pública, añádela ahí.
    - **Tarifa de desplazamiento**: `citas.domicilio_tarifa`, solo en la PRIMERA cita de una cadena
