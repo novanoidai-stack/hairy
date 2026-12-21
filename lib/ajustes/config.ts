@@ -37,6 +37,9 @@ export const DEFECTOS = {
   // hace en casa. Los lee leerEquipoDomicilio()/leerSinServicios() de lib/portal/domicilio.ts.
   domicilioEquipo: {} as Record<string, string>,
   domicilioSinServicios: [] as string[],
+  // Codigos postales con otro precio y otro trayecto: [{ nombre, codigos, tarifa, ida, vuelta }]. Los
+  // lee leerZonas() (cliente) y config_domicilio() (servidor).
+  domicilioZonas: [] as { nombre?: string; codigos?: string[]; tarifa?: number; ida?: number; vuelta?: number }[],
   // Reservas online. `reglas_reserva` trata 60 como 30: el portal solo sabe de 15 y 30.
   slotInterval: 15,
   antelacionGlobal: 0,

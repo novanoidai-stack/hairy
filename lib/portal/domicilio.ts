@@ -125,3 +125,67 @@ export function noVanADomicilio(ids: readonly string[], sin: readonly string[] |
   const fuera = new Set(sin);
   return ids.filter((id) => fuera.has(id));
 }
+
+// --- Zonas con otro precio y otro trayecto ----------------------------------------------------
+
+/** Una zona: unos codigos postales con su propio precio y su propio trayecto. */
+export interface ZonaDomicilio {
+  nombre: string;
+  codigos: string[];
+  tarifa: number;
+  ida: number;
+  vuelta: number;
+}
+
+/** Lo que vale ir a un codigo postal, o null si el salon no va ahi. */
+export interface ViajeA {
+  tarifa: number;
+  ida: number;
+  vuelta: number;
+  /** Nombre de la zona, o null si es el precio general. */
+  zona: string | null;
+}
+
+/**
+ * negocio_config.config.domicilioZonas, limpio: lo mismo que devuelve config_domicilio() en el servidor.
+ * Lo que una zona no apunta (precio, ida o vuelta) es lo general. Sin codigos no es zona.
+ */
+export function leerZonas(valor: unknown, general: DefectosDomicilio = { ida: 20, vuelta: 20, tarifa: 0 }): ZonaDomicilio[] {
+  if (!Array.isArray(valor)) return [];
+  const zonas: ZonaDomicilio[] = [];
+  for (const z of valor) {
+    if (!z || typeof z !== 'object' || Array.isArray(z)) continue;
+    const o = z as Record<string, unknown>;
+    const codigos = Array.isArray(o.codigos)
+      ? [...new Set(o.codigos.filter((x) => typeof x === 'string' || typeof x === 'number').map((x) => normalizarCodigoPostal(String(x))).filter(Boolean))]
+      : [];
+    if (codigos.length === 0) continue;
+    const sinPrecio = o.tarifa === undefined || o.tarifa === null || o.tarifa === '';
+    zonas.push({
+      nombre: typeof o.nombre === 'string' ? o.nombre.trim().slice(0, 40) : '',
+      codigos,
+      tarifa: sinPrecio ? general.tarifa : Math.min(tarifaDe(o.tarifa), 1000),
+      ida: minutosDe(o.ida, general.ida),
+      vuelta: minutosDe(o.vuelta, general.vuelta),
+    });
+  }
+  return zonas;
+}
+
+/**
+ * Lo que cuesta ir a ese codigo postal. Manda la primera zona que lo tenga; si ninguna, el precio
+ * general, siempre que el salon vaya ahi («Donde vas» vacio = a cualquier sitio). Fuera: null.
+ */
+export function viajeA(cp: string, general: DefectosDomicilio, codigos: readonly string[] | null | undefined, zonas: readonly ZonaDomicilio[]): ViajeA | null {
+  const limpio = normalizarCodigoPostal(cp);
+  const zona = zonas.find((z) => z.codigos.includes(limpio));
+  if (zona) return { tarifa: zona.tarifa, ida: zona.ida, vuelta: zona.vuelta, zona: zona.nombre || null };
+  if (!llegaA(limpio, codigos)) return null;
+  return { tarifa: general.tarifa, ida: general.ida, vuelta: general.vuelta, zona: null };
+}
+
+/** Un codigo postal escrito dentro de una direccion («Calle Mayor 1, 28013 Madrid»). */
+export function codigoPostalDe(direccion: string): string | null {
+  const m = direccion.match(/\b(\d{5})\b/);
+  return m ? m[1] : null;
+}

@@ -19,7 +19,10 @@ import {
 } from '@/lib/reservaPublica';
 import { alternar, cabeOtro, duracionTotal, fmtPrecio, nombreVisita, pideSenal, precioTotal, type ServicioCesta } from '@/lib/portal/cesta';
 import { diasLibres, horasLibres, olvidarDisponibilidad, type Lugar } from '@/lib/portal/disponibilidad';
-import { atiendenEn, codigoPostalValido, direccionValida, llegaA, noVanADomicilio, normalizarCodigoPostal, tarifaDe } from '@/lib/portal/domicilio';
+import {
+  atiendenEn, codigoPostalValido, direccionValida, leerZonas, noVanADomicilio, normalizarCodigoPostal, tarifaDe, viajeA,
+  type ZonaDomicilio,
+} from '@/lib/portal/domicilio';
 import { claveDia, diferenciaDias, fmtDiaClave, fmtDuracion, fmtFechaLarga, fmtHora, hoyEnSalon, mayusculaInicial } from '@/lib/portal/tiempo';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
@@ -104,6 +107,8 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   const n = info.negocio;
   const dom = n.domicilio?.activo ? n.domicilio : null;
   const tarifa = tarifaDe(dom?.tarifa);
+  // Codigos postales con otro precio. El trayecto de cada zona no viene: lo aplica el servidor.
+  const zonas = useMemo(() => leerZonas(dom?.zonas, { ida: 0, vuelta: 0, tarifa }), [dom, tarifa]);
   const [f, setF] = useState<Flujo>(() => restaurar(slug, info));
   // Quien atiende en cada sitio: a domicilio no va quien es solo del salon, y en el salon no esta quien
   // solo va a domicilio (eso cuenta aunque el portal no reserve a domicilio).
@@ -118,7 +123,12 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     const fueraIds = new Set(noVanADomicilio(f.cesta.map((c) => c.id), dom?.sin_servicios));
     return f.cesta.filter((c) => fueraIds.has(c.id)).map((c) => c.nombre);
   }, [f.cesta, dom]);
-  const extraLugar = f.lugar === 'domicilio' ? tarifa : 0;
+  const cpValido = f.lugar === 'domicilio' && codigoPostalValido(f.cp) ? normalizarCodigoPostal(f.cp) : null;
+  const viaje = cpValido ? viajeA(cpValido, { ida: 0, vuelta: 0, tarifa }, dom?.codigos_postales, zonas) : null;
+  const extraLugar = f.lugar === 'domicilio' ? (viaje?.tarifa ?? tarifa) : 0;
+  // Las horas a domicilio dependen del trayecto de la zona: se piden con el codigo postal ya
+  // confirmado, no a cada tecla mientras se escribe.
+  const cpHoras = f.paso === 'donde' ? null : cpValido;
   const poner = useCallback((c: Partial<Flujo>) => setF((p) => ({ ...p, ...c })), []);
   const [sugerencias, setSugerencias] = useState<ServicioSugerido[]>([]);
   const [pensando, setPensando] = useState<string | null>(null);
@@ -180,10 +190,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     if (ids.length === 0) return;
     let vivo = true;
     // Refrescar al volver a la pestaña no debe hacer parpadear la pantalla: solo se vacia si cambia lo pedido.
-    const pedido = `${claveIds}|${f.prof}|${f.lugar}`;
+    const pedido = `${claveIds}|${f.prof}|${f.lugar}|${cpHoras}`;
     if (ultimoPedido.current !== pedido) setDias(null);
     ultimoPedido.current = pedido;
-    diasLibres(slug, ids, f.prof, f.lugar).then(
+    diasLibres(slug, ids, f.prof, f.lugar, cpHoras).then(
       (d) => {
         if (vivo) setDias(d);
       },
@@ -194,7 +204,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     return () => {
       vivo = false;
     };
-  }, [claveIds, f.prof, f.lugar, slug, recarga]);
+  }, [claveIds, f.prof, f.lugar, cpHoras, slug, recarga]);
 
   // Primer hueco de cada profesional. Quien no tiene ninguno para esto no se ofrece: o no hace el
   // servicio, o esta fuera. Es lo que distingue elegir a alguien de dar con una pantalla vacia.
@@ -206,14 +216,14 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     let vivo = true;
     setPrimeros(null);
     Promise.all(
-      pros.map((p) => diasLibres(slug, ids, p.id, f.lugar).then((d) => [p.id, d[0] ?? null] as const, () => [p.id, undefined] as const)),
+      pros.map((p) => diasLibres(slug, ids, p.id, f.lugar, cpHoras).then((d) => [p.id, d[0] ?? null] as const, () => [p.id, undefined] as const)),
     ).then((pares) => {
       if (vivo) setPrimeros(Object.fromEntries(pares));
     });
     return () => {
       vivo = false;
     };
-  }, [claveIds, slug, f.lugar, pros]);
+  }, [claveIds, slug, f.lugar, cpHoras, pros]);
 
   // Volver a la pestaña tras mirar el calendario: lo que habia puede haber cambiado.
   useEffect(() => {
@@ -230,7 +240,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     if (f.paso === 'cuando') precargarCaptcha();
   }, [f.paso]);
 
-  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, f.prof, dia, f.lugar), [slug, claveIds, f.prof, f.lugar]);
+  const horasDe = useCallback(
+    (dia: string) => horasLibres(slug, ids, f.prof, dia, f.lugar, cpHoras),
+    [slug, claveIds, f.prof, f.lugar, cpHoras],
+  );
 
   const trasDonde = useCallback((): Paso => (pros.length > 1 ? 'profesional' : 'cuando'), [pros.length]);
   const trasExtras = useCallback((): Paso => (dom ? 'donde' : trasDonde()), [dom, trasDonde]);
@@ -499,7 +512,8 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
           {f.paso === 'donde' && dom ? (
             <PasoDonde
-              f={f} poner={poner} refTitulo={titulo} tarifa={tarifa} codigos={dom.codigos_postales ?? []} salonDireccion={n.direccion}
+              f={f} poner={poner} refTitulo={titulo} tarifa={tarifa} codigos={dom.codigos_postales ?? []} zonas={zonas}
+              salonDireccion={n.direccion}
               noVan={noVan} sinSalon={equipoEn('salon').length === 0}
               precioEnLista={precioEnResumen} textoFallo={fallo === 'direccion' || fallo === 'zona' ? textoFallo(fallo) : null}
               alElegir={elegirLugar} alConfirmar={confirmarDireccion}
@@ -791,12 +805,13 @@ function PasoDatos({ f, poner, refTitulo, enviando, pideCasilla, precioEnResumen
 
 // «¿Dónde?»: solo se pregunta si el salon va a domicilio. En el salon pasa directo; a domicilio pide la
 // direccion y el codigo postal, y dice antes de seguir si el salon llega ahi.
-function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, noVan, sinSalon, precioEnLista, textoFallo, alElegir, alConfirmar }: {
+function PasoDonde({ f, poner, refTitulo, tarifa, codigos, zonas, salonDireccion, noVan, sinSalon, precioEnLista, textoFallo, alElegir, alConfirmar }: {
   f: Flujo;
   poner: (c: Partial<Flujo>) => void;
   refTitulo: { current: HTMLHeadingElement | null };
   tarifa: number;
   codigos: string[];
+  zonas: ZonaDomicilio[];
   salonDireccion: string | null;
   // Lo de la visita que no se hace en una casa, y si nadie atiende en el salon.
   noVan: string[];
@@ -809,21 +824,30 @@ function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, noVan
   const { t, loc } = useAjustes();
   const [errores, setErrores] = useState<{ direccion?: string; cp?: string }>({});
   const domicilio = f.lugar === 'domicilio' && noVan.length === 0;
+  const general = { ida: 0, vuelta: 0, tarifa };
 
   function comprobar(e: { preventDefault(): void }) {
     e.preventDefault();
     const nuevos: typeof errores = {};
     if (!direccionValida(f.direccion)) nuevos.direccion = t('err_direccion');
     if (!codigoPostalValido(f.cp)) nuevos.cp = t('err_cp');
-    else if (!llegaA(f.cp, codigos)) nuevos.cp = t('err_cp_fuera');
+    else if (!viajeA(f.cp, general, codigos, zonas)) nuevos.cp = t('err_cp_fuera');
     setErrores(nuevos);
     if (Object.keys(nuevos).length === 0) alConfirmar();
   }
 
+  // Con zonas el precio depende del codigo postal: en el boton, el mas barato; debajo del codigo, el suyo.
+  const precios = [tarifa, ...zonas.map((z) => z.tarifa)];
+  const minimo = Math.min(...precios);
+  const unPrecio = precios.every((p) => p === tarifa);
   const sub = [
-    tarifa > 0 && precioEnLista ? t('donde_tarifa', { imp: fmtPrecio(tarifa, loc) }) : t('donde_sin_tarifa'),
+    !precioEnLista ? t('donde_sin_tarifa')
+      : unPrecio ? (tarifa > 0 ? t('donde_tarifa', { imp: fmtPrecio(tarifa, loc) }) : t('donde_sin_tarifa'))
+        : minimo > 0 ? t('donde_tarifa_desde', { imp: fmtPrecio(minimo, loc) }) : t('donde_tarifa_segun'),
     codigos.length > 0 ? t('donde_zona') : '',
   ].filter(Boolean).join(' · ');
+  const cp = codigoPostalValido(f.cp) ? normalizarCodigoPostal(f.cp) : null;
+  const viaje = cp && zonas.length > 0 && precioEnLista ? viajeA(cp, general, codigos, zonas) : null;
   // El porque va fuera del boton apagado: dentro se leeria a media luz.
   const porQueNo = noVan.length === 0 ? null
     : noVan.length === 1 ? t('donde_no_va_uno', { servicio: noVan[0] }) : t('donde_no_va_varios', { servicios: noVan.join(', ') });
@@ -863,6 +887,11 @@ function PasoDonde({ f, poner, refTitulo, tarifa, codigos, salonDireccion, noVan
             etiqueta={t('f_cp')} value={f.cp} autoComplete="postal-code" maxLength={10} enterKeyHint="done" error={errores.cp}
             onInput={(e) => poner({ cp: e.currentTarget.value })}
           />
+          {viaje && cp && !errores.cp ? (
+            <p className="nota">
+              {viaje.tarifa > 0 ? t('donde_tarifa_cp', { cp, imp: fmtPrecio(viaje.tarifa, loc) }) : t('donde_sin_tarifa_cp', { cp })}
+            </p>
+          ) : null}
           {textoFallo ? <MensajeError>{textoFallo}</MensajeError> : null}
           <Boton type="submit">{t('continuar')}</Boton>
         </form>

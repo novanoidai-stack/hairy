@@ -3,7 +3,8 @@
 // La memoria dura poco porque la agenda cambia; quien manda al reservar es siempre el servidor.
 //
 // A domicilio son otras horas (el trayecto ocupa la agenda y solo cuenta quien va), asi que el
-// lugar va en la clave: una hora libre en el salon no dice nada de una a domicilio.
+// lugar va en la clave: una hora libre en el salon no dice nada de una a domicilio. Y el codigo postal
+// tambien: cada zona tiene su trayecto.
 
 import {
   getDiasDisponiblesCadena, getDiasDomicilio, getDisponibilidadCadena, getDisponibilidadDomicilio,
@@ -26,14 +27,18 @@ function recordar<T>(clave: string, vida: number, pedir: () => Promise<T>): Prom
   return valor;
 }
 
-export function diasLibres(slug: string, ids: string[], prof: string | null, lugar: Lugar = 'salon'): Promise<string[]> {
-  return recordar(`d|${lugar}|${ids}|${prof}`, VIDA_DIAS_MS, () =>
-    lugar === 'domicilio' ? getDiasDomicilio(slug, ids, prof) : getDiasDisponiblesCadena(slug, ids, prof));
+export function diasLibres(slug: string, ids: string[], prof: string | null, lugar: Lugar = 'salon', cp: string | null = null): Promise<string[]> {
+  const donde = lugar === 'domicilio' ? `domicilio:${cp ?? ''}` : lugar;
+  return recordar(`d|${donde}|${ids}|${prof}`, VIDA_DIAS_MS, () =>
+    lugar === 'domicilio' ? getDiasDomicilio(slug, ids, prof, undefined, cp) : getDiasDisponiblesCadena(slug, ids, prof));
 }
 
-export function horasLibres(slug: string, ids: string[], prof: string | null, dia: string, lugar: Lugar = 'salon'): Promise<SlotDisponible[]> {
-  return recordar(`h|${lugar}|${ids}|${prof}|${dia}`, VIDA_HORAS_MS, () =>
-    lugar === 'domicilio' ? getDisponibilidadDomicilio(slug, ids, dia, prof) : getDisponibilidadCadena(slug, ids, dia, prof));
+export function horasLibres(
+  slug: string, ids: string[], prof: string | null, dia: string, lugar: Lugar = 'salon', cp: string | null = null,
+): Promise<SlotDisponible[]> {
+  const donde = lugar === 'domicilio' ? `domicilio:${cp ?? ''}` : lugar;
+  return recordar(`h|${donde}|${ids}|${prof}|${dia}`, VIDA_HORAS_MS, () =>
+    lugar === 'domicilio' ? getDisponibilidadDomicilio(slug, ids, dia, prof, cp) : getDisponibilidadCadena(slug, ids, dia, prof));
 }
 
 // Tras un «hueco ocupado» lo guardado ya no es de fiar.

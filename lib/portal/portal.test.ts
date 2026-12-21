@@ -296,3 +296,38 @@ Deno.test('domicilio: lo que no se hace en una casa', async () => {
   assertEquals(clasificarErrorReserva('Ese servicio no se hace a domicilio'), 'sin_domicilio');
   assertEquals(clasificarErrorReserva('Ese profesional no hace citas a domicilio'), 'sin_domicilio');
 });
+
+Deno.test('domicilio: zonas con otro precio y otro trayecto, como viaje_domicilio', async () => {
+  const { codigoPostalDe, leerZonas, viajeA } = await import('./domicilio.ts');
+  const general = { ida: 20, vuelta: 15, tarifa: 5 };
+  // Lo mismo que limpia config_domicilio(): sin codigos no es zona, lo que no apunta es lo general,
+  // los codigos sin espacios y un codigo escrito como numero tambien vale.
+  const zonas = leerZonas([
+    { nombre: ' Centro ', codigos: ['28013', ' 28014', '28013'], tarifa: 8, ida: 30, vuelta: 25 },
+    { nombre: 'Cerca', codigos: ['28001'], tarifa: 0, ida: 5, vuelta: 5 },
+    { nombre: 'Vacia', codigos: [] },
+    'basura',
+    ['28099'],
+    { codigos: ['28015', 28016] },
+  ], general);
+  assertEquals(zonas.map((z) => [z.nombre, z.codigos, z.tarifa, z.ida, z.vuelta]), [
+    ['Centro', ['28013', '28014'], 8, 30, 25],
+    ['Cerca', ['28001'], 0, 5, 5],
+    ['', ['28015', '28016'], 5, 20, 15],
+  ]);
+  assertEquals(leerZonas(null, general), []);
+
+  // «Donde vas» solo nombra 28002. Una zona siempre se atiende; fuera de todo, null.
+  const codigos = ['28002'];
+  assertEquals(viajeA('28013', general, codigos, zonas), { tarifa: 8, ida: 30, vuelta: 25, zona: 'Centro' });
+  assertEquals(viajeA(' 28014', general, codigos, zonas)?.tarifa, 8);
+  assertEquals(viajeA('28001', general, codigos, zonas), { tarifa: 0, ida: 5, vuelta: 5, zona: 'Cerca' });
+  assertEquals(viajeA('28002', general, codigos, zonas), { tarifa: 5, ida: 20, vuelta: 15, zona: null });
+  assertEquals(viajeA('28099', general, codigos, zonas), null);
+  // Sin «Donde vas», lo que no es zona va con lo general.
+  assertEquals(viajeA('28099', general, [], zonas)?.tarifa, 5);
+
+  // El codigo postal de una direccion guardada (crear_cita_publica_domicilio lo pone al final).
+  assertEquals(codigoPostalDe('Calle de la Prueba 1, 28013'), '28013');
+  assertEquals(codigoPostalDe('Calle Mayor 12, 3B'), null);
+});

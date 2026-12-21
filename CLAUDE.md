@@ -543,9 +543,9 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      `20261219120000_domicilio_en_el_portal.sql`), si el salón enciende `domicilioEnPortal` en
      Ajustes → Tu salón → A domicilio. La configuración vive en `negocio_config.config`
      (`domicilioIdaMin`, `domicilioVueltaMin`, `domicilioTarifa`, `domicilioCodigosPostales`,
-     `domicilioEquipo`, `domicilioSinServicios`) y en el servidor la lee **solo** `config_domicilio()`;
-     el cliente la lee con `defectosDomicilio()` y `reglasEquipo()` de `lib/portal/domicilio.ts`. Si
-     cambias una, cambia la otra.
+     `domicilioEquipo`, `domicilioSinServicios`, `domicilioZonas`) y en el servidor la lee **solo**
+     `config_domicilio()`; el cliente la lee con `defectosDomicilio()`, `reglasEquipo()` y `leerZonas()`
+     de `lib/portal/domicilio.ts`. Si cambias una, cambia la otra.
    - **Quién va a dónde y qué se hace en casa (21 dic 2026,
      `20261221120000_domicilio_quien_y_que.sql`).** `domicilioEquipo` es
      `{ profesional: 'salon' | 'domicilio' }` (sin apuntar = en los dos) y `domicilioSinServicios` la
@@ -566,6 +566,19 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      `crear_cita_publica_domicilio` (esta valida dirección y código postal, y luego
      reutiliza `crear_cita_publica`/`_cadena`, así que el anti-abuso es el mismo). Están en la
      lista blanca de `vigilancia_bd_superficie_anon()`: si añades otra pública, añádela ahí.
+   - **Precio y trayecto por zona (21 dic 2026, `20261221140000_domicilio_zonas.sql`).**
+     `domicilioZonas` es `[{ nombre, codigos, tarifa, ida, vuelta }]`; lo que una zona no apunta es lo
+     general. No se calcula nada con mapas: el salón pone los números. **`viaje_domicilio(negocio, cp)`**
+     es la única que decide cuánto cuesta y cuánto se tarda ir a un código postal (manda la primera zona
+     que lo tenga, y un código de una zona se atiende aunque «Dónde vas» no lo nombre); en el cliente
+     es `viajeA()`. `portal_dias_domicilio` y `disponibilidad_publica_domicilio` reciben
+     `p_codigo_postal` (por defecto null = lo general: así siguen valiendo las páginas en caché) y la
+     firma vieja se BORRÓ, no se dejó al lado (PGRST203). `crear_cita_publica_domicilio` pasa el código
+     postal a `validar_reserva` por `mecha.reserva_a_domicilio_cp`, o la validación de dentro usaría el
+     trayecto general y rechazaría horas que con el corto sí caben. `portal_info` publica el precio de
+     cada zona, nunca su trayecto. En «Nueva cita», si la dirección lleva el código de una zona se
+     proponen sus números (lo tocado a mano no se pisa); al cambiar la hora de una cita desde
+     `/app/cita/<id>` el código sale del final de la dirección guardada (`codigoPostalDe`).
    - **Tarifa de desplazamiento**: `citas.domicilio_tarifa`, solo en la PRIMERA cita de una cadena
      (se cobra una vez por visita). Al cobrar sale como línea propia «Desplazamiento» del ticket
      (`lineaDesplazamiento()` de `lib/agenda/dineroCita.ts`), tipo `servicio` y sin `ref_id`;

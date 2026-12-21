@@ -66,6 +66,8 @@ export interface PortalDomicilio {
   solo_salon?: string[] | null;
   solo_domicilio?: string[] | null;
   sin_servicios?: string[] | null;
+  // Codigos postales con otro precio de desplazamiento (domicilio_zonas). El trayecto no viene.
+  zonas?: { codigos?: string[] | null; tarifa?: number | string | null }[] | null;
 }
 
 export interface PortalInfo {
@@ -211,18 +213,21 @@ export interface CrearCitaCadenaResult extends CrearCitaResult {
 }
 
 // A domicilio: los mismos dias y horas, pero con el trayecto de ida y vuelta del salon dentro y solo
-// con quien va a domicilio. El trayecto lo pone el servidor; aqui no se manda.
+// con quien va a domicilio. El trayecto lo pone el servidor segun el codigo postal (cada zona tiene el
+// suyo); aqui no se manda. Sin codigo postal, el trayecto general.
 export async function getDiasDomicilio(
   slug: string,
   servicioIds: string[],
   profesionalId?: string | null,
   dias = HORIZONTE_DIAS,
+  codigoPostal?: string | null,
 ): Promise<string[]> {
   const datos = await leer<{ dia: string }[] | null>('portal_dias_domicilio', {
     p_slug: slug,
     p_servicio_ids: servicioIds,
     p_profesional_id: profesionalId ?? null,
     p_dias: dias,
+    ...(codigoPostal ? { p_codigo_postal: codigoPostal } : {}),
   });
   return (datos ?? []).map((r) => r.dia);
 }
@@ -232,12 +237,14 @@ export async function getDisponibilidadDomicilio(
   servicioIds: string[],
   fecha: string,
   profesionalId?: string | null,
+  codigoPostal?: string | null,
 ): Promise<SlotDisponible[]> {
   const datos = await leer<SlotDisponible[] | null>('disponibilidad_publica_domicilio', {
     p_slug: slug,
     p_servicio_ids: servicioIds,
     p_fecha: fecha,
     p_profesional_id: profesionalId ?? null,
+    ...(codigoPostal ? { p_codigo_postal: codigoPostal } : {}),
   });
   return datos ?? [];
 }
@@ -249,7 +256,7 @@ export interface CrearCitaDomicilioResult extends CrearCitaResult {
 }
 
 // Reserva a domicilio, de uno o de varios servicios. El servidor comprueba que el salon lo ofrece, el
-// codigo postal, quien va y que el trayecto cabe; despues hace lo de siempre (captcha, telefono, senal).
+// codigo postal (y de el saca precio y trayecto), quien va y que el trayecto cabe; despues hace lo de siempre (captcha, telefono, senal).
 export function crearCitaPublicaDomicilio(
   args: Omit<CrearCitaArgs, 'servicioId' | 'canal'> & { servicioIds: string[]; direccion: string; codigoPostal: string },
 ): Promise<CrearCitaDomicilioResult> {

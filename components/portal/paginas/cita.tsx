@@ -11,7 +11,7 @@ import {
   modificarCitaPublica, responderPropuestaCambio, type CitaPublica, type NegocioContacto,
 } from '@/lib/reservaPublica';
 import { diasLibres, horasLibres, olvidarDisponibilidad, type Lugar } from '@/lib/portal/disponibilidad';
-import { tarifaDe } from '@/lib/portal/domicilio';
+import { codigoPostalDe, tarifaDe } from '@/lib/portal/domicilio';
 import { fmtPrecio } from '@/lib/portal/cesta';
 import { fmtFechaLarga, fmtHora, mayusculaInicial } from '@/lib/portal/tiempo';
 import { estadoCita } from '@/lib/portal/desenlace';
@@ -101,12 +101,14 @@ function Cita() {
   const ids = useMemo(() => (cita?.servicio_id ? [cita.servicio_id] : []), [cita]);
   // Una cita a domicilio se cambia a otra hora a domicilio: con su trayecto y con quien va.
   const lugar: Lugar = cita?.domicilio ? 'domicilio' : 'salon';
+  // El trayecto depende de la zona: el codigo postal va al final de la direccion guardada.
+  const cp = cita?.domicilio ? codigoPostalDe(cita.domicilio_direccion ?? '') : null;
 
   useEffect(() => {
     if (vista !== 'cambiar' || ids.length === 0) return;
     let vivo = true;
     setDias(null);
-    diasLibres(slug, ids, null, lugar).then(
+    diasLibres(slug, ids, null, lugar, cp).then(
       (d) => {
         if (vivo) setDias(d);
       },
@@ -117,9 +119,9 @@ function Cita() {
     return () => {
       vivo = false;
     };
-  }, [vista, ids, slug, lugar]);
+  }, [vista, ids, slug, lugar, cp]);
 
-  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, null, dia, lugar), [slug, ids, lugar]);
+  const horasDe = useCallback((dia: string) => horasLibres(slug, ids, null, dia, lugar, cp), [slug, ids, lugar, cp]);
 
   async function enviarTelefono(e: { preventDefault(): void }) {
     e.preventDefault();

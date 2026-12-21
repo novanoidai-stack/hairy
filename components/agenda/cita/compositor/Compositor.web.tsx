@@ -48,7 +48,7 @@ import { modoSolapamiento } from '@/lib/agenda/solapamiento';
 import { colocarJuntoAlHueco, type Punto } from '@/lib/agenda/presentacionCita';
 import { punteroReciente } from '@/lib/agenda/ultimoPuntero';
 import { cargarDia, TRASLADO_MAX_MIN, ultimoDomicilio, type DiaProfesional } from '@/lib/agenda/operacionesCita';
-import { defectosDomicilio, noVanADomicilio, reglasEquipo } from '@/lib/portal/domicilio';
+import { codigoPostalDe, defectosDomicilio, leerZonas, noVanADomicilio, reglasEquipo } from '@/lib/portal/domicilio';
 import { useModulo } from '@/lib/negocio/usePerfil';
 import {
   cargarDetalleClienta,
@@ -195,6 +195,28 @@ export function Compositor(p: any) {
       setBuscandoDom(false);
     }
   };
+  // Zonas con otro precio (Ajustes > A domicilio): si la direccion lleva un codigo postal de una zona,
+  // se proponen su precio y su trayecto. Lo que se toque a mano ya no se pisa; «Repetir» trae lo de la
+  // cita de origen y tampoco se pisa.
+  const zonasDom = useMemo(() => leerZonas(config?.domicilioZonas, defectosDomicilio(config)), [config]);
+  const cpDom = dom.activo ? codigoPostalDe(dom.direccion) : null;
+  const zonaDom = cpDom ? zonasDom.find((z) => z.codigos.includes(cpDom)) ?? null : null;
+  const viajeAMano = useRef(Boolean(prefillDomicilio));
+  const zonaAplicada = useRef(false);
+  const claveZona = zonaDom ? `${zonaDom.ida}|${zonaDom.vuelta}|${zonaDom.tarifa}` : '';
+  useEffect(() => {
+    if (viajeAMano.current) return;
+    if (zonaDom) {
+      zonaAplicada.current = true;
+      setDom((d) => ({ ...d, antesMin: zonaDom.ida, despuesMin: zonaDom.vuelta, tarifa: zonaDom.tarifa }));
+    } else if (zonaAplicada.current) {
+      // Se ha cambiado a un codigo postal sin zona: vuelve lo general.
+      zonaAplicada.current = false;
+      const def = defectosDomicilio(config);
+      setDom((d) => ({ ...d, antesMin: def.ida, despuesMin: def.vuelta, tarifa: def.tarifa }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claveZona]);
   const claveFecha = claveDia(fecha);
   const servicioDe = useCallback((id: string) => servicios.find((s) => s.id === id), [servicios]);
 
@@ -855,19 +877,24 @@ export function Compositor(p: any) {
                 placeholder="Calle, número, piso y población"
                 onChange={(e) => ponerDom({ direccion: e.target.value })}
               />
+              {zonaDom && (
+                <span className="ci-nota">
+                  {zonaDom.nombre || `Zona ${cpDom}`}: {zonaDom.tarifa > 0 ? `${zonaDom.tarifa.toLocaleString('es-ES', { maximumFractionDigits: 2 })} €` : 'sin desplazamiento'}, {zonaDom.ida} min de ida y {zonaDom.vuelta} de vuelta.
+                </span>
+              )}
               <div className="ci-rejilla-2" style={{ marginTop: 6 }}>
                 <label>
                   <span className="ci-et">Ida</span>
-                  <Pasos valor={dom.antesMin} texto={textoDuracion(dom.antesMin)} onCambio={(antesMin) => ponerDom({ antesMin })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de ida" />
+                  <Pasos valor={dom.antesMin} texto={textoDuracion(dom.antesMin)} onCambio={(antesMin) => { viajeAMano.current = true; ponerDom({ antesMin }); }} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de ida" />
                 </label>
                 <label>
                   <span className="ci-et">Vuelta</span>
-                  <Pasos valor={dom.despuesMin} texto={textoDuracion(dom.despuesMin)} onCambio={(despuesMin) => ponerDom({ despuesMin })} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de vuelta" />
+                  <Pasos valor={dom.despuesMin} texto={textoDuracion(dom.despuesMin)} onCambio={(despuesMin) => { viajeAMano.current = true; ponerDom({ despuesMin }); }} max={TRASLADO_MAX_MIN} etiqueta="el trayecto de vuelta" />
                 </label>
               </div>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
                 <span className="ci-et" style={{ margin: 0 }}>Desplazamiento</span>
-                <CampoEuros valor={dom.tarifa} onCambio={(tarifa) => ponerDom({ tarifa })} etiqueta="Precio del desplazamiento en euros" />
+                <CampoEuros valor={dom.tarifa} onCambio={(tarifa) => { viajeAMano.current = true; ponerDom({ tarifa }); }} etiqueta="Precio del desplazamiento en euros" />
                 <span>€</span>
               </label>
             </>
