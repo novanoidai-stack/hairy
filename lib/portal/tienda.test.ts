@@ -1,6 +1,6 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/tienda.test.ts
 import { assert, assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { alDia, cabenAun, categorias, claveNueva, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, vendeCartas, type Apartado } from './tienda.ts';
+import { alDia, cabenAun, categorias, claveNueva, claveSinRespuesta, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, vendeCartas, type Apartado } from './tienda.ts';
 
 const AHORA = new Date('2026-12-22T14:00:00Z');
 const apartado = (id: string, mas: Partial<Apartado> = {}): Apartado => ({
@@ -81,6 +81,15 @@ Deno.test('tienda: la clave la acepta la base de datos y no se repite', () => {
   const claves = new Set(Array.from({ length: 200 }, claveNueva));
   assertEquals(claves.size, 200);
   for (const c of claves) assertMatch(c, /^[A-Za-z0-9_-]{8,60}$/);
+});
+
+Deno.test('tienda: de un envio sin respuesta se pregunta durante dos horas', () => {
+  const cuando = AHORA.getTime();
+  const a = (horas: number, guardado: unknown = { clave: 'abc12345', cuando }) => claveSinRespuesta(guardado, cuando + horas * 3600000);
+  assertEquals([a(0), a(1.9), a(2), a(48)], ['abc12345', 'abc12345', null, null]);
+  // Con el reloj del movil cambiado no se sabe cuanto hace.
+  assertEquals(a(-1), null);
+  for (const roto of [null, undefined, 'abc12345', {}, { clave: 'abc12345' }, { cuando }]) assertEquals(claveSinRespuesta(roto, cuando), null);
 });
 
 Deno.test('tienda: una carta se reconoce por la forma de su foto', () => {

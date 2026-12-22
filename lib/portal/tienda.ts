@@ -110,6 +110,22 @@ export function claveNueva(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
 
+/** Lo que se guarda en el movil al mandar, por si la respuesta no llega nunca. */
+export interface Envio {
+  clave: string;
+  cuando: number;
+}
+
+const VIDA_ENVIO_MS = 2 * 3600000;
+
+/** La clave de un envio del que no se supo nada. Pasado un rato ya no se pregunta por el: lo que se pida es otra cosa. */
+export function claveSinRespuesta(guardado: unknown, ahora: number): string | null {
+  const e = guardado as Partial<Envio> | null;
+  if (typeof e?.clave !== 'string' || typeof e.cuando !== 'number') return null;
+  const edad = ahora - e.cuando;
+  return edad >= 0 && edad < VIDA_ENVIO_MS ? e.clave : null;
+}
+
 /** «Apartar esta carta» solo si lo es: lo dice su categoria y, si no tiene, el nombre de la tienda. */
 export function sonCartas(tienda: string, p: Pick<Producto, 'categoria'>): boolean {
   return /^cartas?$/i.test(categoriaDe(p) || tienda.trim());
