@@ -165,6 +165,11 @@ export function maximoPosible(apuestas: Apuestas): number {
   return Math.max(...RUEDA.map((numero) => premioDe(apuestas, numero)));
 }
 
+/** Lo mas que se puede ganar, ya sin lo puesto. Cero si se cubre la mesa entera: con ningun numero se gana. */
+export function gananciaMaxima(apuestas: Apuestas): number {
+  return Math.max(0, maximoPosible(apuestas) - totalDe(apuestas));
+}
+
 /** Las casillas que se iluminan al salir un numero. */
 export function casillasGanadoras(numero: number): string[] {
   const fuera = ['D1', 'D2', 'D3', 'C1', 'C2', 'C3', 'rojo', 'negro', 'par', 'impar', 'bajo', 'alto'];
@@ -304,6 +309,18 @@ export function boteSiAcierta(bote: number, carta: number, dir: Direccion, tope:
 }
 
 // ---------------------------------------------------------------------------
+// Los sobres
+// ---------------------------------------------------------------------------
+
+/**
+ * El saldo que se ensena mientras se descubren las cartas. El del servidor ya las cuenta todas: se le quita lo que
+ * aun esta boca abajo. Sale de lo que hay a la vista y no de ir sumando, asi que volver a tocar una no la suma otra vez.
+ */
+export function saldoAlDescubrir(saldo: number, cartas: Pick<CartaSobre, 'fichas'>[], vueltas: number[]): number {
+  return cartas.reduce((queda, c, i) => (vueltas.includes(i) ? queda : queda - (c.fichas ?? 0)), saldo);
+}
+
+// ---------------------------------------------------------------------------
 // El mostrador
 // ---------------------------------------------------------------------------
 
@@ -390,10 +407,15 @@ export function diasHasta(iso: string, ahora: Date = new Date()): number {
 /** Lo que se ha pedido y todavia no ha contestado nadie. Repetirlo con la misma clave no lo hace dos veces. */
 export type Pendiente =
   | { tipo: 'ruleta'; clave: string; apuestas: Apuestas }
-  | { tipo: 'cartas'; clave: string; accion: Direccion | 'plantar'; apuesta: number }
+  // `carta` y `bote`: lo que habia en la mesa al jugarla. Si ya no es lo mismo, el servidor no la hace.
+  // `puesto`: lo apostado en esa mano, para decir al cobrar cuanto se gana.
+  | { tipo: 'cartas'; clave: string; accion: Direccion | 'plantar'; apuesta: number; carta: number; bote: number | null; puesto: number }
   | { tipo: 'canje'; clave: string; premio: string }
   // Un sobre no lleva clave: su propio id dice si ya se ha abierto.
   | { tipo: 'sobre'; sobre: string };
+
+export type TipoPendiente = Pendiente['tipo'];
+export type PendienteDe<K extends TipoPendiente> = Extract<Pendiente, { tipo: K }>;
 
 interface Guardado {
   // El codigo de invitar de la persona: en el movil de una casa puede entrar otra con su enlace.
@@ -413,18 +435,32 @@ export function pendienteVivo(guardado: unknown, de: string, ahora: number): Pen
   return edad >= 0 && edad < VIDA_PENDIENTE_MS ? g.jugada : null;
 }
 
-const memoria = (slug: string) => `club-jugada:${slug}`;
+const TIPOS: TipoPendiente[] = ['ruleta', 'cartas', 'canje', 'sobre'];
 
-export function leerPendiente(slug: string, de: string, ahora = Date.now()): Pendiente | null {
-  return pendienteVivo(leerLocal(memoria(slug)), de, ahora);
+// Cada tipo en su sitio: girar la ruleta con un canje en el aire no puede borrar la clave de ese canje.
+const memoria = (slug: string, tipo: TipoPendiente) => `club-jugada:${slug}:${tipo}`;
+// Tambien aqui: hay navegadores que no dejan guardar nada, y mientras la pagina siga abierta tiene que valer igual.
+const enMarcha = new Map<string, Guardado>();
+const cual = (j: Pendiente) => (j.tipo === 'sobre' ? j.sobre : j.clave);
+
+/** La jugada sin respuesta de esa persona, de los tipos que se digan. Si hay varias, la ultima. */
+export function leerPendiente<K extends TipoPendiente = TipoPendiente>(slug: string, de: string, tipos: readonly K[] = TIPOS as K[], ahora = Date.now()): PendienteDe<K> | null {
+  const vivas = tipos.map((tipo) => enMarcha.get(memoria(slug, tipo)) ?? leerLocal<Guardado>(memoria(slug, tipo))).filter((g) => pendienteVivo(g, de, ahora)) as Guardado[];
+  return vivas.length ? (vivas.reduce((a, b) => (b.cuando > a.cuando ? b : a)).jugada as PendienteDe<K>) : null;
 }
 
 export function guardarPendiente(slug: string, de: string, jugada: Pendiente, ahora = Date.now()): void {
-  guardarLocal(memoria(slug), { de, cuando: ahora, jugada } satisfies Guardado);
+  const g: Guardado = { de, cuando: ahora, jugada };
+  enMarcha.set(memoria(slug, jugada.tipo), g);
+  guardarLocal(memoria(slug, jugada.tipo), g);
 }
 
-export function olvidarPendiente(slug: string): void {
-  guardarLocal(memoria(slug), null);
+/** Ya se sabe que ha pasado con ella. Si mientras tanto se ha apuntado otra, esa se queda. */
+export function olvidarPendiente(slug: string, jugada: Pendiente): void {
+  const donde = memoria(slug, jugada.tipo);
+  const esa = (g?: Guardado | null) => Boolean(g?.jugada && cual(g.jugada) === cual(jugada));
+  if (esa(enMarcha.get(donde))) enMarcha.delete(donde);
+  if (esa(leerLocal<Guardado>(donde))) guardarLocal(donde, null);
 }
 
 /** La clave de una jugada: la que hace que repetirla no la cobre dos veces. */
@@ -433,3 +469,72 @@ export function nuevaClave(): string {
   // randomUUID solo existe en paginas seguras y en navegadores de 2022 en adelante.
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/**
+ * El turno de una pieza del club para hacer su jugada. En todo el club hay una a la vez, y entre que contesta el
+ * servidor y se acaba de ver pasan segundos: si la pieza se quita antes (el gesto de volver atras del movil), el
+ * turno se suelta y se mira como ha quedado todo. Sin eso, el club entero se quedaria esperando.
+ */
+export function crearTurno({ empezar, acabar, mirar }: { empezar(): boolean; acabar(): void; mirar(): void }) {
+  let mio = false;
+  let fuera = false;
+  const soltar = () => {
+    if (!mio) return;
+    mio = false;
+    acabar();
+  };
+  return {
+    /**
+     * False: hay otra jugada en marcha, que puede ser la propia. Al volver la red, la pieza intenta retomar la jugada
+     * que ya esta haciendo: que le digan que no, no le quita el turno que tiene.
+     */
+    tomar(): boolean {
+      if (mio || !empezar()) return false;
+      mio = true;
+      return true;
+    },
+    soltar,
+    /** La pieza se quita de la pantalla. */
+    irse(): void {
+      fuera = true;
+      if (!mio) return;
+      soltar();
+      mirar();
+    },
+    /** Al llegar la respuesta: false si ya no hay nadie mirando. */
+    sigue(): boolean {
+      if (fuera) mirar();
+      return !fuera;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// La llave de la direccion
+// ---------------------------------------------------------------------------
+
+export interface Acceso {
+  llave: string | null;
+  // La otra que hay en juego: si la primera no abre, se entra con esta.
+  reserva: string | null;
+  // Ha llegado el enlace de otra persona y en este movil ya estaba el club de alguien: antes de cambiarlo se pregunta.
+  preguntar: boolean;
+}
+
+/** Con que se entra: `mia` es la que ya habia en este movil, y `nueva` la que trae la direccion. */
+export function elegirAcceso(mia: string | null, nueva: string | null): Acceso {
+  return mia && nueva && mia !== nueva ? { llave: mia, reserva: nueva, preguntar: true } : { llave: nueva ?? mia, reserva: null, preguntar: false };
+}
+
+/**
+ * La llave con la que se ha entrado no abre: con que se sigue. Null: no hay otra.
+ *
+ * Si habia una pregunta en el aire ya no hace falta hacerla: el enlace nuevo suele ser el que le acaban de dar porque el
+ * suyo no valia. Con el club cerrado, en cambio, el suyo puede seguir siendo bueno: si el nuevo tampoco abre, vuelve.
+ */
+export function alNoAbrir({ llave, reserva, preguntar }: Acceso, porque: 'llave' | 'cerrado'): Acceso | null {
+  return reserva ? { llave: reserva, reserva: preguntar && porque === 'cerrado' ? llave : null, preguntar: false } : null;
+}
+
+/** Una direccion sin lo que va detras de la almohadilla, que en el club puede ser la llave de alguien. */
+export const sinAlmohadilla = (url: string): string => url.split('#')[0];

@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { rutaNegocio, urlNegocio } from '@/lib/negocio/enlaces';
 import { estadoPremio, lineasDe, proximoPremio } from '@/lib/portal/club';
 import type { ClaveClub } from '@/lib/portal/textos/club';
-import { Boton, BotonEnlace, Campo } from '../ui';
+import { Boton, BotonEnlace, Campo, Hoja } from '../ui';
 import { delNegocio, lanzarConfeti } from './confeti';
 import { useClub } from './contexto';
-import { PonerEnInicio } from './instalar';
-import { esNegativa, sinRespuesta, usarCodigo } from './llamadas';
+import { esIphone, PonerEnInicio } from './instalar';
+import { useTurno } from './jugada';
+import { esNegativa, fraseDe, sinRespuesta, usarCodigo } from './llamadas';
 import { Cifra, dia, ListaGana, Moneda, ValeCorto } from './piezas';
 import { sonarFichas, vibrar } from './sonido';
 
@@ -74,18 +75,20 @@ function MeterCodigo() {
   const [error, setError] = useState<string | null>(null);
   const [bien, setBien] = useState<string | null>(null);
   const [pidiendo, setPidiendo] = useState(false);
-  // Si se corta la red, el primer intento pudo contar: entonces «ya usado» significa que esta sumado.
-  const cortado = useRef(false);
+  const turno = useTurno(club);
+  // El codigo que se quedo sin respuesta. Pudo contar: si ahora dicen que ya esta usado, es que se sumo entonces.
+  const cortado = useRef<string | null>(null);
 
   const sumar = async () => {
     const limpio = codigo.trim();
     setBien(null);
     if (!limpio) return setError(t('codigo_vacio'));
-    if (!club.empezar()) return;
+    if (!turno.tomar()) return;
     setError(null);
     setPidiendo(true);
     try {
       const r = await usarCodigo(club.llave, limpio);
+      if (!turno.sigue()) return;
       if (!esNegativa(r)) {
         club.cambiar({ saldo: r.saldo });
         setBien(t('codigo_bien', { n: n(r.fichas) }));
@@ -93,21 +96,20 @@ function MeterCodigo() {
         sonarFichas(8);
         vibrar([15, 30, 15]);
         lanzarConfeti({ cuantos: 60, colores: delNegocio(), desde: [0.5, 0.6] });
-      } else if (r.error === 'usado' && cortado.current) {
-        setBien(t('codigo_ya'));
+      } else if (r.error === 'usado' && r.fichas && cortado.current === limpio) {
+        setBien(t('codigo_ya', { n: n(r.fichas) }));
         setCodigo('');
       } else {
         setError(t(FALLOS[r.error] ?? 'fallo'));
       }
-      cortado.current = false;
+      cortado.current = null;
     } catch (e) {
-      cortado.current = sinRespuesta(e);
-      setError(t(cortado.current ? 'sin_red_texto' : 'fallo'));
-    } finally {
-      setPidiendo(false);
-      club.acabar();
-      club.refrescar().catch(() => undefined);
+      cortado.current = sinRespuesta(e) ? limpio : null;
+      setError(t(fraseDe(e)));
     }
+    setPidiendo(false);
+    turno.soltar();
+    club.refrescar().catch(() => undefined);
   };
 
   return (
@@ -207,6 +209,25 @@ function Movimientos() {
   );
 }
 
+/** Para un movil prestado o compartido. Sin su enlace no se vuelve a entrar, y eso se dice antes. */
+function Salir() {
+  const { salir, t } = useClub();
+  const [seguro, setSeguro] = useState(false);
+  const cerrar = () => setSeguro(false);
+  return (
+    <>
+      <button type="button" onClick={() => setSeguro(true)}>{t('salir')}</button>
+      <Hoja abierta={seguro} alCerrar={cerrar} titulo={t('salir_seguro')}>
+        <p className="club-frase">{t('salir_texto')}{esIphone() ? ` ${t('salir_icono')}` : ''}</p>
+        <div className="acciones">
+          <Boton onClick={salir}>{t('salir_si')}</Boton>
+          <Boton variante="enlace" onClick={cerrar}>{t('salir_no')}</Boton>
+        </div>
+      </Hoja>
+    </>
+  );
+}
+
 export function Inicio({ bienvenida, alCerrarBienvenida }: { bienvenida: number; alCerrarBienvenida: () => void }) {
   const club = useClub();
   const { estado, marca, propio, t, n } = club;
@@ -241,6 +262,7 @@ export function Inicio({ bienvenida, alCerrarBienvenida }: { bienvenida: number;
           {marca.paginas.inicio ? <a href={rutaNegocio(marca, 'inicio', propio)}>{t('web')}</a> : null}
           <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">{t('privacidad')}</a>
         </p>
+        <Salir />
       </div>
     </>
   );

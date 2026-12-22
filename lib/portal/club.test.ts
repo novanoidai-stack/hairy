@@ -1,9 +1,10 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/club.test.ts
 import { assert, assertAlmostEquals, assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
-  anguloDe, boteSiAcierta, casillasGanadoras, colorDe, diasHasta, EN_EL_HUECO, EN_LA_PISTA, enEspera, estadoPremio, frenoAlPoner, frenoDe,
-  lineasDe, maximoPosible, multiplicador, nuevaClave, paga, pendienteVivo, pestanasDe, premioDe, proximoPremio, RUEDA, totalDe, trazarGiro,
-  type EstadoClub, type Movimiento, type Premio,
+  alNoAbrir, anguloDe, boteSiAcierta, casillasGanadoras, colorDe, crearTurno, diasHasta, elegirAcceso, EN_EL_HUECO, EN_LA_PISTA, enEspera,
+  estadoPremio, frenoAlPoner, frenoDe, gananciaMaxima, guardarPendiente, leerPendiente, lineasDe, maximoPosible, multiplicador, nuevaClave,
+  olvidarPendiente, paga, pendienteVivo, pestanasDe, premioDe, proximoPremio, RUEDA, saldoAlDescubrir, sinAlmohadilla, totalDe, trazarGiro,
+  type EstadoClub, type Movimiento, type Pendiente, type Premio,
 } from './club.ts';
 import { svgConTamano } from './svg.ts';
 import { EN, ES } from './textos/club.ts';
@@ -56,6 +57,15 @@ Deno.test('ruleta: lo que se puede ganar es el mejor numero, no la suma de todo'
   assertEquals(maximoPosible({ N0: 5, rojo: 50 }), 180);
   assertEquals(totalDe({ N17: 20, D2: 10, negro: 10 }), 40);
   assertEquals(premioDe({ N17: 20, D2: 10, rojo: 10 }, 0), 0);
+});
+
+Deno.test('ruleta: lo que se puede ganar no cuenta lo apostado', () => {
+  assertEquals(gananciaMaxima({ rojo: 10 }), 10);
+  assertEquals(gananciaMaxima({ N17: 10 }), 350);
+  // Con rojo y el 4, lo mejor es el 4: 360 fichas de las que 20 ya eran suyas.
+  assertEquals(gananciaMaxima({ rojo: 10, N4: 10 }), 340);
+  // Cubriendolo casi todo no se gana con ningun numero, y no se promete nada.
+  assertEquals(gananciaMaxima({ rojo: 10, negro: 10 }), 0);
 });
 
 Deno.test('ruleta: se iluminan justo las casillas que pagan', () => {
@@ -226,6 +236,139 @@ Deno.test('pendiente: se recupera la jugada reciente de esa persona, y ninguna o
   // El reloj del movil cambiado hacia atras no la hace eterna.
   assertEquals(pendienteVivo(g, 'ABCDE', 500), null);
   for (const basura of [null, undefined, 'x', 7, {}, { de: 'ABCDE' }, { de: 'ABCDE', cuando: 1000 }]) assertEquals(pendienteVivo(basura, 'ABCDE', 2000), null);
+});
+
+/** Un almacen de mentira. `bloqueado`: como un navegador que no deja guardar nada. */
+function conAlmacen(bloqueado: boolean, prueba: (guardado: Map<string, string>) => void): void {
+  const guardado = new Map<string, string>();
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() {
+      if (bloqueado) throw new Error('bloqueado');
+      return { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => guardado.set(k, v), removeItem: (k: string) => guardado.delete(k) };
+    },
+  });
+  try {
+    prueba(guardado);
+  } finally {
+    if (real) Object.defineProperty(globalThis, 'localStorage', real);
+  }
+}
+
+const canje = (clave: string): Pendiente => ({ tipo: 'canje', clave, premio: 'p1' });
+const tirada = (clave: string): Pendiente => ({ tipo: 'ruleta', clave, apuestas: { rojo: 5 } });
+
+for (const bloqueado of [false, true]) {
+  Deno.test(`pendiente: jugar a otra cosa no borra un canje sin respuesta${bloqueado ? ' (sin poder guardar nada)' : ''}`, () => {
+    conAlmacen(bloqueado, () => {
+      const slug = `uno-${bloqueado}`;
+      guardarPendiente(slug, 'ABCDE', canje('c1'), 1000);
+      guardarPendiente(slug, 'ABCDE', tirada('r1'), 2000);
+      assertEquals(leerPendiente(slug, 'ABCDE', ['canje'], 3000), canje('c1'));
+      // Al entrar se va a la ultima.
+      assertEquals(leerPendiente(slug, 'ABCDE', undefined, 3000), tirada('r1'));
+      olvidarPendiente(slug, tirada('r1'));
+      assertEquals(leerPendiente(slug, 'ABCDE', undefined, 3000), canje('c1'));
+      // El enlace de otra persona en el mismo movil no hereda lo de la primera, ni lo de otro negocio.
+      assertEquals(leerPendiente(slug, 'OTRO1', undefined, 3000), null);
+      assertEquals(leerPendiente('otro-negocio', 'ABCDE', undefined, 3000), null);
+      olvidarPendiente(slug, canje('c1'));
+      assertEquals(leerPendiente(slug, 'ABCDE', undefined, 3000), null);
+    });
+  });
+}
+
+Deno.test('pendiente: una respuesta que llega tarde no borra la jugada siguiente', () => {
+  conAlmacen(false, () => {
+    guardarPendiente('dos', 'ABCDE', canje('c1'), 1000);
+    guardarPendiente('dos', 'ABCDE', canje('c2'), 2000);
+    olvidarPendiente('dos', canje('c1'));
+    assertEquals(leerPendiente('dos', 'ABCDE', ['canje'], 3000), canje('c2'));
+    guardarPendiente('dos', 'ABCDE', { tipo: 'sobre', sobre: 's1' }, 1000);
+    olvidarPendiente('dos', { tipo: 'sobre', sobre: 's2' });
+    assertEquals(leerPendiente('dos', 'ABCDE', ['sobre'], 3000), { tipo: 'sobre', sobre: 's1' });
+  });
+});
+
+/** El club, en lo que le importa a un turno: una jugada a la vez. */
+function unClub() {
+  const club = { jugando: false, mirado: 0 };
+  const turno = () => crearTurno({
+    empezar: () => (club.jugando ? false : (club.jugando = true)),
+    acabar: () => {
+      club.jugando = false;
+    },
+    mirar: () => club.mirado++,
+  });
+  return { club, turno };
+}
+
+Deno.test('turno: volver a pedirlo con la jugada en el aire dice que no, y al acabar se suelta', () => {
+  const { club, turno } = unClub();
+  const ruleta = turno();
+  assert(ruleta.tomar());
+  // Vuelve la red a la mitad: la ruleta intenta retomar la jugada que ya esta haciendo.
+  assertEquals(ruleta.tomar(), false);
+  ruleta.soltar();
+  assertEquals(club.jugando, false);
+  assert(ruleta.tomar());
+});
+
+Deno.test('turno: una pieza no suelta el de otra', () => {
+  const { club, turno } = unClub();
+  const ruleta = turno();
+  const mostrador = turno();
+  ruleta.tomar();
+  assertEquals(mostrador.tomar(), false);
+  mostrador.soltar();
+  mostrador.irse();
+  assertEquals(club, { jugando: true, mirado: 0 });
+});
+
+Deno.test('turno: al irse a mitad se suelta, y lo que llegue despues no se ensena pero se mira', () => {
+  const { club, turno } = unClub();
+  const cartas = turno();
+  cartas.tomar();
+  assert(cartas.sigue());
+  cartas.irse();
+  assertEquals(club, { jugando: false, mirado: 1 });
+  assertEquals(cartas.sigue(), false);
+  assertEquals(club, { jugando: false, mirado: 2 });
+});
+
+Deno.test('sobre: el saldo sube con cada carta que se vuelve, y una sola vez por carta', () => {
+  const cartas = [{ fichas: 10 }, { fichas: null }, { fichas: 40 }];
+  assertEquals(saldoAlDescubrir(550, cartas, []), 500);
+  assertEquals(saldoAlDescubrir(550, cartas, [2]), 540);
+  assertEquals(saldoAlDescubrir(550, cartas, [2, 1]), 540);
+  assertEquals(saldoAlDescubrir(550, cartas, [2, 1, 0]), 550);
+  assertEquals(saldoAlDescubrir(550, cartas, [0, 0, 2, 2]), 550);
+});
+
+Deno.test('acceso: el enlace de otra persona no quita el que ya habia sin preguntar', () => {
+  assertEquals(elegirAcceso(null, null), { llave: null, reserva: null, preguntar: false });
+  assertEquals(elegirAcceso('mia', null), { llave: 'mia', reserva: null, preguntar: false });
+  assertEquals(elegirAcceso(null, 'nueva'), { llave: 'nueva', reserva: null, preguntar: false });
+  assertEquals(elegirAcceso('mia', 'mia'), { llave: 'mia', reserva: null, preguntar: false });
+  assertEquals(elegirAcceso('mia', 'nueva'), { llave: 'mia', reserva: 'nueva', preguntar: true });
+});
+
+Deno.test('acceso: si una llave no abre se prueba la otra, y no se da vueltas', () => {
+  const duda = elegirAcceso('mia', 'nueva');
+  // La suya ya no vale: lo normal es que la nueva sea la que le acaban de dar.
+  assertEquals(alNoAbrir(duda, 'llave'), { llave: 'nueva', reserva: null, preguntar: false });
+  // Con el club cerrado la suya sigue siendo buena, y es la que se queda si la nueva tampoco abre.
+  const segunda = alNoAbrir(duda, 'cerrado')!;
+  assertEquals(segunda, { llave: 'nueva', reserva: 'mia', preguntar: false });
+  const tercera = alNoAbrir(segunda, 'cerrado')!;
+  assertEquals(tercera, { llave: 'mia', reserva: null, preguntar: false });
+  assertEquals(alNoAbrir(tercera, 'cerrado'), null);
+});
+
+Deno.test('medidas: la direccion que se manda no lleva la llave', () => {
+  assertEquals(sinAlmohadilla('https://negocio.example/club?a=1#abcdef'), 'https://negocio.example/club?a=1');
+  assertEquals(sinAlmohadilla('https://negocio.example/club'), 'https://negocio.example/club');
 });
 
 Deno.test('clave: tiene la forma que pide el servidor y no se repite', () => {

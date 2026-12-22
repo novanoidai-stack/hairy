@@ -1,10 +1,10 @@
 // La ruleta: el tapete para poner fichas y el giro. El numero lo dice el servidor; lo que se calcula aqui (lo que se
-// puede sacar, los topes) es para ensenarlo antes de girar.
+// puede ganar, los topes) es para ensenarlo antes de girar.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import {
-  casillasGanadoras, colorDe, frenoAlPoner, frenoDe, maximoPosible, nuevaClave, totalDe,
-  type Apuestas, type EstadoMesa, type Freno, type Pendiente,
+  casillasGanadoras, colorDe, frenoAlPoner, frenoDe, gananciaMaxima, nuevaClave, totalDe,
+  type Apuestas, type EstadoMesa, type Freno, type PendienteDe,
 } from '@/lib/portal/club';
 import type { TClub } from '@/lib/portal/textos/club';
 import { Boton } from '../ui';
@@ -131,10 +131,10 @@ function Ultimos({ numeros }: { numeros: number[] }) {
 
 // ------------------------------------------------------------------ el giro
 
-/** Lo que ha dejado la tirada, dicho en una frase. */
+/** Lo que ha dejado la tirada, dicho en una frase. El premio trae dentro lo apostado, que ya era suyo. */
 function resumen(r: Tirada, { t, n }: Club): string {
   if (!r.premio) return t('no_toca');
-  return r.premio > r.apuesta ? t('ganas', { n: n(r.premio) }) : t('recuperas', { n: n(r.premio), m: n(r.apuesta) });
+  return r.premio > r.apuesta ? t('ganas', { n: n(r.premio - r.apuesta) }) : t('recuperas', { n: n(r.premio), m: n(r.apuesta) });
 }
 
 const loQueSale = (numero: number, t: TClub) => t('sale', { n: numero, color: t(`color_${colorDe(numero)}`) });
@@ -173,7 +173,7 @@ function Giro({ giro, alCaer, alCerrar }: { giro: EnGiro; alCaer: () => void; al
         {grande ? (
           <>
             <Boton onClick={alCerrar}>{t('seguir')}</Boton>
-            <Boton variante="secundario" onClick={() => club.compartir({ que: 'fichas', cuantas: sale.premio })}>{t('x_compartir')}</Boton>
+            <Boton variante="secundario" onClick={() => club.compartir({ que: 'fichas', cuantas: sale.premio - sale.apuesta })}>{t('x_compartir')}</Boton>
           </>
         ) : null}
       </div>
@@ -183,7 +183,7 @@ function Giro({ giro, alCaer, alCerrar }: { giro: EnGiro; alCaer: () => void; al
 
 // ------------------------------------------------------------------ la jugada
 
-type JugadaRuleta = Extract<Pendiente, { tipo: 'ruleta' }>;
+type JugadaRuleta = PendienteDe<'ruleta'>;
 
 export function Ruleta({ mesa }: { mesa: EstadoMesa }) {
   const club = useClub();
@@ -318,7 +318,7 @@ export function Ruleta({ mesa }: { mesa: EstadoMesa }) {
 
       <div className="mesa-mandos">
         <div className="mesa-dice">
-          <p role="status">{recado ?? (total ? t('puesto', { n: n(total), max: n(maximoPosible(apuestas)) }) : t('pon'))}</p>
+          <p role="status">{recado ?? (total ? t('puesto', { n: n(total), max: n(gananciaMaxima(apuestas)) }) : t('pon'))}</p>
           {total && !aMedias ? <button type="button" onClick={() => colocar([])}>{t('limpiar')}</button> : null}
         </div>
         <Fichero elegida={ficha} tope={mesa.tope_tirada} alElegir={setFicha} />

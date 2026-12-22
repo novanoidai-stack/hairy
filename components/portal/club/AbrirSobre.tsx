@@ -2,7 +2,7 @@
 // una. Lo que toca lo ha decidido el servidor al acabar de rasgarlo; aqui solo se descubre.
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import type { CartaSobre } from '@/lib/portal/club';
+import { saldoAlDescubrir, type CartaSobre } from '@/lib/portal/club';
 import type { ClaveClub } from '@/lib/portal/textos/club';
 import { Boton, urlPropia } from '../ui';
 import { delNegocio, lanzarConfeti } from './confeti';
@@ -118,6 +118,11 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
   const [abierto, setAbierto] = useState<SobreAbierto | null>(null);
   const [cartas, setCartas] = useState<CartaSobre[]>([]);
   const [vueltas, setVueltas] = useState<number[]>([]);
+  // Las que ya estan boca arriba, al momento: entre dos toques seguidos la pantalla aun no se ha vuelto a pintar.
+  const vistas = useRef<number[]>([]);
+  // Se estan volviendo todas solas. Lo que les falta por volverse se para si se cierra antes.
+  const [solas, setSolas] = useState(false);
+  const relojes = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [centro, setCentro] = useState<number | null>(null);
   const [fin, setFin] = useState(false);
   const [recado, setRecado] = useState<string | null>(null);
@@ -127,7 +132,8 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
   const [rasgado, setRasgado] = useState(retoma);
   // El album de antes de abrirlo: al completarlo vuelve a empezar, y aqui hay que contar lo que se ha ganado.
   const premio = useRef(estado.coleccion?.premio ?? null);
-  const saldo = useRef(estado.saldo);
+  // Un sobre que ya se habia abierto puede traer sus fichas contadas en el saldo que se ve: no se vuelven a sumar.
+  const contadas = useRef(false);
 
   const pedir = async () => {
     if (!turno.tomar()) return;
@@ -145,7 +151,7 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
     // Primero lo corriente y al final lo mejor.
     const mano = [...r.cartas].sort((a, b) => VALE[a.tipo] - VALE[b.tipo] || (a.fichas ?? 0) - (b.fichas ?? 0));
     for (const c of mano) if (c.imagen) new Image().src = urlPropia(c.imagen);
-    saldo.current = r.saldo - (r.repetido ? 0 : mano.reduce((suma, c) => suma + (c.fichas ?? 0), 0));
+    contadas.current = Boolean(r.repetido) && r.saldo === estado.saldo;
     setCartas(mano);
     setAbierto(r);
     setRecado(null);
@@ -158,14 +164,18 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
     if (aMedias) pedir();
   }, [club.reanudar]);
 
+  const parar = () => relojes.current.forEach(clearTimeout);
+  useEffect(() => parar, []);
+
   const descubrir = (i: number) => {
+    if (!abierto || vistas.current.includes(i)) return;
     const c = cartas[i];
+    vistas.current = [...vistas.current, i];
+    setVueltas(vistas.current);
     sonarNaipe();
     vibrar(12);
-    setVueltas((v) => [...v, i]);
     if (c.tipo === 'fichas') {
-      saldo.current += abierto?.repetido ? 0 : c.fichas ?? 0;
-      club.cambiar({ saldo: saldo.current });
+      if (!contadas.current) club.cambiar({ saldo: saldoAlDescubrir(abierto.saldo, cartas, vistas.current) });
       setTimeout(() => sonarFichas(5), 380);
     } else {
       setTimeout(() => {
@@ -176,16 +186,17 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
     }
   };
   const tocar = (i: number) => {
+    if (solas) return;
     // La del centro se aparta al volver a tocarla; mientras haya una en el centro no se coge otra.
     if (centro !== null) return setCentro(null);
-    if (!vueltas.includes(i)) descubrir(i);
+    descubrir(i);
     setCentro(i);
   };
   const todas = () => {
-    setCentro(null);
-    cartas.forEach((_, i) => {
-      if (!vueltas.includes(i)) setTimeout(() => descubrir(i), quieto ? 0 : i * 260);
-    });
+    if (solas) return;
+    setSolas(true);
+    const faltan = cartas.map((_, i) => i).filter((i) => !vistas.current.includes(i));
+    relojes.current = faltan.map((i, orden) => setTimeout(() => descubrir(i), quieto ? 0 : orden * 260));
   };
 
   const hechas = cartas.length > 0 && vueltas.length === cartas.length;
@@ -198,6 +209,7 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
 
   /** Se cierra a medias o al final: en los dos casos lo que ha tocado ya es suyo. Si no se ha podido abrir, se mira por que. */
   const salir = (despues: () => void) => {
+    parar();
     if (abierto) {
       const suyas = new Set(cartas.map((c) => c.id));
       club.cambiar({
@@ -249,7 +261,7 @@ export function AbrirSobre({ sobre, retoma, alSeguir, alCerrar }: { sobre: strin
             ) : (
               <>
                 <p className="sobre-pista" role="status">{vista ? <span><b>{nombreDe(vista)}</b> {t(DONDE[vista.tipo])}</span> : hechas ? null : t('s_toca')}</p>
-                {vista ? <Boton variante="secundario" onClick={() => setCentro(null)}>{t('s_seguir')}</Boton> : <Boton variante="enlace" disabled={hechas} onClick={todas}>{t('s_todas')}</Boton>}
+                {vista ? <Boton variante="secundario" onClick={() => setCentro(null)}>{t('s_seguir')}</Boton> : <Boton variante="enlace" disabled={hechas || solas} onClick={todas}>{t('s_todas')}</Boton>}
               </>
             )}
           </>

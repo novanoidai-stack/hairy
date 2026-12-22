@@ -1,13 +1,12 @@
 // El mostrador: cambiar fichas por un vale. El vale sale en pantalla en el momento, y queda guardado en Inicio.
 
 import { useState } from 'react';
-import { estadoPremio, nuevaClave, type Pendiente, type Premio, type Vale } from '@/lib/portal/club';
-import { reportarErrorPortal } from '@/lib/portal/reportar';
+import { estadoPremio, nuevaClave, type PendienteDe, type Premio, type Vale } from '@/lib/portal/club';
 import type { ClaveClub } from '@/lib/portal/textos/club';
 import { Boton, Hoja } from '../ui';
 import { delNegocio, lanzarConfeti } from './confeti';
 import { useClub } from './contexto';
-import { pedirJugada, useRetomar } from './jugada';
+import { pedirJugada, useRetomar, useTurno } from './jugada';
 import { canjear, esNegativa } from './llamadas';
 import { Escena, Ficha, ValeEntero } from './piezas';
 import { sonarVale, vibrar } from './sonido';
@@ -43,6 +42,10 @@ export function Premios() {
   const [vale, setVale] = useState<Vale | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pidiendo, setPidiendo] = useState(false);
+  // Un canje pedido que aun no ha contestado. Hasta saber que ha pasado solo se puede seguir con ese, con su misma clave:
+  // empezar otro seria cobrar dos veces.
+  const [enElAire, setEnElAire] = useState<PendienteDe<'canje'> | null>(null);
+  const turno = useTurno(club);
 
   const entregar = (nuevo: Vale, saldoNuevo: number, premios: Premio[]) => {
     // Al repetir un canje que ya habia llegado, el vale puede estar ya en la lista.
@@ -54,30 +57,35 @@ export function Premios() {
     setTimeout(() => lanzarConfeti({ colores: delNegocio(), desde: [0.5, 0.4] }), 420);
   };
 
-  const resolver = async (jugada: Extract<Pendiente, { tipo: 'canje' }>) => {
-    if (!club.empezar()) return;
+  const resolver = async (jugada: PendienteDe<'canje'>) => {
+    if (!turno.tomar()) return;
     setPidiendo(true);
+    setEnElAire(jugada);
     setError(null);
-    let hayRespuesta = true;
-    try {
-      const r = await pedirJugada(club, jugada, () => canjear(club.llave, jugada.premio, jugada.clave), () => setError(t('sin_respuesta')));
-      hayRespuesta = r !== null;
-      if (r === null) setError(t('a_medias'));
-      else if (esNegativa(r)) setError(t(FALLOS[r.error] ?? 'fallo'));
-      else entregar(r.vale, r.saldo, r.premios);
-    } catch (e) {
-      reportarErrorPortal(e);
+    const r = await pedirJugada(club, jugada, () => canjear(club.llave, jugada.premio, jugada.clave), () => setError(t('sin_respuesta')));
+    if (!turno.sigue()) {
+      // Se ha ido a otra parte antes de que llegara: el vale ya es suyo, y hay que decirle donde esta.
+      if (r !== null && !esNegativa(r)) club.avisar(t('s_en_vales'));
+      return;
     }
     setPidiendo(false);
-    club.acabar();
-    if (hayRespuesta) club.refrescar().catch(() => undefined);
+    if (r !== null) setEnElAire(null);
+    if (r === null) setError(t('a_medias'));
+    else if (esNegativa(r)) setError(t(FALLOS[r.error] ?? 'fallo'));
+    else entregar(r.vale, r.saldo, r.premios);
+    turno.soltar();
+    if (r !== null) club.refrescar().catch(() => undefined);
   };
   useRetomar(club, 'canje', resolver);
 
-  const cerrar = () => {
-    setElegido(null);
-    setError(null);
+  // Con uno en el aire, la hoja que se abre es la suya, se toque el premio que se toque.
+  const hoja = elegido && enElAire ? estado.premios.find((p) => p.id === enElAire.premio) ?? null : elegido;
+  const cortado = enElAire !== null && !pidiendo;
+  const elegir = (premio: Premio | null) => {
+    if (!enElAire) setError(null);
+    setElegido(premio);
   };
+  const cerrar = () => elegir(null);
 
   return (
     <>
@@ -85,22 +93,27 @@ export function Premios() {
         <h1>{t('f_premios')}</h1>
         <p className="club-frase">{t('p_texto')}</p>
       </section>
-      {error && !elegido ? <p className="aviso" role="alert">{error}</p> : null}
+      {(error || enElAire) && !hoja ? (
+        <div className="aviso" role="alert">
+          <p>{error ?? t('a_medias')}</p>
+          {enElAire ? <Boton variante="enlace" cargando={pidiendo} onClick={() => resolver(enElAire)}>{t('reintentar')}</Boton> : null}
+        </div>
+      ) : null}
       <ul className="club-lista">
-        {estado.premios.map((p) => <Fila key={p.id} premio={p} alElegir={() => { setError(null); setElegido(p); }} />)}
+        {estado.premios.map((p) => <Fila key={p.id} premio={p} alElegir={() => elegir(p)} />)}
       </ul>
       <p className="club-reglas">{t('reglas')}</p>
 
-      <Hoja abierta={elegido !== null} alCerrar={cerrar} titulo={elegido ? t('p_seguro', { n: n(elegido.fichas), premio: elegido.nombre }) : ''}>
-        {elegido ? (
+      <Hoja abierta={hoja !== null} alCerrar={cerrar} titulo={hoja ? t('p_seguro', { n: n(hoja.fichas), premio: hoja.nombre }) : ''}>
+        {hoja ? (
           <>
             <p className="club-frase">
-              {t('p_seguro_texto', { m: n(Math.max(0, saldo - elegido.fichas)), d: estado.gana.vale_dias })} {elegido.por_persona === 1 ? t('p_uno_al_mes') : t('p_varios_al_mes', { n: elegido.por_persona })}
+              {t('p_seguro_texto', { m: n(Math.max(0, saldo - hoja.fichas)), d: estado.gana.vale_dias })} {hoja.por_persona === 1 ? t('p_uno_al_mes') : t('p_varios_al_mes', { n: hoja.por_persona })}
             </p>
             {error ? <p className="mensaje-error" role="alert">{error}</p> : null}
             <div className="acciones">
-              <Boton cargando={pidiendo} onClick={() => resolver({ tipo: 'canje', clave: nuevaClave(), premio: elegido.id })}>{t('p_si', { n: n(elegido.fichas) })}</Boton>
-              <Boton variante="enlace" disabled={pidiendo} onClick={cerrar}>{t('p_no')}</Boton>
+              <Boton cargando={pidiendo} onClick={() => resolver(enElAire ?? { tipo: 'canje', clave: nuevaClave(), premio: hoja.id })}>{cortado ? t('reintentar') : t('p_si', { n: n(hoja.fichas) })}</Boton>
+              <Boton variante="enlace" disabled={pidiendo} onClick={cerrar}>{t(cortado ? 'cerrar' : 'p_no')}</Boton>
             </div>
           </>
         ) : null}

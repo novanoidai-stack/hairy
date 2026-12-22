@@ -7,7 +7,7 @@ import { AbrirSobre } from './AbrirSobre';
 import { useClub } from './contexto';
 import { useRetomar } from './jugada';
 import { CartaGrande, Sobre } from './naipes';
-import { Escena } from './piezas';
+import { cuandoCaduca, Escena } from './piezas';
 
 /** Si la imagen no llega, se queda el hueco de la carta con su nombre debajo. */
 const sinImagen = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.remove();
@@ -51,17 +51,40 @@ function Album({ cartas, premio }: { cartas: CartaAlbum[]; premio: string | null
   );
 }
 
+/** Hasta cuando vale cada uno. Los que caducan el mismo dia van juntos, y el primero es el siguiente que se abre. */
+function Caducan() {
+  const { estado, t, loc } = useClub();
+  const fechas = new Map<string, number>();
+  for (const s of estado.sobres) {
+    const cuando = cuandoCaduca(s.caduca, t, loc);
+    fechas.set(cuando, (fechas.get(cuando) ?? 0) + 1);
+  }
+  // Ninguna: solo queda el que se rasgo sin llegar a verlo.
+  if (!fechas.size) return null;
+  if (fechas.size === 1) return <p className="club-frase">{[...fechas.keys()][0]}</p>;
+  return (
+    <ul className="club-lista sobre-fechas">
+      {[...fechas].map(([cuando, cuantos]) => <li key={cuando} className="club-linea"><span className="fila-texto">{cuantos === 1 ? t('s_uno_solo') : t('s_cuantos', { n: cuantos })}</span><span className="club-frase">{cuando}</span></li>)}
+    </ul>
+  );
+}
+
 export function Sobres() {
   const club = useClub();
   const { slug, estado, t } = club;
-  // El sobre que se esta abriendo. `retoma`: se rasgo antes y no llego la respuesta; ya no hay que rasgarlo.
-  const [abriendo, setAbriendo] = useState<{ sobre: string; retoma: boolean } | null>(() => {
-    const jugada = leerPendiente(slug, estado.codigo);
-    return jugada?.tipo === 'sobre' ? { sobre: jugada.sobre, retoma: true } : null;
-  });
-  useRetomar(club, 'sobre', (jugada) => setAbriendo((a) => a ?? { sobre: jugada.sobre, retoma: true }));
-  const cuantos = estado.sobres.length;
-  const primero = estado.sobres[0];
+  // El que se rasgo y se quedo sin respuesta va antes que ninguno: hay que ensenar lo que traia.
+  const cortado = () => {
+    const jugada = leerPendiente(slug, estado.codigo, ['sobre']);
+    return jugada && { sobre: jugada.sobre, retoma: true };
+  };
+  // El sobre que se esta abriendo. `retoma`: ya se rasgo antes, y no hay que volver a hacerlo.
+  const [abriendo, setAbriendo] = useState<{ sobre: string; retoma: boolean } | null>(cortado);
+  useRetomar(club, 'sobre', () => setAbriendo((a) => a ?? cortado()));
+  // El servidor puede darlo ya por abierto, pero nadie ha visto aun lo que traia: aqui sigue contando.
+  const roto = cortado();
+  const porAbrir = [...new Set([...(roto ? [roto.sobre] : []), ...estado.sobres.map((s) => s.id)])];
+  const cuantos = porAbrir.length;
+  const abrir = () => setAbriendo(roto ?? { sobre: porAbrir[0], retoma: false });
 
   return (
     <>
@@ -70,12 +93,13 @@ export function Sobres() {
         {estado.gana.sobres ? <p className="club-frase">{t('s_ninguno_texto')}</p> : null}
         {!estado.gana.sobres && cuantos && estado.abierto ? <p className="club-frase">{t('s_en_pruebas')}</p> : null}
       </section>
-      {primero ? (
+      {cuantos ? (
         <div className="sobre-mostrador">
-          <button type="button" className="sobre-monton" tabIndex={-1} aria-hidden="true" onClick={() => setAbriendo({ sobre: primero.id, retoma: false })}>
-            {estado.sobres.slice(0, 3).reverse().map((s, i, todos) => <Sobre key={s.id} atras={todos.length - 1 - i} />)}
+          <button type="button" className="sobre-monton" tabIndex={-1} aria-hidden="true" onClick={abrir}>
+            {porAbrir.slice(0, 3).reverse().map((id, i, todos) => <Sobre key={id} atras={todos.length - 1 - i} />)}
           </button>
-          <Boton onClick={() => setAbriendo({ sobre: primero.id, retoma: false })}>{t('s_abrir')}</Boton>
+          <Boton onClick={abrir}>{t('s_abrir')}</Boton>
+          <Caducan />
         </div>
       ) : null}
       {estado.coleccion?.cartas.length ? <Album cartas={estado.coleccion.cartas} premio={haySobres(estado) ? estado.coleccion.premio : null} /> : null}
