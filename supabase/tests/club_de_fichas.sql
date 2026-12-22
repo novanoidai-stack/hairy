@@ -433,7 +433,11 @@ end $$;
 select pg_temp.cobrar('marta', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null;
 select pg_temp.cobrar('marta', jsonb_build_array(jsonb_build_object('nombre', 'Sobre', 'precio_cents', 1000, 'cantidad', 1, 'tipo', 'producto', 'ref_id', pg_temp.v('producto')))) is not null;
 select pg_temp.comprobar('un sobre por el corte y ninguno por comprar', (public.club_de_cliente(pg_temp.v('marta')::uuid)->>'sobres')::int = 1);
-select pg_temp.cobrar('marta', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null from generate_series(1, 12);
+select pg_temp.cobrar('marta', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null from generate_series(1, 2);
+select pg_temp.comprobar('una visita que se cobra en tres veces da un sobre, no tres', (public.club_de_cliente(pg_temp.v('marta')::uuid)->>'sobres')::int = 1);
+reset role;
+insert into public.club_sobres (negocio_id, socio_id, creado_en, caduca_en)
+  select s.negocio_id, s.id, now() - make_interval(days => d), now() + interval '30 days' from public.club_socios s, generate_series(1, 12) d where s.cliente_id = pg_temp.v('marta')::uuid;
 set local role anon;
 select pg_temp.soy(null);
 do $$
@@ -538,7 +542,143 @@ reset role;
 select pg_temp.comprobar('un fallo del club no impide cobrar', exists (select 1 from public.cobros where id = pg_temp.v('cobro_roto')::uuid and estado = 'completado'));
 alter table public.club_movimientos drop constraint romper;
 
--- 17. Apagarlo.
+-- 17. Anular y volver a cobrar deja a la persona como si se hubiera cobrado bien a la primera.
+insert into public.clientes (negocio_id, nombre, telefono) values (pg_temp.v('na'), 'Rita Repite', '600100020') returning pg_temp.pon('rita', id::text);
+insert into public.clientes (negocio_id, nombre, telefono) values (pg_temp.v('na'), 'Saul Casa', '600100021') returning pg_temp.pon('saul', id::text);
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select pg_temp.pon('r1', pg_temp.cobrar('rita', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]')::text);
+reset role;
+select pg_temp.pon('llave_rita', (select llave from public.club_socios where cliente_id = pg_temp.v('rita')::uuid));
+select pg_temp.pon('sobre_rita', (select o.id::text from public.club_sobres o join public.club_socios s on s.id = o.socio_id where s.cliente_id = pg_temp.v('rita')::uuid));
+set local role anon;
+select pg_temp.soy(null);
+select pg_temp.comprobar('gasta cien y abre su sobre', public.club_canjear(pg_temp.v('llave_rita'), pg_temp.v('p_bebida')::uuid, 'canje-rita')->'vale' is not null
+  and jsonb_array_length(public.club_abrir_sobre(pg_temp.v('llave_rita'), pg_temp.v('sobre_rita')::uuid)->'cartas') = 3);
+select pg_temp.pon('antes', pg_temp.saldo('rita')::text);
+reset role;
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select public.anular_venta(pg_temp.v('r1')::uuid, 'era con tarjeta') is not null;
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('al anular nunca baja de cero', pg_temp.saldo('rita') = greatest(0, pg_temp.v('antes')::int - 150));
+select pg_temp.cobrar('rita', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null;
+select pg_temp.comprobar('y al cobrar otra vez tiene lo mismo que tenia', pg_temp.saldo('rita') = pg_temp.v('antes')::int);
+select pg_temp.comprobar('sin un segundo sobre', (public.club_de_cliente(pg_temp.v('rita')::uuid)->>'sobres')::int = 0);
+select pg_temp.cobrar('rita', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null;
+select pg_temp.comprobar('lo que debia se quita una sola vez', pg_temp.saldo('rita') = pg_temp.v('antes')::int + 150);
+select pg_temp.pon('s1', pg_temp.cobrar('saul', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]')::text);
+select public.anular_venta(pg_temp.v('s1')::uuid, 'era con tarjeta') is not null;
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('un sobre sin abrir se va con su cobro', (public.club_de_cliente(pg_temp.v('saul')::uuid)->>'sobres')::int = 0);
+select pg_temp.cobrar('saul', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null;
+select pg_temp.comprobar('y vuelve con el siguiente', (public.club_de_cliente(pg_temp.v('saul')::uuid)->>'sobres')::int = 1 and pg_temp.saldo('saul') = 150);
+
+-- El vale de algo de la estanteria: si se anula el cobro en el que se dio, vuelve a valer y vuelve a la estanteria.
+select public.club_cambiar_socio(pg_temp.v('rita')::uuid, '{"fichas": 1000, "nota": "para la prueba"}') is not null;
+select public.club_guardar_premio(jsonb_build_object('id', pg_temp.v('p_sobre'), 'nombre', 'Sobre de cartas', 'fichas', 600, 'al_mes', 100, 'por_persona', 9, 'coste_cents', 350, 'tipo', 'producto', 'producto_id', pg_temp.v('producto'))) is not null;
+select public.club_guardar_premio(jsonb_build_object('id', pg_temp.v('p_corte'), 'nombre', 'Corte gratis', 'fichas', 300, 'al_mes', 100, 'por_persona', 9, 'coste_cents', 1500, 'tipo', 'servicio', 'servicio_id', pg_temp.v('corte'))) is not null;
+set local role anon;
+select pg_temp.soy(null);
+select pg_temp.pon('vale_prod', public.club_canjear(pg_temp.v('llave_rita'), pg_temp.v('p_sobre')::uuid, 'canje-rita-2')->'vale'->>'id');
+select pg_temp.pon('vale_corte', public.club_canjear(pg_temp.v('llave_rita'), pg_temp.v('p_corte')::uuid, 'canje-rita-3')->'vale'->>'id');
+reset role;
+select pg_temp.pon('stock', (select unidades::text from public.inventario where producto_id = pg_temp.v('producto')::uuid));
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select pg_temp.pon('r3', pg_temp.cobrar('rita', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]')::text);
+select pg_temp.comprobar('dar el producto con el cobro', public.club_dar_vale(pg_temp.v('vale_prod')::uuid, pg_temp.v('r3')::uuid)->>'ok' = 'true');
+select pg_temp.comprobar('sale de la estanteria', (select unidades from public.inventario where producto_id = pg_temp.v('producto')::uuid) = pg_temp.v('stock')::int - 1);
+select public.anular_venta(pg_temp.v('r3')::uuid, 'se equivoco') is not null;
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('anulado, vuelve a la estanteria', (select unidades from public.inventario where producto_id = pg_temp.v('producto')::uuid) = pg_temp.v('stock')::int);
+select pg_temp.comprobar('y el vale vuelve a valer', public.club_dar_vale(pg_temp.v('vale_prod')::uuid)->>'ok' = 'true');
+select pg_temp.comprobar('dado otra vez, sale otra vez', (select unidades from public.inventario where producto_id = pg_temp.v('producto')::uuid) = pg_temp.v('stock')::int - 1);
+
+-- Lo que ve y lo que toca quien no lleva el negocio.
+select pg_temp.comprobar('quien lo lleva ve lo cobrado en el mes', jsonb_typeof(public.club_panel()->'mes'->'facturado_cents') = 'number');
+select pg_temp.soy(pg_temp.v('e')::uuid);
+select pg_temp.comprobar('el resto del equipo no', jsonb_typeof(public.club_panel()->'mes'->'facturado_cents') = 'null');
+select pg_temp.comprobar('si no puede con todo lo que pide, no se hace nada', public.club_cambiar_socio(pg_temp.v('rita')::uuid, '{"llave_nueva": true, "bloqueado": true}')->>'error' = 'solo_gestor');
+reset role;
+select pg_temp.comprobar('ni siquiera la llave', (select llave from public.club_socios where cliente_id = pg_temp.v('rita')::uuid) = pg_temp.v('llave_rita'));
+
+-- 18. Un sobre nunca se queda a medias.
+create function pg_temp.sobre(p text) returns uuid language sql security definer as $$
+  insert into public.club_sobres (negocio_id, socio_id, creado_en, caduca_en)
+  select s.negocio_id, s.id, now() - interval '40 days', now() + interval '30 days' from public.club_socios s where s.cliente_id = (select valor from t where clave = p)::uuid returning id $$;
+update public.club_cartas set peso = 0 where negocio_id = pg_temp.v('na') and tipo <> 'premio';
+do $$
+declare k text := pg_temp.v('llave_rita'); x uuid := pg_temp.sobre('rita'); v jsonb; antes int; w jsonb;
+begin
+  select count(*) into antes from public.club_vales where negocio_id = pg_temp.v('na');
+  v := public.club_abrir_sobre(k, x);
+  perform pg_temp.comprobar('si solo queda la carta del premio, sale esa y nada mas', jsonb_array_length(v->'cartas') = 1 and jsonb_array_length(v->'vales') = 1);
+  w := public.club_abrir_sobre(k, x);
+  perform pg_temp.comprobar('y ese sobre no da otro premio', (w->>'repetido')::boolean and (select count(*) from public.club_vales where negocio_id = pg_temp.v('na')) = antes + 1);
+  update public.club_cartas set peso = 0 where negocio_id = pg_temp.v('na');
+  x := pg_temp.sobre('rita');
+  perform pg_temp.comprobar('sin cartas no se abre', public.club_abrir_sobre(k, x)->>'error' = 'sin_cartas');
+  perform pg_temp.comprobar('y se queda guardado para otro dia', (select abierto_en is null from public.club_sobres where id = x));
+  update public.club_cartas set peso = 10, al_mes = (select count(*) + 1 from public.club_sobres o cross join lateral jsonb_array_elements(o.cartas) j
+    where o.negocio_id = pg_temp.v('na') and j->>'id' = public.club_cartas.id::text) where negocio_id = pg_temp.v('na') and nombre = '30 fichas';
+  v := public.club_abrir_sobre(k, x);
+  perform pg_temp.comprobar('el tope al mes de una carta cuenta tambien dentro del sobre', jsonb_array_length(v->'cartas') = 1 and (v->'cartas'->0->>'fichas')::int = 30);
+  update public.club_cartas set peso = 10, al_mes = null where negocio_id = pg_temp.v('na');
+end $$;
+
+-- Los de la casa los prueban con los sobres apagados; los demas no los ven.
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select public.club_guardar_ajustes('{"sobres": false}') is not null;
+select public.club_cambiar_socio(pg_temp.v('saul')::uuid, '{"de_la_casa": true}') is not null;
+reset role;
+update public.club_sobres set creado_en = creado_en - interval '1 day' where socio_id = (select id from public.club_socios where cliente_id = pg_temp.v('saul')::uuid);
+select pg_temp.pon('llave_saul', (select llave from public.club_socios where cliente_id = pg_temp.v('saul')::uuid));
+select pg_temp.pon('sobre_rita', pg_temp.sobre('rita')::text);
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select pg_temp.cobrar('saul', '[{"nombre":"Corte","precio_cents":1500,"cantidad":1,"tipo":"servicio"}]') is not null;
+set local role anon;
+select pg_temp.soy(null);
+select pg_temp.pon('entra', public.club_entrar(pg_temp.v('llave_saul'))::text);
+select pg_temp.comprobar('con los sobres apagados, el de la casa tiene los suyos', jsonb_array_length(pg_temp.v('entra')::jsonb->'sobres') = 2);
+select pg_temp.comprobar('y los abre', jsonb_array_length(public.club_abrir_sobre(pg_temp.v('llave_saul'), (pg_temp.v('entra')::jsonb->'sobres'->0->>'id')::uuid)->'cartas') = 3);
+select pg_temp.comprobar('los demas ni los ven ni los abren', public.club_entrar(pg_temp.v('llave_rita'))->'sobres' = '[]'::jsonb
+  and public.club_abrir_sobre(pg_temp.v('llave_rita'), pg_temp.v('sobre_rita')::uuid)->>'error' = 'sobre');
+reset role;
+
+-- 19. Una llamada con filtros se podria deshacer segun lo que salga: no se atiende.
+set local session authorization authenticator;
+set local role anon;
+select pg_temp.comprobar('sin filtro se juega', public.club_jugar_carta(pg_temp.v('llave_saul'), 'ver', 0, 'filtro-0001') is not null);
+select pg_temp.comprobar('con filtro, ni la ruleta', pg_temp.falla($q$ select 1 where (public.club_girar(pg_temp.v('llave_saul'), '{"rojo":5}', 'filtro-0002')->>'premio')::int > 0 $q$) = 'peticion_no_valida');
+select pg_temp.comprobar('ni las cartas', pg_temp.falla($q$ select 1 where public.club_jugar_carta(pg_temp.v('llave_saul'), 'ver', 0, 'filtro-0003') is not null $q$) = 'peticion_no_valida');
+select pg_temp.comprobar('ni un sobre', pg_temp.falla($q$ select 1 where public.club_abrir_sobre(pg_temp.v('llave_saul'), gen_random_uuid()) is not null $q$) = 'peticion_no_valida');
+select pg_temp.comprobar('ni un codigo del directo', pg_temp.falla($q$ select 1 where public.club_usar_codigo(pg_temp.v('llave_saul'), 'XXXX') is not null $q$) = 'peticion_no_valida');
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('e')::uuid);
+select pg_temp.comprobar('ni el PIN del propietario', pg_temp.falla($q$ select 1 where public.verificar_pin_propietario('0000') $q$) = 'peticion_no_valida');
+reset session authorization;
+reset role;
+
+-- 20. Lo que no pudo entrar en su momento entra por la noche.
+delete from public.club_movimientos m using public.club_socios s where s.id = m.socio_id and s.cliente_id = pg_temp.v('saul')::uuid;
+update public.club_socios set saldo = 0 where cliente_id = pg_temp.v('saul')::uuid;
+select public.club_diario() is not null;
+select pg_temp.comprobar('un cobro que se quedo sin sus fichas las recibe', pg_temp.saldo('saul') = 300);
+select public.club_diario() is not null;
+select pg_temp.comprobar('y solo una vez', pg_temp.saldo('saul') = 300);
+
+-- 21. Un servicio que se borra: el vale sigue valiendo lo que valia.
+delete from public.citas where negocio_id = pg_temp.v('na') and servicio_id = pg_temp.v('corte')::uuid and not coalesce(cobrada, false);
+update public.club_vales set servicio_id = null where id = pg_temp.v('vale_corte')::uuid;
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select pg_temp.comprobar('el vale del corte sigue siendo de 15 euros', (select (x->>'valor_cents')::int from jsonb_array_elements(public.club_vales_por_dar()) x where x->>'id' = pg_temp.v('vale_corte')) = 1500);
+reset role;
+
+-- 22. Apagarlo.
 set local role authenticated;
 select pg_temp.soy(gen_random_uuid(), 'club-staff@prueba.invalid');
 select public.staff_club(pg_temp.v('na'), false) is not null;
@@ -549,11 +689,16 @@ select pg_temp.soy(null);
 select pg_temp.comprobar('y la pagina desaparece', public.club_publico('club-prueba') is null);
 reset role;
 
--- 18. La vigilancia lo conoce.
+-- 23. La vigilancia lo conoce.
 select set_config('request.jwt.claims', '{"role":"service_role"}', true) is not null;
 select pg_temp.comprobar('ninguna funcion del club sale como abierta sin querer', not exists (select 1 from public.vigilancia_bd() v where v.clave like '%club%'));
 select pg_temp.comprobar('ni en la superficie publica', not exists (select 1 from jsonb_array_elements(public.vigilancia_bd_superficie_anon()) h where h::text like '%club\_%'));
 select pg_temp.comprobar('la baja de un negocio conoce sus tablas', not exists (select 1 from jsonb_array_elements(public.vigilancia_bd_baja_salon()) h where h->>'funcion' like 'club%'));
+select pg_temp.comprobar('lo que sortea o compara un PIN no admite filtros', not exists (select 1 from public.vigilancia_bd_ecosistema() v where v.clave like 'bd/peticion-con-filtro-%'));
+create function public.prueba_sorteo() returns integer language plpgsql as $$ begin return public.club_azar(6); end $$;
+grant execute on function public.prueba_sorteo() to authenticated;
+select pg_temp.comprobar('y si alguien hace una nueva sin esa puerta, se ve', exists (select 1 from public.vigilancia_bd_ecosistema() v where v.clave = 'bd/peticion-con-filtro-prueba_sorteo' and v.nivel = 'bloqueante'));
+drop function public.prueba_sorteo();
 select pg_temp.comprobar('los saldos cuadran', not exists (select 1 from public.vigilancia_bd_invariantes() v where v.clave like '%club%'));
 update public.club_socios set saldo = saldo + 1 where cliente_id = pg_temp.v('nico')::uuid;
 select pg_temp.comprobar('y si alguien toca un saldo por fuera, se ve', exists (select 1 from public.vigilancia_bd_invariantes() v where v.clave like '%club-saldo%' and v.nivel = 'bloqueante'));

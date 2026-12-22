@@ -131,6 +131,9 @@ set local role anon;
 select pg_temp.soy(null);
 select pg_temp.comprobar('la pagina ensena a que codigos se va', public.red_buscar()->'codigos' = '["28021", "28041"]'::jsonb);
 select pg_temp.comprobar('en su codigo sale', public.red_buscar('28021')->'barberos'->0->>'slug' = 'dani-prueba-red');
+reset role;
+select pg_temp.comprobar('y quien da el sello ya puede ofrecerlo en su web', (select public.paginas_negocio(v.certificador)->>'domicilio' = 'true' from public.red_a_la_vista() v limit 1));
+set local role anon;
 select pg_temp.comprobar('con su precio, su desplazamiento y su hueco',
   (select x->'servicios'->0->>'nombre' = 'Corte' and (x->'servicios'->0->>'precio')::numeric = 25 and (x->>'viaje')::numeric = 5 and x->>'hueco' is not null and x->>'sello' = 'Barberia Prueba'
      from (select public.red_buscar('28021')->'barberos'->0 as x) q));

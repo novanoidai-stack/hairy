@@ -73,6 +73,28 @@ alter function public.negocio_portal_slug_fijo() security definer;
 create trigger negocio_portal_slug_fijo before update of slug on public.negocio_portal
   for each row execute function public.negocio_portal_slug_fijo();
 
+-- Quien sale en la red, como hasta ahora; y tambien de una sola barberia y sin mirar a mas gente de la que haga falta.
+-- La web de quien da el sello lo pregunta en cada visita, y comprobar a cada uno cuesta un par de milisegundos.
+drop function public.red_a_la_vista();
+create function public.red_a_la_vista(p_certificador text default null, p_tope integer default null)
+returns table(negocio_id text, certificador text)
+language sql
+stable
+set search_path to 'public'
+as $function$
+  select b.negocio_id, b.certificador
+    from public.red_barberos b
+    join public.red_certificadores r on r.negocio_id = b.certificador and r.activa
+   where b.estado = 'con_sello' and b.visible
+     and (p_certificador is null or b.certificador = p_certificador)
+     and (b.sin_pagar_desde is null or b.sin_pagar_desde + 15 > current_date)
+     and public.negocio_con_acceso(b.negocio_id)
+     and cardinality(public.red_falta(b.negocio_id)) = 0
+   limit p_tope;
+$function$;
+revoke all on function public.red_a_la_vista(text, integer) from public, anon, authenticated;
+grant execute on function public.red_a_la_vista(text, integer) to service_role;
+
 -- Que paginas tiene abiertas un negocio. La tienda dice su nombre, que es como sale en el menu.
 create function public.paginas_negocio(p_negocio_id text)
 returns jsonb
@@ -83,7 +105,8 @@ as $function$
   select jsonb_build_object(
     'inicio', exists (select 1 from public.negocio_web w where w.negocio_id = p_negocio_id and w.activa),
     'reservar', exists (select 1 from public.servicios s where s.negocio_id = p_negocio_id and s.activo and s.reservable_online),
-    'domicilio', exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa),
+    'domicilio', case when exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa)
+                   then exists (select 1 from public.red_a_la_vista(p_negocio_id, 1)) else false end,
     'club', false,
     'tienda', null);
 $function$;
@@ -272,17 +295,18 @@ begin
           from public.red_certificadores r
           left join public.negocio_portal np on np.negocio_id = r.negocio_id
           left join public.profiles p on p.id = public.titular_del_negocio(r.negocio_id)
-         where r.activa and (v_red is null or r.negocio_id = v_red)), '[]'::jsonb),
+         -- En la pagina de todos solo salen las que admiten gente o ya tienen quien vaya.
+         where r.activa and (r.negocio_id = v_red or (v_red is null and (
+                 r.admite or exists (select 1 from public.red_a_la_vista(r.negocio_id, 1)))))), '[]'::jsonb),
       'codigos', coalesce((
         select jsonb_agg(distinct cp.codigo)
-          from public.red_a_la_vista() v
+          from public.red_a_la_vista(v_red) v
          cross join lateral public.config_domicilio(v.negocio_id) d
          cross join lateral (
            select unnest(d.codigos) as codigo
            union
            select jsonb_array_elements_text(z->'codigos') from jsonb_array_elements(d.zonas) z
-         ) cp
-         where v_red is null or v.certificador = v_red), '[]'::jsonb));
+         ) cp), '[]'::jsonb));
   end if;
 
   if v_cp !~ '^(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}$' then
@@ -294,12 +318,12 @@ begin
            coalesce(nullif(btrim(nr.nombre_publico), ''), nullif(btrim(pr.nombre_negocio), '')) as sello,
            v.negocio_id = v.certificador as propia,
            vj.tarifa, vj.ida, vj.vuelta
-      from public.red_a_la_vista() v
+      from public.red_a_la_vista(v_red) v
       join public.negocio_portal np on np.negocio_id = v.negocio_id
       left join public.negocio_portal nr on nr.negocio_id = v.certificador
       left join public.profiles pr on pr.id = public.titular_del_negocio(v.certificador)
      cross join lateral public.viaje_domicilio(v.negocio_id, v_cp) vj
-     where vj.llega and (v_red is null or v.certificador = v_red)
+     where vj.llega
      -- Si algun dia son mas de los que caben, cada dia entra primero uno distinto.
      order by md5(v.negocio_id || v_hoy::text)
      limit 15

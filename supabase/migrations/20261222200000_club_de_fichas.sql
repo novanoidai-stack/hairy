@@ -449,7 +449,8 @@ set search_path to 'public'
 as $function$
   select case p_tipo
     when 'descuento' then coalesce(p_importe_cents, 0)
-    when 'servicio' then coalesce((select round(s.precio * 100)::int from public.servicios s where s.id = p_servicio_id), 0)
+    -- Lo que cuesta hoy. Si el servicio ya no existe, lo que costaba al cogerlo.
+    when 'servicio' then coalesce((select round(s.precio * 100)::int from public.servicios s where s.id = p_servicio_id), p_importe_cents, 0)
     else 0 end;
 $function$;
 
@@ -470,7 +471,8 @@ begin
     begin
       insert into public.club_vales (negocio_id, socio_id, premio_id, nombre, tipo, servicio_id, producto_id, importe_cents,
                                      coste_cents, fichas, origen, codigo, clave, caduca_en)
-      values (v_p.negocio_id, p_socio_id, v_p.id, v_p.nombre, v_p.tipo, v_p.servicio_id, v_p.producto_id, v_p.importe_cents,
+      values (v_p.negocio_id, p_socio_id, v_p.id, v_p.nombre, v_p.tipo, v_p.servicio_id, v_p.producto_id,
+              case when v_p.tipo = 'servicio' then public.club_valor('servicio', v_p.servicio_id, null) else v_p.importe_cents end,
               v_p.coste_cents, p_fichas, p_origen, public.club_letras(4), p_clave,
               -- Hasta el final del dia, en hora de aqui: un vale no caduca a media tarde.
               ((public.club_hoy() + coalesce(v_dias, 30) + 1)::timestamp at time zone 'Europe/Madrid') - interval '1 second')
@@ -504,6 +506,8 @@ declare
   v_neto numeric;
   v_parte numeric;
   v_inv public.club_invitaciones%rowtype;
+  v_casa boolean;
+  m record;
 begin
   select * into v_c from public.cobros where id = p_cobro_id;
   if not found or v_c.estado <> 'completado' or v_c.cliente_id is null then return; end if;
@@ -528,6 +532,19 @@ begin
   perform public.club_mover(v_socio, floor(v_servicios * v_parte / 100 * v_a.por_euro)::int, 'cobro', p_cobro_id::text);
   perform public.club_mover(v_socio, floor(v_productos * v_parte / 100 * v_a.por_euro_tienda)::int, 'tienda', p_cobro_id::text);
 
+  -- Lo que no se pudo quitar de un cobro anulado, porque ya estaba gastado, se quita de este: anular y volver a
+  -- cobrar (se equivocaron de forma de pago) deja a la persona igual que si se hubiera cobrado bien a la primera.
+  for m in
+    with suyos as materialized (
+      select left(mv.ref, 36) as cobro, sum(mv.fichas)::int as fichas
+        from public.club_movimientos mv
+       where mv.socio_id = v_socio and mv.motivo in ('cobro', 'tienda', 'anulacion')
+       group by 1 having sum(mv.fichas) > 0)
+    select s.cobro, s.fichas from suyos s join public.cobros c on c.id = s.cobro::uuid and c.estado <> 'completado'
+  loop
+    perform public.club_mover(v_socio, -m.fichas, 'anulacion', m.cobro || ':' || p_cobro_id);
+  end loop;
+
   -- Quien reservo por su cuenta en vez de escribir. Una vez por visita: una cadena se cobra cita a cita.
   if v_c.cita_id is not null and exists (
        select 1 from public.citas ci where ci.id = v_c.cita_id and ci.canal = 'web') then
@@ -543,9 +560,17 @@ begin
     perform public.club_mover(v_socio, v_a.amigo_nuevo, 'amigo_nuevo', v_inv.id::text);
   end if;
 
-  if v_a.sobres and v_servicios * v_parte > 0 then
-    insert into public.club_sobres (negocio_id, socio_id, cobro_id, caduca_en)
-    values (v_c.negocio_id, v_socio, p_cobro_id, now() + make_interval(days => v_a.sobre_dias))
+  -- Un sobre por persona y dia: ni una visita de tres servicios, que se cobra en tres veces, ni un cobro anulado y
+  -- vuelto a hacer dan otro. Los de la casa lo reciben aunque los sobres esten apagados: es como se prueban.
+  select s.de_la_casa into v_casa from public.club_socios s where s.id = v_socio;
+  if (v_a.sobres or v_casa) and v_servicios * v_parte > 0
+     and exists (select 1 from public.club_cartas_en_juego(v_c.negocio_id, true))
+     and not exists (
+       select 1 from public.club_sobres o
+        where o.socio_id = v_socio
+          and (o.creado_en at time zone 'Europe/Madrid')::date = (v_c.cobrado_at at time zone 'Europe/Madrid')::date) then
+    insert into public.club_sobres (negocio_id, socio_id, cobro_id, creado_en, caduca_en)
+    values (v_c.negocio_id, v_socio, p_cobro_id, v_c.cobrado_at, now() + make_interval(days => v_a.sobre_dias))
     on conflict (cobro_id) where cobro_id is not null do nothing;
   end if;
 
@@ -553,7 +578,8 @@ begin
 end;
 $function$;
 
--- El cobro se ha anulado o devuelto: lo que dio se quita, y el vale que se uso en el vuelve a valer.
+-- El cobro se ha anulado o devuelto: lo que dio se quita, y el vale que se uso en el vuelve a valer. Las de reservar
+-- y las del amigo se quedan: son de la visita, y si se vuelve a cobrar no se dan otra vez.
 create function public.club_deshacer_cobro(p_cobro_id uuid)
 returns void
 language plpgsql
@@ -573,6 +599,10 @@ begin
 
   delete from public.club_sobres where cobro_id = p_cobro_id and abierto_en is null;
 
+  -- Si el vale era de algo de la estanteria, tambien vuelve a la estanteria: al darlo otra vez saldra otra vez.
+  for m in select v.id from public.club_vales v where v.cobro_id = p_cobro_id and v.estado = 'usado' and v.tipo = 'producto' loop
+    perform public.stock_devolver(m.id, 'vale', 'Vale del club devuelto');
+  end loop;
   update public.club_vales
      set estado = 'pendiente', usado_en = null, usado_por = null, cobro_id = null,
          caduca_en = greatest(caduca_en, now() + interval '7 days')
@@ -585,9 +615,11 @@ returns trigger
 language plpgsql
 security definer
 set search_path to 'public'
+set lock_timeout to '2s'
 as $function$
 begin
-  -- Pase lo que pase aqui, el cobro se guarda.
+  -- Pase lo que pase aqui, el cobro se guarda. Tampoco se espera a nadie mas de dos segundos: si el servidor corta
+  -- la sentencia por larga, eso no se puede atrapar y se perderia el cobro. Lo que falte lo pone club_diario().
   begin
     if new.estado = 'completado' then
       perform public.club_apuntar_cobro(new.id);
@@ -749,7 +781,8 @@ as $function$
   select jsonb_build_object(
     'inicio', exists (select 1 from public.negocio_web w where w.negocio_id = p_negocio_id and w.activa),
     'reservar', exists (select 1 from public.servicios s where s.negocio_id = p_negocio_id and s.activo and s.reservable_online),
-    'domicilio', exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa),
+    'domicilio', case when exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa)
+                   then exists (select 1 from public.red_a_la_vista(p_negocio_id, 1)) else false end,
     'club', exists (select 1 from public.club_ajustes a where a.negocio_id = p_negocio_id and a.activo and a.abierto),
     'tienda', null);
 $function$;
@@ -802,7 +835,7 @@ begin
       select jsonb_agg(jsonb_build_object('id', v.id, 'nombre', v.nombre, 'codigo', v.codigo, 'tipo', v.tipo,
                                           'origen', v.origen, 'caduca', v.caduca_en) order by v.creado_en desc)
         from public.club_vales v where v.socio_id = v_s.id and v.estado = 'pendiente' and v.caduca_en > now()), '[]'::jsonb),
-    'sobres', case when not v_a.sobres then '[]'::jsonb else coalesce((
+    'sobres', case when not (v_a.sobres or v_s.de_la_casa) then '[]'::jsonb else coalesce((
       select jsonb_agg(jsonb_build_object('id', o.id, 'caduca', o.caduca_en) order by o.caduca_en)
         from public.club_sobres o where o.socio_id = v_s.id and o.abierto_en is null and o.caduca_en > now()), '[]'::jsonb) end,
     'coleccion', public.club_coleccion(v_s.id),
@@ -906,6 +939,7 @@ declare
   k text;
   v integer;
 begin
+  perform public.exige_peticion_limpia();
   v_s := public.club_socio_de(p_llave);
   if v_s.id is null then return jsonb_build_object('error', 'llave'); end if;
   select * into v_a from public.club_ajustes where negocio_id = v_s.negocio_id;
@@ -974,6 +1008,7 @@ declare
   v_cobra boolean := false;
   v_r jsonb;
 begin
+  perform public.exige_peticion_limpia();
   v_s := public.club_socio_de(p_llave);
   if v_s.id is null then return jsonb_build_object('error', 'llave'); end if;
   select * into v_a from public.club_ajustes where negocio_id = v_s.negocio_id;
@@ -1107,6 +1142,7 @@ declare
   v_k public.club_codigos%rowtype;
   v_saldo integer;
 begin
+  perform public.exige_peticion_limpia();
   v_s := public.club_socio_de(p_llave);
   if v_s.id is null then return jsonb_build_object('error', 'llave'); end if;
   -- Un codigo corto se puede adivinar probando: con diez intentos por hora, no.
@@ -1152,14 +1188,16 @@ declare
   v_tira bigint;
   v_fichas integer := 0;
   v_nuevos uuid[] := '{}';
+  v_ya uuid[] := '{}';
   v_vales jsonb := '[]'::jsonb;
   v_coleccion jsonb;
   v_completa boolean := false;
 begin
+  perform public.exige_peticion_limpia();
   v_s := public.club_socio_de(p_llave);
   if v_s.id is null then return jsonb_build_object('error', 'llave'); end if;
   select * into v_a from public.club_ajustes where negocio_id = v_s.negocio_id;
-  if not v_a.sobres then return jsonb_build_object('error', 'sobre'); end if;
+  if not (v_a.sobres or v_s.de_la_casa) then return jsonb_build_object('error', 'sobre'); end if;
 
   -- Un sobre a la vez en todo el negocio, y ningun canje a la vez: es lo que hace que el tope del mes sea un
   -- tope. Primero los premios y luego la persona, en el mismo orden que club_canjear.
@@ -1173,13 +1211,16 @@ begin
   end if;
 
   for i in 1..3 loop
-    select coalesce(sum(c.peso), 0) into v_total from public.club_cartas_en_juego(v_s.negocio_id, not v_premio) c;
-    if v_total = 0 then return jsonb_build_object('error', 'sin_cartas'); end if;
+    -- Como mucho un premio por sobre. Si no queda ninguna otra carta, el sobre trae menos de tres: lo que ya ha
+    -- salido es suyo y el sobre se gasta. Salir aqui con un error lo dejaria sin abrir y con su premio dado.
+    select coalesce(sum(c.peso), 0) into v_total from public.club_cartas_en_juego(v_s.negocio_id, not v_premio, v_ya) c;
+    exit when v_total = 0;
     v_tira := public.club_azar(v_total::int);
-    for v_k in select c.* from public.club_cartas_en_juego(v_s.negocio_id, not v_premio) c order by c.id loop
+    for v_k in select c.* from public.club_cartas_en_juego(v_s.negocio_id, not v_premio, v_ya) c order by c.id loop
       v_tira := v_tira - v_k.peso;
       exit when v_tira < 0;
     end loop;
+    v_ya := v_ya || v_k.id;
     if v_k.tipo = 'premio' then
       v_premio := true;
       v_nuevos := v_nuevos || public.club_crear_vale(v_s.id, v_k.premio_id, 0, 'sobre');
@@ -1189,6 +1230,7 @@ begin
     v_mano := v_mano || jsonb_build_array(jsonb_build_object('id', v_k.id, 'tipo', v_k.tipo, 'nombre', v_k.nombre,
                         'detalle', v_k.detalle, 'fichas', v_k.fichas, 'imagen', v_k.imagen_url));
   end loop;
+  if cardinality(v_ya) = 0 then return jsonb_build_object('error', 'sin_cartas'); end if;
 
   update public.club_sobres set cartas = v_mano, abierto_en = now() where id = v_o.id;
   if v_fichas > 0 then perform public.club_mover(v_s.id, v_fichas, 'sobre', v_o.id::text); end if;
@@ -1213,7 +1255,8 @@ end;
 $function$;
 
 -- Las cartas que pueden salir ahora mismo: con peso, y sin pasar del tope del mes ni de la carta ni del premio.
-create function public.club_cartas_en_juego(p_negocio_id text, p_con_premios boolean)
+-- p_ya son las que han salido ya en el sobre que se esta abriendo: tambien cuentan para el tope.
+create function public.club_cartas_en_juego(p_negocio_id text, p_con_premios boolean, p_ya uuid[] default '{}')
 returns setof public.club_cartas
 language sql
 stable
@@ -1227,7 +1270,8 @@ as $function$
           and (p.al_mes is null or (select u.dados from public.club_premio_uso(p.id, null) u) < p.al_mes)))
      and (c.al_mes is null or (
            select count(*) from public.club_sobres o cross join lateral jsonb_array_elements(o.cartas) j
-            where o.negocio_id = c.negocio_id and o.abierto_en >= public.club_mes_desde() and j->>'id' = c.id::text) < c.al_mes);
+            where o.negocio_id = c.negocio_id and o.abierto_en >= public.club_mes_desde() and j->>'id' = c.id::text)
+         + cardinality(array_positions(p_ya, c.id)) < c.al_mes);
 $function$;
 
 -- Quien ha reservado llegando por el enlace de un amigo. No da nada todavia: cuando pague su primera visita.
@@ -1343,6 +1387,16 @@ begin
 end;
 $function$;
 
+-- Quien lleva el negocio: lo mismo que mira exige_mi_negocio(…, true), sin negarse.
+create function public.club_gestor()
+returns boolean
+language sql
+stable
+set search_path to 'public'
+as $function$
+  select public.is_staff() or coalesce((select p.role in ('owner', 'admin') from public.profiles p where p.id = (select auth.uid())), false);
+$function$;
+
 -- Lo que se cambia de una persona desde su ficha. Las fichas a mano, solo el gestor y con motivo.
 create function public.club_cambiar_socio(p_cliente_id uuid, p_cambios jsonb)
 returns jsonb
@@ -1361,17 +1415,18 @@ begin
   if v_neg is null then return jsonb_build_object('error', 'cliente'); end if;
   perform public.exige_mi_negocio(v_neg, false);
   if (public.club_vivo(v_neg)).negocio_id is null then return jsonb_build_object('error', 'club'); end if;
-  v_gestor := public.is_staff() or coalesce((select p.role in ('owner', 'admin') from public.profiles p where p.id = (select auth.uid())), false);
+  v_gestor := public.club_gestor();
   v_socio := public.club_asegurar_socio(v_neg, p_cliente_id);
 
+  -- Lo que no puede, antes de tocar nada: o se hace todo lo pedido, o nada.
+  if (p_cambios ?| array['de_la_casa', 'bloqueado', 'fichas']) and not v_gestor then
+    return jsonb_build_object('error', 'solo_gestor');
+  end if;
   if p_cambios ? 'mayor_edad' then
     update public.club_socios set mayor_edad = (p_cambios->>'mayor_edad')::boolean where id = v_socio;
   end if;
   if coalesce((p_cambios->>'llave_nueva')::boolean, false) then
     update public.club_socios set llave = encode(extensions.gen_random_bytes(18), 'hex') where id = v_socio;
-  end if;
-  if (p_cambios ?| array['de_la_casa', 'bloqueado', 'fichas']) and not v_gestor then
-    return jsonb_build_object('error', 'solo_gestor');
   end if;
   if p_cambios ? 'de_la_casa' then
     -- Los de la casa prueban la mesa aunque este cerrada: son el equipo, no una forma de abrirla.
@@ -1519,7 +1574,8 @@ begin
 end;
 $function$;
 
--- Todo lo que se ve en Salon -> Club.
+-- Todo lo que se ve en Salon -> Club. Lo facturado, solo a quien lleva el negocio: del resto del equipo, cada uno ve
+-- sus cobros y no los de todos.
 create function public.club_panel()
 returns jsonb
 language plpgsql
@@ -1531,6 +1587,7 @@ declare
   v_neg text := public.my_negocio_id_text();
   v_a public.club_ajustes%rowtype;
   v_mes timestamptz := public.club_mes_desde();
+  v_gestor boolean := public.club_gestor();
 begin
   if v_neg is null then return null; end if;
   select * into v_a from public.club_ajustes where negocio_id = v_neg and activo;
@@ -1557,8 +1614,9 @@ begin
       'vales', (select count(*) from public.club_vales v where v.negocio_id = v_neg and v.estado = 'usado' and v.usado_en >= v_mes),
       'por_dar', (select count(*) from public.club_vales v where v.negocio_id = v_neg and v.estado = 'pendiente' and v.caduca_en > now()),
       'coste_cents', (select coalesce(sum(v.coste_cents), 0) from public.club_vales v where v.negocio_id = v_neg and v.estado = 'usado' and v.usado_en >= v_mes),
-      'facturado_cents', (select coalesce(sum(c.total_cents - c.propina_cents), 0) from public.cobros c
-                           where c.negocio_id = v_neg and c.estado = 'completado' and c.cobrado_at >= v_mes),
+      'facturado_cents', case when v_gestor then (
+                           select coalesce(sum(c.total_cents - c.propina_cents), 0) from public.cobros c
+                            where c.negocio_id = v_neg and c.estado = 'completado' and c.cobrado_at >= v_mes) end,
       'jugadas', (select count(*) from public.club_partidas p where p.negocio_id = v_neg and p.creado_en >= v_mes),
       'apostado', (select coalesce(sum(p.apuesta), 0) from public.club_partidas p where p.negocio_id = v_neg and p.creado_en >= v_mes and not p.abierta),
       'devuelto', (select coalesce(sum(p.premio), 0) from public.club_partidas p where p.negocio_id = v_neg and p.creado_en >= v_mes and not p.abierta),
@@ -1893,6 +1951,19 @@ begin
   for r in select m.socio_id from public.club_manos m where m.partida_id is not null loop
     perform 1 from public.club_socios s where s.id = r.socio_id for update;
     perform public.club_cobrar_mano(r.socio_id);
+  end loop;
+
+  -- Un cobro que se guardo sin sus fichas (alguien tenia su ficha ocupada) las recibe ahora. Repetirlo no hace nada.
+  for r in
+    select c.id from public.cobros c join public.club_ajustes a on a.negocio_id = c.negocio_id and a.activo
+     where c.estado = 'completado' and c.cliente_id is not null and c.cobrado_at >= greatest(a.creado_en, now() - interval '3 days')
+       and not exists (select 1 from public.club_movimientos m where m.ref = c.id::text and m.motivo in ('cobro', 'tienda'))
+  loop
+    begin
+      perform public.club_apuntar_cobro(r.id);
+    exception when others then
+      raise warning 'club: el cobro % sigue sin sus fichas (%)', r.id, sqlerrm;
+    end;
   end loop;
 
   delete from public.club_sobres where abierto_en is null and caduca_en < now();

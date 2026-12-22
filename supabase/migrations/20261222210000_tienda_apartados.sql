@@ -161,7 +161,8 @@ as $function$
   select jsonb_build_object(
     'inicio', exists (select 1 from public.negocio_web w where w.negocio_id = p_negocio_id and w.activa),
     'reservar', exists (select 1 from public.servicios s where s.negocio_id = p_negocio_id and s.activo and s.reservable_online),
-    'domicilio', exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa),
+    'domicilio', case when exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa)
+                   then exists (select 1 from public.red_a_la_vista(p_negocio_id, 1)) else false end,
     'club', exists (select 1 from public.club_ajustes a where a.negocio_id = p_negocio_id and a.activo and a.abierto),
     'tienda', (select a.nombre from public.tienda_ajustes a
                 where a.negocio_id = p_negocio_id and public.tienda_viva(p_negocio_id)
@@ -429,6 +430,11 @@ begin
     return jsonb_build_object('error', 'cerrado', 'estado', v_x.estado);
   end if;
   if p_como = 'un_dia_mas' then
+    -- Si ya habia caducado, su unidad volvio a estar a la venta: se le guarda otra vez solo si sigue ahi.
+    if v_x.estado = 'caducado' or v_x.caduca_en <= now() then
+      perform 1 from public.inventario i where i.producto_id = v_x.producto_id for update;
+      if public.tienda_queda(v_x.producto_id) < v_x.unidades then return jsonb_build_object('error', 'agotado'); end if;
+    end if;
     update public.tienda_apartados
        set estado = 'apartado', cerrado_en = null, cerrado_por = null,
            caduca_en = greatest(v_x.caduca_en + interval '1 day', public.tienda_hasta(v_x.negocio_id, 1))

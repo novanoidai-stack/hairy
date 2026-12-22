@@ -148,7 +148,15 @@ select pg_temp.comprobar('el aviso queda en la suya', public.red_avisame('28041'
 select pg_temp.comprobar('y en la de otro no se puede', public.red_avisame('28041', '600200301', true, 'web-ajena')->>'error' = 'cerrada');
 reset role;
 select pg_temp.comprobar('guardado con su nombre', exists (select 1 from public.red_avisos where negocio_id = pg_temp.v('na') and telefono like '%600200300'));
-select pg_temp.comprobar('y sale en el menu', public.paginas_negocio(pg_temp.v('na'))->>'domicilio' = 'true');
+select pg_temp.comprobar('mientras no haya quien vaya, no sale en el menu', public.paginas_negocio(pg_temp.v('na'))->>'domicilio' = 'false');
+set local role anon;
+select pg_temp.comprobar('en la pagina de todos sale porque admite gente', exists (select 1 from jsonb_array_elements(public.red_buscar()->'redes') r where r->>'nombre' = 'Web Prueba'));
+reset role;
+update public.red_certificadores set admite = false where negocio_id = pg_temp.v('na');
+set local role anon;
+select pg_temp.comprobar('sin admitir y sin nadie, ahi tampoco', not exists (select 1 from jsonb_array_elements(public.red_buscar()->'redes') r where r->>'nombre' = 'Web Prueba'));
+select pg_temp.comprobar('pero la suya sigue abierta para dejar aviso', jsonb_array_length(public.red_buscar(null, 'web-prueba')->'redes') = 1);
+reset role;
 
 -- 5. La tienda: la abre el negocio.
 set local role authenticated;
@@ -254,6 +262,17 @@ insert into public.tienda_apartados (negocio_id, producto_id, producto, precio_c
 insert into public.tienda_apartados (negocio_id, producto, precio_cents, nombre, telefono, cliente_id, codigo, caduca_en) values
   (pg_temp.v('na'), 'Sobre', 495, 'Lucas Repetido', '600100011', pg_temp.v('lucas2')::uuid, 'CCCC', now() + interval '1 day');
 select pg_temp.comprobar('lo caducado deja sitio sin esperar a nadie', public.tienda_queda(pg_temp.v('carta')::uuid) = 1);
+insert into public.tienda_apartados (negocio_id, producto_id, producto, precio_cents, nombre, telefono, codigo, caduca_en) values
+  (pg_temp.v('na'), pg_temp.v('carta')::uuid, 'Carta rara', 1250, 'Llego Antes', '600500502', 'DDDD', now() + interval '1 day');
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid, 'web-duena@prueba.invalid');
+select pg_temp.comprobar('un dia mas a lo caducado, solo si sigue ahi', public.tienda_cerrar((select (x->>'id')::uuid from jsonb_array_elements(public.tienda_panel()->'ultimos') x where x->>'codigo' = 'AAAA'), 'un_dia_mas')->>'error' = 'agotado');
+reset role;
+update public.tienda_apartados set estado = 'soltado' where codigo = 'DDDD' and negocio_id = pg_temp.v('na');
+set local role authenticated;
+select pg_temp.comprobar('libre otra vez, se guarda', (public.tienda_cerrar((select (x->>'id')::uuid from jsonb_array_elements(public.tienda_panel()->'ultimos') x where x->>'codigo' = 'AAAA'), 'un_dia_mas')->>'hasta')::timestamptz > now());
+reset role;
+update public.tienda_apartados set estado = 'apartado', caduca_en = now() - interval '2 hours' where codigo = 'AAAA' and negocio_id = pg_temp.v('na');
 select public.retencion_tecnica();
 select pg_temp.comprobar('al mes se va el nombre y el movil', (select nombre is null and telefono is null and estado = 'caducado' from public.tienda_apartados where codigo = 'BBBB' and negocio_id = pg_temp.v('na')));
 select pg_temp.comprobar('lo de hoy se queda', (select nombre = 'Viejo Uno' from public.tienda_apartados where codigo = 'AAAA' and negocio_id = pg_temp.v('na')));
