@@ -32,11 +32,11 @@ export const RUTAS_PUBLICAS = {
 // Lo que descarga cada pagina antes de pintar, comprimido. La reserva es la que mas se abre desde la
 // calle; el club lleva los juegos.
 export const PRESUPUESTO = {
-  reserva: { js: 45, css: 8 },
-  inicio: { js: 30, css: 11 },
-  club: { js: 60, css: 16 },
-  tienda: { js: 40, css: 11 },
-  domicilio: { js: 40, css: 11 },
+  reserva: { js: 43, css: 8 },
+  inicio: { js: 26, css: 11 },
+  club: { js: 49, css: 16 },
+  tienda: { js: 37, css: 11 },
+  domicilio: { js: 34, css: 11 },
 };
 
 const PLANTILLA = 'components/portal/plantilla.html';
