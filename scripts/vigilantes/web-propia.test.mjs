@@ -116,6 +116,14 @@ test('el HTML hecho dice de quien es y no se rompe con lo que escriba el negocio
   assert.ok(!/mecha\b/i.test(html.replace(/mechaa\.es/g, '')), 'nombra a Mecha');
 });
 
+test('sin nombre publico, que es opcional, nada de la cabecera dice «null»', () => {
+  for (const pagina of ['inicio', 'reserva', 'club', 'tienda', 'domicilio', 'cita']) {
+    const html = paginaDeNegocio(plantilla, piezas, pagina, { ...web, nombre: null }, '');
+    assert.match(html, /<title>[^<]{4,}<\/title>/, pagina);
+    assert.ok(!/null|undefined/.test(html.slice(0, html.indexOf('</head>'))), pagina);
+  }
+});
+
 test('una seccion cerrada o la cita de alguien no salen en los buscadores', () => {
   assert.match(paginaDeNegocio(plantilla, piezas, 'club', web), /noindex/);
   assert.match(paginaDeNegocio(plantilla, piezas, 'cita', web), /noindex/);

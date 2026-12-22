@@ -191,6 +191,8 @@ function Donde(p: Props) {
   const { w, t } = p;
   const telefono = enlaceTelefono(w.telefono);
   const redes = redesDe(w.redes);
+  const conHorario = w.horario.some((d) => d.abierto);
+  if (!w.direccion && !telefono && !redes.length && !conHorario) return null;
   return (
     <Seccion id="donde" titulo={t('donde')} clase="in-donde">
       <div className="in-sitio">
@@ -201,7 +203,7 @@ function Donde(p: Props) {
         </div>
         {redes.length ? <p className="in-redes">{redes.map((r) => <a key={r.nombre} href={r.url} target="_blank" rel="noopener noreferrer me">{r.nombre}</a>)}</p> : null}
       </div>
-      {w.horario.some((d) => d.abierto) ? <Horario {...p} /> : null}
+      {conHorario ? <Horario {...p} /> : null}
     </Seccion>
   );
 }
@@ -240,7 +242,7 @@ export function Inicio({ datos: w, propio }: { datos: WebNegocio; propio: boolea
       <section className={principal ? 'in-portada' : 'in-portada in-sin-foto'}>
         {principal ? <Imagen foto={principal} nombre={nombre} clase="in-foto" primera /> : null}
         <div className="in-presenta">
-          <h1>{nombre}</h1>
+          {nombre ? <h1>{nombre}</h1> : null}
           <div>
             <Estado {...p} />
             {w.descripcion ? <p className="in-texto">{w.descripcion}</p> : null}
