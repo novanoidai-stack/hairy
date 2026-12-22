@@ -117,7 +117,8 @@ export function quedaPara(a: Apartado, existencias: number | null | undefined, e
 
 // --- La campana ------------------------------------------------------------------------------
 
-export interface ApartadoNuevo { id: string; producto: string; nombre: string | null; creado_en: string; hasta: string }
+// `unidades`: avisos_del_negocio() aun no las manda; sin ellas se dice solo el producto.
+export interface ApartadoNuevo { id: string; producto: string; unidades?: number; nombre: string | null; creado_en: string; hasta: string }
 
 /**
  * Un aviso por cada apartado que nadie ha visto todavia: hay que quitarlo del mostrador antes de que lo
@@ -129,7 +130,7 @@ export function avisosDeApartados(apartados: ApartadoNuevo[], vistos: ReadonlySe
     id: `apartado:${a.id}`,
     categoria: 'inventario',
     urgencia: 'alta',
-    titulo: `${(a.nombre ?? '').trim() || 'Alguien'} ha apartado ${a.producto}`,
+    titulo: `${(a.nombre ?? '').trim() || 'Alguien'} ha apartado ${queEs({ producto: a.producto, unidades: a.unidades ?? 1 })}`,
     subtitulo: `Guárdalo hasta ${cuandoEs(a.hasta, ahora)}`,
     accion: 'Ver',
     ts: Date.parse(a.creado_en),

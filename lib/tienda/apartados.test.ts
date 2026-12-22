@@ -91,6 +91,7 @@ Deno.test('campana: uno por apartado nuevo, y lleva a el', () => {
   assertEquals(a.subtitulo, 'Guárdalo hasta mañana a las 20:00');
   assertEquals(a.ruta, '/(tabs)/inventario?apartado=x');
   assertEquals(avisosDeApartados([nuevo('y', null)], new Set(), AHORA)[0].titulo, 'Alguien ha apartado Dragón de brasas');
+  assertEquals(avisosDeApartados([{ ...nuevo('z'), unidades: 2 }], new Set(), AHORA)[0].titulo, 'Dani Prueba ha apartado 2 × Dragón de brasas');
 });
 
 Deno.test('campana: visto o caducado, deja de avisar', () => {

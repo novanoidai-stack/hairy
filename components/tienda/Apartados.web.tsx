@@ -164,7 +164,7 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
   return (
     <div data-demo="inventario-apartados">
       <Seccion
-        titulo="Apartados" nota={esperan.length ? `${formatNumero(esperan.length)}${hoy ? `, ${formatNumero(hoy)} ${hoy === 1 ? 'caduca' : 'caducan'} hoy` : ''}` : undefined}
+        titulo="Apartados" nota={esperan.length ? `${formatNumero(esperan.length)}${hoy ? `, hoy ${hoy === 1 ? 'caduca' : 'caducan'} ${formatNumero(hoy)}` : ''}` : undefined}
         accion={gestor ? <Enlace neutro onClick={onAjustes}>Ajustes de la tienda</Enlace> : undefined}
       >
         {!ajustes.abierta ? (
