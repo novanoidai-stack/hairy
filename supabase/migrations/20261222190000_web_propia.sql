@@ -96,6 +96,7 @@ set search_path to 'public'
 as $function$
   select jsonb_build_object(
            'slug', np.slug, 'nombre', np.nombre_publico, 'logo', np.logo_url, 'color', np.color_acento,
+           'tipo', (select nc.config->>'tipoSalon' from public.negocio_config nc where nc.negocio_id = np.negocio_id),
            'direccion', np.direccion, 'telefono', np.telefono, 'idioma', np.idioma,
            'tema', coalesce(w.tema, 'claro'), 'dominio', w.dominio, 'icono', w.icono_url,
            'paginas', public.paginas_negocio(np.negocio_id))
@@ -410,6 +411,13 @@ select pg_temp.parchear('public.portal_info(text)',
   $t$      'link_resena_google', np.link_resena_google,$t$,
   $t$      'link_resena_google', np.link_resena_google,
       'marca', public.marca_negocio(np.negocio_id),$t$);
+
+-- Al elegir con quien, la foto de cada uno. Solo con web propia: ahi el equipo ya sale con la suya; en los
+-- demas negocios esa foto es de puertas adentro.
+select pg_temp.parchear('public.portal_info(text)',
+  $t$jsonb_build_object('id', pr.id, 'nombre', pr.nombre, 'color', pr.color)$t$,
+  $t$jsonb_build_object('id', pr.id, 'nombre', pr.nombre, 'color', pr.color, 'foto',
+        case when exists (select 1 from public.negocio_web w where w.negocio_id = np.negocio_id and w.activa) then pr.foto_perfil end)$t$);
 
 -- Un error en una de estas paginas tambien dice de que negocio es: sale de la ruta.
 select pg_temp.parchear('public.registrar_error_cliente(text,text,text,text,text,text)',

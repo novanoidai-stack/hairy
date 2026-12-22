@@ -7,9 +7,9 @@ import { enviarMensajeContacto, getNegocioContacto, notificarBandeja, type Negoc
 
 function Pagina() {
   const slug = useMemo(parametroDeRuta, []);
-  const aj = useMemo(() => ajustes(), []);
-  const { t } = aj;
   const [negocio, setNegocio] = useState<NegocioContacto | null>(null);
+  const aj = useMemo(() => ajustes(null, null, negocio?.marca?.tipo), [negocio?.marca?.tipo]);
+  const { t } = aj;
   const [cargando, setCargando] = useState(true);
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');

@@ -565,7 +565,9 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
                 </button>
                 {pros.filter((p) => !primeros || primeros[p.id] !== null).map((p) => (
                   <button key={p.id} type="button" className="fila" onClick={() => elegirProfesional(p.id)}>
-                    <span className="avatar" aria-hidden="true">{iniciales(p.nombre)}</span>
+                    {p.foto
+                      ? <img className="avatar" src={p.foto} alt="" width={44} height={44} />
+                      : <span className="avatar" aria-hidden="true">{iniciales(p.nombre)}</span>}
                     <span className="fila-texto">
                       <span className="fila-titulo">{p.nombre}</span>
                       {primeros?.[p.id] ? <span className="fila-sub">{t('primer_hueco', { cuando: cuandoCorto(primeros[p.id] as string) })}</span> : null}

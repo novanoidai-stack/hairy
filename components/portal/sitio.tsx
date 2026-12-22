@@ -121,7 +121,7 @@ export function MarcoSitio({ marca, propio, actual, children }: { marca: MarcaNe
 
 export function Sitio<T extends MarcaNegocio>({ negocio, actual, children }: { negocio: Negocio<T>; actual: PaginaNegocio; children: (datos: T) => ReactNode }) {
   const { marca, carga, propio, recargar } = negocio;
-  const aj = useMemo(() => ajustes(marca?.idioma), [marca?.idioma]);
+  const aj = useMemo(() => ajustes(marca?.idioma, null, marca?.tipo), [marca?.idioma, marca?.tipo]);
   const { t } = textosSitio(marca?.idioma);
 
   useEffect(() => {

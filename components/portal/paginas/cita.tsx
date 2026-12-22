@@ -355,7 +355,7 @@ function Cita() {
 function Pagina() {
   const slug = useMemo(() => new URLSearchParams(window.location.search).get('s') ?? '', []);
   const [negocio, setNegocio] = useState<NegocioContacto | null>(null);
-  const aj = useMemo(() => ajustes(), []);
+  const aj = useMemo(() => ajustes(null, null, negocio?.marca?.tipo), [negocio?.marca?.tipo]);
 
   useEffect(() => {
     if (!slug) return;

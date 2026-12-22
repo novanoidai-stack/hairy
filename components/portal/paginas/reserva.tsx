@@ -58,7 +58,10 @@ function Pagina() {
   }, [slug, intento]);
 
   const info = carga.fase === 'lista' ? carga.info : null;
-  const aj = useMemo(() => ajustes(info?.negocio.idioma, info?.negocio.zona), [info?.negocio.idioma, info?.negocio.zona]);
+  const aj = useMemo(
+    () => ajustes(info?.negocio.idioma, info?.negocio.zona, info?.negocio.marca?.tipo),
+    [info?.negocio.idioma, info?.negocio.zona, info?.negocio.marca?.tipo],
+  );
 
   useEffect(() => {
     if (!info) return;

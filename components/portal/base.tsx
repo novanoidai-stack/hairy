@@ -19,8 +19,8 @@ export interface Ajustes {
   zona: string;
 }
 
-export function ajustes(idioma?: string | null, zona?: string | null): Ajustes {
-  return { t: makeT(idioma), loc: localeOf(idioma), zona: zona || ZONA_POR_DEFECTO };
+export function ajustes(idioma?: string | null, zona?: string | null, tipo?: string | null): Ajustes {
+  return { t: makeT(idioma, tipo), loc: localeOf(idioma), zona: zona || ZONA_POR_DEFECTO };
 }
 
 export const Contexto = createContext<Ajustes>(ajustes());

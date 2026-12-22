@@ -13,9 +13,9 @@ import { rutaReserva } from '@/lib/portal/sitio';
 
 function Pagina() {
   const token = useMemo(parametroDeRuta, []);
-  const aj = useMemo(() => ajustes(), []);
-  const { t, loc } = aj;
   const [datos, setDatos] = useState<PresupuestoPublico | null>(null);
+  const aj = useMemo(() => ajustes(null, null, datos?.salon?.marca?.tipo), [datos?.salon?.marca?.tipo]);
+  const { t, loc } = aj;
   const [cargando, setCargando] = useState(true);
   const [aceptando, setAceptando] = useState(false);
   const [aceptado, setAceptado] = useState(false);

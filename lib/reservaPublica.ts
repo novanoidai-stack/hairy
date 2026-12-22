@@ -28,6 +28,8 @@ export interface PortalProfesional {
   id: string;
   nombre: string;
   color: string;
+  // Solo con web propia: ahi el equipo ya se ensena con su foto.
+  foto?: string | null;
 }
 
 export interface PortalNegocio {

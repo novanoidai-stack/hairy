@@ -22,6 +22,8 @@ export interface PaginasNegocio {
 export interface MarcaNegocio {
   slug: string;
   nombre: string | null;
+  // Peluqueria, barberia... (lib/negocio/perfil.ts). Null si no lo ha dicho.
+  tipo?: string | null;
   logo: string | null;
   color: string | null;
   direccion: string | null;

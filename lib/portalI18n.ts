@@ -325,7 +325,7 @@ const es = {
   pg_fianza_nota: 'Se retiene en tu tarjeta para asegurar la reserva. No es un cobro.',
   pg_plazo: 'Puedes cancelar hasta el {fecha} a las {hora}. Después, el salón puede aplicar su política de cancelación y quedarse la señal.',
   pg_plazo_pasado: 'Faltan menos de {h} h para tu cita: si cancelas, el salón puede aplicar su política de cancelación y quedarse la señal.',
-  pg_plazo_devolucion: 'Si cancelas a tiempo, pide la devolución al salón: la gestiona él.',
+  pg_plazo_devolucion: 'Si cancelas a tiempo, pide la devolución al salón.',
   pg_pagar: 'Pagar {imp}',
   pg_redirigiendo: 'Abriendo el pago seguro…',
   pg_seguro: 'Pago seguro',
@@ -449,6 +449,7 @@ const es = {
 } as const;
 
 export type ClaveTexto = keyof typeof es;
+export const CLAVES = Object.keys(es) as ClaveTexto[];
 
 const en: Record<ClaveTexto, string> = {
   cargando: 'Loading',
@@ -749,7 +750,7 @@ const en: Record<ClaveTexto, string> = {
   pg_fianza_nota: 'It’s held on your card to secure the booking. It isn’t a charge.',
   pg_plazo: 'You can cancel until {fecha} at {hora}. After that, the salon may apply its cancellation policy and keep the deposit.',
   pg_plazo_pasado: 'Your appointment is less than {h} h away: if you cancel, the salon may apply its cancellation policy and keep the deposit.',
-  pg_plazo_devolucion: 'If you cancel in time, ask the salon for the refund: they handle it.',
+  pg_plazo_devolucion: 'If you cancel in time, ask the salon for the refund.',
   pg_pagar: 'Pay {imp}',
   pg_redirigiendo: 'Opening secure payment…',
   pg_seguro: 'Secure payment',
@@ -877,10 +878,33 @@ export function normLang(lang?: string | null): Lang {
 
 export type TFn = (key: ClaveTexto, vars?: Record<string, string | number>) => string;
 
-export function makeT(lang?: string | null): TFn {
-  const d = DICTS[normLang(lang)];
+// A una barberia no se la llama «salon». Los textos se escriben con «salon» y aqui van las expresiones
+// enteras con su pareja: la concordancia esta escrita, no se calcula. Los demas negocios son salones.
+const BARBERIA: Record<Lang, [string, string][]> = {
+  es: [
+    ['Volver a los salones', 'Volver a los salones'], ['Ver salones', 'Ver salones'],
+    ['al salón', 'a la barbería'], ['del salón', 'de la barbería'], ['el salón', 'la barbería'], ['El salón', 'La barbería'],
+    ['este salón', 'esta barbería'], ['Este salón', 'Esta barbería'], ['Tu salón', 'Tu barbería'],
+  ],
+  en: [['Back to salons', 'Back to salons'], ['See salons', 'See salons'], ['Salon', 'Barbershop'], ['salon', 'barbershop']],
+};
+
+function deBarberia(texto: string, lang: Lang): string {
+  for (const [de, a] of BARBERIA[lang]) {
+    if (texto.includes(de)) {
+      if (de === a) return texto;
+      texto = texto.split(de).join(a);
+    }
+  }
+  return texto;
+}
+
+export function makeT(lang?: string | null, tipo?: string | null): TFn {
+  const idioma = normLang(lang);
+  const d = DICTS[idioma];
   return (key, vars) => {
     let s = d[key] ?? es[key] ?? key;
+    if (tipo === 'barberia') s = deBarberia(s, idioma);
     if (vars) for (const k of Object.keys(vars)) s = s.split(`{${k}}`).join(String(vars[k]));
     return s;
   };

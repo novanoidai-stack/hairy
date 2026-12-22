@@ -113,9 +113,9 @@ function Pago({ token, alMarca }: { token: string; alMarca: (m: MarcaPago) => vo
 
 function Pagina() {
   const token = useMemo(parametroDeRuta, []);
-  const aj = useMemo(() => ajustes(), []);
-  const { t } = aj;
   const [marca, setMarca] = useState<MarcaPago | null>(() => leerSesion(MARCA_PAGO));
+  const aj = useMemo(() => ajustes(null, null, marca?.marca?.tipo), [marca?.marca?.tipo]);
+  const { t } = aj;
 
   useEffect(() => {
     if (marca) aplicarMarca(marca);

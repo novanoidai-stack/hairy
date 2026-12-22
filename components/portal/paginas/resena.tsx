@@ -26,7 +26,7 @@ function Pagina() {
   const [enviando, setEnviando] = useState(false);
   const [enviada, setEnviada] = useState(false);
   const [fallo, setFallo] = useState('');
-  const aj = useMemo(() => ajustes(info?.negocio.idioma, info?.negocio.zona), [info]);
+  const aj = useMemo(() => ajustes(info?.negocio.idioma, info?.negocio.zona, info?.negocio.marca?.tipo), [info]);
   const { t } = aj;
 
   useEffect(() => {
