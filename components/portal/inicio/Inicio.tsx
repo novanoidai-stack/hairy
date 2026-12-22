@@ -11,7 +11,7 @@ import { cierresSeguidos, diaSemana, estadoLocal, horaDe, tramosDe } from '@/lib
 import { agruparServicios, fotosDePortada, redesDe, type Foto } from '@/lib/portal/portada';
 import { cuando, enLista, laHora, rangoDias } from '@/lib/portal/textos/cuando';
 import { textosInicio } from '@/lib/portal/textos/inicio';
-import { fmtDiaClave, fmtDuracion, hoyEnSalon, mayusculaInicial, sumarDias } from '@/lib/portal/tiempo';
+import { fmtDiaClave, fmtDuracion, hoyEnSalon, inicial, mayusculaInicial, sumarDias } from '@/lib/portal/tiempo';
 import type { ServicioWeb, WebNegocio } from '@/lib/portal/web';
 import { BotonEnlace, Icono, urlPropia } from '../ui';
 import { ClubPortada, TiendaPortada } from './ClubYTienda';
@@ -115,7 +115,7 @@ function Equipo({ w, t }: Props) {
         <ul className="in-caras" data-n={Math.min(w.equipo.length, 5)}>
           {w.equipo.map((p) => (
             <li key={p.id}>
-              {p.foto ? <img src={urlPropia(p.foto)} alt="" loading="lazy" /> : <span className="in-cara-letra" aria-hidden="true">{p.nombre.trim().charAt(0)}</span>}
+              {p.foto ? <img src={urlPropia(p.foto)} alt="" loading="lazy" /> : <span className="in-cara-letra" aria-hidden="true">{inicial(p.nombre)}</span>}
               <span>{p.nombre}</span>
             </li>
           ))}
@@ -191,6 +191,8 @@ function Donde(p: Props) {
   const { w, t } = p;
   const telefono = enlaceTelefono(w.telefono);
   const redes = redesDe(w.redes);
+  const conHorario = w.horario.some((d) => d.abierto);
+  if (!w.direccion && !telefono && !redes.length && !conHorario) return null;
   return (
     <Seccion id="donde" titulo={t('donde')} clase="in-donde">
       <div className="in-sitio">
@@ -201,7 +203,7 @@ function Donde(p: Props) {
         </div>
         {redes.length ? <p className="in-redes">{redes.map((r) => <a key={r.nombre} href={r.url} target="_blank" rel="noopener noreferrer me">{r.nombre}</a>)}</p> : null}
       </div>
-      {w.horario.some((d) => d.abierto) ? <Horario {...p} /> : null}
+      {conHorario ? <Horario {...p} /> : null}
     </Seccion>
   );
 }
@@ -240,7 +242,7 @@ export function Inicio({ datos: w, propio }: { datos: WebNegocio; propio: boolea
       <section className={principal ? 'in-portada' : 'in-portada in-sin-foto'}>
         {principal ? <Imagen foto={principal} nombre={nombre} clase="in-foto" primera /> : null}
         <div className="in-presenta">
-          <h1>{nombre}</h1>
+          {nombre ? <h1>{nombre}</h1> : null}
           <div>
             <Estado {...p} />
             {w.descripcion ? <p className="in-texto">{w.descripcion}</p> : null}

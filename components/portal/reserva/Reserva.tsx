@@ -23,7 +23,7 @@ import {
   atiendenEn, codigoPostalValido, direccionValida, leerZonas, noVanADomicilio, normalizarCodigoPostal, tarifaDe, viajeA,
   type ZonaDomicilio,
 } from '@/lib/portal/domicilio';
-import { claveDia, diferenciaDias, fmtDiaClave, fmtDuracion, fmtFechaLarga, fmtHora, hoyEnSalon, mayusculaInicial } from '@/lib/portal/tiempo';
+import { claveDia, diferenciaDias, fmtDiaClave, fmtDuracion, fmtFechaLarga, fmtHora, hoyEnSalon, inicial, mayusculaInicial } from '@/lib/portal/tiempo';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
 import { clasificarErrorReserva, type MotivoReserva } from '@/lib/portal/erroresReserva';
@@ -117,7 +117,7 @@ function conTope<T>(promesa: Promise<T>, ms: number, porDefecto: T): Promise<T> 
 }
 
 function iniciales(nombre: string): string {
-  return nombre.trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
+  return nombre.trim().split(/\s+/).slice(0, 2).map(inicial).join('');
 }
 
 export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: ResenaResumen | null; slug: string }) {

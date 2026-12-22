@@ -1,7 +1,7 @@
 // Lo que la tienda pide a la base de datos (migracion tienda_apartados). Un `{ error }` es una respuesta,
 // no un fallo: dice por que no se ha podido y la pagina le pone su frase.
 
-import { escribir, leer } from './red';
+import { ErrorPortal, escribir, leer } from './red';
 import type { Apartado, TiendaPublica } from './tienda';
 
 export type MotivoApartar =
@@ -22,8 +22,11 @@ export function getTienda(slug: string): Promise<TiendaPublica | null> {
   return leer<TiendaPublica | null>('tienda_publica', { p_slug: slug });
 }
 
-export function apartar(slug: string, envio: EnvioApartar, captcha?: string): Promise<RespuestaApartar> {
-  return escribir<RespuestaApartar>('tienda_apartar', { p_slug: slug, ...envio, p_captcha_token: captcha ?? null });
+export async function apartar(slug: string, envio: EnvioApartar, captcha?: string): Promise<RespuestaApartar> {
+  const r = await escribir<RespuestaApartar | null>('tienda_apartar', { p_slug: slug, ...envio, p_captcha_token: captcha ?? null });
+  // Siempre dice algo: lo apartado o por que no. Con un «nada» no se sabe si se ha hecho, igual que si se corta.
+  if (!r) throw new ErrorPortal('red', undefined, true);
+  return r;
 }
 
 export function misApartados(ids: string[]): Promise<Apartado[]> {

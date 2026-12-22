@@ -3,11 +3,12 @@
 
 import { useState } from 'react';
 import { esCarta, type Producto } from '@/lib/portal/tienda';
+import { inicial } from '@/lib/portal/tiempo';
 import { urlPropia } from '../ui';
 
 export function Foto({ p, primera, alt = '' }: { p: Pick<Producto, 'nombre' | 'imagen'>; primera?: boolean; alt?: string }) {
   const [forma, setForma] = useState<'carta' | 'rota' | null>(null);
-  if (!p.imagen || forma === 'rota') return <span className="ti-foto ti-sin-foto" aria-hidden="true">{p.nombre.trim().charAt(0)}</span>;
+  if (!p.imagen || forma === 'rota') return <span className="ti-foto ti-sin-foto" aria-hidden="true">{inicial(p.nombre)}</span>;
   return (
     <span className={forma === 'carta' ? 'ti-foto ti-carta' : 'ti-foto'}>
       <img

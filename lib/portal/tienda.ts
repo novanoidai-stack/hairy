@@ -87,6 +87,15 @@ export function cabenAun(quedan: number, porPersona: number, mios: Apartado[], a
   return Math.max(0, Math.min(quedan, porPersona - tengo));
 }
 
+/**
+ * Que decir cuando se pasa de las que se guardan por persona. Pidiendo una, ya las tiene todas; pidiendo varias,
+ * puede que aun le quepa alguna: el servidor no dice cuantas tiene, y desde otro movil no se ven.
+ */
+export function textoTope(porPersona: number, pedidas: number): 'tope' | 'tope_1' | 'tope_menos' {
+  if (pedidas > 1) return 'tope_menos';
+  return porPersona === 1 ? 'tope_1' : 'tope';
+}
+
 /** Lo nuevo, lo primero. El mismo apartado no sale dos veces aunque llegue dos veces. */
 export function recordar(mios: Apartado[], nuevo: Apartado): Apartado[] {
   return [nuevo, ...mios.filter((a) => a.id !== nuevo.id)].slice(0, RECORDAR);
@@ -108,6 +117,22 @@ export function alDia(mios: Apartado[], servidor: Apartado[], ahora: Date): Apar
 /** La clave de un envio. Se repite tal cual al reintentar: es lo que impide apartar dos veces. */
 export function claveNueva(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+
+/** Lo que se guarda en el movil al mandar, por si la respuesta no llega nunca. */
+export interface Envio {
+  clave: string;
+  cuando: number;
+}
+
+const VIDA_ENVIO_MS = 2 * 3600000;
+
+/** La clave de un envio del que no se supo nada. Pasado un rato ya no se pregunta por el: lo que se pida es otra cosa. */
+export function claveSinRespuesta(guardado: unknown, ahora: number): string | null {
+  const e = guardado as Partial<Envio> | null;
+  if (typeof e?.clave !== 'string' || typeof e.cuando !== 'number') return null;
+  const edad = ahora - e.cuando;
+  return edad >= 0 && edad < VIDA_ENVIO_MS ? e.clave : null;
 }
 
 /** «Apartar esta carta» solo si lo es: lo dice su categoria y, si no tiene, el nombre de la tienda. */

@@ -121,7 +121,8 @@ export function paginaDeTodos(plantilla, piezas, pagina) {
 
 /** `web` es lo que devuelve web_negocio() en la base de datos; `cuerpo`, la pagina ya pintada. */
 export function paginaDeNegocio(plantilla, piezas, pagina, web, cuerpo) {
-  const [titulo, descripcion] = DE_NEGOCIO[pagina](web);
+  // El nombre publico es opcional: sin el, el titulo es el de todos y no «Reserva en null», y no hay ficha para Google.
+  const [titulo, descripcion] = web.nombre ? DE_NEGOCIO[pagina](web) : TITULOS[pagina] ?? TITULOS.reserva;
   const corta = rutaCorta(web, pagina);
   const abierta = pagina === 'inicio' || (pagina === 'reserva' ? web.paginas?.reservar : web.paginas?.[pagina]);
   const oscuro = web.tema === 'oscuro';
@@ -137,7 +138,7 @@ export function paginaDeNegocio(plantilla, piezas, pagina, web, cuerpo) {
       // La cita o el pago de alguien no son paginas para un buscador, y una seccion cerrada tampoco. Y hasta
       // que el negocio la estrena (negocio_web.buscadores), ninguna.
       indexar: !!web.buscadores && !!corta && !!abierta, canonica: corta ? `https://${dominio}${corta}` : null,
-      ficha: pagina === 'inicio' ? fichaLocal(web) : null,
+      ficha: pagina === 'inicio' && web.nombre ? fichaLocal(web) : null,
     }),
     CUERPO: cuerpo || ESQUELETO,
     DATOS: `<script type="application/json" id="datos">${enJson(datos)}</script>`,

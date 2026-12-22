@@ -68,12 +68,12 @@
 .ti-precio { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .ti-precio b { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ti-precio span { font-weight: 500; }
-/* Al escribir el nombre, la foto se queda en una esquina con su precio al lado. */
-.ti-escribiendo { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; }
-.ti-escribiendo > * { grid-column: 1 / -1; }
-.ti-escribiendo > .ti-grande { grid-column: 1; height: 72px; margin: 4px 0 0; }
-.ti-de-cartas .ti-escribiendo > .ti-grande { height: 100px; }
-.ti-escribiendo > .ti-precio { grid-column: 2; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
+/* Al escribir el nombre o al volver de un corte, la foto se queda en una esquina con su precio al lado. */
+.ti-recogida { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; }
+.ti-recogida > * { grid-column: 1 / -1; }
+.ti-recogida > .ti-grande { grid-column: 1; height: 72px; margin: 4px 0 0; }
+.ti-de-cartas .ti-recogida > .ti-grande { height: 100px; }
+.ti-recogida > .ti-precio { grid-column: 2; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
 .ti-texto { margin-top: 8px; color: var(--tinta-2); text-wrap: pretty; }
 .ti-texto b { font-weight: 600; color: var(--tinta); }
 .ti-unidades { display: flex; align-items: center; gap: 4px; margin-top: 16px; }

@@ -41,6 +41,11 @@ export function mayusculaInicial(s: string): string {
   return s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
 }
 
+/** Lo que se pinta cuando no hay foto. Un nombre puede empezar por un emoji: su primera mitad sale como un rombo. */
+export function inicial(nombre: string): string {
+  return (nombre.match(/[\p{L}\p{N}]/u)?.[0] ?? [...nombre.trim()][0] ?? '').toUpperCase();
+}
+
 // «sábado, 7 de noviembre» -> «sábado 7 de noviembre». La coma la pone Intl y en una frase sobra.
 export function fmtFechaLarga(iso: string, loc: string, zona: string = ZONA_POR_DEFECTO): string {
   return new Intl.DateTimeFormat(loc, { timeZone: zona, weekday: 'long', day: 'numeric', month: 'long' })

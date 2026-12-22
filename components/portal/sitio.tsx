@@ -72,12 +72,15 @@ const ORDEN: PaginaNegocio[] = ['reservar', 'club', 'tienda', 'domicilio'];
 export function CabeceraSitio({ marca, propio, actual }: { marca: MarcaNegocio; propio: boolean; actual: PaginaNegocio }) {
   const { t } = textosSitio(marca.idioma);
   const abiertas = ORDEN.filter((p) => marca.paginas[p]);
-  // Sin portada, el logo no lleva a ningun sitio.
-  const identidad = marca.logo ? <Logo src={marca.logo} alt={marca.nombre ?? ''} /> : <span className="sitio-nombre">{marca.nombre}</span>;
+  const conMenu = abiertas.length > 1 || (abiertas.length === 1 && abiertas[0] !== actual);
+  // El nombre publico es opcional: sin el, a la portada se vuelve por «Inicio». Sin portada, el logo no lleva a ningun sitio.
+  const nombre = marca.nombre || (marca.paginas.inicio ? t('inicio') : '');
+  const identidad = marca.logo ? <Logo src={marca.logo} alt={nombre} /> : nombre ? <span className="sitio-nombre">{nombre}</span> : null;
+  if (!identidad && !conMenu) return null;
   return (
     <header className="sitio-cabecera">
-      {marca.paginas.inicio ? <a className="sitio-logo" href={rutaNegocio(marca, 'inicio', propio)} aria-current={actual === 'inicio' ? 'page' : undefined}>{identidad}</a> : <span className="sitio-logo">{identidad}</span>}
-      {abiertas.length > 1 || (abiertas.length === 1 && abiertas[0] !== actual) ? (
+      {!identidad ? null : marca.paginas.inicio ? <a className="sitio-logo" href={rutaNegocio(marca, 'inicio', propio)} aria-current={actual === 'inicio' ? 'page' : undefined}>{identidad}</a> : <span className="sitio-logo">{identidad}</span>}
+      {conMenu ? (
         <nav className="sitio-menu" aria-label={t('menu')}>
           {abiertas.map((p) => (
             <a key={p} href={rutaNegocio(marca, p, propio)} aria-current={p === actual ? 'page' : undefined}>

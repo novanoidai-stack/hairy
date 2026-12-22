@@ -19,7 +19,6 @@ const ES = {
   cerrada_texto: 'Ahora mismo no se puede apartar nada desde aquí. Pregunta en el local.',
   ya_no_esta: 'Eso ya no está. Mira lo que hay ahora.',
   // Una cosa
-  precio_local: 'Pregunta el precio en el local',
   fichas: 'Al pagar te llevas {n} fichas.',
   fichas_club: 'Si estás en el club, al pagar te llevas {n} fichas.',
   se_guarda: 'Te lo guardamos hasta {cuando}. Se paga al recogerlo.',
@@ -65,6 +64,8 @@ const ES = {
   quitar: 'Quitar',
   // Cuando no se puede
   tope: 'Se guardan {n} por persona y ya las tienes. Al recoger o soltar algo podrás apartar más.',
+  tope_1: 'Se guarda una cosa por persona y ya tienes la tuya. Al recogerla o soltarla podrás apartar otra.',
+  tope_menos: 'Como mucho, {n} por persona, contando lo que ya tienes apartado. Prueba con menos.',
   e_agotado: 'Otra persona se ha llevado la última mientras mirabas.',
   e_queda_1: 'Mientras mirabas se han llevado alguna. Queda una.',
   e_quedan_n: 'Mientras mirabas se han llevado alguna. Quedan {n}.',
@@ -79,6 +80,10 @@ const ES = {
   e_generico: 'No se ha podido apartar. Prueba otra vez.',
   e_soltar: 'No se ha podido soltar. Mira tu conexión y prueba otra vez.',
   a_medias: 'Antes se cortó la conexión mientras lo apartabas. Pulsa otra vez y lo comprobamos: no se aparta dos veces.',
+  // Al comprobarlo: llego, pero ya no esta guardado. Tambien lo puede soltar el local.
+  ya_vendido: 'Eso ya lo recogiste.',
+  ya_soltado: 'Lo apartaste y después se soltó.',
+  ya_caducado: 'Lo apartaste, pero se pasó el plazo para recogerlo.',
 };
 
 const EN: Record<keyof typeof ES, string> = {
@@ -97,7 +102,6 @@ const EN: Record<keyof typeof ES, string> = {
   cerrada_titulo: 'The shop is closed',
   cerrada_texto: 'You can’t reserve anything here right now. Ask at the shop.',
   ya_no_esta: 'That one’s gone. Here’s what we have now.',
-  precio_local: 'Ask for the price at the shop',
   fichas: 'You get {n} chips when you pay.',
   fichas_club: 'If you’re in the club, you get {n} chips when you pay.',
   se_guarda: 'We’ll keep it for you until {cuando}. You pay when you pick it up.',
@@ -139,6 +143,8 @@ const EN: Record<keyof typeof ES, string> = {
   caducado: 'The time to pick up {que} has passed.',
   quitar: 'Remove',
   tope: 'We keep {n} per person and you already have them. Once you pick up or let go of something, you can reserve more.',
+  tope_1: 'We keep one item per person and you already have yours. Once you pick it up or let it go, you can reserve another.',
+  tope_menos: 'It’s {n} per person at most, counting what you’ve already reserved. Try fewer.',
   e_agotado: 'Someone took the last one while you were looking.',
   e_queda_1: 'Someone took some while you were looking. There’s one left.',
   e_quedan_n: 'Someone took some while you were looking. There are {n} left.',
@@ -153,6 +159,9 @@ const EN: Record<keyof typeof ES, string> = {
   e_generico: 'We couldn’t reserve it. Try again.',
   e_soltar: 'We couldn’t let it go. Check your connection and try again.',
   a_medias: 'The connection dropped while you were reserving this. Tap again and we’ll check: it won’t be reserved twice.',
+  ya_vendido: 'You’ve already picked that one up.',
+  ya_soltado: 'You did reserve it, but it was let go afterwards.',
+  ya_caducado: 'You did reserve it, but the time to pick it up has passed.',
 };
 
 export const textosTienda = (idioma?: string | null) => textosDe(ES, EN, idioma);

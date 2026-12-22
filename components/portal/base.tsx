@@ -62,8 +62,10 @@ export function aplicarMarca(m: Marca): void {
   raiz.style.setProperty('--sobre-acento', sobreAcento);
   raiz.style.setProperty('--acento-texto', acentoTexto);
   raiz.lang = normLang(m.idioma);
-  // El HTML de una web propia ya trae su titulo, que dice mas que el nombre a secas.
-  if (m.nombre && !raiz.dataset.negocio) document.title = m.nombre;
+  // El HTML de una web propia ya trae su titulo, que dice mas que el nombre a secas. Pero es el del dueño de la
+  // direccion, y en ella se abren paginas de otros (la cita con uno de sus barberos a domicilio).
+  const delHtml = raiz.dataset.negocio;
+  if (m.nombre && (!delHtml || delHtml !== m.marca?.slug)) document.title = m.nombre;
   const icono = m.marca?.icono || m.logo;
   if (icono) document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', icono.replace(/^https:\/\/(www\.)?mechaa\.es(?=\/)/, ''));
 }

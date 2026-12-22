@@ -3,13 +3,13 @@
 
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { enlaceMapa } from '@/lib/negocio/enlaces';
-import { borrarSesion, guardarLocal, guardarSesion, leerLocal, leerSesion } from '@/lib/portal/almacen';
+import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
 import { fmtCentimos } from '@/lib/portal/cesta';
 import { leerLlave } from '@/lib/portal/llave';
 import { ErrorPortal } from '@/lib/portal/red';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
-import { cabenAun, claveNueva, cuantasQuedan, fichasQueDa, sonCartas, type Apartado, type Producto, type TiendaPublica } from '@/lib/portal/tienda';
+import { cabenAun, claveNueva, claveSinRespuesta, cuantasQuedan, fichasQueDa, sonCartas, textoTope, type Apartado, type Envio, type Producto, type TiendaPublica } from '@/lib/portal/tienda';
 import { apartar, type EnvioApartar, type RespuestaApartar } from '@/lib/portal/tiendaRed';
 import { cuandoEs } from '@/lib/portal/textos/cuando';
 import { textosTienda } from '@/lib/portal/textos/tienda';
@@ -20,7 +20,8 @@ import { Foto } from './Foto';
 // cerrado solo hoy): se deja de usar hasta que se vuelva a abrir la pagina.
 let llaveMala = false;
 
-const cortada = (e: unknown) => e instanceof ErrorPortal && e.deRed;
+// No se sabe si se ha apartado.
+const cortada = (e: unknown) => e instanceof ErrorPortal && e.sinRespuesta;
 
 // Con la misma clave, repetir no aparta dos veces: si el primero llego, contesta lo mismo.
 async function apartarInsistiendo(slug: string, envio: EnvioApartar, captcha?: string): Promise<RespuestaApartar> {
@@ -68,10 +69,11 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
   const { slug, tienda, idioma, zona } = datos;
   const { t, loc } = textosTienda(idioma);
   const memoriaQuien = `tienda-quien:${slug}`;
-  const memoriaClave = `tienda-clave:${slug}:${p.id}`;
+  // Aguanta que se cierre la pestana: quien ve que se ha cortado, muchas veces se va y vuelve luego.
+  const memoriaEnvio = `tienda-envio:${slug}:${p.id}`;
 
   const [llave, setLlave] = useState(() => (llaveMala ? null : leerLlave(slug)));
-  // Quien ya aparto algo desde este movil no vuelve a escribir su nombre.
+  // Quien ya ha escrito su nombre en este movil no lo escribe otra vez.
   const [sabido, setSabido] = useState(() => leerLocal<QuienEs>(memoriaQuien));
   const [quien, setQuien] = useState<QuienEs>(sabido ?? { nombre: '', telefono: '' });
   const [pideDatos, setPideDatos] = useState(false);
@@ -79,7 +81,8 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
   const [unidades, setUnidades] = useState(1);
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
-  const [aMedias, setAMedias] = useState(() => !!leerSesion(memoriaClave));
+  const [aMedias, setAMedias] = useState(() => !!claveSinRespuesta(leerLocal(memoriaEnvio), Date.now()));
+  const [volviaDeUnCorte] = useState(aMedias);
   const [casilla, setCasilla] = useState(false);
   const [hecho, setHecho] = useState<Apartado | null>(null);
   const [copiado, setCopiado] = useState<'si' | 'a_mano' | null>(null);
@@ -100,6 +103,13 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
   // Si antes se corto a medias, se puede volver a pulsar aunque ya no queden: quiza la ultima es la suya.
   const puede = caben > 0 || aMedias;
 
+  // Ya se sabe que ha pasado con el envio: lo siguiente que pida es otra cosa y lleva otra clave.
+  function olvidarEnvio() {
+    guardarLocal(memoriaEnvio, null);
+    clave.current = null;
+    setAMedias(false);
+  }
+
   function alNoPoder(r: { error: NonNullable<RespuestaApartar['error']>; quedan?: number; por_persona?: number }) {
     switch (r.error) {
       case 'llave':
@@ -110,6 +120,7 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
         return;
       case 'nombre':
       case 'telefono':
+        guardarLocal(memoriaQuien, null);
         setSabido(null);
         setPideDatos(true);
         setErrores({ [r.error]: t(r.error === 'nombre' ? 'e_nombre' : 'e_telefono') });
@@ -121,9 +132,11 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
         alCambiar();
         return;
       }
-      case 'tope':
-        setFallo(t('tope', { n: r.por_persona ?? tienda.por_persona }));
+      case 'tope': {
+        const n = r.por_persona ?? tienda.por_persona;
+        setFallo(t(textoTope(n, pedidas), { n }));
         return;
+      }
       case 'producto':
       case 'cerrada':
         setFallo(t(r.error === 'producto' ? 'e_producto' : 'e_cerrada'));
@@ -162,29 +175,34 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
     ocupado.current = true;
     setEnviando(true);
     setFallo(null);
-    clave.current ??= leerSesion<string>(memoriaClave) ?? claveNueva();
-    guardarSesion(memoriaClave, clave.current);
     try {
       const captcha = llave ? undefined : await obtenerTokenCaptcha(datos.captcha_site_key, () => setCasilla(true));
       setCasilla(false);
+      clave.current ??= claveSinRespuesta(leerLocal(memoriaEnvio), Date.now()) ?? claveNueva();
+      guardarLocal(memoriaEnvio, { clave: clave.current, cuando: Date.now() } satisfies Envio);
+      if (!llave) guardarLocal(memoriaQuien, { nombre: quien.nombre.trim(), telefono: quien.telefono });
       const r = await apartarInsistiendo(slug, {
         p_producto_id: p.id, p_unidades: pedidas, p_clave: clave.current, p_llave: llave,
         p_nombre: llave ? null : quien.nombre.trim(), p_telefono: llave ? null : movil.e164,
       }, captcha);
-      // Ya se sabe que ha pasado: lo siguiente que pida es otra cosa y lleva otra clave.
-      borrarSesion(memoriaClave);
-      clave.current = null;
-      setAMedias(false);
+      // «cerrada» se contesta sin mirar la clave: si antes se corto, sigue sin saberse.
+      if (r.error !== 'cerrada' || !aMedias) olvidarEnvio();
       if (r.error !== undefined) {
         alNoPoder(r);
         return;
       }
-      if (!llave) guardarLocal(memoriaQuien, { nombre: quien.nombre.trim(), telefono: quien.telefono });
+      // Lo de antes si llego, pero ya no esta guardado: se dice, y al pulsar otra vez se aparta de nuevo.
+      if (r.estado !== 'apartado') {
+        setFallo(t(`ya_${r.estado}`));
+        alCambiar();
+        return;
+      }
       setHecho(r);
       alApartar(r);
       alCambiar();
     } catch (error) {
-      setAMedias(true);
+      if (cortada(error)) setAMedias(true);
+      else if (!aMedias) olvidarEnvio();
       setFallo(t(cortada(error) ? 'e_red' : 'e_generico'));
     } finally {
       ocupado.current = false;
@@ -228,20 +246,21 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
   const quedan = cuantasQuedan(p.quedan);
   const fichas = fichasQueDa(p.precio_cents, pedidas, datos.fichas_por_euro);
   const escribiendo = !llave && pideDatos;
+  // Al escribir el nombre, o al volver de un corte, lo demas ya se ha leido: lo que hace falta es que el boton se vea.
+  const recogida = escribiendo || volviaDeUnCorte;
   return (
-    <form className={escribiendo ? 'ti-ficha ti-escribiendo' : 'ti-ficha'} ref={formulario} onSubmit={apartarlo} noValidate>
+    <form className={recogida ? 'ti-ficha ti-recogida' : 'ti-ficha'} ref={formulario} onSubmit={apartarlo} noValidate>
       <div className="ti-grande" onPointerMove={inclinar} onPointerLeave={enderezar} onPointerCancel={enderezar} onPointerUp={enderezar}>
         <Foto p={p} primera alt={p.nombre} />
       </div>
 
       <div className="ti-precio">
-        <b>{p.precio_cents ? fmtCentimos(p.precio_cents * pedidas, loc) : t('precio_local')}</b>
+        <b>{fmtCentimos(p.precio_cents * pedidas, loc)}</b>
         <span>{quedan === 'ninguna' ? t('no_quedan') : quedan === 'ultima' ? t('ultima') : quedan === 'pocas' ? t('quedan', { n: p.quedan }) : null}</span>
       </div>
-      {/* Al escribir el nombre ya se ha leido: lo que hace falta es que el boton se vea. */}
-      {p.nota && !escribiendo ? <p className="ti-texto">{p.nota}</p> : null}
-      {p.detalle && !escribiendo ? <p className="ti-texto">{p.detalle}</p> : null}
-      {fichas > 1 && puede && !escribiendo ? <p className="ti-texto">{t(llave ? 'fichas' : 'fichas_club', { n: fichas })}</p> : null}
+      {p.nota && !recogida ? <p className="ti-texto">{p.nota}</p> : null}
+      {p.detalle && !recogida ? <p className="ti-texto">{p.detalle}</p> : null}
+      {fichas > 1 && puede && !recogida ? <p className="ti-texto">{t(llave ? 'fichas' : 'fichas_club', { n: fichas })}</p> : null}
       {codigo ? <p className="ti-texto"><b>{t('ya_tienes', { c: codigo })}</b></p> : null}
 
       {caben > 1 ? (
@@ -278,7 +297,7 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
           </Boton>
           <p className="nota-final">{t('se_guarda', { cuando: cuandoEs(tienda.hasta, new Date(), zona, idioma) })}</p>
         </>
-      ) : fallo || codigo ? null : <p className="aviso">{p.quedan > 0 ? t('tope', { n: tienda.por_persona }) : t('se_acabo')}</p>}
+      ) : fallo || codigo ? null : <p className="aviso">{p.quedan > 0 ? t(textoTope(tienda.por_persona, 1), { n: tienda.por_persona }) : t('se_acabo')}</p>}
 
       {!puede ? <Boton variante="secundario" onClick={alCerrar}>{t('seguir')}</Boton>
         : escribiendo ? null : <Boton variante="enlace" onClick={compartir}>{t('compartir')}</Boton>}

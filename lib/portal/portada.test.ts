@@ -1,6 +1,7 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/portada.test.ts
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { agruparServicios, escalera, fotosDePortada, redesDe, ultimasCosas } from './portada.ts';
+import { agruparServicios, escalera, fotosDePortada, fraseFichas, redesDe, ultimasCosas } from './portada.ts';
+import { textosInicio } from './textos/inicio.ts';
 
 Deno.test('portada: los servicios van por categorias, en el orden en que llegan', () => {
   const s = (nombre: string, categoria: string | null) => ({ nombre, categoria });
@@ -29,6 +30,19 @@ Deno.test('portada: una red que no es una direccion no se enlaza', () => {
     { nombre: 'Instagram', url: 'https://www.instagram.com/prueba' }, { nombre: 'TikTok', url: 'https://www.tiktok.com/@prueba' },
   ]);
   assertEquals(redesDe(null), []);
+});
+
+Deno.test('portada: no se prometen las fichas de una visita por comprar un producto', () => {
+  const { t } = textosInicio('es');
+  const dice = (visita: number, producto: number) => {
+    const frase = fraseFichas(visita, producto);
+    return frase && t(frase, { n: visita || producto, m: producto, fichas: 'fichas' }).replace('\u00a0', ' ');
+  };
+  assertEquals(dice(10, 10), '10 fichas por cada euro. Se cambian por esto.');
+  assertEquals(dice(10, 5), '10 fichas por cada euro, 5 en productos. Se cambian por esto.');
+  assertEquals(dice(10, 0), '10 fichas por cada euro, salvo en productos. Se cambian por esto.');
+  assertEquals(dice(0, 5), '5 fichas por cada euro en productos. Se cambian por esto.');
+  assertEquals(dice(0, 0), null);
 });
 
 Deno.test('portada: los premios suben de menos a mas, y si son muchos se ven los extremos', () => {

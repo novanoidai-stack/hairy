@@ -1,6 +1,8 @@
-// Ejecutar: deno test --no-check --sloppy-imports lib/portal/tienda.test.ts
-import { assert, assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { alDia, cabenAun, categorias, claveNueva, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, vendeCartas, type Apartado } from './tienda.ts';
+// Ejecutar: deno test --no-check --sloppy-imports --allow-env lib/portal/tienda.test.ts
+import { assert, assertEquals, assertMatch, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { ErrorPortal } from './red.ts';
+import { alDia, cabenAun, categorias, claveNueva, claveSinRespuesta, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, textoTope, vendeCartas, type Apartado } from './tienda.ts';
+import { apartar } from './tiendaRed.ts';
 
 const AHORA = new Date('2026-12-22T14:00:00Z');
 const apartado = (id: string, mas: Partial<Apartado> = {}): Apartado => ({
@@ -55,6 +57,10 @@ Deno.test('tienda: no se ofrecen mas de las que quedan ni de las que caben por p
   assertEquals(cabenAun(6, 3, [apartado('a', { hasta: '2026-12-21T20:00:00Z' }), apartado('b', { estado: 'vendido' }), apartado('c', { estado: 'soltado' })], AHORA), 3);
 });
 
+Deno.test('tienda: el tope se dice sin asegurar que ya las tiene todas', () => {
+  assertEquals([textoTope(3, 1), textoTope(1, 1), textoTope(3, 2), textoTope(1, 2)], ['tope', 'tope_1', 'tope_menos', 'tope_menos']);
+});
+
 Deno.test('tienda: el mismo apartado que llega dos veces se guarda una', () => {
   const una = recordar([], apartado('a'));
   assertEquals(recordar(una, apartado('a')).length, 1);
@@ -81,6 +87,26 @@ Deno.test('tienda: la clave la acepta la base de datos y no se repite', () => {
   const claves = new Set(Array.from({ length: 200 }, claveNueva));
   assertEquals(claves.size, 200);
   for (const c of claves) assertMatch(c, /^[A-Za-z0-9_-]{8,60}$/);
+});
+
+Deno.test('tienda: de un envio sin respuesta se pregunta durante dos horas', () => {
+  const cuando = AHORA.getTime();
+  const a = (horas: number, guardado: unknown = { clave: 'abc12345', cuando }) => claveSinRespuesta(guardado, cuando + horas * 3600000);
+  assertEquals([a(0), a(1.9), a(2), a(48)], ['abc12345', 'abc12345', null, null]);
+  // Con el reloj del movil cambiado no se sabe cuanto hace.
+  assertEquals(a(-1), null);
+  for (const roto of [null, undefined, 'abc12345', {}, { clave: 'abc12345' }, { cuando }]) assertEquals(claveSinRespuesta(roto, cuando), null);
+});
+
+Deno.test('tienda: si contesta «nada», no se sabe si se ha apartado', async () => {
+  const antes = globalThis.fetch;
+  globalThis.fetch = (() => Promise.resolve(new Response('null'))) as typeof fetch;
+  try {
+    const envio = { p_producto_id: 'p1', p_unidades: 1, p_clave: 'abc12345', p_llave: null, p_nombre: 'Ana', p_telefono: '600000000' };
+    assert((await assertRejects(() => apartar('ejemplo', envio), ErrorPortal)).sinRespuesta);
+  } finally {
+    globalThis.fetch = antes;
+  }
 });
 
 Deno.test('tienda: una carta se reconoce por la forma de su foto', () => {
