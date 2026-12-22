@@ -135,7 +135,7 @@ create index club_premios_negocio_idx on public.club_premios (negocio_id, orden)
 create index club_premios_servicio_idx on public.club_premios (servicio_id);
 create index club_premios_producto_idx on public.club_premios (producto_id);
 comment on column public.club_premios.al_mes is 'Unidades que se pueden coger al mes entre todos. Null: sin tope.';
-comment on column public.club_premios.por_persona is 'Veces al mes que lo puede coger la misma persona.';
+comment on column public.club_premios.por_persona is 'Veces al mes que lo puede canjear la misma persona. Lo que le toca en un sobre va aparte.';
 comment on column public.club_premios.coste_cents is 'Lo que le cuesta al negocio. Solo para sus cuentas: nunca sale en la pagina.';
 
 alter table public.club_ajustes
@@ -432,14 +432,15 @@ begin
 end;
 $function$;
 
--- Cuantas unidades de un premio quedan este mes y cuantas ha cogido ya esta persona.
+-- Cuantas unidades de un premio se han dado este mes, por el camino que sea, y cuantas ha canjeado ya esta persona. Lo que
+-- le ha tocado en un sobre gasta del tope del mes, que es lo que le cuesta al negocio, pero no le quita sus canjes.
 create function public.club_premio_uso(p_premio_id uuid, p_socio_id uuid)
 returns table(dados integer, mios integer)
 language sql
 stable
 set search_path to 'public'
 as $function$
-  select count(*)::int, (count(*) filter (where v.socio_id = p_socio_id))::int
+  select count(*)::int, (count(*) filter (where v.socio_id = p_socio_id and v.origen = 'mostrador'))::int
     from public.club_vales v
    where v.premio_id = p_premio_id and v.estado <> 'anulado' and v.creado_en >= public.club_mes_desde();
 $function$;
@@ -507,8 +508,8 @@ declare
   v_socio uuid;
   v_servicios bigint;
   v_productos bigint;
+  v_base bigint;
   v_neto numeric;
-  v_parte numeric;
   v_inv public.club_invitaciones%rowtype;
   v_casa boolean;
   m record;
@@ -526,15 +527,20 @@ begin
     into v_servicios, v_productos
     from public.cobro_lineas l where l.cobro_id = p_cobro_id;
 
+  -- Un vale de un servicio paga ese servicio: lo que ha quitado no se reparte con los productos del mismo ticket. Con una
+  -- señal ya pagada quita menos de lo que vale.
+  select greatest(0, v_servicios - least(v_c.descuento_cents, coalesce(sum(public.club_valor(v.tipo, v.servicio_id, v.importe_cents)), 0)))
+    into v_servicios from public.club_vales v where v.cobro_id = p_cobro_id and v.tipo = 'servicio';
   -- Cuenta lo pagado, sin propina: lo que quita un descuento o un vale no da fichas.
-  v_neto := greatest(0, v_c.total_cents - v_c.propina_cents);
-  v_parte := case when v_servicios + v_productos > 0 then least(1, v_neto / (v_servicios + v_productos)) else 0 end;
+  v_base := greatest(1, v_servicios + v_productos);
+  v_neto := least(v_base, greatest(0, v_c.total_cents - v_c.propina_cents));
   -- Comprar una tarjeta regalo tampoco: las gana quien la gasta, y si no saldrian dos veces.
   select greatest(0, v_servicios - coalesce(sum(t.importe_cents), 0)) into v_servicios
     from public.tarjetas_regalo_movimientos t where t.cobro_id = p_cobro_id and t.importe_cents > 0;
 
-  perform public.club_mover(v_socio, floor(v_servicios * v_parte / 100 * v_a.por_euro)::int, 'cobro', p_cobro_id::text);
-  perform public.club_mover(v_socio, floor(v_productos * v_parte / 100 * v_a.por_euro_tienda)::int, 'tienda', p_cobro_id::text);
+  -- Primero se multiplica y luego se divide: al reves, un tercio exacto se queda una ficha corto.
+  perform public.club_mover(v_socio, floor(v_servicios * v_neto * v_a.por_euro / (v_base * 100))::int, 'cobro', p_cobro_id::text);
+  perform public.club_mover(v_socio, floor(v_productos * v_neto * v_a.por_euro_tienda / (v_base * 100))::int, 'tienda', p_cobro_id::text);
 
   -- Lo que no se pudo quitar de un cobro anulado, porque ya estaba gastado, se quita de este: anular y volver a
   -- cobrar (se equivocaron de forma de pago) deja a la persona igual que si se hubiera cobrado bien a la primera.
@@ -558,7 +564,7 @@ begin
   -- El amigo ha pagado su primera visita: ahora, y no antes, cobran los dos.
   select * into v_inv from public.club_invitaciones i
    where i.negocio_id = v_c.negocio_id and i.cliente_id = v_c.cliente_id and i.pagada_en is null for update;
-  if found and v_servicios * v_parte > 0 then
+  if found and v_servicios * v_neto > 0 then
     update public.club_invitaciones set pagada_en = now() where id = v_inv.id;
     perform public.club_mover(v_inv.socio_id, v_a.por_amigo, 'amigo', v_inv.id::text);
     perform public.club_mover(v_socio, v_a.amigo_nuevo, 'amigo_nuevo', v_inv.id::text);
@@ -567,7 +573,7 @@ begin
   -- Un sobre por persona y dia: ni una visita de tres servicios, que se cobra en tres veces, ni un cobro anulado y
   -- vuelto a hacer dan otro. Los de la casa lo reciben aunque los sobres esten apagados: es como se prueban.
   select s.de_la_casa into v_casa from public.club_socios s where s.id = v_socio;
-  if (v_a.sobres or v_casa) and v_servicios * v_parte > 0
+  if (v_a.sobres or v_casa) and v_servicios * v_neto > 0
      and exists (select 1 from public.club_cartas_en_juego(v_c.negocio_id, true))
      and not exists (
        select 1 from public.club_sobres o
@@ -996,7 +1002,10 @@ $function$;
 
 -- «Mayor o menor». p_accion: mayor, menor o plantar. La carta de la mesa esta siempre a la vista antes de
 -- apostar; la siguiente la saca el servidor. Cinco seguidas, o llegar al tope del dia, cobran solas.
-create function public.club_jugar_carta(p_llave text, p_accion text, p_apuesta integer, p_clave text)
+-- p_carta y p_bote son lo que hay en la pantalla. Con el club abierto en dos moviles puede no ser ya lo que hay en la mesa:
+-- entonces no se juega, y se contesta con lo que hay de verdad.
+create function public.club_jugar_carta(p_llave text, p_accion text, p_apuesta integer, p_clave text,
+  p_carta integer default null, p_bote integer default null)
 returns jsonb
 language plpgsql
 security definer
@@ -1035,6 +1044,10 @@ begin
                               'racha', v_m.racha, 'saldo', v_saldo);
   end if;
   if v_m.ultima_clave = p_clave then return v_m.ultima || jsonb_build_object('saldo', v_saldo); end if;
+  if p_carta is not null and (p_carta <> v_m.carta or coalesce(p_bote, 0) <> v_m.bote) then
+    return jsonb_build_object('error', 'cambio', 'carta', v_m.carta, 'bote', case when v_m.partida_id is not null then v_m.bote end,
+                              'racha', v_m.racha, 'saldo', v_saldo);
+  end if;
 
   if p_accion = 'plantar' then
     if v_m.partida_id is null or v_m.racha = 0 then return jsonb_build_object('error', 'nada_que_cobrar'); end if;
@@ -1160,7 +1173,7 @@ begin
   if not found or v_k.desde > now() then return jsonb_build_object('error', 'codigo'); end if;
   if v_k.hasta < now() then return jsonb_build_object('error', 'caducado'); end if;
   if exists (select 1 from public.club_movimientos m where m.socio_id = v_s.id and m.motivo = 'codigo' and m.ref = v_k.id::text) then
-    return jsonb_build_object('error', 'usado');
+    return jsonb_build_object('error', 'usado', 'fichas', v_k.fichas);
   end if;
   if v_k.max_usos is not null and (
        select count(*) from public.club_movimientos m
@@ -1270,7 +1283,7 @@ as $function$
     from public.club_cartas c
     left join public.club_premios p on p.id = c.premio_id
    where c.negocio_id = p_negocio_id and c.activo and c.peso > 0
-     and (c.tipo <> 'premio' or (p_con_premios and p.id is not null
+     and (c.tipo <> 'premio' or (p_con_premios and p.activo
           and (p.al_mes is null or (select u.dados from public.club_premio_uso(p.id, null) u) < p.al_mes)))
      and (c.al_mes is null or (
            select count(*) from public.club_sobres o cross join lateral jsonb_array_elements(o.cartas) j
@@ -1382,10 +1395,11 @@ begin
   if v_c.cliente_id is null then return null; end if;
   return (select jsonb_build_object(
       'socio', public.club_de_cliente(v_c.cliente_id),
+      -- Las de reservar y las del amigo no llevan el cobro apuntado: son suyas las que nacieron con el, a la vez. Una
+      -- visita de tres servicios son tres cobros, y si no las contarian los tres.
       'dadas', coalesce((select sum(m.fichas) from public.club_movimientos m
                           where m.socio_id = s.id and (m.ref = p_cobro_id::text
-                             or (m.motivo = 'reserva' and m.ref = coalesce(v_c.grupo_id, v_c.cita_id)::text)
-                             or (m.motivo = 'amigo_nuevo' and m.creado_en >= v_c.created_at))), 0),
+                             or (m.motivo in ('reserva', 'amigo_nuevo') and m.creado_en = v_c.created_at))), 0),
       'sobre', exists (select 1 from public.club_sobres o where o.cobro_id = p_cobro_id))
     from public.club_socios s where s.negocio_id = v_c.negocio_id and s.cliente_id = v_c.cliente_id);
 end;
@@ -1401,7 +1415,8 @@ as $function$
   select public.is_staff() or coalesce((select p.role in ('owner', 'admin') from public.profiles p where p.id = (select auth.uid())), false);
 $function$;
 
--- Lo que se cambia de una persona desde su ficha. Las fichas a mano, solo el gestor y con motivo.
+-- Lo que se cambia de una persona desde su ficha. Las fichas a mano, solo el gestor y con motivo; con `clave`, repetir
+-- el mismo envio porque se corto la red no las da dos veces.
 create function public.club_cambiar_socio(p_cliente_id uuid, p_cambios jsonb)
 returns jsonb
 language plpgsql
@@ -1448,7 +1463,7 @@ begin
     v_nota := btrim(coalesce(p_cambios->>'nota', ''));
     if v_fichas = 0 or abs(v_fichas) > 5000 then return jsonb_build_object('error', 'fichas'); end if;
     if char_length(v_nota) < 3 then return jsonb_build_object('error', 'motivo'); end if;
-    if public.club_mover(v_socio, v_fichas, 'ajuste', null, v_nota) is null then return jsonb_build_object('error', 'saldo'); end if;
+    if public.club_mover(v_socio, v_fichas, 'ajuste', left(nullif(p_cambios->>'clave', ''), 60), v_nota) is null then return jsonb_build_object('error', 'saldo'); end if;
   end if;
   return public.club_de_cliente(p_cliente_id);
 end;
@@ -1504,14 +1519,9 @@ begin
    where id = v_v.id;
 
   -- Un premio que sale de la estanteria se descuenta de la estanteria.
-  if v_v.tipo = 'producto' and v_v.producto_id is not null then
-    update public.inventario
-       set unidades = greatest(0, unidades - 1), ultima_modificacion = now(), modificado_por = (select auth.uid())
-     where negocio_id = v_v.negocio_id and producto_id = v_v.producto_id;
-    if found then
-      insert into public.movimientos_inventario (negocio_id, producto_id, tipo, unidades, motivo, creado_por, referencia_id, referencia_tipo, notas)
-      values (v_v.negocio_id, v_v.producto_id, 'salida', -1, 'regalo', (select auth.uid()), v_v.id, 'vale', 'Premio del club: ' || v_v.nombre);
-    end if;
+  if v_v.tipo = 'producto' and v_v.producto_id is not null
+     and exists (select 1 from public.inventario i where i.negocio_id = v_v.negocio_id and i.producto_id = v_v.producto_id) then
+    perform public.stock_sacar(v_v.negocio_id, v_v.producto_id, 1, 'regalo', v_v.id, 'vale', 'Premio del club: ' || v_v.nombre);
   end if;
   return jsonb_build_object('ok', true);
 end;
@@ -1610,7 +1620,9 @@ begin
                                    where m.negocio_id = v_neg and m.motivo = 'codigo' and m.ref = k.id::text)) order by k.hasta desc)
                            from public.club_codigos k where k.negocio_id = v_neg and k.hasta > now() - interval '30 days'), '[]'::jsonb),
     'mes', jsonb_build_object(
-      'personas', (select count(*) from public.club_socios s where s.negocio_id = v_neg),
+      -- Abrir la ficha de alguien ya le hace su enlace: cuenta quien ha entrado o ha tenido fichas.
+      'personas', (select count(*) from public.club_socios s where s.negocio_id = v_neg
+                      and (s.entro_en is not null or exists (select 1 from public.club_movimientos m where m.socio_id = s.id))),
       'dentro', (select count(*) from public.club_socios s where s.negocio_id = v_neg and s.entro_en is not null),
       'dadas', (select coalesce(sum(m.fichas), 0) from public.club_movimientos m where m.negocio_id = v_neg and m.creado_en >= v_mes
                    and m.motivo in ('cobro', 'tienda', 'reserva', 'bienvenida', 'amigo', 'amigo_nuevo', 'codigo', 'sobre', 'ajuste', 'anulacion')),
@@ -2006,7 +2018,7 @@ $bloque$;
 grant execute on function public.club_publico(text) to anon, authenticated;
 grant execute on function public.club_entrar(text) to anon, authenticated;
 grant execute on function public.club_girar(text, jsonb, text) to anon, authenticated;
-grant execute on function public.club_jugar_carta(text, text, integer, text) to anon, authenticated;
+grant execute on function public.club_jugar_carta(text, text, integer, text, integer, integer) to anon, authenticated;
 grant execute on function public.club_canjear(text, uuid, text) to anon, authenticated;
 grant execute on function public.club_usar_codigo(text, text) to anon, authenticated;
 -- Abrir un sobre pide la llave; que te inviten, la cita recien hecha con su telefono, y con tope por IP.

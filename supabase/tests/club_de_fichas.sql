@@ -316,11 +316,19 @@ begin
   perform pg_temp.comprobar('el numero queda en la pantalla de la mesa', public.club_entrar(k)->'mesa'->'ultimos'->>0 = v->>'numero');
 end $$;
 do $$
-declare k text := pg_temp.v('llave'); v jsonb; i int; vueltas int := 0; cobradas int := 0;
+declare k text := pg_temp.v('llave'); v jsonb; w jsonb; i int; vueltas int := 0; cobradas int := 0;
 begin
   v := public.club_jugar_carta(k, 'ver', null, 'carta-ver-1');
   perform pg_temp.comprobar('la primera carta deja elegir', (v->>'carta')::int between 3 and 11);
   perform pg_temp.comprobar('no se cobra sin haber jugado', public.club_jugar_carta(k, 'plantar', null, 'carta-0000')->>'error' = 'nada_que_cobrar');
+  -- Abierto en dos moviles: si lo que ensena la pantalla ya no es lo que hay en la mesa, no se juega.
+  w := public.club_jugar_carta(k, 'mayor', 10, 'dos-moviles-1', (v->>'carta')::int + 1);
+  perform pg_temp.comprobar('con otra carta en la pantalla no se juega, y se dice cual hay', w->>'error' = 'cambio' and w->>'carta' = v->>'carta' and w->>'saldo' = v->>'saldo');
+  perform pg_temp.comprobar('ni con otro bote', public.club_jugar_carta(k, 'mayor', 10, 'dos-moviles-2', (v->>'carta')::int, 50)->>'error' = 'cambio');
+  w := public.club_jugar_carta(k, 'mayor', 10, 'dos-moviles-3', (v->>'carta')::int);
+  perform pg_temp.comprobar('con la que hay, si', not (w ? 'error') and w->>'antes' = v->>'carta');
+  perform pg_temp.comprobar('y repetir esa misma jugada contesta lo mismo aunque la carta ya sea otra',
+    public.club_jugar_carta(k, 'mayor', 10, 'dos-moviles-3', (v->>'carta')::int) @> jsonb_build_object('antes', w->'antes', 'carta', w->'carta', 'saldo', w->'saldo'));
   for i in 1..60 loop
     v := public.club_jugar_carta(k, 'ver', null, 'carta-ver-1');
     v := public.club_jugar_carta(k, case when (v->>'carta')::int <= 7 then 'mayor' else 'menor' end, 10, 'carta-' || lpad(i::text, 4, '0'));
@@ -408,7 +416,7 @@ select pg_temp.comprobar('no lo repite', public.club_crear_codigo('DIRECTO7')->>
 set local role anon;
 select pg_temp.soy(null);
 select pg_temp.comprobar('da sus 25', (public.club_usar_codigo(pg_temp.v('llave_marta'), ' directo7 ')->>'fichas')::int = 25);
-select pg_temp.comprobar('una vez por persona', public.club_usar_codigo(pg_temp.v('llave_marta'), 'DIRECTO7')->>'error' = 'usado');
+select pg_temp.comprobar('una vez por persona, y se le dice cuantas eran', public.club_usar_codigo(pg_temp.v('llave_marta'), 'DIRECTO7') @> '{"error":"usado","fichas":25}');
 select pg_temp.comprobar('y para una sola persona', public.club_usar_codigo(pg_temp.v('llave_nico'), 'DIRECTO7')->>'error' = 'agotado');
 do $$
 declare i int; v jsonb;
@@ -462,6 +470,77 @@ reset role;
 update public.club_premios set al_mes = 0 where id = pg_temp.v('p_bebida')::uuid;
 select pg_temp.comprobar('con el tope del mes a cero, solo quedan las otras cartas', (select count(*) = 3 and bool_and(tipo <> 'premio') from public.club_cartas_en_juego(pg_temp.v('na'), true)));
 update public.club_premios set al_mes = 100 where id = pg_temp.v('p_bebida')::uuid;
+select pg_temp.comprobar('con el premio puesto, su carta puede salir', exists (select 1 from public.club_cartas_en_juego(pg_temp.v('na'), true) where tipo = 'premio'));
+update public.club_premios set activo = false where id = pg_temp.v('p_bebida')::uuid;
+select pg_temp.comprobar('retirado, no sale', not exists (select 1 from public.club_cartas_en_juego(pg_temp.v('na'), true) where tipo = 'premio'));
+update public.club_premios set activo = true where id = pg_temp.v('p_bebida')::uuid;
+
+-- Lo que toca en un sobre gasta del tope del mes, pero no le quita a nadie sus canjes.
+select pg_temp.comprobar('a Marta le han tocado bebidas', (select u.dados > 0 and u.mios = 0
+  from public.club_premio_uso(pg_temp.v('p_bebida')::uuid, (select id from public.club_socios where cliente_id = pg_temp.v('marta')::uuid)) u));
+select pg_temp.comprobar('y sigue teniendo las suyas', (select (x->>'llevas')::int = 0 from jsonb_array_elements(public.club_entrar(pg_temp.v('llave_marta'))->'premios') x where x->>'id' = pg_temp.v('p_bebida')));
+
+-- Una visita de tres servicios son tres cobros: cada ficha se cuenta en el suyo.
+do $$
+declare ini timestamptz := date_trunc('hour', now()) + interval '9 days'; g uuid := gen_random_uuid(); x uuid; i int;
+begin
+  insert into public.clientes (negocio_id, nombre, telefono) values (pg_temp.v('na'), 'Vera Visita', '600100030') returning id into x;
+  insert into t values ('vera', x);
+  for i in 1..3 loop
+    insert into public.citas (negocio_id, cliente_id, servicio_id, profesional_id, inicio, fin, fin_activa, estado, canal, grupo_id)
+    values (pg_temp.v('na'), x, pg_temp.v('corte')::uuid, pg_temp.v('prof')::uuid, ini + make_interval(mins => 30 * (i - 1)), ini + make_interval(mins => 30 * i),
+            ini + make_interval(mins => 30 * i), 'confirmada', 'web', g) returning id into x;
+    insert into t values ('visita' || i, x);
+    x := pg_temp.v('vera')::uuid;
+  end loop;
+end $$;
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select pg_temp.pon('k_visita1', public.crear_cobro_desde_cita(pg_temp.v('visita1')::uuid, 'efectivo')::text);
+set constraints all immediate; set constraints all deferred;
+-- En la caja son tres llamadas, una detras de otra; aqui, la misma transaccion. Se separan a mano.
+reset role;
+update public.cobros set created_at = created_at - interval '2 seconds' where id = pg_temp.v('k_visita1')::uuid;
+update public.club_movimientos set creado_en = creado_en - interval '2 seconds' where socio_id = (select id from public.club_socios where cliente_id = pg_temp.v('vera')::uuid);
+set local role authenticated;
+select pg_temp.pon('k_visita2', public.crear_cobro_desde_cita(pg_temp.v('visita2')::uuid, 'efectivo')::text);
+select pg_temp.pon('k_visita3', public.crear_cobro_desde_cita(pg_temp.v('visita3')::uuid, 'efectivo')::text);
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('tres cortes y reservar una vez', pg_temp.saldo('vera') = 470);
+select pg_temp.comprobar('y los tres cobros suman lo mismo', (select sum((public.club_de_cobro(pg_temp.v('k_visita' || i)::uuid)->>'dadas')::int) from generate_series(1, 3) i) = 470);
+
+-- El vale de un corte paga el corte: no le quita fichas a lo que se compra en el mismo ticket.
+reset role;
+select pg_temp.pon('vale_vera', public.club_crear_vale((select id from public.club_socios where cliente_id = pg_temp.v('vera')::uuid), pg_temp.v('p_corte')::uuid, 0, 'regalo')::text);
+select pg_temp.pon('vale_vera2', public.club_crear_vale((select id from public.club_socios where cliente_id = pg_temp.v('vera')::uuid), pg_temp.v('p_corte')::uuid, 0, 'regalo')::text);
+set local role authenticated;
+select pg_temp.pon('lineas', jsonb_build_array(jsonb_build_object('nombre', 'Corte', 'precio_cents', 1500, 'cantidad', 1, 'tipo', 'servicio'),
+  jsonb_build_object('nombre', 'Sobre', 'precio_cents', 1000, 'cantidad', 1, 'tipo', 'producto', 'ref_id', pg_temp.v('producto')))::text);
+select pg_temp.pon('antes', pg_temp.saldo('vera')::text);
+select public.club_cobrar_con_vale(pg_temp.v('vale_vera')::uuid, 'efectivo', 1500, 0, null, pg_temp.v('lineas')::jsonb) is not null;
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('corte con vale y 10 euros del puesto: 50', pg_temp.saldo('vera') = pg_temp.v('antes')::int + 50);
+select pg_temp.pon('antes', pg_temp.saldo('vera')::text);
+select public.club_cobrar_con_vale(pg_temp.v('vale_vera2')::uuid, 'efectivo', 2000, 0, null, pg_temp.v('lineas')::jsonb) is not null;
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('y con 5 euros mas de descuento, 25', pg_temp.saldo('vera') = pg_temp.v('antes')::int + 25);
+
+-- Dar fichas a mano lleva clave: si se corta la red, repetirlo no las da dos veces.
+select pg_temp.pon('antes', pg_temp.saldo('vera')::text);
+select public.club_cambiar_socio(pg_temp.v('vera')::uuid, '{"fichas": 40, "nota": "por esperar", "clave": "mano-0001"}') is not null;
+select pg_temp.comprobar('repetido no suma otra vez', (public.club_cambiar_socio(pg_temp.v('vera')::uuid, '{"fichas": 40, "nota": "por esperar", "clave": "mano-0001"}')->>'saldo')::int = pg_temp.v('antes')::int + 40);
+select pg_temp.comprobar('otra vez de verdad, si', (public.club_cambiar_socio(pg_temp.v('vera')::uuid, '{"fichas": 40, "nota": "por esperar", "clave": "mano-0002"}')->>'saldo')::int = pg_temp.v('antes')::int + 80);
+
+-- En el panel cuentan las personas que han entrado o tienen fichas, no todas las fichas de cliente que se han mirado.
+select pg_temp.pon('antes', public.club_panel()->'mes'->>'personas');
+reset role;
+insert into public.clientes (negocio_id, nombre, telefono) values (pg_temp.v('na'), 'Mirada Solo', '600100031') returning pg_temp.pon('mirada', id::text);
+set local role authenticated;
+select public.club_de_cliente(pg_temp.v('mirada')::uuid) is not null;
+select pg_temp.comprobar('abrir su ficha no la mete en el club', public.club_panel()->'mes'->>'personas' = pg_temp.v('antes'));
+select public.club_cambiar_socio(pg_temp.v('mirada')::uuid, '{"fichas": 10, "nota": "de regalo"}') is not null;
+select pg_temp.comprobar('con fichas, si', (public.club_panel()->'mes'->>'personas')::int = pg_temp.v('antes')::int + 1);
+reset role;
 
 -- 11. Traer a un amigo, reservando de verdad en la web.
 do $$
