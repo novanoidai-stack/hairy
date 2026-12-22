@@ -54,7 +54,12 @@ export interface Puertos {
   mensaje: (e: unknown) => string;
 }
 
-export async function subirFila(f: FilaSubida, categoria: string, p: Puertos, avanzar: (cambio: Partial<FilaSubida>) => void): Promise<boolean> {
+/**
+ * `parada`: se ha pedido parar. Lo que ya se esta creando se acaba y sale a la web; lo que aun iba por la foto, no empieza.
+ */
+export async function subirFila(
+  f: FilaSubida, categoria: string, p: Puertos, avanzar: (cambio: Partial<FilaSubida>) => void, parada: () => boolean = () => false,
+): Promise<boolean> {
   avanzar({ estado: 'subiendo', error: null });
   try {
     let foto = f.foto;
@@ -65,6 +70,7 @@ export async function subirFila(f: FilaSubida, categoria: string, p: Puertos, av
     let productoId = f.productoId;
     if (!productoId && f.enDuda && foto) productoId = await p.buscarPorFoto(foto);
     if (!productoId) {
+      if (parada()) { avanzar({ estado: 'lista', enDuda: false }); return false; }
       avanzar({ enDuda: true });
       try {
         productoId = await p.crear({ nombre: f.nombre.trim(), precioCents: aCentimos(f.precio) ?? 0, unidades: f.unidades, categoria, foto });
@@ -91,6 +97,9 @@ export async function enTandas<T>(cosas: T[], hacer: (c: T) => Promise<unknown>,
     while (cola.length) await hacer(cola.shift() as T);
   }));
 }
+
+/** Ya hay algo en camino hacia el catalogo: salir ahora seria publicarlo sin que nadie lo viera. */
+export const seEstaCreando = (f: FilaSubida) => f.estado === 'subiendo' && (f.enDuda || !!f.productoId);
 
 export interface Marcador { total: number; hechas: number; subiendo: number; fallidas: number; listas: number; preparando: number; ilegibles: number }
 

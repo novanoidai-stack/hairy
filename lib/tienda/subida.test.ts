@@ -1,6 +1,8 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/tienda/subida.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { enTandas, faltasDe, filaNueva, marcadorDe, porSubir, seEdita, subirFila, textoBoton, type FilaSubida, type Puertos } from './subida.ts';
+import {
+  enTandas, faltasDe, filaNueva, marcadorDe, porSubir, seEdita, seEstaCreando, subirFila, textoBoton, type FilaSubida, type Puertos,
+} from './subida.ts';
 
 const deRed = () => new TypeError('Failed to fetch');
 
@@ -86,6 +88,27 @@ Deno.test('creado y sin publicar: solo falta ese paso', async () => {
   assertEquals([f.get().productoId, seEdita(f.get()), porSubir(f.get())], ['p1', false, true]);
   assert(await subirFila(f.get(), '', s.p, f.avanzar));
   assertEquals(s.pasos, ['foto', 'crear', 'publicar', 'publicar']);
+});
+
+Deno.test('parar mientras sube la foto: no se crea nada', async () => {
+  const s = servidor();
+  const f = fila();
+  let parado = false;
+  const subirFoto = s.p.subirFoto;
+  s.p.subirFoto = async (id) => { parado = true; return subirFoto(id); };
+  assertEquals(await subirFila(f.get(), '', s.p, f.avanzar, () => parado), false);
+  assertEquals([s.productos.length, f.get().estado, seEdita(f.get())], [0, 'lista', true]);
+});
+
+Deno.test('parar cuando ya se esta creando: se acaba y sale a la web', async () => {
+  const s = servidor();
+  const f = fila();
+  let parado = false;
+  const crear = s.p.crear;
+  s.p.crear = async (d) => { parado = true; assert(seEstaCreando(f.get())); return crear(d); };
+  assert(!seEstaCreando(f.get()));
+  assert(await subirFila(f.get(), '', s.p, f.avanzar, () => parado));
+  assertEquals([s.productos.length, s.productos[0].enLaWeb, f.get().estado, seEstaCreando(f.get())], [1, true, 'hecha', false]);
 });
 
 Deno.test('una que falla no para a las demas, y nunca van mas de tres a la vez', async () => {

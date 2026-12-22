@@ -523,13 +523,14 @@ function InventarioScreen() {
           negocioId={perfil.negocio_id} categorias={categorias} viva={viva} cuando={cuando}
           onCerrar={(guardados) => {
             setAnadiendo(false);
+            // Aunque no haya acabado ninguno: si uno se ha creado y no ha llegado a la web, ya esta en el catalogo.
+            cargar();
+            void tienda.recargar();
             if (guardados === 0) return;
             const uno = guardados === 1;
             avisar(viva
               ? `${contar(guardados, 'producto')} ${uno ? 'nuevo' : 'nuevos'} en tu web.`
               : `${contar(guardados, 'producto')} ${uno ? 'guardado' : 'guardados'}.${cuando ? ` ${uno ? 'Se verá' : 'Se verán'} cuando ${cuando}.` : ''}`);
-            cargar();
-            void tienda.recargar();
           }}
         />
       ) : null}

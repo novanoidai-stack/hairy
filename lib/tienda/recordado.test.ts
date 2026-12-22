@@ -1,6 +1,6 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/tienda/recordado.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { almacen, apuntarCobrado, apuntarVistos, cobradosSinCerrar, vistos } from './recordado.ts';
+import { almacen, apuntarCobrado, apuntarVistos, cobradosSinCerrar, recordarCategoria, ultimaCategoria, vistos } from './recordado.ts';
 
 function caja(inicial: Record<string, string> = {}) {
   const m = new Map(Object.entries(inicial));
@@ -33,6 +33,12 @@ Deno.test('un cobro sin cerrar se recuerda con su apartado hasta que se cierra',
   assertEquals(cobradosSinCerrar(c, 'otro'), {});
   apuntarCobrado(c, 'local', 'apartado-1', null);
   assertEquals(cobradosSinCerrar(c, 'local'), { 'apartado-2': dos });
+});
+
+Deno.test('la ultima categoria es de cada negocio', () => {
+  const c = caja({ 'mecha:tienda:categoria:roto': '{', 'mecha:tienda:categoria:otra-cosa': '7' });
+  recordarCategoria(c, 'local', 'Cartas');
+  assertEquals(['local', 'otro', 'roto', 'otra-cosa'].map((n) => ultimaCategoria(c, n)), ['Cartas', '', '', '']);
 });
 
 Deno.test('con el almacen roto, lleno o sin el, sigue', () => {

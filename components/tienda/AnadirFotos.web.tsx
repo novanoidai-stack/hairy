@@ -8,15 +8,12 @@ import { contar, formatNumero } from '@/lib/dinero';
 import { reportarError } from '@/lib/reportarError';
 import { puertosDeSubida } from '@/lib/tienda/datos';
 import { prepararFoto } from '@/lib/tienda/prepararFoto.web';
+import { almacen, recordarCategoria, ultimaCategoria } from '@/lib/tienda/recordado';
 import {
-  enTandas, faltasDe, filaNueva, marcadorDe, NOMBRE_MAXIMO, porSubir, seEdita, subirFila, textoBoton, UNIDADES_MAXIMAS,
+  enTandas, faltasDe, filaNueva, marcadorDe, NOMBRE_MAXIMO, porSubir, seEdita, seEstaCreando, subirFila, textoBoton, UNIDADES_MAXIMAS,
   type FilaSubida,
 } from '@/lib/tienda/subida';
 import { Boton, Campo, Dialogo, Enlace, Entrada, Hoja, Marca, Paso } from '@/components/numeros/kit.web';
-
-const CATEGORIA = 'mecha:tienda:categoria';
-const ultimaCategoria = () => { try { return window.localStorage.getItem(CATEGORIA) ?? ''; } catch { return ''; } };
-const recordarCategoria = (c: string) => { try { window.localStorage.setItem(CATEGORIA, c); } catch { /* sin almacen */ } };
 
 export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
   negocioId: string;
@@ -30,11 +27,12 @@ export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
 }) {
   const [filas, setFilas] = useState<FilaSubida[]>([]);
   const [vistas, setVistas] = useState<Record<string, string>>({});
-  const [categoria, setCategoria] = useState(ultimaCategoria);
+  const [categoria, setCategoria] = useState(() => ultimaCategoria(almacen(), negocioId));
   const [revisar, setRevisar] = useState(false);
   const [trabajando, setTrabajando] = useState(false);
   const [guardados, setGuardados] = useState(0);
   const [salir, setSalir] = useState(false);
+  const [parando, setParando] = useState(false);
   const fotos = useRef(new Map<string, Blob>());
   const enlaces = useRef(new Map<string, string>());
   const lista = useRef<HTMLUListElement | null>(null);
@@ -43,6 +41,7 @@ export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
   const otra = useRef<HTMLInputElement | null>(null);
   const cambiando = useRef<string | null>(null);
   const parar = useRef(false);
+  const cerrada = useRef(false);
   const montada = useRef(true);
   const ocupada = useRef(false);
 
@@ -136,20 +135,20 @@ export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
     parar.current = false;
     setTrabajando(true);
     const cual = categoria.trim();
-    recordarCategoria(cual);
+    recordarCategoria(almacen(), negocioId, cual);
     const puertos = puertosDeSubida(negocioId, fotos.current);
     let bien = 0;
     try {
       await enTandas(lasQueVan, async (f) => {
-        if (!parar.current && await subirFila(f, cual, puertos, (c) => cambiar(f.id, c))) bien += 1;
+        if (!parar.current && await subirFila(f, cual, puertos, (c) => cambiar(f.id, c), () => parar.current)) bien += 1;
       });
     } catch (e) {
       // El fallo de una foto se dice en su fila. Aqui solo llega lo que nadie esperaba.
       reportarError(e, { origen: 'app', tipo: 'operativo' });
     }
     ocupada.current = false;
-    // Se ha salido a mitad: quien abrio la hoja ya no espera respuesta de aqui.
-    if (!montada.current) return;
+    // Se ha parado o se ha salido a mitad: de cerrar la hoja ya no se encarga esto.
+    if (parar.current) return;
     setTrabajando(false);
     setRevisar(false);
     if (bien === filas.length) { onCerrar(guardados + bien); return; }
@@ -158,6 +157,14 @@ export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
   };
 
   const cerrar = () => { if (sinGuardar > 0) setSalir(true); else onCerrar(guardados); };
+
+  // Parar no corta lo que ya se esta creando: se espera a que acabe, o saldria a la web despues de irse y sin contarlo.
+  const acabando = filas.some(seEstaCreando);
+  useEffect(() => {
+    if (!parando || acabando || cerrada.current) return;
+    cerrada.current = true;
+    onCerrar(guardados + m.hechas);
+  }, [parando, acabando, guardados, m.hechas, onCerrar]);
 
   // El «siguiente» del teclado salta de casilla en casilla, sin volver a tocar la pantalla.
   const siguiente = (e: KeyboardEvent<HTMLElement>) => {
@@ -227,12 +234,14 @@ export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
 
       {salir ? (
         <Dialogo
-          titulo={trabajando ? '¿Parar la subida?' : '¿Salir sin guardar?'}
-          texto={trabajando
-            ? 'Lo que ya ha subido se queda guardado. El resto se pierde.'
-            : `${sinGuardar === 1 ? 'Hay una foto' : `Hay ${formatNumero(sinGuardar)} fotos`} sin guardar, con lo que hayas escrito.`}
-          confirmar={trabajando ? 'Parar y salir' : 'Salir sin guardar'} cancelar="Seguir" peligro
-          onConfirmar={() => { parar.current = true; onCerrar(guardados + m.hechas); }} onCancelar={() => setSalir(false)}
+          titulo={parando ? 'Parando la subida' : trabajando ? '¿Parar la subida?' : '¿Salir sin guardar?'}
+          texto={parando
+            ? 'Se está guardando lo que ya estaba a medias. Al acabar, se cierra.'
+            : trabajando
+              ? 'Lo que ya ha subido se queda guardado. El resto se pierde.'
+              : `${sinGuardar === 1 ? 'Hay una foto' : `Hay ${formatNumero(sinGuardar)} fotos`} sin guardar, con lo que hayas escrito.`}
+          confirmar={parando ? 'Parando…' : trabajando ? 'Parar y salir' : 'Salir sin guardar'} cancelar="Seguir" peligro ocupado={parando}
+          onConfirmar={() => { parar.current = true; if (acabando) setParando(true); else onCerrar(guardados + m.hechas); }} onCancelar={() => { if (!parando) setSalir(false); }}
         />
       ) : null}
     </Hoja>
