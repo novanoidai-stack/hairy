@@ -87,6 +87,15 @@ export function cabenAun(quedan: number, porPersona: number, mios: Apartado[], a
   return Math.max(0, Math.min(quedan, porPersona - tengo));
 }
 
+/**
+ * Que decir cuando se pasa de las que se guardan por persona. Pidiendo una, ya las tiene todas; pidiendo varias,
+ * puede que aun le quepa alguna: el servidor no dice cuantas tiene, y desde otro movil no se ven.
+ */
+export function textoTope(porPersona: number, pedidas: number): 'tope' | 'tope_1' | 'tope_menos' {
+  if (pedidas > 1) return 'tope_menos';
+  return porPersona === 1 ? 'tope_1' : 'tope';
+}
+
 /** Lo nuevo, lo primero. El mismo apartado no sale dos veces aunque llegue dos veces. */
 export function recordar(mios: Apartado[], nuevo: Apartado): Apartado[] {
   return [nuevo, ...mios.filter((a) => a.id !== nuevo.id)].slice(0, RECORDAR);

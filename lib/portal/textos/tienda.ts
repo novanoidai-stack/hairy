@@ -65,6 +65,8 @@ const ES = {
   quitar: 'Quitar',
   // Cuando no se puede
   tope: 'Se guardan {n} por persona y ya las tienes. Al recoger o soltar algo podrás apartar más.',
+  tope_1: 'Se guarda una cosa por persona y ya tienes la tuya. Al recogerla o soltarla podrás apartar otra.',
+  tope_menos: 'Como mucho, {n} por persona, contando lo que ya tienes apartado. Prueba con menos.',
   e_agotado: 'Otra persona se ha llevado la última mientras mirabas.',
   e_queda_1: 'Mientras mirabas se han llevado alguna. Queda una.',
   e_quedan_n: 'Mientras mirabas se han llevado alguna. Quedan {n}.',
@@ -143,6 +145,8 @@ const EN: Record<keyof typeof ES, string> = {
   caducado: 'The time to pick up {que} has passed.',
   quitar: 'Remove',
   tope: 'We keep {n} per person and you already have them. Once you pick up or let go of something, you can reserve more.',
+  tope_1: 'We keep one item per person and you already have yours. Once you pick it up or let it go, you can reserve another.',
+  tope_menos: 'It’s {n} per person at most, counting what you’ve already reserved. Try fewer.',
   e_agotado: 'Someone took the last one while you were looking.',
   e_queda_1: 'Someone took some while you were looking. There’s one left.',
   e_quedan_n: 'Someone took some while you were looking. There are {n} left.',

@@ -1,6 +1,6 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/tienda.test.ts
 import { assert, assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { alDia, cabenAun, categorias, claveNueva, claveSinRespuesta, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, vendeCartas, type Apartado } from './tienda.ts';
+import { alDia, cabenAun, categorias, claveNueva, claveSinRespuesta, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, textoTope, vendeCartas, type Apartado } from './tienda.ts';
 
 const AHORA = new Date('2026-12-22T14:00:00Z');
 const apartado = (id: string, mas: Partial<Apartado> = {}): Apartado => ({
@@ -53,6 +53,10 @@ Deno.test('tienda: no se ofrecen mas de las que quedan ni de las que caben por p
   assertEquals(cabenAun(6, 3, [apartado('a', { unidades: 2 }), apartado('b', { unidades: 2 })], AHORA), 0);
   // Lo caducado, lo recogido y lo soltado ya no ocupa.
   assertEquals(cabenAun(6, 3, [apartado('a', { hasta: '2026-12-21T20:00:00Z' }), apartado('b', { estado: 'vendido' }), apartado('c', { estado: 'soltado' })], AHORA), 3);
+});
+
+Deno.test('tienda: el tope se dice sin asegurar que ya las tiene todas', () => {
+  assertEquals([textoTope(3, 1), textoTope(1, 1), textoTope(3, 2), textoTope(1, 2)], ['tope', 'tope_1', 'tope_menos', 'tope_menos']);
 });
 
 Deno.test('tienda: el mismo apartado que llega dos veces se guarda una', () => {

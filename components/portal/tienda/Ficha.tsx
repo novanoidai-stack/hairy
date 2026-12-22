@@ -9,7 +9,7 @@ import { fmtCentimos } from '@/lib/portal/cesta';
 import { leerLlave } from '@/lib/portal/llave';
 import { ErrorPortal } from '@/lib/portal/red';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
-import { cabenAun, claveNueva, claveSinRespuesta, cuantasQuedan, fichasQueDa, sonCartas, type Apartado, type Envio, type Producto, type TiendaPublica } from '@/lib/portal/tienda';
+import { cabenAun, claveNueva, claveSinRespuesta, cuantasQuedan, fichasQueDa, sonCartas, textoTope, type Apartado, type Envio, type Producto, type TiendaPublica } from '@/lib/portal/tienda';
 import { apartar, type EnvioApartar, type RespuestaApartar } from '@/lib/portal/tiendaRed';
 import { cuandoEs } from '@/lib/portal/textos/cuando';
 import { textosTienda } from '@/lib/portal/textos/tienda';
@@ -131,9 +131,11 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
         alCambiar();
         return;
       }
-      case 'tope':
-        setFallo(t('tope', { n: r.por_persona ?? tienda.por_persona }));
+      case 'tope': {
+        const n = r.por_persona ?? tienda.por_persona;
+        setFallo(t(textoTope(n, pedidas), { n }));
         return;
+      }
       case 'producto':
       case 'cerrada':
         setFallo(t(r.error === 'producto' ? 'e_producto' : 'e_cerrada'));
@@ -293,7 +295,7 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
           </Boton>
           <p className="nota-final">{t('se_guarda', { cuando: cuandoEs(tienda.hasta, new Date(), zona, idioma) })}</p>
         </>
-      ) : fallo || codigo ? null : <p className="aviso">{p.quedan > 0 ? t('tope', { n: tienda.por_persona }) : t('se_acabo')}</p>}
+      ) : fallo || codigo ? null : <p className="aviso">{p.quedan > 0 ? t(textoTope(tienda.por_persona, 1), { n: tienda.por_persona }) : t('se_acabo')}</p>}
 
       {!puede ? <Boton variante="secundario" onClick={alCerrar}>{t('seguir')}</Boton>
         : escribiendo ? null : <Boton variante="enlace" onClick={compartir}>{t('compartir')}</Boton>}
