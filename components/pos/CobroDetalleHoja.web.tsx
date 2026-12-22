@@ -1,12 +1,14 @@
 // Un cobro del dia: que se cobro, como, y deshacerlo si hace falta. Antes solo se podia reembolsar
 // lo online, y anular un cobro en efectivo obligaba a ir a la cita en la agenda.
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { formatEUR } from '@/lib/dinero';
 import { METODO_LABEL } from '@/lib/caja/resumenDia';
+import { olvidarClub, useTieneClub } from '@/lib/club/useClub';
 import { Boton, Campo, Dialogo, Entrada, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
 import { voz } from '@/lib/negocio/voz';
 
@@ -47,6 +49,8 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const [quien, setQuien] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const conClub = useTieneClub() && !!cobro.clienteNombre;
 
   useEffect(() => {
     let vivo = true;
@@ -85,6 +89,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
     if (err) { setError(mensajeDeError(err, 'No se ha podido anular.')); return; }
     if (!data?.ok) { setError(ERRORES_ANULAR[data?.error] ?? 'No se ha podido anular.'); return; }
     setAnulando(false);
+    if (conClub) olvidarClub(qc);
     onCambio(cobro.cita_id ? 'Cobro anulado. La cita vuelve a estar por cobrar.' : 'Venta anulada.');
   };
 
@@ -99,6 +104,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
       return;
     }
     setReembolsando(false);
+    if (conClub) olvidarClub(qc);
     onCambio('Reembolso hecho.');
   };
 
@@ -139,7 +145,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
       {anulando ? (
         <Dialogo
           titulo="Anular este cobro"
-          texto={`Queda anotado con tu nombre y el motivo.${cobro.cita_id ? ' La cita vuelve a estar por cobrar.' : ''}`}
+          texto={`Queda anotado con tu nombre y el motivo.${cobro.cita_id ? ' La cita vuelve a estar por cobrar.' : ''}${conClub ? ' Sus fichas del club se quitan y, si se usó un vale, vuelve a valer.' : ''}`}
           confirmar={ocupado ? 'Anulando…' : 'Anular cobro'}
           peligro ocupado={ocupado || motivo.trim().length < 3}
           onConfirmar={anular}
