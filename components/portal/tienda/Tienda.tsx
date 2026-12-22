@@ -6,6 +6,7 @@ import { fmtCentimos } from '@/lib/portal/cesta';
 import { categorias, CON_BUSCADOR, cuantasQuedan, filtrar, vendeCartas, vivos, type Producto, type TiendaPublica } from '@/lib/portal/tienda';
 import { textosTienda } from '@/lib/portal/textos/tienda';
 import { Boton, Hoja, Icono } from '../ui';
+import { FRESCO_MS, useAlVolver } from '../useAlVolver';
 import { Apartados } from './Apartados';
 import { Ficha } from './Ficha';
 import { Foto } from './Foto';
@@ -15,8 +16,6 @@ export interface DatosTienda extends TiendaPublica {
   // Cuando llego del servidor. Lo que hay cambia en minutos.
   visto: number;
 }
-
-const FRESCO_MS = 60000;
 
 const laDeLaDireccion = () => new URLSearchParams(window.location.search).get('p');
 
@@ -94,16 +93,10 @@ export function Tienda({ datos, recargar }: { datos: DatosTienda; recargar: () =
   const [categoria, setCategoria] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
 
-  // La pagina se queda abierta en el movil: al volver a ella, lo que hay puede ser otra cosa.
-  useEffect(() => {
-    const alVolver = () => {
-      if (document.hidden || Date.now() - datos.visto < FRESCO_MS) return;
-      recargar();
-      refrescar();
-    };
-    document.addEventListener('visibilitychange', alVolver);
-    return () => document.removeEventListener('visibilitychange', alVolver);
-  }, [datos.visto]);
+  useAlVolver(datos.visto, () => {
+    recargar();
+    refrescar();
+  });
 
   const hay = categorias(productos);
   const elegida = categoria && hay.includes(categoria) ? categoria : null;

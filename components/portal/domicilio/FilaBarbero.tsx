@@ -34,7 +34,7 @@ export function FilaBarbero({ b, cp, idioma }: { b: Barbero; cp: string; idioma:
       <p className={b.hueco ? 'do-cuando' : 'do-cuando do-lleno'}>{b.hueco ? t('puede', { cuando: cuandoEs(b.hueco, new Date(), ZONA_POR_DEFECTO, idioma) }) : t('sin_hueco')}</p>
       <dl className="do-precios">
         {servicios.map((s, i) => <div key={i}><dt>{s.nombre}</dt><dd>{fmtPrecio(Number(s.precio), loc)}</dd></div>)}
-        {Number(b.viaje) > 0 ? <div><dt>{t('viaje')}</dt><dd>{fmtPrecio(Number(b.viaje), loc)}</dd></div> : <div><dt>{t('viaje_gratis')}</dt></div>}
+        <div><dt>{t('viaje')}</dt><dd>{Number(b.viaje) > 0 ? fmtPrecio(Number(b.viaje), loc) : t('viaje_gratis')}</dd></div>
       </dl>
       <BotonEnlace href={enlaceReserva(b, cp)} variante={b.hueco ? 'principal' : 'secundario'} aria-label={t(b.hueco ? 'reservar_con' : 'su_pagina_de', { nombre })}>
         {t(b.hueco ? 'reservar' : 'su_pagina')}

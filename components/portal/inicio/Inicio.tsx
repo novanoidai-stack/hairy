@@ -97,7 +97,7 @@ function Servicios(p: Props) {
         {grupos.map((g) => (
           <div key={g.categoria ?? ''}>
             {g.categoria && grupos.length > 1 ? <h3 className="in-categoria">{g.categoria}</h3> : null}
-            <ul className="in-lista">
+            <ul>
               {g.servicios.map((s) => <Servicio key={s.id} s={s} t={t} loc={p.loc} reserva={reserva} />)}
             </ul>
           </div>

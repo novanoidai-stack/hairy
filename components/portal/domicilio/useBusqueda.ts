@@ -4,15 +4,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { buscarBarberos } from '@/lib/portal/buscarDomicilio';
 import { cpDeLaDireccion, type Barbero, type ErrorBusqueda } from '@/lib/portal/redDomicilio';
+import { useAlVolver } from '../useAlVolver';
 
 export type Busqueda =
   | { fase: 'nada' }
   | { fase: 'buscando'; cp: string }
   | { fase: 'lista'; cp: string; barberos: Barbero[]; visto: number }
   | { fase: 'error'; cp: string; que: ErrorBusqueda };
-
-// «Puede hoy a las 17:00» deja de ser verdad en cuanto alguien reserva.
-const FRESCO_MS = 180000;
 
 export function useBusqueda(slug: string) {
   const inicial = useRef(cpDeLaDireccion(window.location.search));
@@ -38,14 +36,10 @@ export function useBusqueda(slug: string) {
     if (inicial.current) void buscar(inicial.current);
   }, []);
 
-  useEffect(() => {
-    if (busqueda.fase !== 'lista') return;
-    const alVolver = () => {
-      if (!document.hidden && Date.now() - busqueda.visto > FRESCO_MS) void buscar(busqueda.cp, true);
-    };
-    document.addEventListener('visibilitychange', alVolver);
-    return () => document.removeEventListener('visibilitychange', alVolver);
-  }, [busqueda]);
+  // «Puede hoy a las 17:00» deja de ser verdad en cuanto alguien reserva.
+  useAlVolver(busqueda.fase === 'lista' ? busqueda.visto : null, () => {
+    if (busqueda.fase === 'lista') void buscar(busqueda.cp, true);
+  });
 
   return {
     busqueda,
