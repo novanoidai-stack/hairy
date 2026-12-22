@@ -138,6 +138,21 @@ select pg_temp.comprobar('anular la primera devuelve la suya', public.anular_ven
 select pg_temp.comprobar('de tres con una en la estanteria, vuelve una', public.anular_venta(public.crear_cobro_walkin(pg_temp.cera(3), 'efectivo', 0, 0, null, null), 'se equivoco')->>'ok' = 'true' and pg_temp.quedan() = 1);
 reset role;
 select pg_temp.comprobar('y los movimientos siguen sumando lo que hay', (select sum(m.unidades) from public.movimientos_inventario m where m.producto_id = pg_temp.v('cera')::uuid) = pg_temp.v('desde')::int);
+-- 9. Se corta la red al cobrar en el mostrador y se vuelve a mandar: es la misma venta.
+reset role;
+update public.inventario set unidades = 5 where producto_id = pg_temp.v('cera')::uuid;
+set local role authenticated;
+select pg_temp.pon('clave', gen_random_uuid()::text);
+select pg_temp.pon('k9', public.crear_cobro_walkin(p_lineas => pg_temp.cera(1), p_metodo => 'efectivo', p_clave => pg_temp.v('clave')::uuid)::text);
+select pg_temp.comprobar('repetida devuelve el mismo cobro', public.crear_cobro_walkin(p_lineas => pg_temp.cera(1), p_metodo => 'efectivo', p_clave => pg_temp.v('clave')::uuid)::text = pg_temp.v('k9'));
+select pg_temp.comprobar('y sale una vez de la estanteria', pg_temp.quedan() = 4);
+select pg_temp.comprobar('con otra clave, o sin ella, es otra venta', public.crear_cobro_walkin(p_lineas => pg_temp.cera(1), p_metodo => 'efectivo', p_clave => gen_random_uuid())::text <> pg_temp.v('k9')
+  and public.crear_cobro_walkin(pg_temp.cera(1), 'efectivo') is not null and pg_temp.quedan() = 2);
+select pg_temp.comprobar('la clave de un cobro no lo hace pasar por un pago de internet', public.anular_venta(pg_temp.v('k9')::uuid, 'se equivoco')->>'ok' = 'true' and pg_temp.quedan() = 3);
+reset role;
+select pg_temp.comprobar('solo hay una funcion para cobrar en el mostrador', (select count(*) from pg_proc where proname = 'crear_cobro_walkin' and pronamespace = 'public'::regnamespace) = 1);
+select pg_temp.comprobar('y no la puede llamar cualquiera', not has_function_privilege('anon', 'public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid, uuid)', 'execute'));
+select pg_temp.comprobar('dos cobros a la vez de un presupuesto se esperan', pg_get_functiondef('public.crear_cobro_desde_presupuesto(uuid, text, integer, integer)'::regprocedure) ~ 'p_presupuesto_id for update;');
 select pg_temp.comprobar('nadie saca stock a mano', has_function_privilege('authenticated', 'public.stock_sacar(text, uuid, integer, text, uuid, text, text)', 'execute') = false
   and has_function_privilege('anon', 'public.stock_vendido_en_cita(uuid, uuid)', 'execute') = false);
 

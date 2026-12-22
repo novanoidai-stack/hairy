@@ -1550,11 +1550,12 @@ end;
 $function$;
 
 -- Cobrar con un vale puesto: o quedan las dos cosas, o ninguna. p_descuento_cents es el descuento entero del
--- ticket, con lo del vale dentro (valor_cents, sin pasar de lo que se cobra).
+-- ticket, con lo del vale dentro (valor_cents, sin pasar de lo que se cobra). p_clave: la de una venta sin cita, para
+-- repetirla sin cobrar dos veces.
 create function public.club_cobrar_con_vale(
   p_vale_id uuid, p_metodo text, p_descuento_cents integer, p_propina_cents integer default 0, p_cita_id uuid default null,
   p_lineas jsonb default '[]'::jsonb, p_base_cents integer default null, p_efectivo_cents integer default null,
-  p_datafono_cents integer default null, p_profesional_id uuid default null)
+  p_datafono_cents integer default null, p_profesional_id uuid default null, p_clave uuid default null)
 returns uuid
 language plpgsql
 security definer
@@ -1569,6 +1570,12 @@ begin
   select * into v_v from public.club_vales where id = p_vale_id for update;
   if not found then raise exception 'vale_no_encontrado'; end if;
   perform public.exige_mi_negocio(v_v.negocio_id, false);
+  -- El mismo cobro otra vez, porque se perdio la respuesta: el que ya se hizo.
+  if v_v.estado = 'usado' then
+    select c.id into v_cobro from public.cobros c
+     where c.id = v_v.cobro_id and (c.cita_id = p_cita_id or c.idempotency_key = 'venta:' || p_clave);
+    if found then return v_cobro; end if;
+  end if;
   if v_v.estado <> 'pendiente' or v_v.caduca_en < now() then raise exception 'vale_no_valido'; end if;
   select s.cliente_id into v_cliente from public.club_socios s where s.id = v_v.socio_id;
 
@@ -1579,7 +1586,7 @@ begin
     v_cobro := public.crear_cobro_desde_cita(p_cita_id, p_metodo, p_propina_cents, p_descuento_cents, p_efectivo_cents,
                                              p_datafono_cents, p_lineas, p_base_cents);
   else
-    v_cobro := public.crear_cobro_walkin(p_lineas, p_metodo, p_propina_cents, p_descuento_cents, p_profesional_id, v_cliente);
+    v_cobro := public.crear_cobro_walkin(p_lineas, p_metodo, p_propina_cents, p_descuento_cents, p_profesional_id, v_cliente, p_clave);
   end if;
 
   v_r := public.club_dar_vale(p_vale_id, v_cobro);
@@ -2032,7 +2039,7 @@ grant execute on function public.club_cambiar_socio(uuid, jsonb) to authenticate
 grant execute on function public.club_vales_por_dar(text) to authenticated;
 grant execute on function public.club_dar_vale(uuid, uuid) to authenticated;
 grant execute on function public.club_anular_vale(uuid) to authenticated;
-grant execute on function public.club_cobrar_con_vale(uuid, text, integer, integer, uuid, jsonb, integer, integer, integer, uuid) to authenticated;
+grant execute on function public.club_cobrar_con_vale(uuid, text, integer, integer, uuid, jsonb, integer, integer, integer, uuid, uuid) to authenticated;
 grant execute on function public.club_panel() to authenticated;
 grant execute on function public.club_guardar_ajustes(jsonb) to authenticated;
 grant execute on function public.club_guardar_premio(jsonb) to authenticated;

@@ -5,10 +5,14 @@
 --     tienda ofrecia en la web una unidad que ya no estaba.
 --   * El stock no baja de cero, pero el movimiento apuntaba la venta entera. Con una unidad vendida dos veces por error,
 --     anular la segunda devolvia una que no habia salido, y la web volvia a ofrecerla.
+--   * Si se cortaba la red al cobrar una venta de mostrador, quien cobra no sabia si habia entrado; repetirla la vendia dos
+--     veces. Con una cita no pasa: la segunda vez el servidor contesta que ya esta cobrada. Con un presupuesto tampoco,
+--     salvo que las dos llegaran a la vez: ninguna lo bloqueaba antes de mirar.
 --
 -- Que hace esto. Todo lo que se vende o se regala sale por stock_sacar(). Si se vende mas de lo que quedaba, lo que
 -- faltaba se apunta como ajuste con la misma referencia: los movimientos suman siempre lo que hay, y stock_devolver()
--- devuelve lo que salio de verdad.
+-- devuelve lo que salio de verdad. Y cada venta de mostrador lleva una clave: la misma otra vez devuelve el cobro que ya
+-- se hizo, sin vender nada.
 
 create function public.stock_sacar(
   p_negocio_id text, p_producto_id uuid, p_unidades integer, p_motivo text, p_referencia uuid, p_tipo text, p_nota text)
@@ -128,3 +132,35 @@ select pg_temp.cambiar_trozo('public.crear_cobro_walkin(jsonb, text, integer, in
       );$t$,
   $t$      perform public.stock_sacar(v_negocio, v_ref_id, coalesce((v_linea->>'cantidad')::integer, 1), 'venta', v_cobro_id, 'cobro',
                                  'Venta en POS / Caja');$t$);
+
+-- La clave. La funcion cambia de parametros, asi que la vieja se quita: con las dos, PostgREST no sabe a cual llamar.
+select pg_temp.cambiar_trozo('public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid)',
+  $t$p_cliente_id uuid DEFAULT NULL::uuid)$t$, $t$ RETURNS uuid$t$,
+  $t$p_cliente_id uuid DEFAULT NULL::uuid, p_clave uuid DEFAULT NULL::uuid)
+ RETURNS uuid$t$);
+drop function public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid);
+select pg_temp.cambiar_trozo('public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid, uuid)',
+  $t$  if v_negocio is null then raise exception 'sin_perfil'; end if;$t$, $t$end if;$t$,
+  $t$  if v_negocio is null then raise exception 'sin_perfil'; end if;
+
+  -- La misma venta otra vez: la respuesta se perdio por el camino y quien cobra la ha vuelto a mandar.
+  if p_clave is not null then
+    perform pg_advisory_xact_lock(hashtextextended('venta:' || p_clave, 0));
+    select c.id into v_cobro_id from public.cobros c where c.idempotency_key = 'venta:' || p_clave and c.negocio_id = v_negocio;
+    if found then return v_cobro_id; end if;
+  end if;$t$);
+select pg_temp.cambiar_trozo('public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid, uuid)',
+  $t$    efectivo_cents, datafono_cents, online_cents, bizum_cents, origen, estado$t$, $t$) values ($t$,
+  $t$    efectivo_cents, datafono_cents, online_cents, bizum_cents, origen, estado, idempotency_key
+  ) values ($t$);
+select pg_temp.cambiar_trozo('public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid, uuid)',
+  $t$    'pos', 'completado'$t$, $t$returning id into v_cobro_id;$t$,
+  $t$    'pos', 'completado', 'venta:' || p_clave
+  ) returning id into v_cobro_id;$t$);
+revoke all on function public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid, uuid) from public, anon;
+grant execute on function public.crear_cobro_walkin(jsonb, text, integer, integer, uuid, uuid, uuid) to authenticated, service_role;
+
+-- Un presupuesto se bloquea antes de mirar si esta cobrado.
+select pg_temp.cambiar_trozo('public.crear_cobro_desde_presupuesto(uuid, text, integer, integer)',
+  $t$  select * into v_pre from public.presupuestos$t$, $t$where id = p_presupuesto_id;$t$,
+  $t$  select * into v_pre from public.presupuestos where id = p_presupuesto_id for update;$t$);

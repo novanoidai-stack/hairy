@@ -517,13 +517,39 @@ set local role authenticated;
 select pg_temp.pon('lineas', jsonb_build_array(jsonb_build_object('nombre', 'Corte', 'precio_cents', 1500, 'cantidad', 1, 'tipo', 'servicio'),
   jsonb_build_object('nombre', 'Sobre', 'precio_cents', 1000, 'cantidad', 1, 'tipo', 'producto', 'ref_id', pg_temp.v('producto')))::text);
 select pg_temp.pon('antes', pg_temp.saldo('vera')::text);
-select public.club_cobrar_con_vale(pg_temp.v('vale_vera')::uuid, 'efectivo', 1500, 0, null, pg_temp.v('lineas')::jsonb) is not null;
+select pg_temp.pon('clave_venta', gen_random_uuid()::text);
+select pg_temp.pon('k_vera', public.club_cobrar_con_vale(pg_temp.v('vale_vera')::uuid, 'efectivo', 1500, 0, null, pg_temp.v('lineas')::jsonb, p_clave => pg_temp.v('clave_venta')::uuid)::text);
 set constraints all immediate; set constraints all deferred;
 select pg_temp.comprobar('corte con vale y 10 euros del puesto: 50', pg_temp.saldo('vera') = pg_temp.v('antes')::int + 50);
+-- Se pierde la respuesta y se vuelve a mandar: el mismo cobro. Con otra clave es otra venta, y ese vale ya no vale.
+select pg_temp.comprobar('la venta con vale repetida es la misma', public.club_cobrar_con_vale(pg_temp.v('vale_vera')::uuid, 'efectivo', 1500, 0, null, pg_temp.v('lineas')::jsonb, p_clave => pg_temp.v('clave_venta')::uuid)::text = pg_temp.v('k_vera'));
+set constraints all immediate; set constraints all deferred;
+select pg_temp.comprobar('y no suma otra vez', pg_temp.saldo('vera') = pg_temp.v('antes')::int + 50);
+select pg_temp.comprobar('con otra clave no cuela', pg_temp.falla(format('select public.club_cobrar_con_vale(%L, ''efectivo'', 1500, 0, null, %L, p_clave => gen_random_uuid())', pg_temp.v('vale_vera'), pg_temp.v('lineas'))) = 'vale_no_valido');
+select pg_temp.comprobar('ni sin ella', pg_temp.falla(format('select public.club_cobrar_con_vale(%L, ''efectivo'', 1500, 0, null, %L)', pg_temp.v('vale_vera'), pg_temp.v('lineas'))) = 'vale_no_valido');
 select pg_temp.pon('antes', pg_temp.saldo('vera')::text);
 select public.club_cobrar_con_vale(pg_temp.v('vale_vera2')::uuid, 'efectivo', 2000, 0, null, pg_temp.v('lineas')::jsonb) is not null;
 set constraints all immediate; set constraints all deferred;
 select pg_temp.comprobar('y con 5 euros mas de descuento, 25', pg_temp.saldo('vera') = pg_temp.v('antes')::int + 25);
+
+-- Con una cita no hace falta clave: el vale ya dice en que cobro se uso.
+reset role;
+select pg_temp.pon('vale_vera3', public.club_crear_vale((select id from public.club_socios where cliente_id = pg_temp.v('vera')::uuid), pg_temp.v('p_corte')::uuid, 0, 'regalo')::text);
+do $$
+declare i integer; x uuid; ini timestamptz := date_trunc('hour', now()) - interval '9 days';
+begin
+  for i in 4..5 loop
+    insert into public.citas (negocio_id, cliente_id, servicio_id, profesional_id, inicio, fin, fin_activa, estado, canal)
+    values (pg_temp.v('na'), pg_temp.v('vera')::uuid, pg_temp.v('corte')::uuid, pg_temp.v('prof')::uuid, ini + i * interval '1 hour',
+            ini + i * interval '1 hour' + interval '30 min', ini + i * interval '1 hour' + interval '30 min', 'completada', 'manual') returning id into x;
+    insert into t values ('visita' || i, x);
+  end loop;
+end $$;
+set local role authenticated;
+select pg_temp.pon('k_visita4', public.club_cobrar_con_vale(pg_temp.v('vale_vera3')::uuid, 'efectivo', 1500, 0, pg_temp.v('visita4')::uuid)::text);
+select pg_temp.comprobar('la cita con vale repetida es el mismo cobro', public.club_cobrar_con_vale(pg_temp.v('vale_vera3')::uuid, 'efectivo', 1500, 0, pg_temp.v('visita4')::uuid)::text = pg_temp.v('k_visita4'));
+select pg_temp.comprobar('en otra cita, ese vale ya no vale', pg_temp.falla(format('select public.club_cobrar_con_vale(%L, ''efectivo'', 1500, 0, %L)', pg_temp.v('vale_vera3'), pg_temp.v('visita5'))) = 'vale_no_valido');
+set constraints all immediate; set constraints all deferred;
 
 -- Dar fichas a mano lleva clave: si se corta la red, repetirlo no las da dos veces.
 select pg_temp.pon('antes', pg_temp.saldo('vera')::text);
