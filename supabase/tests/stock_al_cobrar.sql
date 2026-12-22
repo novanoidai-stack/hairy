@@ -1,4 +1,4 @@
--- Prueba de 20261222185000: lo que se vende al cobrar una cita sale de la estanteria, y al anular vuelve.
+-- Prueba de 20261222185000 y 20261222187000: lo que se vende al cobrar sale de la estanteria, y al anular vuelve.
 --
 -- Solo sobre la copia restaurada, nunca sobre produccion:
 --   CONSERVAR_CONTENEDOR=1 node scripts/restaurar-bd-prueba.mjs
@@ -45,13 +45,16 @@ begin
   insert into public.clientes (negocio_id, nombre, telefono) values (n, 'Lucas Prueba', '600100001') returning id into x; insert into t values ('lucas', x);
   insert into public.productos (negocio_id, nombre, precio_cents) values (n, 'Cera', 1200) returning id into x; insert into t values ('cera', x);
   insert into public.inventario (negocio_id, producto_id, unidades) values (n, x, 20) on conflict (negocio_id, producto_id) do update set unidades = 20;
-  foreach c in array array['c1', 'c2', 'g1', 'g2', 'c3'] loop
+  foreach c in array array['c1', 'c2', 'g1', 'g2', 'c3', 'b1', 'b2'] loop
     insert into public.citas (negocio_id, cliente_id, servicio_id, profesional_id, inicio, fin, fin_activa, estado, canal, grupo_id)
     values (n, pg_temp.v('lucas')::uuid, corte, prof, ini + make_interval(hours => k), ini + make_interval(hours => k, mins => 30), ini + make_interval(hours => k, mins => 30), 'confirmada', 'manual',
             case when c like 'g%' then g end) returning id into x;
     insert into t values (c, x);
     k := k + 1;
   end loop;
+  insert into public.bonos (negocio_id, cliente_id, servicio_id, sesiones_totales, sesiones_disponibles, precio_cents)
+  values (n, pg_temp.v('lucas')::uuid, corte, 5, 5, 6000) returning id into x;
+  insert into t values ('bono', x);
 end $$;
 
 set local role authenticated;
@@ -110,6 +113,33 @@ set local role authenticated;
 select pg_temp.comprobar('un fallo del stock no impide anular', public.anular_venta(pg_temp.v('k6')::uuid, 'se equivoco')->>'ok' = 'true' and pg_temp.quedan() = 14);
 reset role;
 alter table public.movimientos_inventario drop constraint romper;
+
+-- 7. Quien paga la cita con un bono y se lleva algo tambien se lo lleva de la estanteria.
+set local role authenticated;
+select public.consumir_bono_cita(pg_temp.v('b1')::uuid, pg_temp.v('bono')::uuid, 0, pg_temp.cera(2), 0, 'efectivo') is not null;
+select pg_temp.comprobar('con un bono, dos ceras: quedan 12', pg_temp.quedan() = 12);
+select pg_temp.comprobar('al anular vuelven', public.anular_cobro(pg_temp.v('b1')::uuid, 'se equivoco')->>'ok' = 'true' and pg_temp.quedan() = 14);
+select public.cita_producto_add(pg_temp.v('b2')::uuid, pg_temp.v('cera')::uuid) is null;
+select public.consumir_bono_cita(pg_temp.v('b2')::uuid, pg_temp.v('bono')::uuid, 0, pg_temp.cera(1), 0, 'efectivo') is not null;
+select pg_temp.comprobar('la que ya se apunto en la cita no sale dos veces', pg_temp.quedan() = 13);
+
+-- 8. Vender mas de lo que queda: el stock no baja de cero, y al anular vuelve solo lo que salio.
+reset role;
+update public.inventario set unidades = 1 where producto_id = pg_temp.v('cera')::uuid;
+select pg_temp.pon('desde', (select coalesce(sum(m.unidades), 0)::text from public.movimientos_inventario m where m.producto_id = pg_temp.v('cera')::uuid));
+set local role authenticated;
+select pg_temp.pon('k7', public.crear_cobro_walkin(pg_temp.cera(1), 'efectivo', 0, 0, null, null)::text);
+select pg_temp.pon('k8', public.crear_cobro_walkin(pg_temp.cera(1), 'efectivo', 0, 0, null, null)::text);
+select pg_temp.comprobar('vendida dos veces, quedan cero', pg_temp.quedan() = 0);
+select pg_temp.comprobar('se apunta que faltaba', exists (select 1 from public.movimientos_inventario m
+  where m.referencia_id = pg_temp.v('k8')::uuid and m.tipo = 'ajuste' and m.unidades = 1 and m.motivo = 'Ajuste'));
+select pg_temp.comprobar('anular la segunda no inventa una', public.anular_venta(pg_temp.v('k8')::uuid, 'se cobro dos veces')->>'ok' = 'true' and pg_temp.quedan() = 0);
+select pg_temp.comprobar('anular la primera devuelve la suya', public.anular_venta(pg_temp.v('k7')::uuid, 'se la quedo')->>'ok' = 'true' and pg_temp.quedan() = 1);
+select pg_temp.comprobar('de tres con una en la estanteria, vuelve una', public.anular_venta(public.crear_cobro_walkin(pg_temp.cera(3), 'efectivo', 0, 0, null, null), 'se equivoco')->>'ok' = 'true' and pg_temp.quedan() = 1);
+reset role;
+select pg_temp.comprobar('y los movimientos siguen sumando lo que hay', (select sum(m.unidades) from public.movimientos_inventario m where m.producto_id = pg_temp.v('cera')::uuid) = pg_temp.v('desde')::int);
+select pg_temp.comprobar('nadie saca stock a mano', has_function_privilege('authenticated', 'public.stock_sacar(text, uuid, integer, text, uuid, text, text)', 'execute') = false
+  and has_function_privilege('anon', 'public.stock_vendido_en_cita(uuid, uuid)', 'execute') = false);
 
 select 'TODO BIEN';
 rollback;
