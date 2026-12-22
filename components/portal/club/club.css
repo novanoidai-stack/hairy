@@ -1,0 +1,428 @@
+/* El club. Fuera del juego manda el color del negocio (las variables de estilos.css); el dorado de las fichas, el
+   tapete y los naipes solo existen dentro de .club-juego. Los trozos que se descargan aparte no pueden traer su
+   CSS, asi que esta todo aqui. */
+
+.club-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.club-confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+.club-ficha { flex: none; }
+.club-cifra { font-variant-numeric: tabular-nums; }
+.club-frase { font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
+
+/* ------------------------------------------------------------- el marco */
+.club { --partes: calc(60px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; padding-bottom: var(--partes); -webkit-tap-highlight-color: transparent; }
+.club-barra {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px;
+  min-height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--lateral) 0;
+  background: var(--fondo); border-bottom: 1px solid var(--linea);
+}
+.club-casa { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-right: auto; }
+.club-casa .logo { height: 34px; max-width: 150px; border-radius: 0; object-position: left; }
+.club-casa .sitio-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+.club-sonido { color: var(--tinta-2); }
+.club-saldo {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 44px; padding: 0 14px 0 11px;
+  border-radius: 980px; background: var(--superficie); font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+}
+.club-saldo .club-ficha { color: var(--acento-texto); }
+.club-entra { position: absolute; right: 14px; top: 100%; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--acento-texto); pointer-events: none; animation: club-sube 1.4s var(--curva) both; }
+@keyframes club-sube { 0% { opacity: 0; transform: translateY(10px); } 18%, 60% { opacity: 1; transform: translateY(2px); } 100% { opacity: 0; transform: translateY(-14px); } }
+
+.club-cuerpo { max-width: 600px; margin: 0 auto; padding: 24px var(--lateral) 40px; }
+.club-cuerpo > .pantalla { padding-top: 24px; }
+.club-cuerpo > .esqueleto { padding: 0; }
+.club-nota-red { margin: -8px 0 20px; font-size: 15px; color: var(--tinta-2); }
+
+.club-partes {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
+  height: var(--partes); padding: 0 8px env(safe-area-inset-bottom); background: var(--fondo); border-top: 1px solid var(--linea);
+}
+.club-partes button, .club-partes a {
+  flex: 1 1 0; min-width: 0; max-width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 12px; font-weight: 500; letter-spacing: -.01em; line-height: 1; color: var(--tinta-2); text-decoration: none; transition: color 150ms var(--curva);
+}
+.club-partes [aria-current="page"] { color: var(--acento-texto); font-weight: 600; }
+.club-partes-icono { position: relative; display: inline-flex; }
+.club-partes-aviso {
+  position: absolute; left: 60%; top: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--acento); color: var(--sobre-acento); font-size: 12px; font-weight: 600; box-shadow: 0 0 0 2px var(--fondo); font-variant-numeric: tabular-nums;
+}
+
+.club-recados { position: fixed; left: 0; right: 0; bottom: calc(var(--partes) + 12px); z-index: 30; display: flex; justify-content: center; padding: 0 var(--lateral); pointer-events: none; }
+.club-recado { max-width: 520px; padding: 13px 18px; border-radius: 12px; background: var(--inverso); color: #fff; font-size: 15px; line-height: 1.35; box-shadow: 0 8px 30px rgba(0, 0, 0, .18); animation: club-llega 240ms var(--curva) both; }
+@keyframes club-llega { from { opacity: 0; transform: translateY(10px); } }
+
+/* ------------------------------------------------------------- lo que se repite: bloques y listas */
+.club-bloque { margin-top: 48px; }
+.club-bloque h2, .club-aviso h2 { font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
+.club-bloque h2 + .club-frase { margin-top: 4px; }
+.club-bloque > .boton { margin-top: 16px; }
+.club-cabeza h1 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
+.club-cabeza .club-frase { margin-top: 4px; }
+.club-cabeza { margin-bottom: 12px; }
+.club-lista { list-style: none; margin: 8px 0 0; padding: 0; }
+.club-linea { display: flex; align-items: center; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--linea); }
+.club-linea:last-child { border-bottom: 0; }
+.club-cuanto, .club-precio { flex: none; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.club-menos { font-weight: 400; color: var(--tinta-2); }
+.club-precio { display: inline-flex; align-items: center; gap: 6px; }
+.club-precio .club-ficha { color: var(--acento-texto); }
+.club-pasos { list-style: none; counter-reset: paso; margin: 8px 0 0; padding: 0; }
+.club-pasos li { counter-increment: paso; position: relative; padding: 13px 0 13px 36px; border-bottom: 1px solid var(--linea); }
+.club-pasos li:last-child { border-bottom: 0; }
+.club-pasos li::before { content: counter(paso); position: absolute; left: 0; font-weight: 600; color: var(--acento-texto); font-variant-numeric: tabular-nums; }
+.club-reglas { margin-top: 28px; font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
+.club-avance { display: block; height: 6px; border-radius: 3px; background: var(--superficie-2); overflow: hidden; }
+.club-avance i { display: block; height: 100%; border-radius: 3px; background: var(--acento); transform-origin: left; transition: transform 600ms var(--curva); }
+
+/* ------------------------------------------------------------- inicio */
+.club-tengo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.club-tengo > .club-frase, .club-proximo { grid-column: 1 / -1; }
+.club-tengo > .club-frase { margin-top: 10px; }
+.club-tengo h1 { font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.club-grande { margin-top: 6px; font-size: clamp(56px, 18.5vw, 80px); line-height: 1; font-weight: 600; letter-spacing: -.04em; }
+.club-grande-larga { font-size: clamp(44px, 14.5vw, 66px); }
+.club-grande-que { font-size: 21px; line-height: 1.2; letter-spacing: -.015em; color: var(--tinta-2); }
+.club-tengo .club-moneda { --d: 96px; margin: 0 6px 0 0; }
+.club-tengo .club-moneda-giro { animation: club-gira 1.5s var(--curva); }
+.club-proximo { display: grid; gap: 10px; width: 100%; margin-top: 12px; padding: 10px 0; text-align: left; }
+
+.club-bienvenida { margin-top: 28px; padding: 20px; border-radius: 18px; background: var(--superficie); animation: club-llega 400ms var(--curva) both; }
+.club-bienvenida h2 { font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
+.club-bienvenida p { margin: 6px 0 16px; font-size: 15px; color: var(--tinta-2); }
+.club-bienvenida .boton { background: var(--superficie-2); min-height: 44px; font-size: 15px; width: auto; min-width: 0; }
+
+/* Un vale es un papel que se ensena: va en los colores de la pagina, del reves. */
+.vales { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.vale {
+  --talon: 126px; --muesca: 9px; display: flex; min-height: 88px; border-radius: 12px; background: var(--tinta); color: var(--fondo);
+  -webkit-mask: radial-gradient(circle var(--muesca) at calc(100% - var(--talon)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--muesca) at calc(100% - var(--talon)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle var(--muesca) at calc(100% - var(--talon)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--muesca) at calc(100% - var(--talon)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.vale-que { flex: 1; min-width: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; }
+.vale-nombre { font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.vale-fecha { font-size: 15px; opacity: .72; margin-top: 2px; }
+.vale-talon { position: relative; flex: none; width: var(--talon); display: grid; place-items: center; }
+.vale-talon::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; border-left: 2px dashed currentColor; opacity: .3; }
+.vale-codigo { font: 700 28px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .08em; margin-right: -.08em; }
+
+.club-atajos { display: grid; gap: 10px; margin-top: 24px; }
+.club-atajos:empty { display: none; }
+.club-atajo { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; padding: 10px 20px; border-radius: 12px; background: var(--superficie); line-height: 1.3; font-weight: 500; text-align: left; transition: transform 150ms var(--curva); }
+.club-atajo:active { transform: scale(.985); }
+/* El acento de texto esta medido sobre el fondo; aqui va sobre la superficie, que es un punto mas oscura. */
+.club-atajo b { font-weight: 600; color: var(--acento-texto); color: color-mix(in srgb, var(--acento-texto) 88%, var(--tinta)); }
+/* Con un titulo largo, la cruz de la hoja no cede sitio. */
+.hoja-cabecera .boton-icono { flex: none; }
+/* El titulo ya dice que es: la etiqueta se queda para quien no lo ve. */
+.club-codigo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; margin-top: 14px; }
+.club-codigo .campo { display: contents; }
+.club-codigo label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.club-codigo input { grid-area: 1 / 1; letter-spacing: .06em; font-weight: 600; }
+.club-codigo .boton { grid-area: 1 / 2; width: auto; min-width: 0; min-height: 54px; }
+.club-codigo .nota { grid-column: 1 / -1; margin: 0; }
+.club-final { margin-top: 56px; }
+.club-final p { display: flex; justify-content: center; gap: 24px; margin-top: 12px; }
+.club-final p a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--tinta-2); text-decoration: none; }
+
+/* ------------------------------------------------------------- premios */
+.club-premio { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 16px; padding: 18px 0; border-bottom: 1px solid var(--linea); }
+.club-premio:last-child { border-bottom: 0; }
+.club-premio .fila-texto { grid-row: 1 / 3; }
+.club-premio .club-precio { justify-self: end; }
+.club-premio-lejos .fila-titulo, .club-premio-lejos .club-precio { color: var(--tinta-2); }
+.club-premio-lejos .club-precio .club-ficha { color: var(--tinta-3); }
+.club-canjear { justify-self: end; min-height: 44px; padding: 0 18px; border-radius: 980px; background: var(--acento); color: var(--sobre-acento); font-size: 15px; font-weight: 600; transition: transform 150ms var(--curva); }
+.club-canjear:active { transform: scale(.97); }
+.club-falta { justify-self: end; max-width: 150px; text-align: right; font-size: 15px; line-height: 1.3; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.club-premio .club-avance { grid-column: 1 / -1; height: 4px; margin-top: 4px; }
+
+/* ------------------------------------------------------------- la sala a oscuras */
+.club-escena {
+  --fondo: #0b0b0c; --superficie: #1c1c1e; --superficie-2: #2c2c2e; --tinta: #f5f5f7; --tinta-2: #a1a1a6; --tinta-3: #8e8e93; --linea: rgba(255, 255, 255, .12); --inverso: #2c2c2e;
+  color-scheme: dark; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain;
+  background: radial-gradient(circle at 50% 38%, #1f1f25 0, #0b0b0c 70%); color: var(--tinta);
+}
+.club-escena[open] { display: flex; flex-direction: column; animation: club-funde 240ms var(--curva) both; }
+.club-escena::backdrop { background: #0b0b0c; }
+@keyframes club-funde { from { opacity: 0; } }
+.club-escena-barra { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: calc(6px + env(safe-area-inset-top)) var(--lateral) 6px 12px; }
+.club-escena-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px var(--lateral) calc(24px + env(safe-area-inset-bottom)); }
+.club-celebra { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; }
+.club-celebra h2 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
+.club-celebra p { font-size: 17px; color: var(--tinta-2); text-wrap: balance; }
+.club-celebra-botones { display: grid; gap: 10px; width: 100%; max-width: 340px; }
+.club-celebra-botones .boton { width: 100%; }
+
+/* Dos mitades: las muescas van en la junta, mida lo que mida el nombre del premio. */
+.vale-entero { width: min(300px, 82vw); animation: club-imprime 700ms var(--curva) both; }
+.vale-mitad { --d: 100%; padding: 26px 24px 24px; background: #f5f5f7; -webkit-mask: radial-gradient(circle 13px at 0 var(--d), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% var(--d), #0000 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 13px at 0 var(--d), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% var(--d), #0000 97%, #000) right / 51% 100% no-repeat; }
+.club-celebra .vale-mitad p { font-size: 15px; color: #6e6e73; }
+.vale-arriba { border-radius: 18px 18px 0 0; }
+.club-celebra .vale-mitad .vale-premio { margin-top: 12px; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; color: #1d1d1f; }
+.vale-abajo { --d: 0%; position: relative; margin-top: -1px; border-radius: 0 0 18px 18px; }
+.vale-abajo::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; border-top: 2px dashed rgba(0, 0, 0, .22); }
+.vale-abajo .vale-codigo { display: block; margin: 2px -.12em 12px 0; font-size: 46px; letter-spacing: .12em; color: #1d1d1f; }
+@keyframes club-imprime { from { opacity: 0; transform: translateY(-46px) scaleY(.7); } 55% { opacity: 1; } }
+
+/* ------------------------------------------------------------- la mesa */
+/* El papel de los sobres y de los dorsos: metalizado y del color de la pagina del negocio, tambien en la sala. */
+.club-papel { --papel: #ececf0; --brillo: rgba(255, 255, 255, .85); color: #1d1d1f; }
+:root[data-tema="oscuro"] .club-papel { --papel: #222227; --brillo: rgba(255, 255, 255, .13); color: #f5f5f7; }
+.club-marca { display: grid; place-items: center; min-width: 0; text-align: center; line-height: 1.1; font-weight: 600; }
+.club-marca .logo { width: 100%; height: auto; max-width: none; max-height: 130px; border-radius: 0; }
+
+.club-juego { --oro: #e8b84a; --felpa: radial-gradient(ellipse at 60% 35%, #14683f, #0a3a22); }
+.club-cuerpo:has(> .club-juego) { padding-top: 16px; }
+.mesa-titulo { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; margin-bottom: 12px; }
+.mesa-juegos { display: flex; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: var(--superficie); }
+.mesa-juegos button { flex: 1 1 0; min-height: 44px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--tinta-2); transition: color 150ms var(--curva); }
+.mesa-juegos [aria-pressed="true"] { background: var(--fondo); color: var(--tinta); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .16); }
+.club-juego > .club-nota-red { margin: 0 0 14px; }
+.mesa-rojo { background: #b3232a; }
+.mesa-negro { background: #1e1e22; }
+.mesa-verde { background: #0e7a43; }
+.mesa-ultimos { display: flex; align-items: center; gap: 4px; height: 28px; margin-bottom: 10px; overflow: hidden; font-size: 13px; color: var(--tinta-2); }
+.mesa-ultimos > span:not(.club-oculto) { margin-right: 6px; }
+.mesa-ultimos b { flex: none; min-width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mesa-hoy, .mesa-letra { font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
+.mesa-hoy { margin-top: 14px; color: var(--tinta); font-weight: 500; font-variant-numeric: tabular-nums; }
+.mesa-letra { margin: 2px 0 20px; }
+
+/* El tapete, de pie en el movil y tumbado en una pantalla ancha. Una casilla sabe su columna y su fila. */
+.mesa-tapete {
+  display: grid; grid-template-columns: 44px 44px repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(34px, calc((100dvh - 380px) / 14), 46px); gap: 3px;
+  padding: 7px; border-radius: 12px; background: var(--felpa); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 0 28px rgba(0, 0, 0, .35);
+}
+.mesa-casilla {
+  grid-area: var(--f) / var(--c) / span var(--fs) / span var(--cs); position: relative; display: grid; place-items: center; min-width: 0; border-radius: 6px;
+  color: #fff; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); touch-action: manipulation;
+}
+.mesa-casilla:active { box-shadow: inset 0 0 0 2px var(--oro); }
+.mesa-casilla:focus-visible { outline: 3px solid #fff; outline-offset: 0; border-radius: 6px; z-index: 2; }
+.mesa-fuera { background: rgba(255, 255, 255, .06); font-size: 15px; font-weight: 500; }
+.mesa-lado span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.mesa-rombo { width: 18px; height: 18px; transform: rotate(45deg); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
+.mesa-gana::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 2px var(--oro), 0 0 16px var(--oro); animation: mesa-late 560ms ease-in-out infinite alternate; }
+@keyframes mesa-late { from { opacity: .15; } }
+
+/* Las fichas, las que se eligen y las que ya estan puestas. */
+.ficha-5 { --c: #ededf0; --s: #9a9aa0; --t: #0b0b0c; }
+.ficha-10 { --c: #c1272d; --s: #fff; --t: #fff; }
+.ficha-25 { --c: #e8b84a; --s: #fff; --t: #0b0b0c; }
+.ficha-50 { --c: #2a63c8; --s: #dce8ff; --t: #fff; }
+.ficha-100 { --c: #151517; --s: #e8b84a; --t: #e8b84a; }
+.mesa-ficha, .mesa-pila { display: grid; place-items: center; border-radius: 50%; color: var(--t); font-weight: 700; font-variant-numeric: tabular-nums; background: radial-gradient(circle, var(--c) 0 56%, var(--s) 57% 60%, #0000 61%), repeating-conic-gradient(from -7.5deg, var(--s) 0 15deg, var(--c) 15deg 45deg); }
+.mesa-pila {
+  position: absolute; right: 4px; top: 50%; width: 28px; height: 28px; margin-top: -14px; font-size: 12px; letter-spacing: -.03em; pointer-events: none; z-index: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .6); animation: mesa-pon 200ms var(--curva);
+}
+/* Con fichas encima, lo que pone la casilla se aparta para que se siga leyendo. */
+.mesa-con > span { margin-right: 27px; }
+.mesa-lado.mesa-con > :first-child { margin: 0 0 28px; }
+.mesa-lado .mesa-pila { right: 50%; margin-right: -14px; top: auto; bottom: 5px; }
+.mesa-verde .mesa-pila { right: 50%; margin-right: -34px; }
+@keyframes mesa-pon { from { opacity: 0; transform: translateY(-12px) scale(1.7); } }
+.mesa-pila-pierde { animation: mesa-recoge 420ms var(--curva) 260ms both; }
+@keyframes mesa-recoge { to { opacity: 0; transform: translateY(-26px) scale(.6); } }
+.mesa-pila-gana { animation: mesa-bota 420ms var(--curva) 2; }
+@keyframes mesa-bota { 40% { transform: translateY(-7px) scale(1.18); } }
+
+.mesa-mandos {
+  position: sticky; bottom: var(--partes); z-index: 10; display: grid; gap: 10px; margin: 0 calc(-1 * var(--lateral)); padding: 8px var(--lateral) 12px;
+  background: var(--fondo); border-top: 1px solid var(--linea);
+}
+.mesa-dice { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.mesa-dice p { flex: 1; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.mesa-dice button { flex: none; min-height: 44px; padding: 0 4px; font-size: 15px; color: var(--tinta-2); }
+.mesa-fichero { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 3.4vw, 18px); min-height: 56px; }
+.mesa-ficha { flex: none; width: 48px; height: 48px; font-size: 15px; box-shadow: 0 3px 0 rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .12); transition: transform 150ms var(--curva), opacity 150ms var(--curva); }
+.mesa-ficha[aria-pressed="true"] { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--tinta); }
+.mesa-ficha:focus-visible { border-radius: 50%; outline-offset: 5px; }
+.mesa-ficha-lejos { opacity: .4; }
+.mesa-acciones { display: flex; gap: 8px; }
+.mesa-acciones > button { min-height: 52px; }
+.mesa-acciones > button:not(.boton) { flex: none; padding: 0 18px; border-radius: 980px; background: var(--superficie); font-size: 15px; font-weight: 500; }
+.mesa-acciones .boton { flex: 1; width: auto; min-width: 0; padding: 0 12px; font-variant-numeric: tabular-nums; }
+
+/* El giro */
+.ruleta-giro { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.ruleta-rueda { position: relative; flex: none; width: min(100%, 420px, 58dvh); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 26px 50px rgba(0, 0, 0, .6); }
+.ruleta-rueda svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.ruleta-rueda text { fill: #fff; font: 700 7px/1 var(--fuente); letter-spacing: 0; }
+.ruleta-cabeza { position: absolute; inset: 0; will-change: transform; }
+.ruleta-luz { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(140deg, rgba(255, 255, 255, .17), #0000 46%); pointer-events: none; }
+.ruleta-bola { position: absolute; left: 48.35%; top: 48.35%; width: 3.3%; height: 3.3%; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 24%, #dcdce2 60%, #9c9ca4); box-shadow: 0 1px 3px rgba(0, 0, 0, .7); will-change: transform; }
+.ruleta-sale { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
+.ruleta-sale > b { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 3px #fff; animation: ruleta-cae 400ms var(--curva); }
+@keyframes ruleta-cae { from { opacity: 0; transform: scale(.4); } }
+.ruleta-sale p { font-size: 17px; color: var(--tinta-2); }
+.ruleta-sale strong { display: block; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; color: var(--tinta); }
+.ruleta-botones { display: grid; gap: 10px; width: 100%; max-width: 340px; min-height: 114px; align-content: start; }
+
+/* Mayor o menor */
+.naipe-tapete { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 22px 16px; border-radius: 12px; background: var(--felpa); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 0 40px rgba(0, 0, 0, .35); overflow: hidden; }
+.naipe-racha { display: flex; gap: 8px; }
+.naipe-racha i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, .2); transition: background-color 240ms var(--curva); }
+.naipe-racha .naipe-racha-si { background: var(--oro); }
+.naipe-mesa { display: flex; gap: 20px; perspective: 1000px; }
+.naipe { position: relative; flex: none; width: clamp(92px, min(35vw, 17dvh), 156px); aspect-ratio: 5 / 7; transform-style: preserve-3d; transition: transform 550ms cubic-bezier(.2, .7, .2, 1); }
+.naipe-vuelto { transform: rotateY(180deg); }
+.naipe-cara { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.naipe-dorso, .carta-dorso { display: grid; place-items: center; border: solid #fff; background: linear-gradient(115deg, #0000 20%, var(--brillo) 44%, #0000 66%), var(--papel); }
+.naipe-dorso { border-width: 6px; font-size: 15px; }
+.naipe-dorso::after, .carta-dorso::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--acento); border-radius: 5px; opacity: .6; }
+.naipe-dorso .club-marca, .carta-dorso .club-marca { padding: 0 14%; }
+.naipe-frente { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; color: #1d1d1f; }
+.naipe-frente b { font: 400 72px/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.naipe-frente small { position: absolute; bottom: 14%; font-size: 13px; color: #6e6e73; }
+.naipe-frente i { position: absolute; left: 10px; top: 9px; display: grid; justify-items: center; gap: 3px; font: 400 21px/1 Georgia, "Times New Roman", serif; }
+.naipe-frente i:last-child { left: auto; top: auto; right: 10px; bottom: 9px; transform: rotate(180deg); }
+.naipe-pasa { animation: naipe-desliza 420ms var(--curva); z-index: 1; }
+@keyframes naipe-desliza { from { transform: translateX(calc(100% + 20px)) rotateY(180deg); } }
+.naipe-espera { animation: naipe-late 700ms ease-in-out infinite alternate; }
+@keyframes naipe-late { to { transform: translateY(-8px); } }
+.naipe-dice { min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.naipe-dice b { font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; animation: ruleta-cae 400ms var(--curva); }
+.naipe-dice p { font-size: 17px; line-height: 1.3; text-wrap: balance; }
+.naipe-dice-gana b { color: var(--oro); }
+.naipe-comparte { min-height: 44px; margin: -14px 0 -10px; padding: 0 20px; border-radius: 980px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 15px; font-weight: 600; }
+.naipe-elegir { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.naipe-elige { min-height: 64px; border-radius: 12px; background: var(--superficie); transition: transform 150ms var(--curva), opacity 150ms var(--curva); }
+.naipe-elige:active { transform: scale(.98); }
+.naipe-elige[aria-disabled="true"] { opacity: .45; }
+.naipe-elige b, .naipe-elige span { display: block; line-height: 1.25; }
+.naipe-elige b { font-weight: 600; }
+.naipe-elige span { font-size: 15px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.mesa-mandos > .boton { min-height: 56px; }
+/* Un movil bajo, o con las barras del navegador a la vista: los mandos se encogen para dejar sitio a la mesa. */
+@media (max-height: 700px) {
+  .mesa-mandos { gap: 6px; padding: 4px var(--lateral) 8px; }
+  .mesa-fichero { min-height: 50px; }
+  .mesa-ficha { width: 44px; height: 44px; }
+  .mesa-acciones > button, .mesa-mandos > .boton { min-height: 50px; }
+  .naipe-elige { min-height: 56px; }
+  .naipe-tapete { gap: 12px; padding: 14px 16px; }
+}
+
+/* ------------------------------------------------------------- los sobres */
+.sobre { position: relative; display: block; width: 216px; aspect-ratio: 5 / 7; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .3)); }
+.sobre-cuerpo, .sobre-tira { position: absolute; left: 0; right: 0; background: linear-gradient(104deg, #0000 8%, var(--brillo) 22%, #0000 38%, #0000 58%, var(--brillo) 74%, #0000 92%), var(--papel); }
+.sobre-cuerpo { top: 12%; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 0 0 10px 10px; overflow: hidden; }
+.sobre .club-marca { flex: 1; padding: 0 22px; font-size: 21px; }
+.sobre-dentro { align-self: stretch; padding: 11px 0; background: var(--acento); color: var(--sobre-acento); text-align: center; font-size: 15px; font-weight: 600; }
+.sobre-cuerpo::after { content: ""; flex: none; align-self: stretch; height: 15px; background: repeating-linear-gradient(90deg, var(--brillo) 0 2px, #0000 2px 6px); }
+.sobre-brillo { position: absolute; inset: 0 -60%; background: linear-gradient(112deg, #0000 44%, rgba(255, 255, 255, .28) 50%, #0000 56%); animation: sobre-pasa 3.2s linear infinite; }
+@keyframes sobre-pasa { from { transform: translateX(-45%); } to { transform: translateX(45%); } }
+.sobre-tira { top: 0; height: 12.3%; border-radius: 10px 10px 0 0; clip-path: inset(0 0 0 calc(var(--rasgado) * 100%)); }
+.sobre-tira::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--brillo) 0 2px, #0000 2px 6px); border-bottom: 2px dashed currentColor; opacity: .6; }
+.sobre-tira-suelta { clip-path: inset(0 calc(100% - var(--rasgado) * 100%) 0 0); transform-origin: calc(var(--rasgado) * 100%) 100%; transform: rotate(calc(var(--rasgado) * 16deg)) translateY(calc(var(--rasgado) * -8px)); }
+.sobre-mostrador { display: grid; justify-items: center; gap: 36px; padding: 36px 0 8px; }
+.sobre-mostrador .boton { position: relative; }
+.sobre-monton { position: relative; width: 216px; aspect-ratio: 5 / 7; }
+.sobre-monton .sobre { position: absolute; inset: 0; transform: translate(calc(var(--atras) * 9px), calc(var(--atras) * -7px)) rotate(calc(var(--atras) * 4deg)); }
+
+.sobre-sala { width: 100%; max-width: 460px; min-height: 460px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
+.sobre-sala .boton { max-width: 340px; }
+.sobre-sala h2 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+.sobre-sala > p { font-size: 17px; line-height: 1.4; color: var(--tinta-2); text-wrap: balance; }
+.sobre-pista { min-height: 48px; display: grid; place-items: center; }
+.sobre-pista b { display: block; font-weight: 600; color: var(--tinta); }
+.sobre-rasgar { padding: 18px 40px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; animation: club-llega 400ms var(--curva); }
+.sobre-rasgar .sobre { width: min(62vw, 250px, 40dvh); }
+.sobre-abierto { animation: sobre-tiembla 500ms ease-in-out infinite; }
+.sobre-abierto .sobre-tira-suelta { animation: sobre-vuela 460ms ease-in both; }
+@keyframes sobre-tiembla { 25% { transform: rotate(-1.1deg); } 75% { transform: rotate(1.1deg); } }
+@keyframes sobre-vuela { to { opacity: 0; transform: translate(70%, -120%) rotate(50deg); } }
+
+/* Hay sitio para la carta que sale al centro: lo de debajo no se tapa ni se mueve. */
+.mano { display: grid; grid-auto-flow: column; grid-auto-columns: min(124px, (100% - 20px) / 3); place-content: center; gap: 10px; width: 100%; min-height: calc(min(124px, (100vw - 60px) / 3) * 3.02); perspective: 1200px; }
+.carta { position: relative; aspect-ratio: 5 / 7; transition: transform 420ms var(--curva), opacity 240ms var(--curva); animation: mano-sale 520ms var(--curva) calc(var(--n) * 90ms) backwards; }
+@keyframes mano-sale { from { opacity: 0; transform: translate(calc(var(--i) * -100%), 60px) scale(.7); } }
+.carta-centro { z-index: 2; transform: translateX(calc(var(--i) * -1 * (100% + 10px))) scale(2.15); }
+.mano:has(.carta-centro) .carta:not(.carta-centro) { opacity: .2; }
+.carta-gira { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 650ms cubic-bezier(.2, .7, .2, 1); }
+.carta-vuelta .carta-gira { transform: rotateY(180deg); }
+.carta-cara { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.carta-dorso { border-width: 3px; font-size: 12px; }
+.carta-dorso::after { inset: 3px; }
+.carta-frente { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 8px; background: #26262a; border: 3px solid #f5f5f7; font-size: 12px; line-height: 1.2; color: var(--tinta-2); }
+.carta-frente b { font-size: 15px; font-weight: 600; color: var(--tinta); overflow-wrap: anywhere; }
+.carta-frente .club-ficha { width: 42%; height: auto; color: var(--acento-texto); }
+.carta-frente .carta-cifra { font-size: 28px; line-height: 1; letter-spacing: -.03em; }
+.carta-de-premio, .carta-de-coleccion { background: var(--acento); color: var(--sobre-acento); }
+.carta-de-premio b, .carta-de-coleccion b { color: inherit; }
+.carta-foto { padding: 0; border: 0; background: none; }
+.carta-foto img { width: 100%; height: 100%; object-fit: cover; }
+.sobre-fin .mano { grid-auto-columns: min(104px, (100% - 20px) / 3); min-height: 0; }
+.sobre-lista { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 340px; }
+.sobre-lista li { padding: 11px 0; border-bottom: 1px solid var(--linea); }
+.sobre-lista li:last-child { border-bottom: 0; }
+.sobre-lista b, .sobre-lista span { display: block; line-height: 1.3; }
+.sobre-lista b { font-weight: 600; }
+.sobre-lista span { font-size: 15px; color: var(--tinta-2); }
+
+.album { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+.album button { display: block; width: 100%; text-align: left; transition: transform 150ms var(--curva); }
+.album button:active { transform: scale(.98); }
+.album-carta { position: relative; display: grid; place-items: center; aspect-ratio: 63 / 88; border-radius: 8px; overflow: hidden; background: var(--superficie); text-align: center; }
+.album-carta img { width: 100%; height: 100%; object-fit: cover; }
+.album-falta img { filter: grayscale(1) blur(3px); opacity: .26; }
+.album-falta b { position: absolute; font-size: 21px; font-weight: 600; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.album-nombre { display: block; margin-top: 7px; font-size: 13px; line-height: 1.25; }
+.album-falta + .album-nombre { color: var(--tinta-2); }
+
+.carta-grande { width: min(270px, 70vw, 42dvh); aspect-ratio: 63 / 88; perspective: 900px; touch-action: none; }
+.carta-inclina { position: relative; width: 100%; height: 100%; border-radius: 14px; overflow: hidden; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 150ms ease-out; box-shadow: 0 24px 50px rgba(0, 0, 0, .5); }
+.carta-inclina .carta-cara { transform: none; border-radius: 14px; }
+.carta-luz { position: absolute; inset: -20% -80%; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, #0000 34%, rgba(0, 210, 255, .22) 43%, rgba(255, 235, 60, .24) 50%, rgba(255, 40, 150, .22) 57%, #0000 66%); transform: translateX(var(--luz, -14%)); transition: transform 150ms ease-out; }
+
+.club-lamina { width: min(248px, 64vw, 32dvh); aspect-ratio: 9 / 16; display: grid; place-items: center; padding: 0; border-radius: 18px; overflow: hidden; background: var(--superficie); box-shadow: 0 0 0 1px var(--linea), 0 24px 50px rgba(0, 0, 0, .5); }
+.club-lamina img { width: 100%; height: 100%; }
+.club-lamina p { padding: 20px; font-size: 15px; }
+
+/* ------------------------------------------------------------- sin enlace */
+.club-fuera { padding: 32px var(--lateral) 56px; max-width: 640px; margin: 0 auto; }
+.club-portada .boton { margin-top: 24px; }
+.club-aviso { margin-bottom: 32px; padding: 18px 20px; border-radius: 12px; background: var(--superficie); }
+.club-aviso p { margin-top: 4px; font-size: 15px; color: var(--tinta-2); }
+.club-quedan { font-variant-numeric: tabular-nums; }
+
+/* La ficha del club, en tres dimensiones: dos caras y unas cuantas rodajas que hacen el canto. */
+.club-moneda { --d: 148px; width: var(--d); height: var(--d); margin: 4px 0 28px; perspective: 700px; }
+.club-moneda-giro { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(14deg) rotateY(-24deg); animation: club-gira 9s linear infinite; will-change: transform; }
+@keyframes club-gira { from { transform: rotateX(14deg) rotateY(-24deg); } to { transform: rotateX(14deg) rotateY(336deg); } }
+.club-moneda-canto, .club-moneda-lado { position: absolute; inset: 0; border-radius: 50%; }
+.club-moneda-canto { transform: translateZ(calc(var(--z) * var(--d) / 100)); background: repeating-conic-gradient(from -7.5deg, var(--sobre-acento) 0 15deg, var(--acento) 15deg 45deg); filter: brightness(.72); }
+.club-moneda-lado { display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: repeating-conic-gradient(from -7.5deg, var(--sobre-acento) 0 15deg, var(--acento) 15deg 45deg); }
+.club-moneda-cara { transform: translateZ(calc(var(--d) / 21)); }
+.club-moneda-cruz { transform: rotateY(180deg) translateZ(calc(var(--d) / 21)); }
+.club-moneda-centro { width: 74%; height: 74%; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--acento); box-shadow: 0 0 0 calc(var(--d) / 50) var(--sobre-acento), inset 0 0 0 1px var(--linea); }
+.club-moneda-centro img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (min-width: 960px) {
+  .club { --partes: 0px; }
+  .club-barra { min-height: 80px; padding: 0 40px; }
+  .club-casa .logo { height: 48px; max-width: 200px; }
+  .club-cuerpo { padding-top: 40px; }
+  .club-partes { bottom: auto; top: 0; left: 50%; right: auto; transform: translateX(-50%); height: 80px; padding: 0; border: 0; background: none; gap: 4px; }
+  .club-partes button, .club-partes a { flex: none; flex-direction: row; gap: 8px; min-height: 44px; margin: auto 0; padding: 0 16px; max-width: none; border-radius: 980px; font-size: 15px; }
+  .club-partes button:hover, .club-partes a:hover { background: var(--superficie); }
+  .club-partes-aviso { left: 55%; }
+  .club-bloque > .boton, .club-final .boton { min-width: 240px; }
+  .club-final { text-align: center; }
+  .club-fuera { max-width: 1120px; padding: 72px 40px 96px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; align-items: start; }
+  .club-portada { position: sticky; top: 72px; }
+  .club-cuenta > .club-bloque:first-child { margin-top: 0; }
+  .club-moneda { --d: 200px; margin-bottom: 40px; }
+
+  .club-juego:has(.mesa-tapete) { margin: 0 calc((600px - 2 * var(--lateral) - min(980px, 100vw - 80px)) / 2); }
+  .mesa-tapete { grid-template-columns: repeat(14, minmax(0, 1fr)); grid-auto-rows: 56px; }
+  .mesa-casilla { grid-area: calc(7 - var(--c) - var(--cs)) / var(--f) / span var(--cs) / span var(--fs); }
+  .mesa-lado span { writing-mode: horizontal-tb; transform: none; }
+  .mesa-lado .mesa-pila { right: 8px; margin-right: 0; bottom: auto; top: 50%; }
+  .mesa-lado.mesa-con > :first-child, .mesa-verde.mesa-con > span { margin: 0; }
+  .mesa-verde .mesa-pila { margin-right: -14px; top: auto; bottom: 16px; }
+  .mesa-juegos, .mesa-mandos { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .mesa-mandos { bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .club-moneda-giro { transform: rotateX(14deg) rotateY(-24deg); } }
