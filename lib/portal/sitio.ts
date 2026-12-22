@@ -10,17 +10,25 @@ export function direccionPropia(host: string): boolean {
   return !DE_TODOS.test(host);
 }
 
+/**
+ * Si esa direccion es la de ese negocio. En la de una barberia se abren tambien paginas de otros: la reserva y la
+ * cita con sus barberos a domicilio, que tienen cada uno su negocio. `delHtml`: el HTML que el build deja hecho
+ * para cada web propia dice de quien es.
+ */
+function esSuDireccion(host: string, slug: string, delHtml?: string | null): boolean {
+  return direccionPropia(host) && slug === (delHtml || host.split('.')[0]);
+}
+
 export interface Quien {
   slug: string;
+  // La direccion es la suya: sus enlaces pueden ser los cortos.
   propio: boolean;
 }
 
-/** `delHtml`: el HTML que el build deja hecho para cada web propia dice de quien es. */
 export function quienDe(host: string, ruta: string, delHtml?: string | null): Quien {
-  const propio = direccionPropia(host);
   const trozos = ruta.split('/').filter(Boolean);
-  if (trozos[0] === 'app') return { slug: trozos[2] ?? '', propio };
-  return { slug: delHtml || host.split('.')[0], propio };
+  const slug = trozos[0] === 'app' ? trozos[2] ?? '' : delHtml || host.split('.')[0];
+  return { slug, propio: esSuDireccion(host, slug, delHtml) };
 }
 
 export function quien(): Quien {
@@ -32,9 +40,9 @@ export function quien(): Quien {
   }
 }
 
-/** El enlace para reservar desde otra pagina del mismo negocio, sin sacar a nadie de su direccion. */
+/** El enlace para reservar con ese negocio desde otra pagina, sin sacar a nadie de la direccion en la que esta. */
 export function rutaReserva(slug: string): string {
-  return rutaNegocio({ slug }, 'reservar', direccionPropia(window.location.hostname));
+  return rutaNegocio({ slug }, 'reservar', esSuDireccion(window.location.hostname, slug, document.documentElement.dataset.negocio));
 }
 
 /** Lo que el build dejo escrito en la pagina, para pintar sin esperar a la red. */
