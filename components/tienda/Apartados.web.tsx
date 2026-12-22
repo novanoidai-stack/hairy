@@ -274,7 +274,13 @@ export function Apartados({ tienda, negocioId, gestor, agotadosEnLaWeb, pedido, 
             ref_id: cobrando.producto_id ?? undefined, tipo: 'producto',
           }]}
           clientaInicial={cobrando.cliente_id ? { id: cobrando.cliente_id, nombre: cobrando.nombre ?? '', telefono: cobrando.telefono ?? null } : null}
-          onClose={() => setCobrando(null)}
+          onClose={(dudoso) => {
+            setCobrando(null);
+            if (!dudoso) return;
+            mostrar('Puede que ya esté cobrado. Mira en Caja antes de repetirlo.', { error: true, accion: { etiqueta: 'Ir a Caja', onPress: onCaja } });
+            onVendido();
+            void recargar();
+          }}
           onSuccess={(cobros) => {
             setCobrando(null);
             // Sin cobro, solo se ha entregado un vale.
