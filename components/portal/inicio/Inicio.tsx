@@ -11,7 +11,7 @@ import { cierresSeguidos, diaSemana, estadoLocal, horaDe, tramosDe } from '@/lib
 import { agruparServicios, fotosDePortada, redesDe, type Foto } from '@/lib/portal/portada';
 import { cuando, enLista, laHora, rangoDias } from '@/lib/portal/textos/cuando';
 import { textosInicio } from '@/lib/portal/textos/inicio';
-import { fmtDiaClave, fmtDuracion, hoyEnSalon, mayusculaInicial, sumarDias } from '@/lib/portal/tiempo';
+import { fmtDiaClave, fmtDuracion, hoyEnSalon, inicial, mayusculaInicial, sumarDias } from '@/lib/portal/tiempo';
 import type { ServicioWeb, WebNegocio } from '@/lib/portal/web';
 import { BotonEnlace, Icono, urlPropia } from '../ui';
 import { ClubPortada, TiendaPortada } from './ClubYTienda';
@@ -115,7 +115,7 @@ function Equipo({ w, t }: Props) {
         <ul className="in-caras" data-n={Math.min(w.equipo.length, 5)}>
           {w.equipo.map((p) => (
             <li key={p.id}>
-              {p.foto ? <img src={urlPropia(p.foto)} alt="" loading="lazy" /> : <span className="in-cara-letra" aria-hidden="true">{p.nombre.trim().charAt(0)}</span>}
+              {p.foto ? <img src={urlPropia(p.foto)} alt="" loading="lazy" /> : <span className="in-cara-letra" aria-hidden="true">{inicial(p.nombre)}</span>}
               <span>{p.nombre}</span>
             </li>
           ))}

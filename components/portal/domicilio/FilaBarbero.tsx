@@ -6,12 +6,12 @@ import { fmtPrecio } from '@/lib/portal/cesta';
 import { enlaceReserva, type Barbero } from '@/lib/portal/redDomicilio';
 import { cuandoEs } from '@/lib/portal/textos/cuando';
 import { textosDomicilio } from '@/lib/portal/textos/domicilio';
-import { ZONA_POR_DEFECTO } from '@/lib/portal/tiempo';
+import { inicial, ZONA_POR_DEFECTO } from '@/lib/portal/tiempo';
 import { BotonEnlace, urlPropia } from '../ui';
 
 function Cara({ foto, nombre }: { foto: string | null; nombre: string }) {
   const [rota, setRota] = useState(false);
-  if (!foto || rota) return <span className="do-cara" aria-hidden="true">{nombre.charAt(0).toUpperCase()}</span>;
+  if (!foto || rota) return <span className="do-cara" aria-hidden="true">{inicial(nombre)}</span>;
   return <img className="do-cara" src={urlPropia(foto)} alt="" width={72} height={72} onError={() => setRota(true)} />;
 }
 

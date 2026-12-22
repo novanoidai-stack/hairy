@@ -1,7 +1,7 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/portal.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { formatearTelefono, normalizarTelefonoE164 } from './telefono.ts';
-import { claveDia, diferenciaDias, fmtDuracion, fmtFechaLarga, fmtHora, franjaDe, hoyEnSalon, limiteCancelacion, sumarDias } from './tiempo.ts';
+import { claveDia, diferenciaDias, fmtDuracion, fmtFechaLarga, fmtHora, franjaDe, hoyEnSalon, inicial, limiteCancelacion, sumarDias } from './tiempo.ts';
 import { agruparPorFranja, buscarHueco, horasCercanas, horasDeGrupo, horasUnicas, type Hueco } from './huecos.ts';
 import { alternar, cabeOtro, duracionTotal, fmtCentimos, fmtPrecio, MAX_SERVICIOS, nombreVisita, pideSenal, precioTotal } from './cesta.ts';
 import { coloresDeAcento, contraste } from './acento.ts';
@@ -77,6 +77,10 @@ Deno.test('tiempo: franjas y duraciones', () => {
 
 Deno.test('tiempo: el limite de cancelacion resta las horas del servicio', () => {
   assertEquals(limiteCancelacion('2026-11-07T10:00:00.000Z', 24), '2026-11-06T10:00:00.000Z');
+});
+
+Deno.test('inicial: la de un nombre que empieza por un emoji es su primera letra', () => {
+  assertEquals(['Ana', ' ángel ', '🔥 Dani', '✂️Leo', '👨🏽‍🦱 «Iker»', '3 cortes', '🔥', '  '].map(inicial), ['A', 'Á', 'D', 'L', 'I', '3', '🔥', '']);
 });
 
 Deno.test('huecos: a la misma hora gana quien esta libre, sea cual sea el orden', () => {
