@@ -108,11 +108,14 @@ export function PieSitio({ marca, propio }: { marca: MarcaNegocio; propio: boole
   );
 }
 
+// Mientras no se sabe de quien es la pagina, el alto del logo y del menu ya esta guardado: lo de abajo no salta al llegar.
+const HUECO = <div className="sitio-cabecera"><span className="sitio-logo" /><span className="sitio-logo" /></div>;
+
 /** Solo lo que se pinta, sin pedir nada: es tambien lo que el build deja hecho en el HTML. */
-export function MarcoSitio({ marca, propio, actual, children }: { marca: MarcaNegocio | null; propio: boolean; actual: PaginaNegocio; children: ReactNode }) {
+export function MarcoSitio({ marca, propio, actual, esperando, children }: { marca: MarcaNegocio | null; propio: boolean; actual: PaginaNegocio; esperando?: boolean; children: ReactNode }) {
   return (
     <div className="sitio">
-      {marca ? <CabeceraSitio marca={marca} propio={propio} actual={actual} /> : null}
+      {marca ? <CabeceraSitio marca={marca} propio={propio} actual={actual} /> : esperando ? HUECO : null}
       <main className="sitio-cuerpo">{children}</main>
       {marca ? <PieSitio marca={marca} propio={propio} /> : null}
     </div>
@@ -136,7 +139,7 @@ export function Sitio<T extends MarcaNegocio>({ negocio, actual, children }: { n
 
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSitio marca={marca} propio={propio} actual={actual}>{cuerpo}</MarcoSitio>
+      <MarcoSitio marca={marca} propio={propio} actual={actual} esperando={carga.fase === 'cargando'}>{cuerpo}</MarcoSitio>
     </Contexto.Provider>
   );
 }
