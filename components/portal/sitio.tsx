@@ -14,7 +14,7 @@ import { enlaceMapa, rutaNegocio, type MarcaNegocio, type PaginaNegocio } from '
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
 import { datosDelHtml, quien } from '@/lib/portal/sitio';
 import { textosSitio } from '@/lib/portal/textos/sitio';
-import { ajustes, aplicarMarca, Contexto } from './base';
+import { ajustes, aplicarMarca, Contexto, useIdioma } from './base';
 import { Boton, Cargando, Logo, Pantalla } from './ui';
 
 export type Carga<T> = { fase: 'cargando' | 'no_existe' | 'sin_red' } | { fase: 'lista'; datos: T };
@@ -126,14 +126,15 @@ export function Sitio<T extends MarcaNegocio>({ negocio, actual, children }: { n
   const { marca, carga, propio, recargar } = negocio;
   const aj = useMemo(() => ajustes(marca?.idioma, null, marca?.tipo), [marca?.idioma, marca?.tipo]);
   const { t } = textosSitio(marca?.idioma);
+  const hayTextos = useIdioma(marca?.idioma);
 
   useEffect(() => {
     if (marca) aplicarMarca({ nombre: marca.nombre, logo: marca.logo, color: marca.color, idioma: marca.idioma, marca });
   }, [marca]);
 
   let cuerpo: ReactNode;
-  if (carga.fase === 'lista') cuerpo = children(carga.datos);
-  else if (carga.fase === 'cargando') cuerpo = <Cargando />;
+  if (carga.fase === 'cargando' || !hayTextos) cuerpo = <Cargando />;
+  else if (carga.fase === 'lista') cuerpo = children(carga.datos);
   else if (carga.fase === 'sin_red') cuerpo = <Pantalla titulo={t('sin_red_titulo')} texto={t('sin_red_texto')}><Boton onClick={recargar}>{t('reintentar')}</Boton></Pantalla>;
   else cuerpo = <Pantalla titulo={t('no_existe_titulo')} texto={t('no_existe_texto')} />;
 

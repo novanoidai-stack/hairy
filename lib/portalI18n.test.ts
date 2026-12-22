@@ -1,5 +1,14 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { CLAVES, makeT } from './portalI18n.ts';
+import { CLAVES, hayIdioma, makeT, traerIdioma } from './portalI18n.ts';
+
+// Lo primero: despues ya esta bajado para las demas.
+Deno.test('textos del portal: el ingles se baja aparte y hasta entonces se habla en espanol', async () => {
+  const t = makeT('en');
+  assertEquals([hayIdioma('es'), hayIdioma(null), hayIdioma('en')], [true, true, false]);
+  assertEquals(t('cerrar'), 'Cerrar');
+  await traerIdioma('en');
+  assertEquals([hayIdioma('en'), t('cerrar')], [true, 'Close']);
+});
 
 // El directorio de Mecha se llama «salones» en todas partes.
 const DEL_DIRECTORIO = ['volver_salones', 'notfound_accion'];

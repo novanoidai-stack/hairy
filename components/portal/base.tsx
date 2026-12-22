@@ -4,9 +4,9 @@
 // ni supabase-js. Se escriben en React normal; al compilar, `react` se sustituye por preact/compat,
 // que pesa 40 veces menos. Para el compilador de tipos y para quien las lee son React y punto.
 
-import { createContext, useContext, type ReactElement } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { localeOf, makeT, normLang, type TFn } from '@/lib/portalI18n';
+import { hayIdioma, localeOf, makeT, normLang, traerIdioma, type TFn } from '@/lib/portalI18n';
 import { coloresDeAcento } from '@/lib/portal/acento';
 import { ZONA_POR_DEFECTO } from '@/lib/portal/tiempo';
 import { estaEmbebido, vigilarErrores } from '@/lib/portal/reportar';
@@ -28,6 +28,15 @@ export const Contexto = createContext<Ajustes>(ajustes());
 
 export function useAjustes(): Ajustes {
   return useContext(Contexto);
+}
+
+/** Si ya estan los textos de ese idioma. El ingles se baja aparte: mientras llega no se pinta, o saldria a medias. */
+export function useIdioma(idioma?: string | null): boolean {
+  const [, repintar] = useState(0);
+  useEffect(() => {
+    if (!hayIdioma(idioma)) void traerIdioma(idioma).then(() => repintar((n) => n + 1));
+  }, [idioma]);
+  return hayIdioma(idioma);
 }
 
 export interface Marca {

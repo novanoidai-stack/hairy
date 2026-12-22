@@ -1,7 +1,7 @@
 // /app/r/<slug>: el portal de reservas del salon. En su web propia, /reservar.
 
 import { useEffect, useMemo, useState } from 'react';
-import { ajustes, aplicarMarca, arrancar, Contexto } from '../base';
+import { ajustes, aplicarMarca, arrancar, Contexto, useIdioma } from '../base';
 import { BotonEnlace, Boton, Cargando, MarcoSimple, Pantalla } from '../ui';
 import { Reserva } from '../reserva/Reserva';
 import { getPortalInfo, getResenasPublicas, type PortalInfo, type ResenaResumen } from '@/lib/reservaPublica';
@@ -63,6 +63,8 @@ function Pagina() {
     [info?.negocio.idioma, info?.negocio.zona, info?.negocio.marca?.tipo],
   );
 
+  const hayTextos = useIdioma(info?.negocio.idioma);
+
   useEffect(() => {
     if (!info) return;
     aplicarMarca({ nombre: info.negocio.nombre, logo: info.negocio.logo_url, color: info.negocio.color_acento, idioma: info.negocio.idioma, marca: info.negocio.marca });
@@ -70,7 +72,7 @@ function Pagina() {
 
   const { t } = aj;
   let cuerpo;
-  if (carga.fase === 'cargando') cuerpo = <Cargando />;
+  if (carga.fase === 'cargando' || !hayTextos) cuerpo = <Cargando />;
   else if (carga.fase === 'no_existe') {
     cuerpo = (
       <MarcoSimple>

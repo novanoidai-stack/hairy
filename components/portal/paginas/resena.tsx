@@ -1,7 +1,7 @@
 // /app/resena/<slug>: dejar una opinion. Una pregunta y un comentario; lo demas, a un gesto.
 
 import { useEffect, useMemo, useState } from 'react';
-import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
+import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta, useIdioma } from '../base';
 import { Area, Boton, BotonEnlace, Campo, Cargando, EntradaEstrellas, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { crearResenaPublica, getPortalInfo, type PortalInfo } from '@/lib/reservaPublica';
 import { rutaReserva } from '@/lib/portal/sitio';
@@ -28,6 +28,7 @@ function Pagina() {
   const [fallo, setFallo] = useState('');
   const aj = useMemo(() => ajustes(info?.negocio.idioma, info?.negocio.zona, info?.negocio.marca?.tipo), [info]);
   const { t } = aj;
+  const hayTextos = useIdioma(info?.negocio.idioma);
 
   useEffect(() => {
     getPortalInfo(slug).then(
@@ -65,7 +66,7 @@ function Pagina() {
   );
 
   let cuerpo;
-  if (cargando) cuerpo = <Cargando />;
+  if (cargando || !hayTextos) cuerpo = <Cargando />;
   else if (!info || info.negocio.funciones?.resenas === false) cuerpo = <Pantalla titulo={t('rs_no_titulo')} texto={t('rs_no_texto')} />;
   else if (enviada) {
     cuerpo = (
