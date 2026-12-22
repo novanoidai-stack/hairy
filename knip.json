@@ -16,7 +16,7 @@
     "app/app/**",
     "types/database.types.ts"
   ],
-  "ignoreDependencies": ["zustand", "jsr", "npm"],
+  "ignoreDependencies": ["zustand", "jsr", "npm", "preact", "react-native-worklets"],
   "ignoreBinaries": ["ffmpeg"],
   "ignoreExportsUsedInFile": true,
   "includeEntryExports": false

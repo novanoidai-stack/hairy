@@ -146,10 +146,6 @@ export function MensajeError({ children }: { children: ReactNode }) {
   return <p className="mensaje-error" role="alert">{children}</p>;
 }
 
-export function Aviso({ children }: { children: ReactNode }) {
-  return <p className="aviso" role="status">{children}</p>;
-}
-
 // Hoja desde abajo en el movil y panel lateral en escritorio. <dialog> ya trae el foco atrapado,
 // Esc y la capa superior, y eso es accesibilidad que no hay que escribir.
 export function Hoja({ abierta, alCerrar, titulo, children }: {
