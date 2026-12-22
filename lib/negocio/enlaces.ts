@@ -62,6 +62,11 @@ export function urlNegocio(m: Direccion, pagina: PaginaNegocio, extra = ''): str
   return `${ORIGEN_GENERAL}${rutaNegocio(m, pagina, false)}${extra}`;
 }
 
+/** Donde esta, en el mapa del movil. */
+export function enlaceMapa(direccion: string, ciudad?: string | null): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([direccion, ciudad].filter(Boolean).join(', '))}`;
+}
+
 /** Como se lee en un cartel: sin https ni www. */
 export function urlCorta(url: string): string {
   return url.replace(/^https:\/\/(www\.)?/, '').replace(/[?#].*$/, '');

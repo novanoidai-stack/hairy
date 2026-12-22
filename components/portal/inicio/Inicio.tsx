@@ -4,9 +4,8 @@
 // La pinta tambien el build, en Node (prerender.tsx): aqui no se mira `window` al pintar, no hay
 // `style={...}` y lo que depende de la hora se decide al montar, en un hueco que ya estaba reservado.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { rutaNegocio } from '@/lib/negocio/enlaces';
-import { enlaceMapa } from '@/lib/portal/calendario';
+import { useEffect, useRef, useState } from 'react';
+import { enlaceMapa, rutaNegocio } from '@/lib/negocio/enlaces';
 import { fmtPrecio } from '@/lib/portal/cesta';
 import { cierresSeguidos, diaSemana, estadoLocal, horaDe, tramosDe } from '@/lib/portal/horario';
 import { agruparServicios, fotosDePortada, redesDe, type Foto } from '@/lib/portal/portada';
@@ -31,7 +30,7 @@ const UN_LUNES = '2026-12-21';
 // Una pestana dormida no corre su reloj: al volver a ella manana tiene que decir lo de manana.
 function useAhora(): Date | null {
   const [ahora, setAhora] = useState<Date | null>(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const mirar = () => setAhora(new Date());
     mirar();
     const reloj = setInterval(mirar, 30000);

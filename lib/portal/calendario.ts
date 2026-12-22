@@ -55,7 +55,5 @@ export function contenidoIcs(e: EventoCita, uid: string, ahora: Date = new Date(
   ].filter(Boolean).join('\r\n');
 }
 
-export function enlaceMapa(direccion: string, ciudad?: string | null): string {
-  const q = [direccion, ciudad].filter(Boolean).join(', ');
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-}
+// Vive con las demas direcciones: quien solo quiere el mapa no se baja el calendario.
+export { enlaceMapa } from '@/lib/negocio/enlaces';

@@ -2,8 +2,8 @@
 // un movil. Al acabar sale el codigo, que es lo que hay que decir en el mostrador.
 
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import { enlaceMapa } from '@/lib/negocio/enlaces';
 import { borrarSesion, guardarLocal, guardarSesion, leerLocal, leerSesion } from '@/lib/portal/almacen';
-import { enlaceMapa } from '@/lib/portal/calendario';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
 import { fmtCentimos } from '@/lib/portal/cesta';
 import { leerLlave } from '@/lib/portal/llave';

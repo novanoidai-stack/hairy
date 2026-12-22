@@ -10,7 +10,7 @@
 //   arrancar(Pagina);
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { rutaNegocio, type MarcaNegocio, type PaginaNegocio } from '@/lib/negocio/enlaces';
+import { enlaceMapa, rutaNegocio, type MarcaNegocio, type PaginaNegocio } from '@/lib/negocio/enlaces';
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
 import { datosDelHtml, quien } from '@/lib/portal/sitio';
 import { textosSitio } from '@/lib/portal/textos/sitio';
@@ -97,7 +97,7 @@ export function PieSitio({ marca, propio }: { marca: MarcaNegocio; propio: boole
     <footer className="sitio-pie">
       <p>
         {marca.nombre}
-        {marca.direccion ? <><br /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${marca.nombre ?? ''} ${marca.direccion}`.trim())}`} target="_blank" rel="noopener noreferrer">{marca.direccion}</a></> : null}
+        {marca.direccion ? <><br /><a href={enlaceMapa(`${marca.nombre ?? ''} ${marca.direccion}`.trim())} target="_blank" rel="noopener noreferrer">{marca.direccion}</a></> : null}
         {telefono ? <><br /><a href={`tel:${telefono}`}>{marca.telefono}</a></> : null}
       </p>
       <p className="sitio-pie-enlaces">
