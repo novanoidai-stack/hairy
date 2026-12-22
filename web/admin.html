@@ -1561,6 +1561,17 @@
         (conClub ? '<em style="font-style:normal;font-size:11px;color:var(--text-sec)">' +
           (elClub.abierto ? 'abierto' : 'cerrado') + (elClub.mesa ? ', con mesa' : '') + ', ' + Number(elClub.personas || 0) + ' personas</em>' : '') +
         '</label>';
+      if (conClub) {
+        var juegos = (elClub.juegos || []).slice().sort().join(',');
+        action += '<label class="plan-switch" onclick="event.stopPropagation()" ' +
+          'title="Qué juegos puede abrir a sus clientes. Solo con un sí por escrito de un abogado: en varias comunidades la ruleta es un juego de casino.">' +
+          '<span>Mesa</span>' +
+          '<select data-mesa-for="' + esc(p.negocio_id) + '">' +
+            [['', 'No puede abrirla'], ['cartas', 'Mayor o menor'], ['ruleta', 'Ruleta'], ['cartas,ruleta', 'Los dos juegos']].map(function (o) {
+              return '<option value="' + o[0] + '"' + (juegos === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+            }).join('') +
+          '</select></label>';
+      }
       var laWeb = webs[p.negocio_id];
       var tema = laWeb && laWeb.activa ? laWeb.tema : 'no';
       action += '<label class="plan-switch" onclick="event.stopPropagation()" ' +
@@ -2002,6 +2013,17 @@
           ? '¿Instalar el club de fichas a "' + quien + '"?' + String.fromCharCode(10, 10) + 'Aparece en su programa, cerrado. Lo prepara y lo abre el negocio.'
           : '¿Quitar el club a "' + quien + '"?' + String.fromCharCode(10, 10) + 'Se cierra su página. Las fichas de la gente no se borran: al volver a ponerlo, siguen ahí.';
         guardarDeNegocio(sel, 'staff_club', { p_negocio_id: nid, p_dar: si }, aviso, si ? 'Club instalado a "' + quien + '".' : 'Club quitado a "' + quien + '".');
+      });
+    });
+    listEl.querySelectorAll('select[data-mesa-for]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var nid = sel.getAttribute('data-mesa-for');
+        var quien = nombreDelNegocio(nid);
+        var juegos = sel.value ? sel.value.split(',') : [];
+        guardarDeNegocio(sel, 'staff_club', { p_negocio_id: nid, p_juegos: juegos }, juegos.length
+          ? '¿Dejar que "' + quien + '" abra la mesa a sus clientes?' + String.fromCharCode(10, 10) + 'Hazlo solo si un abogado ha dicho que sí por escrito. En varias comunidades la ruleta solo la pueden ofrecer los casinos, aunque las fichas sean de regalo, y las multas empiezan en 9.000 €.'
+          : '¿Quitar el permiso a "' + quien + '"? Si tiene la mesa abierta, se cierra ahora.',
+          juegos.length ? '"' + quien + '" ya puede abrir la mesa.' : 'La mesa de "' + quien + '" queda cerrada.');
       });
     });
     listEl.querySelectorAll('select[data-web-for]').forEach(function (sel) {

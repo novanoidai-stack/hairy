@@ -346,7 +346,15 @@ select pg_temp.comprobar('al llegar al tope del dia se acaba la mesa', public.cl
 reset role;
 set local role authenticated;
 select pg_temp.soy(pg_temp.v('a')::uuid);
-select public.club_guardar_ajustes('{"mesa": true}') is not null;
+select pg_temp.comprobar('sin permiso del staff no puede abrir la mesa', public.club_guardar_ajustes('{"mesa": true}')->>'error' = 'mesa_sin_permiso');
+select pg_temp.comprobar('ni darse el permiso', public.club_guardar_ajustes('{"mesa": true, "juegos": ["ruleta", "cartas"]}')->>'error' = 'mesa_sin_permiso'
+  and public.club_panel()->'ajustes'->'juegos' = '[]'::jsonb and pg_temp.falla(format('select public.staff_club(%L, null, array[''ruleta''])', pg_temp.v('na'))) = 'solo_staff');
+select pg_temp.soy(gen_random_uuid(), 'club-staff@prueba.invalid');
+select pg_temp.comprobar('el staff deja abrir solo las cartas', (select x->'juegos' = '["cartas"]'::jsonb and not (x->>'mesa')::boolean
+  from jsonb_array_elements(public.staff_club(pg_temp.v('na'), null, array['cartas'])) x where x->>'negocio_id' = pg_temp.v('na')));
+select pg_temp.comprobar('un juego que no existe, no', public.staff_club(pg_temp.v('na'), null, array['dados'])->>'error' = 'juego');
+select pg_temp.soy(pg_temp.v('a')::uuid);
+select pg_temp.comprobar('ahora si la abre', (public.club_guardar_ajustes('{"mesa": true}')->'ajustes'->>'mesa')::boolean);
 set local role anon;
 select pg_temp.soy(null);
 select pg_temp.comprobar('con la mesa abierta, sin confirmar la edad se le explica', public.club_entrar(pg_temp.v('llave_marta'))->>'sin_mesa' = 'sin_confirmar' and public.club_entrar(pg_temp.v('llave_marta'))->'mesa' = 'null'::jsonb);
@@ -357,6 +365,39 @@ begin
   perform pg_temp.comprobar('y no puede tirar', public.club_girar(pg_temp.v('llave_nico'), '{"rojo": 5}', 'tirada-0010')->>'error' = 'sin_mesa'
     and public.club_jugar_carta(pg_temp.v('llave_nico'), 'ver', null, 'carta-9999')->>'error' = 'sin_mesa');
 end $$;
+reset role;
+update public.club_socios set mayor_edad = true where cliente_id = pg_temp.v('marta')::uuid;
+set local role anon;
+do $$
+declare k text := pg_temp.v('llave_marta'); v jsonb := public.club_entrar(k);
+begin
+  perform pg_temp.comprobar('una clienta adulta solo tiene el juego permitido', v->'mesa'->'juegos' = '["cartas"]'::jsonb and not (v->'mesa'->>'en_pruebas')::boolean);
+  perform pg_temp.comprobar('la ruleta no gira para ella', public.club_girar(k, '{"rojo": 5}', 'tirada-0011')->>'error' = 'sin_mesa');
+  perform pg_temp.comprobar('las cartas si', public.club_jugar_carta(k, 'ver', null, 'carta-ver-2') ? 'carta');
+  perform pg_temp.comprobar('los de la casa siguen teniendo los dos', public.club_entrar(pg_temp.v('llave'))->'mesa'->'juegos' = '["ruleta", "cartas"]'::jsonb);
+end $$;
+reset role;
+set local role authenticated;
+select pg_temp.soy(gen_random_uuid(), 'club-staff@prueba.invalid');
+select pg_temp.comprobar('al quitar el ultimo juego, la mesa se cierra', (select not (x->>'mesa')::boolean
+  from jsonb_array_elements(public.staff_club(pg_temp.v('na'), null, '{}')) x where x->>'negocio_id' = pg_temp.v('na')));
+set local role anon;
+select pg_temp.soy(null);
+select pg_temp.comprobar('y a ella ya no se le nombra', public.club_entrar(pg_temp.v('llave_marta'))->'mesa' = 'null'::jsonb);
+reset role;
+-- Le pillo con una mano a medias: por la noche se le cobra con lo que llevaba.
+select pg_temp.pon('antes_mano', pg_temp.saldo('marta')::text);
+with p as (insert into public.club_partidas (negocio_id, socio_id, juego, apuesta, abierta, clave)
+             select negocio_id, id, 'cartas', 10, true, 'mano-a-medias' from public.club_socios where cliente_id = pg_temp.v('marta')::uuid returning id, socio_id)
+insert into public.club_manos (socio_id, carta, partida_id, bote, racha) select socio_id, 7, id, 34, 2 from p
+on conflict (socio_id) do update set partida_id = excluded.partida_id, bote = excluded.bote, racha = excluded.racha;
+select public.club_diario() is not null;
+select pg_temp.comprobar('una mano a medias se cobra sola', pg_temp.saldo('marta') = pg_temp.v('antes_mano')::int + 34
+  and not exists (select 1 from public.club_manos m join public.club_socios s on s.id = m.socio_id where s.cliente_id = pg_temp.v('marta')::uuid and m.partida_id is not null)
+  and (select not abierta and premio = 34 from public.club_partidas where clave = 'mano-a-medias'));
+select public.club_diario() is not null;
+select pg_temp.comprobar('y una sola vez', pg_temp.saldo('marta') = pg_temp.v('antes_mano')::int + 34);
+update public.club_socios set mayor_edad = null where cliente_id = pg_temp.v('marta')::uuid;
 
 -- 9. Codigos de los directos.
 reset role;

@@ -14,6 +14,9 @@
 --   * La tirada la decide el servidor antes de que la pantalla la anime (club_azar).
 --   * La mesa es para mayores de edad confirmados en el local. Los menores ganan fichas y las cambian
 --     en el mostrador, pero para ellos la mesa no existe.
+--   * La mesa la abre el negocio, pero cada juego lo deja abrir antes el staff (club_ajustes.juegos), con un
+--     si por escrito de quien lleve lo legal: en varias comunidades la ruleta solo la pueden ofrecer los
+--     casinos, aunque las fichas sean de regalo. Sin ese permiso solo la prueban los de la casa.
 --   * Un fallo aqui no puede impedir cobrar: el disparador de cobros se traga el error y lo deja en el
 --     registro.
 --   * Se entra con una llave personal que da el local en mano (un QR al cobrar) o manda la propia
@@ -49,6 +52,7 @@ create table public.club_ajustes (
   caduca_meses smallint not null default 6 check (caduca_meses between 1 and 36),
   vale_dias smallint not null default 30 check (vale_dias between 7 and 180),
   mesa boolean not null default false,
+  juegos text[] not null default '{}' check (juegos <@ array['ruleta', 'cartas']::text[]),
   tope_tirada integer not null default 100 check (tope_tirada between 5 and 1000),
   tope_numero integer not null default 20 check (tope_numero between 5 and 1000),
   tope_dia integer not null default 1000 check (tope_dia between 50 and 100000),
@@ -65,6 +69,8 @@ comment on column public.club_ajustes.abierto is
   'La pagina del club esta abierta a todo el mundo. Cerrada, solo entran las personas marcadas como de la casa.';
 comment on column public.club_ajustes.mesa is
   'La mesa esta abierta a los clientes mayores de edad. Cerrada, solo la prueban los de la casa.';
+comment on column public.club_ajustes.juegos is
+  'Los juegos que el staff ha dejado abrir a clientes, con un si legal por escrito. Vacio: la mesa no se puede abrir.';
 
 create table public.club_socios (
   id uuid primary key default gen_random_uuid(),
@@ -685,9 +691,19 @@ set search_path to 'public'
 as $function$
   select case
     when p_socio.mayor_edad is false then 'menor'
-    when not (p_a.mesa or p_socio.de_la_casa) then 'cerrada'
+    when not (p_socio.de_la_casa or (p_a.mesa and cardinality(p_a.juegos) > 0)) then 'cerrada'
     when p_socio.mayor_edad is null then 'sin_confirmar'
     else null end;
+$function$;
+
+-- A que puede jugar. Los de la casa, a todo: asi se prueba antes de abrirlo.
+create function public.club_juegos(p_socio public.club_socios, p_a public.club_ajustes)
+returns text[]
+language sql
+stable
+set search_path to 'public'
+as $function$
+  select case when p_socio.de_la_casa then array['ruleta', 'cartas'] else p_a.juegos end;
 $function$;
 
 -- ---------------------------------------------------------------------------
@@ -796,6 +812,7 @@ begin
                                         'nota', case when m.motivo in ('canje', 'canje_devuelto', 'ajuste', 'codigo') then m.nota end) as j
           from public.club_movimientos m where m.socio_id = v_s.id order by m.id desc limit 30) x), '[]'::jsonb),
     'mesa', case when v_sin_mesa is null then jsonb_build_object(
+        'juegos', to_jsonb(public.club_juegos(v_s, v_a)),
         'tope_tirada', v_a.tope_tirada, 'tope_numero', v_a.tope_numero, 'tope_dia', v_a.tope_dia,
         'ganado_hoy', public.club_ganado_hoy(v_s.id), 'en_pruebas', not v_a.mesa,
         'ultimos', coalesce((select jsonb_agg(u.n) from (
@@ -892,7 +909,9 @@ begin
   v_s := public.club_socio_de(p_llave);
   if v_s.id is null then return jsonb_build_object('error', 'llave'); end if;
   select * into v_a from public.club_ajustes where negocio_id = v_s.negocio_id;
-  if public.club_sin_mesa(v_s, v_a) is not null then return jsonb_build_object('error', 'sin_mesa'); end if;
+  if public.club_sin_mesa(v_s, v_a) is not null or not ('ruleta' = any (public.club_juegos(v_s, v_a))) then
+    return jsonb_build_object('error', 'sin_mesa');
+  end if;
   if coalesce(p_clave, '') !~ '^[A-Za-z0-9_-]{8,60}$' then return jsonb_build_object('error', 'clave'); end if;
 
   -- Una persona, una jugada a la vez.
@@ -958,7 +977,9 @@ begin
   v_s := public.club_socio_de(p_llave);
   if v_s.id is null then return jsonb_build_object('error', 'llave'); end if;
   select * into v_a from public.club_ajustes where negocio_id = v_s.negocio_id;
-  if public.club_sin_mesa(v_s, v_a) is not null then return jsonb_build_object('error', 'sin_mesa'); end if;
+  if public.club_sin_mesa(v_s, v_a) is not null or not ('cartas' = any (public.club_juegos(v_s, v_a))) then
+    return jsonb_build_object('error', 'sin_mesa');
+  end if;
   if coalesce(p_clave, '') !~ '^[A-Za-z0-9_-]{8,60}$' then return jsonb_build_object('error', 'clave'); end if;
   if coalesce(p_accion, '') not in ('ver', 'mayor', 'menor', 'plantar') then return jsonb_build_object('error', 'accion'); end if;
 
@@ -1353,6 +1374,11 @@ begin
     return jsonb_build_object('error', 'solo_gestor');
   end if;
   if p_cambios ? 'de_la_casa' then
+    -- Los de la casa prueban la mesa aunque este cerrada: son el equipo, no una forma de abrirla.
+    if (p_cambios->>'de_la_casa')::boolean
+       and (select count(*) from public.club_socios s where s.negocio_id = v_neg and s.de_la_casa and s.id <> v_socio) >= 15 then
+      return jsonb_build_object('error', 'casa_llena');
+    end if;
     update public.club_socios set de_la_casa = coalesce((p_cambios->>'de_la_casa')::boolean, false) where id = v_socio;
   end if;
   if p_cambios ? 'bloqueado' then
@@ -1555,8 +1581,8 @@ begin
   select * into v from public.club_ajustes where negocio_id = v_neg and activo for update;
   if not found then return jsonb_build_object('error', 'club'); end if;
 
-  -- Solo lo que se nombra aqui se puede cambiar, venga lo que venga en p_cambios. Encender el club no esta:
-  -- es del staff.
+  -- Solo lo que se nombra aqui se puede cambiar, venga lo que venga en p_cambios. Encender el club y dejar
+  -- abrir un juego no estan: son del staff.
   v := jsonb_populate_record(v, (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(p_cambios) e
         where e.key in ('abierto', 'por_euro', 'por_euro_tienda', 'por_reservar', 'bienvenida', 'por_amigo', 'amigo_nuevo',
                         'caduca_meses', 'vale_dias', 'mesa', 'tope_tirada', 'tope_numero', 'tope_dia', 'sobres', 'sobre_dias',
@@ -1565,6 +1591,7 @@ begin
        select 1 from public.club_premios p where p.id = v.coleccion_premio_id and p.negocio_id = v_neg) then
     return jsonb_build_object('error', 'premio');
   end if;
+  if v.mesa and cardinality(v.juegos) = 0 then return jsonb_build_object('error', 'mesa_sin_permiso'); end if;
   if v.sobres and not exists (select 1 from public.club_cartas c where c.negocio_id = v_neg and c.activo and c.peso > 0 and c.tipo <> 'premio') then
     return jsonb_build_object('error', 'sin_cartas');
   end if;
@@ -1777,8 +1804,9 @@ begin
 end;
 $function$;
 
--- El staff da o quita el club a un negocio. Sin parametros, quien lo tiene.
-create function public.staff_club(p_negocio_id text default null, p_dar boolean default null)
+-- El staff da o quita el club a un negocio, y dice que juegos puede abrir a sus clientes. Sin parametros,
+-- quien lo tiene.
+create function public.staff_club(p_negocio_id text default null, p_dar boolean default null, p_juegos text[] default null)
 returns jsonb
 language plpgsql
 security definer
@@ -1797,8 +1825,14 @@ begin
     update public.club_ajustes set activo = false, abierto = false, mesa = false, sobres = false, actualizado_en = now()
      where negocio_id = p_negocio_id;
   end if;
+  if p_negocio_id is not null and p_juegos is not null then
+    if not (p_juegos <@ array['ruleta', 'cartas']::text[]) then return jsonb_build_object('error', 'juego'); end if;
+    -- Al quitar el ultimo, la mesa se cierra en el momento.
+    update public.club_ajustes set juegos = p_juegos, mesa = mesa and cardinality(p_juegos) > 0, actualizado_en = now()
+     where negocio_id = p_negocio_id;
+  end if;
   return coalesce((select jsonb_agg(jsonb_build_object('negocio_id', a.negocio_id, 'activo', a.activo, 'abierto', a.abierto,
-                            'mesa', a.mesa, 'sobres', a.sobres,
+                            'mesa', a.mesa, 'juegos', to_jsonb(a.juegos), 'sobres', a.sobres,
                             'personas', (select count(*) from public.club_socios s where s.negocio_id = a.negocio_id)) order by a.creado_en)
                      from public.club_ajustes a), '[]'::jsonb);
 end;
@@ -1807,6 +1841,23 @@ $function$;
 -- ---------------------------------------------------------------------------
 -- 7. Cada noche: lo que caduca
 -- ---------------------------------------------------------------------------
+
+-- Cierra la mano que tenga abierta esa persona y le da lo que llevaba. Quien llama ya la tiene bloqueada.
+create function public.club_cobrar_mano(p_socio_id uuid)
+returns integer
+language plpgsql
+set search_path to 'public'
+as $function$
+declare
+  v_m public.club_manos%rowtype;
+begin
+  select * into v_m from public.club_manos where socio_id = p_socio_id and partida_id is not null;
+  if not found then return (select s.saldo from public.club_socios s where s.id = p_socio_id); end if;
+  update public.club_partidas set abierta = false, premio = v_m.bote where id = v_m.partida_id;
+  update public.club_manos set partida_id = null, bote = 0, racha = 0 where socio_id = p_socio_id;
+  return public.club_mover(p_socio_id, v_m.bote, 'cartas', 'sale-' || v_m.partida_id);
+end;
+$function$;
 
 create function public.club_diario()
 returns jsonb
@@ -1836,6 +1887,12 @@ begin
   loop
     perform public.club_mover(r.id, -r.saldo, 'caducidad', public.club_hoy()::text);
     v_fichas := v_fichas + r.saldo;
+  end loop;
+
+  -- Una mano de cartas a medias se cobra con lo que llevaba: si la mesa se cierra, nadie pierde su bote.
+  for r in select m.socio_id from public.club_manos m where m.partida_id is not null loop
+    perform 1 from public.club_socios s where s.id = r.socio_id for update;
+    perform public.club_cobrar_mano(r.socio_id);
   end loop;
 
   delete from public.club_sobres where abierto_en is null and caduca_en < now();
@@ -1898,7 +1955,7 @@ grant execute on function public.club_quitar_carta(uuid) to authenticated;
 grant execute on function public.club_crear_codigo(text, integer, integer, integer) to authenticated;
 grant execute on function public.club_cerrar_codigo(uuid) to authenticated;
 grant execute on function public.club_personas(text) to authenticated;
-grant execute on function public.staff_club(text, boolean) to authenticated;
+grant execute on function public.staff_club(text, boolean, text[]) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 9. Lo que ya existia y ahora tiene que saber del club
@@ -1913,7 +1970,6 @@ as $function$
 declare
   d public.club_socios%rowtype;
   m public.club_socios%rowtype;
-  v_mano public.club_manos%rowtype;
 begin
   for d in select * from public.club_socios where cliente_id = p_duplicado for update loop
     select * into m from public.club_socios where negocio_id = d.negocio_id and cliente_id = p_maestro for update;
@@ -1923,11 +1979,7 @@ begin
     end if;
 
     -- Una mano a medias se cobra con lo que llevaba.
-    select * into v_mano from public.club_manos where socio_id = d.id and partida_id is not null;
-    if found then
-      update public.club_partidas set abierta = false, premio = v_mano.bote where id = v_mano.partida_id;
-      d.saldo := public.club_mover(d.id, v_mano.bote, 'cartas', 'sale-' || v_mano.partida_id);
-    end if;
+    d.saldo := public.club_cobrar_mano(d.id);
     perform public.club_mover(m.id, d.saldo, 'fusion', d.id::text);
 
     update public.club_vales set socio_id = m.id where socio_id = d.id;
