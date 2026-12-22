@@ -1,0 +1,53 @@
+/* Guias: una columna de lectura. Lenguaje: docs/fase-b/LENGUAJE.md. */
+.g-articulo { max-width: 720px; }
+.g-articulo p, .g-articulo li { font-size: 17px; line-height: 1.6; color: var(--d-text); }
+.g-articulo p { margin: 0 0 16px; }
+.g-articulo .seo-lead { font-size: 20px; color: var(--d-text-sec); margin-bottom: 14px; }
+.g-articulo .g-fecha, .g-articulo .seo-fuente { font-size: 13px; color: var(--d-text-ter); }
+.g-articulo ul, .g-articulo ol { margin: 0 0 20px; padding-left: 22px; }
+.g-articulo li { margin-bottom: 10px; }
+.g-articulo p a, .g-articulo li a { color: var(--d-fuego-hi); text-decoration: underline; text-underline-offset: 3px; }
+.g-articulo .seo-h2 { scroll-margin-top: 80px; }
+.g-indice { border-top: 1px solid var(--d-border); border-bottom: 1px solid var(--d-border); padding: 14px 0; margin: 20px 0 8px; }
+.g-indice ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 20px; }
+.g-indice li { margin: 0; }
+.g-indice li a { display: inline-block; padding: 6px 0; font-size: 14.5px; color: var(--d-text-sec); text-decoration: none; }
+.g-indice li a:hover { color: var(--d-text); text-decoration: underline; }
+
+.g-tabla { overflow-x: auto; margin: 0 0 20px; }
+.g-tabla th[scope="row"] { font-weight: 600; background: none; }
+.g-tabla td, .g-tabla th { font-size: 15px; line-height: 1.45; }
+
+.g-plantilla { margin: 0 0 16px; background: var(--d-card-hi); border-radius: var(--d-r-md); padding: 14px 16px 16px; }
+.g-plantilla figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; }
+.g-plantilla button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--d-r-full); background: #FFFFFF; color: var(--d-text); cursor: pointer; }
+.g-plantilla button:hover { background: var(--d-text); color: #FFFFFF; }
+.g-plantilla pre { margin: 8px 0 0; font: inherit; font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.g-calc { background: var(--d-card-hi); border-radius: var(--d-r-lg); padding: 22px; margin: 24px 0 12px; }
+.g-calc-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
+.g-calc label { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 14.5px; line-height: 1.35; }
+.g-calc label span { display: flex; align-items: center; gap: 8px; color: var(--d-text-sec); }
+.g-calc input { font: inherit; font-size: 17px; width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid var(--d-border-hi); border-radius: 10px; background: #FFFFFF; color: var(--d-text); }
+.g-calc input:focus-visible, .g-plantilla button:focus-visible { outline: 2px solid var(--d-fuego); outline-offset: 2px; }
+.g-calc-total { display: block; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--d-border); }
+.g-calc-total > span { display: block; font-size: 14.5px; color: var(--d-text-sec); }
+.g-calc-total strong { display: block; font-family: var(--d-titular); font-size: 40px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.g-calc-total small { font-size: 14.5px; color: var(--d-text-sec); }
+
+.g-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px 28px; }
+.g-tarjeta { display: block; padding: 18px 0; border-top: 1px solid var(--d-border); text-decoration: none; color: var(--d-text); }
+.g-tarjeta h3 { font-family: var(--d-titular); font-size: 18px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; margin: 0 0 6px; }
+.g-tarjeta:hover h3 { color: var(--d-fuego-hi); }
+.g-tarjeta p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--d-text-sec); }
+@media (max-width: 560px) { .g-calc { padding: 16px; } .g-calc-campos { grid-template-columns: 1fr; } .g-articulo p, .g-articulo li { font-size: 16.5px; } }
+/* En el movil cada fila se lee entera, sin arrastrar la tabla de lado. */
+@media (max-width: 620px) {
+  .g-tabla table, .g-tabla tbody, .g-tabla tr, .g-tabla th[scope="row"], .g-tabla td { display: block; width: auto; }
+  .g-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .g-tabla tr { padding: 12px 14px; border-bottom: 1px solid var(--d-border); }
+  .g-tabla tr:last-child { border-bottom: 0; }
+  .g-tabla th[scope="row"], .g-tabla td { padding: 3px 0; border: 0; }
+  .g-tabla td:empty { display: none; }
+  .g-tabla td::before { content: attr(data-col) ": "; color: var(--d-text-sec); }
+}

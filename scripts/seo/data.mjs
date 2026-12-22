@@ -26,10 +26,10 @@ const FALLBACK_SALONES = [
   {
     slug: 'florentsuarez',
     nombre: 'Florent Suarez Peluqueros',
-    descripcion: 'Peluqueria y barberia en A Coruna con reserva online. Reserva cita a la hora que te venga bien, sin llamar.',
+    descripcion: 'Peluquería y barbería en A Coruña con reserva online. Reserva cita a la hora que te venga bien, sin llamar.',
     direccion: 'Avenida de Finisterre 31 Bajo, 15004',
-    ciudad: 'A Coruna',
-    provincia: 'A Coruna',
+    ciudad: 'A Coruña',
+    provincia: 'A Coruña',
     telefono: null,
     latitud: 43.3623,
     longitud: -8.4115,
@@ -40,7 +40,7 @@ const FALLBACK_SALONES = [
       { nombre: 'Corte de caballero', precio: 18, duracion: 30 },
       { nombre: 'Arreglo de barba', precio: 12, duracion: 20 },
       { nombre: 'Corte y peinado mujer', precio: 28, duracion: 45 },
-      { nombre: 'Coloracion y mechas', precio: 55, duracion: 90 }
+      { nombre: 'Coloración y mechas', precio: 55, duracion: 90 }
     ]
   }
 ];

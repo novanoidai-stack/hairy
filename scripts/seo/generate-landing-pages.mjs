@@ -7,6 +7,7 @@ import { writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { root, BASE_URL } from './data.mjs';
 import { LANDING_PAGES } from './pages.mjs';
+import { GUIAS } from './guias.mjs';
 import { pageHtml, breadcrumbJsonLd, esc } from './render.mjs';
 
 const OUT_ROOT = join(root, 'web');
@@ -38,7 +39,7 @@ function softwareAppJsonLd(page, path) {
     '@id': `${BASE_URL}${path}#software`,
     name: 'Mecha',
     applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web, iOS, Android, Windows, macOS',
+    operatingSystem: 'Web (ordenador, tableta y móvil)',
     url: `${BASE_URL}${path}`,
     inLanguage: 'es',
     description: page.description,
@@ -73,11 +74,13 @@ function landingBody(page, path) {
   parts.push(`<p class="seo-lead">${esc(page.lead)}</p>`);
 
   if (page.bullets && page.bullets.length) {
-    parts.push(`<h2 class="seo-h2">${page.tipo === 'comparativa' ? 'Por que Mecha es la alternativa que buscas' : 'Que incluye'}</h2>`);
+    parts.push(`<h2 class="seo-h2">${page.tipo === 'comparativa' ? 'Qué cambia con Mecha' : (page.tituloBloques || 'Qué incluye')}</h2>`);
     parts.push(`<div class="seo-feat">
 ${page.bullets.map(b => `      <div class="seo-item"><h3>${esc(b.titulo)}</h3><p>${esc(b.texto)}</p></div>`).join('\n')}
     </div>`);
   }
+
+  if (page.fuente && !page.comparativa) parts.push(`<p class="seo-fuente">${esc(page.fuente)}</p>`);
 
   if (page.comparativa && page.comparativa.length) {
     parts.push(`<h2 class="seo-h2">Mecha vs ${esc(page.competidor)}, cara a cara</h2>`);
@@ -90,9 +93,19 @@ ${page.bullets.map(b => `      <div class="seo-item"><h3>${esc(b.titulo)}</h3><p
     parts.push(faqVisible(page.faqs));
   }
 
+  // Enlaces internos: cada landing lleva a tres hermanas y a tres guias (rotan para repartir).
+  const pos = LANDING_PAGES.indexOf(page);
+  const hermanas = [1, 2, 3].map(n => LANDING_PAGES[(pos + n) % LANDING_PAGES.length]);
+  const guias = [0, 1, 2].map(n => GUIAS[(pos + n) % GUIAS.length]);
+  parts.push(`<h2 class="seo-h2">Sigue leyendo</h2>
+  <ul class="seo-enlaces">
+${guias.map(g => `    <li><a href="/guias/${g.slug}">${esc(g.titulo)}</a></li>`).join('\n')}
+${hermanas.map(h => `    <li><a href="/${h.slug}">${esc(h.h1)}</a></li>`).join('\n')}
+  </ul>`);
+
   parts.push(`<section class="seo-cta">
-    <div><h2>Pruébalo 1 mes gratis</h2><p>Sin tarjeta, sin permanencia, sin comisiones por reserva. Migra desde ${page.tipo === 'comparativa' ? esc(page.competidor) : 'tu programa actual'} en 10 minutos.</p></div>
-    <a href="/#contacto">Empezar ahora</a>
+    <div><h2>Pruébalo un mes gratis</h2><p>Sin tarjeta, sin permanencia y sin comisión por reserva. Te ayudamos a traer tus clientes desde ${page.tipo === 'comparativa' ? esc(page.competidor) : 'tu programa actual'}.</p></div>
+    <a href="/acceso.html#signup">Empezar gratis</a>
   </section>`);
 
   return `${STYLE}\n${parts.join('\n')}`;

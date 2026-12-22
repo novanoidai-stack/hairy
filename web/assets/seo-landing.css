@@ -23,7 +23,7 @@
 .seo-faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;font-size:15.5px}
 .seo-faq summary::-webkit-details-marker{display:none}
 .seo-faq summary::after{content:'+';float:right;color:var(--d-fuego-hi)}
-.seo-faq details[open] summary::after{content:'\\2212'}
+.seo-faq details[open] summary::after{content:'\2212'}
 .seo-faq p{margin:0 0 14px;font-size:14.5px;line-height:1.6;color:var(--d-text-sec)}
 .seo-cta{margin-top:38px;background:var(--d-grad);border-radius:var(--d-r-lg);padding:28px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .seo-cta h2{font-family:var(--d-titular);font-size:22px;margin:0}
@@ -31,3 +31,10 @@
 .seo-cta a{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:var(--d-r-md);background:#fff;color:#b8360a;font-weight:600;text-decoration:none}
 @media(max-width:680px){.seo-cta{flex-direction:column;align-items:flex-start}.seo-cmp{font-size:13px}.seo-cmp th,.seo-cmp td{padding:10px}}
 .seo-h1 .em { color: inherit; font-style: normal; }
+.seo-enlaces { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+.seo-enlaces li { break-inside: avoid; border-top: 1px solid var(--d-border); }
+.seo-enlaces a { display: block; padding: 12px 0; font-size: 15.5px; line-height: 1.4; color: var(--d-text); text-decoration: none; }
+.seo-enlaces a:hover { color: var(--d-fuego-hi); }
+@media (max-width: 680px) { .seo-enlaces { columns: 1; } }
+.d-sec h2.seo-h2 { font-size: 25px; line-height: 1.2; margin: 46px 0 16px; }
+.d-sec .seo-lead + .seo-h2 { margin-top: 34px; }

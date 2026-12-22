@@ -509,6 +509,7 @@ export async function runSeoTestSuite() {
     if (generatedPages.length === 0) {
       failures.push('No se encontraron paginas generadas. Ejecuta: npm run generate:seo');
     }
+    const urlsDelSitemap = new Set((fs.readFileSync(path.join(webDir, 'sitemap.xml'), 'utf8').match(/<loc>([^<]+)<\/loc>/g) || []).map(s => s.replace(/<\/?loc>/g, '').trim()));
     for (const page of generatedPages) {
       const html = readHtml(page.file);
       const canonical = getCanonicalHref(html);
@@ -518,9 +519,14 @@ export async function runSeoTestSuite() {
       } else if (canonical !== expected) {
         failures.push(`${page.file}: canonical "${canonical}" != esperada "${expected}"`);
       }
-      const robots = getMetaRobots(html);
-      if (!robots || !robots.toLowerCase().includes('index') || robots.toLowerCase().includes('noindex')) {
+      // Ciudad (o ciudad x servicio) sin salones: `noindex, follow` y fuera del sitemap. Lo demas, indexable.
+      const robots = (getMetaRobots(html) || '').toLowerCase();
+      const enSitemap = urlsDelSitemap.has(expected);
+      const noindex = robots.includes('noindex');
+      if (!robots.includes('index') || robots.includes('nofollow')) {
         failures.push(`${page.file}: robots invalido "${robots}"`);
+      } else if (noindex === enSitemap) {
+        failures.push(`${page.file}: ${noindex ? 'lleva noindex y esta en el sitemap' : 'es indexable y falta en el sitemap'}`);
       }
       getJsonLdScripts(html).forEach((code, idx) => {
         try { JSON.parse(code); } catch (e) { failures.push(`${page.file} JSON-LD #${idx + 1}: ${e.message}`); }

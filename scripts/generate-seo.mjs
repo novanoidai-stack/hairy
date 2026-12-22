@@ -9,6 +9,7 @@ import { prerenderSalons } from './seo/prerender-salons.mjs';
 import { generateCityPages } from './seo/generate-city-pages.mjs';
 import { generateLandingPages } from './seo/generate-landing-pages.mjs';
 import { generateSeoPages } from './seo/generate-seo-pages.mjs';
+import { generateGuias } from './seo/generate-guias.mjs';
 
 async function main() {
   const t0 = Date.now();
@@ -19,9 +20,10 @@ async function main() {
   const salonSlugs = prerenderSalons(salones);
   const cities = generateCityPages(salones);
   const landings = generateLandingPages();
+  const guias = generateGuias();
   const serviceCityPages = generateSeoPages(salones);
 
-  console.log(`——— SEO/AIO build ok (${Date.now() - t0}ms): ${salonSlugs.length} fichas, ${cities.length} ciudades, ${landings.length} landings, ${serviceCityPages.length} landings locales 2D ———`);
+  console.log(`——— SEO/AIO build ok (${Date.now() - t0}ms): ${salonSlugs.length} fichas, ${cities.length} ciudades, ${landings.length} landings, ${guias.length} guias, ${serviceCityPages.length} landings locales 2D ———`);
 }
 
 main().catch(err => {

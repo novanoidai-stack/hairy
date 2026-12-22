@@ -81,6 +81,14 @@ function buildServiceCityJsonLd(ciudadObj, servicio, path, faqs, salonesServicio
   return [salonesSchema, collectionSchema, faqSchema, breadcrumbSchema].filter(Boolean);
 }
 
+/**
+ * Una pagina ciudad x servicio solo se ofrece a Google si alli hay un salon que lo hace, y solo con su
+ * direccion principal (los alias repiten el contenido). El sitemap pregunta lo mismo.
+ */
+export function seIndexa(salonesCiudad, servicio, alias = null) {
+  return !alias && salonesDelServicio(salonesCiudad, servicio).length > 0;
+}
+
 /** Los salones de la ciudad que de verdad ofrecen este servicio. */
 export function salonesDelServicio(salonesCiudad, servicio) {
   const clave = servicio.nombre.toLowerCase().split(' ')[0];
@@ -284,6 +292,7 @@ export function generatePage(ciudadObj, servicio, salonesCiudad, customSlug = nu
       title: titulo,
       description: descripcion,
       path,
+      robots: seIndexa(salonesCiudad, servicio, customSlug) ? undefined : 'noindex, follow',
       active: 'salones',
       jsonLd,
       bodyHtml

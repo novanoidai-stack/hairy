@@ -1,6 +1,10 @@
 // Páginas de ciudad (local SEO programático): /peluquerias-en-<ciudad>.
 // Agrupa los salones del directorio por ciudad y genera una pagina indexable
 // por ciudad ("Peluquerias en Madrid", etc.). CollectionPage + ItemList.
+//
+// Una ciudad sin salones lleva `noindex` y no entra en el sitemap (22 dic 2026): 51 paginas iguales que
+// decian «todavia no hay salones de X» son paginas puerta para Google, y arrastran a las que si valen.
+// En cuanto entra un salon de esa ciudad, el build la vuelve a ofrecer sola.
 
 import { writeFileSync, existsSync, rmSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +17,7 @@ const CARD_STYLE = `<link rel="stylesheet" href="/assets/seo-ciudad.css" />`;
 
 function starRow(s) {
   if (Number(s.valoracion) > 0 && Number(s.resenas) > 0) {
-    return `<span class="star">★ ${esc(String(s.valoracion).replace('.', ','))}</span><span>${esc(s.resenas)} ${Number(s.resenas) === 1 ? 'resena' : 'resenas'}</span>`;
+    return `<span class="star">★ ${esc(String(s.valoracion).replace('.', ','))}</span><span>${esc(s.resenas)} ${Number(s.resenas) === 1 ? 'reseña' : 'reseñas'}</span>`;
   }
   return `<span class="seo-apagado">Nuevo en Mecha</span>`;
 }
@@ -31,8 +35,10 @@ function salonCard(s) {
 function cityPageHtml(grupo) {
   const { ciudad, provincia, salones, citySlug } = grupo;
   const path = `/peluquerias-en-${citySlug}`;
-  const titulo = `Peluquerias y barberias en ${ciudad} — Reserva cita online | Mecha`;
-  const descripcion = `Encuentra las mejores peluquerias, barberias y centros de estetica en ${ciudad}${provincia ? ` (${provincia})` : ''} con reserva online instantanea 24/7 sin comisiones ni esperas.`;
+  const titulo = `Peluquerías y barberías en ${ciudad}: reserva cita online | Mecha`;
+  const descripcion = salones.length > 0
+    ? `Peluquerías, barberías y centros de estética de ${ciudad}${provincia && provincia !== ciudad ? ` (${provincia})` : ''} con reserva online: servicios, precios y huecos libres.`
+    : `Todavía no hay salones de ${ciudad} con reserva online en Mecha.`;
 
   const jsonLdBlocks = [];
 
@@ -88,7 +94,7 @@ ${salones.map(salonCard).join('\n')}
   <a href="/#precios">Activar mi salón</a>
 </section>`;
   } else {
-    // Ciudad en expansion nacional GEO 150%
+    // Sin salones: se dice y se lleva al directorio. No se indexa.
     const collectionPage = {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
@@ -107,22 +113,10 @@ ${salones.map(salonCard).join('\n')}
 <h1 class="seo-h1">Peluquerías y barberías en ${esc(ciudad)} <span class="em">con cita online</span></h1>
 <p class="seo-intro">Todavía no hay salones de ${esc(ciudad)}${provincia ? ` (${esc(provincia)})` : ''} en Mecha. Mira los que ya reservan online en <a href="/salones">el directorio</a>.</p>
 
-<div class="seo-city-hub">
-  <h2>Servicios populares de peluquería y belleza en ${esc(ciudad)}</h2>
-  <p>Guías de precio, duración y cuidados de los servicios más pedidos:</p>
-  <div class="seo-services-pills">
-    <span class="seo-pill">Corte caballero y arreglo de barba</span>
-    <span class="seo-pill">Corte y peinado de mujer</span>
-    <span class="seo-pill">Coloración, Mechas y Balayage</span>
-    <span class="seo-pill">Tratamientos de keratina y brillo</span>
-    <span class="seo-pill">Manicura y pedicura semipermanente</span>
-    <span class="seo-pill">Depilación y tratamientos faciales</span>
-  </div>
-</div>
 
 <div class="seo-city-hub">
-  <h2>Por que reservar en salones Mecha en ${esc(ciudad)}</h2>
-  <p><strong>Cero esperas:</strong> Reservas directamente en los huecos reales de la agenda del salón, incluso de noche o festivos gracias a la IA de WhatsApp.</p>
+  <h2>Por qué reservar en un salón con Mecha</h2>
+  <p><strong>Cero esperas:</strong> Reservas directamente en los huecos reales de la agenda del salón, también de noche y en festivos.</p>
   <p><strong>Precios transparentes:</strong> Consulta el precio cerrado y la duración exacta de cada servicio antes de confirmar.</p>
   <p><strong>Tus datos protegidos:</strong> Mecha no comparte tus datos con plataformas de terceros ni te enviará publicidad no deseada de otros negocios.</p>
 </div>
@@ -130,7 +124,7 @@ ${salones.map(salonCard).join('\n')}
 <section class="seo-cta">
   <div>
     <h2>¿Diriges una peluquería o barbería en ${esc(ciudad)}?</h2>
-    <p>Mecha te da agenda con tiempos de reposo, reservas online sin comisiones, caja y libro de tickets encadenado. Se el salón de referencia en ${esc(ciudad)}.</p>
+    <p>Mecha te da agenda con tiempos de reposo, reservas online sin comisiones, caja y libro de tickets encadenado. Sería el primero de ${esc(ciudad)} en el directorio.</p>
   </div>
   <a href="/#contacto">Probar Mecha 1 mes gratis</a>
 </section>`;
@@ -140,6 +134,7 @@ ${salones.map(salonCard).join('\n')}
     title: titulo,
     description: descripcion,
     path,
+    robots: n > 0 ? undefined : 'noindex, follow',
     active: 'ciudad',
     jsonLd: jsonLdBlocks,
     bodyHtml: `${CARD_STYLE}\n${bodyContent}`

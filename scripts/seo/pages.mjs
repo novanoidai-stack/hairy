@@ -7,7 +7,12 @@
 
 // Cuando se comprobaron por ultima vez las tarifas de los competidores. Pasados 6 meses,
 // el vigilante claims-competencia avisa: un precio ajeno caduca solo.
+// Booksy y Treatwell se releyeron el 22 dic 2026; Fresha y Square siguen siendo del 6 nov. Manda la
+// fecha mas antigua: es la que caduca antes.
 export const COMPARATIVAS_REVISADAS = '2026-11-06';
+
+// Ultima vez que se reescribieron de verdad las landings: de aqui sale su `lastmod` en el sitemap.
+export const LANDINGS_REVISADAS = '2026-12-22';
 
 export const LANDING_PAGES = [
   /* ============================ NICHOS ============================ */
@@ -96,28 +101,53 @@ export const LANDING_PAGES = [
     ]
   },
 
+  {
+    slug: 'software-peluqueria-a-domicilio',
+    tipo: 'nicho',
+    h1: 'Software para peluquerías a domicilio: el trayecto también ocupa la agenda',
+    title: 'Software para peluquería a domicilio: agenda con trayectos | Mecha',
+    description: 'Agenda para peluqueros y barberos a domicilio: cada cita guarda la ida y la vuelta, el precio cambia por zona y tus clientes reservan desde casa por internet.',
+    lead: 'Una cita a domicilio no dura lo que dura el corte: dura lo que tardas en llegar, cortar y volver. Mecha guarda ese tiempo en la agenda, cobra el desplazamiento aparte y deja que la gente reserve en su casa sin llamarte.',
+    bullets: [
+      { titulo: 'La ida y la vuelta ocupan de verdad', texto: 'Pones cuánto tardas y la agenda bloquea ese rato antes y después de la cita. Nadie puede reservar mientras conduces, ni por internet ni desde el salón.' },
+      { titulo: 'Precio y trayecto por zona', texto: 'Pon un precio y un tiempo para cada grupo de códigos postales. Quien reserva escribe el suyo y ve lo que cuesta ir a su casa antes de confirmar.' },
+      { titulo: 'Quién va y quién no', texto: 'Cada persona del equipo puede trabajar solo en el salón, solo a domicilio o en los dos sitios. La página de reservas enseña a quien toca.' },
+      { titulo: 'Lo que no se puede hacer en casa', texto: 'Marca los servicios que solo se hacen en el salón, como unas mechas, y no se ofrecerán a domicilio.' },
+      { titulo: 'El desplazamiento, en su línea', texto: 'Al cobrar sale aparte en el ticket. Si en la misma visita haces dos servicios, se cobra una vez.' },
+      { titulo: 'También sin salón', texto: 'Si no tienes local y vas siempre a casa de tus clientes, funciona igual: enciende el domicilio y pon a todo el equipo a domicilio.' }
+    ],
+    faqs: [
+      { q: '¿Cómo calculo lo que cobro por desplazarme?', a: 'Suma el tiempo de ida y vuelta por lo que te cuesta un minuto de trabajo, y los kilómetros. Si tu minuto cuesta 0,45 € y tardas 30 minutos en total, son 13,50 € antes de la gasolina. Tienes la cuenta del coste por minuto en nuestra guía para calcular precios.' },
+      { q: '¿Mecha calcula la distancia hasta cada casa?', a: 'No. El tiempo y el precio los pones tú, uno general o uno por zona de códigos postales. Conoces tu ciudad mejor que un mapa: sabes dónde se aparca y dónde no.' },
+      { q: '¿Mis clientes pueden reservar a domicilio por internet?', a: 'Sí, si lo activas. Eligen «A domicilio», escriben su código postal y su dirección, y ven solo las horas en las que cabe también el trayecto.' },
+      { q: '¿Y si alguien vive fuera de mi zona?', a: 'Tú dices a qué códigos postales vas. Si el suyo no está, la página se lo dice antes de elegir hora.' },
+      { q: '¿Cuánto cuesta?', a: 'Está en todos los planes, desde 39 €/mes más IVA, con hasta 15 personas en el equipo. El primer mes es gratis y sin tarjeta.' }
+    ]
+  },
   /* ============================ MODULOS ============================ */
   {
     slug: 'verifactu-peluqueria',
     tipo: 'modulo',
-    h1: 'Facturación para peluquerías: libro de tickets inalterable, sin otro programa',
-    title: 'VeriFactu para peluquerías | Libro de tickets inalterable — Mecha',
-    description: 'Facturación para peluquerías y barberías: libro de tickets inalterable con cadena SHA-256 y numeración correlativa según el RD 1007/2023, integrado en tu software de gestión. Sin otro programa.',
-    lead: 'Con la obligación de VeriFactu, los tickets de tu peluquería tienen que ir a Hacienda con cadena, huella y QR, y en Mecha ese envío a la AEAT con su QR de cotejo está en desarrollo. Lo que si llevas integrado hoy: cobras en caja y el ticket se registra, se encadena con hash SHA-256 y se numera de forma correlativa, sin abrir otro programa ni otro datáfono fiscal.',
+    h1: 'VeriFactu en peluquerías: la fecha es octubre de 2028',
+    title: 'VeriFactu en peluquerías: fecha nueva (octubre de 2028) y qué hacer',
+    description: 'El plazo de VeriFactu ha cambiado: los salones tienen que tener su programa adaptado antes del 6 de octubre de 2028. Qué es, a quién afecta y qué hacer ahora.',
+    lead: 'El Real Decreto-ley 43/2026, de 24 de noviembre, volvió a mover el plazo. Según la Agencia Tributaria, quienes facturan con un programa tienen que tenerlo adaptado antes del 6 de octubre de 2028. Si has leído enero o julio de 2027, era el plazo anterior.',
+    tituloBloques: 'Qué significa para tu salón',
+    fuente: 'Fuente: nota informativa de la Agencia Tributaria sobre la ampliación del plazo de adaptación de los sistemas informáticos de facturación, actualizada el 10 de diciembre de 2026 (sede.agenciatributaria.gob.es). Los plazos ya han cambiado varias veces: compruébalo ahí o con tu asesoría.',
     bullets: [
-      { titulo: 'Cadena inalterable con huella SHA-256', texto: 'Cada factura se encadena con la anterior mediante huella SHA-256, según el esquema RegFactuSistemaFacturacion. Inmutable una vez generada.' },
-      { titulo: 'QR de cotejo', texto: 'El QR con el que la clienta podrá verificar la factura en el portal de la AEAT está en desarrollo y llegará junto con el envío.' },
-      { titulo: 'Registro inalterable de cada cobro', texto: 'Cada ticket entra en un libro encadenado con hash SHA-256 y numeración correlativa, y se rectifica en vez de borrarse; el XML de Alta y su envío a la AEAT están en desarrollo.' },
-      { titulo: 'Modalidad puro VeriFactu', texto: 'Diseñado para la modalidad de aseguramiento por el propio sistema del contribuyente, sin depender de terceros para el encadenamiento.' },
-      { titulo: 'Todo en tu caja habitual', texto: 'No duplicas operativa: cobras en el TPV de Mecha y la factura fiscal nace del cobro, con el cliente, las líneas y los impuestos correctos.' },
-      { titulo: 'Configuración fiscal y borradores', texto: 'Defines tus datos fiscales, serie, número, régimen de IVA y generas borradores antes de remitir. Controles de test de cadena incluidos.' }
+      { titulo: 'Qué es', texto: 'Un reglamento (Real Decreto 1007/2023) que dice cómo tienen que ser los programas de facturación: que no se pueda borrar ni cambiar un ticket sin dejar rastro, que vayan encadenados y que lleven un código QR.' },
+      { titulo: 'A quién afecta', texto: 'A empresas y autónomos que facturan con un programa. En el País Vasco y Navarra hay sistemas propios, como TicketBAI. Tu asesoría te dirá cuál te toca.' },
+      { titulo: 'Qué hacer ahora', texto: 'Nada con prisas. Pregunta por escrito a tu programa de caja cómo y cuándo va a cumplir, y desconfía de quien te meta miedo con multas para enero.' },
+      { titulo: 'Qué hace Mecha hoy', texto: 'Cada cobro entra en un libro de tickets encadenado con una huella SHA-256 y numeración correlativa. Un ticket no se borra: se rectifica, y queda el rastro.' },
+      { titulo: 'Qué falta', texto: 'El envío de los registros a la AEAT, que está en desarrollo. El ticket ya imprime su código QR, pero no encontrará nada en Hacienda hasta que ese envío funcione.' },
+      { titulo: 'Dentro de tu caja', texto: 'No hay que apuntar nada dos veces: cobras como siempre y el ticket se registra solo, con sus líneas y su IVA. Va en todos los planes.' }
     ],
     faqs: [
-      { q: '¿Qué es VeriFactu y a quién obliga?', a: 'VeriFactu es el sistema de facturación verificable aprobado por la Orden HAC/1177/2024 que obliga a determinados contribuyentes (incluidos muchos salones) a remitir los registros de facturación a la AEAT con encadenamiento y firma, y en Mecha esa remisión y el QR de cotejo están en desarrollo: hoy lo que funciona es el libro de tickets inalterable, con cadena SHA-256 y numeración correlativa del RD 1007/2023.' },
-      { q: '¿Tengo que comprar un datáfono fiscal aparte?', a: 'No. Mecha registra el ticket directamente desde tu cobro de caja y lo encadena con SHA-256, y el QR y el envío a la AEAT están en desarrollo. No necesitas un sistema fiscal independiente.' },
-      { q: '¿Cómo se encadenan las facturas en Mecha?', a: 'Cada factura lleva una huella SHA-256 calculada a partir de la factura anterior, formando una cadena inmutable.' },
-      { q: '¿Puedo anular una factura emitida por error?', a: 'Sí. Mecha registra el evento de anulación manteniendo la cadena y la trazabilidad intactas --el ticket no se borra, se rectifica--, y su remisión a la AEAT todavía no está disponible.' },
-      { q: '¿El libro de tickets está incluido en el precio?', a: 'Sí. El libro de tickets encadenado está dentro del plan Esencial (39 €/mes más IVA), junto con la agenda, las fichas, la caja y los informes. El envío a la AEAT está en desarrollo.' }
+      { q: '¿Cuándo es obligatorio VeriFactu para una peluquería?', a: 'Antes del 6 de octubre de 2028, según la nota de la Agencia Tributaria del 10 de diciembre de 2026, que recoge el Real Decreto-ley 43/2026. La nota no distingue entre sociedades y autónomos.' },
+      { q: '¿Me pueden multar en 2027 por no tener VeriFactu?', a: 'El plazo para tener el programa adaptado ya no es 2027. Lo que sigue prohibido desde antes, por la Ley 11/2021, es usar programas que permitan ocultar o borrar ventas.' },
+      { q: '¿Qué tiene Mecha hoy y qué le falta?', a: 'Falta el envío a la AEAT, que está en desarrollo; hasta entonces, el QR que ya sale en el ticket no encuentra nada en Hacienda. Lo que ya funciona es el libro de tickets encadenado, que no se puede alterar sin dejar rastro.' },
+      { q: '¿Tengo que comprar otro datáfono?', a: 'No. VeriFactu va del programa con el que haces los tickets, no del aparato con el que cobras la tarjeta.' },
+      { q: '¿El libro de tickets está incluido en el precio?', a: 'Sí, en todos los planes, desde 39 €/mes más IVA, junto con la agenda, las fichas, la caja y los informes.' }
     ]
   },
   {
@@ -126,7 +156,7 @@ export const LANDING_PAGES = [
     h1: 'Agenda inteligente para peluquerías: tiempos de reposo, servicios encadenados y huecos',
     title: 'Agenda inteligente para peluquerías | Reposo y encadenados — Mecha',
     description: 'La agenda inteligente para peluquerías: detecta tiempos de reposo del tinte, encadena servicios entre profesionales, absorbe retrasos y aprovecha huecos muertos. Sin comisiones.',
-    lead: 'La diferencia entre una agenda cualquiera y una agenda inteligente es que esta entiende como trabaja una peluquería. La de Mecha sabe que mientras un tinte reposa el sillón está libre para otro cliente, que una cita puede encadenar varias manos y que un retraso no debe arruinar el resto del día. Todo automático, decidís vosotros.',
+    lead: 'La diferencia entre una agenda cualquiera y una agenda inteligente es que esta entiende cómo trabaja una peluquería. La de Mecha sabe que mientras un tinte reposa el sillón está libre para otro cliente, que una cita puede encadenar varias manos y que un retraso no debe arruinar el resto del día. Todo automático, y decides tú.',
     bullets: [
       { titulo: 'Tiempos muertos productivos', texto: 'Mientras un tinte o una decoloración reposa, la agenda libera el sillón y te ofrece meter a otro cliente en ese hueco. Tiempo que antes se perdía, ahora se factura.' },
       { titulo: 'Fases de la cita (activo - reposo - activo)', texto: 'Una cita con reposo se divide en sus fases reales. La agenda reserva el segundo bloque del mismo profesional y evita falsos conflictos.' },
@@ -177,15 +207,15 @@ export const LANDING_PAGES = [
       { titulo: 'Señal anti no-show por Stripe', texto: 'Cobro de depósito por enlace, configurable por perfil: clientas VIP sin señal, nuevas con un 20% y reincidentes en no-show con el 50-100%. El hueco deja de ser gratis.' },
       { titulo: 'Depósitos dinámicos por riesgo', texto: 'Mecha calcula el riesgo de no-show de cada clienta según su historial y ajusta el depósito. Fidelidad sin depósito manda sobre el riesgo.' },
       { titulo: 'Recordatorios por WhatsApp', texto: 'Avisos automáticos antes de la cita y, si lo activa el salón, conversación bidireccional: la clienta confirma, cambia o cancela desde el chat.' },
-      { titulo: 'Detección de riesgo en la ficha', texto: 'Cada clienta lleva un indicador de riesgo de no-show visible. Sabes a quien conviene pedir señal antes de reservar.' },
+      { titulo: 'Detección de riesgo en la ficha', texto: 'Cada clienta lleva un indicador de riesgo de no-show visible. Sabes a quién conviene pedir señal antes de reservar.' },
       { titulo: 'Aviso de reservas de riesgo', texto: 'Mecha vigila la agenda y avisa de las reservas que tienen pinta de quedarse sin cubrir para que las confirmes a mano o las ofrezcas a la lista de espera.' },
       { titulo: 'Lista de espera que rellena los huecos', texto: 'Si alguien cancela, el sistema ofrece el hueco a las clientas en lista de espera que encajan y manda el aviso por WhatsApp.' }
     ],
     faqs: [
       { q: '¿Cómo funciona la señal anti no-show de Mecha?', a: 'Activas el depósito por enlace (Stripe) y lo ajustas por perfil de riesgo: clientas VIP sin señal, nuevas con un 20% y reincidentes con el 50-100%. Si la clienta no viene, cobras el hueco.' },
-      { q: '¿La señal asusta a mis clientas habituales?', a: 'No tiene por que. El depósito es dinámico: las clientas VIP o fieles no pagan señal. La fidelidad sin depósito manda sobre el riesgo, así que solo pagarán señal quienes tienen historial de no-show.' },
-      { q: '¿Los recordatorios por WhatsApp reducen de verdad los no-shows?', a: 'Sí. La mayoría de los no-shows son olvidos. Un recordatorio automático antes de la cita, con opción de confirmar o cancelar por WhatsApp, reduce esos olvidos de forma muy significativa.' },
-      { q: '¿Cómo se que clientas tienen más riesgo de no-show?', a: 'Mecha asigna un indicador de riesgo a cada clienta según su historial y te lo muestra en la ficha y al crear la cita. Además avisa de las reservas concretas que tienen pinta de quedarse sin cubrir.' },
+      { q: '¿La señal asusta a mis clientas habituales?', a: 'No tiene por qué. El depósito es dinámico: las clientas VIP o fieles no pagan señal. La fidelidad sin depósito manda sobre el riesgo, así que solo pagarán señal quienes tienen historial de no-show.' },
+      { q: '¿Los recordatorios por WhatsApp reducen de verdad los no-shows?', a: 'Sí. La mayoría de los no-shows son olvidos. Un recordatorio automático antes de la cita, con opción de confirmar o cancelar por WhatsApp, evita buena parte de ellos.' },
+      { q: '¿Cómo sé qué clientas tienen más riesgo de no-show?', a: 'Mecha asigna un indicador de riesgo a cada clienta según su historial y te lo muestra en la ficha y al crear la cita. Además avisa de las reservas concretas que tienen pinta de quedarse sin cubrir.' },
       { q: '¿Cobráis comisión por cada señal o cobro?', a: 'No. Las señales y los cobros van por tu Stripe o tu Redsys/Bizum. Mecha tiene precios cerrados (desde 39 €/mes más IVA), sin comisión por reserva ni por cobro.' }
     ]
   },
@@ -203,7 +233,7 @@ export const LANDING_PAGES = [
     title: 'Alternativa a Booksy 2026 | Cuota fija, con IA — Mecha',
     description: 'Mecha frente a Booksy: cuota fija con hasta 15 profesionales incluidos, agenda con tiempos de reposo, IA que atiende WhatsApp y fichaje legal. Migra en 10 minutos.',
     lead: 'Si buscas una alternativa a Booksy, Mecha te da agenda y reserva online con una cuota fija que no sube por empleado, una agenda pensada para el color y una IA que atiende WhatsApp. Aquí tienes la comparación con las tarifas públicas de Booksy.',
-    fuente: 'Tarifas públicas de Booksy en España (biz.booksy.com), consultadas en noviembre de 2026. Pueden cambiar: compruébalas antes de decidir.',
+    fuente: 'Tarifas públicas de Booksy en España (biz.booksy.com), consultadas el 22 de diciembre de 2026. Pueden cambiar: compruébalas antes de decidir.',
     bullets: [
       { titulo: 'Cuota fija con todo el equipo', texto: 'Booksy cuesta 34,99 €/mes más 8 € por cada empleado adicional, IVA aparte. Mecha cuesta desde 39 €/mes más IVA con hasta 15 profesionales incluidos: a partir de dos personas, sale más barato.' },
       { titulo: 'Ninguna comisión por cliente nuevo', texto: 'Con Boost, que es opcional, Booksy cobra el 30% de la primera visita de cada cliente nuevo, hasta 50 € más IVA. En Mecha no hay comisión por reserva ni por cliente.' },
@@ -225,7 +255,7 @@ export const LANDING_PAGES = [
       { q: '¿Por qué cambiar de Booksy a Mecha?', a: 'Porque Mecha tiene una cuota fija que no sube por empleado (hasta 15 profesionales), una agenda pensada para peluquería con tiempos de reposo y servicios encadenados, IA que atiende WhatsApp y fichaje legal incluido.' },
       { q: '¿Puedo migrar mis clientes y mi agenda desde Booksy?', a: 'Sí. La migración desde Booksy es asistida y suele tardar unos 10 minutos. También puedes subir una foto de tu agenda de papel y el importador IA de Mecha la convierte en datos.' },
       { q: '¿Cobra Booksy por las reservas de mis clientes?', a: 'No por las reservas de tus clientes. Solo si activas Boost cobra el 30% de la primera visita de cada cliente nuevo, hasta 50 € más IVA. Mecha no cobra comisión en ningún caso: Esencial 39 €/mes y Estudio 59 €/mes, más IVA.' },
-      { q: '¿En Mecha, ¿mis clientes ven a otros salones?', a: 'En tu portal de reservas, no: tu clienta reserva sin ver otros salones. Mecha tiene además un directorio público al que puedes apuntarte si quieres, sin comisión por los clientes que te lleguen. Tus datos son tuyos y los exportas cuando quieras.' },
+      { q: 'En Mecha, ¿mis clientes ven a otros salones?', a: 'En tu portal de reservas, no: tu clienta reserva sin ver otros salones. Mecha tiene además un directorio público al que puedes apuntarte si quieres, sin comisión por los clientes que te lleguen. Tus datos son tuyos y los exportas cuando quieras.' },
       { q: '¿Qué hace diferente a Mecha?', a: 'Agenda con tiempos muertos productivos y servicios encadenados, IA conversacional por WhatsApp y voz, libro de tickets inalterable con cadena SHA-256, fichaje legal y depósitos dinámicos por riesgo de no-show.' }
     ]
   },
@@ -266,11 +296,11 @@ export const LANDING_PAGES = [
     h1: 'Alternativa a Treatwell: sin comisión por cliente nuevo y sin permanencia',
     title: 'Alternativa a Treatwell 2026 | 0% comisiones — Mecha',
     description: 'Mecha frente a Treatwell: 0% de comisión, sin permanencia, agenda con tiempos de reposo e IA por WhatsApp. Treatwell cobra un 25% en la primera reserva de cada cliente nuevo.',
-    lead: 'Treatwell cobra un 25% más IVA en la primera reserva de cada cliente nuevo de su marketplace, además de su tarifa mensual, con un contrato mínimo de 12 meses. Mecha es una tarifa plana desde 39 €/mes más IVA, sin comisiones ni permanencia, con una agenda pensada para peluquería.',
-    fuente: 'Tarifas públicas de Treatwell en España (treatwell.es/partners/precios), consultadas en noviembre de 2026. Treatwell no publica el importe de su tarifa mensual y la comisión concreta se fija en cada contrato. Pueden cambiar: compruébalas antes de decidir.',
+    lead: 'Treatwell cobra un 25% más IVA en la primera reserva de cada cliente nuevo de su marketplace, además de su cuota: desde 29 €/mes, o 149 € al año con doce meses de permanencia. Mecha es una cuota fija desde 39 €/mes más IVA, sin comisiones ni permanencia, con una agenda pensada para peluquería.',
+    fuente: 'Tarifas públicas de Treatwell en España (treatwell.es/partners/precios), consultadas el 22 de diciembre de 2026. Pueden cambiar: compruébalas antes de decidir.',
     bullets: [
       { titulo: '0% comisiones frente al 25% de Treatwell', texto: 'Cada cliente nuevo del marketplace le cuesta a tu salón el 25% de su primera reserva, más IVA. En Mecha no hay comisión: lo que facturas es tuyo.' },
-      { titulo: 'Sin contrato de 12 meses', texto: 'La duración mínima del contrato con Treatwell es de 12 meses. En Mecha te vas cuando quieras.' },
+      { titulo: 'Sin permanencia', texto: 'El plan anual de Treatwell, el más barato, tiene una duración mínima de 12 meses. En Mecha pagas mes a mes y te vas cuando quieras.' },
       { titulo: 'Tu portal, solo tuyo', texto: 'En un marketplace tu clienta ve otros salones junto al tuyo. En Mecha tu portal de reservas es privado y exclusivo de tu marca.' },
       { titulo: 'Agenda especializada en peluquería y color', texto: 'Gestiona fases de reposo de tinte, balayage y tratamientos, y aprovecha esos huecos para otras citas.' },
       { titulo: 'Libro de tickets y control horario incluidos', texto: 'Facturas encadenadas con SHA-256 --su envío a la AEAT y el QR de cotejo están en desarrollo-- y registro inalterable de jornada para inspecciones laborales dentro de tu cuota.' },
@@ -280,11 +310,12 @@ export const LANDING_PAGES = [
       { aspecto: 'Comisión por cliente nuevo', mecha: '0%', otro: '25% + IVA en su primera reserva' },
       { aspecto: 'Comisión por reservas repetidas', mecha: '0%', otro: '0%' },
       { aspecto: 'Cobros online', mecha: 'Tu pasarela (Stripe o Redsys), sin recargo de Mecha', otro: '2% + IVA' },
-      { aspecto: 'Cuota mensual', mecha: 'Desde 39 € + IVA', otro: 'Según plan, importe no publicado' },
-      { aspecto: 'Permanencia', mecha: 'Sin permanencia', otro: '12 meses' }
+      { aspecto: 'Cuota', mecha: '39 o 59 €/mes + IVA', otro: '29 o 49 €/mes + IVA; pagando el año, 149 o 249 € + IVA' },
+      { aspecto: 'Permanencia', mecha: 'Sin permanencia', otro: '12 meses en el plan anual' },
+      { aspecto: 'Clientes nuevos', mecha: 'No es un marketplace: los traes tú', otro: 'Te da visibilidad en su marketplace' }
     ],
     faqs: [
-      { q: '¿Cuánto puedo ahorrar al cambiarme de Treatwell a Mecha?', a: 'Un salón que capta 20 clientas nuevas al mes en Treatwell con un ticket medio de 45 € paga unos 225 € al mes en comisiones (2.700 € al año), más IVA y sin contar su tarifa mensual. Con Mecha pagas 39 € al mes más IVA y te ahorras más de 2.200 € al año.' },
+      { q: '¿Cuánto puedo ahorrar al cambiarme de Treatwell a Mecha?', a: 'Un salón que capta 20 clientas nuevas al mes en Treatwell con un ticket medio de 45 € paga unos 225 € al mes en comisiones (2.700 € al año), más IVA y su cuota. Con Mecha pagas 39 € al mes más IVA. Ten en cuenta que esas clientas te las trae su marketplace: si dependes de él para llenar, haz la cuenta de cuántas repiten antes de dejarlo.' },
       { q: '¿Pierdo a mis clientes si dejo Treatwell?', a: 'No. Puedes exportar el listado de clientes de Treatwell e importarlo en Mecha en 10 minutos. Tus clientas reservarán en tu nuevo enlace privado sin ver otros salones.' }
     ]
   },

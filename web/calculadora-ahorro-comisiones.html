@@ -174,7 +174,7 @@
               <div class="cmp-track"><div class="cmp-fill fill-fresha" id="barFresha" style="width: 85%;"></div></div>
             </div>
             <div class="cmp-row">
-              <div class="cmp-label"><span>Treatwell (25% por cliente nuevo, sin su cuota)</span><span id="costeTreatwell" style="color:#dc2626">285 €/mes</span></div>
+              <div class="cmp-label"><span>Treatwell (cuota + 25% por cliente nuevo)</span><span id="costeTreatwell" style="color:#dc2626">334 €/mes</span></div>
               <div class="cmp-track"><div class="cmp-fill fill-treatwell" id="barTreatwell" style="width: 100%;"></div></div>
             </div>
             <div class="cmp-row">
@@ -206,7 +206,7 @@
             <td>Cuota mensual</td>
             <td>39 €</td>
             <td id="tdFreshaCuota">39 €</td>
-            <td>No publicada</td>
+            <td id="tdTreatwellCuota">49 €</td>
             <td id="tdBooksyCuota">51 €</td>
           </tr>
           <tr>
@@ -220,12 +220,12 @@
             <td>Coste total mensual</td>
             <td style="color:#1a7f37;font-size:16px">39 €/mes</td>
             <td id="tdTotalFresha" style="color:#D83A00">267 €/mes</td>
-            <td id="tdTotalTreatwell" style="color:#dc2626">285 €/mes + cuota</td>
+            <td id="tdTotalTreatwell" style="color:#dc2626">334 €/mes</td>
             <td id="tdTotalBooksy" style="color:#d97706">393 €/mes</td>
           </tr>
         </tbody>
       </table>
-      <p style="font-size:12.5px;line-height:1.55;color:var(--d-text-ter);margin:14px 0 0">Cálculo orientativo con tarifas públicas de noviembre de 2026, sin IVA. <strong>Treatwell:</strong> 25% de la primera reserva de cada cliente nuevo de su marketplace; no publica el importe de su tarifa mensual, así que no está sumada. <strong>Booksy:</strong> 34,99 € más 8 € por empleado adicional; el 30% de la primera visita (hasta 50 €) solo se aplica si activas Boost, que es opcional. <strong>Fresha:</strong> 19,95 € para una persona o 12,95 € por miembro del equipo; su página de precios no indica la tarifa por cliente nuevo y usamos un 20%, la cifra que citan guías públicas. <strong>No incluye comisiones de tarjeta:</strong> se pagan con cualquier opción, también con Mecha.</p>
+      <p style="font-size:12.5px;line-height:1.55;color:var(--d-text-ter);margin:14px 0 0">Cálculo orientativo sin IVA, con tarifas públicas de diciembre de 2026 (Treatwell y Booksy) y noviembre de 2026 (Fresha). <strong>Treatwell:</strong> 29 € al mes para una persona o 49 € con equipo, más el 25% de la primera reserva de cada cliente nuevo de su marketplace; pagando el año entero la cuota baja a 149 o 249 € al año, con 12 meses de permanencia. <strong>Booksy:</strong> 34,99 € más 8 € por empleado adicional; el 30% de la primera visita (hasta 50 €) solo se aplica si activas Boost, que es opcional. <strong>Fresha:</strong> 19,95 € para una persona o 12,95 € por miembro del equipo; su página de precios no indica la tarifa por cliente nuevo y usamos un 20%, la cifra que citan guías públicas. <strong>No incluye comisiones de tarjeta:</strong> se pagan con cualquier opción, también con Mecha.</p>
     </div>
   </div>
 </main>
@@ -311,7 +311,7 @@
     valNuevos.textContent = Math.round(pctNuevos * 100) + ' %';
     valEquipo.textContent = equipo;
 
-    // Tarifas publicas de noviembre de 2026, sin IVA (ver scripts/seo/pages.mjs). Las comisiones
+    // Tarifas publicas de noviembre y diciembre de 2026, sin IVA (ver scripts/seo/pages.mjs). Las comisiones
     // de tarjeta no entran: se pagan con cualquier opcion, tambien con Mecha.
     const citasNuevas = citas * pctNuevos;
     const cMecha = 39;
@@ -322,9 +322,10 @@
     const freshaNuevos = citasNuevas * ticket * 0.20;
     const cFresha = freshaCuota + freshaNuevos;
 
-    // Treatwell: 25% de la primera reserva. No publica su tarifa mensual: no se suma.
+    // Treatwell: plan mensual (Starter para una persona, Advanced con equipo) + 25% de la primera reserva.
+    const treatwellCuota = equipo === 1 ? 29 : 49;
     const treatwellNuevos = citasNuevas * ticket * 0.25;
-    const cTreatwell = treatwellNuevos;
+    const cTreatwell = treatwellCuota + treatwellNuevos;
 
     // Booksy: cuota + 8 por empleado adicional. Boost es opcional: 30% de la primera visita,
     // hasta 50 por cliente.
@@ -345,12 +346,13 @@
 
     tdFreshaCuota.textContent = fmt(freshaCuota);
     tdFreshaNuevos.textContent = fmt(freshaNuevos);
+    document.getElementById('tdTreatwellCuota').textContent = fmt(treatwellCuota);
     tdTreatwellNuevos.textContent = fmt(treatwellNuevos);
     tdBooksyCuota.textContent = fmt(booksyCuota);
     tdBooksyBoost.textContent = fmt(booksyBoost) + ' (con Boost)';
 
     tdTotalFresha.textContent = fmt(cFresha) + '/mes';
-    tdTotalTreatwell.textContent = fmt(cTreatwell) + '/mes + cuota';
+    tdTotalTreatwell.textContent = fmt(cTreatwell) + '/mes';
     tdTotalBooksy.textContent = fmt(cBooksy) + '/mes';
 
     // Barras proporcionales

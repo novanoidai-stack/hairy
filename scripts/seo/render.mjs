@@ -4,7 +4,7 @@
 
 import { BASE_URL } from './data.mjs';
 
-/** Escape HTML para插 valores dinamicos en plantillas. */
+/** Escape HTML para valores dinamicos en plantillas. */
 export function esc(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;')
@@ -28,7 +28,8 @@ export function headerHtml(active = '') {
     </a>
     <span class="d-top-sp"></span>
     <a class="d-top-link" href="/salones">Buscar salones</a>
-    <a class="d-top-link" href="/especificaciones.html">Que es Mecha</a>
+    <a class="d-top-link" href="/especificaciones.html">Qué es Mecha</a>
+    ${link('/guias', 'Guías', 'guias')}
     ${link('/#precios', 'Precios', 'precios')}
     <a class="d-top-link d-top-pro" href="/acceso.html#signup">Empezar gratis</a>
   </div>
@@ -54,8 +55,11 @@ export function footerHtml() {
       </div>
       <div>
         <h4>Mecha</h4>
-        <a href="/">Que es Mecha</a>
+        <a href="/">Qué es Mecha</a>
         <a href="/especificaciones.html">Especificaciones</a>
+        <a href="/guias">Guías para tu salón</a>
+        <a href="/software-barberia">Para barberías</a>
+        <a href="/software-peluqueria-a-domicilio">A domicilio</a>
         <a href="/calculadora-comisiones">Calculadora de comisiones</a>
         <a href="/#precios">Precios</a>
       </div>

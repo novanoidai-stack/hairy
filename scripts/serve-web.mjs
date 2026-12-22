@@ -111,8 +111,8 @@ async function resolveFile(urlPath) {
     const f = path.join(ROOT, 'salon.html');
     if (await exists(f)) return f;
   }
-  if (pathname === '/calculadora-comisiones') {
-    const f = path.join(ROOT, 'calculadora-comisiones.html');
+  if (pathname === '/calculadora-comisiones' || pathname === '/calculadora-ahorro-comisiones') {
+    const f = path.join(ROOT, `${pathname.slice(1)}.html`);
     if (await exists(f)) return f;
   }
 

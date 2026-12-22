@@ -19,6 +19,7 @@ import { RAIZ, hallazgo } from './nucleo.mjs';
 
 export const FUENTES = [
   'scripts/seo/pages.mjs',
+  'scripts/seo/guias.mjs',
   'scripts/seo/generate-seo-pages.mjs',
   'scripts/seo/generate-city-pages.mjs',
   'scripts/seo/services-data.mjs',

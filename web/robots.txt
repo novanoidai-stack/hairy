@@ -1,4 +1,4 @@
-# Mecha OS — https://www.mechaa.es
+# Mecha — https://www.mechaa.es
 # Dominio canónico: https://www.mechaa.es (apex y subdominios técnicos redirigen a www)
 
 # Reglas para Motores de Inteligencia Artificial (AIO / LLMs / Modelos Generativos)
@@ -19,26 +19,6 @@ User-agent: CCBot
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
-Allow: /salones
-Allow: /salon/*
-Allow: /peluquerias-en-*
-Allow: /*/balayage
-Allow: /*/mechas-babylights
-Allow: /*/alisado-keratina
-Allow: /*/barberias-degradado
-Allow: /*/barberias/degradado
-Allow: /*/afeitado-clasico
-Allow: /*/unas-semipermanentes
-Allow: /*/tratamiento-olaplex
-Allow: /*/botox-capilar
-Allow: /software-*
-Allow: /alternativa-*
-Allow: /verifactu-*
-Allow: /agenda-*
-Allow: /fichaje-*
-Allow: /reducir-*
-Allow: /calculadora-*
-Allow: /especificaciones.html
 Disallow: /admin.html
 Disallow: /restablecer.html
 Disallow: /app/
