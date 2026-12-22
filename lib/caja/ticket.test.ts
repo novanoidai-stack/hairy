@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@0.224.0';
-import { calcularTicket, repartoMixto, type EntradaTicket } from './ticket.ts';
+import { calcularTicket, repartirDescuento, repartoMixto, type EntradaTicket } from './ticket.ts';
 
 const base: EntradaTicket = {
   baseCents: 4500, addonsCents: 0, lineasCents: 0, descuento: 0, descuentoTipo: 'eur',
@@ -59,4 +59,19 @@ Deno.test('el vale no deja el ticket en negativo ni se come la propina', () => {
 Deno.test('con bono el vale no quita nada, y sin vale todo sigue igual', () => {
   assertEquals(calcularTicket({ ...base, usarBono: true, lineasCents: 1000, valeCents: 500 }).totalCents, 1000);
   assertEquals(calcularTicket(base).valeAplicadoCents, 0);
+});
+
+Deno.test('el descuento se reparte entre las citas: suma lo puesto y a ninguna le quita de mas', () => {
+  // La mitad de tres citas de 10 €: entero en la primera no cabia, y se cobraban 20 € en vez de 15.
+  assertEquals(repartirDescuento(1500, [1000, 1000, 1000]), [500, 500, 500]);
+  assertEquals(repartirDescuento(500, [1500, 1000]), [300, 200]);
+  assertEquals(repartirDescuento(600, [1500]), [600]);
+  assertEquals(repartirDescuento(9999, [1500, 1000]), [1500, 1000]);
+  assertEquals(repartirDescuento(500, [0, 0]), [0, 0]);
+  assertEquals(repartirDescuento(0, [1500, 1000]), [0, 0]);
+  for (const [d, quedan] of [[100, [333, 333, 334]], [2, [1, 1, 1]], [1999, [700, 1, 1300]], [1, [5000, 5000]]] as const) {
+    const partes = repartirDescuento(d, quedan);
+    assertEquals(partes.reduce((s, p) => s + p, 0), d);
+    assertEquals(partes.every((p, i) => p >= 0 && p <= quedan[i]), true, JSON.stringify([d, quedan, partes]));
+  }
 });

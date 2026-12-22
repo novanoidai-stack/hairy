@@ -11,6 +11,7 @@ import { contarSobres, cuando, fichas, fraseDeError, mensajeDelEnlace, textoMovi
 import type { SocioClub, ValeClub } from '@/lib/club/tipos';
 import { cambiar, consultaSocio, FalloClub, olvidarClub, useClub } from '@/lib/club/useClub';
 import { porQueNoSeDa } from '@/lib/club/vales';
+import { nuevaClave } from '@/lib/clave';
 import { formatNumero } from '@/lib/dinero';
 import { mensajeDeError } from '@/lib/errores';
 import { urlNegocio } from '@/lib/negocio/enlaces';
@@ -43,6 +44,7 @@ export function SeccionClub({ negocioId, cliente, gestiona }: {
   const [hoja, setHoja] = useState<null | 'enlace' | 'fichas' | ValeClub>(null);
   const [ocupado, setOcupado] = useState(false);
   const enMarcha = useRef(false);
+  const aMano = useRef({ que: '', clave: '' });
 
   if (!club || socio === null) return null;
   if (isError && !socio) {
@@ -74,10 +76,15 @@ export function SeccionClub({ negocioId, cliente, gestiona }: {
   };
   const poner = (cambios: Record<string, unknown>, hecho: string, siSeCorta?: string) =>
     hacer(() => cambiar<SocioClub>('club_cambiar_socio', { p_cliente_id: cliente.id, p_cambios: cambios }, fraseSocio), hecho, siSeCorta);
-  // Esta funcion no lleva clave: repetirla a ciegas daria las fichas dos veces.
+  // Lo mismo otra vez va con la misma clave: si se cortó y sí habían llegado, no se dan dos veces.
   const darFichas = async (n: number, nota: string) => {
+    const que = `${n} ${nota}`;
+    if (aMano.current.que !== que) aMano.current = { que, clave: nuevaClave() };
     const hecho = n > 0 ? `${fichas(n)} dadas` : `${fichas(-n)} quitadas`;
-    if (await poner({ fichas: n, nota }, hecho, 'Se ha cortado la conexión. Mira cuántas tiene antes de repetirlo.')) setHoja(null);
+    if (await poner({ fichas: n, nota, clave: aMano.current.clave }, hecho, 'No ha llegado respuesta. Dale otra vez: no se cuentan dos veces.')) {
+      aMano.current = { que: '', clave: '' };
+      setHoja(null);
+    }
   };
   const entregar = async (v: ValeClub) => {
     if (await hacer(() => cambiar('club_dar_vale', { p_vale_id: v.id, p_cobro_id: null }, porQueNoSeDa), 'Entregado')) setHoja(null);

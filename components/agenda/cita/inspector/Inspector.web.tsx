@@ -471,12 +471,14 @@ export function Inspector(props: PropsInspector) {
 
   const onCobrada = (ids: string[]) => {
     setPagina(null);
-    v.parchear({ cobrada: true });
+    const esta = ids.includes(cita.id);
+    if (esta) v.parchear({ cobrada: true });
     ejecutar(async () => {
       await cerrarTrasCobro(ids);
       await v.recargarExtras();
-      if (ids.includes(cita.id)) v.parchear({ estado: CITA_STATUS.COMPLETADA });
-      window.dispatchEvent(new CustomEvent('mecha-toast', { detail: { text: 'Cobro hecho.' } }));
+      if (esta) v.parchear({ estado: CITA_STATUS.COMPLETADA });
+      const falta = v.citasCobro.length > ids.length;
+      window.dispatchEvent(new CustomEvent('mecha-toast', { detail: { text: falta ? 'Cobrado en parte. Lo que falta sigue por cobrar.' : 'Cobro hecho.' } }));
     }, 'El cobro está hecho, pero la cita no se ha podido cerrar.');
   };
 
@@ -715,7 +717,7 @@ export function Inspector(props: PropsInspector) {
               {pagina.tipo === 'hueco' && <PaginaHueco v={v} props={props} hueco={pagina.hueco} onHecho={cerrarPagina} />}
               {pagina.tipo === 'retraso' && <PaginaRetraso v={v} props={props} onHecho={cerrarPagina} />}
               {pagina.tipo === 'encadenar' && <PaginaEncadenar v={v} props={props} onHecho={cerrarPagina} />}
-              {pagina.tipo === 'cobro' && <PaginaCobro v={v} onCobrada={onCobrada} onVolver={() => setPagina(null)} />}
+              {pagina.tipo === 'cobro' && <PaginaCobro v={v} onCobrada={onCobrada} onVolver={cerrarPagina} />}
               {pagina.tipo === 'no_vino' && (
                 <>
                   <p className="ci-pagina-texto">

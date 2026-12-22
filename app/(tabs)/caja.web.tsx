@@ -465,12 +465,13 @@ function CajaScreen() {
           subtitulo={cobro.citas.length > 1 ? contar(cobro.citas.length, 'servicio') : (cobro.citas[0]?.servicioNombre ?? undefined)}
           lineasIniciales={lineasCita.length ? lineasCita : undefined}
           sugerencia={sugerencia}
-          onClose={() => { setCobro(null); setLineasCita([]); }}
-          onSuccess={(ids) => void trasCobrar(ids.length > 1 ? `${ids.length} cobros registrados` : 'Cobro registrado')}
+          onClose={(dudoso) => { setCobro(null); setLineasCita([]); if (dudoso) void cargar(); }}
+          onSuccess={(ids, citas) => void trasCobrar(citas.length < cobro.citas.length ? 'Cobrado en parte. Lo que falta sigue por cobrar.'
+            : ids.length > 1 ? `${ids.length} cobros registrados` : 'Cobro registrado')}
         />
       ) : null}
       {cobro?.tipo === 'walkin' ? (
-        <CobroSheet mode="walkin" onClose={() => setCobro(null)} onSuccess={(ids) => void trasCobrar(ids.length > 0 ? 'Venta registrada' : 'Vale entregado')} />
+        <CobroSheet mode="walkin" onClose={(dudoso) => { setCobro(null); if (dudoso) void cargar(); }} onSuccess={(ids) => void trasCobrar(ids.length > 0 ? 'Venta registrada' : 'Vale entregado')} />
       ) : null}
       {cobro?.tipo === 'presupuesto' ? (
         <CobroSheet
@@ -479,7 +480,7 @@ function CajaScreen() {
           pendienteCents={cobro.presupuesto.total_cents}
           titulo={`Presupuesto P-${cobro.presupuesto.numero}`}
           subtitulo={cobro.presupuesto.contacto_nombre || undefined}
-          onClose={() => setCobro(null)}
+          onClose={(dudoso) => { setCobro(null); if (dudoso) void cargar(); }}
           onSuccess={() => void trasCobrar('Presupuesto cobrado')}
         />
       ) : null}

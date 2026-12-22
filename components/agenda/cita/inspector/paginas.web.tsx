@@ -517,7 +517,12 @@ export function PaginaEncadenar({ v, props, onHecho }: Omit<Base, 'onVolver'>) {
 
 // --- Cobro -----------------------------------------------------------------------
 
-export function PaginaCobro({ v, onCobrada, onVolver }: { v: CitaViva; onCobrada: (ids: string[]) => void; onVolver: () => void }) {
+export function PaginaCobro({ v, onCobrada, onVolver }: {
+  v: CitaViva;
+  /** Las citas que han quedado cobradas: si se corta la red, pueden no ser todas. */
+  onCobrada: (ids: string[]) => void;
+  onVolver: () => void;
+}) {
   const { resumen, citasCobro, tramos, esGrupo, modoCobro, setModoCobro, cliente, servicio } = v;
   const ids = citasCobro.map((c: any) => c.id);
   const juntas = citasCobro.length > 1;
@@ -552,7 +557,7 @@ export function PaginaCobro({ v, onCobrada, onVolver }: { v: CitaViva; onCobrada
         senalCents={resumen.senalCents}
         subtitulo={juntas ? `${cliente?.nombre ?? voz('Clienta', 'Cliente')} · ${ids.length} servicios` : `${cliente?.nombre ?? voz('Sin clienta', 'Sin cliente')} · ${servicio?.nombre ?? 'Servicio'}`}
         onClose={onVolver}
-        onSuccess={() => onCobrada(ids)}
+        onSuccess={(_cobros, citas) => onCobrada(citas)}
       />
     </div>
   );

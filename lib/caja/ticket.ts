@@ -35,9 +35,10 @@ export type TotalesTicket = {
 export function calcularTicket(e: EntradaTicket): TotalesTicket {
   const pendienteCents = e.baseCents + e.addonsCents + e.lineasCents;
   const baseDescuento = e.usarBono ? e.lineasCents + e.addonsCents : pendienteCents;
-  const descuentoCents = e.descuentoTipo === 'pct'
+  // Nunca mas de lo que hay: lo que se apunta como descuento es lo que se ha descontado.
+  const descuentoCents = Math.min(Math.max(0, baseDescuento), e.descuentoTipo === 'pct'
     ? Math.round((baseDescuento * Math.min(100, e.descuento)) / 100)
-    : Math.round(e.descuento * 100);
+    : Math.round(e.descuento * 100));
   const valeAplicadoCents = e.usarBono ? 0 : Math.min(e.valeCents ?? 0, Math.max(0, pendienteCents - descuentoCents));
   const netoCents = Math.max(0, pendienteCents - descuentoCents - valeAplicadoCents);
   const tarjetaAplicadaCents = Math.min(e.saldoTarjetaCents, netoCents);
@@ -51,4 +52,22 @@ export function calcularTicket(e: EntradaTicket): TotalesTicket {
 export function repartoMixto(totalCents: number, efectivoCents: number) {
   const efectivo = Math.min(Math.max(0, efectivoCents), totalCents);
   return { efectivoCents: efectivo, datafonoCents: Math.max(0, totalCents - efectivo) };
+}
+
+/**
+ * El descuento a mano, repartido entre las citas del cobro segun lo que queda por pagar de cada una. Entero en la
+ * primera no siempre cabe: con tres citas de 10 € y la mitad de descuento, la pantalla decia 15 € y se cobraban 20.
+ */
+export function repartirDescuento(descuentoCents: number, quedan: readonly number[]): number[] {
+  const total = quedan.reduce((s, q) => s + q, 0);
+  const descuento = Math.min(Math.max(0, descuentoCents), total);
+  let suma = 0;
+  let puesto = 0;
+  return quedan.map((q) => {
+    suma += q;
+    const hasta = total > 0 ? Math.round((descuento * suma) / total) : 0;
+    const parte = hasta - puesto;
+    puesto = hasta;
+    return parte;
+  });
 }

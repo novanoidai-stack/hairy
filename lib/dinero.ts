@@ -58,13 +58,14 @@ export function contar(n: number, singular: string, plural = `${singular}s`): st
 
 /**
  * Lo que alguien escribe en un campo de importe, a centimos. Admite coma y punto, y el punto de
- * miles que deja el propio formato ("1.234,50"). Devuelve null si no es un importe.
+ * miles que deja el propio formato ("1.234,50"). Sin coma, un punto con tres cifras justas detras es de
+ * miles: nadie escribe milesimas de euro, y "1.250" se leia como 1,25. Devuelve null si no es un importe.
  */
 export function aCentimos(texto: string | null | undefined): number | null {
   const limpio = (texto ?? '').replace(/[\s €]/g, '');
   if (!limpio) return null;
-  const conComa = limpio.includes(',');
-  const normal = conComa ? limpio.replace(/\./g, '').replace(',', '.') : limpio;
+  const conMiles = limpio.includes(',') || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(limpio);
+  const normal = conMiles ? limpio.replace(/\./g, '').replace(',', '.') : limpio;
   if (!/^-?\d*\.?\d+$/.test(normal) && !/^-?\d+\.$/.test(normal)) return null;
   const euros = Number(normal);
   return Number.isFinite(euros) ? Math.round(euros * 100) : null;

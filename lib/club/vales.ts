@@ -2,6 +2,7 @@
 //
 // El servidor (club_cobrar_con_vale) comprueba de quien es el vale y que siga vivo, y nada mas: acepta el
 // descuento que le llegue. Que case con lo que se cobra y que no quite de mas se decide aqui.
+import { repartirDescuento } from '../caja/ticket.ts';
 import { formatEUR } from '../dinero.ts';
 import { voz } from '../negocio/voz.ts';
 import type { ValeClub } from './tipos.ts';
@@ -53,11 +54,16 @@ const euros = (cents: number) => formatEUR(cents, { decimales: 'auto' });
 const no = (por: string): UsoVale => ({ como: 'no', por });
 
 const totalLineas = (t: TicketParaVale) => t.lineas.reduce((s, l) => s + l.unidadCents * l.cantidad, 0);
+/** Lo que queda por pagar de una cita: la senal ya esta cobrada. */
+const quedaDe = (c: CitaDelTicket) => Math.max(0, c.precioCents + c.addonsCents - c.senalCents);
+const totalTicket = (t: TicketParaVale) => totalLineas(t) + t.citas.reduce((s, c) => s + quedaDe(c), 0);
 
-/** Lo que se puede quitar en el cobro de esa cita sin perder la senal ni pasar de cero. */
-function cabeEnCita(c: CitaDelTicket, t: TicketParaVale): number {
-  return Math.max(0, c.precioCents + c.addonsCents - c.senalCents) + totalLineas(t) - t.descuentoCents;
-}
+/** Lo que queda de un trozo del ticket con su parte del descuento a mano ya quitada. */
+const conDescuento = (cents: number, t: TicketParaVale) =>
+  cents - repartirDescuento(t.descuentoCents, [cents, Math.max(0, totalTicket(t) - cents)])[0];
+
+/** Lo que se puede quitar en el cobro de esa cita, que lleva tambien las lineas sueltas. Sin cita, una venta. */
+const cabeEn = (c: CitaDelTicket | null, t: TicketParaVale) => conDescuento((c ? quedaDe(c) : 0) + totalLineas(t), t);
 
 export function usoDelVale(v: ValeConDueno, t: TicketParaVale): UsoVale {
   const suyas = t.citas.filter((c) => c.clienteId !== null && c.clienteId === v.cliente_id);
@@ -84,12 +90,11 @@ export function usoDelVale(v: ValeConDueno, t: TicketParaVale): UsoVale {
   if (t.conOtro) return no('Solo entra un vale por cobro. Quita el otro para usar este.');
 
   // En que cobro va: con varias citas, en la suya donde mas quepa. Las lineas sueltas van con ella.
-  const cita = [...suyas].sort((a, b) => cabeEnCita(b, t) - cabeEnCita(a, t))[0] ?? null;
-  const cabeEn = (c: CitaDelTicket | null) => (c ? cabeEnCita(c, t) : totalLineas(t) - t.descuentoCents);
+  const cita = [...suyas].sort((a, b) => cabeEn(b, t) - cabeEn(a, t))[0] ?? null;
   const sinSitio = () => no(t.descuentoCents > 0 ? 'Con el descuento que has puesto no queda nada que quitar.' : 'No queda nada por cobrar.');
 
   if (v.tipo === 'descuento') {
-    const cents = Math.min(v.valor_cents, cabeEn(cita));
+    const cents = Math.min(v.valor_cents, cabeEn(cita, t));
     if (cents <= 0) return sinSitio();
     return {
       como: 'descuenta', cents, citaId: cita?.id ?? null, dudoso: false,
@@ -97,7 +102,7 @@ export function usoDelVale(v: ValeConDueno, t: TicketParaVale): UsoVale {
     };
   }
 
-  // De servicio. Quita lo que vale ese servicio, nunca un producto ni el precio de otra cosa.
+  // De servicio. Quita lo que vale ese servicio con su parte del descuento, nunca un producto ni otra cosa.
   const servicios = [
     ...suyas.map((c) => ({ servicioId: c.servicioId, nombre: c.nombre, queda: Math.max(0, c.precioCents - c.senalCents), senal: c.senalCents, cita: c as CitaDelTicket | null })),
     ...t.lineas.filter((l) => l.tipo === 'servicio').map((l) => ({ servicioId: l.refId, nombre: l.nombre, queda: l.unidadCents, senal: 0, cita })),
@@ -107,13 +112,14 @@ export function usoDelVale(v: ValeConDueno, t: TicketParaVale): UsoVale {
 
   const elegido = suyo ?? servicios[0];
   if (elegido.queda <= 0) return no(elegido.senal > 0 ? 'La señal ya ha pagado ese servicio.' : 'No queda nada por cobrar.');
-  const cents = Math.min(v.valor_cents, elegido.queda, cabeEn(elegido.cita));
+  const cents = Math.min(v.valor_cents, conDescuento(elegido.queda, t), cabeEn(elegido.cita, t));
   if (cents <= 0) return sinSitio();
   return {
     como: 'descuenta', cents, citaId: elegido.cita?.id ?? null, dudoso: !suyo,
     nota: !suyo ? `Es de otro servicio, no de ${elegido.nombre}.`
       : elegido.senal > 0 && cents < v.valor_cents ? `La señal de ${euros(elegido.senal)} ya está pagada: quita los ${euros(cents)} que faltan.`
-        : null,
+        : cents < Math.min(v.valor_cents, elegido.queda) ? `Con el descuento que has puesto quita ${euros(cents)}, y se gasta entero.`
+          : null,
   };
 }
 
@@ -124,8 +130,7 @@ export function limpiarCodigo(texto: string): string {
 
 const FRASES: Record<string, string> = {
   vale_no_encontrado: 'Ese vale ya no existe.',
-  // Tambien sale si el cobro anterior llego y la respuesta se perdio por el camino.
-  vale_no_valido: 'Ese vale ya está usado o ha caducado. Si acabas de cobrar con él, mira en Caja antes de repetir.',
+  vale_no_valido: 'Ese vale ya está usado o ha caducado. Quítalo para cobrar.',
   vale_de_otra_persona: 'Ese vale es de otra persona. Quítalo para cobrar.',
   vale_usado: 'Ese vale ya está usado.',
   vale_caducado: 'Ese vale ha caducado.',

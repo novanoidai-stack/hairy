@@ -82,8 +82,23 @@ Deno.test('con varias citas va en la que casa, y no cuenta lo que se cobra en la
   const barba: CitaDelTicket = { ...corte, id: 'c2', servicioId: 'srv-barba', nombre: 'Barba', precioCents: 800 };
   const u = usoDelVale(corteGratis, enCita({ citas: [barba, corte] }));
   assertEquals(u.como === 'descuenta' && [u.citaId, u.cents], ['c1', 1500]);
-  // 8 € de una y 15 € de otra: 20 € de descuento a mano no dejan sitio en ninguna.
-  assertMatch(por(usoDelVale(dosMenos, enCita({ citas: [barba, corte], descuentoCents: 2000 }))), /descuento que has puesto/);
+  // Con todo descontado a mano no queda sitio en ninguna. Con 20 € de 23, en la del corte quedan 1,96 €.
+  assertMatch(por(usoDelVale(dosMenos, enCita({ citas: [barba, corte], descuentoCents: 2300 }))), /descuento que has puesto/);
+  const casi = usoDelVale(dosMenos, enCita({ citas: [barba, corte], descuentoCents: 2000 }));
+  assertEquals(casi.como === 'descuenta' && [casi.citaId, casi.cents], ['c1', 196]);
+});
+
+Deno.test('con un descuento a mano, el vale de un servicio no paga lo demas del ticket', () => {
+  // Corte de 15 € y cera de 2,50 €, con un 20 %: el corte queda en 12 € y la cera en 2 €, que se pagan.
+  const u = usoDelVale(corteGratis, enCita({ lineas: [{ ...cera, unidadCents: 250 }], descuentoCents: 350 }));
+  assertEquals(u.como === 'descuenta' && u.cents, 1200);
+  assertEquals(nota(u), 'Con el descuento que has puesto quita 12 €, y se gasta entero.');
+  const venta = usoDelVale(corteGratis, enVenta({ lineas: [{ tipo: 'servicio', refId: CORTE, nombre: 'Corte', unidadCents: 1500, cantidad: 1 }, { ...cera, unidadCents: 250 }], descuentoCents: 350 }));
+  assertEquals(venta.como === 'descuenta' && venta.cents, 1200);
+  // Otra cita del mismo cobro tambien lleva su parte.
+  const barba: CitaDelTicket = { ...corte, id: 'c2', servicioId: 'srv-barba', nombre: 'Barba', precioCents: 1000 };
+  const dos = usoDelVale(corteGratis, enCita({ citas: [corte, barba], descuentoCents: 500 }));
+  assertEquals(dos.como === 'descuenta' && [dos.citaId, dos.cents], ['c1', 1200]);
 });
 
 Deno.test('con varias personas en el cobro, solo cuentan sus citas', () => {
@@ -118,7 +133,7 @@ Deno.test('codigo escrito de cualquier manera', () => {
 });
 
 Deno.test('cada fallo del servidor tiene su frase', () => {
-  assertMatch(fraseDeVale({ message: 'vale_no_valido' }) ?? '', /mira en Caja/);
+  assertMatch(fraseDeVale({ message: 'vale_no_valido' }) ?? '', /ya está usado o ha caducado/);
   assertEquals(fraseDeVale({ message: 'cita_ya_cobrada' }), null);
   assertEquals(porQueNoSeDa('usado'), 'Ese vale ya está usado.');
   assertEquals(porQueNoSeDa('vale'), 'Ese vale ya no existe.');

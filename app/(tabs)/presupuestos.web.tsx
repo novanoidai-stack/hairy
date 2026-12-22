@@ -279,7 +279,7 @@ function PresupuestosScreen() {
         <CobroSheet
           mode="presupuesto" presupuestoId={cobrando.id} pendienteCents={cobrando.total_cents}
           titulo={`Cobrar presupuesto P-${cobrando.numero}`} subtitulo={cobrando.contacto_nombre || undefined}
-          onClose={() => setCobrando(null)}
+          onClose={(dudoso) => { setCobrando(null); if (dudoso) cargar(); }}
           onSuccess={() => { setCobrando(null); avisar('Presupuesto cobrado.'); cargar(); }}
         />
       ) : null}

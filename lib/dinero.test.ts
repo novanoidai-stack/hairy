@@ -59,6 +59,18 @@ Deno.test('aCentimos entiende lo que se teclea en un mostrador', () => {
   assertEquals(aCentimos('1,2,3'), null);
 });
 
+Deno.test('aCentimos: un punto con tres cifras justas es de miles', () => {
+  assertEquals(aCentimos('1.250'), 125000);
+  assertEquals(aCentimos('12.500 €'), 1250000);
+  assertEquals(aCentimos('1.250.000'), 125000000);
+  assertEquals(aCentimos('-1.250'), -125000);
+  // Estos no: son decimales, o no son de nadie.
+  assertEquals(aCentimos('1.25'), 125);
+  assertEquals(aCentimos('0.500'), 50);
+  assertEquals(aCentimos('1234.500'), 123450);
+  assertEquals(aCentimos('1.25.000'), null);
+});
+
 Deno.test('centimosATexto es el inverso de aCentimos', () => {
   assertEquals(centimosATexto(4500), '45');
   assertEquals(centimosATexto(4550), '45,50');

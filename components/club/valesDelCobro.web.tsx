@@ -93,10 +93,12 @@ export function useValesDelCobro({ activo, negocioId, quien, ticket, onCliente, 
     }
   };
 
-  /** Marca como entregados los que no se cobran. Devuelve los que no han podido ser. */
-  const entregarCon = async (cobroId: string | null, tambien: ValeConDueno[] = []): Promise<string[]> => {
+  /** Marca como entregados los que no se cobran, cada uno con el cobro de su persona. Devuelve los que no han podido ser. */
+  const entregarCon = async (cobroDe: (v: ValeConDueno) => string | null | undefined, tambien: ValeConDueno[] = []): Promise<string[]> => {
     const fallos: string[] = [];
     for (const v of [...tambien, ...entregar]) {
+      const cobroId = cobroDe(v);
+      if (cobroId === undefined) continue;
       const { data, error } = await supabase.rpc('club_dar_vale', { p_vale_id: v.id, p_cobro_id: cobroId });
       const codigoError = (data as { error?: string } | null)?.error;
       if (error || codigoError) {
