@@ -1,7 +1,7 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/tienda/apartados.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
-  apartadasDe, avisosDeApartados, cobradoPero, coincide, conApartado, cuandoCorto, cuandoEs, hayPara, importeDe, llevadas, loQueQueda,
+  apartadasDe, avisoAlVender, avisosDeApartados, cobradoPero, coincide, conApartado, cuandoCorto, cuandoEs, hayPara, importeDe, llevadas, loQueQueda,
   porQueNoEspera, queEs, queFueDe, repartir, trasCobrar, vuelveALaVenta, type Apartado,
 } from './apartados.ts';
 
@@ -67,6 +67,21 @@ Deno.test('uno que espera, y se ha vendido en caja', () => {
   assert(hayPara(uno({ en_stock: 1 }), [uno({ id: 'otro' })]));
   assert(hayPara(uno({ en_stock: null }), []), 'sin la cuenta en Stock, decide quien lo tiene delante');
   assertEquals([0, 1, 2].map((n) => loQueQueda(uno({ en_stock: n }))), ['Ya no queda', 'Solo queda 1', 'Solo quedan 2']);
+});
+
+Deno.test('al vender en el local lo que otra persona tiene apartado, se dice', () => {
+  const dani = uno({ en_stock: 1 });
+  assertEquals(avisoAlVender('p1', 1, [dani], AHORA), 'Dani Prueba lo tiene apartado hasta mañana a las 20:00, y solo hay 1.');
+  assertEquals(avisoAlVender('p1', 1, [uno({ en_stock: 0, nombre: null })], AHORA), 'Alguien lo tiene apartado hasta mañana a las 20:00, y no queda ninguno.');
+  assertEquals(avisoAlVender('p1', 2, [uno({ en_stock: 3, unidades: 2 })], AHORA), 'Dani Prueba tiene 2 apartados hasta mañana a las 20:00, y solo hay 3.');
+  assertEquals(avisoAlVender('p1', 1, [uno({ en_stock: 3, unidades: 2 }), uno({ id: 'b', en_stock: 3 })], AHORA), 'Hay 3 y 3 están apartados en la web.');
+  // Si hay para todos, es otro producto, ya ha caducado, es justo el que se cobra o no se lleva la cuenta: nada.
+  assertEquals(avisoAlVender('p1', 1, [uno({ en_stock: 2 })], AHORA), null);
+  assertEquals(avisoAlVender('p2', 1, [dani], AHORA), null);
+  assertEquals(avisoAlVender('p1', 1, [uno({ en_stock: 1, hasta: en(21) })], AHORA), null);
+  assertEquals(avisoAlVender('p1', 1, [dani], AHORA, 'a'), null);
+  assertEquals(avisoAlVender('p1', 1, [uno({ en_stock: null })], AHORA), null);
+  assertEquals(avisoAlVender('p1', 1, [], AHORA), null);
 });
 
 Deno.test('uno caducado no se guarda otra vez si ya es de otra persona', () => {

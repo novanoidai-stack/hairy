@@ -139,6 +139,23 @@ export const vuelveALaVenta = (a: Apartado, esperan: Apartado[]): boolean => !!a
 export const apartadasDe = (productoId: string, apartados: Apartado[], ahora: number): number =>
   apartados.filter((a) => a.producto_id === productoId && !caducado(a, ahora)).reduce((n, a) => n + a.unidades, 0);
 
+// --- Al vender en el local ----------------------------------------------------------------------
+
+/**
+ * Lo que hay que saber antes de vender `cantidad` de un producto que otra gente ha apartado. Null: hay para todos, o no se
+ * sabe. No impide venderlo: decide quien esta delante. `salvo`: el apartado que se esta cobrando.
+ */
+export function avisoAlVender(productoId: string, cantidad: number, apartados: Apartado[], ahora: number, salvo?: string | null): string | null {
+  const suyos = apartados.filter((a) => a.producto_id === productoId && a.id !== salvo && !caducado(a, ahora));
+  const hay = suyos[0]?.en_stock;
+  if (hay == null) return null;
+  const guardados = suyos.reduce((n, a) => n + a.unidades, 0);
+  if (hay - guardados >= cantidad) return null;
+  if (suyos.length > 1) return `${hay > 0 ? `Hay ${hay}` : 'No queda ninguno'} y ${guardados} están apartados en la web.`;
+  const [a] = suyos;
+  return `${(a.nombre ?? '').trim() || 'Alguien'} ${a.unidades > 1 ? `tiene ${a.unidades} apartados` : 'lo tiene apartado'} hasta ${cuandoEs(a.hasta, ahora)}, y ${hay > 0 ? `solo hay ${hay}` : 'no queda ninguno'}.`;
+}
+
 // --- Al cobrarlo -------------------------------------------------------------------------------
 
 /**

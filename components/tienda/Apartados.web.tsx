@@ -268,7 +268,7 @@ export function Apartados({ tienda, negocioId, gestor, agotadosEnLaWeb, pedido, 
 
       {cobrando ? (
         <CobroSheet
-          mode="walkin" titulo={`Apartado ${cobrando.codigo}${cobrando.nombre ? `, de ${cobrando.nombre}` : ''}`}
+          mode="walkin" apartadoId={cobrando.id} titulo={`Apartado ${cobrando.codigo}${cobrando.nombre ? `, de ${cobrando.nombre}` : ''}`}
           lineasIniciales={[{
             nombre: cobrando.producto, precio: centimosATexto(cobrando.precio_cents), cantidad: String(cobrando.unidades),
             ref_id: cobrando.producto_id ?? undefined, tipo: 'producto',

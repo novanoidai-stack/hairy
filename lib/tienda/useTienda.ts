@@ -2,9 +2,13 @@
 // productos: si esto falla, el stock se sigue viendo y moviendo.
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { cargarEnLaWeb, cargarTienda, fraseDeFallo, FUERA_DE_LA_WEB, type EnLaWeb, type PanelTienda } from './datos';
+import type { Apartado } from './apartados';
 import { conTope } from './respuesta';
+
+const NINGUNO: Apartado[] = [];
 
 export interface Tienda {
   /** Null mientras no se sabe, o si el negocio no puede tener tienda. */
@@ -64,4 +68,16 @@ export function useTienda(negocioId: string | null | undefined): Tienda {
   }, []);
 
   return { panel, web, error, recargar, ponerPanel: setPanel, cambiarWeb };
+}
+
+/** Lo que hay apartado, para quien vende en el local. Sin `vende` no se pide nada: casi ningun cobro lleva algo de la tienda. */
+export function useApartadosAlVender(negocioId: string | null | undefined, vende: boolean): Apartado[] {
+  const { data } = useQuery({
+    queryKey: ['tienda', 'apartados', negocioId],
+    queryFn: async () => (await cargarTienda(negocioId as string)).apartados,
+    enabled: !!negocioId && vende,
+    staleTime: 20_000,
+    retry: false,
+  });
+  return data ?? NINGUNO;
 }

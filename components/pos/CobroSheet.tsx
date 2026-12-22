@@ -21,6 +21,8 @@ import { fraseDeVale, type ValeConDueno } from '@/lib/club/vales';
 import { aCentimos, centimosATexto, formatEUR } from '@/lib/dinero';
 import { urlSuelta } from '@/lib/negocio/enlaces';
 import { useDireccion } from '@/lib/negocio/miNegocio';
+import { avisoAlVender } from '@/lib/tienda/apartados';
+import { useApartadosAlVender } from '@/lib/tienda/useTienda';
 import { Ionicons } from '@expo/vector-icons';
 import {
   Aviso, Boton, Campo, Enlace, Entrada, Fila, Hoja, Interruptor, Lista, Pliegue, Segmento, Selector,
@@ -75,6 +77,8 @@ interface CobroSheetWalkinProps extends AlCerrar {
   titulo?: string;
   lineasIniciales?: CobroSheetCitaProps['lineasIniciales'];
   clientaInicial?: ClientaElegida | null;
+  // El apartado de la web que se esta cobrando: ese no avisa de que alguien lo tiene apartado.
+  apartadoId?: string;
 }
 
 interface CobroSheetPresupuestoProps extends AlCerrar {
@@ -266,7 +270,7 @@ export function CobroSheet(props: CobroSheetProps) {
 
   // Los productos siguen aparte del catalogo unificado porque el lector de
   // codigo de barras necesita `codigo_barras`, que solo tienen ellos.
-  const [productos, setProductos] = useState<Array<{ id: string; nombre: string; categoria: string; precio: number; codigo_barras?: string | null }>>([]);
+  const [productos, setProductos] = useState<Array<{ id: string; nombre: string; categoria: string; precio: number; codigo_barras?: string | null; enLaWeb: boolean }>>([]);
   // Catalogo del selector: productos + servicios + extras en una sola lista.
   const [catalogo, setCatalogo] = useState<ItemCatalogo[]>([]);
   const [catalogoCargando, setCatalogoCargando] = useState(true);
@@ -297,7 +301,7 @@ export function CobroSheet(props: CobroSheetProps) {
       const [prodsRes, srvsRes, addsRes] = await Promise.all([
         supabase
           .from('productos')
-          .select('id, nombre, categoria, precio_cents, codigo_barras')
+          .select('id, nombre, categoria, precio_cents, codigo_barras, escaparate')
           .eq('negocio_id', profile.negocio_id)
           .eq('activo', true)
           .order('nombre'),
@@ -327,6 +331,7 @@ export function CobroSheet(props: CobroSheetProps) {
           categoria: p.categoria || 'general',
           precio: p.precio_cents / 100,
           codigo_barras: p.codigo_barras ?? null,
+          enLaWeb: !!p.escaparate,
         })),
       );
       setCatalogo([
@@ -532,6 +537,12 @@ export function CobroSheet(props: CobroSheetProps) {
   const cambiarPrecioLinea = (idx: number, precio: string) => {
     setLineas((prev) => prev.map((l, i) => (i === idx ? { ...l, precio: soloCifras(precio) } : l)));
   };
+
+  const apartados = useApartadosAlVender(perfil?.negocio_id, productos.some((p) => p.enLaWeb) && lineas.some((l) => l.tipo === 'producto' && l.ref_id));
+  const apartadoPorOtro = (l: LineaWalkin) => (l.tipo !== 'producto' || !l.ref_id ? null : avisoAlVender(
+    l.ref_id, lineas.filter((x) => x.tipo === 'producto' && x.ref_id === l.ref_id).reduce((n, x) => n + unidadesDe(x), 0),
+    apartados, Date.now(), props.mode === 'walkin' ? props.apartadoId : null,
+  ));
 
   const lineasBaseCents = lineas.reduce((s, l) => s + aCents(l.precio) * unidadesDe(l), 0);
 
@@ -981,6 +992,7 @@ export function CobroSheet(props: CobroSheetProps) {
             <span className="n-fila-principal">
               <span className="n-fila-titulo">{l.nombre}</span>
               <span className="n-fila-detalle">{ETIQUETA_TIPO[l.tipo]}</span>
+              {apartadoPorOtro(l) ? <span className="n-t13" role="status" style={{ display: 'block', color: 'var(--m-aviso)' }}>{apartadoPorOtro(l)}</span> : null}
             </span>
             <Entrada
               value={l.cantidad} inputMode="numeric" aria-label={`Cantidad de ${l.nombre}`} style={{ width: 46, height: 36, padding: '0 6px', textAlign: 'center' }}
