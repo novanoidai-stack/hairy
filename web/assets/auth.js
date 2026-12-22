@@ -309,7 +309,9 @@
   // Lee el perfil de la cuenta autenticada (su propia fila en profiles).
   // Devuelve el objeto profile o null si no hay sesion / no existe fila.
   // Campos utiles: plan, negocio_id, nombre, nombre_negocio, telefono, codigo_postal.
+  var perfilLeido = null;
   async function getProfile() {
+    perfilLeido = null;
     try {
       var s = await client.auth.getUser();
       var uid = s && s.data && s.data.user && s.data.user.id;
@@ -320,7 +322,8 @@
         .eq('id', uid)
         .maybeSingle();
       if (res.error) return null;
-      return res.data || null;
+      perfilLeido = res.data || null;
+      return perfilLeido;
     } catch (e) { return null; }
   }
 
@@ -349,6 +352,9 @@
   function profileComplete(p) {
     if (!p) return false;
     if (p.role && p.role !== 'owner') return true;
+    // Una cuenta montada por nosotros no esta a medias: lo que falte (el telefono, los datos de la
+    // empresa) lo recuerda la lista del programa, sin cortar el paso.
+    if (p.suscripcion_estado === 'exenta') return true;
     var hasNeg = !!(p.nombre_negocio && String(p.nombre_negocio).trim());
     var hasTel = !!(p.phone && String(p.phone).trim());
     return hasNeg && hasTel;
@@ -395,7 +401,27 @@
     return { tipo: tipo, dias: dias, plan: perfil.plan, role: perfil.role, perfil: perfil };
   }
 
-  function goToApp() {
+  // El programa arranca con lo que recuerda ese navegador y se recarga si la cuenta dice otra cosa. En uno
+  // nuevo se veia un momento como el de una peluqueria con la marca de Mecha; en uno que ya entro en otro
+  // negocio, con la del otro. Aqui se deja lo de esta cuenta antes de ir. Las claves son las de
+  // lib/negocio/perfil.ts y marca.ts (las ata lib/negocio/entrada.test.ts). Si falla, se apana solo.
+  async function prepararPrograma() {
+    try {
+      var perfil = perfilLeido || await getProfile();
+      if (!perfil || !perfil.negocio_id) return;
+      var leido = await client.from('negocio_config').select('config').eq('negocio_id', perfil.negocio_id).maybeSingle();
+      if (leido.error) return;
+      var cfg = (leido.data && leido.data.config) || {};
+      localStorage.setItem('mecha:negocio-perfil', JSON.stringify({ tipo: cfg.tipoSalon, tratamiento: cfg.tratamiento, modulos: cfg.modulos }));
+      if (cfg.marcaEnPrograma !== true) { localStorage.removeItem('mecha:marca'); return; }
+      var m = (await client.rpc('mi_marca')).data;
+      if (m && m.slug) localStorage.setItem('mecha:marca', JSON.stringify({ color: m.color, logo: m.logo, nombre: m.nombre, slug: m.slug, icono: m.icono }));
+    } catch (e) {}
+  }
+
+  // Entrar no espera a eso mas de segundo y medio.
+  async function goToApp() {
+    await Promise.race([prepararPrograma(), new Promise(function (ok) { setTimeout(ok, 1500); })]);
     var qs = new URLSearchParams(window.location.search);
     if (qs.get('next') === 'migrar' || qs.get('migrar') === 'true') {
       window.location.href = APP_URL + '/configuracion?tab=migracion_magica';

@@ -164,7 +164,8 @@
     var tips = window.MechaLoadingTips;
     if (!tipEl || !tips) return;
     if (loadStuckTimer) clearTimeout(loadStuckTimer);
-    tipEl.textContent = tips.pick();
+    // Con la marca de un negocio no se dan consejos de Mecha: un momento y dentro.
+    tipEl.textContent = negocio ? '' : tips.pick();
     loadStuckTimer = setTimeout(function () {
       tipEl.textContent = tips.STUCK_MESSAGE;
     }, tips.STUCK_TIMEOUT_MS);
@@ -183,10 +184,14 @@
     }
   }
 
+  function ponerEstado(texto) {
+    var el = document.getElementById('loadStatus');
+    if (el && texto) el.textContent = negocio ? 'Un momento…' : texto;
+  }
+
   function startLoading(statusText) {
     showStage('paneLoading');
-    var statusEl = document.getElementById('loadStatus');
-    if (statusEl && statusText) statusEl.textContent = statusText;
+    ponerEstado(statusText);
     setLoadTip();
     setProgress(0);
     if (loadTimer) clearInterval(loadTimer);
@@ -282,6 +287,16 @@
     return rol === 'admin' || rol === 'recepcion' || rol === 'employee';
   }
 
+  // Quien abre el programa desde la direccion de su negocio (?negocio=) y tiene ahi la sesion puesta no
+  // viene a elegir nada: entra. Si la sesion es de otro negocio, se le pregunta como siempre.
+  function vieneASuNegocio() {
+    var pedido = new URLSearchParams(location.search).get('negocio');
+    if (!pedido || !api || !api.client) return Promise.resolve(false);
+    return Promise.resolve(api.client.rpc('mi_marca')).then(function (r) {
+      return !!(r && r.data && r.data.slug === pedido);
+    }, function () { return false; });
+  }
+
   // Solo 'free' se queda en la pantalla limitada; el resto entra al software.
   // Desde el autoservicio (19 ago 2026) un alta nueva nace en 'esencial' con
   // suscripcion_estado 'prueba' y 30 dias, asi que cae por gotoApp() y entra al
@@ -297,7 +312,10 @@
       // salirte, y encima el boton seguia diciendo "Iniciar sesion".
       // Si acabas de teclear la contraseña o vuelves del SSO, sesionPrevia es
       // false y se entra directo, que es lo que espera quien acaba de entrar.
-      if (sesionPrevia) { mostrarSelectorSesion(false); return; }
+      if (sesionPrevia) {
+        vieneASuNegocio().then(function (si) { if (si) gotoApp(); else mostrarSelectorSesion(false); });
+        return;
+      }
       gotoApp(); return;
     }
     showStage('paneFree'); initFreePane(false);
@@ -341,11 +359,10 @@
     startLoading('Conectando con Mecha...');
     Promise.resolve(api && api.isStaff ? api.isStaff() : false).then(function (staff) {
       setProgress(50);
-      var statusEl = document.getElementById('loadStatus');
-      if (statusEl) statusEl.textContent = 'Verificando salón...';
+      ponerEstado('Verificando salón...');
       Promise.resolve(api && api.getProfile ? api.getProfile() : null).then(function (profile) {
         setProgress(75);
-        if (statusEl) statusEl.textContent = 'Preparando entorno...';
+        ponerEstado('Preparando entorno...');
         var incomplete = !!(api && api.profileComplete && !api.profileComplete(profile));
 
         // El staff nunca tiene perfil "incompleto" porque no tiene un salón asociado.
