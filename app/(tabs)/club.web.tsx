@@ -16,9 +16,10 @@ import { Mes } from '@/components/club/Mes.web';
 import { Mostrador } from '@/components/club/Mostrador.web';
 import { Personas } from '@/components/club/Personas.web';
 import { Vales } from '@/components/club/Vales.web';
+import { withClientDataGate } from '@/components/PrivacyGateOverlay';
 import { local } from '@/lib/negocio/local';
 
-export default function ClubWeb() {
+function ClubWeb() {
   const router = useRouter();
   const perfil = usePerfil();
   const negocioId = perfil?.negocio_id ?? '';
@@ -60,3 +61,5 @@ export default function ClubWeb() {
     </Pagina>
   );
 }
+
+export default withClientDataGate(ClubWeb, 'Club');

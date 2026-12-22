@@ -28,7 +28,7 @@ const CADUCAR: CampoNumero[] = [
 ];
 const TOPES: CampoNumero[] = [
   { clave: 'tope_tirada', etiqueta: 'Lo más que se apuesta de una vez' },
-  { clave: 'tope_numero', etiqueta: 'Lo más a un solo número de la ruleta' },
+  { clave: 'tope_numero', etiqueta: 'Lo más a un solo número de la ruleta', hasta: 'tope_tirada' },
   { clave: 'tope_dia', etiqueta: 'Lo más que gana una persona en un día' },
 ];
 

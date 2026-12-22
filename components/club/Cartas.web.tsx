@@ -68,6 +68,7 @@ export function HojaSobres({ negocioId, panel, acciones, onCerrar }: { negocioId
     const premio = premios.find((p) => p.id === c.premio_id);
     const que = c.tipo === 'premio' ? `Da «${premio?.nombre ?? 'un premio'}»` : c.tipo === 'coleccion' ? 'De colección' : `Da ${fichas(c.fichas ?? 0)}`;
     if (!c.activo) return `${que}. Apagada.`;
+    if (premio && !premio.activo) return `${que}. No sale: ese premio está retirado.`;
     if (premio && premio.al_mes !== null && premio.dados >= premio.al_mes) return `${que}. Este mes ya se han dado todos.`;
     const p = salen.get(c.id) ?? 0;
     return `${que}. ${p > 0 ? `Sale en ${deCada(p)}` : 'No puede salir'}${c.al_mes ? `, hasta ${formatNumero(c.al_mes)} al mes` : ''}.`;
@@ -246,7 +247,7 @@ function HojaCarta({ carta, negocioId, panel, acciones, onCerrar }: {
           </Campo>
         ) : null}
         {tipo === 'premio' ? (
-          <Campo etiqueta="Qué premio" ayuda={elegibles.length === 0 ? 'Pon antes un premio en el mostrador.' : 'Quien la saca se lleva un vale.'} error={mal.premio}>
+          <Campo etiqueta="Qué premio" ayuda={elegibles.length === 0 ? 'Pon antes un premio en el mostrador.' : premio && !premio.activo ? 'Ese premio está retirado: mientras lo esté, la carta no sale.' : 'Quien la saca se lleva un vale.'} error={mal.premio}>
             <Selector value={premioId} onChange={(e) => elegirPremio(e.target.value)}>
               <option value="">Elige uno</option>
               {elegibles.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}

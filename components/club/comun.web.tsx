@@ -80,20 +80,28 @@ export const irAlFallo = () => requestAnimationFrame(() => {
 });
 
 export type ClaveNumero = Exclude<keyof AjustesClub, 'abierto' | 'mesa' | 'juegos' | 'sobres' | 'coleccion_premio_id'>;
-export interface CampoNumero { clave: ClaveNumero; etiqueta: string; ayuda?: string }
+/** `hasta`: no puede pasar de lo que se ponga en ese otro. */
+export interface CampoNumero { clave: ClaveNumero; etiqueta: string; ayuda?: string; hasta?: ClaveNumero }
 
 /** Varios ajustes que son numeros y se entienden juntos. */
 export function HojaNumeros({ titulo, detalle, campos, ajustes, acciones, onCerrar }: {
   titulo: string; detalle?: string; campos: CampoNumero[]; ajustes: AjustesClub; acciones: Acciones; onCerrar: () => void;
 }) {
   const [textos, setTextos] = useState(() => Object.fromEntries(campos.map((c) => [c.clave, String(ajustes[c.clave])])));
-  const [mal, setMal] = useState<string[]>([]);
+  const [mal, setMal] = useState<Record<string, string>>({});
 
   const guardar = () => {
     const leidos = campos.map((c) => [c.clave, leerEntero(textos[c.clave], ...(LIMITES[c.clave] ?? [0, 100_000]))] as const);
-    const fallan = leidos.filter(([, v]) => v === null).map(([c]) => c as string);
+    const valores = Object.fromEntries(leidos);
+    const fallan: Record<string, string> = {};
+    for (const c of campos) {
+      const v = valores[c.clave];
+      const tope = c.hasta ? valores[c.hasta] : null;
+      if (v === null) fallan[c.clave] = entre(...(LIMITES[c.clave] ?? [0, 100_000]));
+      else if (tope !== null && v > tope) fallan[c.clave] = `Como mucho ${formatNumero(tope)}: no puede pasar de «${campos.find((x) => x.clave === c.hasta)?.etiqueta}».`;
+    }
     setMal(fallan);
-    if (fallan.length > 0) { irAlFallo(); return; }
+    if (Object.keys(fallan).length > 0) { irAlFallo(); return; }
     // Solo lo que se ha tocado: lo demas puede haberlo cambiado otra persona mientras.
     const cambios = Object.fromEntries(leidos.filter(([c, v]) => v !== ajustes[c]));
     if (Object.keys(cambios).length === 0) { onCerrar(); return; }
@@ -108,11 +116,11 @@ export function HojaNumeros({ titulo, detalle, campos, ajustes, acciones, onCerr
       {campos.map((c) => (
         <Campo
           key={c.clave} etiqueta={c.etiqueta} ayuda={c.ayuda}
-          error={mal.includes(c.clave) ? entre(...(LIMITES[c.clave] ?? [0, 100_000])) : undefined}
+          error={mal[c.clave]}
         >
           <Entrada
-            inputMode="numeric" value={textos[c.clave]} aria-invalid={mal.includes(c.clave)}
-            onChange={(e) => { setTextos((t) => ({ ...t, [c.clave]: e.target.value })); setMal((m) => m.filter((x) => x !== c.clave)); }}
+            inputMode="numeric" value={textos[c.clave]} aria-invalid={!!mal[c.clave]}
+            onChange={(e) => { setTextos((t) => ({ ...t, [c.clave]: e.target.value })); setMal(({ [c.clave]: _, ...m }) => m); }}
           />
         </Campo>
       ))}

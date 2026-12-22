@@ -14,11 +14,11 @@ export const PESO_MAXIMO = 1000;
 const esPremio = (c: CartaClub) => c.tipo === 'premio';
 const sumaPesos = (cartas: readonly CartaClub[]) => cartas.reduce((s, c) => s + c.peso, 0);
 
-/** Puestas, con peso y con alguna que dar al mes. Un premio retirado del mostrador sigue saliendo. */
+/** Puestas, con peso y con alguna que dar al mes. La de un premio retirado no sale. */
 function enJuego(cartas: readonly CartaClub[], premios: readonly PremioClub[]): CartaClub[] {
   return cartas.filter((c) => {
     if (!c.activo || c.peso <= 0 || c.al_mes === 0) return false;
-    return !esPremio(c) || premios.some((p) => p.id === c.premio_id && p.al_mes !== 0);
+    return !esPremio(c) || premios.some((p) => p.id === c.premio_id && p.activo && p.al_mes !== 0);
   });
 }
 

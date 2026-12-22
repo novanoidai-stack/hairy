@@ -65,8 +65,8 @@ Deno.test('unos pesos que parecen poca cosa dan premio en seis de cada diez sobr
 Deno.test('lo que no puede salir no cuenta', () => {
   const p = probabilidades([
     carta('a', 5), carta('apagada', 5, { activo: false }), carta('sin-peso', 0), carta('ninguna', 5, { al_mes: 0 }),
-    dePremio('sin-premio', 5, 'otro'), dePremio('premio-a-cero', 5, 'p3'),
-  ], [premio('p3', { al_mes: 0 })]);
+    dePremio('sin-premio', 5, 'otro'), dePremio('premio-a-cero', 5, 'p3'), dePremio('premio-retirado', 5, 'p4'),
+  ], [premio('p3', { al_mes: 0 }), premio('p4', { activo: false })]);
   assertEquals([...p].filter(([, v]) => v > 0), [['a', 1]]);
 });
 
