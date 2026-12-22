@@ -3,12 +3,13 @@
 // El servidor reparte por pesos. Aqui no se ensena ninguno: se elige cada cuantos sobres sale una carta y el
 // peso lo pone lib/club/sobres.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { borrarFoto, reducirFoto, subirFoto } from '@/lib/club/foto.web';
+import { borrarFoto, subirFoto } from '@/lib/club/foto.web';
 import { algunaSinPremio, conPremio, deCada, frecuencias, PESO_MAXIMO, probabilidades, topeDeLosSobres } from '@/lib/club/sobres';
 import { fichas } from '@/lib/club/textos';
 import type { CartaClub, PanelClub, PremioClub, TipoCarta } from '@/lib/club/tipos';
 import { cambiar, FalloClub } from '@/lib/club/useClub';
 import { formatEUR, formatNumero } from '@/lib/dinero';
+import { prepararFoto } from '@/lib/tienda/prepararFoto.web';
 import { Aviso, Boton, Campo, Dialogo, Entrada, Fila, Hoja, Interruptor, Lista, Segmento, Selector } from '@/components/numeros/kit.web';
 import { entreComillas } from './Mostrador.web';
 import { entre, fraseDe, guardarAjustes, irAlFallo, leerEntero, type Acciones } from './comun.web';
@@ -165,7 +166,7 @@ function HojaCarta({ carta, negocioId, panel, acciones, onCerrar }: {
     if (!archivo) return;
     setPreparando(true);
     try {
-      const nueva = await reducirFoto(archivo);
+      const nueva = await prepararFoto(archivo);
       setFoto({ nueva, vista: URL.createObjectURL(nueva) });
       setMalFoto('');
     } catch {

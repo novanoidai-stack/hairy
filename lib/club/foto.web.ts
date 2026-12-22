@@ -1,34 +1,7 @@
-// La foto de una carta, lista para subir. En el movil de quien abre el sobre se ve a 300 px de ancho: la
-// original de una camara pesa megas y tardaria mas en llegar que en darse la vuelta la carta.
+// Donde vive la foto de una carta. De dejarla lista para subir se encarga lib/tienda/prepararFoto.web.ts.
 import { reportarError } from '@/lib/reportarError';
 import { supabase } from '@/lib/supabase';
-
-const BUCKET = 'salon-fotos';
-const LADO = 1000;
-
-export async function reducirFoto(archivo: File): Promise<Blob> {
-  const url = URL.createObjectURL(archivo);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const escala = Math.min(1, LADO / Math.max(img.naturalWidth, img.naturalHeight));
-    const lienzo = document.createElement('canvas');
-    lienzo.width = Math.round(img.naturalWidth * escala);
-    lienzo.height = Math.round(img.naturalHeight * escala);
-    const c = lienzo.getContext('2d');
-    if (!c || !lienzo.width) throw new Error('foto_vacia');
-    // Un JPEG no tiene transparencia: sin fondo, lo transparente saldria negro.
-    c.fillStyle = 'white';
-    c.fillRect(0, 0, lienzo.width, lienzo.height);
-    c.drawImage(img, 0, 0, lienzo.width, lienzo.height);
-    const foto = await new Promise<Blob | null>((ok) => { lienzo.toBlob(ok, 'image/jpeg', 0.85); });
-    if (!foto) throw new Error('foto_vacia');
-    return foto;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+import { BUCKET } from '@/lib/tienda/fotos';
 
 export async function subirFoto(negocioId: string, foto: Blob): Promise<string> {
   const ruta = `${negocioId}/club/carta-${crypto.randomUUID()}.jpg`;
