@@ -2,7 +2,7 @@
 // o la propia del negocio (<slug>.mechaa.es/club). Lo que cambia entre las dos son los enlaces; la
 // pagina es la misma.
 
-import { rutaNegocio, type MarcaNegocio } from '@/lib/negocio/enlaces';
+import { rutaNegocio, type MarcaNegocio, type PaginaNegocio } from '../negocio/enlaces.ts';
 
 const DE_TODOS = /^((www\.)?mechaa\.es|localhost|127\.0\.0\.1|.*\.vercel\.app)$/;
 
@@ -45,4 +45,20 @@ export function datosDelHtml<T extends MarcaNegocio>(slug: string): T | null {
   } catch {
     return null;
   }
+}
+
+const CON_RUTA_CORTA: Record<string, PaginaNegocio> = { r: 'reservar', inicio: 'inicio', club: 'club', tienda: 'tienda', domicilio: 'domicilio' };
+const CON_LA_MISMA = new Set(['cita', 'presupuesto', 'contacto', 'resena']);
+
+/**
+ * Los enlaces de siempre (los de WhatsApp, los guardados en un movil) van a www.mechaa.es. Si el negocio
+ * tiene su direccion, la pagina se abre en ella: aqui sale cual es, o null si no hay que moverse. Las de
+ * pagar no se mueven nunca, que hay un cobro a medias.
+ */
+export function enSuDireccion(host: string, ruta: string, resto: string, m?: Partial<Pick<MarcaNegocio, 'slug' | 'dominio'>> & { paginas?: MarcaNegocio['paginas'] | null } | null): string | null {
+  if (!/^(www\.)?mechaa\.es$/.test(host) || !m?.dominio || !/^[a-z0-9-]+\.mechaa\.es$/.test(m.dominio) || m.dominio === 'www.mechaa.es') return null;
+  const [app, pagina, id] = ruta.split('/').filter(Boolean);
+  if (app !== 'app' || !id) return null;
+  if (pagina in CON_RUTA_CORTA) return `https://${m.dominio}${rutaNegocio({ slug: m.slug ?? '', paginas: m.paginas }, CON_RUTA_CORTA[pagina], true)}${resto}`;
+  return CON_LA_MISMA.has(pagina) ? `https://${m.dominio}${ruta}${resto}` : null;
 }

@@ -11,6 +11,7 @@ import { coloresDeAcento } from '@/lib/portal/acento';
 import { ZONA_POR_DEFECTO } from '@/lib/portal/tiempo';
 import { estaEmbebido, vigilarErrores } from '@/lib/portal/reportar';
 import { paramDeEnlaceWhatsapp } from '@/lib/enlacesWhatsapp';
+import { enSuDireccion } from '@/lib/portal/sitio';
 import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 
 export interface Ajustes {
@@ -34,12 +35,14 @@ export interface Marca {
   logo?: string | null;
   color?: string | null;
   idioma?: string | null;
-  // Lo que anade su web propia (tema e icono). Sin ella, la pagina va en claro.
-  marca?: Pick<MarcaNegocio, 'tema' | 'icono'> | null;
+  // Lo que anade su web propia: tema, icono y direccion. Sin ella, la pagina va en claro.
+  marca?: Partial<MarcaNegocio> | null;
 }
 
 // El salon se adueña de la pagina: su color, su nombre en la pestaña y su logo como icono.
 export function aplicarMarca(m: Marca): void {
+  const suya = estaEmbebido() ? null : enSuDireccion(window.location.hostname, window.location.pathname, window.location.search + window.location.hash, m.marca);
+  if (suya) window.location.replace(suya);
   const oscuro = m.marca?.tema === 'oscuro';
   const { acento, sobreAcento, acentoTexto } = coloresDeAcento(m.color, oscuro);
   const raiz = document.documentElement;

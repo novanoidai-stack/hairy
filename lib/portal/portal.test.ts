@@ -157,6 +157,18 @@ Deno.test('acento: cualquier color se lee, encima y como texto', () => {
   }
 });
 
+Deno.test('acento: en oscuro, los 4.096 colores se leen sobre las tarjetas', () => {
+  for (let i = 0; i < 4096; i++) {
+    const c = `#${i.toString(16).padStart(3, '0')}`;
+    const r = coloresDeAcento(c, true);
+    assert(contraste(r.acento, '#1C1C1E') >= 3, `${c}: el boton no se distingue`);
+    assert(contraste(r.acentoTexto, '#1C1C1E') >= 4.5, `${c}: el texto no se lee`);
+    assert(contraste(r.acento, r.sobreAcento) >= 4, `${c}: lo de encima no se lee`);
+  }
+  // Un negro o un gris no tienen tono que aclarar: van en blanco, como el rotulo.
+  assertEquals(coloresDeAcento('#111111', true).acento, '#F5F5F7');
+});
+
 Deno.test('acento: un color claro lleva tinta encima, uno oscuro blanco', () => {
   assertEquals(coloresDeAcento('#FFD400').sobreAcento, '#1D1D1F');
   assertEquals(coloresDeAcento('#7A1F3D').sobreAcento, '#FFFFFF');
