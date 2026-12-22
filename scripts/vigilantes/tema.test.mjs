@@ -135,6 +135,7 @@ const FIJOS = {
   'components/acceso/PuertaIdentidad.web.tsx': 'blanco sobre el color de cada profesional',
   'components/clientes/ColorTryOnModal.web.tsx': 'colores de pelo: son el dato',
   'components/clientes/InstagramPostModal.web.tsx': 'dibuja en un canvas que se exporta',
+  'lib/tienda/prepararFoto.web.ts': 'fondo de una foto que se sube: un JPEG no tiene transparencia',
   'components/informes/exportarInforme.web.ts': 'ventana de impresion: papel blanco',
   'components/agenda/ui/atomos.web.tsx': 'codigo sin usar salvo norm(): sale con el proximo barrido',
   'components/agenda/ui/Icon.web.tsx': 'color por defecto que nadie usa: siempre llega uno',

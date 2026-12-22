@@ -6,6 +6,7 @@
   background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background .15s var(--m-curva);
 }
 .s-abrir:hover { background: var(--m-superficie); }
+.s-en-la-web { font-weight: 500; color: var(--m-tinta); }
 .s-pasos { display: inline-flex; gap: 4px; flex-shrink: 0; visibility: hidden; }
 .s-fila:hover .s-pasos, .s-fila:focus-within .s-pasos { visibility: visible; }
 .s-paso {

@@ -1,0 +1,73 @@
+/* Lo propio de la tienda dentro del programa. Lo comun esta en components/numeros/numeros.css. */
+
+/* ---------- Apartados ---------- */
+/* El codigo es lo que ensena quien viene a recogerlo: se lee de lejos y no se parte. */
+.td-codigo { flex-shrink: 0; width: 58px; font-size: 17px; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
+.td-codigo.ya { color: var(--m-tinta-2); font-weight: 500; }
+.td-hoy { color: var(--m-aviso); font-weight: 500; }
+.td-buscar { margin: 8px 0 4px; }
+.td-linea { margin: 12px 0 0; max-width: 62ch; color: var(--m-tinta-2); }
+.td-pliegue { margin-top: 4px; }
+.td-grande { padding: 6px 0 14px; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.td-enlace-tel { color: var(--m-acento); font-weight: 600; text-decoration: none; }
+.td-enlace-tel:hover { text-decoration: underline; text-underline-offset: 2px; }
+.td-acciones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.td-acciones > :first-child { grid-column: 1 / -1; }
+
+/* ---------- Una foto ---------- */
+/* Vertical como una carta o un bote: es lo que se vende. */
+.td-mini {
+  position: relative; flex-shrink: 0; width: 68px; height: 96px; padding: 0; display: grid; place-items: center; overflow: hidden;
+  border: 0; border-radius: 8px; background: var(--m-superficie); color: var(--m-tinta-3); font: inherit;
+}
+button.td-mini { cursor: pointer; }
+button.td-mini:disabled { cursor: default; }
+.td-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.td-mini.espera { animation: n-late 1.4s ease-in-out infinite; }
+
+/* ---------- Anadir a la tienda ---------- */
+.td-elegir { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.td-elegir .n-btn { flex: 1 1 180px; }
+/* La camara solo donde la hay a mano: en un ordenador abriria el mismo selector de archivos. */
+.td-camara { display: none !important; }
+@media (pointer: coarse) { .td-camara { display: inline-flex !important; } }
+.td-fotos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--m-linea); }
+.td-foto { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--m-linea); }
+.td-foto-datos { flex: 1; min-width: 0; }
+.td-unidades { flex-shrink: 0; margin: 0; padding: 0; border: 0; }
+.td-foto-linea { display: flex; align-items: center; gap: 8px; }
+.td-foto-linea + .td-foto-linea { margin-top: 8px; }
+.td-foto-linea > .n-entrada { flex: 1; min-width: 0; }
+.td-precio { position: relative; flex: 1; min-width: 0; }
+.td-precio .n-entrada { padding-right: 30px; }
+.td-precio i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--m-tinta-2); pointer-events: none; }
+.td-foto .n-entrada[aria-invalid="true"], .td-foto .n-entrada[aria-invalid="true"]:focus { border-color: var(--m-error); }
+.td-foto .n-paso button { width: 44px; height: 44px; }
+.td-foto .n-paso input { width: 40px; height: 44px; font-size: 16px; }
+/* Con menos de 16 px, el iPhone acerca la pantalla al tocar una casilla: con veinte fotos marea. */
+.td-foto .n-entrada { font-size: 16px; }
+.td-foto-nota { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--m-tinta-2); }
+.td-foto-nota.error { color: var(--m-error); }
+.td-quitar { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--m-tinta-2); cursor: pointer; }
+.td-quitar:hover:not(:disabled) { background: var(--m-superficie); color: var(--m-tinta); }
+.td-quitar:disabled { opacity: .4; cursor: default; }
+.td-foto .n-entrada:disabled, .td-unidades:disabled { opacity: .55; }
+.td-pie-nota { margin: 0 0 10px; font-size: 13px; color: var(--m-tinta-2); }
+.td-pie-nota.error { color: var(--m-error); }
+
+/* ---------- En la web, dentro de un producto ---------- */
+.td-web { padding: 14px 0; border-bottom: 1px solid var(--m-linea); }
+.td-web-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+.td-web-titulo { display: block; font-size: 15px; font-weight: 500; }
+.td-web-detalle { display: block; margin-top: 1px; font-size: 13px; color: var(--m-tinta-2); }
+.td-web-foto { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.td-web-botones { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.td-web .n-campo { margin: 14px 0 0; }
+/* El interruptor mide 26 de alto: la zona que responde al dedo es de 44. */
+.td-web .n-interruptor::before { content: ""; position: absolute; inset: -9px -6px; }
+
+@media (max-width: 767px) {
+  .td-buscar .n-entrada { font-size: 16px; }
+  .td-web .n-area { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .td-mini.espera { animation: none; } }

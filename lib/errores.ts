@@ -151,7 +151,7 @@ function resolverMensaje(e: ErrLike, fallback: string): string {
   const msg = (e.message || '').toString();
 
   // Sin conexion / red
-  if (/Failed to fetch|NetworkError|network request failed|fetch failed|ERR_NETWORK/i.test(msg)) {
+  if (/Failed to fetch|NetworkError|network request failed|fetch failed|ERR_NETWORK|Load failed/i.test(msg)) {
     return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
   }
 

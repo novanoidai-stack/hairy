@@ -3,8 +3,16 @@ import type { ManualContent } from './types';
 export const manualInventario: ManualContent = {
   pageKey: 'inventario',
   tituloPagina: 'Stock',
-  avisoTexto: 'Aquí ves lo que falta, lo que hay que pedir y lo que se gasta. Debajo está tu catálogo entero.',
+  avisoTexto: 'Aquí ves lo que falta, lo que hay que pedir y lo que se gasta. Debajo está tu catálogo entero. Si vendes por la web, lo que te han apartado sale lo primero.',
   secciones: [
+    {
+      titulo: 'Vender en tu web',
+      texto: 'Pulsa "Añadir a la tienda", elige todas las fotos de una vez y ponles nombre y precio: salen juntas. Si algo ya está en tu catálogo, ábrelo y enciende "En la web". La tienda se abre y se cierra en Ajustes, donde están también su enlace y su código QR.',
+    },
+    {
+      titulo: 'Apartados',
+      texto: 'Lo que la gente ha reservado en tu web sale lo primero, con lo que caduca antes arriba. No está pagado: se cobra aquí, cuando vienen a por ello. Busca el código de cuatro letras que te enseñan y pulsa "Cobrar". También puedes guardarlo un día más o soltarlo, y vuelve a estar a la venta.',
+    },
     {
       titulo: 'Lo que falta',
       texto: 'Arriba salen los productos agotados, los que están por debajo de su mínimo y los que se acabarán en menos de dos semanas. La fecha solo aparece si hay salidas suficientes para calcularla. Si casi todo sale bajo mínimo, normalmente el mínimo es alto: puedes cambiarlo de una vez desde el aviso.',

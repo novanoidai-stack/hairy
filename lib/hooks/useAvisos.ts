@@ -7,6 +7,8 @@ import {
   type AvisoItem, type AvisoUrgencia,
 } from '@/lib/avisosCategorias';
 import { analizarAgendaDia, type ProblemaAgenda } from '@/lib/organizarAgenda';
+import { avisosDeApartados, type ApartadoNuevo } from '@/lib/tienda/apartados';
+import { almacen, apuntarVistos, vistos } from '@/lib/tienda/recordado';
 import { voz } from '../negocio/voz';
 
 // Hallazgos (S13/S14) que YA se muestran como su propia seccion nativa de Avisos:
@@ -61,6 +63,8 @@ export interface AvisosData {
   // (senal sin pagar, presupuesto sin respuesta, stock bajo).
   hallazgos: Hallazgo[];
   ineficiencias: ProblemaAgenda[];
+  // Lo que alguien ha apartado en la tienda y sigue guardado (vienen todos; solo avisa el no visto).
+  apartados: ApartadoNuevo[];
   // Vista unificada de TODOS los avisos, normalizada y ordenada (urgencia +
   // cercania temporal). La consumen la campana web y la hoja movil para pintar
   // categorias, urgencia y orden cronologico de forma identica.
@@ -85,7 +89,7 @@ type Datos = Omit<AvisosData, 'refresh' | 'resolverHallazgo'>;
 
 const VACIO: Datos = {
   sinConfirmar: [], cobrosPendientes: [], cumples: [], mensajesSinLeer: 0,
-  clientesFuga: 0, hallazgos: [], ineficiencias: [], items: [], total: 0, loading: true,
+  clientesFuga: 0, hallazgos: [], ineficiencias: [], apartados: [], items: [], total: 0, loading: true,
 };
 
 // --- Almacen compartido -----------------------------------------------------
@@ -156,6 +160,11 @@ async function resolverHallazgo(
   fijar({ hallazgos: datos.hallazgos.filter((h) => h.id !== id) });
   await marcarHallazgo(id, estado);
   void cargar();
+}
+
+/** Los apartados que ya se han visto en Stock: la campana deja de contarlos en este dispositivo. */
+export function verApartados(ids: string[]) {
+  if (apuntarVistos(almacen(), ids)) fijar({});
 }
 
 function programarPorEvento() {
@@ -288,6 +297,7 @@ async function cargar(): Promise<void> {
         clientesFuga: Number(avisos.clientes_fuga) || 0,
         hallazgos: (((avisos.hallazgos ?? []) as Hallazgo[])).filter((h) => !HALLAZGOS_YA_NATIVOS.has(h.tipo)),
         ineficiencias,
+        apartados: (avisos.apartados ?? []) as ApartadoNuevo[],
         loading: false,
       });
     } catch {
@@ -343,9 +353,12 @@ export function useAvisos(enabled = true): AvisosData {
 // + ruta) y ordena por urgencia y cercania temporal. Un solo lugar de verdad
 // para que campana y hoja movil sean identicas.
 function construirItems(d: Datos): AvisoItem[] {
-  const { sinConfirmar, cobrosPendientes, cumples, mensajesSinLeer, clientesFuga, hallazgos, ineficiencias } = d;
+  const { sinConfirmar, cobrosPendientes, cumples, mensajesSinLeer, clientesFuga, hallazgos, ineficiencias, apartados } = d;
   const ahora = Date.now();
   const out: AvisoItem[] = [];
+
+  // Apartado en la tienda y sin ver: hay que quitarlo de la venta antes de que se lo lleve otro.
+  out.push(...avisosDeApartados(apartados, vistos(almacen()), ahora));
 
   // Cobros pendientes (citas pasadas o completadas no cobradas): aviso urgente en 'pagos'.
   if (cobrosPendientes.length > 0) {

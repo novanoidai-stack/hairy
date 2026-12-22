@@ -1,8 +1,9 @@
 // Stock. Responde a tres preguntas, en este orden: lo que falta, lo que hay que pedir y lo que se
 // gasta. Debajo, el catalogo entero. Las cuentas viven en lib/inventario/stock.ts, con tests.
+// Quien vende por la web tiene ademas, lo primero, lo que la gente le ha apartado.
 import '@/components/stock/stock.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { withPlanGate } from '@/components/PlanGateOverlay';
 import { getUserProfile, can, type UserProfile } from '@/lib/auth';
@@ -16,6 +17,10 @@ import {
   MOTIVO_DESHACER, nombreCategoria, periodosMes, resumenConsumo, ritmosDeConsumo, salidasDe, textoCantidad, textoEnvases, valorStock,
   type ConsumoCita, type EstadoProducto, type MovimientoStock, type ProductoStock,
 } from '@/lib/inventario/stock';
+import { urlNegocio } from '@/lib/negocio/enlaces';
+import { useMiNegocio } from '@/lib/negocio/miNegocio';
+import { FUERA_DE_LA_WEB } from '@/lib/tienda/datos';
+import { useTienda } from '@/lib/tienda/useTienda';
 import { manualInventario } from '@/lib/manuals/inventario';
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import { BarrasLista } from '@/components/charts/Graficas.web';
@@ -26,12 +31,14 @@ import { EditarEnBloque } from '@/components/stock/EditarEnBloque.web';
 import { HayQuePedir } from '@/components/stock/HayQuePedir.web';
 import { InspectorProducto, marcaDeNivel } from '@/components/stock/InspectorProducto.web';
 import { NuevoProducto } from '@/components/stock/NuevoProducto.web';
+import { AnadirFotos } from '@/components/tienda/AnadirFotos.web';
+import { Apartados } from '@/components/tienda/Apartados.web';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const FALTAN_VISIBLES = 6;
 const CATALOGO_VISIBLE = 60;
 
-type FiltroEstado = 'todos' | 'falta' | 'agotados' | 'sin-coste' | 'sin-proveedor' | 'sin-codigo';
+type FiltroEstado = 'todos' | 'web' | 'falta' | 'agotados' | 'sin-coste' | 'sin-proveedor' | 'sin-codigo';
 type Orden = 'nombre' | 'stock' | 'gasto';
 
 // La cantidad y el minimo ya van en la cifra: aqui solo lo que no se ve alli.
@@ -45,6 +52,7 @@ function detalleFalta(e: EstadoProducto): string {
 
 function InventarioScreen() {
   const router = useRouter();
+  const { apartado: pedido } = useLocalSearchParams<{ apartado?: string }>();
   const { isMobile } = useResponsive();
   const { mostrar, nodo: breve } = useBreve();
   const avisar = useCallback((texto: string, error?: boolean) => mostrar(texto, { error }), [mostrar]);
@@ -59,6 +67,8 @@ function InventarioScreen() {
 
   const [abiertoId, setAbiertoId] = useState<string | null>(null);
   const [nuevo, setNuevo] = useState<{ codigo?: string } | null>(null);
+  const [anadiendo, setAnadiendo] = useState(false);
+  const [conApartado, setConApartado] = useState(false);
   const [bloque, setBloque] = useState<{ ids: string[]; minimo?: number } | null>(null);
   const [manual, setManual] = useState(false);
   const [verTodoFalta, setVerTodoFalta] = useState(false);
@@ -101,6 +111,15 @@ function InventarioScreen() {
   const gestor = can(perfil, 'config.precios_servicios');
   const verDinero = can(perfil, 'informes.ver');
 
+  const tienda = useTienda(perfil?.negocio_id);
+  const miNegocio = useMiNegocio(perfil?.negocio_id);
+  const panel = tienda.panel;
+  const tiendaAbierta = panel?.ajustes.abierta ?? false;
+  const vendeEnLaWeb = !!panel && (tiendaAbierta || panel.en_la_web > 0 || panel.apartados.length > 0);
+  // Se sabe de antemano que hay tienda: se espera a sus apartados para que no empujen el resto al llegar.
+  const esperandoTienda = !!miNegocio?.paginas.tienda && !panel && !tienda.error;
+  const pedidoAtendido = useCallback(() => router.setParams({ apartado: undefined } as never), [router]);
+
   const activos = useMemo(() => productos.filter((p) => p.activo !== false), [productos]);
   const salidas = useMemo(() => salidasDe(movimientos, consumos), [movimientos, consumos]);
   const ritmos = useMemo(() => ritmosDeConsumo(salidas, ahora), [salidas, ahora]);
@@ -121,6 +140,7 @@ function InventarioScreen() {
     const lista = estados.filter(({ producto: p, nivel }) => {
       if (categoria !== 'todas' && (p.categoria ?? '').trim() !== categoria) return false;
       if (proveedor === 'ninguno' ? (p.proveedor ?? '').trim() !== '' : proveedor !== 'todos' && (p.proveedor ?? '').trim() !== proveedor) return false;
+      if (estadoFiltro === 'web' && !tienda.web.get(p.id)?.publicado) return false;
       if (estadoFiltro === 'falta' && nivel === 'ok') return false;
       if (estadoFiltro === 'agotados' && nivel !== 'agotado') return false;
       if (estadoFiltro === 'sin-coste' && costeBaseMicros(p) != null) return false;
@@ -134,7 +154,9 @@ function InventarioScreen() {
       if (orden === 'gasto') return (gastoPorId.get(b.producto.id) ?? 0) - (gastoPorId.get(a.producto.id) ?? 0) || porNombre(a, b);
       return porNombre(a, b);
     });
-  }, [estados, categoria, proveedor, estadoFiltro, busqueda, orden, gastoPorId]);
+  }, [estados, categoria, proveedor, estadoFiltro, busqueda, orden, gastoPorId, tienda.web]);
+  const existencias = useMemo(() => new Map(activos.map((p) => [p.id, p.stock_actual])), [activos]);
+  const agotadosEnLaWeb = useMemo(() => activos.filter((p) => p.stock_actual <= 0 && tienda.web.get(p.id)?.publicado).map((p) => p.id), [activos, tienda.web]);
 
   useEffect(() => { setLimite(CATALOGO_VISIBLE); }, [busqueda, categoria, proveedor, estadoFiltro, orden]);
 
@@ -186,7 +208,8 @@ function InventarioScreen() {
   }, [avisar, cargar, mostrar]);
 
   useLectorCodigoBarras({
-    activo: !nuevo && !bloque && !manual,
+    // Al cobrar un apartado, el lector es de la caja.
+    activo: !nuevo && !bloque && !manual && !anadiendo && !conApartado,
     onCodigo: (codigo) => {
       const p = activos.find((x) => (x.codigo_barras ?? '').trim() === codigo);
       if (!p) {
@@ -216,7 +239,7 @@ function InventarioScreen() {
   }));
   const formatoBarras = (v: number) => (hayDinero ? formatEUR(v) : `${formatNumero(v, 1)} ud`);
   const clases = [
-    gasto.porClase.venta > 0 ? `${formatNumero(gasto.porClase.venta, 1)} vendidas` : null,
+    gasto.porClase.venta > 0 ? `${formatNumero(gasto.porClase.venta, 1)} ${gasto.porClase.venta === 1 ? 'vendida' : 'vendidas'}` : null,
     gasto.porClase.uso > 0 ? `${formatNumero(gasto.porClase.uso, 1)} en cabina` : null,
     gasto.porClase.merma > 0 ? `${formatNumero(gasto.porClase.merma, 1)} de merma` : null,
     gasto.porClase.otro > 0 ? `${formatNumero(gasto.porClase.otro, 1)} sin motivo` : null,
@@ -233,7 +256,8 @@ function InventarioScreen() {
             <Boton tipo="quieto" aria-label="Manual de esta pantalla" title="Manual de esta pantalla" onClick={() => setManual(true)}>
               <Ionicons color="currentColor" name="help-circle-outline" size={20} />
             </Boton>
-            {gestor ? <Boton tipo="principal" onClick={() => setNuevo({})}>Nuevo producto</Boton> : null}
+            {gestor ? <Boton tipo={vendeEnLaWeb ? 'secundario' : 'principal'} onClick={() => setNuevo({})}>Nuevo producto</Boton> : null}
+            {gestor ? <Boton tipo={vendeEnLaWeb ? 'principal' : 'secundario'} onClick={() => setAnadiendo(true)}>Añadir a la tienda</Boton> : null}
           </>
         )}
       />
@@ -244,13 +268,28 @@ function InventarioScreen() {
         </div>
       ) : null}
 
-      {cargando ? <Cargando lineas={8} /> : activos.length === 0 && !error ? (
+      {tienda.error && (miNegocio?.paginas.tienda || pedido) ? (
+        <div style={{ marginBottom: 20 }}>
+          <Aviso tono="error" titulo="No se han podido cargar los apartados" texto={tienda.error} acciones={<Boton compacto onClick={() => { void tienda.recargar(); }}>Reintentar</Boton>} />
+        </div>
+      ) : null}
+      {!cargando && perfil?.negocio_id && (vendeEnLaWeb || pedido) ? (
+        <Apartados
+          tienda={tienda} negocioId={perfil.negocio_id} gestor={gestor} existencias={existencias} agotadosEnLaWeb={agotadosEnLaWeb}
+          pedido={pedido ?? null} onPedido={pedidoAtendido} onOcupado={setConApartado} onVendido={() => { setCambios((c) => c + 1); cargar(); }}
+          onAjustes={() => router.push('/(tabs)/configuracion?tab=tienda' as never)}
+          onVerTienda={miNegocio?.paginas.tienda ? () => window.open(urlNegocio(miNegocio, 'tienda'), '_blank', 'noopener') : null}
+          mostrar={mostrar}
+        />
+      ) : null}
+
+      {cargando || esperandoTienda ? <Cargando lineas={8} /> : activos.length === 0 && !error ? (
         <Vacio titulo="Aún no hay productos">
           {gestor ? <p className="n-parrafo">Crea el primero. Si tienes un albarán, en Ajustes puedes importarlo entero.</p> : <p className="n-parrafo">Cuando el salón dé de alta sus productos, aparecerán aquí.</p>}
         </Vacio>
       ) : (
         <>
-          <div data-demo="inventario-stock">
+          <div data-demo="inventario-stock" className={vendeEnLaWeb ? 's-bloque' : undefined}>
             <Seccion titulo="Lo que falta" nota={faltan.length ? `${formatNumero(faltan.length)} de ${formatNumero(activos.length)}` : undefined}>
               {faltan.length === 0 ? (
                 <p className="n-parrafo">
@@ -390,6 +429,7 @@ function InventarioScreen() {
                   <Campo etiqueta="Mostrar">
                     <Selector value={estadoFiltro} onChange={(e) => setEstadoFiltro(e.target.value as FiltroEstado)}>
                       <option value="todos">Todo</option>
+                      <option value="web">En la web</option>
                       <option value="falta">Lo que falta</option>
                       <option value="agotados">Agotados</option>
                       {verDinero ? <option value="sin-coste">Sin coste</option> : null}
@@ -419,12 +459,14 @@ function InventarioScreen() {
                   {filtrados.slice(0, limite).map((e) => {
                     const p = e.producto;
                     const pasoProducto = capacidadDe(p);
+                    const enLaWeb = tienda.web.get(p.id)?.publicado ?? false;
                     return (
                       <div className="s-fila" key={p.id}>
                         <button type="button" className="s-abrir" onClick={() => setAbiertoId(p.id)}>
                           <span className="n-fila-principal">
                             <span className="n-fila-titulo">{p.nombre}</span>
                             <span className="n-fila-detalle">
+                              {enLaWeb ? <><b className="s-en-la-web">En la web</b>{' · '}</> : null}
                               {[nombreCategoria(p.categoria), p.proveedor, p.ubicacion].filter(Boolean).join(' · ')}
                             </span>
                           </span>
@@ -454,6 +496,8 @@ function InventarioScreen() {
       {abierto && perfil?.negocio_id ? (
         <InspectorProducto
           key={abierto.producto.id} estado={abierto} negocioId={perfil.negocio_id} gestor={gestor} verDinero={verDinero}
+          web={tienda.web.get(abierto.producto.id) ?? FUERA_DE_LA_WEB} tiendaAbierta={tiendaAbierta}
+          onWeb={(cambio) => { tienda.cambiarWeb([abierto.producto.id], cambio); if (cambio.publicado !== undefined) void tienda.recargar(); }}
           categorias={categorias} proveedores={proveedores} pendiente={cambios}
           onPaso={(delta) => paso(abierto.producto, delta)} onCerrar={() => setAbiertoId(null)}
           onCambio={() => { setCambios((c) => c + 1); cargar(); }} avisar={avisar}
@@ -463,6 +507,21 @@ function InventarioScreen() {
         <NuevoProducto
           codigoInicial={nuevo.codigo} categorias={categorias} proveedores={proveedores} onCerrar={() => setNuevo(null)}
           onCreado={(nombre) => { setNuevo(null); avisar(`${nombre} creado.`); cargar(); }}
+        />
+      ) : null}
+      {anadiendo && perfil?.negocio_id ? (
+        <AnadirFotos
+          negocioId={perfil.negocio_id} categorias={categorias} abierta={tiendaAbierta}
+          onCerrar={(guardados) => {
+            setAnadiendo(false);
+            if (guardados === 0) return;
+            const uno = guardados === 1;
+            avisar(tiendaAbierta
+              ? `${contar(guardados, 'producto')} ${uno ? 'nuevo' : 'nuevos'} en tu web.`
+              : `${contar(guardados, 'producto')} ${uno ? 'guardado' : 'guardados'}. ${uno ? 'Se verá' : 'Se verán'} cuando abras la tienda.`);
+            cargar();
+            void tienda.recargar();
+          }}
         />
       ) : null}
       {bloque && perfil?.negocio_id ? (

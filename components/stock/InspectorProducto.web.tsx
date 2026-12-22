@@ -9,6 +9,7 @@ import {
   cargarMovimientosProducto, darDeBajaProducto, guardarDatosProducto, guardarMedida, moverStock,
 } from '@/lib/inventario/datos';
 import { formatearCostePorUnidad, UNIDAD_SIMBOLO, type UnidadMedida } from '@/lib/inventario/escandallo';
+import { guardarNotaWeb, type EnLaWeb as EstadoWeb } from '@/lib/tienda/datos';
 import {
   capacidadDe, costeBaseMicros, microsACentimos, nombreCategoria, textoCantidad, textoEnvases, variacionDe,
   type EstadoProducto, type MovimientoStock,
@@ -16,6 +17,7 @@ import {
 import {
   Area, Aviso, Boton, Campo, Cargando, Dialogo, Entrada, Fila, Hoja, Lista, Marca, Pliegue, Segmento, Selector, Vacio,
 } from '@/components/numeros/kit.web';
+import { EnLaWeb } from '@/components/tienda/EnLaWeb.web';
 import { IVAS } from './NuevoProducto.web';
 
 type Tipo = 'entrada' | 'salida' | 'ajuste';
@@ -35,8 +37,11 @@ export function marcaDeNivel(e: EstadoProducto) {
   return null;
 }
 
-export function InspectorProducto({ estado, negocioId, gestor, verDinero, categorias, proveedores, pendiente, onPaso, onCerrar, onCambio, avisar }: {
+export function InspectorProducto({ estado, web, tiendaAbierta, negocioId, gestor, verDinero, categorias, proveedores, pendiente, onPaso, onCerrar, onCambio, onWeb, avisar }: {
   estado: EstadoProducto;
+  /** Como esta en la tienda: aparte, porque obtener_inventario no lo trae. */
+  web: EstadoWeb;
+  tiendaAbierta: boolean;
   negocioId: string;
   /** Propietario o direccion: crear_producto y eliminar_producto no dejan a nadie mas. */
   gestor: boolean;
@@ -48,6 +53,7 @@ export function InspectorProducto({ estado, negocioId, gestor, verDinero, catego
   onPaso: (delta: number) => void;
   onCerrar: () => void;
   onCambio: () => void;
+  onWeb: (cambio: Partial<EstadoWeb>) => void;
   avisar: (texto: string, error?: boolean) => void;
 }) {
   const p = estado.producto;
@@ -67,7 +73,8 @@ export function InspectorProducto({ estado, negocioId, gestor, verDinero, catego
     minimo: String(p.stock_minimo), proveedor: p.proveedor ?? '', codigo: p.codigo_barras ?? '', ubicacion: p.ubicacion ?? '',
     descripcion: p.descripcion ?? '', capacidad: p.capacidad_envase ? String(p.capacidad_envase) : '',
     coste: p.coste_envase_cents != null ? centimosATexto(p.coste_envase_cents) : '', unidad: (p.unidad_medida ?? 'unidades') as UnidadMedida,
-  }), [p]);
+    nota: web.nota ?? '',
+  }), [p, web.nota]);
   const [f, setF] = useState(inicial);
   // Por contenido y no por objeto: sumar una unidad no debe borrar lo que se esta editando.
   const claveInicial = JSON.stringify(inicial);
@@ -117,6 +124,10 @@ export function InspectorProducto({ estado, negocioId, gestor, verDinero, catego
         codigo_barras: f.codigo.trim() || null, proveedor: f.proveedor.trim() || null,
       }, f.ubicacion.trim() || null);
       await guardarMedida(p.id, f.unidad, f.unidad === 'unidades' ? null : capacidad, coste);
+      if (f.nota.trim() !== (web.nota ?? '')) {
+        await guardarNotaWeb(negocioId, p.id, f.nota);
+        onWeb({ nota: f.nota.trim() || null });
+      }
       avisar('Producto guardado.');
       onCambio();
     } catch (e) {
@@ -181,6 +192,11 @@ export function InspectorProducto({ estado, negocioId, gestor, verDinero, catego
         ) : null}
         <Fila titulo="Precio de venta" valor={formatEUR(p.precio_cents)} />
       </Lista>
+
+      <EnLaWeb
+        negocioId={negocioId} producto={p} estado={web} tiendaAbierta={tiendaAbierta} gestor={gestor}
+        nota={f.nota} onNota={(nota) => setF((v) => ({ ...v, nota }))} onCambio={onWeb} avisar={avisar}
+      />
 
       <Pliegue titulo="Apuntar un movimiento">
         <div style={{ marginBottom: 14 }}>

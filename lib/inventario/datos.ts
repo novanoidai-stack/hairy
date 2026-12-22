@@ -74,10 +74,10 @@ export interface DatosProducto {
   proveedor: string | null;
 }
 
-export async function crearProducto(d: DatosProducto & { inicial: number; ubicacion: string | null }): Promise<string> {
+export async function crearProducto(d: DatosProducto & { inicial: number; ubicacion: string | null; imagen?: string | null }): Promise<string> {
   const { data, error } = await supabase.rpc('crear_producto', {
     p_nombre: d.nombre, p_descripcion: d.descripcion, p_categoria: d.categoria, p_precio_cents: d.precio_cents,
-    p_iva_porcentaje: d.iva_porcentaje, p_stock_minimo: d.stock_minimo, p_codigo_barras: d.codigo_barras,
+    p_iva_porcentaje: d.iva_porcentaje, p_stock_minimo: d.stock_minimo, p_codigo_barras: d.codigo_barras, p_imagen_url: d.imagen ?? null,
     p_proveedor: d.proveedor, p_inicial_unidades: d.inicial, p_ubicacion: d.ubicacion,
   });
   return comprobar(data, error, 'No se ha podido crear el producto.').producto_id as string;

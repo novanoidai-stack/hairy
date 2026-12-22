@@ -54,7 +54,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'numeros', tipo: 'pantalla', titulo: 'Números', detalle: 'Facturación, ocupación y equipo', claves: ['informes', 'estadisticas', 'facturacion', 'metricas', 'registros'], destino: { ruta: '/(tabs)/informes' }, cap: 'informes.ver' },
   { id: 'equipo', tipo: 'pantalla', titulo: 'Equipo', claves: ['profesionales', 'empleados', 'turnos', 'nominas', 'comisiones'], destino: { ruta: '/(tabs)/equipo' }, cap: 'equipo.ver' },
   { id: 'mi-jornada', tipo: 'pantalla', titulo: 'Mi jornada', detalle: 'Tus fichajes y tus horas', claves: ['fichar', 'fichaje', 'horas', 'entrada', 'salida'], destino: { ruta: '/(tabs)/mi-jornada' } },
-  { id: 'stock', tipo: 'pantalla', titulo: 'Stock', claves: ['inventario', 'productos', 'almacen', 'pedidos', 'tintes'], destino: { ruta: '/(tabs)/inventario' }, plan: 'inventario' },
+  { id: 'stock', tipo: 'pantalla', titulo: 'Stock', claves: ['inventario', 'productos', 'almacen', 'pedidos', 'tintes', 'tienda', 'apartados', 'apartado'], destino: { ruta: '/(tabs)/inventario' }, plan: 'inventario' },
   { id: 'campanas', tipo: 'pantalla', titulo: 'Campañas', claves: ['marketing', 'promociones', 'mensajes masivos'], destino: { ruta: '/(tabs)/campanas' }, cap: 'informes.ver', plan: 'recordatorios' },
   { id: 'resenas', tipo: 'pantalla', titulo: 'Reseñas', claves: ['opiniones', 'valoraciones', 'google'], destino: { ruta: '/(tabs)/resenas' }, plan: 'resenas' },
   { id: 'red', tipo: 'pantalla', titulo: 'Red a domicilio', detalle: 'Barberos con el sello de una barbería', claves: ['barberos a domicilio', 'sello', 'cuota', 'red de barberos'], destino: { ruta: '/(tabs)/red' }, cap: 'config.ver', modulo: 'domicilio' },
