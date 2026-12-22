@@ -22,7 +22,7 @@ import { nucleoListo, calcularFalta, type ItemFalta } from '@/lib/inicio/falta';
 import { prepararSalon, tareasDe, type EstadoTarea, type TareaId } from '@/lib/inicio/guardar';
 import { leerHechos } from '@/lib/inicio/hechos';
 import { crearPuertoReal } from '@/lib/inicio/puertoReal';
-import { enlaceDeReservas } from '@/lib/inicio/salon';
+import { urlNegocio } from '@/lib/negocio/enlaces';
 import { vistaPrevia, type VistaPrevia } from '@/lib/inicio/vistaPrevia';
 import type { CargaInicio, PuertoInicio } from '@/lib/inicio/puerto';
 import { PASOS, type Borrador, type PasoId } from '@/lib/inicio/tipos';
@@ -368,7 +368,7 @@ function AgendaSimulada({ vista, slug, b }: { vista: VistaPrevia; slug?: string 
       {vista === 'listo' || slug ? (
         <PanelLista
           titulo="Tu salón está listo"
-          enlace={enlaceDeReservas(window.location.origin, slug ?? 'salon-ana')}
+          enlace={urlNegocio({ slug: slug ?? 'salon-ana' }, 'reservar')}
           nombreSalon={borrador.salon.nombre}
           items={items}
           abierto={abierto}

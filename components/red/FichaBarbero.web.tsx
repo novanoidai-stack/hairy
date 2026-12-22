@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { contar, formatNumero } from '@/lib/dinero';
 import { enlaceWhatsapp } from '@/lib/clientes/mensajes';
 import { telefonoLegible } from '@/lib/inicio/salon';
+import { urlNegocio } from '@/lib/negocio/enlaces';
 import { voz } from '@/lib/negocio/voz';
 import { comoVa, cuotaParaBarberia, dia, type BarberoDeLaRed, type PanelBarberia } from '@/lib/red/red';
 import { Area, Boton, Campo, Dialogo, Fila, Hoja, Lista } from '@/components/numeros/kit.web';
@@ -85,7 +86,7 @@ export function FichaBarbero({ b, red, acciones, onCerrar }: {
           />
         ) : null}
         {b.correo ? <Fila titulo={b.correo} detalle="Correo" /> : null}
-        {b.slug ? <Fila titulo="Su página de reservas" detalle="Precios, horario y reseñas" flecha onPress={() => acciones.abrir(`${window.location.origin}/app/r/${b.slug}`)} /> : null}
+        {b.slug ? <Fila titulo="Su página de reservas" detalle="Precios, horario y reseñas" flecha onPress={() => acciones.abrir(urlNegocio({ slug: b.slug ?? '' }, 'reservar'))} /> : null}
         {b.estado === 'con_sello' ? (
           <>
             <Fila

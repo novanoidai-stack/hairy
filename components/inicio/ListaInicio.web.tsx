@@ -15,7 +15,8 @@ import { ABRIR_LISTA_EVENT, SESION_LISTO } from '@/lib/inicio/claves';
 import { calcularFalta, nucleoListo, type ItemFalta } from '@/lib/inicio/falta';
 import { leerHechos, type HechosCompletos } from '@/lib/inicio/hechos';
 import { crearPuertoReal } from '@/lib/inicio/puertoReal';
-import { enlaceDeReservas } from '@/lib/inicio/salon';
+import { urlNegocio } from '@/lib/negocio/enlaces';
+import { useDireccion } from '@/lib/negocio/miNegocio';
 import { PanelLista } from './PanelLista.web';
 
 const TABLAS = new Set(['citas', 'clientes', 'servicios', 'profesionales', 'horarios_profesional', 'negocio_horarios', 'negocio_config', 'negocio_portal', 'config_fiscal']);
@@ -42,6 +43,8 @@ export function ListaInicio() {
   // Pedida a proposito desde Ayuda o Ajustes: sale aunque este dormida.
   const [pedida, setPedida] = useState(false);
   const ultimaLectura = useRef(0);
+  // Sin hechos leidos no se pregunta: dormida, esta lista no hace ni una consulta.
+  const dir = useDireccion(hechos ? perfil?.negocioId : null, hechos?.slug);
 
   useEffect(() => {
     if (IS_DEMO_MODE) return;
@@ -150,7 +153,7 @@ export function ListaInicio() {
   return (
     <PanelLista
       titulo={recien ? 'Tu salón está listo' : 'Lo que falta'}
-      enlace={hechos.slug && hechos.enlaceActivo ? enlaceDeReservas(window.location.origin, hechos.slug) : null}
+      enlace={dir && hechos.enlaceActivo ? urlNegocio(dir, 'reservar') : null}
       nombreSalon={typeof hechos.config.nombre === 'string' ? hechos.config.nombre : 'el salón'}
       items={visibles}
       abierto={abierto}

@@ -16,6 +16,8 @@ import {
   fechaValidez, fraseSituacion, telefonoWhatsapp, textoWhatsapp, type Situacion,
 } from '@/lib/presupuestosEstado';
 import { Aviso, Boton, Cargando, Dialogo, Enlace, Fila, Hoja, Lista, Marca, Pliegue } from '@/components/numeros/kit.web';
+import { urlSuelta } from '@/lib/negocio/enlaces';
+import { useDireccion } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
 
 export interface SalonPdf { nombre: string; color: string; direccion: string | null; telefono: string | null; }
@@ -47,7 +49,7 @@ export function InspectorPresupuesto({ p, situacion, ahora, salon, gestor, cita,
   const [error, setError] = useState('');
   const [borrar, setBorrar] = useState(false);
   const telefono = telefonoWhatsapp(p.contacto_telefono);
-  const enlace = `${window.location.origin}/app/presupuesto/${p.token}`;
+  const enlace = urlSuelta(useDireccion(p.negocio_id), 'presupuesto', p.token);
   const cerrado = situacion === 'cobrado';
 
   useEffect(() => {

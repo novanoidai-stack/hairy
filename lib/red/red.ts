@@ -1,6 +1,7 @@
 // Red a domicilio: lo que se dice y lo que se calcula en pantalla. Puro, sin red ni React.
 // Quien decide es el servidor (red_panel, red_falta y red_cuota_estado): aqui se pone en palabras.
 import { contar, formatEUR } from '../dinero.ts';
+import { urlNegocio, type Direccion } from '../negocio/enlaces.ts';
 import { voz } from '../negocio/voz.ts';
 
 export type EstadoBarbero = 'pedido' | 'formacion' | 'con_sello' | 'retirado';
@@ -180,7 +181,14 @@ export function enlaceDePago(enlace: string | null | undefined, correo: string |
 }
 
 export const enlaceParaBarberos = (origen: string) => `${origen}/acceso.html?next=red#signup`;
-export const enlaceParaPedir = (origen: string, cp?: string) => `${origen}/barberos-a-domicilio${cp ? `?cp=${cp}` : ''}`;
+/**
+ * Donde se pide barbero: en la web de quien da el sello, si la tiene, o en la pagina de todos. No se mira
+ * `paginas.domicilio`: dice si ya hay quien vaya, y sin nadie esa pagina deja apuntarse al aviso.
+ */
+export function enlaceParaPedir(origen: string, marca: Direccion | null, cp?: string): string {
+  const extra = cp ? `?cp=${cp}` : '';
+  return marca?.dominio ? urlNegocio(marca, 'domicilio', extra) : `${origen}/barberos-a-domicilio${extra}`;
+}
 
 const FRASES: Record<string, string> = {
   red_demo: 'En la demo no se puede. Con tu cuenta, sí.',

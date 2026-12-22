@@ -8,6 +8,7 @@
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
+import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
 
 export type TemaId =
   | 'datos_negocio'
@@ -469,7 +470,7 @@ export async function ejecutarAccion(
         );
         if (cfgErr) throw cfgErr;
 
-        return { ok: true, resumen: `Reserva online activada: /r/${slug}` };
+        return { ok: true, resumen: `Reserva online activada: ${urlCorta(urlNegocio({ slug }, 'reservar'))}` };
       }
 
       case 'activar_notificaciones': {

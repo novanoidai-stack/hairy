@@ -273,7 +273,7 @@ export default function RootLayout() {
         window.location.reload();
         return;
       }
-      if (!error) void reconciliarMarcaConCuenta((data?.config ?? {}) as Record<string, unknown>);
+      if (!error) void reconciliarMarcaConCuenta((data?.config ?? {}) as Record<string, unknown>, profile.negocio_id);
       const v = (data?.config as Record<string, unknown> | null)?.tamanoTexto;
       // Sin clave guardada (nunca configurado): manda lo que ya habia aqui.
       if (esTamanoTexto(v)) sincronizarTamanoTexto(normalizarTamanoTexto(v));

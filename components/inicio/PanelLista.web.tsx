@@ -2,8 +2,9 @@
 // pinta. Lo montan la lista real (ListaInicio) y la vista previa con los mismos datos.
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
-import { enlaceLegible, textoParaCompartir } from '@/lib/inicio/salon';
+import { textoParaCompartir } from '@/lib/inicio/salon';
 import type { ItemFalta } from '@/lib/inicio/falta';
+import { urlCorta } from '@/lib/negocio/enlaces';
 import { Cruz, Flecha } from './piezas.web';
 import './inicio.css';
 
@@ -77,7 +78,7 @@ export function PanelLista(p: PropsPanel) {
       {p.enlace ? (
         <>
           <p className="i-panel-titulo">Tu enlace de reservas</p>
-          <p className="i-url">{enlaceLegible(p.enlace)}</p>
+          <p className="i-url">{urlCorta(p.enlace)}</p>
           <div className="i-acciones">
             <button type="button" className="i-accion principal" onClick={copiar}>{copiado ? 'Copiado' : 'Copiar enlace'}</button>
             <button type="button" className="i-accion" onClick={whatsapp}>WhatsApp</button>

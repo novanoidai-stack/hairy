@@ -2,7 +2,9 @@
 // dentro de Ajustes: aqui se copia, se manda por WhatsApp o se imprime sin buscarlo.
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { enlaceDeReservas, enlaceLegible, textoParaCompartir } from '@/lib/inicio/salon';
+import { textoParaCompartir } from '@/lib/inicio/salon';
+import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
+import { useDireccion } from '@/lib/negocio/miNegocio';
 import { Boton, Enlace, Seccion, useBreve } from '@/components/numeros/kit.web';
 
 interface Portal { slug: string | null; nombre_publico: string | null; portal_activo: boolean | null; color_acento: string | null }
@@ -13,6 +15,7 @@ export function EnlaceReservas({ negocioId, gestiona, onAjustes }: {
   const [portal, setPortal] = useState<Portal | null | undefined>(undefined);
   const [imprimiendo, setImprimiendo] = useState(false);
   const breve = useBreve();
+  const dir = useDireccion(negocioId, portal?.slug);
 
   useEffect(() => {
     let vivo = true;
@@ -32,7 +35,8 @@ export function EnlaceReservas({ negocioId, gestiona, onAjustes }: {
     );
   }
 
-  const enlace = enlaceDeReservas(window.location.origin, portal.slug);
+  if (!dir) return null;
+  const enlace = urlNegocio(dir, 'reservar');
   // El nombre que ve quien reserva, que es quien va a leer el mensaje y el cartel.
   const nombre = (portal.nombre_publico ?? '').trim();
 
@@ -49,7 +53,7 @@ export function EnlaceReservas({ negocioId, gestiona, onAjustes }: {
     setImprimiendo(true);
     try {
       const { cartelDeReservas } = await import('@/lib/inicio/cartel.web');
-      const url = URL.createObjectURL(await cartelDeReservas({ nombre, enlace, legible: enlaceLegible(enlace), color: portal.color_acento }));
+      const url = URL.createObjectURL(await cartelDeReservas({ nombre, enlace, legible: urlCorta(enlace), color: portal.color_acento }));
       const a = document.createElement('a');
       a.href = url;
       a.download = `cartel-reservas-${portal.slug}.pdf`;
@@ -64,7 +68,7 @@ export function EnlaceReservas({ negocioId, gestiona, onAjustes }: {
 
   return (
     <Seccion titulo="Tu enlace de reservas" accion={gestiona ? <Enlace neutro onClick={onAjustes}>Ajustar</Enlace> : null}>
-      <p className="n-seccion-texto" style={{ userSelect: 'all', overflowWrap: 'anywhere' }}>{enlaceLegible(enlace)}</p>
+      <p className="n-seccion-texto" style={{ userSelect: 'all', overflowWrap: 'anywhere' }}>{urlCorta(enlace)}</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Boton icono="copy-outline" onClick={() => void copiar()}>Copiar</Boton>
         <Boton

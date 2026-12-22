@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert';
 import {
-  aplicarSugerencia, direccionCompleta, enlaceDeReservas, enlaceLegible, instanteDeSalon, palabraPropia, patronBusqueda, salonVacio,
+  aplicarSugerencia, direccionCompleta, instanteDeSalon, palabraPropia, patronBusqueda, salonVacio,
   slugDeNombre, slugsCandidatos, sugerenciaDesde, telefonoEnFormato, telefonoLegible, telefonoValido, textoParaCompartir, zonaHoraria,
 } from './salon';
 
@@ -64,10 +64,8 @@ Deno.test('los intentos de slug no se repiten y siempre caben', () => {
   for (const s of slugsCandidatos('a'.repeat(60), 'Madrid', 'x7f2')) assertEquals(s.length <= 40, true);
 });
 
-Deno.test('el enlace es el de la ruta real del portal', () => {
-  const e = enlaceDeReservas('https://www.mechaa.es/', 'salon-ana');
-  assertEquals(e, 'https://www.mechaa.es/app/r/salon-ana');
-  assertEquals(enlaceLegible(e), 'mechaa.es/app/r/salon-ana');
+Deno.test('lo que se manda dice de quien es, si se sabe', () => {
+  const e = 'https://www.mechaa.es/app/r/salon-ana';
   assertEquals(textoParaCompartir('Salón Ana', e), `Ya puedes pedir cita en Salón Ana desde aquí: ${e}`);
   assertEquals(textoParaCompartir('  ', e), `Ya puedes pedir cita desde aquí: ${e}`);
 });

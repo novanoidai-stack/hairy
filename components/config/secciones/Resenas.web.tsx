@@ -4,6 +4,8 @@ import qrcode from 'qrcode-generator';
 import { STextInput, Section } from '@/components/ui/SettingsAtoms';
 import { Ajuste, BloqueQr, FilaIr, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { urlSuelta } from '@/lib/negocio/enlaces';
+import { useDireccion } from '@/lib/negocio/miNegocio';
 
 function svgDe(texto: string): string {
   if (!texto) return '';
@@ -18,11 +20,9 @@ function svgDe(texto: string): string {
 }
 
 export function SeccionResenas() {
-  const { portal, ponerPortal, ir } = useAjustes();
-  const origen = typeof window !== 'undefined' ? window.location.origin : '';
-  // En produccion la app va montada en /app; en desarrollo, en la raiz.
-  const base = typeof window !== 'undefined' && window.location.pathname.startsWith('/app') ? '/app' : '';
-  const enlace = portal?.slug ? `${origen}${base}/resena/${portal.slug}` : '';
+  const { negocioId, portal, ponerPortal, ir } = useAjustes();
+  const dir = useDireccion(negocioId, portal?.slug);
+  const enlace = dir ? urlSuelta(dir, 'resena', dir.slug) : '';
   const google = String(portal?.link_resena_google ?? '').trim();
   const qrPropio = useMemo(() => svgDe(enlace), [enlace]);
   const qrGoogle = useMemo(() => svgDe(google), [google]);

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { aCentimos, centimosATexto, contar, formatEUR } from '@/lib/dinero';
 import { enlaceWhatsapp } from '@/lib/clientes/mensajes';
 import { telefonoLegible } from '@/lib/inicio/salon';
+import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
 import {
   comoVa, cuandoSePaga, enlaceParaBarberos, enlaceParaPedir, espera, porZona, precioCuota,
@@ -27,6 +28,7 @@ export function CaraBarberia({ panel, negocioId, acciones }: { panel: PanelBarbe
   const zonas = porZona(panel.avisos);
   const zonaAbierta = zonas.find((z) => z.cp === zona) ?? null;
   const origen = window.location.origin;
+  const marca = useMiNegocio(negocioId);
 
   const fila = (b: BarberoDeLaRed) => {
     const nombre = b.nombre || b.persona || 'Sin nombre';
@@ -78,7 +80,7 @@ export function CaraBarberia({ panel, negocioId, acciones }: { panel: PanelBarbe
           />
           <EnlaceParaMandar
             acciones={acciones} titulo="Para pedir un barbero" detalle="Ponen su código postal y ven quién va."
-            enlace={enlaceParaPedir(origen)} mensaje="Te cortamos el pelo en casa. Mira quién va a la tuya:"
+            enlace={enlaceParaPedir(origen, marca)} mensaje="Te cortamos el pelo en casa. Mira quién va a la tuya:"
           />
         </Lista>
       </Seccion>
@@ -118,7 +120,7 @@ export function CaraBarberia({ panel, negocioId, acciones }: { panel: PanelBarbe
                   <span style={{ display: 'inline-flex', gap: 8 }}>
                     <Boton
                       compacto disabled={acciones.ocupado} onClick={() => {
-                        acciones.abrir(enlaceWhatsapp(a.telefono, `Hola. Nos pediste que te avisáramos: ya hay barbero a domicilio en ${a.cp}. Mira quién va: ${enlaceParaPedir(origen, a.cp)}`));
+                        acciones.abrir(enlaceWhatsapp(a.telefono, `Hola. Nos pediste que te avisáramos: ya hay barbero a domicilio en ${a.cp}. Mira quién va: ${enlaceParaPedir(origen, marca, a.cp)}`));
                         void acciones.hacer('red_aviso', { p_id: a.id, p_accion: 'avisado' });
                       }}
                     >

@@ -62,7 +62,15 @@ Deno.test('el enlace de pago solo puede ser https, y en Stripe lleva el correo',
   assertEquals(enlaceDePago('javascript:alert(1)', 'a@b.es'), null);
   assertEquals(enlaceDePago('no es un enlace', null), null);
   assertEquals(enlaceDePago(null, 'a@b.es'), null);
-  assertEquals(enlaceParaPedir('https://www.mechaa.es', '28021'), 'https://www.mechaa.es/barberos-a-domicilio?cp=28021');
+});
+
+Deno.test('se pide barbero en la web de quien da el sello, y si no la tiene en la de todos', () => {
+  const pedir = (marca: Parameters<typeof enlaceParaPedir>[1], cp?: string) => enlaceParaPedir('https://www.mechaa.es', marca, cp);
+  assertEquals(pedir(null, '28021'), 'https://www.mechaa.es/barberos-a-domicilio?cp=28021');
+  assertEquals(pedir({ slug: 'x', dominio: null }), 'https://www.mechaa.es/barberos-a-domicilio');
+  assertEquals(pedir({ slug: 'x', dominio: 'x.mechaa.es' }, '28021'), 'https://x.mechaa.es/domicilio?cp=28021');
+  // Aun sin nadie que vaya: alli se apunta quien quiera el aviso.
+  assertEquals(pedir({ slug: 'x', dominio: 'x.mechaa.es', paginas: { domicilio: false } }), 'https://x.mechaa.es/domicilio');
 });
 
 Deno.test('los fallos del servidor se leen, y lo que no es de la red se deja a los demas', () => {
