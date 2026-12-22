@@ -13,6 +13,7 @@
 import { mediana as medianaDe, media as mediaDe } from './lecturaSerie.ts';
 import type { PuntoSerie } from './lecturaSerie.ts';
 import { voz } from '../negocio/voz.ts';
+import { local } from '../negocio/local.ts';
 
 /** Una visita ya cumplida. El histórico se pide con estas cuatro cosas y nada más. */
 export interface VisitaHistorica {
@@ -261,7 +262,7 @@ export function frasesCohortes(c: Cohortes): string {
     frase += ` Al medio año siguen viniendo ${Math.round((mes6 / 100) * 10)} de cada 10.`;
   }
   frase += mes1 >= 40
-    ? ' Es una buena señal: el salón engancha a la primera.'
+    ? local(' Es una buena señal: el salón engancha a la primera.')
     : ' Ahí está tu mayor palanca: quien no vuelve el primer mes, casi nunca vuelve.';
   return frase;
 }
@@ -457,7 +458,7 @@ export function fraseFrecuencia(
   }
 
   if (f.fieles.intervalos > 0 && f.ocasionales.intervalos > 0) {
-    partes.push(`Los que ya son del salón vuelven cada ${Math.round(f.fieles.medianaDias)}; los que solo han venido dos veces, cada ${Math.round(f.ocasionales.medianaDias)}.`);
+    partes.push(local`Los que ya son del salón vuelven cada ${Math.round(f.fieles.medianaDias)}; los que solo han venido dos veces, cada ${Math.round(f.ocasionales.medianaDias)}.`);
   }
 
   if (nombreServicio && f.porServicio.length >= 2) {

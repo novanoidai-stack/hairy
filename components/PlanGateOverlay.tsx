@@ -7,6 +7,7 @@ import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { getUserProfile, type UserProfile } from '@/lib/auth';
 import { IS_DEMO_MODE } from '@/lib/supabase';
 import { incluyePlan, planDe, esFuncionDeIA, PLAN_LABEL, FUNCION_LABEL, type FuncionPlan } from '@/lib/planes';
+import { local } from '@/lib/negocio/local';
 
 // Gating por PLAN contratado (distinto del gating por rol y del de privacidad).
 // Si el salon no tiene el plan que incluye la funcion, la pantalla no se monta:
@@ -63,7 +64,7 @@ export function PlanGateOverlay({ funcion }: { funcion: FuncionPlan }) {
     : `${queEs.charAt(0).toUpperCase() + queEs.slice(1)} entra en el software de pago`;
   const detalle = esIA
     ? 'La IA es aparte del software: se activa cuando quieras, sin permanencia.'
-    : `Tu salón está en el plan ${PLAN_LABEL.free}. Activar el software se hace en un momento y lo tienes listo el mismo día, sin permanencia.`;
+    : local`Tu salón está en el plan ${PLAN_LABEL.free}. Activar el software se hace en un momento y lo tienes listo el mismo día, sin permanencia.`;
   const boton = esIA ? 'Ver precios del addon de IA' : 'Ver precios del software';
 
   return (

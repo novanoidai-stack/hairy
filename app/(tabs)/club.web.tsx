@@ -16,6 +16,7 @@ import { Mes } from '@/components/club/Mes.web';
 import { Mostrador } from '@/components/club/Mostrador.web';
 import { Personas } from '@/components/club/Personas.web';
 import { Vales } from '@/components/club/Vales.web';
+import { local } from '@/lib/negocio/local';
 
 export default function ClubWeb() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function ClubWeb() {
 
   return (
     <Pagina ancho="estrecho">
-      <Cabecera titulo="Club" atras={{ etiqueta: 'Salón', onPress: () => router.push('/(tabs)/salon' as never) }} />
+      <Cabecera titulo="Club" atras={{ etiqueta: local('Salón'), onPress: () => router.push('/(tabs)/salon' as never) }} />
       {cuerpo}
       {nodo}
     </Pagina>

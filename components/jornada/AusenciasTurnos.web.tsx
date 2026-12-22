@@ -8,6 +8,7 @@ import {
 } from '@/components/numeros/kit.web';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
+import { local } from '@/lib/negocio/local';
 
 type Ausencia = { id: string; inicio: string; fin: string; tipo: string; motivo: string | null };
 type Intercambio = {
@@ -190,7 +191,7 @@ export function AusenciasTurnos({ negocioId, profesionalId, onAviso }: {
       {retirar ? (
         <Dialogo
           titulo="Retirar esta solicitud"
-          texto="Tu compañero y quien gestiona el salón dejarán de verla."
+          texto={local('Tu compañero y quien gestiona el salón dejarán de verla.')}
           confirmar="Retirar solicitud" peligro
           onCancelar={() => setRetirar(null)}
           onConfirmar={() => {
@@ -292,7 +293,7 @@ function HojaTurno({ companeros, onCerrar, onHecho }: {
 
   return (
     <Hoja
-      titulo="Pedir cambio de turno" detalle="Primero lo acepta tu compañero y después quien gestiona el salón."
+      titulo="Pedir cambio de turno" detalle={local('Primero lo acepta tu compañero y después quien gestiona el salón.')}
       onCerrar={onCerrar}
       pie={<Boton ancho tipo="principal" disabled={enviando} onClick={() => { void enviar(); }}>{enviando ? 'Enviando…' : 'Enviar solicitud'}</Boton>}
     >

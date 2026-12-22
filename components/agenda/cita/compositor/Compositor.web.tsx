@@ -68,6 +68,7 @@ import { altoBarra, ANCHO_INSPECTOR, Aviso, Boton, CampoEuros, IconoCerrar, Inte
 import { CampoClienta, CampoServicio, type ServicioOfrecido } from './campos.web';
 import { FormBloqueo } from './FormBloqueo.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 interface Linea {
   clave: number;
@@ -716,7 +717,7 @@ export function Compositor(p: any) {
           <p className="ci-nota">
             En el reposo de {reposo.hostClienteNombre}: {hhmm(reposo.reposoInicio)}–{hhmm(reposo.reposoFin)}, {textoDuracion(reposo.duracionReposoMin)} libres.
           </p>
-          {modo === 'nunca' && <Aviso tono="error">Tu salón no permite citas dentro de un reposo.</Aviso>}
+          {modo === 'nunca' && <Aviso tono="error">{local('Tu salón no permite citas dentro de un reposo.')}</Aviso>}
           <div className="ci-chips" style={{ marginTop: 6 }}>
             <button type="button" className={`ci-chip${hora === hhmm(reposo.reposoInicio) ? ' ci-chip--activo' : ''}`} onClick={() => setHora(hhmm(reposo.reposoInicio))}>
               Al principio

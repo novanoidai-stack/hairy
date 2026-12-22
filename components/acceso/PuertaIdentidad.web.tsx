@@ -14,6 +14,7 @@ import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { supabase } from '@/lib/supabase';
 import { elegirIdentidad, pidePin, ROL_ACCESO_DESC, ROL_ACCESO_LABEL, type RolAcceso } from '@/lib/identidadActiva';
 import type { FichaElegible } from '@/lib/hooks/useAccesoSalon';
+import { local } from '@/lib/negocio/local';
 
 const T = {
   bg: DESIGN_TOKENS.bg,
@@ -125,7 +126,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
       <div style={{ width: '100%', maxWidth: 720 }}>
         <div style={{ textAlign: 'center', marginBottom: 26 }}>
           <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.4, textTransform: 'uppercase', color: T.textTer }}>
-            {nombreSalon || 'Tu salón'}
+            {nombreSalon || local('Tu salón')}
           </div>
           <h1 style={{ margin: '8px 0 6px', fontSize: 30, fontWeight: 800, letterSpacing: -0.6, color: T.text }}>
             ¿Quién eres?
@@ -309,7 +310,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
         )}
 
         <p style={{ marginTop: 22, textAlign: 'center', fontSize: 11.5, color: T.textTer }}>
-          Este dispositivo entra con {email || 'el correo del salón'}. Puedes cambiar de persona en cualquier
+          Este dispositivo entra con {email || local('el correo del salón')}. Puedes cambiar de persona en cualquier
           momento desde tu nombre, arriba a la derecha.
         </p>
       </div>

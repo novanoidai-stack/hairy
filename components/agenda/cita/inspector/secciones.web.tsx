@@ -48,6 +48,7 @@ import { Aviso, Boton, CampoEuros, Fila, FilaBoton, Interruptor, Pasos, Seccion 
 import type { CitaViva, PropsInspector } from './useCitaViva';
 import { voz } from '@/lib/negocio/voz';
 import { useModulo } from '@/lib/negocio/usePerfil';
+import { local } from '@/lib/negocio/local';
 
 export interface Domicilio {
   activo: boolean;
@@ -338,7 +339,7 @@ export function SeccionDomicilio({ v, props, borrador, cambiar, editable }: Comu
     }
   };
 
-  const resumen = d.activo ? d.direccion.trim().split('\n')[0] || 'Falta la dirección' : 'En el salón';
+  const resumen = d.activo ? d.direccion.trim().split('\n')[0] || 'Falta la dirección' : local('En el salón');
   // Lo que dijo el salon en Ajustes: aqui solo se avisa, la cita la decide quien la pone.
   const reglas = v.domicilioReglas;
   const donde = reglas.donde(borrador.profesionalId);
@@ -353,7 +354,7 @@ export function SeccionDomicilio({ v, props, borrador, cambiar, editable }: Comu
     : null;
   return (
     <Seccion id="domicilio" titulo="A domicilio" resumen={resumen}>
-      <Interruptor etiqueta="Fuera del salón" activo={d.activo} disabled={!editable || ocupado} onChange={marcar} />
+      <Interruptor etiqueta={local('Fuera del salón')} activo={d.activo} disabled={!editable || ocupado} onChange={marcar} />
       {aviso ? <Aviso tono="aviso">{aviso}</Aviso> : null}
       {d.activo ? (
         <>
@@ -533,7 +534,7 @@ export function SeccionFicha({ v, props, borrador, cambiar, editable, onRefresca
 
           <span className="ci-et">¿Ha dejado reseña?</span>
           <div className="ci-chips">
-            {resenaDe(TAG_RESENO_SALON, 'Del salón')}
+            {resenaDe(TAG_RESENO_SALON, local('Del salón'))}
             {resenaDe(TAG_RESENO_MECHA, 'De Mecha')}
           </div>
 

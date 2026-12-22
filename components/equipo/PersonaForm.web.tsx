@@ -7,6 +7,7 @@ import { CATEGORIAS_PROFESIONAL } from '@/lib/constants';
 import { mensajeDeError } from '@/lib/errores';
 import { avisoDeAcceso, consultarAltaDeAcceso, invitarAcceso, type AltaDeAcceso } from '@/lib/equipoAccesos';
 import { mensajeDeFicha, type Persona } from './datosEquipo';
+import { local } from '@/lib/negocio/local';
 
 // `Oficial Mayor` y `Estilista Senior` vienen asi de lib/constants, que usan mas pantallas: aqui se
 // lee como una etiqueta en espanol, sin mayusculas de mas.
@@ -137,7 +138,7 @@ export function AltaPersona({ negocioId, onCreada }: { negocioId: string; onCrea
       ) : null}
       <Pliegue titulo="Especialidades, comisión y color">
         <Especialidades valor={especialidades} onCambio={setEspecialidades} />
-        <Campo etiqueta="Comisión (%)" ayuda="Si lo dejas vacío, se usa la del salón."><Entrada inputMode="decimal" value={comision} onChange={(e) => setComision(e.target.value)} placeholder="35" /></Campo>
+        <Campo etiqueta="Comisión (%)" ayuda={local('Si lo dejas vacío, se usa la del salón.')}><Entrada inputMode="decimal" value={comision} onChange={(e) => setComision(e.target.value)} placeholder="35" /></Campo>
         <Colores valor={color} onCambio={setColor} />
       </Pliegue>
       {error ? <p className="n-error-texto" role="alert">{error}</p> : null}
@@ -250,8 +251,8 @@ export function EditarPersona({ persona, negocioId, onHecho, onEliminada }: {
         </Selector>
       </Campo>
       <div className="eq-bloque">
-        <span className="eq-etiqueta">Relación con el salón</span>
-        <Segmento ancho etiqueta="Relación con el salón" valor={relacion} onCambio={setRelacion} opciones={RELACIONES.map((r) => ({ valor: r.valor as string, etiqueta: r.etiqueta }))} />
+        <span className="eq-etiqueta">{local('Relación con el salón')}</span>
+        <Segmento ancho etiqueta={local('Relación con el salón')} valor={relacion} onCambio={setRelacion} opciones={RELACIONES.map((r) => ({ valor: r.valor as string, etiqueta: r.etiqueta }))} />
       </div>
       <div className="n-campo">
         <span className="n-campo-etiqueta">Teléfono</span>
@@ -259,7 +260,7 @@ export function EditarPersona({ persona, negocioId, onHecho, onEliminada }: {
       </div>
       <Campo etiqueta="Correo"><Entrada type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@salon.com" /></Campo>
       <Especialidades valor={especialidades} onCambio={setEspecialidades} />
-      <Campo etiqueta="Comisión (%)" ayuda="Si lo dejas vacío, se usa la del salón."><Entrada inputMode="decimal" value={comision} onChange={(e) => setComision(e.target.value)} placeholder="35" /></Campo>
+      <Campo etiqueta="Comisión (%)" ayuda={local('Si lo dejas vacío, se usa la del salón.')}><Entrada inputMode="decimal" value={comision} onChange={(e) => setComision(e.target.value)} placeholder="35" /></Campo>
       <Colores valor={color} onCambio={setColor} />
       {error ? <p className="n-error-texto" role="alert">{error}</p> : null}
       <div className="eq-acciones">

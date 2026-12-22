@@ -10,6 +10,7 @@
 import { esActiva, esCancelada, esNoShow } from '../citasMetrics';
 import { ingresosRealesCents, numCobros, propinasCents } from '../metricasNegocio';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export type TipoPeriodo = 'semana' | 'mes' | 'trimestre' | 'anio' | 'rango';
 export type Rango = { desde: Date; hasta: Date };
@@ -301,7 +302,7 @@ export function huecoMedioMin(citas: CitaInforme[]): number | null {
 }
 
 const ETIQUETA_CANAL: Record<string, string> = {
-  manual: 'En el salón',
+  manual: local('En el salón'),
   web: 'Portal de reservas',
   whatsapp: 'WhatsApp',
   instagram: 'Instagram',

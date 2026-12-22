@@ -4,6 +4,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { guardarCliente } from '@/lib/datos/cartera';
 import { anadirAlergiaAlCatalogo } from '@/lib/datos/fichaCliente';
 import { Boton, Campo, Hoja, useTostada } from '../kit.web';
+import { local } from '@/lib/negocio/local';
 
 export function AlergiasHoja({ clienteId, nombre, alergias, catalogo, negocioId, onCerrar }: {
   clienteId: string; nombre: string; alergias: string; catalogo: string[]; negocioId: string; onCerrar: () => void;
@@ -50,7 +51,7 @@ export function AlergiasHoja({ clienteId, nombre, alergias, catalogo, negocioId,
     >
       {catalogo.length > 0 ? (
         <div className="mc-campo">
-          <span className="mc-etiqueta">Las más frecuentes en tu salón</span>
+          <span className="mc-etiqueta">{local('Las más frecuentes en tu salón')}</span>
           <div className="mc-opciones" role="group" aria-label="Alergias frecuentes">
             {catalogo.map((a) => <button key={a} type="button" className="mc-opcion" aria-pressed={tiene(a)} onClick={() => alternar(a)}>{a}</button>)}
           </div>
@@ -65,7 +66,7 @@ export function AlergiasHoja({ clienteId, nombre, alergias, catalogo, negocioId,
       {otra.trim() ? (
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 13, color: 'var(--m-tinta-2)' }}>
           <input type="checkbox" checked={alCatalogo} onChange={(e) => setAlCatalogo(e.target.checked)} />
-          Guardarla también en las frecuentes del salón
+          {local('Guardarla también en las frecuentes del salón')}
         </label>
       ) : null}
       {error ? <p className="mc-texto-error" style={{ marginTop: 12 }}>{error}</p> : null}

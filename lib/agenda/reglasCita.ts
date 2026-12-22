@@ -17,6 +17,7 @@ import {
   type ModoSolapamiento,
   type Ocupacion,
 } from './solapamiento.ts';
+import { local } from '../negocio/local.ts';
 
 export const MIN = 60_000;
 
@@ -322,7 +323,7 @@ function chocaActivaConTrabajo(a: ReturnType<typeof fasesDe>, b: ReturnType<type
 
 export function avisoDeCierre(cierre?: { motivo?: string | null } | null): string | null {
   if (!cierre) return null;
-  return `El salón está cerrado ese día${cierre.motivo ? ` (${cierre.motivo})` : ''}.`;
+  return local`El salón está cerrado ese día${cierre.motivo ? ` (${cierre.motivo})` : ''}.`;
 }
 
 const ETIQUETA_BLOQUEO: Record<string, string> = {

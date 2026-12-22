@@ -39,6 +39,7 @@ import { RegistroJornada } from '@/components/jornada/RegistroJornada.web';
 import { FichaColorModal } from '@/app/(tabs)/clientes.web';
 import { voz } from '@/lib/negocio/voz';
 import { useModulo } from '@/lib/negocio/usePerfil';
+import { local } from '@/lib/negocio/local';
 
 type Periodo = 'hoy' | 'semana' | 'mes';
 
@@ -380,7 +381,7 @@ FORMATO OBLIGATORIO (nada de párrafos de prosa corridos), tono amistoso:
   return (
     <Pagina>
       <div className="j-cabeza"><Cabecera
-        atras={{ etiqueta: 'Salón', onPress: () => router.replace('/(tabs)/salon') }}
+        atras={{ etiqueta: local('Salón'), onPress: () => router.replace('/(tabs)/salon') }}
         titulo="Mi jornada"
         detalle={[resumen?.profesional.nombre, rolTexto].filter(Boolean).join(' · ') || undefined}
         acciones={(

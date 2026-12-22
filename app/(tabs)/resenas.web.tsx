@@ -19,6 +19,7 @@ import { manualResenas } from '@/lib/manuals/resenas';
 import { reportarError } from '@/lib/reportarError';
 import { supabase } from '@/lib/supabase';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 interface Resena {
   id: string;
@@ -46,7 +47,7 @@ interface Resena {
 type Clave = 'puntuacion' | 'salon_trato_puntuacion' | 'salon_productos_puntuacion' | 'mecha_puntuacion' | 'mecha_facilidad_puntuacion' | 'mecha_disponibilidad_puntuacion' | 'mecha_pagos_puntuacion';
 
 const METRICAS: { clave: Clave; etiqueta: string }[] = [
-  { clave: 'puntuacion', etiqueta: 'Salón' },
+  { clave: 'puntuacion', etiqueta: local('Salón') },
   { clave: 'salon_trato_puntuacion', etiqueta: 'Trato' },
   { clave: 'salon_productos_puntuacion', etiqueta: 'Limpieza y productos' },
   { clave: 'mecha_puntuacion', etiqueta: 'Reservas' },
@@ -113,7 +114,7 @@ function ResponderHoja({ r, onCerrar, onGuardada }: { r: Resena; onCerrar: () =>
         className="mc-enlace"
         style={{ marginTop: 8 }}
         disabled={ia.estado.tipo === 'cargando'}
-        onClick={() => void ia.analizar(voz(`Una clienta ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`, `Un cliente ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`))}
+        onClick={() => void ia.analizar(voz(local`Una clienta ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`, local`Un cliente ha dejado esta opinión de ${r.puntuacion} sobre 5: "${r.comentario ?? ''}". Escribe una respuesta breve, cercana y sin excusas desde el salón. Solo el texto.`))}
       >{ia.estado.tipo === 'cargando' ? 'Escribiendo…' : 'Sugerir respuesta'}</button>
       {error ? <p className="mc-texto-error" style={{ marginTop: 12 }}>{error}</p> : null}
     </Hoja>
@@ -239,7 +240,7 @@ function Pantalla() {
         <div className="mc-pagina-dentro">
           <div className="mc-pagina-cabeza">
             <div>
-              <button type="button" className="mc-volver" onClick={() => router.replace('/(tabs)/salon' as never)}><Icono nombre="atras" /> Salón</button>
+              <button type="button" className="mc-volver" onClick={() => router.replace('/(tabs)/salon' as never)}><Icono nombre="atras" /> {local('Salón')}</button>
               <h1>Reseñas</h1>
               {!cargando && resenas.length > 0 ? <p>{mejor && peor && mejor.clave !== peor.clave ? `Lo mejor, ${mejor.etiqueta.toLowerCase()}. Lo que más flojea, ${peor.etiqueta.toLowerCase()}.` : `${filtradas.length} opiniones`}</p> : null}
             </div>

@@ -7,6 +7,7 @@ import { signIn } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { MechaMark } from '@/components/ui/MechaMark';
 import { mensajeDeError } from '@/lib/errores';
+import { local } from '@/lib/negocio/local';
 
 // Tipografia del wordmark: Bricolage en web (igual que la landing), peso fuerte en nativo.
 const WORDMARK_FONT = Platform.select({
@@ -120,7 +121,7 @@ export default function LoginScreen() {
             <Text style={s.wordmark}>Mecha<Text style={{ color: '#D83A00' }}>.</Text></Text>
             <View style={s.tag}><Text style={s.tagText}>OS</Text></View>
           </View>
-          <Text style={s.sub}>{mode === 'login' ? 'Gestión inteligente de tu salón' : 'Crea tu cuenta'}</Text>
+          <Text style={s.sub}>{mode === 'login' ? local('Gestión inteligente de tu salón') : 'Crea tu cuenta'}</Text>
 
           {mode === 'register' && (
             <>

@@ -13,6 +13,7 @@ import type { Borrador, CitaBorrador, ClientaBorrador, LecturaDocumento, Servici
 import { BarraTiempo, Cruz, esTactil, Flecha, Iniciales, Leyendo, Pie, SubirArchivo, Titulo, useLectura } from './piezas.web';
 import { RejillaHorario } from './RejillaHorario.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 export interface PropsPaso {
   b: Borrador;
@@ -62,18 +63,18 @@ export function PasoSalon({ b, cambiar, seguir, puerto, textoSeguir, saludo, pri
 
   return (
     <div className="i-paso" onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') continuar(); }}>
-      <Titulo antes={saludo} sinFoco={!esTactil()}>¿Cómo se llama tu salón?</Titulo>
+      <Titulo antes={saludo} sinFoco={!esTactil()}>{local('¿Cómo se llama tu salón?')}</Titulo>
       <input
         ref={campo}
         className="i-grande"
-        aria-label="Nombre del salón"
+        aria-label={local('Nombre del salón')}
         autoComplete="organization"
-        placeholder="Nombre del salón"
+        placeholder={local('Nombre del salón')}
         value={nombre}
         onChange={(e) => { setElegida(false); salon({ nombre: e.target.value }); }}
       />
       {sugerencias.length > 0 ? (
-        <ul className="i-sugerencias" aria-label="Salones encontrados">
+        <ul className="i-sugerencias" aria-label={local('Salones encontrados')}>
           {sugerencias.map((s) => (
             <li key={`${s.nombre}-${s.direccion}`}>
               <button
@@ -115,7 +116,7 @@ export function PasoSalon({ b, cambiar, seguir, puerto, textoSeguir, saludo, pri
         onClick={continuar}
         desactivado={!nombre.trim() || telefonoMal}
         legal={privacidadPendiente ? (
-          <>{voz('Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientas.', 'Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientes.')} <a href="/privacidad.html" target="_blank" rel="noopener">Privacidad</a></>
+          <>{voz(local('Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientas.'), local('Al seguir aceptas cómo tratamos los datos de tu salón y de tus clientes.'))} <a href="/privacidad.html" target="_blank" rel="noopener">Privacidad</a></>
         ) : undefined}
       />
     </div>
@@ -164,7 +165,7 @@ export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila, saludo
   if (b.equipoModo !== 'varios') {
     return (
       <div className="i-paso">
-        <Titulo antes={saludo}>¿Quién trabaja en el salón?</Titulo>
+        <Titulo antes={saludo}>{local('¿Quién trabaja en el salón?')}</Titulo>
         <div className="i-opciones">
           <button type="button" className="i-opcion" onClick={soloYo}><strong>Solo yo</strong><Flecha /></button>
           <button type="button" className="i-opcion" onClick={somosMas}><strong>Somos más</strong><Flecha /></button>
@@ -181,7 +182,7 @@ export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila, saludo
 
   return (
     <div className="i-paso">
-      <Titulo antes={saludo}>¿Quién trabaja en el salón?</Titulo>
+      <Titulo antes={saludo}>{local('¿Quién trabaja en el salón?')}</Titulo>
       <p className="i-nota">Cada persona es una columna de tu agenda.</p>
       <ul className="i-lista">
         {b.personas.map((p) => (
@@ -198,7 +199,7 @@ export function PasoEquipo({ b, cambiar, seguir, textoSeguir, nombrePila, saludo
         ))}
       </ul>
       {lleno ? (
-        <p className="i-pista">Ya sois {LIMITE_EQUIPO}, el máximo por salón. Si necesitas más, escríbenos desde Ayuda.</p>
+        <p className="i-pista">Ya sois {LIMITE_EQUIPO}{local(', el máximo por salón. Si necesitas más, escríbenos desde Ayuda.')}</p>
       ) : (
         <input
           ref={entrada}
@@ -538,7 +539,7 @@ export function PasoClientas({ b, cambiar, seguir, puerto, textoSeguir, saludo }
     return (
       <div className="i-paso">
         <Titulo antes={saludo}>{titulo}</Titulo>
-        {b.clientasGuardadas > 0 ? <p className="i-nota">{b.clientasGuardadas} ya están en tu salón.</p> : null}
+        {b.clientasGuardadas > 0 ? <p className="i-nota">{b.clientasGuardadas} {local('ya están en tu salón.')}</p> : null}
         <div className="i-opciones">
           <SubirArchivo
             titulo={esTactil() ? 'Haz una foto a tu agenda' : 'Sube una foto de tu agenda'}

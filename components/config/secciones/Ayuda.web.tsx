@@ -10,6 +10,7 @@ import { Btn, FieldRow, Section, SSelect } from '@/components/ui/SettingsAtoms';
 import { Ajuste, CampoLargo, FilaIr, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { mensajeDeError } from '@/lib/errores';
+import { local } from '@/lib/negocio/local';
 
 // Canal de contacto oficial: el mismo que en las paginas legales de la web.
 const SOPORTE_EMAIL = 'novanoidai@gmail.com';
@@ -58,7 +59,7 @@ export function SeccionAyuda() {
     const salon = perfil.nombre_negocio || '';
     const titulo = encodeURIComponent(`Mecha - Consulta${salon ? ` (${salon})` : ''}`);
     const cuerpo = encodeURIComponent(
-      `Hola equipo de Mecha,\n\n\n\n------------------------------\nSalón: ${salon || '--'}\nReferencia: ${negocioId}\nCorreo de la cuenta: ${perfil.email || '--'}`,
+      local`Hola equipo de Mecha,\n\n\n\n------------------------------\nSalón: ${salon || '--'}\nReferencia: ${negocioId}\nCorreo de la cuenta: ${perfil.email || '--'}`,
     );
     return `mailto:${SOPORTE_EMAIL}?subject=${titulo}&body=${cuerpo}`;
   };
@@ -103,7 +104,7 @@ export function SeccionAyuda() {
           </FieldRow>
         </div>
         <div className="aj-ancla">
-          <FieldRow label="Referencia de tu salón" hint={negocioId || '--'}>
+          <FieldRow label={local('Referencia de tu salón')} hint={negocioId || '--'}>
             <Btn variant="soft" size="sm" onClick={copiarReferencia} disabled={!negocioId}>Copiar</Btn>
           </FieldRow>
         </div>
@@ -123,7 +124,7 @@ export function SeccionAyuda() {
         {esStaff ? (
           <FilaIr
             titulo="Panel de staff"
-            sub="Solicitudes, altas de salones y estado de cuentas."
+            sub={local('Solicitudes, altas de salones y estado de cuentas.')}
             onClick={() => { window.location.href = '/admin.html'; }}
           />
         ) : null}

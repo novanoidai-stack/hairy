@@ -7,6 +7,7 @@ import { aMinutos } from '@/lib/inicio/horario';
 import { Iniciales } from './piezas.web';
 import type { Borrador, DiaHorario, ServicioBorrador } from '@/lib/inicio/tipos';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const MAX_COLUMNAS = 6;
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -58,7 +59,7 @@ export function MiniAgenda({ b, pie = 'Así se verá tu agenda' }: { b: Borrador
   return (
     <div className="i-ma" aria-hidden="true">
       <div className="i-ma-cabeza">
-        <strong>{b.salon.nombre.trim() || 'Tu salón'}</strong>
+        <strong>{b.salon.nombre.trim() || local('Tu salón')}</strong>
         <small>{b.salon.direccion.trim() || `Este ${DIAS[indice]}`}</small>
       </div>
       <div className="i-ma-cols" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>

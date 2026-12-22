@@ -11,12 +11,13 @@ import { mensajeDeError } from '@/lib/errores';
 import { avisoDeAcceso, consultarAltaDeAcceso, estadoLegible, invitarAcceso, reenviarInvitacion, revocarAcceso, type AltaDeAcceso, type CuentaEquipo } from '@/lib/equipoAccesos';
 import type { Persona } from './datosEquipo';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 // Que ve cada ficha al identificarse en los salones de un solo correo. Propietario y Direccion piden
 // PIN (lib/identidadActiva.ts).
 const ROLES_FICHA = [
   { valor: 'employee', etiqueta: 'Profesional', texto: voz('Su agenda y sus clientas.', 'Su agenda y sus clientes.') },
-  { valor: 'recepcion', etiqueta: 'Recepción', texto: voz('La agenda de todo el salón y las clientas.', 'La agenda de todo el salón y los clientes.') },
+  { valor: 'recepcion', etiqueta: 'Recepción', texto: voz(local('La agenda de todo el salón y las clientas.'), local('La agenda de todo el salón y los clientes.')) },
   { valor: 'admin', etiqueta: 'Dirección', texto: 'Además: equipo, informes y configuración. Al elegirse en la tablet le pedirá el PIN.' },
   { valor: 'owner', etiqueta: 'Propietario', texto: 'Todo, incluida la caja. Al elegirse en la tablet le pedirá el PIN.' },
 ];
@@ -112,7 +113,7 @@ export function AccesoPersona({ persona, cuenta, negocioId, puedeRetirar, onCamb
   return (
     <>
       {compartido ? (
-        <Campo etiqueta="Qué ve al entrar" ayuda={`Este salón entra con un solo correo. ${rol?.texto ?? ''}`}>
+        <Campo etiqueta="Qué ve al entrar" ayuda={local`Este salón entra con un solo correo. ${rol?.texto ?? ''}`}>
           <Selector value={persona.rol_acceso ?? 'employee'} onChange={(e) => guardarRol(e.target.value)}>
             {ROLES_FICHA.map((r) => <option key={r.valor} value={r.valor}>{r.etiqueta}</option>)}
           </Selector>
@@ -141,7 +142,7 @@ export function AccesoPersona({ persona, cuenta, negocioId, puedeRetirar, onCamb
       )}
       {!cuenta && libres.length > 0 ? (
         <div className="eq-separado">
-          <Campo etiqueta="O vincúlala a una cuenta que ya existe en tu salón">
+          <Campo etiqueta={local('O vincúlala a una cuenta que ya existe en tu salón')}>
             <Selector value={vincular} onChange={(e) => setVincular(e.target.value)}>
               <option value="">Sin vincular</option>
               {libres.map((c) => {

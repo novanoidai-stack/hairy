@@ -18,6 +18,7 @@
 import { supabase } from './supabase';
 import { reportarError } from './reportarError';
 import { voz } from './negocio/voz';
+import { local } from './negocio/local';
 
 export type EstadoCuenta = 'activa' | 'pendiente';
 
@@ -93,13 +94,13 @@ export const ERROR_ACCESO: Record<string, string> = {
   email_exists: 'Ya hay una cuenta de Mecha con ese correo. Si es de tu equipo, búscala en la lista; si no, usa otro correo.',
   not_authorized: 'No tienes permiso para gestionar accesos.',
   not_authenticated: 'Tu sesión ha caducado. Vuelve a entrar.',
-  no_negocio: 'Tu cuenta no tiene un salón asignado.',
+  no_negocio: local('Tu cuenta no tiene un salón asignado.'),
   create_failed: 'No se pudo crear la cuenta.',
-  profile_failed: 'La cuenta se creó pero no se pudo asociar a tu salón. Avísanos.',
+  profile_failed: local('La cuenta se creó pero no se pudo asociar a tu salón. Avísanos.'),
   send_failed: 'No se pudo enviar el correo de invitación. Inténtalo en un minuto.',
   smtp_not_configured: 'El envío de correos no está configurado. Avísanos.',
   demo_no_permitido: 'En la demo compartida no se crean accesos reales.',
-  cross_tenant: 'Esa cuenta no es de tu salón.',
+  cross_tenant: local('Esa cuenta no es de tu salón.'),
   target_not_found: 'No encontramos esa cuenta.',
   missing_target: 'No se indicó a quién.',
   solo_propietario: 'Solo el Propietario puede retirar un acceso.',
@@ -111,12 +112,12 @@ export const ERROR_ACCESO: Record<string, string> = {
   delete_failed: 'No se pudo retirar el acceso.',
   // Los cinco motivos por los que un salón no puede dar de alta otra cuenta.
   // Son el respaldo corto: si el servidor manda `detalle`, gana ese.
-  modo_compartido: 'Este salón entra con un solo correo, así que no se invitan cuentas. Añade a la persona como ficha en Equipo y aparecerá en el selector de "¿Quién eres?".',
+  modo_compartido: local('Este salón entra con un solo correo, así que no se invitan cuentas. Añade a la persona como ficha en Equipo y aparecerá en el selector de "¿Quién eres?".'),
   plan_sin_equipo: 'Dar acceso al equipo entra en los planes Esencial y Estudio.',
-  suscripcion_inactiva: 'La suscripción de este salón no está activa.',
-  limite_cuentas: 'Este salón ha llegado a su tope de cuentas de acceso.',
-  alta_no_permitida: 'Ahora mismo este salón no puede crear cuentas de acceso.',
-  sin_negocio: 'Tu cuenta no tiene un salón asignado.',
+  suscripcion_inactiva: local('La suscripción de este salón no está activa.'),
+  limite_cuentas: local('Este salón ha llegado a su tope de cuentas de acceso.'),
+  alta_no_permitida: local('Ahora mismo este salón no puede crear cuentas de acceso.'),
+  sin_negocio: local('Tu cuenta no tiene un salón asignado.'),
 };
 
 // Avisos: la invitación salió, pero la ficha de la agenda no. La persona podrá

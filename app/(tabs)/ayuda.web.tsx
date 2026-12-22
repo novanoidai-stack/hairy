@@ -12,6 +12,7 @@ import { reportarError } from '@/lib/reportarError';
 import { MAS_PREGUNTADAS, RESPUESTAS } from '@/lib/ayuda/respuestas';
 import { buscarAyuda } from '@/lib/ayuda/buscar';
 import { abrirListaInicio } from '@/lib/inicio/claves';
+import { local } from '@/lib/negocio/local';
 
 const TELEFONO = '+34690792975';
 const ASUNTOS = ['Ayuda con el uso', 'Reporte de problema', 'Sugerencia', 'Facturación y plan', 'Otro'];
@@ -141,7 +142,7 @@ export default function AyudaScreen() {
         <div className="a-lista">
           {gestor ? (
             <button type="button" className="a-fila" onClick={() => { router.push('/(tabs)' as never); setTimeout(abrirListaInicio, 300); }}>
-              <span>Lo que le falta a mi salón</span>
+              <span>{local('Lo que le falta a mi salón')}</span>
               <Chevron />
             </button>
           ) : null}

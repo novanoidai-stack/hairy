@@ -26,6 +26,7 @@
 // explica igual, pero sin la salida de seguir adelante.
 
 import { Boton } from './cita/controles.web';
+import { local } from '@/lib/negocio/local';
 
 export function AvisosAgendaPanel({
   avisos,
@@ -53,7 +54,7 @@ export function AvisosAgendaPanel({
     <div className="ci-puerta" role="alert">
       <p className="ci-puerta-titulo">
         {noPermitido.length > 0
-          ? 'Tu salón no permite esta hora'
+          ? local('Tu salón no permite esta hora')
           : lista.length === 1
             ? 'Esto pisa la agenda'
             : `Esto pisa la agenda (${lista.length} avisos)`}

@@ -229,6 +229,10 @@ export function tratamientoActual(): Tratamiento {
   return actual.tratamiento;
 }
 
+export function tipoActual(): TipoNegocio {
+  return actual.tipo;
+}
+
 export function usaModulo(m: Modulo): boolean {
   return actual.modulos[m];
 }

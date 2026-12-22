@@ -4,6 +4,7 @@
 import { formaDeCita, type ModoForma } from './formaCita.ts';
 import type { CitaParaEstado } from './estadoCita.ts';
 import { voz } from '../negocio/voz.ts';
+import { local } from '../negocio/local.ts';
 
 /** Las formas de una cita, en el orden en que pasa por ellas. `sin_cobrar` es la terminada con cobro pendiente. */
 export type FormaLeyenda = 'sin_confirmar' | 'confirmada' | 'en_salon' | 'sin_cobrar' | 'cobrada' | 'no_vino';
@@ -44,7 +45,7 @@ export function formasDeLeyenda(o: OpcionesLeyenda = {}): (EntradaLeyenda & { id
     { id: 'confirmada', titulo: 'Confirmada', texto: 'Va a venir.' },
     o.porHora
       ? { id: 'en_salon', titulo: 'En curso', texto: 'Es su hora: está en silla.' }
-      : { id: 'en_salon', titulo: 'En el salón', texto: 'Ha llegado y está en silla.' },
+      : { id: 'en_salon', titulo: local('En el salón'), texto: 'Ha llegado y está en silla.' },
     { id: 'sin_cobrar', titulo: 'Sin cobrar', texto: 'Ha terminado y falta cobrarla.' },
     o.sinCobros
       ? { id: 'cobrada', titulo: 'Terminada', texto: 'Ya ha pasado.' }
@@ -72,7 +73,7 @@ export function marcasDeLeyenda(o: OpcionesLeyenda = {}): EntradaLeyenda[] {
   const marcas: (EntradaLeyenda | null)[] = [
     { id: 'alergia', titulo: 'Alergias', texto: 'Tiene alergias anotadas en su ficha.' },
     { id: 'senal', titulo: 'Señal sin pagar', texto: 'Se le pidió una señal y aún no la ha pagado.' },
-    o.domicilio ? { id: 'domicilio', titulo: 'A domicilio', texto: 'La cita es fuera del salón.' } : null,
+    o.domicilio ? { id: 'domicilio', titulo: 'A domicilio', texto: local('La cita es fuera del salón.') } : null,
   ];
   return marcas.filter((m): m is EntradaLeyenda => m !== null);
 }

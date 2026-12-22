@@ -19,6 +19,7 @@ import { aFecha, mayuscula, textoLargo } from '@/lib/equipo/fechas';
 import { estadoDelDia, textoEstado, textoParciales, type EstadoDia } from '@/lib/equipo/turnos';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { manualEquipo } from '@/lib/manuals/equipo';
+import { local } from '@/lib/negocio/local';
 
 type Vista = 'personas' | 'turnos' | 'rendimiento' | 'comisiones' | 'horario';
 type Abierta = { id: string; seccion?: SeccionFicha; dia?: number | null };
@@ -70,7 +71,7 @@ export default function EquipoWeb() {
     p, e: estadoDelDia(p, hoy, { horarios: datos.horarios, bloqueos: datos.bloqueos, cierres: datos.cierres, salon: datos.salon }),
   })) : []), [datos, hoy]);
 
-  const atras = { etiqueta: 'Salón', onPress: () => router.replace('/(tabs)/salon' as never) };
+  const atras = { etiqueta: local('Salón'), onPress: () => router.replace('/(tabs)/salon' as never) };
   const ayuda = <Boton tipo="quieto" icono="help-circle-outline" aria-label="Manual de esta página" title="Manual de esta página" onClick={() => setManual(true)} />;
   const panelManual = manual ? <ManualPanel content={manualEquipo} isMobile={isMobile} onClose={() => setManual(false)} /> : null;
   const ir = (ruta: string) => { setAbierta(null); router.push(ruta as never); };

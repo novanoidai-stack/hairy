@@ -6,6 +6,7 @@ import { sigueViva } from '@/lib/constants';
 import { horaDe } from '@/lib/agenda/tiempo';
 import type { DialogoMover } from '../hooks/useMoverCita';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const primerNombre = (n?: string | null) => (n || '').split(' ')[0] || voz('la clienta', 'el cliente');
 
@@ -111,7 +112,7 @@ export function DialogoCierreSalon({ dia, citas, clienteMap, servicioMap, cargan
   const n = citas.length;
   const fecha = dia.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
-    <Dialogo titulo="Cerrar el salón hoy" onCerrar={cargando ? undefined : onCancelar}>
+    <Dialogo titulo={local('Cerrar el salón hoy')} onCerrar={cargando ? undefined : onCancelar}>
       <p>
         {n > 0
           ? <>Se cancelarán <strong>{n} {n === 1 ? 'cita confirmada' : 'citas confirmadas'}</strong> del {fecha}. No se puede deshacer.</>

@@ -10,6 +10,7 @@ import { normalizar, palabras } from './texto.ts';
 import { dia0, diaEnPalabras, GRUPOS_HORA, HORA, hhmm, hora24, leerDuracion, leerFecha, leerHora, type HoraDicha } from './fechaHora.ts';
 import type { CitaBusqueda, ClienteBusqueda, ProfesionalBusqueda } from './indice.ts';
 import { voz } from '../negocio/voz.ts';
+import { local } from '../negocio/local.ts';
 
 // "Optimiza mi agenda" se resuelve con el organizador de la agenda, que da varias estrategias y es
 // determinista, en vez de con una propuesta unica de texto.
@@ -259,7 +260,7 @@ export function resolverBloquear(o: Extract<Orden, { tipo: 'bloquear' }>, c: Con
   const motivo = motivoPalabras.length > 0 ? motivoPalabras.join(' ') : null;
   const mio = activos.find((p) => p.id === c.miProfesionalId) ?? null;
   if (c.alcance === 'self') {
-    if (!mio) return { estado: 'mensaje', texto: 'Tu usuario no está unido a ningún profesional. Pídeselo a quien gestiona el salón.' };
+    if (!mio) return { estado: 'mensaje', texto: local('Tu usuario no está unido a ningún profesional. Pídeselo a quien gestiona el salón.') };
     if (elegidos.length > 0 && !elegidos.some((p) => p.id === mio.id)) return { estado: 'mensaje', texto: 'Solo puedes bloquear tu propia agenda.' };
     elegidos = [mio];
   } else if (elegidos.length === 0 && activos.length === 1) {

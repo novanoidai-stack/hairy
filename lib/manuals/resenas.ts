@@ -1,10 +1,11 @@
 import type { ManualContent } from './types';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export const manualResenas: ManualContent = {
   pageKey: 'resenas',
   tituloPagina: 'Reseñas',
-  avisoTexto: 'Aquí ves qué dicen de tu salón y a quién conviene contestar.',
+  avisoTexto: local('Aquí ves qué dicen de tu salón y a quién conviene contestar.'),
   secciones: [
     {
       titulo: 'De dónde salen',

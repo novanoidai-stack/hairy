@@ -1,6 +1,7 @@
 // Generación del PDF del presupuesto (SOLO web — usa jsPDF, carga diferida).
 // El nativo usa el stub presupuestoPdf.ts (el nativo va por detrás).
 import { eur as eurConEspacioDuro } from './presupuestos';
+import { local } from './negocio/local';
 
 // jsPDF con la fuente base: mejor un espacio normal que confiar en como pinta el duro.
 const eur = (cents: number) => eurConEspacioDuro(cents).replace(/\u00a0/g, ' ');
@@ -55,7 +56,7 @@ export async function generarPresupuestoPdf(data: PresupuestoPdfData): Promise<B
   doc.setTextColor(...ink);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
-  doc.text(data.salonNombre || 'Salón', L, 24);
+  doc.text(data.salonNombre || local('Salón'), L, 24);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);

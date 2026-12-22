@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { local } from '../negocio/local';
 
 export const manualMiJornada: ManualContent = {
   pageKey: 'mi-jornada',
@@ -15,11 +16,11 @@ export const manualMiJornada: ManualContent = {
     },
     {
       titulo: 'Mi semana y mis citas de hoy',
-      texto: '"Mi semana" enseña tus horas día a día contra la jornada de referencia del salón. "Mis citas de hoy" lista tus citas, y al tocar una abres su fórmula de color. Si hay un hueco que puedas aprovechar, incluido el reposo de un tinte, aparece debajo.',
+      texto: local('"Mi semana" enseña tus horas día a día contra la jornada de referencia del salón. "Mis citas de hoy" lista tus citas, y al tocar una abres su fórmula de color. Si hay un hueco que puedas aprovechar, incluido el reposo de un tinte, aparece debajo.'),
     },
     {
       titulo: 'Lo que he generado',
-      texto: 'Lo cobrado, las citas completadas y tus horas, por "Hoy", "Semana" o "Mes". Las propinas van aparte. La comisión es la misma cifra que ve la dirección y sale sobre la base sin IVA. Los importes y la comisión solo se ven si el salón lo ha activado, aunque tengas tu porcentaje en la ficha. Tus objetivos, si los hay, van siempre por mes.',
+      texto: local('Lo cobrado, las citas completadas y tus horas, por "Hoy", "Semana" o "Mes". Las propinas van aparte. La comisión es la misma cifra que ve la dirección y sale sobre la base sin IVA. Los importes y la comisión solo se ven si el salón lo ha activado, aunque tengas tu porcentaje en la ficha. Tus objetivos, si los hay, van siempre por mes.'),
     },
     {
       titulo: 'Mis fichajes',

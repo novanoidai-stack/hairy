@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { Badge, Btn, FieldRow, Section } from '@/components/ui/SettingsAtoms';
 import { Ajuste, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { local } from '@/lib/negocio/local';
 
 interface Referido { nivel: number; nombre_negocio: string; created_at: string; plan: string; paga: boolean }
 
@@ -51,7 +52,7 @@ export function SeccionReferidos() {
   return (
     <>
       <Mensaje>
-        {`Por cada salón que entra contigo y paga su plan tu cuota baja un 10%, un 4% por los que traigan ellos y un 2% por el tercer nivel, hasta un máximo del ${tope}%. Al llegar al tope, cada salón nuevo te da un mes gratis. Quien entra con tu enlace se lleva su 15% de bienvenida y la configuración hecha.`}
+        {local`Por cada salón que entra contigo y paga su plan tu cuota baja un 10%, un 4% por los que traigan ellos y un 2% por el tercer nivel, hasta un máximo del ${tope}%. Al llegar al tope, cada salón nuevo te da un mes gratis. Quien entra con tu enlace se lleva su 15% de bienvenida y la configuración hecha.`}
       </Mensaje>
 
       <Section title="Tu enlace">
@@ -77,13 +78,13 @@ export function SeccionReferidos() {
         <div className="aj-ancla">
           <FieldRow
             label="Meses gratis"
-            hint={mesesPendientes > 0 ? 'Pendientes de aplicar.' : (alTope ? 'El siguiente salón que entre te da uno.' : `Empiezan al llegar al ${tope} %.`)}
+            hint={mesesPendientes > 0 ? 'Pendientes de aplicar.' : (alTope ? local('El siguiente salón que entre te da uno.') : `Empiezan al llegar al ${tope} %.`)}
           >
             <span style={estiloDato}>{mesesPendientes}</span>
           </FieldRow>
         </div>
         <div className="aj-ancla">
-          <FieldRow label="Salones en tu red" hint={pagando === 1 ? '1 ya paga su plan.' : `${pagando} ya pagan su plan.`}>
+          <FieldRow label={local('Salones en tu red')} hint={pagando === 1 ? '1 ya paga su plan.' : `${pagando} ya pagan su plan.`}>
             <span style={estiloDato}>{total}</span>
           </FieldRow>
         </div>

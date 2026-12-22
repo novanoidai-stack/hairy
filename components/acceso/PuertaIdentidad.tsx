@@ -10,6 +10,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { elegirIdentidad, pidePin, ROL_ACCESO_DESC, ROL_ACCESO_LABEL, type RolAcceso } from '@/lib/identidadActiva';
 import type { FichaElegible } from '@/lib/hooks/useAccesoSalon';
+import { local } from '@/lib/negocio/local';
 
 interface Props {
   fichas: FichaElegible[];
@@ -103,7 +104,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
   return (
     <View style={s.fondo}>
       <ScrollView contentContainerStyle={s.scroll}>
-        <Text style={s.salon}>{(nombreSalon || 'Tu salón').toUpperCase()}</Text>
+        <Text style={s.salon}>{(nombreSalon || local('Tu salón')).toUpperCase()}</Text>
         <Text style={s.titulo}>¿Quién eres?</Text>
         <Text style={s.sub}>Elige tu nombre para que la agenda y los cobros queden a tu nombre.</Text>
 
@@ -136,7 +137,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
         )}
 
         <Text style={s.pie}>
-          Este dispositivo entra con {email || 'el correo del salón'}. Puedes cambiar de persona desde tu nombre.
+          Este dispositivo entra con {email || local('el correo del salón')}. Puedes cambiar de persona desde tu nombre.
         </Text>
       </ScrollView>
     </View>

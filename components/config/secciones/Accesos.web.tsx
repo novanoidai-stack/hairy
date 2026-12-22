@@ -16,6 +16,7 @@ import {
   type AltaDeAcceso, type CuentaEquipo, type RolInvitable,
 } from '@/lib/equipoAccesos';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 type Modo = 'individual' | 'compartido';
 
@@ -39,8 +40,8 @@ const QUE_HACE: Record<string, string> = {
 const ERRORES_ROL: Record<string, string> = {
   not_authorized: 'No tienes permiso para cambiar roles.',
   owner_change_requires_owner: 'Solo un Propietario puede asignar o retirar el rol Propietario.',
-  last_owner: 'Debe quedar al menos un Propietario en el salón.',
-  cross_tenant: 'Esa cuenta no pertenece a tu salón.',
+  last_owner: local('Debe quedar al menos un Propietario en el salón.'),
+  cross_tenant: local('Esa cuenta no pertenece a tu salón.'),
   invalid_role: 'Ese rol no existe.',
   target_not_found: 'No se ha encontrado la cuenta.',
 };
@@ -49,7 +50,7 @@ const ERRORES_PIN: Record<string, string> = {
   pin_no_valido: 'El PIN tiene que ser de 4 a 8 dígitos.',
   solo_propietario: 'Solo el Propietario puede poner el PIN.',
   demo_no_permitido: 'En la demo no se puede poner PIN.',
-  sin_negocio: 'Tu cuenta no tiene un salón asignado.',
+  sin_negocio: local('Tu cuenta no tiene un salón asignado.'),
 };
 
 const claveDeError = (mensaje?: string) => (mensaje || '').match(/[a-z_]+/)?.[0] ?? '';
@@ -115,7 +116,7 @@ export function SeccionAccesos() {
     if (nuevo === modo) return;
     const seguir = await confirmar(nuevo === 'compartido'
       ? {
-        titulo: 'Un solo correo para todo el salón',
+        titulo: local('Un solo correo para todo el salón'),
         texto: 'Al abrir Mecha se preguntará quién eres y se elegirá de la lista del equipo. Pon el PIN antes de dejar la tablet en el mostrador.',
         accion: 'Pasar a correo único',
       }
@@ -133,7 +134,7 @@ export function SeccionAccesos() {
       setModoMsg({
         ok: false,
         texto: cuantas
-          ? `No se puede pasar a correo único: este salón tiene ${cuantas} cuentas de acceso. Con las dos formas de entrar a la vez, `
+          ? local`No se puede pasar a correo único: este salón tiene ${cuantas} cuentas de acceso. Con las dos formas de entrar a la vez, `
             + 'lo que puede hacer cada persona depende de por dónde entre. Retira abajo los accesos que sobren (su ficha y su historial '
             + 'de citas se quedan) y vuelve a intentarlo.'
           : 'No se ha podido cambiar. Inténtalo de nuevo.',
@@ -166,7 +167,7 @@ export function SeccionAccesos() {
 
   async function cambiarRol(c: CuentaEquipo, nuevoRol: string) {
     if (c.role === 'owner' && nuevoRol !== 'owner' && propietarios <= 1) {
-      setMensaje({ id: c.id, texto: 'Tu salón debe tener al menos un Propietario.', ok: false });
+      setMensaje({ id: c.id, texto: local('Tu salón debe tener al menos un Propietario.'), ok: false });
       return;
     }
     if (nuevoRol === 'owner') {
@@ -299,7 +300,7 @@ export function SeccionAccesos() {
       ) : null}
 
       {!esPropietario && modo === 'compartido' ? (
-        <Mensaje>Este salón entra con un solo correo. Solo el Propietario puede cambiar el PIN.</Mensaje>
+        <Mensaje>{local('Este salón entra con un solo correo. Solo el Propietario puede cambiar el PIN.')}</Mensaje>
       ) : null}
 
       <Section
@@ -318,7 +319,7 @@ export function SeccionAccesos() {
             Equipo y en la edge, y para que explique como se arregla. */}
         {alta && !alta.ok ? (
           <Mensaje tono="aviso">
-            {alta.motivo === 'modo_compartido' ? 'Este salón no invita cuentas. ' : 'Ahora mismo no se pueden crear cuentas. '}
+            {alta.motivo === 'modo_compartido' ? local('Este salón no invita cuentas. ') : 'Ahora mismo no se pueden crear cuentas. '}
             {alta.detalle ?? 'Escribe al equipo de Mecha.'}
             {alta.motivo === 'limite_cuentas' ? ` (${alta.cuentas} de ${alta.maxCuentas}). Si necesitas más, escríbenos.` : ''}
           </Mensaje>
@@ -326,7 +327,7 @@ export function SeccionAccesos() {
 
         {formAbierto ? (
           <div data-ajuste="invitar" style={{ paddingBottom: 16 }}>
-            <Mensaje>Le llega un correo, elige su contraseña y entra como una persona más de tu salón.</Mensaje>
+            <Mensaje>{local('Le llega un correo, elige su contraseña y entra como una persona más de tu salón.')}</Mensaje>
             <FieldRow label="Nombre y apellidos">
               <STextInput value={formNombre} onChange={setFormNombre} width={280} />
             </FieldRow>
@@ -389,7 +390,7 @@ export function SeccionAccesos() {
             const nombre = `${c.nombre ?? ''} ${c.apellido ?? ''}`.trim() || 'Sin nombre';
             const detalle = [
               estado.detalle,
-              unicoDueno ? 'Único Propietario del salón.' : '',
+              unicoDueno ? local('Único Propietario del salón.') : '',
               c.profesional_nombre
                 ? `Ficha en la agenda: ${c.profesional_nombre}.`
                 : c.role === 'employee' ? 'Sin columna en la agenda: no se le pueden dar citas.' : '',

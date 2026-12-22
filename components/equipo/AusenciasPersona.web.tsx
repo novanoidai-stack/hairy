@@ -12,6 +12,7 @@ import {
 } from '@/lib/equipo/fechas';
 import { estadoDelDia, tramoCorto, tramoDelBloqueo, type DatosDia } from '@/lib/equipo/turnos';
 import { leerBloqueos, type Persona } from './datosEquipo';
+import { local } from '@/lib/negocio/local';
 
 export const horaDeIso = (iso: string) => {
   const d = new Date(iso);
@@ -236,5 +237,5 @@ export function DetalleAusencia({ grupo, negocioId, onEditar, onHecho, onBandeja
 }
 
 export function SinFicha() {
-  return <Vacio titulo="No tienes ficha en este salón">Pide a quien gestiona el equipo que te la vincule.</Vacio>;
+  return <Vacio titulo={local('No tienes ficha en este salón')}>Pide a quien gestiona el equipo que te la vincule.</Vacio>;
 }

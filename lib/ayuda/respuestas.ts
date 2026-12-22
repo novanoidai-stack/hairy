@@ -6,6 +6,7 @@
 // hace hoy. Lo fiscal, como en LENGUAJE.md: «libro de tickets encadenado».
 
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export interface Accion {
   texto: string;
@@ -30,7 +31,7 @@ export const RESPUESTAS: Respuesta[] = [
   { id: 'enlace', pregunta: '¿Dónde está mi enlace de reservas?', respuesta: 'En Ajustes, en Reserva online. Cópialo y ponlo en la bio de Instagram, en Google o en tu WhatsApp, o imprime el QR para el mostrador.', claves: 'link url portal web instagram qr compartir reservar online', accion: ajustes('Ir a Reserva online', 'reserva') },
   { id: 'importar', pregunta: '¿Cómo traigo mis datos de otro programa?', respuesta: 'Sube lo que exporte tu programa, un Excel, un PDF o una foto. Antes de guardar se revisa todo fila a fila.', claves: 'booksy treatwell fresha migrar migracion importar excel csv pasar cambiar de programa', accion: ajustes('Traer mis datos', 'migracion_magica') },
   { id: 'clientas-foto', pregunta: voz('¿Puedo pasar mis clientas desde una foto de la libreta?', '¿Puedo pasar mis clientes desde una foto de la libreta?'), respuesta: 'Sí. Haz la foto de frente y con luz: salen los nombres, los teléfonos y las citas que se lean, para revisarlos antes de guardar.', claves: 'libreta agenda papel foto importar clientes', accion: { texto: voz('Traer a mis clientas', 'Traer a mis clientes'), pathname: '/inicio', params: { paso: 'clientas', solo: '1' } } },
-  { id: 'horario-salon', pregunta: '¿Cómo cambio el horario del salón?', respuesta: 'Pinta la semana en Ajustes, en Horarios. Las pausas de mediodía y los días cerrados se marcan ahí mismo.', claves: 'abrir cerrar apertura cierre festivo vacaciones mediodia horas', accion: ajustes('Ir a Horarios', 'horarios') },
+  { id: 'horario-salon', pregunta: local('¿Cómo cambio el horario del salón?'), respuesta: 'Pinta la semana en Ajustes, en Horarios. Las pausas de mediodía y los días cerrados se marcan ahí mismo.', claves: 'abrir cerrar apertura cierre festivo vacaciones mediodia horas', accion: ajustes('Ir a Horarios', 'horarios') },
   { id: 'horario-persona', pregunta: '¿Cómo pongo un horario distinto a una persona?', respuesta: 'En Equipo, abre su ficha y cambia sus turnos. Su columna en la agenda y sus huecos del portal siguen ese horario.', claves: 'turno jornada profesional trabajador empleada horas', accion: { texto: 'Ir a Equipo', pathname: '/(tabs)/equipo' } },
   { id: 'servicio-nuevo', pregunta: '¿Cómo añado o cambio un servicio?', respuesta: 'En Ajustes, en Servicios. Cada uno lleva su precio, su duración y, si tiene, su tiempo de reposo.', claves: 'precio tarifa carta duracion catalogo crear editar', accion: ajustes('Ir a Servicios', 'servicios') },
   { id: 'reposo', pregunta: '¿Qué es el tiempo de reposo?', respuesta: 'El rato en que el color actúa solo y tú quedas libre. Mecha lo guarda en el servicio y en ese hueco deja poner otra cita.', claves: 'tinte espera fases activa pausa hueco tiempo muerto', accion: ajustes('Ir a Servicios', 'servicios') },
@@ -65,7 +66,7 @@ export const RESPUESTAS: Respuesta[] = [
   { id: 'fichar', pregunta: '¿Cómo fichamos la entrada y la salida?', respuesta: 'Cada persona ficha en Mi jornada. Ahí ve sus horas y puede pedir ausencias.', claves: 'fichaje control horario jornada entrada salida ausencia', accion: { texto: 'Ir a Mi jornada', pathname: '/(tabs)/mi-jornada' } },
 
   // Números y stock
-  { id: 'informes', pregunta: '¿Dónde veo cuánto he facturado?', respuesta: 'En Salón, en Números: facturación, quién rinde y qué se vende, por el periodo que elijas.', claves: 'informes facturacion ventas estadisticas numeros ganancias', accion: { texto: 'Ir a Números', pathname: '/(tabs)/informes' } },
+  { id: 'informes', pregunta: '¿Dónde veo cuánto he facturado?', respuesta: local('En Salón, en Números: facturación, quién rinde y qué se vende, por el periodo que elijas.'), claves: 'informes facturacion ventas estadisticas numeros ganancias', accion: { texto: 'Ir a Números', pathname: '/(tabs)/informes' } },
   { id: 'stock', pregunta: '¿Cómo llevo el stock?', respuesta: 'En Stock das de alta los productos y su mínimo. Las ventas y los consumos descuentan solos. Entra en el plan Estudio.', claves: 'inventario productos almacen pedido proveedor', accion: { texto: 'Ir a Stock', pathname: '/(tabs)/inventario' } },
   { id: 'presupuestos', pregunta: '¿Cómo hago un presupuesto?', respuesta: voz('En Presupuestos creas el documento y lo mandas a la clienta, que lo acepta desde un enlace. Entra en el plan Estudio.', 'En Presupuestos creas el documento y lo mandas al cliente, que lo acepta desde un enlace. Entra en el plan Estudio.'), claves: 'presupuesto novia boda', accion: { texto: 'Ir a Presupuestos', pathname: '/(tabs)/presupuestos' } },
 

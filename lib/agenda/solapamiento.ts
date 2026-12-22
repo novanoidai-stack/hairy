@@ -14,6 +14,7 @@
 import { chocaActivaActiva, fasesDe, type CitaRetraso, type Fases } from '../retrasos.ts';
 import { leerAjustesAgenda, type Solapamiento } from './ajustes.ts';
 import { voz } from '../negocio/voz.ts';
+import { local } from '../negocio/local.ts';
 
 export type ModoSolapamiento = Solapamiento;
 
@@ -79,12 +80,12 @@ export function mensajeSolape(
   if (ocupacion === 'libre') return null;
   if (ocupacion === 'reposo') {
     return modo === 'nunca'
-      ? `Esa hora cae en un reposo de ${nombreProf}${sufijo} y tu salón no permite citas dentro de un reposo.`
+      ? local`Esa hora cae en un reposo de ${nombreProf}${sufijo} y tu salón no permite citas dentro de un reposo.`
       : null;
   }
   const base = voz(`${nombreProf}${sufijo} ya tiene otra clienta a esa hora.`, `${nombreProf}${sufijo} ya tiene otro cliente a esa hora.`);
   if (modo === 'siempre') return base;
   return modo === 'nunca'
-    ? `${base} Tu salón no permite solapar citas.`
-    : `${base} Tu salón solo deja encajar citas dentro de un reposo.`;
+    ? local`${base} Tu salón no permite solapar citas.`
+    : local`${base} Tu salón solo deja encajar citas dentro de un reposo.`;
 }

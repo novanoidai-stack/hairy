@@ -22,6 +22,7 @@ import {
   IA_NIVEL_LABEL, IA_PRECIO_EUR, IA_CONTRATABLES,
   planDe, iaNivelDe, esFuncionDeIA, type Plan, type IaNivel,
 } from '@/lib/planes';
+import { local } from '@/lib/negocio/local';
 
 const T = DESIGN_TOKENS;
 
@@ -54,8 +55,8 @@ function resumenDe(plan: Plan): string {
 
 const RESUMEN_IA: Record<IaNivel, string> = {
   ninguna: 'Sin recepcionista. Puedes añadirla cuando quieras.',
-  whatsapp: 'Atiende el WhatsApp del salón a todas horas, reserva y cobra la señal.',
-  voz: 'Contesta el teléfono del salón y da cita hablando.',
+  whatsapp: local('Atiende el WhatsApp del salón a todas horas, reserva y cobra la señal.'),
+  voz: local('Contesta el teléfono del salón y da cita hablando.'),
   completa: 'WhatsApp y teléfono, los dos. Más barato que por separado.',
 };
 
@@ -230,7 +231,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
   }, [demo, esOwner, leer]);
 
   const descripcion = useMemo(() => {
-    if (!esOwner) return 'El plan del salón lo contrata y lo gestiona el propietario.';
+    if (!esOwner) return local('El plan del salón lo contrata y lo gestiona el propietario.');
     return 'Tu plan de Mecha, la facturación y la baja. Sin permanencia: puedes cancelar cuando quieras y el plan sigue activo hasta el final del periodo pagado.';
   }, [esOwner]);
 
@@ -260,7 +261,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
         </p>
       )}
 
-      <FieldRow label="Estado" hint="Cómo está hoy la suscripción de tu salón.">
+      <FieldRow label="Estado" hint={local('Cómo está hoy la suscripción de tu salón.')}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {cargando
             ? <span style={{ fontSize: 12.5, color: T.textTertiary }}>Cargando...</span>
@@ -439,7 +440,7 @@ export function SeccionSuscripcion({ userId, role }: { userId: string; role: str
       {!demo && !tieneSuscripcionStripe && iaActual === 'ninguna' && (
         <FieldRow
           label="¿Quieres recepcionistas?"
-          hint="Contestan el WhatsApp y el teléfono del salón y dan cita. Se activan aparte del plan: lo montamos contigo."
+          hint={local('Contestan el WhatsApp y el teléfono del salón y dan cita. Se activan aparte del plan: lo montamos contigo.')}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <Btn

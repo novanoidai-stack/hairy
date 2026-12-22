@@ -15,6 +15,7 @@ import {
   InspectorServicio, efectivoDe, type CategoriaServicio, type DuracionProf, type Override, type Servicio,
 } from './InspectorServicio.web';
 import { useModulo } from '@/lib/negocio/usePerfil';
+import { local } from '@/lib/negocio/local';
 
 // Estos ajustes viven dentro de cada servicio. El buscador lleva hasta aqui, y sin esta pista la
 // persona se quedaria mirando una lista sin saber donde esta lo que ha buscado.
@@ -283,7 +284,7 @@ export function SeccionServicios() {
       {profesionales.length > 0 ? (
         <div className="aj-ancla" data-ajuste="overrides" style={{ borderBottom: 0, marginBottom: 12 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            <ScopeChip label="Todo el salón" active={personaId === null} onClick={() => setPersonaId(null)} />
+            <ScopeChip label={local('Todo el salón')} active={personaId === null} onClick={() => setPersonaId(null)} />
             {profesionales.map((p) => (
               <ScopeChip
                 key={p.id}

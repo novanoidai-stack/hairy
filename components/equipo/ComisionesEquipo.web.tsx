@@ -25,6 +25,7 @@ import {
   Aviso, Avatar, Boton, Campo, Cargando, Cifra, Cifras, Dialogo, Enlace, Entrada, Fila, Hoja, Lista, Marca, Pliegue,
   Seccion, Segmento, Vacio, useBreve,
 } from '@/components/numeros/kit.web';
+import { local } from '@/lib/negocio/local';
 
 const PCT_RAPIDOS = [20, 25, 30, 35, 40];
 const TRAMOS_INICIALES: Tramo[] = [{ desde: 0, hasta: 2000, porcentaje: 25 }, { desde: 2000, hasta: null, porcentaje: 35 }];
@@ -344,7 +345,7 @@ export function ComisionesEquipo({ isMobile, negocioId }: { isMobile: boolean; n
             tono="aviso" titulo="Nadie tiene porcentaje en su ficha"
             texto={ajustes.pctSalon !== null
               ? `Se aplica a todos el ${formatPct(ajustes.pctSalon, 1)} de Ajustes. Ponlo en cada ficha para que sea el vuestro.`
-              : `Se aplica a todos un ${formatPct(PCT_DEFECTO_FORMULA)} por defecto. No es un dato de tu salón: ponlo en Ajustes o en cada ficha.`}
+              : local`Se aplica a todos un ${formatPct(PCT_DEFECTO_FORMULA)} por defecto. No es un dato de tu salón: ponlo en Ajustes o en cada ficha.`}
           />
         </div>
       ) : null}
@@ -390,7 +391,7 @@ export function ComisionesEquipo({ isMobile, negocioId }: { isMobile: boolean; n
         ) : null}
         {sinAsignarCents > 0 ? (
           <p className="c-legal" style={{ marginTop: 14 }}>
-            {formatEUR(sinAsignarCents)} cobrados sin profesional no comisionan: son del salón.
+            {formatEUR(sinAsignarCents)} {local('cobrados sin profesional no comisionan: son del salón.')}
           </p>
         ) : null}
       </Seccion>
@@ -687,7 +688,7 @@ function QuePasaSi({ lineas, gastosCents, sinAsignarCents, isMobile }: {
         <Cifra etiqueta="Comisiones" valor={formatEuros(sim.totales.comisiones)} nota={`Hoy ${formatEuros(hoy.totales.comisiones)}`} />
         <Cifra etiqueta="Te cuesta" valor={formatEuros(sim.totales.costeEmpresa)} nota="Con cuota patronal" />
         <Cifra etiqueta="Cada punto de %" valor={formatEuros(sim.totales.costePorPuntoDeComision)} />
-        <Cifra etiqueta="Margen del salón" valor={formatEuros(sim.totales.margenSalon)} nota={gastosCents > 0 ? `Con ${formatEUR(gastosCents)} de gastos` : 'Sin gastos apuntados'} />
+        <Cifra etiqueta={local('Margen del salón')} valor={formatEuros(sim.totales.margenSalon)} nota={gastosCents > 0 ? `Con ${formatEUR(gastosCents)} de gastos` : 'Sin gastos apuntados'} />
       </Cifras>
 
       {conDato.length > 0 ? (

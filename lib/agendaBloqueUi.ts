@@ -28,6 +28,7 @@
 
 import { CITA_STATUS } from './constants';
 import { DESIGN_TOKENS as TOKENS } from './designTokens';
+import { local } from './negocio/local';
 
 export type ClaveBloque =
   | 'sin_confirmar'
@@ -270,7 +271,7 @@ export const BLOQUEO_COLORS: Record<string, string> = {
 };
 export const BLOQUEO_LABELS: Record<string, string> = {
   fuera_jornada: "Fuera de jornada",
-  salon_cerrado: "Salón cerrado",
+  salon_cerrado: local("Salón cerrado"),
   vacaciones: "Vacaciones",
   reunion: "Reunión",
   baja: "Baja",

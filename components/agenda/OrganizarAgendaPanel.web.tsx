@@ -30,6 +30,7 @@ import { proponerCambioCita, avisoRiesgoPropuesta } from '@/lib/propuestasCambio
 import RetrasoEstrategiasModal from './RetrasoEstrategiasModal';
 import CerebroIAIcon from './CerebroIAIcon';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 // Panel "Organizar mi agenda" (Sesion 5, PLAN-IA-CHISPA-V2-REDISENO.md): analiza
 // el dia de HOY (determinista, sin LLM: lib/organizarAgenda.ts) y ofrece un
@@ -413,7 +414,7 @@ export default function OrganizarAgendaPanel({
           tipoProblema: 'reposo_alineable',
           titulo: 'Junta la mañana y libera el mediodía (ejemplo de demo)',
           diagnostico: 'Los huecos están repartidos en trozos pequeños por toda la mañana: ninguno da para una cita entera, pero juntos son casi una hora.',
-          razonamiento: 'Moviendo estas citas hacia la apertura, los ratos sueltos se funden en un bloque continuo a mediodía, que es la franja de más demanda de este salón.',
+          razonamiento: local('Moviendo estas citas hacia la apertura, los ratos sueltos se funden en un bloque continuo a mediodía, que es la franja de más demanda de este salón.'),
           confianza: 'alta',
           impactoMin: mejores.reduce((n, c) => n + Math.max(0, c.gananciaMin), 0),
           riesgos: ['En tu cuenta este plan lo prepara la IA; aquí es un ejemplo para que veas cómo funciona.'],
@@ -491,7 +492,7 @@ export default function OrganizarAgendaPanel({
           : 'Reasignar',
       porQue: m.requiereConsentimiento
         ? voz(`Necesita el visto bueno de la clienta: ${m.motivoConsentimiento}`, `Necesita el visto bueno del cliente: ${m.motivoConsentimiento}`)
-        : voz('Se puede aplicar sin avisar a nadie: la clienta no cambia de hora, o ya está en el salón.', 'Se puede aplicar sin avisar a nadie: el cliente no cambia de hora, o ya está en el salón.'),
+        : voz(local('Se puede aplicar sin avisar a nadie: la clienta no cambia de hora, o ya está en el salón.'), local('Se puede aplicar sin avisar a nadie: el cliente no cambia de hora, o ya está en el salón.')),
       // Fecha LOCAL del salon, no el corte del ISO: `.slice(0,10)` sobre un ISO
       // en UTC devuelve el dia anterior en la madrugada española.
       fechaDia: fechaIsoLocal(+new Date(m.zona.desde)),

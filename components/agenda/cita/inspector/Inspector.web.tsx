@@ -80,6 +80,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { enlaceWhatsapp } from '@/lib/clientes/mensajes';
 import { useModulo } from '@/lib/negocio/usePerfil';
+import { local } from '@/lib/negocio/local';
 
 type Pagina =
   | { tipo: 'mover' }
@@ -719,7 +720,7 @@ export function Inspector(props: PropsInspector) {
                 <>
                   <p className="ci-pagina-texto">
                     Queda anotado en su ficha, y cuenta para el riesgo de no venir.
-                    {senal.tipo === 'retenida' ? ` Si tu salón captura las fianzas solo, se cobrarán ${fmtEuros(senal.cents)}.` : ''}
+                    {senal.tipo === 'retenida' ? local` Si tu salón captura las fianzas solo, se cobrarán ${fmtEuros(senal.cents)}.` : ''}
                   </p>
                   <div className="ci-puerta-botones">
                     <Boton onClick={() => setPagina(null)} disabled={ocupado}>Volver</Boton>

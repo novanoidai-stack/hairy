@@ -14,6 +14,7 @@ import { Aviso, Boton, Cabecera, Cargando, Pagina, Segmento, Vacio, useBreve } f
 import { CaraBarberia } from '@/components/red/Barberia.web';
 import { CaraBarbero, CaraFuera } from '@/components/red/Barbero.web';
 import type { Acciones } from '@/components/red/comun.web';
+import { local } from '@/lib/negocio/local';
 
 const EN_LA_DEMO = 'En la demo no se guarda nada. Con tu cuenta, sí.';
 
@@ -120,7 +121,7 @@ export default function RedWeb() {
   return (
     <Pagina ancho="estrecho">
       <Cabecera
-        titulo="Red a domicilio" atras={{ etiqueta: 'Salón', onPress: () => router.push('/(tabs)/salon' as never) }}
+        titulo="Red a domicilio" atras={{ etiqueta: local('Salón'), onPress: () => router.push('/(tabs)/salon' as never) }}
         detalle={detalle(visto)}
         acciones={IS_DEMO_MODE ? (
           <Segmento

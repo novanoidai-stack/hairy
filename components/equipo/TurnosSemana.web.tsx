@@ -10,6 +10,7 @@ import { etiquetaAusencia, type FilaBloqueo } from '@/lib/equipo/ausencias';
 import { horaCorta, semanaDelEquipo, textoEstado, textoParciales, tramoCorto, type ColumnaSemana, type EstadoDia } from '@/lib/equipo/turnos';
 import { leerBloqueos, type DatosEquipo } from './datosEquipo';
 import type { SeccionFicha } from './FichaPersona.web';
+import { local } from '@/lib/negocio/local';
 
 const DIA_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
@@ -90,7 +91,7 @@ export function TurnosSemana({ datos, isMobile, puedeAjustes, onAjustes, onAbrir
       <button type="button" className="eq-flecha" aria-label="Semana siguiente" onClick={() => irA(1)}><Ionicons color="currentColor" name="chevron-forward" size={18} /></button>
       <strong>{textoRango(dias[0], dias[6])}</strong>
       {lunes !== lunesDe(hoy) ? <Boton tipo="quieto" compacto onClick={() => { setLunes(lunesDe(hoy)); setSel(hoy); }}>Hoy</Boton> : null}
-      {puedeAjustes && !isMobile ? <span className="eq-empuja"><Enlace neutro onClick={onAjustes}>Horario del salón</Enlace></span> : null}
+      {puedeAjustes && !isMobile ? <span className="eq-empuja"><Enlace neutro onClick={onAjustes}>{local('Horario del salón')}</Enlace></span> : null}
     </div>
   );
 
@@ -103,7 +104,7 @@ export function TurnosSemana({ datos, isMobile, puedeAjustes, onAjustes, onAbrir
       {error ? <div className="eq-bloque"><Aviso tono="error" texto={error} /></div> : null}
       {choques.length > 0 ? (
         <div className="eq-bloque">
-          <Aviso tono="aviso" titulo="Turnos fuera del horario del salón" texto={`${choques.join(' · ')}. El portal ofrece estas horas igualmente.`} />
+          <Aviso tono="aviso" titulo={local('Turnos fuera del horario del salón')} texto={`${choques.join(' · ')}. El portal ofrece estas horas igualmente.`} />
         </div>
       ) : null}
     </>
@@ -139,12 +140,12 @@ export function TurnosSemana({ datos, isMobile, puedeAjustes, onAjustes, onAbrir
         </div>
         {bloqueos === null ? <Cargando lineas={3} /> : (
           <>
-            {!columna.abierto ? <div className="eq-bloque"><Aviso titulo={columna.esFestivo ? `Salón cerrado${columna.festivo ? `: ${columna.festivo}` : ''}` : 'El salón no abre este día'} /></div> : null}
+            {!columna.abierto ? <div className="eq-bloque"><Aviso titulo={columna.esFestivo ? local`Salón cerrado${columna.festivo ? `: ${columna.festivo}` : ''}` : local('El salón no abre este día')} /></div> : null}
             {trabajan.length > 0 ? <div className="eq-grupo"><h2 className="eq-grupo-titulo">Trabajan</h2><Lista>{trabajan.map(fila)}</Lista></div> : null}
             {resto.length > 0 ? <div className="eq-grupo"><h2 className="eq-grupo-titulo">No trabajan</h2><Lista>{resto.map(fila)}</Lista></div> : null}
           </>
         )}
-        {puedeAjustes ? <p className="n-t13" style={{ marginTop: 20 }}><Enlace neutro onClick={onAjustes}>Horario del salón</Enlace></p> : null}
+        {puedeAjustes ? <p className="n-t13" style={{ marginTop: 20 }}><Enlace neutro onClick={onAjustes}>{local('Horario del salón')}</Enlace></p> : null}
       </>
     );
   }

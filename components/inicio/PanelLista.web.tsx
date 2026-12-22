@@ -7,6 +7,7 @@ import type { ItemFalta } from '@/lib/inicio/falta';
 import { urlCorta } from '@/lib/negocio/enlaces';
 import { Cruz, Flecha } from './piezas.web';
 import './inicio.css';
+import { local } from '@/lib/negocio/local';
 
 export interface PropsPanel {
   titulo: string;
@@ -69,7 +70,7 @@ export function PanelLista(p: PropsPanel) {
   };
 
   return (
-    <aside className="i-panel" aria-label="Tu salón">
+    <aside className="i-panel" aria-label={local('Tu salón')}>
       <div className="i-panel-cabeza">
         <h2>{p.titulo}</h2>
         <button type="button" className="i-panel-cerrar" aria-label="Ocultar" onClick={p.onCerrar}><Cruz tam={14} /></button>

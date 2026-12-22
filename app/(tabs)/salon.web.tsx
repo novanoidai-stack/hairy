@@ -16,6 +16,7 @@ import { EnlaceReservas } from '@/components/salon/EnlaceReservas.web';
 import { voz } from '@/lib/negocio/voz';
 import { contarEsperan, vistaAlgunaVez, type ResumenRed } from '@/lib/red/claves';
 import { useClub } from '@/lib/club/useClub';
+import { local } from '@/lib/negocio/local';
 
 type Apartado = { clave: string; titulo: string; texto: string; href: string; cap?: Capability; plan?: FuncionPlan };
 
@@ -133,7 +134,7 @@ export default function SalonWeb() {
 
   return (
     <Pagina ancho="estrecho">
-      <Cabecera titulo={(profile?.nombre_negocio || '').trim() || 'Tu salón'} />
+      <Cabecera titulo={(profile?.nombre_negocio || '').trim() || local('Tu salón')} />
       <Lista>{conCifra.map(fila)}</Lista>
       {profile?.negocio_id ? (
         <EnlaceReservas

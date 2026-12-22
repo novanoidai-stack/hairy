@@ -9,6 +9,7 @@ import { guardarCliente } from '@/lib/datos/cartera';
 import { useNiveles, type ClienteCompleto } from '@/lib/datos/fichaCliente';
 import { COMO_NOS_CONOCIO } from '../hojas/ClienteHoja.web';
 import { Fila, Seccion, useTostada } from '../kit.web';
+import { local } from '@/lib/negocio/local';
 
 const CANALES = [{ id: 'whatsapp', etiqueta: 'WhatsApp' }, { id: 'telefono', etiqueta: 'Teléfono' }, { id: 'sms', etiqueta: 'SMS' }, { id: 'email', etiqueta: 'Correo' }];
 const SENAL = [
@@ -96,7 +97,7 @@ export function SeccionDatos({ negocioId, cliente, etiquetasSalon, profHabitual,
         <div className="mc-campo">
           <span className="mc-etiqueta">Ha dejado reseña</span>
           <div className="mc-opciones">
-            {[{ tag: TAG_RESENO_SALON, etiqueta: 'Del salón' }, { tag: TAG_RESENO_MECHA, etiqueta: 'De las reservas' }].map(({ tag, etiqueta }) => {
+            {[{ tag: TAG_RESENO_SALON, etiqueta: local('Del salón') }, { tag: TAG_RESENO_MECHA, etiqueta: 'De las reservas' }].map(({ tag, etiqueta }) => {
               const tiene = etiquetas.includes(tag);
               return <button key={tag} type="button" className="mc-opcion" aria-pressed={tiene} onClick={() => void cambiar({ etiquetas: tiene ? etiquetas.filter((x) => x !== tag) : [...etiquetas, tag] })}>{etiqueta}</button>;
             })}

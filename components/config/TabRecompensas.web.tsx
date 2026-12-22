@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/SettingsAtoms';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const T = DESIGN_TOKENS;
 
@@ -1184,7 +1185,7 @@ function ModalNivel({ nivel, onClose, onSave, saving }: ModalNivelProps) {
               </div>
             </FieldRow>
 
-            <FieldRow label="Sin depósito" hint="Los clientes de este nivel nunca pagan señal al reservar online, aunque el salón tenga activado el depósito dinámico por riesgo.">
+            <FieldRow label="Sin depósito" hint={local('Los clientes de este nivel nunca pagan señal al reservar online, aunque el salón tenga activado el depósito dinámico por riesgo.')}>
               <Toggle
                 on={form.sin_deposito}
                 onChange={v => setForm({ ...form, sin_deposito: v })}

@@ -6,6 +6,7 @@ import { parseEurToCents, type Concepto } from '@/lib/presupuestos';
 import { Btn, IconBtn, Section, Segmented, STextInput } from '@/components/ui/SettingsAtoms';
 import { Ajuste, Mensaje } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { local } from '@/lib/negocio/local';
 
 // Catálogo de "conceptos de presupuesto" (nombre + precio reutilizables).
 // Se rellena solo cuando guardas un concepto nuevo desde el editor de presupuestos;
@@ -114,15 +115,15 @@ export function TabPresupuestoConceptos({ negocioId }: { negocioId: string }) {
             id="presupuesto_reply_to"
             full
             efecto={replyTo === 'salon'
-              ? (salonEmail ? `Llegan a ${salonEmail}.` : 'Pon el correo en Datos del salón para que puedan llegar.')
-              : 'Llegan a quien hizo el presupuesto. Si no tiene correo, al del salón.'}
+              ? (salonEmail ? `Llegan a ${salonEmail}.` : local('Pon el correo en Datos del salón para que puedan llegar.'))
+              : local('Llegan a quien hizo el presupuesto. Si no tiene correo, al del salón.')}
           >
             <Segmented
               value={replyTo}
               onChange={(v: 'profesional' | 'salon') => { cambiarReplyTo(v).catch((e) => setPolicyMsg(mensajeDeError(e))); }}
               options={[
                 { value: 'profesional', label: 'Al profesional' },
-                { value: 'salon', label: 'Al correo del salón' },
+                { value: 'salon', label: local('Al correo del salón') },
               ]}
             />
           </Ajuste>

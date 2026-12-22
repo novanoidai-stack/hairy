@@ -19,6 +19,7 @@ import { Aviso, Boton, Cargando, Dialogo, Enlace, Fila, Hoja, Lista, Marca, Plie
 import { urlSuelta } from '@/lib/negocio/enlaces';
 import { useDireccion } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 export interface SalonPdf { nombre: string; color: string; direccion: string | null; telefono: string | null; }
 export interface CitaEnlazada { id: string; inicio: string; estado: string; cobrada: boolean | null; }
@@ -188,7 +189,7 @@ export function InspectorPresupuesto({ p, situacion, ahora, salon, gestor, cita,
             <div className="p-mensaje" key={m.id}>
               {m.tipo === 'rechazo' ? <Marca tono="error">Rechazo</Marca> : m.tipo === 'cambio' ? <Marca tono="aviso">Pide un cambio</Marca> : null}
               <div>{m.cuerpo}</div>
-              <small>{m.autor === 'cliente' ? voz('Clienta', 'Cliente') : 'Salón'} · {dia(m.created_at)}</small>
+              <small>{m.autor === 'cliente' ? voz('Clienta', 'Cliente') : local('Salón')} · {dia(m.created_at)}</small>
             </div>
           ))}
           <div style={{ marginTop: 8 }}><Enlace onClick={() => router.push('/(tabs)/bandeja' as never)}>Contestar en la bandeja</Enlace></div>

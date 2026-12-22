@@ -12,6 +12,7 @@ import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 type NegocioFoto = { id: string; url: string; alt: string | null; orden: number };
 
@@ -162,7 +163,7 @@ function VistaPrevia({ datos, avisos }: {
 
   const todos = useMemo(() => {
     const lista = [...avisos];
-    if (base && !base.servicios.length) lista.push('No tienes servicios reservables online: tu ficha sale sin precios, y es lo primero que mira quien busca salón.');
+    if (base && !base.servicios.length) lista.push(local('No tienes servicios reservables online: tu ficha sale sin precios, y es lo primero que mira quien busca salón.'));
     return lista;
   }, [avisos, base]);
 
@@ -279,7 +280,7 @@ export function SeccionDirectorio() {
     const direccion: string = portal?.direccion ?? '';
     const ciudad: string = portal?.ciudad ?? '';
     if (direccion.trim().length < 3 && ciudad.trim().length < 3) {
-      setGeo({ ok: false, text: 'Escribe tu dirección en Datos del salón y tu ciudad aquí.' });
+      setGeo({ ok: false, text: local('Escribe tu dirección en Datos del salón y tu ciudad aquí.') });
       return;
     }
     setCalculando(true);
@@ -395,7 +396,7 @@ export function SeccionDirectorio() {
     if (!visible) lista.push('Ahora mismo no sales en el directorio: nadie ve todavía esta ficha.');
     if (!ciudad.trim()) lista.push('Sin ciudad no te encuentran buscando por zona.');
     if (!fotos.length) lista.push('Sin fotos sales con la inicial de tu nombre sobre un fondo de color.');
-    if (!descripcion.trim()) lista.push('Sin descripción tu ficha no cuenta nada de tu salón.');
+    if (!descripcion.trim()) lista.push(local('Sin descripción tu ficha no cuenta nada de tu salón.'));
     if (!lat.trim() || !lng.trim()) lista.push('Sin ubicación no te ordenamos por cercanía.');
     return lista;
   }, [visible, ciudad, fotos.length, descripcion, lat, lng]);

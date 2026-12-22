@@ -76,6 +76,7 @@ import OrganizarAgendaPanel from './OrganizarAgendaPanel.web';
 import RetrasoEstrategiasModal from './RetrasoEstrategiasModal';
 import './agenda.css';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const PX_HORA: Record<DensidadAgenda, number> = { compacta: 64, normal: 96, amplia: 144 };
 const CLAVE_DENSIDAD = 'agenda:densidad';
@@ -885,7 +886,7 @@ export default function AgendaCalendar() {
   const conListaEspera = !perfil || IS_DEMO_MODE || incluyePlan(perfil, 'lista_espera');
   const focoProf = foco !== 'todos' ? profesionalMap.get(foco) : null;
   const diaCerrado: { titulo: string; detalle: string; accion?: { texto: string; hacer: () => void } } | null = cerradoHoy
-    ? { titulo: 'Cerrado', detalle: cierre?.motivo || 'El salón no abre este día' }
+    ? { titulo: 'Cerrado', detalle: cierre?.motivo || local('El salón no abre este día') }
     : columnas.length === 0 && !cargando
       ? { titulo: profesionales.length === 0 ? 'Empieza por tu equipo' : 'Nadie trabaja hoy', detalle: profesionales.length === 0 ? 'Cada persona de tu equipo es una columna de la agenda.' : 'Todo el equipo está de vacaciones.',
           accion: profesionales.length === 0 ? { texto: 'Añadir a la primera persona', hacer: () => router.push('/(tabs)/equipo?alta=1' as never) } : undefined }

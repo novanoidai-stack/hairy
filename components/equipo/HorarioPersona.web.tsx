@@ -7,6 +7,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { DIAS_LUNES_PRIMERO, INICIALES_DIA, NOMBRES_DIA, mayuscula, profesionalASalon } from '@/lib/equipo/fechas';
 import { errorDeJornada, idsDeDias, jornadaDeFilas, jornadaDelSalon, planDeJornada, type Jornada } from '@/lib/equipo/horarioSemanal';
 import { avisosDeHorario, textoAvisoSalon, tramoCorto, turnosDelDia, type FilaHorario, type FilaSalon } from '@/lib/equipo/turnos';
+import { local } from '@/lib/negocio/local';
 
 export function HorarioPersona({ personaId, horarios, salon, diaInicial, puedeVerAjustes, onAjustes, onGuardado }: {
   personaId: string;
@@ -80,7 +81,7 @@ export function HorarioPersona({ personaId, horarios, salon, diaInicial, puedeVe
     <>
       {avisos.length > 0 ? (
         <div className="eq-bloque">
-          <Aviso tono="aviso" titulo="No cuadra con el horario del salón" texto={`${avisos.map(textoAvisoSalon).join(' · ')}. El portal ofrece estas horas igualmente.`} />
+          <Aviso tono="aviso" titulo={local('No cuadra con el horario del salón')} texto={`${avisos.map(textoAvisoSalon).join(' · ')}. El portal ofrece estas horas igualmente.`} />
         </div>
       ) : null}
       <Lista>
@@ -141,8 +142,8 @@ export function HorarioPersona({ personaId, horarios, salon, diaInicial, puedeVe
       </Lista>
       {puedeVerAjustes ? (
         <p className="n-t13 n-suave eq-separado" style={{ margin: '12px 0 0' }}>
-          {sinApertura ? 'Todavía no has definido cuándo abre el salón. ' : ''}
-          <Enlace onClick={onAjustes}>Horario de apertura del salón</Enlace>
+          {sinApertura ? local('Todavía no has definido cuándo abre el salón. ') : ''}
+          <Enlace onClick={onAjustes}>{local('Horario de apertura del salón')}</Enlace>
         </p>
       ) : null}
     </>

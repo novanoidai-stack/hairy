@@ -14,6 +14,7 @@ import type { FilaCierre, FilaHorario } from '@/lib/equipo/turnos';
 import type { Cobro } from '@/lib/metricasNegocio';
 import { leerBloqueos, type Persona } from './datosEquipo';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 type Resenas = { media: number; total: number } | null;
 
@@ -174,7 +175,7 @@ export function ComisionPersona({ persona, pctSalon, gestiona, onVerComisiones, 
   return (
     <>
       <Cifras>
-        <Cifra etiqueta="Porcentaje" valor={pct != null ? formatPct(pct, 1) : '—'} nota={persona.comision_pct == null ? 'El del salón' : undefined} />
+        <Cifra etiqueta="Porcentaje" valor={pct != null ? formatPct(pct, 1) : '—'} nota={persona.comision_pct == null ? local('El del salón') : undefined} />
         <Cifra etiqueta={`Devengado en ${soloMes(hoy)}`} valor={cents === undefined ? '…' : formatEUR(cents)} />
       </Cifras>
       {gestiona ? (

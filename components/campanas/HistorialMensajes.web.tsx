@@ -9,6 +9,7 @@ import {
 } from '@/lib/historialMensajes';
 import { telefonoLegible } from '@/lib/clientes/telefono';
 import { Boton, Icono } from '@/components/clientes/kit.web';
+import { local } from '@/lib/negocio/local';
 
 const TIPOS_ORDEN: TipoMensaje[] = ['confirmacion', 'recordatorio', 'resena', 'senal', 'campana', 'lista_espera'];
 
@@ -74,7 +75,7 @@ export function HistorialMensajes({ isMobile: _isMobile }: { isMobile: boolean }
 
       {error ? <p className="mc-texto-error">{error}</p> : null}
       {cargando ? <p className="mc-segundo" style={{ padding: '12px 0' }}>Cargando…</p> : null}
-      {!cargando && items.length === 0 ? <p className="mc-segundo" style={{ padding: '12px 0' }}>{buscar.trim() || tipo ? 'Nada con este filtro.' : 'Tu salón todavía no ha enviado ningún mensaje.'}</p> : null}
+      {!cargando && items.length === 0 ? <p className="mc-segundo" style={{ padding: '12px 0' }}>{buscar.trim() || tipo ? 'Nada con este filtro.' : local('Tu salón todavía no ha enviado ningún mensaje.')}</p> : null}
 
       {!cargando ? items.map((m) => {
         const fecha = new Date(m.fecha);

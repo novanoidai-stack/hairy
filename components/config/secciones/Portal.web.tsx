@@ -18,6 +18,7 @@ import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
 import { refrescarMiNegocio, useDireccion, useMiNegocio } from '@/lib/negocio/miNegocio';
 import { tieneRedes } from '@/lib/negocio/redes';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const MAX_FOTO = 5 * 1024 * 1024;
 
@@ -82,7 +83,7 @@ export function SeccionPortal() {
     setGuardandoSlug(false);
     if (error) {
       const ocupado = (error as { code?: string }).code === '23505' || /duplicate|unique/i.test(error.message);
-      setErrorSlug(ocupado ? 'Ese enlace ya lo usa otro salón. Elige otro.' : mensajeDeError(error, 'No se pudo cambiar el enlace.'));
+      setErrorSlug(ocupado ? local('Ese enlace ya lo usa otro salón. Elige otro.') : mensajeDeError(error, 'No se pudo cambiar el enlace.'));
       return;
     }
     if (portalVivo.current) setPortal({ ...portalVivo.current, slug: nuevo });

@@ -22,6 +22,7 @@ import { useValesDelCobro } from '@/components/club/valesDelCobro.web';
 import { SelectorCatalogo, type ItemCatalogo, type TipoCatalogo } from './SelectorCatalogo';
 import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 export type CobroMetodo = 'efectivo' | 'datafono' | 'bizum' | 'mixto';
 
@@ -1121,7 +1122,7 @@ export function CobroSheet(props: CobroSheetProps) {
           </Campo>
         </div>
       ) : null}
-      {metodo === 'bizum' && totalCents > 0 ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>Pide {formatEUR(totalCents)} al Bizum del salón.</div> : null}
+      {metodo === 'bizum' && totalCents > 0 ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>Pide {formatEUR(totalCents)} {local('al Bizum del salón.')}</div> : null}
       {soloVales ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>No hay nada que cobrar. Queda apuntado en el club, no en Caja.</div> : null}
       {error ? <div className="n-error-texto" role="alert" style={{ marginTop: 8 }}>{error}</div> : null}
       <div style={{ marginTop: 10 }}>

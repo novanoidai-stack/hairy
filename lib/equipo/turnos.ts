@@ -9,6 +9,7 @@
 import { horaAMin } from '../horariosFranjas';
 import { esAusencia, esPendiente, etiquetaAusencia, type FilaBloqueo } from './ausencias';
 import { DIAS_LUNES_PRIMERO, deFecha, diaProfesional, diaSalon, mayuscula, NOMBRES_DIA, profesionalASalon, sumarDias, textoDiaDesde, type Fecha } from './fechas';
+import { local } from '../negocio/local';
 
 export type FilaHorario = { id?: string; profesional_id: string; dia_semana: number; hora_inicio: string; hora_fin: string; turno?: number | null };
 export type FilaSalon = { dia_semana: number; abierto?: boolean | null; apertura?: string | null; cierre?: string | null; pausa_inicio?: string | null; pausa_fin?: string | null };
@@ -173,7 +174,7 @@ export function textoEstado(e: EstadoDia, ref: Fecha): string {
     case 'trabaja': return mayuscula(tramosEnFrase(e.tramos));
     case 'ausente': return e.hasta > ref ? `${etiquetaAusencia(e.tipo)} hasta el ${textoDiaDesde(e.hasta, ref)}` : etiquetaAusencia(e.tipo);
     case 'libra': return 'Libra';
-    case 'cerrado': return e.motivo ? `Salón cerrado: ${e.motivo}` : 'Salón cerrado';
+    case 'cerrado': return e.motivo ? local`Salón cerrado: ${e.motivo}` : local('Salón cerrado');
     case 'sin_horario': return 'Sin horario';
     case 'inactiva': return 'Inactiva';
   }
@@ -204,7 +205,7 @@ export function avisosDeHorario(horarios: FilaHorario[], profesionalId: string, 
 }
 
 export const textoAvisoSalon = (a: AvisoSalon): string =>
-  a.choque.tipo === 'cerrado' ? `${a.nombre}: el salón está cerrado` : `${a.nombre}: fuera de ${a.choque.apertura}–${a.choque.cierre}`;
+  a.choque.tipo === 'cerrado' ? local`${a.nombre}: el salón está cerrado` : `${a.nombre}: fuera de ${a.choque.apertura}–${a.choque.cierre}`;
 
 // ---------------------------------------------------------------------------
 // Semana del equipo

@@ -33,6 +33,7 @@ import { InspectorProducto, marcaDeNivel } from '@/components/stock/InspectorPro
 import { NuevoProducto } from '@/components/stock/NuevoProducto.web';
 import { AnadirFotos } from '@/components/tienda/AnadirFotos.web';
 import { Apartados } from '@/components/tienda/Apartados.web';
+import { local } from '@/lib/negocio/local';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const FALTAN_VISIBLES = 6;
@@ -249,7 +250,7 @@ function InventarioScreen() {
     <Pagina>
       <Cabecera
         titulo="Stock"
-        atras={{ etiqueta: 'Salón', onPress: () => router.replace('/(tabs)/salon' as never) }}
+        atras={{ etiqueta: local('Salón'), onPress: () => router.replace('/(tabs)/salon' as never) }}
         detalle={activos.length ? contar(activos.length, 'producto') : undefined}
         acciones={(
           <>
@@ -285,7 +286,7 @@ function InventarioScreen() {
 
       {cargando || esperandoTienda ? <Cargando lineas={8} /> : activos.length === 0 && !error ? (
         <Vacio titulo="Aún no hay productos">
-          {gestor ? <p className="n-parrafo">Crea el primero. Si tienes un albarán, en Ajustes puedes importarlo entero.</p> : <p className="n-parrafo">Cuando el salón dé de alta sus productos, aparecerán aquí.</p>}
+          {gestor ? <p className="n-parrafo">Crea el primero. Si tienes un albarán, en Ajustes puedes importarlo entero.</p> : <p className="n-parrafo">{local('Cuando el salón dé de alta sus productos, aparecerán aquí.')}</p>}
         </Vacio>
       ) : (
         <>
@@ -332,7 +333,7 @@ function InventarioScreen() {
 
           <div className="s-bloque">
           <HayQuePedir
-            lineas={lineas} salon={(perfil?.nombre_negocio || '').trim() || 'Tu salón'} verDinero={verDinero}
+            lineas={lineas} salon={(perfil?.nombre_negocio || '').trim() || local('Tu salón')} verDinero={verDinero}
             onRecibido={() => { setCambios((c) => c + 1); cargar(); }} avisar={avisar}
           />
           </div>

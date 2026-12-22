@@ -6,6 +6,7 @@ import { guardarCliente } from '@/lib/datos/cartera';
 import { useNotasInternas } from '@/lib/datos/fichaCliente';
 import { Seccion, useTostada } from '../kit.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 export function SeccionNotas({ negocioId, clienteId, notas, plantillas, verInternas }: {
   negocioId: string; clienteId: string; notas: string; plantillas: { nombre: string; texto: string }[]; verInternas: boolean;
@@ -90,7 +91,7 @@ export function SeccionNotas({ negocioId, clienteId, notas, plantillas, verInter
       {verInternas ? (
         <details className="mc-pliegue" open={(internas.data?.length ?? 0) > 0}>
           <summary>Notas internas{internas.data?.length ? ` · ${internas.data.length}` : ''}</summary>
-          <p className="mc-segundo" style={{ fontSize: 13 }}>Solo las ve la dirección del salón.</p>
+          <p className="mc-segundo" style={{ fontSize: 13 }}>{local('Solo las ve la dirección del salón.')}</p>
           {(internas.data ?? []).map((n) => (
             <div key={n.id} className="mc-fila">
               <span className="mc-fila-valor" style={{ fontSize: 13, whiteSpace: 'pre-wrap' }}>{n.contenido}<small>{new Date(n.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>

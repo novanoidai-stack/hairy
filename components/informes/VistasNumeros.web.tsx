@@ -16,6 +16,7 @@ import {
 } from '@/lib/informes/lecturaNegocio';
 import type { Cohortes, EmbudoFidelizacion, FrecuenciaRetorno } from '@/lib/informes/retencionClientes';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const eur0 = (c: number) => formatEUR(c, { decimales: 'nunca' });
 
@@ -128,7 +129,7 @@ export function VistaResumen({ d, analisis, onObjetivo }: { d: DatosNumeros; ana
   const hayDatos = m.cobros > 0 || m.citasHechas > 0;
 
   if (!hayDatos) {
-    return <Vacio titulo="Sin movimiento en este periodo">Cuando cobres y atiendas citas, aquí verás cómo va el salón.</Vacio>;
+    return <Vacio titulo="Sin movimiento en este periodo">{local('Cuando cobres y atiendas citas, aquí verás cómo va el salón.')}</Vacio>;
   }
 
   return (
@@ -390,11 +391,11 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
       ) : null}
 
       <Seccion titulo={voz('Las nuevas, ¿vuelven?', 'Los nuevos, ¿vuelven?')}>
-        {embudo.nuevos === 0 ? <Vacio>{voz('Ninguna clienta ha estrenado el salón en este periodo.', 'Ningún cliente ha estrenado el salón en este periodo.')}</Vacio> : (
+        {embudo.nuevos === 0 ? <Vacio>{voz(local('Ninguna clienta ha estrenado el salón en este periodo.'), local('Ningún cliente ha estrenado el salón en este periodo.'))}</Vacio> : (
           <Lista>
-            <Fila titulo="Estrenaron el salón" valor={embudo.nuevos} />
+            <Fila titulo={local('Estrenaron el salón')} valor={embudo.nuevos} />
             <Fila titulo="Volvieron una segunda vez" detalle="Quien no vuelve una segunda vez casi nunca vuelve" valor={<>{embudo.volvieron}<small>{formatPct(embudo.pctVuelven)}</small></>} />
-            <Fila titulo="Ya son del salón" detalle="Tres visitas o más" valor={<>{embudo.fieles}<small>{formatPct(embudo.pctFieles)}</small></>} />
+            <Fila titulo={local('Ya son del salón')} detalle="Tres visitas o más" valor={<>{embudo.fieles}<small>{formatPct(embudo.pctFieles)}</small></>} />
           </Lista>
         )}
       </Seccion>
@@ -402,7 +403,7 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
       {frecuencia.global.intervalos > 0 ? (
         <Seccion titulo="Cada cuánto vuelven" texto={`Con ese ciclo, quien lleva más de ${formatNumero(frecuencia.global.medianaDias * 1.4)} días sin aparecer ya se está yendo.`}>
           <Lista>
-            {frecuencia.fieles.intervalos > 0 ? <Fila titulo={voz('Las que ya son del salón', 'Los que ya son del salón')} valor={`${formatNumero(frecuencia.fieles.medianaDias)} días`} /> : null}
+            {frecuencia.fieles.intervalos > 0 ? <Fila titulo={voz(local('Las que ya son del salón'), local('Los que ya son del salón'))} valor={`${formatNumero(frecuencia.fieles.medianaDias)} días`} /> : null}
             {frecuencia.ocasionales.intervalos > 0 ? <Fila titulo={voz('Las que han venido dos veces', 'Los que han venido dos veces')} valor={`${formatNumero(frecuencia.ocasionales.medianaDias)} días`} /> : null}
             {frecuencia.porServicio.slice(0, 4).map((f) => (
               <Fila key={f.servicioId} titulo={d.nombreServicio(f.servicioId)} valor={`${formatNumero(f.medianaDias)} días`} />
@@ -413,7 +414,7 @@ export function VistaClientas({ d }: { d: DatosNumeros }) {
 
       <div style={{ marginTop: 24 }}>
         <Pliegue titulo="Análisis por cohortes">
-          <p className="n-parrafo" style={{ marginBottom: 12 }}>{voz('Cada fila son las clientas que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.', 'Cada fila son los clientes que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.')}</p>
+          <p className="n-parrafo" style={{ marginBottom: 12 }}>{voz(local('Cada fila son las clientas que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.'), local('Cada fila son los clientes que estrenaron el salón ese mes. Cada columna, qué parte volvió pasado ese tiempo.'))}</p>
           <div className="n-tabla-marco">
             <table className="n-tabla" style={{ minWidth: 420 }}>
               <thead>

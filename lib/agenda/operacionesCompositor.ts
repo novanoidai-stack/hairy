@@ -10,6 +10,7 @@ import { clientasRecientes, serviciosHabituales } from './buscadorCita';
 import { avisoDeCierre, chequearCandidata, type Marcas } from './reglasCita';
 import type { ModoSolapamiento } from './solapamiento';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 const anotar = (e: unknown) => reportarError(e, { origen: 'app', tipo: 'operativo' });
 
@@ -337,7 +338,7 @@ export async function crearCitas(e: EntradaCrear): Promise<ResultadoCrear> {
         } else Object.assign(c, columnasDomicilio(e.domicilio, 0, 1));
       }
       if (sinMarcar.length > 0) {
-        advertencia = [advertencia, `En ${sinMarcar.join(', ')} no cabe el trayecto: esas citas se han quedado en el salón. Ábrelas y muévelas.`]
+        advertencia = [advertencia, local`En ${sinMarcar.join(', ')} no cabe el trayecto: esas citas se han quedado en el salón. Ábrelas y muévelas.`]
           .filter(Boolean).join(' ');
       }
     }

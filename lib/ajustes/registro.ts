@@ -15,6 +15,7 @@ import type { FuncionPlan } from '../planes';
 import { voz } from '../negocio/voz';
 import { enUso, type Modulo } from '../negocio/perfil';
 import { clubEncendido } from '../club/encendido';
+import { local } from '../negocio/local';
 
 export type GrupoId = 'salon' | 'agenda_servicios' | 'reservas_pagos' | 'mensajes' | 'equipo_accesos' | 'tu_cuenta';
 
@@ -50,7 +51,7 @@ export interface Ajuste {
 }
 
 export const GRUPOS: Grupo[] = [
-  { id: 'salon', titulo: 'Tu salón', sinonimos: ['negocio', 'local', 'peluqueria', 'barberia'] },
+  { id: 'salon', titulo: local('Tu salón'), sinonimos: ['negocio', 'local', 'peluqueria', 'barberia'] },
   { id: 'agenda_servicios', titulo: 'Agenda y servicios', sinonimos: ['calendario', 'catalogo', 'citas'] },
   { id: 'reservas_pagos', titulo: 'Reservas y pagos', sinonimos: ['reservar', 'cobrar', 'dinero', 'online'] },
   { id: 'mensajes', titulo: 'Mensajes', sinonimos: ['whatsapp', 'comunicacion', 'notificaciones'] },
@@ -59,7 +60,7 @@ export const GRUPOS: Grupo[] = [
 ];
 
 export const SECCIONES: Seccion[] = [
-  { id: 'general', grupo: 'salon', titulo: 'Datos del salón', que: 'Nombre, logo, color, tipo de negocio y qué usa tu salón', sinonimos: ['datos', 'identidad', 'marca', 'negocio'] },
+  { id: 'general', grupo: 'salon', titulo: local('Datos del salón'), que: local('Nombre, logo, color, tipo de negocio y qué usa tu salón'), sinonimos: ['datos', 'identidad', 'marca', 'negocio'] },
   { id: 'horarios', grupo: 'salon', titulo: 'Horario y festivos', que: 'Cuándo abres y qué días cierras', sinonimos: ['horas', 'apertura', 'calendario laboral'] },
   { id: 'recursos', grupo: 'salon', titulo: 'Puestos', que: 'Lavacabezas, cabinas o sillones que se comparten', sinonimos: ['lavacabezas', 'pila', 'cabina', 'sillon', 'tocador', 'aparatologia', 'laser', 'capacidad', 'cuello de botella', 'sitio', 'recursos'] },
 
@@ -72,7 +73,7 @@ export const SECCIONES: Seccion[] = [
 
   { id: 'reserva', grupo: 'reservas_pagos', titulo: 'Portal de reservas', que: voz('La página donde tus clientas piden cita', 'La página donde tus clientes piden cita'), sinonimos: ['reserva online', 'pagina de reservas', 'web de reservas', 'citas online', 'booking'] },
   { id: 'tienda', grupo: 'reservas_pagos', titulo: 'Tienda', que: 'Lo que vendes, para verlo y apartarlo desde tu web', sinonimos: ['tienda online', 'vender productos', 'productos en la web', 'cartas', 'escaparate', 'apartados'], plan: 'inventario' },
-  { id: 'directorio', grupo: 'reservas_pagos', titulo: 'Directorio', que: 'Que te encuentren en el buscador de salones', sinonimos: ['buscador de salones', 'salir en mecha', 'marketplace', 'ficha publica'] },
+  { id: 'directorio', grupo: 'reservas_pagos', titulo: 'Directorio', que: local('Que te encuentren en el buscador de salones'), sinonimos: ['buscador de salones', 'salir en mecha', 'marketplace', 'ficha publica'] },
   { id: 'politicas', grupo: 'reservas_pagos', titulo: 'Señal y fianza', que: 'Pedir un pago al reservar para evitar plantones', sinonimos: ['deposito', 'anticipo', 'prepago', 'adelanto', 'garantia', 'no show', 'plantones', 'cobrar senal', 'cobrar reserva'], plan: 'senales' },
   { id: 'pagos', grupo: 'reservas_pagos', titulo: 'Cobros online', que: 'Cobrar con tarjeta por internet', sinonimos: ['pasarela', 'tarjeta', 'banco', 'cuenta bancaria', 'tpv'] },
   { id: 'fiscal', grupo: 'reservas_pagos', titulo: 'Tickets y facturas', que: 'Tus datos fiscales y cómo salen los tickets', sinonimos: ['fiscalidad', 'hacienda', 'impuestos', 'asesor', 'gestoria', 'emisor', 'verifactu', 'ticketbai'] },
@@ -88,17 +89,17 @@ export const SECCIONES: Seccion[] = [
 
   { id: 'cuenta', grupo: 'tu_cuenta', titulo: 'Tus datos', que: 'Tu nombre, tu correo y tu contraseña', sinonimos: ['perfil', 'mi cuenta', 'nombre'] },
   { id: 'plan', grupo: 'tu_cuenta', titulo: 'Plan', que: 'Qué tienes contratado y cuánto pagas', sinonimos: ['suscripcion', 'facturacion', 'precio de mecha', 'pagar mecha', 'cambiar de plan', 'cuota', 'recepcionista'] },
-  { id: 'referidos', grupo: 'tu_cuenta', titulo: 'Invita y gana', que: 'Trae a otro salón y paga menos', sinonimos: ['referidos', 'codigo', 'amigos', 'recomendar', 'descuento en mecha'] },
-  { id: 'privacidad', grupo: 'tu_cuenta', titulo: 'Datos y privacidad', que: 'Exportar o borrar los datos del salón', sinonimos: ['rgpd', 'proteccion de datos', 'exportar', 'descargar datos', 'borrar', 'baja', 'derecho al olvido'] },
+  { id: 'referidos', grupo: 'tu_cuenta', titulo: 'Invita y gana', que: local('Trae a otro salón y paga menos'), sinonimos: ['referidos', 'codigo', 'amigos', 'recomendar', 'descuento en mecha'] },
+  { id: 'privacidad', grupo: 'tu_cuenta', titulo: 'Datos y privacidad', que: local('Exportar o borrar los datos del salón'), sinonimos: ['rgpd', 'proteccion de datos', 'exportar', 'descargar datos', 'borrar', 'baja', 'derecho al olvido'] },
   { id: 'soporte', grupo: 'tu_cuenta', titulo: 'Ayuda', que: 'Hablar con nosotros y resolver dudas', sinonimos: ['soporte', 'contacto', 'incidencia', 'problema', 'telefono de mecha', 'hablar con alguien'] },
 ];
 
 export const AJUSTES: Ajuste[] = [
   // --- Tu salon: datos
-  { id: 'nombre', seccion: 'general', etiqueta: 'Nombre del salón', ayuda: voz('Sale en tu portal y en lo que reciben tus clientas.', 'Sale en tu portal y en lo que reciben tus clientes.'), sinonimos: ['como se llama', 'rotulo', 'nombre comercial', 'renombrar'] },
+  { id: 'nombre', seccion: 'general', etiqueta: local('Nombre del salón'), ayuda: voz('Sale en tu portal y en lo que reciben tus clientas.', 'Sale en tu portal y en lo que reciben tus clientes.'), sinonimos: ['como se llama', 'rotulo', 'nombre comercial', 'renombrar'] },
   { id: 'direccion', seccion: 'general', etiqueta: 'Dirección', ayuda: 'Sale en tu portal y en el directorio.', sinonimos: ['calle', 'ubicacion', 'donde esta'] },
   { id: 'telefono', seccion: 'general', etiqueta: 'Teléfono', ayuda: voz('Las clientas lo ven en tu portal.', 'Los clientes lo ven en tu portal.'), sinonimos: ['movil', 'numero', 'llamar'] },
-  { id: 'email', seccion: 'general', etiqueta: 'Correo del salón', ayuda: 'Aquí llegan las respuestas a tus presupuestos.', sinonimos: ['email', 'mail'] },
+  { id: 'email', seccion: 'general', etiqueta: local('Correo del salón'), ayuda: 'Aquí llegan las respuestas a tus presupuestos.', sinonimos: ['email', 'mail'] },
   { id: 'web', seccion: 'general', etiqueta: 'Web o redes', ayuda: 'Se enlaza desde tu portal.', sinonimos: ['instagram', 'pagina web', 'facebook', 'tiktok'] },
   { id: 'timezone', seccion: 'general', etiqueta: 'Zona horaria', ayuda: 'Manda en las horas del portal, los avisos, los tickets y los fichajes.', sinonimos: ['canarias', 'hora', 'huso', 'pais'] },
   { id: 'logo', seccion: 'general', etiqueta: 'Logo', ayuda: 'Sale en tu portal, en los pagos y en los presupuestos.', sinonimos: ['imagen de marca', 'icono', 'escudo'] },
@@ -110,13 +111,13 @@ export const AJUSTES: Ajuste[] = [
   { id: 'modulo_fases', seccion: 'general', etiqueta: 'Reposos', ayuda: 'Servicios con un tiempo de espera en medio, para dar otra cita mientras tanto.', sinonimos: ['fases', 'tiempo de exposicion', 'reposo', 'quitar reposos'] },
   { id: 'modulo_presupuestos', seccion: 'general', etiqueta: 'Presupuestos', ayuda: 'Para bodas y eventos, con su página para aceptarlos y pagarlos.', sinonimos: ['bodas', 'eventos', 'cotizacion', 'quitar presupuestos'] },
   { id: 'modulo_domicilio', seccion: 'general', etiqueta: 'Citas a domicilio', ayuda: 'Citas en casa de la persona, con su dirección. El trayecto también ocupa la agenda.', sinonimos: ['domicilio', 'a casa', 'en casa', 'desplazamiento', 'trayecto', 'servicio a domicilio', 'movil'] },
-  { id: 'domicilioEnPortal', seccion: 'general', etiqueta: 'Reservar a domicilio por internet', ayuda: 'Tu página de reservas pregunta si es en el salón o a domicilio, y pide la dirección.', sinonimos: ['domicilio online', 'reserva a domicilio', 'portal a domicilio', 'a casa'], modulo: 'domicilio' },
+  { id: 'domicilioEnPortal', seccion: 'general', etiqueta: 'Reservar a domicilio por internet', ayuda: local('Tu página de reservas pregunta si es en el salón o a domicilio, y pide la dirección.'), sinonimos: ['domicilio online', 'reserva a domicilio', 'portal a domicilio', 'a casa'], modulo: 'domicilio' },
   { id: 'domicilioIdaMin', seccion: 'general', etiqueta: 'Trayecto de ida', ayuda: 'Lo que tardas en llegar. Ocupa tu agenda antes de la cita.', sinonimos: ['desplazamiento', 'viaje', 'llegar', 'tiempo de viaje'], modulo: 'domicilio' },
   { id: 'domicilioVueltaMin', seccion: 'general', etiqueta: 'Trayecto de vuelta', ayuda: 'Lo que tardas en volver. Ocupa tu agenda después de la cita.', sinonimos: ['desplazamiento', 'viaje', 'volver', 'regreso'], modulo: 'domicilio' },
   { id: 'domicilioTarifa', seccion: 'general', etiqueta: 'Precio del desplazamiento', ayuda: 'Se suma a cada cita a domicilio y sale sola al cobrar. 0 si no cobras.', sinonimos: ['suplemento', 'plus', 'coste de desplazamiento', 'gastos de viaje', 'tarifa'], modulo: 'domicilio' },
   { id: 'domicilioCodigosPostales', seccion: 'general', etiqueta: 'Dónde vas', ayuda: 'Códigos postales separados por comas. Vacío: a cualquier sitio.', sinonimos: ['zona', 'codigo postal', 'cp', 'radio', 'distancia', 'barrios'], modulo: 'domicilio' },
   { id: 'domicilioZonas', seccion: 'general', etiqueta: 'Zonas con otro precio', ayuda: 'Códigos postales con su propio precio y su propio trayecto. El resto, con lo de arriba.', sinonimos: ['zonas', 'precio por zona', 'barrios', 'codigo postal', 'lejos', 'cerca', 'kilometros', 'distancia', 'suplemento por zona'], modulo: 'domicilio' },
-  { id: 'domicilioEquipo', seccion: 'general', etiqueta: 'Dónde trabaja cada uno', ayuda: 'En el salón, a domicilio o en los dos. Quien solo va a casas no sale para el salón.', sinonimos: ['equipo a domicilio', 'quien sale', 'quien va', 'profesionales a domicilio', 'solo a domicilio', 'solo en el local', 'hibrido'], modulo: 'domicilio' },
+  { id: 'domicilioEquipo', seccion: 'general', etiqueta: 'Dónde trabaja cada uno', ayuda: local('En el salón, a domicilio o en los dos. Quien solo va a casas no sale para el salón.'), sinonimos: ['equipo a domicilio', 'quien sale', 'quien va', 'profesionales a domicilio', 'solo a domicilio', 'solo en el local', 'hibrido'], modulo: 'domicilio' },
   { id: 'domicilioSinServicios', seccion: 'general', etiqueta: 'Qué se hace a domicilio', ayuda: 'Quita lo que no se puede hacer en una casa. Lo que añadas al catálogo sale marcado.', sinonimos: ['servicios a domicilio', 'que se hace en casa', 'mechas a domicilio', 'tinte a domicilio'], modulo: 'domicilio' },
 
   // --- Tu salon: horario
@@ -272,10 +273,10 @@ export const AJUSTES: Ajuste[] = [
   { id: 'tamanoTexto', seccion: 'cuenta', etiqueta: 'Tamaño del texto', ayuda: 'Agranda toda la aplicación. Se aplica al momento.', sinonimos: ['letra grande', 'no veo', 'zoom', 'tamano de letra', 'accesibilidad', 'letra pequena'] },
   { id: 'tema', seccion: 'cuenta', etiqueta: 'Aspecto', ayuda: 'Solo en este dispositivo. Automático sigue al del sistema.', sinonimos: ['modo oscuro', 'modo noche', 'tema', 'negro', 'oscuro', 'claro', 'de noche', 'pantalla negra', 'dark'] },
   { id: 'suscripcion', seccion: 'plan', etiqueta: 'Tu plan', ayuda: 'Qué incluye, cuánto cuesta y cómo cambiarlo.', sinonimos: ['esencial', 'estudio', 'cancelar suscripcion', 'tarjeta de mecha', 'factura de mecha'] },
-  { id: 'enlace_referido', seccion: 'referidos', etiqueta: 'Tu enlace', ayuda: 'Cada salón que entra con él y paga, te baja la cuota.', sinonimos: ['recomendar mecha', 'ganar descuento'] },
+  { id: 'enlace_referido', seccion: 'referidos', etiqueta: 'Tu enlace', ayuda: local('Cada salón que entra con él y paga, te baja la cuota.'), sinonimos: ['recomendar mecha', 'ganar descuento'] },
   { id: 'exportar', seccion: 'privacidad', etiqueta: 'Descargar tus datos', ayuda: voz('Un archivo con tus clientas, citas, cobros y equipo.', 'Un archivo con tus clientes, citas, cobros y equipo.'), sinonimos: ['copia de seguridad', 'backup', 'llevarme mis datos', 'portabilidad', 'json'] },
   { id: 'retencion', seccion: 'privacidad', etiqueta: voz('Anonimizar clientas antiguas', 'Anonimizar clientes antiguos'), ayuda: 'Borra los datos personales de quien lleva 3 años sin venir.', sinonimos: ['retencion', 'depurar', 'limpiar clientas', 'olvido'] },
-  { id: 'eliminar_cuenta', seccion: 'privacidad', etiqueta: 'Eliminar tu cuenta', ayuda: 'Permanente. Si eres titular de un salón con datos, se tramita la baja.', sinonimos: ['darme de baja', 'cerrar cuenta', 'borrar cuenta', 'irme', 'cerrar salon', 'dar de baja'] },
+  { id: 'eliminar_cuenta', seccion: 'privacidad', etiqueta: 'Eliminar tu cuenta', ayuda: local('Permanente. Si eres titular de un salón con datos, se tramita la baja.'), sinonimos: ['darme de baja', 'cerrar cuenta', 'borrar cuenta', 'irme', 'cerrar salon', 'dar de baja'] },
   { id: 'mensaje_soporte', seccion: 'soporte', etiqueta: 'Escribir a Mecha', ayuda: 'Te responde una persona del equipo.', sinonimos: ['ayuda', 'duda', 'no funciona', 'sugerencia', 'queja'] },
   { id: 'puesta_en_marcha', seccion: 'soporte', etiqueta: 'Repetir la puesta en marcha', ayuda: 'Vuelve al asistente del principio.', sinonimos: ['onboarding', 'empezar de nuevo', 'tutorial', 'guia'] },
 ];

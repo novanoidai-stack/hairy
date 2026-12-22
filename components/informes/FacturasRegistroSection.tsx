@@ -23,6 +23,7 @@ import { contar, formatEUR } from '@/lib/dinero';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { Aviso, Boton, Buscador, Cargando, Enlace, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 interface Props {
   negocioId: string;
@@ -199,7 +200,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
   }, [filas, busqueda]);
 
   const sinTicket = useMemo(() => filas.filter((f) => !f.hash).length, [filas]);
-  const razonEmisor = emisor?.razon_social || emisor?.nombre_publico || 'Tu salón';
+  const razonEmisor = emisor?.razon_social || emisor?.nombre_publico || local('Tu salón');
   const faltanDatosFiscales = !emisor?.nif || !emisor?.razon_social;
 
   const descargarCSV = () => {
@@ -272,7 +273,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
 
       {faltanDatosFiscales ? (
         <div style={{ marginBottom: 10 }}>
-          <Aviso tono="aviso" titulo="Faltan los datos fiscales del salón" texto="Sin razón social y NIF, los tickets salen sin emisor." acciones={<Enlace onClick={onAjustes}>Completar</Enlace>} />
+          <Aviso tono="aviso" titulo={local('Faltan los datos fiscales del salón')} texto="Sin razón social y NIF, los tickets salen sin emisor." acciones={<Enlace onClick={onAjustes}>Completar</Enlace>} />
         </div>
       ) : null}
       {sinTicket > 0 ? (

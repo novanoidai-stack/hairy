@@ -1,13 +1,14 @@
 import type { ManualContent } from './types';
+import { local } from '../negocio/local';
 
 export const manualCitas: ManualContent = {
   pageKey: 'citas',
   tituloPagina: 'Citas',
-  avisoTexto: 'Aquí tienes el historial de todas las citas del salón, con filtros para encontrar cualquiera en segundos.',
+  avisoTexto: local('Aquí tienes el historial de todas las citas del salón, con filtros para encontrar cualquiera en segundos.'),
   secciones: [
     {
       titulo: 'Para qué sirve esta pantalla',
-      texto: 'Es el historial completo de citas, pasadas y futuras, de todo el salón. Se consulta y se filtra, pero no se edita: para cambiar, cobrar o cancelar una cita, ábrela en la Agenda con el botón "Abrir en la agenda".',
+      texto: local('Es el historial completo de citas, pasadas y futuras, de todo el salón. Se consulta y se filtra, pero no se edita: para cambiar, cobrar o cancelar una cita, ábrela en la Agenda con el botón "Abrir en la agenda".'),
     },
     {
       titulo: 'Buscar una cita',

@@ -30,6 +30,7 @@ import { AvisosAgendaPanel } from '../../AvisosAgendaPanel.web';
 import { Aviso, Boton, IconoCheck, Interruptor } from '../controles.web';
 import type { CitaViva, PropsInspector } from './useCitaViva';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const dosCifras = (n: number) => String(n).padStart(2, '0');
 const VENTANA_SALON = {
@@ -169,7 +170,7 @@ export function PaginaCancelar({
         citaId: v.cita.id,
         ids,
         quien: rechazar ? 'negocio' : quien,
-        motivo: motivo || (rechazar ? 'Reserva rechazada por el salón' : ''),
+        motivo: motivo || (rechazar ? local('Reserva rechazada por el salón') : ''),
         serie: v.cita.serie_id && serie ? { serieId: v.cita.serie_id, desde: v.cita.inicio } : null,
       });
       v.parchear({ estado: 'cancelada', oculta_en_calendario: true });
@@ -196,7 +197,7 @@ export function PaginaCancelar({
           <div className="ci-segmento" role="tablist">
             {(['clienta', 'negocio'] as const).map((op) => (
               <button key={op} type="button" role="tab" aria-selected={quien === op} onClick={() => setQuien(op)}>
-                {op === 'clienta' ? voz('La clienta', 'El cliente') : 'El salón'}
+                {op === 'clienta' ? voz('La clienta', 'El cliente') : local('El salón')}
               </button>
             ))}
           </div>

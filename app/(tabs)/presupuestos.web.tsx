@@ -27,6 +27,7 @@ import {
 import { CitaDesdePresupuesto } from '@/components/presupuestos/CitaDesdePresupuesto.web';
 import { EditorPresupuesto, type Prof, type Serv } from '@/components/presupuestos/EditorPresupuesto.web';
 import { InspectorPresupuesto, type CitaEnlazada, type SalonPdf } from '@/components/presupuestos/InspectorPresupuesto.web';
+import { local } from '@/lib/negocio/local';
 
 type Filtro = 'todo' | 'enviar' | 'esperando' | 'aceptados' | 'cerrados';
 
@@ -49,7 +50,7 @@ function PresupuestosScreen() {
   const avisar = useCallback((texto: string, error?: boolean) => mostrar(texto, { error }), [mostrar]);
 
   const [perfil, setPerfil] = useState<UserProfile | null>(null);
-  const [salon, setSalon] = useState<SalonPdf>({ nombre: 'Salón', color: '#D83A00', direccion: null, telefono: null });
+  const [salon, setSalon] = useState<SalonPdf>({ nombre: local('Salón'), color: '#D83A00', direccion: null, telefono: null });
   const [presupuestos, setPresupuestos] = useState<Presupuesto[]>([]);
   const [profesionales, setProfesionales] = useState<Prof[]>([]);
   const [servicios, setServicios] = useState<Serv[]>([]);
@@ -89,7 +90,7 @@ function PresupuestosScreen() {
       setConversaciones(new Map(((convs.data ?? []) as Conversacion[]).map((c) => [c.presupuesto_id, c])));
       const pt = portal.data;
       setSalon({
-        nombre: pt?.nombre_publico || yo.nombre_negocio || 'Salón',
+        nombre: pt?.nombre_publico || yo.nombre_negocio || local('Salón'),
         color: pt?.color_acento && /^#?[0-9a-f]{6}$/i.test(pt.color_acento) ? (pt.color_acento.startsWith('#') ? pt.color_acento : `#${pt.color_acento}`) : '#D83A00',
         direccion: pt?.direccion ?? null, telefono: pt?.telefono ?? null,
       });

@@ -12,6 +12,7 @@ import { incluyePlan, type FuncionPlan } from '@/lib/planes';
 import { useAppLang } from '@/lib/hooks/useAppLang';
 import { useThemeMode } from '@/lib/themeContext';
 import { OPCIONES_TEMA } from '@/lib/tema';
+import { local } from '@/lib/negocio/local';
 
 const tokens = DESIGN_TOKENS;
 
@@ -33,7 +34,7 @@ const PRIMARY: NavItem[] = [
   { name: 'index', label: 'Agenda', labelKey: 'nav_hoy', icon: 'calendar', route: '/(tabs)', agrupa: ['citas', 'lista-espera'] },
   { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver', agrupa: ['bandeja'] },
   { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true, agrupa: ['presupuestos'] },
-  { name: 'salon', label: 'Salón', labelKey: 'nav_salon', icon: 'storefront', route: '/(tabs)/salon', agrupa: ['informes', 'equipo', 'mi-jornada', 'inventario', 'campanas', 'resenas'] },
+  { name: 'salon', label: local('Salón'), labelKey: 'nav_salon', icon: 'storefront', route: '/(tabs)/salon', agrupa: ['informes', 'equipo', 'mi-jornada', 'inventario', 'campanas', 'resenas'] },
 ];
 
 // La hoja "Mas": lo que en escritorio vive en el menu de la persona.

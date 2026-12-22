@@ -2,6 +2,7 @@
 // sale mal. "Un error dice que hacer" (LENGUAJE.md), asi que aqui no se deja pasar nada en crudo.
 import type { Bloque } from '@/lib/chispaBloques';
 import { mensajeDeError } from '@/lib/errores';
+import { local } from '../negocio/local';
 
 // El servidor corta en 100 mensajes. Con treinta sobra para seguir el hilo y cada pregunta cuesta menos.
 const MAX_HISTORIAL = 30;
@@ -51,7 +52,7 @@ export async function mensajeDeFallo(error: unknown): Promise<string> {
   if (ctx && typeof ctx.clone === 'function') {
     const cuerpo = await ctx.clone().json().catch(() => null) as { codigo?: string } | null;
     if (cuerpo?.codigo === 'addon_ia_insuficiente') return 'Tu plan no incluye el asistente. Puedes añadirlo en Ajustes, en Plan.';
-    if (cuerpo?.codigo === 'suscripcion_inactiva') return 'La suscripción del salón no está activa. Revísala en Ajustes, en Plan.';
+    if (cuerpo?.codigo === 'suscripcion_inactiva') return local('La suscripción del salón no está activa. Revísala en Ajustes, en Plan.');
     if (ctx.status === 429) return 'Has llegado al límite de preguntas de esta hora. Prueba dentro de un rato.';
   }
   return 'No he podido contestar. Comprueba la conexión y vuelve a preguntar.';

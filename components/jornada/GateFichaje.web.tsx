@@ -25,6 +25,7 @@ import {
   cargarConfigJornada, cargarEstadoJornada, fichar, suscribirFichaje,
   type ConfigJornada, type JornadaEstado, type Modalidad,
 } from '@/lib/jornada';
+import { local } from '@/lib/negocio/local';
 
 // Dos claves porque son dos cosas: aplazar el bloqueo lo deja en aviso; cerrar el aviso lo quita.
 // Van por persona: en una tablet compartida, lo que cierra Susana no se lo cierra a Sonia.
@@ -134,8 +135,7 @@ export function GateFichaje() {
         <div className="j-gate-tarjeta" role="dialog" aria-modal="true" aria-labelledby={idTitulo}>
           <h2 id={idTitulo}>Empieza tu jornada</h2>
           <p>
-            En este salón se registra la jornada antes de ponerse a trabajar. La hora la pone el
-            sistema, y el asiento no se puede cambiar después.
+            {local('En este salón se registra la jornada antes de ponerse a trabajar. La hora la pone el sistema, y el asiento no se puede cambiar después.')}
           </p>
           <div className="j-gate-modalidad">{modalidades}</div>
           <Boton tipo="principal" grande ancho disabled={fichando} onClick={empezar} autoFocus>

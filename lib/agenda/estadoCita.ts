@@ -11,6 +11,7 @@
 // tenga hora de inicio quiere decir exactamente lo que dice LENGUAJE.md, que la
 // clienta esta en silla. Y de regalo queda registrada la hora real de empezar.
 import { CITA_STATUS } from '../constants.ts';
+import { local } from '../negocio/local.ts';
 
 export type FaseCita =
   | 'sin_confirmar'
@@ -77,7 +78,7 @@ export function faseDeCita(cita: CitaParaEstado, ahoraMs: number): FaseCita {
 export const ETIQUETA_FASE: Record<FaseCita, string> = {
   sin_confirmar: 'Sin confirmar',
   confirmada: 'Confirmada',
-  en_salon: 'En el salón',
+  en_salon: local('En el salón'),
   terminada: 'Sin cobrar',
   cobrada: 'Cobrada',
   no_vino: 'No vino',

@@ -7,6 +7,7 @@ import { alfa, DESIGN_TOKENS } from '@/lib/designTokens';
 import { Ionicons } from '@expo/vector-icons';
 
 import { tieneAcceso } from '@/lib/planes';
+import { local } from '@/lib/negocio/local';
 
 const T = DESIGN_TOKENS;
 
@@ -114,7 +115,7 @@ export function GuardaSuscripcion() {
 
           <Text style={s.lockTitle}>Tu periodo de prueba de 30 días ha finalizado</Text>
           <Text style={s.lockSubtitle}>
-            Esperamos que hayas disfrutado de Mecha OS con el <Text style={{ fontWeight: '800', color: T.primary }}>Plan Estudio completo</Text>. Para continuar gestionando tu salón y desbloquear tus datos, elige tu plan:
+            Esperamos que hayas disfrutado de Mecha OS con el <Text style={{ fontWeight: '800', color: T.primary }}>Plan Estudio completo</Text>{local('. Para continuar gestionando tu salón y desbloquear tus datos, elige tu plan:')}
           </Text>
 
           {/* Comparativa rápida de planes */}
@@ -145,7 +146,7 @@ export function GuardaSuscripcion() {
               style={s.btnPrimary}
               onPress={() => {
               const msg = encodeURIComponent(
-                `Hola Alexandru, quiero activar mi suscripción a Mecha OS para mi salón "${perfil.nombre_negocio || perfil.email}".`
+                local`Hola Alexandru, quiero activar mi suscripción a Mecha OS para mi salón "${perfil.nombre_negocio || perfil.email}".`
               );
               const url = `https://wa.me/34690792975?text=${msg}`;
               if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -164,7 +165,7 @@ export function GuardaSuscripcion() {
               onPress={() => {
               const url = `mailto:contacto@mechaa.es?subject=${encodeURIComponent(
                 'Activar suscripción Mecha OS - ' + (perfil.nombre_negocio || perfil.email)
-              )}&body=${encodeURIComponent('Hola equipo,\n\nQuiero activar el plan para mi salón.\n\nEmail: ' + perfil.email)}`;
+              )}&body=${encodeURIComponent(local('Hola equipo,\n\nQuiero activar el plan para mi salón.\n\nEmail: ') + perfil.email)}`;
               if (Platform.OS === 'web' && typeof window !== 'undefined') {
                 window.location.href = url;
               } else {

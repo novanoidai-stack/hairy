@@ -41,6 +41,7 @@ import {
   Aviso, Boton, Cabecera, Cargando, Campo, Entrada, Hoja, Pagina, Pestanas, Pliegue, Segmento, useBreve, Vacio,
 } from '@/components/numeros/kit.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 type Vista = 'resumen' | 'ingresos' | 'agenda' | 'clientas' | 'registros';
 
@@ -465,7 +466,7 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
   if (denegado) {
     return (
       <Pagina ancho="estrecho">
-        <Cabecera titulo="Números" atras={{ etiqueta: 'Salón', onPress: () => router.replace('/(tabs)/salon' as never) }} />
+        <Cabecera titulo="Números" atras={{ etiqueta: local('Salón'), onPress: () => router.replace('/(tabs)/salon' as never) }} />
         <Vacio titulo="Solo dirección ve los números" />
       </Pagina>
     );
@@ -494,7 +495,7 @@ NO uses sugerir_enlace. Tu ULTIMA respuesta SIEMPRE lleva el texto del informe.`
       <Cabecera
         titulo="Números"
         detalle={etiquetaPeriodo(periodos)}
-        atras={{ etiqueta: 'Salón', onPress: () => router.replace('/(tabs)/salon' as never) }}
+        atras={{ etiqueta: local('Salón'), onPress: () => router.replace('/(tabs)/salon' as never) }}
         acciones={(
           <span ref={(el) => { exportRef.current = el; }} style={{ display: 'contents' }}>
             <Boton tipo="quieto" icono="help-circle-outline" aria-label="Manual de esta página" onClick={() => setVerManual(true)} />

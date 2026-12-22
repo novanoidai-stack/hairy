@@ -1,6 +1,7 @@
 // Manual de Chispa (IA) - SESIÓN 9 PLAN-IA-CHISPA-V2-REDISENO.md
 import type { ManualContent } from './types';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export const manualChispa: ManualContent = {
   pageKey: 'chispa',
@@ -17,7 +18,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Configuración guiada sin ambigüedad',
-      texto: 'Cuando pides "configúrame el salón", Chispa te lleva paso a paso con formularios y el chat libre se pausa a propósito (es un flujo en orden). Mientras dura, un aviso siempre visible te lo recuerda y te ofrece dos botones claros: "Saltar paso" y "Salir". Al terminar o al salir, el chat normal se reanuda al instante. Nunca te quedas con un campo bloqueado sin saber por qué.',
+      texto: local('Cuando pides "configúrame el salón", Chispa te lleva paso a paso con formularios y el chat libre se pausa a propósito (es un flujo en orden). Mientras dura, un aviso siempre visible te lo recuerda y te ofrece dos botones claros: "Saltar paso" y "Salir". Al terminar o al salir, el chat normal se reanuda al instante. Nunca te quedas con un campo bloqueado sin saber por qué.'),
     },
     {
       titulo: 'Siempre en la mejor superficie',
@@ -33,7 +34,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Vigilancia proactiva 24/7',
-      texto: voz('Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientas que han dejado de venir. En la campana de Avisos sale primero lo que corre prisa, y cada aviso te lleva a donde se resuelve. Si uno no te sirve, lo quitas con la cruz. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o la clienta confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.', 'Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientes que han dejado de venir. En la campana de Avisos sale primero lo que corre prisa, y cada aviso te lleva a donde se resuelve. Si uno no te sirve, lo quitas con la cruz. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o el cliente confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.'),
+      texto: voz(local('Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientas que han dejado de venir. En la campana de Avisos sale primero lo que corre prisa, y cada aviso te lleva a donde se resuelve. Si uno no te sirve, lo quitas con la cruz. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o la clienta confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.'), local('Chispa no espera a que le preguntes: revisa tu negocio de forma autónoma cada 15 minutos y también al abrir la app. Detecta señales sin pagar, citas sin confirmar de las próximas 48 horas, bandeja sin responder, presupuestos sin respuesta, stock bajo y clientes que han dejado de venir. En la campana de Avisos sale primero lo que corre prisa, y cada aviso te lleva a donde se resuelve. Si uno no te sirve, lo quitas con la cruz. Los hallazgos se cierran solos cuando dejan de aplicar (por ejemplo, cuando repones el stock o el cliente confirma). Lo urgente (una cita en menos de 12 horas que sigue sin confirmar) se marca además para avisarte por WhatsApp. La detección es determinista, respeta tu negocio (nunca ve datos de otro salón) y queda registrada en la bitácora.')),
     },
     {
       titulo: 'Próxima mejor acción (iniciativa)',
@@ -49,7 +50,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Configuración guiada',
-      texto: 'Si eres gestor, Chispa puede configurar tu salón paso a paso. Di "configúrame el salón" o pulsa el botón "Poner en marcha tu salón" desde Avisos. Chispa te guiará por datos del negocio, servicios, equipo, horarios y notificaciones con formularios pre‑rellenados. Si ya tienes cosas hechas, retoma justo donde lo dejaste (salta lo ya configurado, no empieza de cero), y no para en lo mínimo: te acompaña hasta dejar el salón al 100%.',
+      texto: local('Si eres gestor, Chispa puede configurar tu salón paso a paso. Di "configúrame el salón" o pulsa el botón "Poner en marcha tu salón" desde Avisos. Chispa te guiará por datos del negocio, servicios, equipo, horarios y notificaciones con formularios pre‑rellenados. Si ya tienes cosas hechas, retoma justo donde lo dejaste (salta lo ya configurado, no empieza de cero), y no para en lo mínimo: te acompaña hasta dejar el salón al 100%.'),
       captura: '/manuals/chispa/config-guiada.png',
     },
     {
@@ -84,7 +85,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Reseñas - Respuestas con IA',
-      texto: 'En la ficha de una reseña, pulsa "Sugerir respuesta". Chispa redactará un borrador con el tono de tu salón que puedes editar antes de publicar.',
+      texto: local('En la ficha de una reseña, pulsa "Sugerir respuesta". Chispa redactará un borrador con el tono de tu salón que puedes editar antes de publicar.'),
     },
     {
       titulo: 'Bandeja - Triaje de mensajes',
@@ -100,7 +101,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Listar y analizar tus datos',
-      texto: voz('Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para una clienta concreta, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.', 'Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para un cliente concreto, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.'),
+      texto: voz(local('Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para una clienta concreta, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.'), local('Chispa lista y segmenta lo que le pidas: "qué clientes tengo", "mis VIP", "quién no viene hace tiempo", "los nuevos"; devuelve KPIs y una tabla ordenable (por gasto, frecuencia o fecha), sin datos de salud y respetando el consentimiento de IA. Con "analiza mi salón" o "dame el panorama" te da un panel 360 de un vistazo (caja, agenda, citas sin confirmar, clientes y avisos) con acciones de un clic. Para un cliente concreto, pídele su ficha por el nombre. Y si el cliente aún no ha confirmado su cita, puede reenviarle el recordatorio.')),
     },
     {
       titulo: 'Conversación por voz y "Hola Mecha"',
@@ -108,7 +109,7 @@ export const manualChispa: ManualContent = {
     },
     {
       titulo: 'Biblioteca de Prompts Prefabricados',
-      texto: 'Al abrir el chat de Chispa sin mensajes, verás una mini-biblioteca con sugerencias diseñadas específicamente para tu salón (organizadas por pestañas: Agenda, Clientes, Gestión, Marketing). Además, cuando estés chateando, te aparecerán pequeños chips dinámicos recomendados según la pantalla en la que te encuentres, listos para enviar con un solo toque.',
+      texto: local('Al abrir el chat de Chispa sin mensajes, verás una mini-biblioteca con sugerencias diseñadas específicamente para tu salón (organizadas por pestañas: Agenda, Clientes, Gestión, Marketing). Además, cuando estés chateando, te aparecerán pequeños chips dinámicos recomendados según la pantalla en la que te encuentres, listos para enviar con un solo toque.'),
     },
     {
       titulo: 'Consejos en Pantallas de Carga',

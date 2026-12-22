@@ -8,6 +8,7 @@ import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 export function SeccionPrivacidad() {
   const { perfil, confirmar, avisar } = useAjustes();
@@ -84,14 +85,14 @@ export function SeccionPrivacidad() {
   // suscripcion y conservar lo fiscal. Eso lo tramita el equipo.
   const solicitarBaja = async () => {
     const seguir = await confirmar({
-      titulo: 'Solicitar la baja del salón',
-      texto: voz('Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientas, conservando solo lo que la ley obliga.', 'Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientes, conservando solo lo que la ley obliga.'),
+      titulo: local('Solicitar la baja del salón'),
+      texto: voz(local('Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientas, conservando solo lo que la ley obliga.'), local('Eres titular de un salón con datos, así que tu cuenta no se puede borrar por sí sola. Te entregamos una copia, cancelamos la suscripción y borramos los datos de tus clientes, conservando solo lo que la ley obliga.')),
       accion: 'Solicitar la baja',
       peligro: true,
     });
     if (!seguir) return;
-    const asunto = 'Solicitud de baja del salón';
-    const texto = `El titular solicita la baja del salón ${perfil.nombre_negocio || ''}.`;
+    const asunto = local('Solicitud de baja del salón');
+    const texto = local`El titular solicita la baja del salón ${perfil.nombre_negocio || ''}.`;
     const { error } = await supabase.rpc('crear_mensaje_soporte', { p_asunto: asunto, p_mensaje: texto, p_origen: 'ajustes' });
     if (error) {
       setMensaje({ tono: 'error', texto: mensajeDeError(error, 'No se ha podido enviar la solicitud. Inténtalo de nuevo.') });
@@ -101,7 +102,7 @@ export function SeccionPrivacidad() {
     void supabase.functions.invoke('notificar-soporte', {
       body: { asunto, mensaje: texto, negocio: perfil.nombre_negocio, autor_email: perfil.email },
     }).then(() => {}, () => {});
-    setMensaje({ tono: 'bien', texto: 'Solicitud enviada. Te escribiremos para entregarte la copia y cerrar el salón en un máximo de 30 días.' });
+    setMensaje({ tono: 'bien', texto: local('Solicitud enviada. Te escribiremos para entregarte la copia y cerrar el salón en un máximo de 30 días.') });
   };
 
   const eliminar = async () => {

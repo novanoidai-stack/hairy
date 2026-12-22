@@ -14,6 +14,7 @@
 
 import { BLOQUEO_LABELS } from '../agendaBloqueUi.ts';
 import { claveDia, enDia, horaAMinutos, minutosEnDia, minutosAHora, type RangoDia } from './tiempo.ts';
+import { local } from '../negocio/local.ts';
 
 export type ClaseFranja =
   /** El salon no atiende: antes de abrir, despues de cerrar o el dia entero. */
@@ -147,13 +148,13 @@ export function franjasDeProfesional(e: EntradaFranjas): Franja[] {
       'salon_cerrado',
       rango.iniMin,
       rango.finMin,
-      cierre ? cierre.motivo || 'Festivo' : 'El salón no abre este día',
+      cierre ? cierre.motivo || 'Festivo' : local('El salón no abre este día'),
     );
   } else if (horarioSalon?.apertura && horarioSalon?.cierre) {
     const a = horaAMinutos(horarioSalon.apertura) as number;
     const c = horaAMinutos(horarioSalon.cierre) as number;
-    calculada('salon-antes', 'cerrado', 'salon_cerrado', rango.iniMin, a, `El salón abre a las ${minutosAHora(a)}`);
-    calculada('salon-despues', 'cerrado', 'salon_cerrado', c, rango.finMin, `El salón cierra a las ${minutosAHora(c)}`);
+    calculada('salon-antes', 'cerrado', 'salon_cerrado', rango.iniMin, a, local`El salón abre a las ${minutosAHora(a)}`);
+    calculada('salon-despues', 'cerrado', 'salon_cerrado', c, rango.finMin, local`El salón cierra a las ${minutosAHora(c)}`);
     abre = Math.max(abre, a);
     cierra = Math.min(cierra, c);
   }

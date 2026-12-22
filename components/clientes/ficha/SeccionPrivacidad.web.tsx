@@ -8,6 +8,7 @@ import { mensajeDeError } from '@/lib/errores';
 import { useConsentimientos, type ClienteCompleto } from '@/lib/datos/fichaCliente';
 import { Boton, Interruptor, Seccion, useTostada } from '../kit.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 export const TIPOS_CONSENTIMIENTO = [
   { id: 'tratamiento_datos', etiqueta: 'Guardar sus datos' },
@@ -96,7 +97,7 @@ export function SeccionPrivacidad({ negocioId, cliente, puedeExportar, puedeSupr
         {puedeExportar ? <Boton pequeno onClick={() => void exportar()} disabled={exportando}>{exportando ? 'Preparando…' : 'Exportar sus datos'}</Boton> : null}
         {puedeSuprimir ? <Boton pequeno tipo="peligro-texto" onClick={onSuprimir}>Suprimir sus datos</Boton> : null}
       </div>
-      {!puedeExportar || !puedeSuprimir ? <p className="mc-segundo" style={{ fontSize: 13, marginTop: 8 }}>{puedeSuprimir ? 'Exportar sus datos es cosa de la propiedad del salón.' : 'Exportar y suprimir sus datos es cosa de la dirección del salón.'}</p> : null}
+      {!puedeExportar || !puedeSuprimir ? <p className="mc-segundo" style={{ fontSize: 13, marginTop: 8 }}>{puedeSuprimir ? local('Exportar sus datos es cosa de la propiedad del salón.') : local('Exportar y suprimir sus datos es cosa de la dirección del salón.')}</p> : null}
     </Seccion>
   );
 }

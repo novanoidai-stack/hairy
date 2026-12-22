@@ -9,6 +9,8 @@
 // Modulo PURO y sin dependencias (ni React ni date-fns) para poder probarlo con
 // `deno test lib/informes/lecturaSerie.test.ts`.
 
+import { local } from '../negocio/local';
+
 export interface PuntoSerie {
   fecha: Date;
   valor: number;
@@ -202,7 +204,7 @@ export function leerSerie(serie: PuntoSerie[], opts: OpcionesLectura): LecturaSe
   partes.push(`${fraseExtremos}.`);
 
   // 3) El nivel normal, para saber si el pico fue un buen dia o un milagro.
-  partes.push(`Lo normal en tu salón es ${formatearValor(med, unidad, sustantivo, sustantivoSing)} por ${grano}.`);
+  partes.push(local`Lo normal en tu salón es ${formatearValor(med, unidad, sustantivo, sustantivoSing)} por ${grano}.`);
 
   return {
     pico, valle, total, media: med, mediana: mdn,

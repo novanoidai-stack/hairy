@@ -18,6 +18,7 @@ import { crearPuertoReal } from '@/lib/inicio/puertoReal';
 import { urlNegocio } from '@/lib/negocio/enlaces';
 import { useDireccion } from '@/lib/negocio/miNegocio';
 import { PanelLista } from './PanelLista.web';
+import { local } from '@/lib/negocio/local';
 
 const TABLAS = new Set(['citas', 'clientes', 'servicios', 'profesionales', 'horarios_profesional', 'negocio_horarios', 'negocio_config', 'negocio_portal', 'config_fiscal']);
 const MIN_ENTRE_LECTURAS_MS = 8000;
@@ -130,7 +131,7 @@ export function ListaInicio() {
   const puerto = () => crearPuertoReal({ cliente: supabaseTipado, negocioId: perfil.negocioId, usuarioId: perfil.id });
   const items = calcularFalta({ ...hechos, enlaceCompartido: hechos.enlaceCompartido || compartidoAqui });
   const visibles: ItemFalta[] = hechos.inicio.estado === 'en_curso'
-    ? [{ id: 'servicios', titulo: 'Termina de preparar tu salón', destino: { tipo: 'ruta', pathname: '/inicio' } }]
+    ? [{ id: 'servicios', titulo: local('Termina de preparar tu salón'), destino: { tipo: 'ruta', pathname: '/inicio' } }]
     : items;
   if (visibles.length === 0 && !recien) return null;
 
@@ -152,9 +153,9 @@ export function ListaInicio() {
 
   return (
     <PanelLista
-      titulo={recien ? 'Tu salón está listo' : 'Lo que falta'}
+      titulo={recien ? local('Tu salón está listo') : 'Lo que falta'}
       enlace={dir && hechos.enlaceActivo ? urlNegocio(dir, 'reservar') : null}
-      nombreSalon={typeof hechos.config.nombre === 'string' ? hechos.config.nombre : 'el salón'}
+      nombreSalon={typeof hechos.config.nombre === 'string' ? hechos.config.nombre : local('el salón')}
       items={visibles}
       abierto={abierto}
       onAbrir={() => setAbierto(true)}

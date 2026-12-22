@@ -13,6 +13,7 @@
 
 import { reportarError } from './reportarError';
 import { voz } from './negocio/voz';
+import { local } from './negocio/local';
 
 interface ErrLike {
   code?: string;
@@ -78,7 +79,7 @@ const CODIGOS: Record<string, string> = {
   estado_no_valido: 'La cita no está en un estado válido para esto.',
   no_autorizado: 'No tienes permiso para hacer esto.',
   plan_insuficiente: 'Esto es del plan Estudio. Puedes cambiar de plan en Ajustes > Suscripción.',
-  baja_salon_requerida: 'Este salón tiene datos: su baja se tramita desde Soporte.',
+  baja_salon_requerida: local('Este salón tiene datos: su baja se tramita desde Soporte.'),
   cannot_delete_demo: 'La cuenta de la demo no se puede eliminar.',
   cannot_delete_staff: 'Las cuentas del equipo de Mecha no se eliminan desde aquí.',
   limite_profesionales: 'Ya tienes 15 profesionales activos en la agenda. Desactiva a alguien que ya no trabaje contigo para hacer sitio: su historial de citas no se pierde.',

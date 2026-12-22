@@ -12,6 +12,7 @@ import { getUserProfile, can, roleLabel, signOut, type UserProfile, type Capabil
 import { identidadActiva, soltarIdentidad, suscribirIdentidad, type IdentidadActiva } from '@/lib/identidadActiva';
 import { useThemeMode } from '@/lib/themeContext';
 import { OPCIONES_TEMA } from '@/lib/tema';
+import { local } from '@/lib/negocio/local';
 
 type Destino = { label: string; icono: string; href: string; cap?: Capability; rutas: string[] };
 
@@ -20,7 +21,7 @@ const DESTINOS: Destino[] = [
   { label: 'Clientes', icono: 'people', href: '/(tabs)/clientes', cap: 'clientes.ver', rutas: ['/clientes', '/bandeja'] },
   { label: 'Caja', icono: 'wallet', href: '/(tabs)/caja', cap: 'config.ver', rutas: ['/caja', '/presupuestos'] },
   {
-    label: 'Salón',
+    label: local('Salón'),
     icono: 'storefront',
     href: '/(tabs)/salon',
     rutas: ['/salon', '/informes', '/equipo', '/mi-jornada', '/inventario', '/campanas', '/resenas', '/red', '/club'],

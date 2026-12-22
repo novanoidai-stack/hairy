@@ -14,6 +14,7 @@ import { manualMiJornada } from './mi-jornada';
 import { manualPresupuestos } from './presupuestos';
 import { manualResenas } from './resenas';
 import type { ManualContent } from './types';
+import { local } from '../negocio/local';
 
 export * from './types';
 
@@ -48,7 +49,7 @@ export const CATEGORIAS_MANUALES: ManualCategoria[] = [
   {
     id: 'operativa',
     titulo: 'Operativa & Agenda',
-    descripcion: 'Gestión diaria de tu salón, turnos, citas y lista de espera.',
+    descripcion: local('Gestión diaria de tu salón, turnos, citas y lista de espera.'),
     icono: 'calendar-outline',
     color: '#D83A00',
     manuales: [manualAgenda, manualMiJornada, manualCitas, manualListaEspera],

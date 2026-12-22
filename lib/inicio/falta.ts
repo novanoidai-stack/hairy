@@ -2,6 +2,7 @@
 // de lo que alguien marco. Un paso hecho desaparece solo y se reabre si se deshace.
 
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export interface HechosSalon {
   servicios: number;
@@ -45,7 +46,7 @@ export function calcularFalta(h: HechosSalon): ItemFalta[] {
 
   // Primero lo que impide trabajar. Sin esto, el resto de la lista no significa nada.
   add(h.servicios === 0, 'servicios', 'Añade tus servicios', { tipo: 'paso', paso: 'servicios' });
-  add(h.personas === 0, 'equipo', 'Di quién trabaja en el salón', { tipo: 'paso', paso: 'equipo' });
+  add(h.personas === 0, 'equipo', local('Di quién trabaja en el salón'), { tipo: 'paso', paso: 'equipo' });
   add(!h.horarioSalon || h.personasSinHorario > 0, 'horario', 'Marca cuándo abres', { tipo: 'paso', paso: 'horario' });
 
   const puedeReservar = h.servicios > 0 && h.personas > 0 && h.horarioSalon;

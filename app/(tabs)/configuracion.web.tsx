@@ -55,6 +55,7 @@ import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { nombreRed, REDES, tieneRedes } from '@/lib/negocio/redes';
 import { useTieneClub } from '@/lib/club/useClub';
+import { local } from '@/lib/negocio/local';
 
 function Recursos() { const { negocioId } = useAjustes(); return <TabRecursos negocioId={negocioId} />; }
 function Presupuestos() { const { negocioId } = useAjustes(); return <TabPresupuestoConceptos negocioId={negocioId} />; }
@@ -208,7 +209,7 @@ export default function ConfiguracionWeb() {
       <div className="aj-marco">
         <main className="aj">
           <h1>Ajustes</h1>
-          <Mensaje>{estado === 'denegado' ? 'Solo Propietario y Dirección pueden cambiar los ajustes del salón.' : 'Tu cuenta no tiene un salón asignado.'}</Mensaje>
+          <Mensaje>{estado === 'denegado' ? local('Solo Propietario y Dirección pueden cambiar los ajustes del salón.') : local('Tu cuenta no tiene un salón asignado.')}</Mensaje>
         </main>
       </div>
     );

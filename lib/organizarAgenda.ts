@@ -45,6 +45,7 @@ import {
   AGENDA_UMBRAL_HUECO_MIN_DEFAULT,
 } from './constants.ts';
 import { voz } from './negocio/voz.ts';
+import { local } from './negocio/local.ts';
 
 const MIN = 60000;
 // Exportados (Fase 4): agenda-optimizador los inyecta en el system prompt del
@@ -718,7 +719,7 @@ function detectarHuecos(
         const tocaTecho = propia.ini - slot >= maxAdelantoMs - 1;
         const base = `No se propone antes porque ${
           tocaTecho
-            ? `el salón no adelanta una cita más de ${topeMin} min sobre su hora (se cambia en Ajustes → Agenda)`
+            ? local`el salón no adelanta una cita más de ${topeMin} min sobre su hora (se cambia en Ajustes → Agenda)`
             : 'antes de esa hora el hueco no cabe entero o hay otra cita delante'
         }.`;
         return `${base} Solo se avisa si se ganan al menos ${Math.round(umbralMs / MIN)} min.`;
@@ -845,7 +846,7 @@ function detectarFueraJornada(
     for (const v of ventanas) {
       const [vIni, vFin] = v;
       if (diaCerrado) {
-        razon = 'el salón está cerrado este día';
+        razon = local('el salón está cerrado este día');
         break;
       }
       // ¿Cae fuera de todos los tramos del profesional? Un tramo es
@@ -870,14 +871,14 @@ function detectarFueraJornada(
       tipo: 'fuera_jornada',
       profesionalId: c.profesional_id,
       profesionalNombre: '',
-      titulo: `${c.cliente ?? 'Una cita'}: ${diaCerrado ? 'el salón está cerrado' : 'fuera de horario'}`,
+      titulo: `${c.cliente ?? 'Una cita'}: ${diaCerrado ? local('el salón está cerrado') : 'fuera de horario'}`,
       descripcion: `Tiene cita ${fmtFechaHora(c.inicio)}: ${razon}. Cámbiala de hora, de día o de profesional.`,
       citaIds: [c.id],
       estrategias: [],
       zona: zona(c.profesional_id, f.ini, f.fin),
       accionCorta: diaCerrado ? 'Día cerrado' : 'Fuera de jornada',
       porQue: diaCerrado
-        ? 'Este día está marcado como cierre del salón (festivo/vacaciones colectivas). Todas las citas de este día quedan fuera de jornada.'
+        ? local('Este día está marcado como cierre del salón (festivo/vacaciones colectivas). Todas las citas de este día quedan fuera de jornada.')
         : 'La cita se creó antes de que existiera este bloqueo/horario, o se movió a mano: el organizador comprueba la coherencia contra el horario real del profesional, no contra el momento de creación.',
     });
   }
@@ -1155,14 +1156,14 @@ export function analizarAgendaDia(
         id: `config_faltante:${new Date(diaMs).toISOString().substring(0, 10)}`,
         tipo: 'config_faltante',
         profesionalId: '',
-        profesionalNombre: 'Salón',
-        titulo: 'Horario del salón sin configurar',
+        profesionalNombre: local('Salón'),
+        titulo: local('Horario del salón sin configurar'),
         descripcion: 'Pon tus horarios en Ajustes y las propuestas encajarán con tu jornada real. Mientras tanto se usa uno genérico.',
         citaIds: [],
         estrategias: [],
         zona: zona('', inicioDelDia.getTime(), inicioDelDia.getTime() + 60 * MIN),
         accionCorta: 'Falta configurar',
-        porQue: 'Sin el horario del salón, el análisis usa un horario global por defecto y puede proponer horas fuera de tu jornada real.',
+        porQue: local('Sin el horario del salón, el análisis usa un horario global por defecto y puede proponer horas fuera de tu jornada real.'),
       });
     }
   }

@@ -13,6 +13,7 @@ import { PageLoader } from '@/components/ui/DesignComponents';
 // Trae los estilos de pagina de Ajustes: esta pantalla es Ajustes para quien es profesional.
 import '@/components/config/piezas.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 const T = DESIGN_TOKENS;
 
@@ -106,7 +107,7 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
         <div style={{ maxWidth: 420, textAlign: 'center' as const }}>
           <div style={{ fontSize: 17, fontWeight: 600, color: T.text, marginBottom: 8 }}>Sin ficha de profesional</div>
           <div style={{ fontSize: 15, color: T.textSecondary, lineHeight: 1.45 }}>
-            Tu cuenta todavía no está unida a una ficha del equipo. Pide a tu salón que te dé de alta en Equipo.
+            {local('Tu cuenta todavía no está unida a una ficha del equipo. Pide a tu salón que te dé de alta en Equipo.')}
           </div>
         </div>
       </div>
@@ -141,7 +142,7 @@ export function MiPerfilProfesional({ userId }: { userId: string }) {
           </div>
         </Section>
 
-        <Section title="Tu ficha" desc="La categoría, la comisión y tu horario los lleva tu salón.">
+        <Section title="Tu ficha" desc={local('La categoría, la comisión y tu horario los lleva tu salón.')}>
           <FieldRow label="Categoría"><Badge tone="neutral">{prof?.categoria || 'Sin categoría'}</Badge></FieldRow>
           <FieldRow label="Comisión"><Badge tone="neutral">{prof?.comision_pct != null ? `${prof.comision_pct}%` : '--'}</Badge></FieldRow>
           <FieldRow label="Estado"><Badge tone={prof?.activo ? 'success' : 'neutral'}>{prof?.activo ? 'Activo' : 'Inactivo'}</Badge></FieldRow>

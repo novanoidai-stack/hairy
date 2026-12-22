@@ -21,6 +21,7 @@ import { EditorFases } from './EditorFases.web';
 import { SelectorColor } from './HojaCategorias.web';
 import { voz } from '@/lib/negocio/voz';
 import { useModulo } from '@/lib/negocio/usePerfil';
+import { local } from '@/lib/negocio/local';
 
 export interface CategoriaServicio {
   id: string;
@@ -98,7 +99,7 @@ export function efectivoDe(s: Servicio, ov?: Override, dp?: DuracionProf) {
 function errorDeExtra(error: unknown): string {
   const texto = `${(error as { code?: string })?.code ?? ''} ${(error as { message?: string })?.message ?? ''}`;
   if (texto.includes('service_addons_salon_nombre_uk')) {
-    return 'Ya hay un extra con ese nombre para todo el salón. Edita el que existe en vez de crear otro.';
+    return local('Ya hay un extra con ese nombre para todo el salón. Edita el que existe en vez de crear otro.');
   }
   return mensajeDeError(error);
 }
@@ -316,8 +317,8 @@ export function InspectorServicio({
   const borrarExtra = async (a: Addon) => {
     // Borrar uno de salon lo quita de TODOS los servicios, aunque se haga desde la ficha de uno.
     if (a.servicio_id === null && !(await confirmar({
-      titulo: `¿Quitar «${a.nombre}» de todo el salón?`,
-      texto: 'Vale para todo el salón: si lo borras deja de ofrecerse en todos los servicios.',
+      titulo: local`¿Quitar «${a.nombre}» de todo el salón?`,
+      texto: local('Vale para todo el salón: si lo borras deja de ofrecerse en todos los servicios.'),
       accion: 'Quitar de todos',
       peligro: true,
     }))) return;
@@ -549,7 +550,7 @@ export function InspectorServicio({
               >
                 {a.nombre} <span style={{ color: 'var(--m-tinta-2)' }}>+{euros(a.precio)}</span>
               </button>
-              {a.servicio_id === null ? <Badge>Todo el salón</Badge> : null}
+              {a.servicio_id === null ? <Badge>{local('Todo el salón')}</Badge> : null}
               {!a.activo ? <Badge>Apagado</Badge> : null}
               <IconBtn icon="trash" tone="danger" size={36} title={`Quitar ${a.nombre}`} onClick={() => { borrarExtra(a).catch((e) => setErrorExtra(mensajeDeError(e))); }} />
             </div>
@@ -563,7 +564,7 @@ export function InspectorServicio({
                   <Segmented
                     value={extraAmbito}
                     onChange={setExtraAmbito}
-                    options={[{ value: 'servicio', label: 'Solo este servicio' }, { value: 'salon', label: 'Todo el salón' }]}
+                    options={[{ value: 'servicio', label: 'Solo este servicio' }, { value: 'salon', label: local('Todo el salón') }]}
                   />
                 </div>
               ) : extras.find((x) => x.id === editandoExtra)?.servicio_id === null ? (

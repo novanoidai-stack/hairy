@@ -15,9 +15,10 @@ import {
 } from '@/lib/portal/domicilio';
 import { supabase } from '@/lib/supabase';
 import { reportarError } from '@/lib/reportarError';
+import { local } from '@/lib/negocio/local';
 
 const DONDE: { value: DondeAtiende; label: string }[] = [
-  { value: 'salon', label: 'Salón' },
+  { value: 'salon', label: local('Salón') },
   { value: 'ambos', label: 'Los dos' },
   { value: 'domicilio', label: 'Domicilio' },
 ];
@@ -175,7 +176,7 @@ export function BloqueDomicilio() {
         <Ajuste
           id="domicilioEquipo"
           full
-          efecto={nadieACasa ? 'Nadie va a domicilio: no se podrá reservar a domicilio.' : nadieEnSalon ? 'Nadie atiende en el salón: por internet solo se podrá reservar a domicilio.' : null}
+          efecto={nadieACasa ? 'Nadie va a domicilio: no se podrá reservar a domicilio.' : nadieEnSalon ? local('Nadie atiende en el salón: por internet solo se podrá reservar a domicilio.') : null}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {equipo.map((p) => (

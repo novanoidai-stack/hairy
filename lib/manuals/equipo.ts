@@ -1,5 +1,6 @@
 import type { ManualContent } from './types';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export const manualEquipo: ManualContent = {
   pageKey: 'equipo',
@@ -12,7 +13,7 @@ export const manualEquipo: ManualContent = {
     },
     {
       titulo: 'La semana del equipo',
-      texto: 'La pestaña "Turnos" enseña quién trabaja cada día y en qué horario. Lo que está relleno es trabajo, lo rayado es ausencia y lo de contorno es una petición sin aprobar. Pulsa una casilla para abrir a esa persona. Si alguien tiene turno fuera de lo que abre el salón, se avisa: el portal ofrece esas horas igualmente.',
+      texto: local('La pestaña "Turnos" enseña quién trabaja cada día y en qué horario. Lo que está relleno es trabajo, lo rayado es ausencia y lo de contorno es una petición sin aprobar. Pulsa una casilla para abrir a esa persona. Si alguien tiene turno fuera de lo que abre el salón, se avisa: el portal ofrece esas horas igualmente.'),
     },
     {
       titulo: 'Añadir un profesional',
@@ -20,7 +21,7 @@ export const manualEquipo: ManualContent = {
     },
     {
       titulo: 'Dos horarios que no son lo mismo',
-      texto: 'El horario de APERTURA del salón se cambia en Ajustes. El horario de TRABAJO de cada persona se cambia en su ficha: pulsa un día y edita entrada, salida y pausa, para ese día o para varios a la vez. "Libra este día" le quita el turno. Un día sin turno es un día que el portal no ofrece.',
+      texto: local('El horario de APERTURA del salón se cambia en Ajustes. El horario de TRABAJO de cada persona se cambia en su ficha: pulsa un día y edita entrada, salida y pausa, para ese día o para varios a la vez. "Libra este día" le quita el turno. Un día sin turno es un día que el portal no ofrece.'),
     },
     {
       titulo: 'Ausencias',
@@ -28,19 +29,19 @@ export const manualEquipo: ManualContent = {
     },
     {
       titulo: 'Sus números del mes',
-      texto: voz('En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, las clientas y las reseñas. La ocupación es el tiempo con clientas sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.', 'En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, los clientes y las reseñas. La ocupación es el tiempo con clientes sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.'),
+      texto: voz(local('En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, las clientas y las reseñas. La ocupación es el tiempo con clientas sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.'), local('En la ficha, "Números" enseña lo cobrado sin propinas, lo previsto en citas por venir, las citas, el ticket medio por cobro, los clientes y las reseñas. La ocupación es el tiempo con clientes sobre sus horas de trabajo de lo que va de mes: no cuenta reposos, ausencias ni cierres. Solo lo ve quien gestiona el equipo y cada persona lo suyo, si el salón lo permite en Ajustes.')),
     },
     {
       titulo: 'Rendimiento, comisiones y control horario',
-      texto: 'Estas tres pestañas solo las ve quien gestiona el equipo. "Rendimiento" es el ranking del periodo y los objetivos. "Comisiones" reúne lo que se debe a cada persona y las liquidaciones. "Control horario" es el registro de jornada de todo el salón: entradas, salidas y pausas con la hora del servidor, con descarga en PDF y CSV. Los fichajes no se editan ni se borran. Desde la ficha, "Ver su control horario" abre esa vista filtrada por esa persona.',
+      texto: local('Estas tres pestañas solo las ve quien gestiona el equipo. "Rendimiento" es el ranking del periodo y los objetivos. "Comisiones" reúne lo que se debe a cada persona y las liquidaciones. "Control horario" es el registro de jornada de todo el salón: entradas, salidas y pausas con la hora del servidor, con descarga en PDF y CSV. Los fichajes no se editan ni se borran. Desde la ficha, "Ver su control horario" abre esa vista filtrada por esa persona.'),
     },
     {
       titulo: 'Dar acceso a la app',
-      texto: 'Una ficha sin cuenta es normal: esa persona recibe citas pero no entra al software. Desde "Acceso al software", en su ficha, puedes invitarla por correo, reenviar la invitación o vincularla a una cuenta que ya existe. El propietario puede retirar el acceso: la ficha y su historial se quedan. En los salones que entran con un solo correo, ahí se elige qué ve cada persona al identificarse.',
+      texto: local('Una ficha sin cuenta es normal: esa persona recibe citas pero no entra al software. Desde "Acceso al software", en su ficha, puedes invitarla por correo, reenviar la invitación o vincularla a una cuenta que ya existe. El propietario puede retirar el acceso: la ficha y su historial se quedan. En los salones que entran con un solo correo, ahí se elige qué ve cada persona al identificarse.'),
     },
     {
       titulo: 'Editar o desactivar',
-      texto: 'Desde la ficha puedes editar sus datos o desactivar a quien deja el salón: deja de salir en la Agenda y en el portal, y se conserva su histórico. Al desactivar te avisa si tiene citas por venir. "Eliminar ficha" es solo para fichas creadas por error: con citas en su historial no se puede borrar.',
+      texto: local('Desde la ficha puedes editar sus datos o desactivar a quien deja el salón: deja de salir en la Agenda y en el portal, y se conserva su histórico. Al desactivar te avisa si tiene citas por venir. "Eliminar ficha" es solo para fichas creadas por error: con citas en su historial no se puede borrar.'),
     },
   ],
 };

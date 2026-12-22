@@ -1,4 +1,5 @@
 import type { ManualContent } from './types';
+import { local } from '../negocio/local';
 
 export const manualAgenda: ManualContent = {
   pageKey: 'agenda',
@@ -30,7 +31,7 @@ export const manualAgenda: ManualContent = {
     },
     {
       titulo: 'El panel de Avisos',
-      texto: 'El icono de campana, arriba a la derecha, agrupa citas sin confirmar en las próximas 48h, el progreso de puesta en marcha del salón y otros avisos operativos del día.',
+      texto: local('El icono de campana, arriba a la derecha, agrupa citas sin confirmar en las próximas 48h, el progreso de puesta en marcha del salón y otros avisos operativos del día.'),
       captura: '/manuals/agenda/avisos.png',
       highlight: { top: '7.2%', left: '50%', width: '2.8%', height: '4.8%' },
     },

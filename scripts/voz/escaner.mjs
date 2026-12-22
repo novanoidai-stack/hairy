@@ -1,11 +1,15 @@
 // Encuentra los textos que ve la persona y que hablan de «clienta(s)»: los que tienen que
-// llevar su pareja en `voz('…clienta…', '…cliente…')`. Lo comparten el vigilante
-// (scripts/vigilantes/voz.mjs) y la herramienta que los envolvio la primera vez (aplicar.mjs).
+// llevar su pareja en `voz('…clienta…', '…cliente…')`. Y, con LOCAL, los que dicen «salón», que van
+// en `local('…salón…')`. Lo comparten el vigilante (scripts/vigilantes/voz.mjs) y la herramienta que
+// los envolvio la primera vez (aplicar.mjs).
 import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const RE_VOZ = /\bclientas?\b/i;
+
+// Lo mismo para el nombre del sitio. Sin acento no es un texto: son rutas y columnas («/salon»).
+export const LOCAL = { re: /(^|[^\p{L}])(salón|salones)(?!\p{L})/iu, nombres: new Set(['local']) };
 
 export const CARPETAS = ['app', 'components', 'lib'];
 
@@ -46,9 +50,9 @@ const PARECE_IDENTIFICADOR = /^[a-z0-9_\-:./#?=&]+$/;
 // `vozNegocio` es el alias para los ficheros donde `voz` ya es otra cosa (el dictado).
 const NOMBRES_DE_VOZ = new Set(['voz', 'vozNegocio']);
 
-function dentroDeVoz(n) {
+function dentroDe(n, nombres) {
   for (let p = n.parent; p; p = p.parent) {
-    if (ts.isCallExpression(p) && ts.isIdentifier(p.expression) && NOMBRES_DE_VOZ.has(p.expression.text)) return true;
+    if (ts.isCallExpression(p) && ts.isIdentifier(p.expression) && nombres.has(p.expression.text)) return true;
   }
   return false;
 }
@@ -86,37 +90,37 @@ function motivoParaSaltar(n, texto) {
 // Devuelve cada texto con «clienta» del fichero:
 //   { nodo, clase, texto, envuelto, saltar, linea, columna, internos }
 // `envuelto` = ya va dentro de voz(). `saltar` = motivo por el que no es texto que se pinta.
-export function textosDe(rel, src) {
+export function textosDe(rel, src, { re = RE_VOZ, nombres = NOMBRES_DE_VOZ } = {}) {
   const sf = ts.createSourceFile(rel, src, ts.ScriptTarget.Latest, true, rel.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const fuera = [];
   const apunta = (nodo, clase, texto, internos = []) => {
     const { line, character } = sf.getLineAndCharacterOfPosition(nodo.getStart(sf));
     fuera.push({
       nodo, clase, texto, internos,
-      envuelto: dentroDeVoz(nodo),
+      envuelto: dentroDe(nodo, nombres),
       saltar: clase === 'jsx-texto' ? null : motivoParaSaltar(nodo, texto),
       linea: line + 1, columna: character + 1,
     });
   };
   const literalesDentro = (n, acc) => {
-    if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && RE_VOZ.test(n.text)) acc.push(n);
+    if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && re.test(n.text)) acc.push(n);
     ts.forEachChild(n, (h) => literalesDentro(h, acc));
     return acc;
   };
   const visita = (n) => {
     if (ts.isJsxText(n)) {
-      if (RE_VOZ.test(n.text)) apunta(n, 'jsx-texto', n.text);
+      if (re.test(n.text)) apunta(n, 'jsx-texto', n.text);
       return;
     }
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-      if (RE_VOZ.test(n.text)) {
+      if (re.test(n.text)) {
         apunta(n, n.parent && ts.isJsxAttribute(n.parent) ? 'jsx-atributo' : ts.isStringLiteral(n) ? 'cadena' : 'plantilla', n.text);
       }
       return;
     }
     if (ts.isTemplateExpression(n) && !(n.parent && ts.isTaggedTemplateExpression(n.parent))) {
       const trozos = [n.head.text, ...n.templateSpans.map((s) => s.literal.text)].join('\u0000');
-      if (RE_VOZ.test(trozos)) {
+      if (re.test(trozos)) {
         // Lo de dentro de los huecos viaja con la plantilla: no se cuenta dos veces.
         const internos = [];
         for (const s of n.templateSpans) literalesDentro(s.expression, internos);

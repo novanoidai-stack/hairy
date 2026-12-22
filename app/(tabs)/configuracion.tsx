@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { DESIGN_TOKENS } from '@/lib/designTokens';
+import { local } from '@/lib/negocio/local';
 
 const tokens = DESIGN_TOKENS;
 
@@ -89,7 +90,7 @@ export default function ConfiguracionScreen() {
         {activeTab === 'negocio' && (
           <View>
             <Text style={[s.label, { color: tokens.text }]}>Nombre del negocio</Text>
-            <Text style={[s.input, { color: tokens.text, borderColor: tokens.border }]}>Mi salón</Text>
+            <Text style={[s.input, { color: tokens.text, borderColor: tokens.border }]}>{local('Mi salón')}</Text>
           </View>
         )}
 

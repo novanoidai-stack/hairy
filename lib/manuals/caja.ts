@@ -1,10 +1,11 @@
 import type { ManualContent } from './types';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export const manualCaja: ManualContent = {
   pageKey: 'caja',
   tituloPagina: 'Caja',
-  avisoTexto: 'En Hoy cobras y controlas el cajón. En Gastos apuntas los costes del salón. En Cierres ves cada arqueo.',
+  avisoTexto: local('En Hoy cobras y controlas el cajón. En Gastos apuntas los costes del salón. En Cierres ves cada arqueo.'),
   secciones: [
     {
       titulo: 'Cobrar una cita',
@@ -28,7 +29,7 @@ export const manualCaja: ManualContent = {
       texto: 'Los presupuestos aceptados salen en "Por cobrar". Pulsa cualquier cobro de "Cobrado hoy" para ver lo que se cobró y anularlo o, si se pagó por enlace, reembolsarlo.',
     },
     {
-      titulo: 'Gastos del salón',
+      titulo: local('Gastos del salón'),
       texto: 'La pestaña "Gastos" es el lugar para apuntar alquiler, compras y otros costes. Los que marcas como fijos se te proponen el mes siguiente. Lo pagado en efectivo se resta del cajón en el arqueo, y Números usa estos datos para decirte cuánto has ganado.',
     },
     {

@@ -1,22 +1,23 @@
 import type { ManualContent } from './types';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export const manualConfiguracion: ManualContent = {
   pageKey: 'configuracion',
   tituloPagina: 'Ajustes',
-  avisoTexto: 'Aquí decides cómo funciona tu salón. Busca lo que quieras o entra en uno de los seis grupos.',
+  avisoTexto: local('Aquí decides cómo funciona tu salón. Busca lo que quieras o entra en uno de los seis grupos.'),
   secciones: [
     {
       titulo: 'Cómo se organiza',
-      texto: 'Una sola página con un buscador y seis grupos: Tu salón, Agenda y servicios, Reservas y pagos, Mensajes, Equipo y accesos, y Tu cuenta. El buscador entiende frases: escribe «quiero cobrar señal» y te lleva al ajuste. Cada fila explica para qué sirve.',
+      texto: local('Una sola página con un buscador y seis grupos: Tu salón, Agenda y servicios, Reservas y pagos, Mensajes, Equipo y accesos, y Tu cuenta. El buscador entiende frases: escribe «quiero cobrar señal» y te lleva al ajuste. Cada fila explica para qué sirve.'),
     },
     {
       titulo: 'Guardar cambios',
       texto: 'Se guarda solo. Al tocar algo aparece «Guardado» abajo. Si algo no se ha podido guardar, ahí mismo sale «Reintentar». Solo piden pulsar un botón los datos fiscales, las pasarelas de cobro y tu contraseña.',
     },
     {
-      titulo: 'Tu salón',
-      texto: voz('En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientas. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.', 'En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientes. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.'),
+      titulo: local('Tu salón'),
+      texto: voz(local('En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientas. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.'), local('En «Datos del salón» están el nombre, la dirección, el contacto, la zona horaria, tu logo y tu color: se escriben una vez y llegan a tu portal y a lo que reciben tus clientes. En «Horario y festivos» defines cuándo abre el local. El horario de cada persona se pone en su ficha, en Equipo.')),
     },
     {
       titulo: 'Agenda y servicios',

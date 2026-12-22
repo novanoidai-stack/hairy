@@ -27,6 +27,7 @@ import { manualBandeja } from '@/lib/manuals/bandeja';
 import { eur } from '@/lib/presupuestos';
 import { supabase } from '@/lib/supabase';
 import { useModulo } from '@/lib/negocio/usePerfil';
+import { local } from '@/lib/negocio/local';
 
 const claveBorrador = (id: string) => `mecha-borrador-${id}`;
 const leerBorrador = (id: string) => { try { return localStorage.getItem(claveBorrador(id)) ?? ''; } catch { return ''; } };
@@ -74,7 +75,7 @@ function Hilo({ conv, onVolver, onEstado }: { conv: Conversacion; onVolver?: () 
   const tema = useMemo(() => triaje(mensajes.filter((m) => m.autor === 'cliente').map((m) => m.cuerpo)), [mensajes]);
   const historia = () => mensajes.map((m) => `${m.autor}: ${m.cuerpo}`).join('\n');
 
-  const sugerir = () => { if (mensajes.length) void ia.analizar(`El cliente ${conv.contacto_nombre} escribió esto:\n${historia()}\nPropón una respuesta educada y breve desde el salón.`); };
+  const sugerir = () => { if (mensajes.length) void ia.analizar(local`El cliente ${conv.contacto_nombre} escribió esto:\n${historia()}\nPropón una respuesta educada y breve desde el salón.`); };
 
   async function preparar(tipo: 'cita' | 'presupuesto') {
     setPreparando(true);

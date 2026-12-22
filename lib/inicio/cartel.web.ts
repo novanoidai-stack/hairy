@@ -2,6 +2,8 @@
 // mostrador. Lleva solo lo del salon: su nombre, su color y su enlace. En PDF porque se imprime igual en
 // cualquier sitio.
 
+import { local } from '../negocio/local';
+
 function colorRgb(hex: string | null | undefined): [number, number, number] {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
   const n = m ? parseInt(m[1], 16) : 0x1d1d1f;
@@ -25,7 +27,7 @@ export async function cartelDeReservas(d: { nombre: string; enlace: string; legi
   let lineas: string[] = [];
   do {
     doc.setFontSize(cuerpo);
-    lineas = doc.splitTextToSize(d.nombre || 'Nuestro salón', 170) as string[];
+    lineas = doc.splitTextToSize(d.nombre || local('Nuestro salón'), 170) as string[];
     cuerpo -= 2;
   } while (lineas.length > 2 && cuerpo > 18);
   doc.text(lineas, centro, 42, { align: 'center' });

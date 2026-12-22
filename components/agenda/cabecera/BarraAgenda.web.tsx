@@ -16,6 +16,7 @@ import { voz } from '@/lib/negocio/voz';
 import { Leyenda } from './Leyenda.web';
 import type { CuentaFormas, OpcionesLeyenda } from '@/lib/agenda/leyenda';
 import { COLORES_AGENDA, type ColorAgenda, type TonoCita } from '@/lib/agenda/colorCita';
+import { local } from '@/lib/negocio/local';
 
 export type DensidadAgenda = 'compacta' | 'normal' | 'amplia';
 type Vista = 'day' | 'week' | 'month';
@@ -307,7 +308,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
       </button>
       <button type="button" className="ag-opcion" onClick={() => setMenu('leyenda')}>Qué significa cada cosa</button>
       <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onManual(); }}>Cómo funciona la agenda</button>
-      <button type="button" className="ag-opcion" data-peligro="si" onClick={() => { cerrar(); p.onCerrarSalon(); }}>Cerrar el salón hoy</button>
+      <button type="button" className="ag-opcion" data-peligro="si" onClick={() => { cerrar(); p.onCerrarSalon(); }}>{local('Cerrar el salón hoy')}</button>
       {!p.esMovil ? (
         <>
           <div className="ag-separador" />

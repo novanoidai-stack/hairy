@@ -29,6 +29,7 @@ import {
 } from '@/lib/buscador/ordenes';
 import type { AccionEstado } from '@/components/chispa/BloqueRenderer.web';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 const DEMO_LIMITE = 15;
 const DEMO_CLAVE = 'mecha-chispa-demo-msgs';
@@ -284,7 +285,7 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
       const orden = interpretarOrden(texto, new Date());
       if (orden) {
         if (c.alcance === 'none') {
-          responderTexto(id, 'Tu acceso no permite cambiar la agenda desde aquí. Pídeselo a quien gestiona el salón.');
+          responderTexto(id, local('Tu acceso no permite cambiar la agenda desde aquí. Pídeselo a quien gestiona el salón.'));
           return;
         }
         const r = orden.tipo === 'bloquear' ? resolverBloquear(orden, contexto()) : resolverMover(orden, contexto());
@@ -295,8 +296,8 @@ export function useAsistenteMecha(o: OpcionesAsistente) {
 
     if (!c.asistenteActivo) {
       responderTexto(id, c.puedeActivarAsistente
-        ? 'Para contestar frases así hace falta el asistente, y en este salón está apagado. Puedes activarlo en Ajustes.'
-        : 'El asistente no está activado en este salón. Pídeselo a quien lo gestiona.',
+        ? local('Para contestar frases así hace falta el asistente, y en este salón está apagado. Puedes activarlo en Ajustes.')
+        : local('El asistente no está activado en este salón. Pídeselo a quien lo gestiona.'),
       c.puedeActivarAsistente ? [{ tipo: 'enlace', ruta: '/(tabs)/configuracion?tab=asistente', label: 'Abrir Ajustes' }] : []);
       return;
     }

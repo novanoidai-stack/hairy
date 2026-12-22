@@ -19,6 +19,7 @@
 
 import { useEffect, useState } from 'react';
 import { voz } from './negocio/voz';
+import { local } from './negocio/local';
 
 export type RolAcceso = 'owner' | 'admin' | 'recepcion' | 'employee';
 
@@ -122,9 +123,9 @@ export const ROL_ACCESO_LABEL: Record<RolAcceso, string> = {
 };
 
 export const ROL_ACCESO_DESC: Record<RolAcceso, string> = {
-  owner: 'Todo el salón: caja, informes, equipo y configuración.',
+  owner: local('Todo el salón: caja, informes, equipo y configuración.'),
   admin: 'Agenda completa, equipo, informes y configuración.',
-  recepcion: voz('Agenda de todo el salón y clientas.', 'Agenda de todo el salón y clientes.'),
+  recepcion: voz(local('Agenda de todo el salón y clientas.'), local('Agenda de todo el salón y clientes.')),
   employee: voz('Su agenda y sus clientas.', 'Su agenda y sus clientes.'),
 };
 

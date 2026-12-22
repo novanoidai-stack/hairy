@@ -7,6 +7,7 @@ import { buscarAjustes } from '../ajustes/buscar.ts';
 import { seccionDe } from '../ajustes/registro.ts';
 import { voz } from '../negocio/voz.ts';
 import { enUso, type Modulo } from '../negocio/perfil.ts';
+import { local } from '../negocio/local.ts';
 
 export type Hacer = 'nueva-cita' | 'bloquear' | 'anadir-clienta' | 'ensenar-pantalla';
 
@@ -52,7 +53,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'caja', tipo: 'pantalla', titulo: 'Caja', claves: ['cobros', 'tickets', 'dinero'], destino: { ruta: '/(tabs)/caja' }, cap: 'config.ver' },
   { id: 'gastos', tipo: 'pantalla', titulo: 'Gastos', claves: ['compras', 'facturas de proveedor'], destino: { ruta: '/(tabs)/caja', params: { seccion: 'gastos' } }, cap: 'config.ver' },
   { id: 'presupuestos', tipo: 'pantalla', titulo: 'Presupuestos', claves: ['presupuesto', 'bodas', 'novias'], destino: { ruta: '/(tabs)/presupuestos' }, plan: 'presupuestos', modulo: 'presupuestos' },
-  { id: 'salon', tipo: 'pantalla', titulo: 'Salón', claves: ['negocio', 'resumen'], destino: { ruta: '/(tabs)/salon' } },
+  { id: 'salon', tipo: 'pantalla', titulo: local('Salón'), claves: ['negocio', 'resumen'], destino: { ruta: '/(tabs)/salon' } },
   { id: 'numeros', tipo: 'pantalla', titulo: 'Números', detalle: 'Facturación, ocupación y equipo', claves: ['informes', 'estadisticas', 'facturacion', 'metricas', 'registros'], destino: { ruta: '/(tabs)/informes' }, cap: 'informes.ver' },
   { id: 'equipo', tipo: 'pantalla', titulo: 'Equipo', claves: ['profesionales', 'empleados', 'turnos', 'nominas', 'comisiones'], destino: { ruta: '/(tabs)/equipo' }, cap: 'equipo.ver' },
   { id: 'mi-jornada', tipo: 'pantalla', titulo: 'Mi jornada', detalle: 'Tus fichajes y tus horas', claves: ['fichar', 'fichaje', 'horas', 'entrada', 'salida'], destino: { ruta: '/(tabs)/mi-jornada' } },

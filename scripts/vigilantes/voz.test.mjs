@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vigilante, { auditar, esCandidato, normalizar } from './voz.mjs';
-import { textosDe } from '../voz/escaner.mjs';
+import vigilante, { auditar, auditarLocal, esCandidato, normalizar } from './voz.mjs';
+import { textosDe, LOCAL } from '../voz/escaner.mjs';
 
 const candidatosDe = (rel, src) =>
   textosDe(rel, src).textos.filter(esCandidato).map((t) => ({ fichero: rel, texto: t.texto, linea: t.linea }));
@@ -78,4 +78,18 @@ test('un prompt largo se reconoce por como empieza', () => {
 
 test('el repo esta limpio: ni un texto a pelo ni una excepcion de mas', async () => {
   assert.deepEqual(await vigilante.ejecutar(), []);
+});
+
+test('«salón» a pelo es un hallazgo; con local(), como llamada o como etiqueta, no', () => {
+  const sueltos = (src) => auditarLocal(textosDe('components/a.web.tsx', src, LOCAL).textos.filter((t) => !t.envuelto && !t.saltar)
+    .map((t) => ({ fichero: 'components/a.web.tsx', texto: t.texto, linea: t.linea })));
+  const h = sueltos("export const a = 'Horario del salón'; export function B() { return <p title=\"Tu salón\">El salón está cerrado</p>; }");
+  assert.equal(h.length, 3);
+  assert.ok(h.every((x) => x.nivel === 'bloqueante'));
+  assert.deepEqual(sueltos(`
+    export const a = local('Horario del salón');
+    export const b = (n: string) => local\`\${n} no está en el salón\`;
+    export const c = voz(local('Las clientas del salón'), local('Los clientes del salón'));
+    export const ruta = '/(tabs)/salon';
+    export function D() { return <p>{local('El salón está cerrado')}</p>; }`), []);
 });

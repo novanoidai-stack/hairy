@@ -15,6 +15,7 @@ import { aFecha, deFecha, sumarDias, type Fecha } from '@/lib/equipo/fechas';
 import { traerTodo } from '@/lib/equipo/numeros';
 import type { FilaBloqueo } from '@/lib/equipo/ausencias';
 import type { FilaCierre, FilaHorario, FilaSalon } from '@/lib/equipo/turnos';
+import { local } from '@/lib/negocio/local';
 
 export interface Persona {
   id: string;
@@ -78,7 +79,7 @@ export function mensajeDeFicha(error: unknown, alternativa: string): string {
   const e = error as { message?: string; hint?: string } | null;
   if (e?.message === 'limite_profesionales') {
     const tope = /(\d+)/.exec(e.hint ?? '')?.[1];
-    return `${tope ? `Este salón tiene el límite en ${tope} profesionales activos.` : 'Este salón ha llegado a su límite de profesionales activos.'} Desactiva a alguien que ya no trabaje contigo para hacer sitio, su historial no se pierde, o escríbenos si necesitas más.`;
+    return `${tope ? local`Este salón tiene el límite en ${tope} profesionales activos.` : local('Este salón ha llegado a su límite de profesionales activos.')} Desactiva a alguien que ya no trabaje contigo para hacer sitio, su historial no se pierde, o escríbenos si necesitas más.`;
   }
   return mensajeDeError(error, alternativa);
 }

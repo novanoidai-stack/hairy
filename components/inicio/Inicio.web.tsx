@@ -33,6 +33,7 @@ import { PasoClientas, PasoEquipo, PasoHorario, PasoSalon, PasoServicios, type P
 import './inicio.css';
 import { voz } from '@/lib/negocio/voz';
 import { reconciliarPerfilConCuenta } from '@/lib/negocio/cuenta';
+import { local } from '@/lib/negocio/local';
 
 const almacen = () => (typeof window !== 'undefined' ? window.localStorage : null);
 const sesion = () => (typeof window !== 'undefined' ? window.sessionStorage : null);
@@ -112,7 +113,7 @@ function useArranque(soloPaso: PasoId | null): Arranque {
 }
 
 const NOMBRE_TAREA = (t: TareaId, b: Borrador): string => {
-  if (t === 'salon') return b.salon.nombre.trim() || 'Tu salón';
+  if (t === 'salon') return b.salon.nombre.trim() || local('Tu salón');
   if (t === 'servicios') return b.servicios.length === 1 ? 'Tu servicio' : `Tus ${b.servicios.length} servicios`;
   if (t === 'equipo') return b.personas.length === 1 ? 'Tu columna en la agenda' : `${b.personas.length} columnas en la agenda`;
   if (t === 'horario') return 'Tu horario';
@@ -263,7 +264,7 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
     ? `Hola de nuevo${carga.nombrePila ? `, ${carga.nombrePila}` : ''}.`
     : carga.nombrePila ? `Hola, ${carga.nombrePila}.` : 'Hola.';
   const ultimoPaso = !soloPaso && indice === PASOS.length - 1;
-  const textoSeguir = soloPaso ? 'Guardar' : ultimoPaso ? 'Preparar mi salón' : 'Seguir';
+  const textoSeguir = soloPaso ? 'Guardar' : ultimoPaso ? local('Preparar mi salón') : 'Seguir';
 
   return (
     <div className="i-raiz" ref={raiz}>
@@ -297,7 +298,7 @@ function Flujo({ carga, puerto, vista, soloPaso, alTerminar, alSalir }: {
             />
           ) : (
             <div className="i-paso">
-              <Titulo>{fallo ? 'Falta poco.' : 'Preparando tu salón'}</Titulo>
+              <Titulo>{fallo ? 'Falta poco.' : local('Preparando tu salón')}</Titulo>
               <ul className="i-tareas" aria-live="polite">
                 {lista.map((t) => {
                   const e = tareas[t] ?? 'esperando';
@@ -367,7 +368,7 @@ function AgendaSimulada({ vista, slug, b }: { vista: VistaPrevia; slug?: string 
       </div>
       {vista === 'listo' || slug ? (
         <PanelLista
-          titulo="Tu salón está listo"
+          titulo={local('Tu salón está listo')}
           enlace={urlNegocio({ slug: slug ?? 'salon-ana' }, 'reservar')}
           nombreSalon={borrador.salon.nombre}
           items={items}

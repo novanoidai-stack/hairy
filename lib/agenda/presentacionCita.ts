@@ -3,6 +3,7 @@
 import { ETIQUETA_FASE, type FaseCita } from './estadoCita.ts';
 import type { CitaFase } from './citaFases.ts';
 import { hhmm, MIN } from './reglasCita.ts';
+import { local } from '../negocio/local.ts';
 
 // --- Donde se abre el compositor --------------------------------------------
 
@@ -85,7 +86,7 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   fin: 'Hora de fin',
   profesional_id: 'Profesional',
   estado: 'Estado',
-  cierre_salon: 'Cierre del salón',
+  cierre_salon: local('Cierre del salón'),
   llegada: 'Llegada',
 };
 

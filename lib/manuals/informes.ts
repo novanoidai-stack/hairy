@@ -1,10 +1,11 @@
 import type { ManualContent } from './types';
 import { voz } from '../negocio/voz';
+import { local } from '../negocio/local';
 
 export const manualInformes: ManualContent = {
   pageKey: 'informes',
   tituloPagina: 'Números',
-  avisoTexto: 'Aquí ves cómo va el salón: qué ha pasado, por qué y qué hacer. Los registros legales están aparte, en Registros.',
+  avisoTexto: local('Aquí ves cómo va el salón: qué ha pasado, por qué y qué hacer. Los registros legales están aparte, en Registros.'),
   secciones: [
     {
       titulo: 'Elegir el periodo',
@@ -24,7 +25,7 @@ export const manualInformes: ManualContent = {
     },
     {
       titulo: voz('Clientas', 'Clientes'),
-      texto: voz('La línea de clientas fieles cuenta, al cierre de cada mes, a las que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son las fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada una, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.', 'La línea de clientes fieles cuenta, al cierre de cada mes, a los que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son los fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada uno, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.'),
+      texto: voz(local('La línea de clientas fieles cuenta, al cierre de cada mes, a las que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son las fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada una, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.'), local('La línea de clientes fieles cuenta, al cierre de cada mes, a los que han venido dos veces o más y siguen viniendo: si sube, el salón va bien. "Se te pueden ir" son los fieles que llevan más de su ciclo sin venir y no tienen cita. Se usa el ciclo de cada uno, porque quien viene cada seis semanas no es lo mismo que quien viene cada tres. Plegado abajo está el análisis por cohortes.')),
     },
     {
       titulo: 'Comisiones y liquidaciones',

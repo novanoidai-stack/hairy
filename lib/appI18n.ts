@@ -11,6 +11,7 @@
 
 import { IS_DEMO_MODE } from '@/lib/supabase';
 import { voz } from './negocio/voz';
+import { local } from './negocio/local';
 
 export type AppLang = 'es' | 'en';
 export const APP_LANGS: { code: AppLang; label: string }[] = [
@@ -23,7 +24,7 @@ type Dict = Record<string, string>;
 const es: Dict = {
   // Navegacion (MobileTabBar + Sidebar)
   nav_hoy: 'Agenda',
-  nav_salon: 'Salón',
+  nav_salon: local('Salón'),
   nav_agenda: 'Agenda',
   nav_citas: 'Citas',
   nav_clientes: 'Clientes',
@@ -57,11 +58,11 @@ const es: Dict = {
   hdr_bienvenido: 'Bienvenido/a',
   // Idioma
   idioma_titulo: 'Idioma de la aplicación',
-  idioma_desc: voz('Interfaz del software. Los mensajes automáticos a clientas usan el idioma del portal del salón.', 'Interfaz del software. Los mensajes automáticos a clientes usan el idioma del portal del salón.'),
+  idioma_desc: voz(local('Interfaz del software. Los mensajes automáticos a clientas usan el idioma del portal del salón.'), local('Interfaz del software. Los mensajes automáticos a clientes usan el idioma del portal del salón.')),
   // Inventario
   inv_todos: 'Todos',
   inv_titulo: 'Inventario & Stock',
-  inv_subtitulo: 'Gestión, trazabilidad y control de existencias de tu salón',
+  inv_subtitulo: local('Gestión, trazabilidad y control de existencias de tu salón'),
   inv_total_refs: 'Total Referencias',
   inv_bajo_min: 'Bajo Mínimo',
   inv_valor: 'Valor del Inventario',

@@ -22,6 +22,7 @@ import { ManualPanel } from '@/components/manuals/ManualPanel.web';
 import { withPlanGate, usePlan } from '@/components/PlanGateOverlay';
 import { HistorialMensajes } from '@/components/campanas/HistorialMensajes.web';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 type Plantilla = { titulo: string; desc: string; seg: SegmentoCriterios; nombre: string; mensaje: string };
 
@@ -216,10 +217,10 @@ function Pantalla() {
   }, [gestor, puede, campanas.length]);
 
   const ejemplo = useMemo(() => (perfil?.nombre ?? 'Ana').split(' ')[0] || 'Ana', [perfil]);
-  const salon = perfil?.nombre_negocio || 'Tu salón';
+  const salon = perfil?.nombre_negocio || local('Tu salón');
 
   if (gestor === false) {
-    return <div className="mc mc-pantalla"><Estilos /><p className="mc-pista">Las campañas las gestiona la dirección del salón.</p></div>;
+    return <div className="mc mc-pantalla"><Estilos /><p className="mc-pista">{local('Las campañas las gestiona la dirección del salón.')}</p></div>;
   }
 
   return (
@@ -229,7 +230,7 @@ function Pantalla() {
         <div className="mc-pagina-dentro">
           <div className="mc-pagina-cabeza">
             <div>
-              <button type="button" className="mc-volver" onClick={() => router.replace('/(tabs)/salon' as never)}><Icono nombre="atras" /> Salón</button>
+              <button type="button" className="mc-volver" onClick={() => router.replace('/(tabs)/salon' as never)}><Icono nombre="atras" /> {local('Salón')}</button>
               <h1>Campañas</h1>
             </div>
             <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -239,7 +240,7 @@ function Pantalla() {
           </div>
           {error ? <p className="mc-texto-error" style={{ marginTop: 12 }}>{error}</p> : null}
 
-          {!plan.cargando && !puede ? <p className="mc-segundo" style={{ marginTop: 16 }}>Las campañas entran en el plan Estudio. Con tu plan puedes ver aquí todo lo que tu salón ha enviado.</p> : null}
+          {!plan.cargando && !puede ? <p className="mc-segundo" style={{ marginTop: 16 }}>{local('Las campañas entran en el plan Estudio. Con tu plan puedes ver aquí todo lo que tu salón ha enviado.')}</p> : null}
 
           {puede ? (
             <Seccion titulo="Qué puedes hacer">
@@ -274,7 +275,7 @@ function Pantalla() {
             </Seccion>
           ) : null}
 
-          <Seccion titulo="Lo que ha salido del salón">
+          <Seccion titulo={local('Lo que ha salido del salón')}>
             <HistorialMensajes isMobile={isMobile} />
           </Seccion>
         </div>

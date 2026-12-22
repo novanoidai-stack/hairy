@@ -2,6 +2,8 @@
 // Derivado de datos, mantenible. Fuente de verdad para Hub y manuales.
 // SESIÓN 9 - PLAN-IA-CHISPA-V2-REDISENO.md
 
+import { local } from './negocio/local';
+
 export interface FuncionIA {
   id: string;
   titulo: string;
@@ -45,7 +47,7 @@ export const CATALOGO_IA: FuncionIA[] = [
   {
     id: 'chispa-informes',
     titulo: 'Informes y Evolución',
-    descripcion: 'Obtén resúmenes de citas (confirmadas, no-shows, canceladas) y observa la evolución de tu salón con gráficas día a día.',
+    descripcion: local('Obtén resúmenes de citas (confirmadas, no-shows, canceladas) y observa la evolución de tu salón con gráficas día a día.'),
     ubicacion: '/app?chispa=1',
     uso: 'Pregunta a Mecha: "Resumen de citas canceladas" o "Evolución de citas de este mes".',
     categoria: 'panel',

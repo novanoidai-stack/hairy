@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Section, SSelect, Btn, Badge, IconBtn } from '@/components/ui/SettingsAtoms';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { voz } from '@/lib/negocio/voz';
+import { local } from '@/lib/negocio/local';
 
 // Ajustes -> Servicios -> "Lo que se suele añadir".
 //
@@ -176,8 +177,7 @@ export function SugerenciasServicios({
         <div style={{ fontSize: 12.5, color: 'var(--m-tinta-2)' }}>Cargando…</div>
       ) : grupos.length === 0 ? (
         <div style={{ fontSize: 12.5, color: 'var(--m-tinta-2)', lineHeight: 1.6 }}>
-          Todavía no hay ninguna. Puedes añadirlas aquí, y en cuanto tengas histórico
-          suficiente Mecha te propondrá sola las que ya se dan en tu salón.
+          {local('Todavía no hay ninguna. Puedes añadirlas aquí, y en cuanto tengas histórico suficiente Mecha te propondrá sola las que ya se dan en tu salón.')}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
