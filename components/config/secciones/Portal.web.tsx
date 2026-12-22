@@ -2,40 +2,29 @@
 //
 // Lo que antes era «Reserva online» mezclado con reglas de la pestana Agenda: las reglas de cuando
 // se puede reservar solo actuan aqui (`reglas_reserva`), asi que viven aqui.
-import { useEffect, useMemo, useRef, useState } from 'react';
-import qrcode from 'qrcode-generator';
+import { useEffect, useRef, useState } from 'react';
 import { Btn, FieldRow, NumberInput, Section, Segmented, SSelect, STextInput, Toggle } from '@/components/ui/SettingsAtoms';
-import { Ajuste, BloqueQr, BotonArchivo, Mensaje, Plegable } from '@/components/config/piezas.web';
+import { Ajuste, BotonArchivo, Mensaje, Plegable } from '@/components/config/piezas.web';
 import { useAjustes } from '@/components/config/AjustesContexto.web';
+import { EnlacePublico } from '@/components/config/EnlacePublico.web';
+import { RedesDelNegocio } from '@/components/config/RedesDelNegocio.web';
 import { supabase, IS_DEMO_MODE } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { reportarError } from '@/lib/reportarError';
 import { intervaloEfectivo, slugDe } from '@/lib/ajustes/config';
 import { efectoAntelacion, efectoIntervalo } from '@/lib/ajustes/efectos';
+import { textoParaCompartir } from '@/lib/inicio/salon';
+import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
+import { refrescarMiNegocio, useDireccion, useMiNegocio } from '@/lib/negocio/miNegocio';
+import { tieneRedes } from '@/lib/negocio/redes';
 import { voz } from '@/lib/negocio/voz';
 
 const MAX_FOTO = 5 * 1024 * 1024;
-
-function qrDe(enlace: string): string {
-  if (!enlace) return '';
-  try {
-    const qr = qrcode(0, 'M');
-    qr.addData(enlace);
-    qr.make();
-    return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  } catch {
-    return '';
-  }
-}
 
 export function SeccionPortal() {
   const { negocioId, portal, setPortal, ponerPortal, asegurarPortal, cfg, poner, confirmar, avisar, foco } = useAjustes();
   const portalVivo = useRef(portal);
   portalVivo.current = portal;
-
-  const origen = typeof window !== 'undefined' ? window.location.origin : '';
-  // En produccion la SPA se sirve bajo /app; en desarrollo, en la raiz.
-  const base = typeof window !== 'undefined' && window.location.pathname.startsWith('/app') ? '/app' : '';
 
   const [slug, setSlug] = useState(portal?.slug ?? '');
   const [guardandoSlug, setGuardandoSlug] = useState(false);
@@ -43,8 +32,8 @@ export function SeccionPortal() {
   const [creando, setCreando] = useState(false);
   useEffect(() => { setSlug(portal?.slug ?? ''); }, [portal?.slug]);
 
-  const enlace = portal?.slug ? `${origen}${base}/r/${portal.slug}` : '';
-  const qr = useMemo(() => qrDe(enlace), [enlace]);
+  const dir = useDireccion(negocioId, portal?.slug);
+  const marca = useMiNegocio(negocioId);
 
   const crear = async () => {
     setCreando(true);
@@ -79,7 +68,7 @@ export function SeccionPortal() {
     if (nuevo === portal?.slug) return;
     const ok = await confirmar({
       titulo: 'Cambiar tu enlace',
-      texto: `El enlace de ahora y los QR que tengas impresos dejarán de funcionar.\n\nEl nuevo será ${origen}${base}/r/${nuevo}`,
+      texto: `El enlace de ahora y los QR que tengas impresos dejarán de funcionar.\n\nEl nuevo será ${urlNegocio({ slug: nuevo }, 'reservar')}`,
       accion: 'Cambiar enlace',
       peligro: true,
     });
@@ -97,12 +86,8 @@ export function SeccionPortal() {
       return;
     }
     if (portalVivo.current) setPortal({ ...portalVivo.current, slug: nuevo });
+    void refrescarMiNegocio(negocioId);
     avisar('Enlace cambiado');
-  };
-
-  const copiar = () => {
-    if (!enlace) return;
-    navigator.clipboard?.writeText(enlace).then(() => avisar('Enlace copiado'), () => setErrorSlug('No se pudo copiar. Cópialo a mano.'));
   };
 
   // --- Plazo para cancelar. Vive en cada servicio: aqui se ve el comun y se aplica a todos.
@@ -229,6 +214,7 @@ export function SeccionPortal() {
   const manual = cfg.confirmacionModo === 'manual';
   const intervalo = intervaloEfectivo(cfg.slotInterval);
   const slugCambiado = slugDe(slug) !== portal.slug;
+  const enlace = dir ? urlNegocio(dir, 'reservar') : null;
 
   return (
     <>
@@ -238,27 +224,32 @@ export function SeccionPortal() {
         </Ajuste>
         <Ajuste id="slug" full>
           <div data-demo-config="reserva" style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 15, color: 'var(--m-tinta-2)', overflowWrap: 'anywhere' }}>{origen}{base}/r/</span>
-              <div style={{ flex: '1 1 180px', minWidth: 0 }}>
-                <STextInput value={slug} onChange={(v) => { setSlug(slugDe(v)); setErrorSlug(''); }} placeholder="mi-salon" />
+            {/* Con direccion propia no se cambia aqui: es la de toda su web. */}
+            {dir?.dominio && enlace ? (
+              <span>
+                <span className="aj-url">{urlCorta(enlace)}</span>
+                <span style={{ display: 'block', marginTop: 4, fontSize: 13, color: 'var(--m-tinta-2)' }}>Es la dirección de tu web. Los enlaces y los QR que ya hayas dado siguen valiendo.</span>
+              </span>
+            ) : dir ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 15, color: 'var(--m-tinta-2)', overflowWrap: 'anywhere' }}>{urlNegocio({ slug: '' }, 'reservar')}</span>
+                <div style={{ flex: '1 1 180px', minWidth: 0 }}>
+                  <STextInput value={slug} onChange={(v) => { setSlug(slugDe(v)); setErrorSlug(''); }} placeholder="mi-salon" />
+                </div>
               </div>
-            </div>
+            ) : null}
             {errorSlug ? <Mensaje tono="error">{errorSlug}</Mensaje> : null}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {slugCambiado ? (
-                <>
-                  <Btn variant="primary" size="sm" onClick={cambiarEnlace} disabled={guardandoSlug}>{guardandoSlug ? 'Cambiando…' : 'Cambiar enlace'}</Btn>
-                  <Btn variant="soft" size="sm" onClick={() => { setSlug(portal.slug); setErrorSlug(''); }}>Dejarlo como estaba</Btn>
-                </>
-              ) : (
-                <>
-                  <Btn variant="soft" size="sm" onClick={copiar}>Copiar enlace</Btn>
-                  <Btn variant="soft" size="sm" onClick={() => window.open(enlace, '_blank', 'noopener')}>Abrir portal</Btn>
-                </>
-              )}
-            </div>
-            {qr && !slugCambiado ? <BloqueQr svg={qr} texto="Imprímelo o compártelo: lleva directo a tu página de reservas." archivo={`qr-reserva-${portal.slug}.svg`} /> : null}
+            {slugCambiado ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <Btn variant="primary" size="sm" onClick={cambiarEnlace} disabled={guardandoSlug}>{guardandoSlug ? 'Cambiando…' : 'Cambiar enlace'}</Btn>
+                <Btn variant="soft" size="sm" onClick={() => { setSlug(portal.slug); setErrorSlug(''); }}>Dejarlo como estaba</Btn>
+              </div>
+            ) : enlace ? (
+              <EnlacePublico
+                url={enlace} mensaje={textoParaCompartir(portal.nombre_publico ?? '', enlace)} abrir="Abrir portal"
+                textoQr="Imprímelo o compártelo: lleva directo a tu página de reservas." archivo={`qr-reserva-${portal.slug}.svg`}
+              />
+            ) : null}
           </div>
         </Ajuste>
       </Section>
@@ -335,6 +326,8 @@ export function SeccionPortal() {
         </Ajuste>
         {errorFondo ? <Mensaje tono="error">{errorFondo}</Mensaje> : null}
       </Section>
+
+      {tieneRedes(marca, portal.redes) ? <RedesDelNegocio /> : null}
 
       <Plegable titulo="Medir las visitas" foco={foco} ids={['analytics']} abierto={!!analitica.enabled}>
         <Ajuste id="analytics">

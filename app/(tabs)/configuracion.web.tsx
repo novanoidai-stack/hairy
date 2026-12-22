@@ -50,6 +50,8 @@ import { SeccionPrivacidad } from '@/components/config/secciones/Privacidad.web'
 import { SeccionAyuda } from '@/components/config/secciones/Ayuda.web';
 import { voz } from '@/lib/negocio/voz';
 import { usePerfilNegocio } from '@/lib/negocio/usePerfil';
+import { useMiNegocio } from '@/lib/negocio/miNegocio';
+import { nombreRed, REDES, tieneRedes } from '@/lib/negocio/redes';
 
 function Recursos() { const { negocioId } = useAjustes(); return <TabRecursos negocioId={negocioId} />; }
 function Presupuestos() { const { negocioId } = useAjustes(); return <TabPresupuestoConceptos negocioId={negocioId} />; }
@@ -348,7 +350,10 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
   const [consulta, setConsulta] = useState('');
   const [activo, setActivo] = useState(0);
   // Lo que hay en este salon tambien se busca: «precio del balayage», «comisión de Laura».
+  const marca = useMiNegocio(c.negocioId);
+  const conRedes = tieneRedes(marca, c.portal?.redes);
   const extras = useMemo<EntradaExtra[]>(() => [
+    ...(conRedes ? [{ id: 'redes', seccion: 'reserva', titulo: 'Tus redes', ayuda: 'Salen en la portada de tu web.', sinonimos: [...REDES.map(nombreRed), 'redes sociales'] }] : []),
     ...(resumen?.catalogo ?? []).map((s) => ({
       id: `servicio:${s.id}`, seccion: 'servicios', titulo: s.nombre, ayuda: euros(Number(s.precio) || 0),
       sinonimos: ['precio', 'duracion', 'tiempo', 'servicio', 'cuanto cuesta'],
@@ -357,7 +362,7 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
       id: `persona:${p.id}`, seccion: 'comisiones', titulo: p.nombre,
       ayuda: `Comisión ${p.comision_pct ?? c.cfg.comisionBase} %`, sinonimos: ['comision', 'porcentaje'],
     })),
-  ], [resumen, c.profesionales, c.cfg.comisionBase]);
+  ], [resumen, conRedes, c.profesionales, c.cfg.comisionBase]);
   const resultados = useMemo(() => buscarAjustes(consulta, 8, extras), [consulta, extras]);
   const entrada = useRef<HTMLInputElement>(null);
   const buscando = consulta.trim().length > 0;
@@ -453,6 +458,7 @@ function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen
 function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | null }) {
   const c = useAjustes();
   usePerfilNegocio();
+  const marca = useMiNegocio(c.negocioId);
   const titulo = grupoDe(grupo)?.titulo ?? '';
   return (
     <>

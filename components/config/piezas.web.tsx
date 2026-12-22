@@ -93,6 +93,7 @@ if (typeof document !== 'undefined') {
       .aj-dialogo p { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: var(--m-tinta-2); white-space: pre-line; }
       .aj-dialogo-botones { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
+      .aj-url { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; user-select: all; }
       .aj-qr { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
       .aj-qr-imagen { flex-shrink: 0; width: 112px; height: 112px; }
       .aj-qr-imagen svg { display: block; width: 100%; height: 100%; }

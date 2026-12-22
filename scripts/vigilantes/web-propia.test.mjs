@@ -5,6 +5,7 @@
 //
 // Ejecutar: node --test scripts/vigilantes/web-propia.test.mjs
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { RAIZ, leer } from './nucleo.mjs';
@@ -64,6 +65,32 @@ test('los enlaces que compone el programa existen en vercel.json', () => {
   const nombres = [...(/RUTAS_TIENDA = \[([^\]]+)\]/.exec(fuente)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]);
   assert.deepEqual(nombres.map((n) => rutaCorta({ paginas: { tienda: n } }, 'tienda')), nombres.map((n) => `/${n}`));
   for (const n of [...nombres, ...largas.map(([, corta]) => corta)]) assert.ok(ir(PROPIO, `/${n}`)?.fichero?.startsWith('/portal/n/'), n);
+});
+
+test('la cita, el presupuesto o la opinion de alguien se abren en las dos direcciones', () => {
+  const sueltas = [...(/type PaginaSuelta = ([^;]+);/.exec(leer('lib/negocio/enlaces.ts'))?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  assert.ok(sueltas.length >= 6, 'no encuentro PaginaSuelta en lib/negocio/enlaces.ts');
+  for (const p of sueltas) {
+    assert.equal(ir(PROPIO, `/app/${p}/x`)?.fichero, `/portal/n/el-local/${p}.html`, p);
+    assert.equal(ir(TODOS, `/app/${p}/x`)?.fichero, `/portal/${p}.html`, p);
+  }
+});
+
+// Compuesta a mano sale siempre la de www, y el cartel de un negocio con web propia lleva la de otro.
+const A_MANO = /\/(?:r|inicio|club|tienda|domicilio|cita|pago|pagar|presupuesto|contacto|resena)\/\$\{/;
+const CON_MOTIVO = {
+  'components/pos/CobroSheet.tsx': 'el QR para pagar en el momento: se ensena en el mostrador y no se guarda',
+  'lib/pos/qrPagoRapido.ts': 'no lo usa ninguna pantalla',
+};
+
+test('el programa no compone a mano las direcciones publicas del negocio', () => {
+  const ficheros = ['app', 'components', 'lib'].flatMap((d) => readdirSync(path.join(RAIZ, d), { recursive: true })
+    .map((f) => path.posix.join(d, String(f).split(path.sep).join('/'))))
+    // Las paginas publicas no salen de donde estan: sus enlaces son del propio sitio.
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !/^(components|lib)\/portal\//.test(f) && f !== 'lib/negocio/enlaces.ts');
+  assert.ok(ficheros.length > 300, `solo encuentro ${ficheros.length} ficheros`);
+  const aMano = ficheros.filter((f) => leer(f).split('\n').some((l) => A_MANO.test(l) && !/^\s*(\/\/|\*)/.test(l)));
+  assert.deepEqual(aMano.sort(), Object.keys(CON_MOTIVO).sort(), 'usa urlNegocio() o urlSuelta() de lib/negocio/enlaces.ts');
 });
 
 const web = {
