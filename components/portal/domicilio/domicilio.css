@@ -1,0 +1,99 @@
+/* A domicilio: un codigo postal en grande y, debajo, quien va. */
+
+.sitio-cuerpo { min-height: 100vh; }
+.do > section { padding-inline: var(--lateral); }
+.do dl, .do dd { margin: 0; }
+.do-titulo { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.do-texto { margin-top: 10px; color: var(--tinta-2); text-wrap: pretty; }
+
+/* ------------------------------------------------------------- buscar */
+.do-cabecera { padding-top: 40px; }
+.do-cabecera h1 { font-size: 40px; line-height: 1.04; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.do-entradilla { margin-top: 12px; color: var(--tinta-2); text-wrap: pretty; }
+.do-buscador { display: grid; margin-top: 28px; }
+.do-buscador label { margin-bottom: 6px; font-size: 15px; color: var(--tinta-2); }
+.do-buscador input { width: 100%; min-width: 0; min-height: 72px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--superficie); font-size: 40px; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; appearance: none; transition: box-shadow 150ms var(--curva); }
+.do-buscador input::placeholder { color: var(--apagado); }
+.do-buscador input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--acento-texto); }
+.do-buscador input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--error); }
+.do-buscador .nota { grid-row: 3; }
+.do-buscador .boton { margin-top: 12px; }
+.do-codigos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; color: var(--tinta-2); }
+.do-codigos span { flex: 1 1 100%; }
+.do-codigos .pildora { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.do-codigos .pildora[aria-pressed="true"] { color: var(--sobre-acento); }
+
+/* ------------------------------------------------------------- quien va */
+.do-resultado { padding-top: 64px; scroll-margin-top: -40px; }
+.do-resultado > .boton { margin-top: 20px; }
+.do-espera { min-height: 460px; }
+.do-espera .esq { width: 78%; max-width: 420px; height: 28px; }
+.do-espera .esq-titulo { margin-bottom: 56px; }
+.do-espera .do-cara { width: 72px; height: 72px; margin-bottom: 24px; border-radius: 980px; }
+.do-lista { list-style: none; margin: 28px 0 0; padding: 0; }
+.do-fila { padding: 28px 0 36px; border-top: 1px solid var(--linea); animation: entra 400ms var(--curva) both; }
+.do-fila:nth-child(2) { animation-delay: 60ms; }
+.do-fila:nth-child(n+3) { animation-delay: 120ms; }
+.do-fila:last-child { padding-bottom: 0; }
+.do-quien { display: flex; align-items: center; gap: 16px; }
+.do-cara { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 980px; object-fit: cover; background: var(--superficie); font-size: 28px; font-weight: 600; color: var(--tinta-2); }
+.do-quien h3 { font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.do-quien p { margin-top: 2px; font-size: 15px; color: var(--tinta-2); }
+.do-cuando { margin-top: 20px; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.do-lleno { font-size: 21px; letter-spacing: -.015em; color: var(--tinta-2); }
+.do .do-precios { margin-top: 14px; }
+.do-precios div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; color: var(--tinta-2); }
+.do-precios dt { overflow-wrap: anywhere; }
+.do-precios dd { white-space: nowrap; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.do-fila .boton { margin-top: 20px; }
+
+/* ------------------------------------------------------------- no va nadie */
+.do-aviso { max-width: 480px; }
+.do-aviso .casilla { margin-top: 12px; }
+.do-aviso .boton { margin-top: 16px; }
+
+/* ------------------------------------------------------------- antes de reservar */
+.do-antes { padding-block: 88px; }
+.do-antes dl { margin-top: 20px; }
+.do-antes dl div { padding: 16px 0; border-top: 1px solid var(--linea); }
+.do-antes dt { font-weight: 600; }
+.do-antes dd { margin-top: 4px; color: var(--tinta-2); text-wrap: pretty; }
+.do-antes dd a { color: var(--tinta); }
+
+/* ------------------------------------------------------------- para barberos: primero las condiciones */
+.do-barbero { display: flex; flex-direction: column; padding-block: 64px; background: var(--superficie); }
+.do-barbero > div { display: contents; }
+.do-barbero dl { display: grid; gap: 24px; margin: 36px 0; }
+.do-barbero dt { font-size: 15px; color: var(--tinta-2); }
+.do-barbero dd { margin-top: 2px; font-size: 21px; line-height: 1.3; letter-spacing: -.015em; text-wrap: pretty; }
+.do-barbero .boton { order: 1; background: var(--superficie-2); }
+
+@media (min-width: 960px) {
+  .do { --lateral: max(40px, calc((100vw - 1200px) / 2)); }
+  .do-titulo { font-size: 40px; }
+  .do-cabecera { padding-top: 72px; }
+  .do-cabecera h1 { font-size: 80px; line-height: 1; letter-spacing: -.035em; }
+  .do-entradilla { margin-top: 20px; font-size: 21px; letter-spacing: -.015em; }
+  .do-buscador { grid-template-columns: 360px auto 1fr; gap: 0 12px; margin-top: 44px; }
+  .do-buscador label, .do-buscador .nota { grid-column: 1 / -1; }
+  .do-buscador .boton { min-width: 0; min-height: 72px; margin-top: 0; padding: 0 32px; }
+  .do-codigos span { flex: none; margin-right: 4px; }
+  .do-resultado { padding-top: 96px; }
+  .do-lista { margin-top: 40px; }
+  .do-fila, .do-fila:last-child { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) 220px; gap: 0 72px; align-items: center; padding: 40px 0; }
+  .do-fila:last-child { border-bottom: 1px solid var(--linea); }
+  .do-quien { gap: 20px; }
+  .do-cuando { grid-column: 1; }
+  .do .do-precios { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .do-fila .boton { grid-column: 3; grid-row: 1 / span 2; min-width: 0; width: 100%; margin: 0; }
+  .do-antes, .do-barbero { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 0 72px; align-items: start; padding-block: 128px; }
+  .do-antes dl { margin-top: 0; }
+  .do-antes dl div { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 20px 0; }
+  .do-antes dl div:first-child { padding-top: 4px; border-top: 0; }
+  .do-antes dd { margin: 0; }
+  .do-barbero { padding-block: 96px; }
+  .do-barbero > div { display: block; }
+  .do-barbero .boton { margin-top: 28px; }
+  .do-barbero dl { grid-template-columns: 1fr 1fr; gap: 40px 48px; margin: 0; }
+  .do-barbero dl div:last-child { grid-column: 1 / -1; }
+}
