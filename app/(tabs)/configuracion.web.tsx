@@ -7,6 +7,7 @@
 // mismos id de siempre. `?ajuste=` lleva ademas a una fila concreta, que es lo que usa el buscador.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent as KeyboardEventReact } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { Btn, SettingsIcon } from '@/components/ui/SettingsAtoms';
 import { PageLoader } from '@/components/ui/DesignComponents';
 import { DemoSpotlight } from '@/components/ui/DemoSpotlight';
@@ -62,19 +63,31 @@ function Presupuestos() { const { negocioId } = useAjustes(); return <TabPresupu
 function Importar() { const { negocioId } = useAjustes(); return <TabMigracionMagica negocioId={negocioId} />; }
 
 // Con club de fichas esta seccion no sale en la lista ni en el buscador. A quien llega por un enlace antiguo se
-// le dice a donde ir, y lo que ya tuviera creado sigue ahi.
+// le dice a donde ir, y lo que ya tuviera creado sigue ahi. Si no se puede saber si tenia algo, se ensena.
 function Recompensas() {
   const { negocioId } = useAjustes();
   const router = useRouter();
-  if (!useTieneClub()) return <TabRecompensas negocioId={negocioId} />;
+  const conClub = useTieneClub();
+  const { data: deAntes } = useQuery({
+    queryKey: ['fidelizacion_antigua', negocioId],
+    enabled: conClub && !!negocioId,
+    queryFn: async () => {
+      const cuentas = await Promise.all(['recompensas', 'niveles_fidelizacion', 'logros'].map((tabla) =>
+        supabase.from(tabla).select('id', { count: 'exact', head: true }).eq('negocio_id', negocioId)));
+      return cuentas.some((x) => x.error || (x.count ?? 0) > 0);
+    },
+  });
+  if (!conClub) return <TabRecompensas negocioId={negocioId} />;
   return (
     <>
       <Mensaje>De premiar a quien vuelve se encarga ahora el club de fichas.</Mensaje>
       <FilaIr titulo="Abrir el club" sub="Fichas, premios, vales y sobres." onClick={() => router.push('/(tabs)/club' as never)} />
-      <details style={{ marginTop: 24 }}>
-        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', color: 'var(--m-tinta-2)' }}>Lo que tenías antes del club</summary>
-        <TabRecompensas negocioId={negocioId} />
-      </details>
+      {deAntes ? (
+        <details style={{ marginTop: 24 }}>
+          <summary style={{ padding: '12px 0', cursor: 'pointer', color: 'var(--m-tinta-2)' }}>Lo que tenías antes del club</summary>
+          <TabRecompensas negocioId={negocioId} />
+        </details>
+      ) : null}
     </>
   );
 }
