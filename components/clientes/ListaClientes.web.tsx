@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { buscar, prepararConsulta } from '@/lib/clientes/busqueda';
 import { FILTROS, haceTexto, ORDENES, ordenar, pasaFiltro, type ClienteCartera, type FiltroId, type Orden } from '@/lib/clientes/cartera';
 import { telefonoLegible } from '@/lib/clientes/telefono';
-import { Avatar, Icono, Menu, Pista } from './kit.web';
+import { Avatar, Boton, Icono, Menu, Pista } from './kit.web';
 import { voz } from '@/lib/negocio/voz';
 
 const ALTO_FILA = 60;
@@ -37,7 +37,7 @@ function lado(c: ClienteCartera): string {
   return '';
 }
 
-export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtro, onFiltro, onElegir, q, onBuscar, cargando, error, cabeza }: {
+export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtro, onFiltro, onElegir, q, onBuscar, cargando, error, cabeza, onCrear, onTraer }: {
   clientes: ClienteCartera[];
   conteos: Record<FiltroId, number>;
   servicio: (id: string | null) => string | null;
@@ -50,6 +50,9 @@ export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtr
   cargando: boolean;
   error: string | null;
   cabeza?: React.ReactNode;
+  /** Crear a alguien; con lo que habia escrito en el buscador, si lo habia. */
+  onCrear: (texto: string) => void;
+  onTraer: () => void;
 }) {
   const [orden, setOrden] = useState<Orden>('nombre');
   const caja = useRef<HTMLDivElement>(null);
@@ -140,7 +143,17 @@ export function ListaClientes({ clientes, conteos, servicio, seleccionada, filtr
         )) : null}
         {error ? <Pista>{error}</Pista> : null}
         {!cargando && !error && visibles.length === 0 ? (
-          <Pista>{clientes.length === 0 ? voz('Aún no tienes clientas. Crea la primera o trae tu lista de otro programa.', 'Aún no tienes clientes. Crea el primero o trae tu lista de otro programa.') : q ? `Nadie coincide con «${q}».` : 'Nadie en este filtro.'}</Pista>
+          <>
+            <Pista>{clientes.length === 0 ? voz('Aún no tienes clientas. Trae tu lista de otro programa o de un Excel.', 'Aún no tienes clientes. Trae tu lista de otro programa o de un Excel.') : q ? `Nadie coincide con «${q}».` : 'Nadie en este filtro.'}</Pista>
+            {clientes.length === 0 ? (
+              <div className="mc-pista-accion">
+                <Boton tipo="primario" onClick={onTraer}>{voz('Traer clientas', 'Traer clientes')}</Boton>
+                <Boton onClick={() => onCrear(q)}>{voz('Crear una', 'Crear uno')}</Boton>
+              </div>
+            ) : q.trim() ? (
+              <div className="mc-pista-accion"><Boton onClick={() => onCrear(q)}>{voz('Crear clienta', 'Crear cliente')}</Boton></div>
+            ) : null}
+          </>
         ) : null}
         {!cargando && visibles.length > 0 ? (
           <div style={{ position: 'relative', height: alto }}>

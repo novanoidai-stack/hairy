@@ -601,6 +601,19 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
    - Arranca síncrono desde localStorage (sin parpadeo naranja) y la cuenta manda al entrar. Con la
      marca apagada no se hace ninguna consulta de más.
 
+14. **Lo que ve Google (22 dic 2026).** Todo sale de `scripts/seo/` en el build; no se edita el HTML generado.
+   - **Una página sin contenido propio no se indexa.** Las ciudades y las parejas ciudad × servicio sin
+     ningún salón llevan `noindex, follow` y no entran en el sitemap (`seIndexa()`); vuelven solas cuando
+     entra un salón. Los alias nunca se indexan. Lo comprueba `npm run test:seo`: noindex y sitemap no
+     pueden contradecirse.
+   - **Guías en `scripts/seo/guias.mjs`** (`/guias/<slug>`): tienen que servir aunque no se contrate Mecha.
+     Un precio ajeno lleva su web y su fecha; un ejemplo se llama ejemplo. `revisada` solo se cambia al
+     volver a comprobar lo que dice: de ahí sale el `lastmod` (y `LANDINGS_REVISADAS` para las landings).
+   - **VeriFactu:** el plazo es «antes del 6 de octubre de 2028» (Real Decreto-ley 43/2026, nota de la AEAT
+     del 10 dic 2026). Ha cambiado varias veces: comprobarlo en la AEAT antes de escribir una fecha.
+   - `web/llms.txt` y `llms-full.txt` dicen también lo que Mecha NO hace; su copia en la raíz es idéntica.
+   - Tras publicar páginas nuevas: `npm run seo:avisar` (IndexNow: Bing y otros; Google va por Search Console).
+
 **Aplicar una migración (17 dic 2026).** `supabase db push` no funciona en este proyecto
 (`LegacyDbPushMissingLocalError`: el historial remoto tiene versiones que no están en local). Se
 aplica con `supabase db query --linked -o json -f <fichero>` (con `begin; … commit;` si tiene varios
@@ -638,7 +651,8 @@ npx tsc --noEmit           # typecheck (ignorar errores de supabase/functions: s
 ```
 - Landing: `http://localhost:8080/` · Demo sin gastar visitas: `/demo.html?share=1`
 - Software: `/app` (login por `/acceso.html`) · Portal demo: `/app/r/demo`
-- La demo es interactiva y comparte datos: si alguien los ensucia, re-sembrar el tenant demo.
+- La demo es interactiva y comparte datos. Se rehace sola cada dos horas (cron `resembrar-demo`) y sus visitas
+  y cajas se mueven a fechas recientes (`refrescar_demo()`), para que nunca parezca abandonada.
 
 ## Estado y pendientes (actualizado 17 jun 2026 — detalle en informes/MEGA_INFORME_MECHA.md y sus adendos)
 

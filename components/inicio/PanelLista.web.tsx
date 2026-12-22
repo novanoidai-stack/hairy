@@ -2,7 +2,7 @@
 // pinta. Lo montan la lista real (ListaInicio) y la vista previa con los mismos datos.
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
-import { enlaceLegible } from '@/lib/inicio/salon';
+import { enlaceLegible, textoParaCompartir } from '@/lib/inicio/salon';
 import type { ItemFalta } from '@/lib/inicio/falta';
 import { Cruz, Flecha } from './piezas.web';
 import './inicio.css';
@@ -63,8 +63,7 @@ export function PanelLista(p: PropsPanel) {
 
   const whatsapp = () => {
     if (!p.enlace) return;
-    const texto = `Ya puedes pedir cita en ${p.nombreSalon} desde aquí: ${p.enlace}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/?text=${encodeURIComponent(textoParaCompartir(p.nombreSalon, p.enlace))}`, '_blank', 'noopener');
     p.onCompartido();
   };
 

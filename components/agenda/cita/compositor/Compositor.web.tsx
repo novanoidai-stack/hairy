@@ -132,6 +132,8 @@ export function Compositor(p: any) {
       : [],
   );
   const [anadiendo, setAnadiendo] = useState(false);
+  // Por telefono muchas veces se dice antes el que que el quien: el servicio se puede abrir primero.
+  const [servicioAntes, setServicioAntes] = useState(false);
   const [verCuando, setVerCuando] = useState(!prefillHora || !prefillProf);
   const [mas, setMas] = useState(false);
   const [nota, setNota] = useState<string>(prefillNotas ?? '');
@@ -524,7 +526,11 @@ export function Compositor(p: any) {
     ]);
     setAnadiendo(false);
     if (!hora) setVerCuando(true);
-    requestAnimationFrame(() => botonCrear.current?.focus());
+    const faltaQuien = !clienteId && !sinClienta;
+    requestAnimationFrame(() => {
+      if (faltaQuien) caja.current?.querySelector<HTMLInputElement>('[data-zona="cliente"] input')?.focus();
+      else botonCrear.current?.focus();
+    });
   };
 
   const crearPuntual = async (nombre: string, precio: number, minutos: number) => {
@@ -737,8 +743,8 @@ export function Compositor(p: any) {
       )}
 
       <button type="button" className="ci-contexto" aria-expanded={verCuando} data-zona="hora" onClick={() => setVerCuando((x) => !x)}>
-        <span className="ci-contexto-valor">{diaCap}{hora ? ` · ${hora}` : ''}</span>
-        <span className="ci-nota">{profesionalId ? nombreProf(profesionalId).split(' ')[0] : 'Elige con quién'}</span>
+        <span className="ci-contexto-valor">{diaCap}{hora ? ` · ${hora}` : ''}{profesionalId ? ` · ${nombreProf(profesionalId).split(' ')[0]}` : ''}</span>
+        <span className="ci-enlace">{verCuando ? 'Listo' : !profesionalId ? 'Elegir con quién' : hora ? 'Cambiar' : 'Elegir hora'}</span>
       </button>
       {verCuando && (
         <div style={{ paddingBottom: 8 }}>
@@ -826,7 +832,13 @@ export function Compositor(p: any) {
         );
       })}
 
-      {(clienteId || sinClienta) && (lineas.length === 0 || anadiendo) && (
+      {!clienteId && !sinClienta && !servicioAntes && lineas.length === 0 && (
+        <button type="button" className="ci-contexto" data-zona="servicio" style={{ borderTop: '1px solid var(--m-linea)', marginTop: 6 }} onClick={() => setServicioAntes(true)}>
+          <span>¿Qué se hace?</span>
+          <span className="ci-enlace">Elegir servicio</span>
+        </button>
+      )}
+      {(clienteId || sinClienta || servicioAntes) && (lineas.length === 0 || anadiendo) && (
         <CampoServicio
           servicios={ofrecidos}
           categorias={categorias}

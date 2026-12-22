@@ -147,6 +147,11 @@ export function enlaceDeReservas(origen: string, slug: string): string {
   return `${origen.replace(/\/$/, '')}/app/r/${slug}`;
 }
 
+export function textoParaCompartir(nombre: string, enlace: string): string {
+  const salon = nombre.trim();
+  return `Ya puedes pedir cita${salon ? ` en ${salon}` : ''} desde aquí: ${enlace}`;
+}
+
 export function enlaceLegible(enlace: string): string {
   return enlace.replace(/^https?:\/\/(www\.)?/, '');
 }

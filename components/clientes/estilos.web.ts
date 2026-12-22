@@ -97,6 +97,7 @@ export const CSS_CLIENTES = `
 .mc-clienta[aria-current="true"] .mc-avatar { color: var(--m-tinta); }
 @media (hover: hover) { .mc-clienta:hover .mc-avatar { color: var(--m-tinta); } }
 .mc-pista { padding: 40px 24px; text-align: center; color: var(--m-tinta-2); font-size: 15px; }
+.mc-pista-accion { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: -22px; padding: 0 24px 24px; }
 .mc-esqueleto { height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
 .mc-esqueleto i { display: block; border-radius: 6px; background: var(--m-superficie); }
 

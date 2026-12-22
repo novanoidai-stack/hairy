@@ -31,6 +31,7 @@ import { useResponsive } from '@/lib/hooks/useResponsive';
 import { manualClientes } from '@/lib/manuals/clientes';
 import { traerAlFoco } from '@/lib/demoScroll';
 import { voz } from '@/lib/negocio/voz';
+import { datosDeNuevaClienta } from '@/lib/agenda/buscadorCita';
 
 // La ficha de color la usan tambien la agenda y Mi jornada.
 export { FichaColorModal } from '@/components/clientes/FichaColorModal.web';
@@ -66,6 +67,7 @@ function Pantalla() {
   const [q, setQ] = useState('');
   const [vistaHoy, setVistaHoy] = useState(false);
   const [nueva, setNueva] = useState(false);
+  const [deEntrada, setDeEntrada] = useState<{ nombre: string; telefono: string } | undefined>(undefined);
   const [importar, setImportar] = useState(false);
   const [escribir, setEscribir] = useState<PropuestaEscribir | null>(null);
   const [manual, setManual] = useState(false);
@@ -181,7 +183,7 @@ function Pantalla() {
             <>
               {!isMobile ? <Boton tipo="texto" onClick={() => setManual(true)}>Ayuda</Boton> : null}
               {!isMobile ? <Boton tipo="texto" onClick={() => setImportar(true)}>{voz('Traer clientas', 'Traer clientes')}</Boton> : null}
-              <Boton tipo={cliente ? 'secundario' : 'primario'} onClick={() => setNueva(true)}>{isMobile ? 'Nueva' : voz('Nueva clienta', 'Nuevo cliente')}</Boton>
+              <Boton tipo={cliente ? 'secundario' : 'primario'} onClick={() => setNueva(true)}>{isMobile ? voz('Nueva', 'Nuevo') : voz('Nueva clienta', 'Nuevo cliente')}</Boton>
               {isMobile ? (
                 <Menu etiqueta="Más opciones">
                   {(cerrar) => (
@@ -212,6 +214,8 @@ function Pantalla() {
               onBuscar={setQ}
               cargando={cargando}
               error={error}
+              onCrear={(texto) => { setDeEntrada(texto.trim() ? datosDeNuevaClienta(texto) : undefined); setNueva(true); }}
+              onTraer={() => setImportar(true)}
               cabeza={isMobile && totalCola > 0 && !q ? (
                 <button type="button" className="mc-entrada-hoy" onClick={() => setVistaHoy(true)}>Para hoy <span>{totalCola}</span></button>
               ) : undefined}
@@ -224,7 +228,7 @@ function Pantalla() {
       <DemoSpotlight targetRef={objetivoDemo} active={!!foco} label={foco ? ETIQUETA_DEMO[foco] ?? '' : ''} padding={12} radius={14} />
 
       {nueva && negocioId ? (
-        <ClienteHoja cliente={null} negocioId={negocioId} cartera={clientes} migrada={migrada} onCerrar={() => setNueva(false)} onAbrir={(id) => { setNueva(false); elegir(id); }} onGuardada={(id) => { setNueva(false); elegir(id); avisar({ texto: voz('Clienta creada', 'Cliente creado') }); }} />
+        <ClienteHoja cliente={null} deEntrada={deEntrada} negocioId={negocioId} cartera={clientes} migrada={migrada} onCerrar={() => { setNueva(false); setDeEntrada(undefined); }} onAbrir={(id) => { setNueva(false); elegir(id); }} onGuardada={(id) => { setNueva(false); setDeEntrada(undefined); setQ(''); elegir(id); avisar({ texto: voz('Clienta creada', 'Cliente creado') }); }} />
       ) : null}
       {importar && negocioId ? (
         <ImportarHoja negocioId={negocioId} cartera={clientes} onCerrar={() => setImportar(false)} onHecho={(n) => { setImportar(false); void qc.invalidateQueries({ queryKey: ['clientes', negocioId] }); if (n) avisar({ texto: voz(`${n} clientas importadas`, `${n} clientes importados`) }); }} />

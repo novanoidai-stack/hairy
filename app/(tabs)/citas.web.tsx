@@ -343,7 +343,11 @@ function CitasCRMScreen() {
                     <MarcaLista cita={c} forma={v.forma} pendienteCobro={v.pendienteCobro} />
                     <span className="ag-lista-datos">
                       <strong>{cli?.nombre || voz('Sin clienta', 'Sin cliente')}</strong>
-                      <span>{[srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
+                      {/* Si no cabe se recorta el servicio, nunca quien atiende. */}
+                      <span className="ag-tabla-que">
+                        {srv?.nombre ? <span>{srv.nombre}</span> : null}
+                        {prof?.nombre ? <span>{srv?.nombre ? ' · ' : ''}{prof.nombre.split(' ')[0]}</span> : null}
+                      </span>
                     </span>
                     {!isMobile ? <span className="ag-tabla-canal">{c.canal ? (CANAL_LABEL[c.canal] || c.canal) : ''}</span> : null}
                     {!isMobile ? <span className="ag-tabla-estado"><EstadoCita vista={v} /></span> : null}

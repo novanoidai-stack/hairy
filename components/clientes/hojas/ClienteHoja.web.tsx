@@ -22,8 +22,10 @@ export const COMO_NOS_CONOCIO = [
   { id: 'otro', etiqueta: 'Otro' },
 ];
 
-export function ClienteHoja({ cliente, negocioId, cartera, migrada, onCerrar, onGuardada, onAbrir }: {
+export function ClienteHoja({ cliente, deEntrada, negocioId, cartera, migrada, onCerrar, onGuardada, onAbrir }: {
   cliente: ClienteCompleto | null;
+  /** Lo que ya se habia escrito en el buscador, para no teclearlo dos veces. */
+  deEntrada?: { nombre: string; telefono: string };
   negocioId: string;
   cartera: ClienteCartera[];
   /** La columna de origen solo existe con la migracion aplicada. */
@@ -32,8 +34,8 @@ export function ClienteHoja({ cliente, negocioId, cartera, migrada, onCerrar, on
   onGuardada: (id: string) => void;
   onAbrir: (id: string) => void;
 }) {
-  const [nombre, setNombre] = useState(cliente?.nombre ?? '');
-  const [telefono, setTelefono] = useState(cliente?.telefono ?? '');
+  const [nombre, setNombre] = useState(cliente?.nombre ?? deEntrada?.nombre ?? '');
+  const [telefono, setTelefono] = useState(cliente?.telefono ?? deEntrada?.telefono ?? '');
   const [email, setEmail] = useState(cliente?.email ?? '');
   const inicial = /^\d{4}-(\d{2})-(\d{2})/.exec(cliente?.fecha_nacimiento ?? '');
   const [mes, setMes] = useState(inicial ? String(Number(inicial[1])) : '');

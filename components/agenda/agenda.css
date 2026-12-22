@@ -521,6 +521,10 @@
 .ag-tabla-importe { width: 76px; flex-shrink: 0; text-align: right; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ag-tabla-estado { width: 116px; flex-shrink: 0; }
 .ag-tabla-fin { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.ag-tabla-fila .ag-tabla-que { display: flex; min-width: 0; }
+.ag-lista-datos .ag-tabla-que > span { white-space: pre; }
+.ag-tabla-que > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ag-tabla-que > span:last-child:not(:first-child) { flex-shrink: 0; }
 /* Lo de antes de hoy va detras y separado: abrir la lista es para ver lo que viene. */
 .ag-tabla-corte { margin: 32px 2px 0; font-size: 21px; font-weight: 600; letter-spacing: -.018em; }
 .ag-tabla-dia strong small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--m-tinta-2); }

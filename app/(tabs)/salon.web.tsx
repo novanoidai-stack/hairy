@@ -12,6 +12,7 @@ import { ingresosRealesCents } from '@/lib/metricasNegocio';
 import { contar, formatEUR, formatNumero } from '@/lib/dinero';
 import { diaProfesional, aFecha } from '@/lib/equipo/fechas';
 import { Cabecera, Fila, Lista, Pagina } from '@/components/numeros/kit.web';
+import { EnlaceReservas } from '@/components/salon/EnlaceReservas.web';
 import { voz } from '@/lib/negocio/voz';
 
 type Apartado = { clave: string; titulo: string; texto: string; href: string; cap?: Capability; plan?: FuncionPlan };
@@ -114,6 +115,12 @@ export default function SalonWeb() {
     <Pagina ancho="estrecho">
       <Cabecera titulo={(profile?.nombre_negocio || '').trim() || 'Tu salón'} />
       <Lista>{conCifra.map(fila)}</Lista>
+      {profile?.negocio_id ? (
+        <EnlaceReservas
+          negocioId={profile.negocio_id} gestiona={can(profile, 'config.ver')}
+          onAjustes={() => router.push('/(tabs)/configuracion?tab=reserva&ajuste=portal_activo' as never)}
+        />
+      ) : null}
       {resto.length > 0 ? <div className="n-seccion"><Lista>{resto.map(fila)}</Lista></div> : null}
     </Pagina>
   );
