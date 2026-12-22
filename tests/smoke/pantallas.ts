@@ -60,6 +60,8 @@ export const PANTALLAS: Pantalla[] = [
   { nombre: 'ayuda', ruta: '/app/ayuda', ancla: /ayuda|manual/i, tipo: 'software' },
   { nombre: 'salon', ruta: '/app/salon', ancla: /Números|Ajustes/i, tipo: 'software' },
   { nombre: 'red', ruta: '/app/red', ancla: /Te esperan/i, tipo: 'software' },
+  // La demo no tiene club: entonces lo dice, y si un dia lo tiene se ve el mostrador.
+  { nombre: 'club', ruta: '/app/club', ancla: /no tiene club|El mostrador/i, tipo: 'software' },
   { nombre: 'configuracion', ruta: '/app/configuracion', ancla: /ajustes|configuraci/i, tipo: 'software', lenta: true },
 
   // --- Lo que ve el cliente final (rutas publicas, sin sesion) ---

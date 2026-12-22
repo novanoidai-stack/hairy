@@ -21,6 +21,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
             <Tabs.Screen name="index" />
             <Tabs.Screen name="salon" />
             <Tabs.Screen name="red" />
+            <Tabs.Screen name="club" />
             <Tabs.Screen name="mi-jornada" />
             <Tabs.Screen name="caja" />
             <Tabs.Screen name="presupuestos" />
@@ -65,6 +66,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
       <Tabs.Screen name="index" />
       <Tabs.Screen name="salon" />
       <Tabs.Screen name="red" />
+      <Tabs.Screen name="club" />
       <Tabs.Screen name="mi-jornada" />
       <Tabs.Screen name="caja" />
       <Tabs.Screen name="presupuestos" />

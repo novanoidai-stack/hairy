@@ -1,0 +1,36 @@
+/* Lo propio de la pantalla Club. El resto sale de components/numeros/numeros.css. */
+
+/* El interruptor mide 26 px de alto: con el dedo hacen falta 44. */
+.cl-ajustes .n-interruptor::before { content: ""; position: absolute; inset: -9px 0; }
+
+/* El nombre de un premio o de una carta lo ha escrito el negocio: se lee entero. */
+.cl .n-fila-titulo { white-space: normal; }
+
+.cl-mes .n-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px 24px; }
+
+.cl-codigo { flex-shrink: 0; width: 56px; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+/* La proporcion de una carta de coleccion: es como se ve en el movil de quien abre el sobre. */
+.cl-carta { flex-shrink: 0; display: grid; place-items: center; width: 40px; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 5px; background: var(--m-superficie); color: var(--m-tinta-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cl-carta img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cl-carta.grande { width: 108px; border-radius: 10px; }
+
+/* Lo ganado, despues de cobrar: un recuadro abajo, para que se pueda cobrar a quien va detras. En la agenda va
+   a la izquierda, que a la derecha esta la cita con su proxima visita. */
+@media (min-width: 768px) {
+  .n-hoja[data-club="cobro-hecho"] {
+    top: auto; right: 20px; bottom: 20px; width: 348px; max-height: calc(100% - 160px); overflow: hidden;
+    border-radius: 18px; animation-name: n-entra-sube;
+  }
+  .n-hoja[data-club="cobro-hecho"][data-lado="izquierda"] { right: auto; left: 20px; }
+}
+/* En el movil ocupa lo de abajo, donde sale el aviso de que se ha cobrado: ese aviso, arriba. */
+@media (max-width: 767px) {
+  body:has([data-club="cobro-hecho"]) .n-breve { top: 16px; bottom: auto; }
+}
+
+/* El codigo del directo, para ensenarlo a camara: lo mas grande que quepa, contando sus letras. */
+.cl-directo { position: fixed; inset: 0; z-index: 340; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 60px 16px 24px; background: var(--m-fondo); color: var(--m-tinta); font-family: var(--n-letra); text-align: center; outline: none; }
+.cl-directo p { margin: 0; font-size: clamp(20px, 3.4vmin, 34px); line-height: 1.3; letter-spacing: -.014em; text-wrap: balance; }
+.cl-directo strong { font-size: min(calc(120vw / var(--letras)), 46vh); line-height: 1.05; font-weight: 700; letter-spacing: .01em; }
+.cl-directo .n-hoja-cerrar { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; margin: 0; }

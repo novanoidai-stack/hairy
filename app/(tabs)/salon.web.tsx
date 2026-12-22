@@ -15,6 +15,7 @@ import { Cabecera, Fila, Lista, Pagina } from '@/components/numeros/kit.web';
 import { EnlaceReservas } from '@/components/salon/EnlaceReservas.web';
 import { voz } from '@/lib/negocio/voz';
 import { contarEsperan, vistaAlgunaVez, type ResumenRed } from '@/lib/red/claves';
+import { useClub } from '@/lib/club/useClub';
 
 type Apartado = { clave: string; titulo: string; texto: string; href: string; cap?: Capability; plan?: FuncionPlan };
 
@@ -28,6 +29,7 @@ const APARTADOS: Apartado[] = [
   { clave: 'campanas', titulo: 'Campañas', texto: voz('Mensajes a tus clientas, cuando toca.', 'Mensajes a tus clientes, cuando toca.'), href: '/(tabs)/campanas', cap: 'informes.ver', plan: 'recordatorios' },
   { clave: 'resenas', titulo: 'Reseñas', texto: 'Lo que dicen de ti y qué contestar.', href: '/(tabs)/resenas', plan: 'resenas' },
   { clave: 'red', titulo: 'Red a domicilio', texto: 'Barberos que van a casas con el sello de una barbería.', href: '/(tabs)/red', cap: 'config.ver' },
+  { clave: 'club', titulo: 'Club', texto: 'Fichas, premios y vales de quien vuelve.', href: '/(tabs)/club' },
   { clave: 'ajustes', titulo: 'Ajustes', texto: 'Horarios, servicios, reservas, pagos y mensajes.', href: '/(tabs)/configuracion' },
 ];
 
@@ -39,6 +41,8 @@ export default function SalonWeb() {
   const [estado, setEstado] = useState<Record<string, Estado>>({});
   // La red solo sale a quien esta en una, o a quien ha abierto su enlace: al resto no le dice nada.
   const [conRed, setConRed] = useState(false);
+  // El club solo sale a quien lo tiene encendido.
+  const club = useClub();
 
   useEffect(() => {
     getUserProfile().then(setProfile).catch(() => setProfile(null));
@@ -46,6 +50,7 @@ export default function SalonWeb() {
 
   const permitido = (a: Apartado) =>
     (a.clave !== 'red' || conRed) &&
+    (a.clave !== 'club' || !!club) &&
     (!a.cap || !profile || can(profile, a.cap)) &&
     (!a.plan || IS_DEMO_MODE || !profile || incluyePlan(profile, a.plan));
 
@@ -111,12 +116,13 @@ export default function SalonWeb() {
     return () => { vivo = false; };
   }, [profile]);
 
+  const porDar = club?.mes.por_dar ?? 0;
   const visibles = APARTADOS.filter(permitido);
   const conCifra = visibles.filter((a) => CON_CIFRA.has(a.clave));
   const resto = visibles.filter((a) => !CON_CIFRA.has(a.clave));
 
   const fila = (a: Apartado) => {
-    const e = estado[a.clave];
+    const e = a.clave === 'club' && porDar > 0 ? { detalle: contar(porDar, 'vale por entregar', 'vales por entregar') } : estado[a.clave];
     return (
       <Fila
         key={a.href} grande titulo={a.titulo} detalle={e?.detalle ?? a.texto} cifra={e?.cifra} nota={e?.nota} tono={e?.tono}

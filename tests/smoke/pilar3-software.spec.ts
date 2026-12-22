@@ -12,8 +12,8 @@ import { PANTALLAS } from './pantallas';
 const RUTA_DEMO_APP = '/demo.html?share=1&intro=0';
 
 test.describe('Pilar 3: Software de Salón SPA (/app/*)', () => {
-  test('las 20 pantallas están inventariadas y tienen anclas válidas', async () => {
-    expect(PANTALLAS.length).toBe(20);
+  test('las 21 pantallas están inventariadas y tienen anclas válidas', async () => {
+    expect(PANTALLAS.length).toBe(21);
     for (const p of PANTALLAS) {
       expect(p.nombre).toBeTruthy();
       // Una pagina publica puede ser de la web y no de la app (/barberos-a-domicilio).

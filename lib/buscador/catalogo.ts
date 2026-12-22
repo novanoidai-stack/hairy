@@ -25,6 +25,8 @@ export interface EntradaCatalogo {
   plan?: FuncionPlan;
   // Solo para el negocio que usa ese modulo. Ver lib/negocio/perfil.ts.
   modulo?: Modulo;
+  // Solo para el negocio que tiene club de fichas. Lo enciende Mecha: ver lib/club/useClub.ts.
+  club?: boolean;
   // Solo quien puede escribir en la agenda (lo decide asistenteWriteScope, no un rol suelto).
   escribeAgenda?: boolean;
   soloGestor?: boolean;
@@ -58,6 +60,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'campanas', tipo: 'pantalla', titulo: 'Campañas', claves: ['marketing', 'promociones', 'mensajes masivos'], destino: { ruta: '/(tabs)/campanas' }, cap: 'informes.ver', plan: 'recordatorios' },
   { id: 'resenas', tipo: 'pantalla', titulo: 'Reseñas', claves: ['opiniones', 'valoraciones', 'google'], destino: { ruta: '/(tabs)/resenas' }, plan: 'resenas' },
   { id: 'red', tipo: 'pantalla', titulo: 'Red a domicilio', detalle: 'Barberos con el sello de una barbería', claves: ['barberos a domicilio', 'sello', 'cuota', 'red de barberos'], destino: { ruta: '/(tabs)/red' }, cap: 'config.ver', modulo: 'domicilio' },
+  { id: 'club', tipo: 'pantalla', titulo: 'Club', detalle: 'Fichas, premios y vales', claves: ['club de fichas', 'puntos', 'fidelizacion', 'premios', 'vale', 'canjear', 'sobres', 'ruleta'], destino: { ruta: '/(tabs)/club' }, club: true },
   { id: 'ajustes', tipo: 'pantalla', titulo: 'Ajustes', claves: ['configuracion', 'preferencias'], destino: { ruta: RUTA_AJUSTES } },
   { id: 'ayuda', tipo: 'pantalla', titulo: 'Ayuda', claves: ['manual', 'soporte', 'tutorial'], destino: { ruta: '/(tabs)/ayuda' } },
 ];
@@ -66,10 +69,11 @@ export interface Permisos {
   profile: { role?: string | null; plan?: string | null; ia_nivel?: string | null } | null | undefined;
   demo: boolean;
   puedeEscribirAgenda: boolean;
+  club?: boolean;
 }
 
 export function entradaPermitida(e: EntradaCatalogo, p: Permisos): boolean {
-  if (!enUso(e)) return false;
+  if (!enUso(e) || (e.club && !p.club)) return false;
   // Mientras carga el perfil no se ofrece nada que dependa de el: mejor una lista corta un instante
   // que enseñar Caja a quien luego no la tiene.
   if ((e.cap || e.plan || e.escribeAgenda) && !p.profile) return false;

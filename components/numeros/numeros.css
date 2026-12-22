@@ -221,6 +221,10 @@ button.n-fila:active { background: rgb(var(--m-contra-rgb) / .05); }
 .n-hoja-titulo { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -.018em; }
 .n-hoja-detalle { margin-top: 2px; font-size: 13px; color: var(--m-tinta-2); }
 .n-hoja-cerrar { flex-shrink: 0; width: 36px; height: 36px; margin: -4px -8px 0 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--m-tinta-2); cursor: pointer; }
+/* Cerrar una hoja y volver se ven mas pequenos de lo que hace falta para el dedo: se acierta tambien alrededor. */
+.n-hoja-cabeza .n-hoja-cerrar, .n-atras { position: relative; }
+.n-hoja-cabeza .n-hoja-cerrar::after { content: ""; position: absolute; inset: -4px; }
+.n-atras::after { content: ""; position: absolute; inset: -6px 0; }
 .n-hoja-cerrar:hover { background: var(--m-superficie); color: var(--m-tinta); }
 .n-hoja-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 22px; -webkit-overflow-scrolling: touch; }
 .n-hoja-pie { flex-shrink: 0; padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--m-linea); background: var(--m-fondo); }
@@ -232,7 +236,7 @@ button.n-fila:active { background: rgb(var(--m-contra-rgb) / .05); }
 .n-dialogo p { margin: 0 0 16px; color: var(--m-tinta-2); }
 .n-dialogo-acciones { display: flex; gap: 8px; justify-content: flex-end; }
 
-.n-breve { position: fixed; z-index: 330; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-family: var(--n-letra); font-size: 15px; box-shadow: var(--m-flota); animation: n-entra-abajo .24s var(--m-curva) both; }
+.n-breve { position: fixed; z-index: 330; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-family: var(--n-letra); font-size: 15px; box-shadow: var(--m-flota); animation: n-entra-abajo .24s var(--m-curva) both; }
 .n-breve.error { background: var(--n-error); color: var(--m-sobre-estado); }
 .n-breve button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 

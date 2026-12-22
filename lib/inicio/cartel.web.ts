@@ -1,5 +1,6 @@
-// Cartel A4 con el QR de las reservas, para el escaparate o el mostrador. Lleva solo lo del salon: su
-// nombre, su color y su enlace. En PDF porque se imprime igual en cualquier sitio.
+// Cartel A4 con el QR de las reservas (o de otra pagina del negocio, con otra frase), para el escaparate o el
+// mostrador. Lleva solo lo del salon: su nombre, su color y su enlace. En PDF porque se imprime igual en
+// cualquier sitio.
 
 function colorRgb(hex: string | null | undefined): [number, number, number] {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
@@ -7,7 +8,7 @@ function colorRgb(hex: string | null | undefined): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-export async function cartelDeReservas(d: { nombre: string; enlace: string; legible: string; color?: string | null }): Promise<Blob> {
+export async function cartelDeReservas(d: { nombre: string; enlace: string; legible: string; color?: string | null; frase?: string }): Promise<Blob> {
   const [{ jsPDF }, { default: qrcode }] = await Promise.all([import('jspdf'), import('qrcode-generator')]);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const centro = 105;
@@ -31,7 +32,7 @@ export async function cartelDeReservas(d: { nombre: string; enlace: string; legi
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(26);
-  doc.text('Reserva tu cita', centro, 84, { align: 'center' });
+  doc.text(d.frase ?? 'Reserva tu cita', centro, 84, { align: 'center' });
 
   // Correccion Q: aguanta un reflejo del escaparate o una esquina rozada.
   const qr = qrcode(0, 'Q');

@@ -148,14 +148,14 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Chemical Rest metadata and conditional b
 });
 
 // ---------------------------------------------------------------------------
-// PILAR 3: SOFTWARE SPA 20 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
+// PILAR 3: SOFTWARE SPA 21 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
 // ---------------------------------------------------------------------------
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 20 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
+test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 21 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
   const pantallasCode = readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts'), 'utf8');
 
   const matches = [...pantallasCode.matchAll(/nombre:\s*'([a-z0-9_-]+)',\s*ruta:\s*'([^']+)',\s*ancla:\s*(\/[^/]+\/[a-z]*),\s*tipo:\s*'([^']+)'/g)];
-  assert.equal(matches.length, 20, `Expected 20 screens in catalog, found ${matches.length}`);
+  assert.equal(matches.length, 21, `Expected 21 screens in catalog, found ${matches.length}`);
 
   const names = new Set();
   const routes = new Set();

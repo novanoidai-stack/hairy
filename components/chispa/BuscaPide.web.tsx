@@ -9,11 +9,13 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { IS_DEMO_MODE } from '@/lib/supabase';
 import { asistenteWriteScope, can } from '@/lib/permissions';
 import type { UserProfile } from '@/lib/auth';
 import { usePrivacyConsent } from '@/lib/privacyConsentContext';
 import { useAvisos } from '@/lib/hooks/useAvisos';
+import { consultaPanel } from '@/lib/club/useClub';
 import { useBuscadorDatos, useClientasRecientes, useSenalesAhora } from '@/lib/hooks/useBuscadorDatos.web';
 import { useAsistenteMecha, type Turno } from '@/lib/hooks/useAsistenteMecha.web';
 import { useVozMecha } from '@/lib/hooks/useVozMecha.web';
@@ -98,6 +100,7 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
   const { recientes, anotar } = useClientasRecientes(negocioId, usuarioLocal);
   const avisos = useAvisos(abierto && verCaja && privacidadOk);
   const senales = useSenalesAhora(abierto && briefingActivo && privacidadOk, verTodas ? 'all' : 'self');
+  const { data: club } = useQuery({ ...consultaPanel(negocioId), enabled: abierto && !!negocioId });
 
   const asistente = useAsistenteMecha({
     perfilId: perfil.id,
@@ -247,8 +250,8 @@ export function BuscaPide({ perfil, profesionalEscribe, asistenteActivo, briefin
 
   // --- Filas -------------------------------------------------------------------------------------
   const permisos = useMemo(
-    () => ({ profile: perfil, demo: IS_DEMO_MODE, puedeEscribirAgenda: escritura !== 'none' }),
-    [perfil, escritura],
+    () => ({ profile: perfil, demo: IS_DEMO_MODE, puedeEscribirAgenda: escritura !== 'none', club: !!club }),
+    [perfil, escritura, club],
   );
   const catalogo = useMemo(() => catalogoPermitido(permisos), [permisos]);
   const indice = useMemo(() => crearIndice({
