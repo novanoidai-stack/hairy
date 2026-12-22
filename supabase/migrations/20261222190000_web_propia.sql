@@ -314,7 +314,8 @@ begin
   end if;
 
   for b in
-    select v.negocio_id, np.slug, np.nombre_publico, np.descripcion, np.logo_url,
+    select v.negocio_id, np.slug, np.descripcion, np.logo_url,
+           coalesce(nullif(btrim(np.nombre_publico), ''), nullif(btrim(pm.nombre_negocio), ''), pm.nombre) as nombre_publico,
            coalesce(nullif(btrim(nr.nombre_publico), ''), nullif(btrim(pr.nombre_negocio), '')) as sello,
            v.negocio_id = v.certificador as propia,
            vj.tarifa, vj.ida, vj.vuelta
@@ -322,6 +323,7 @@ begin
       join public.negocio_portal np on np.negocio_id = v.negocio_id
       left join public.negocio_portal nr on nr.negocio_id = v.certificador
       left join public.profiles pr on pr.id = public.titular_del_negocio(v.certificador)
+      left join public.profiles pm on pm.id = public.titular_del_negocio(v.negocio_id)
      cross join lateral public.viaje_domicilio(v.negocio_id, v_cp) vj
      where vj.llega
      -- Si algun dia son mas de los que caben, cada dia entra primero uno distinto.
