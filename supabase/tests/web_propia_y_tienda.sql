@@ -138,6 +138,33 @@ select pg_temp.comprobar('nada interno', pg_temp.v('w') not like '%' || pg_temp.
 select pg_temp.comprobar('sale en la lista del build', public.webs_propias() @> '[{"slug":"web-prueba"}]' and not (public.webs_propias() @> '[{"slug":"web-ajena"}]'));
 reset role;
 
+-- 3b. Lo que Ajustes dice que no sale, no sale.
+insert into public.servicios (negocio_id, nombre, precio, duracion_activa_min, activo, reservable_online, es_puntual)
+  values (pg_temp.v('na'), 'Arreglo de una cita', 12, 30, true, true, true);
+insert into public.cierres_negocio (negocio_id, fecha)
+  select pg_temp.v('na'), d::date from generate_series(current_date + 20, current_date + 55, interval '1 day') d where extract(isodow from d) <> 7;
+insert into public.cierres_negocio (negocio_id, fecha) values (pg_temp.v('na'), current_date + 90);
+select pg_temp.pon('ultimo', (select max(fecha)::text from public.cierres_negocio where negocio_id = pg_temp.v('na') and fecha < current_date + 60));
+set local role anon;
+select pg_temp.visita('203.0.113.1');
+select pg_temp.comprobar('un servicio de una sola cita no sale en la portada', public.web_negocio('web-prueba')::text not like '%Arreglo de una cita%');
+select pg_temp.comprobar('ni al reservar', public.portal_info('web-prueba')::text not like '%Arreglo de una cita%' and public.portal_info('web-prueba')::text like '%Corte%');
+select pg_temp.comprobar('ni en el buscador', coalesce(public.salon_directorio_publico('web-prueba')::text, '') not like '%Arreglo de una cita%'
+  and coalesce(public.buscar_salones_publico(p_texto => 'Arreglo de una cita')::text, '') not like '%web-prueba%');
+select pg_temp.comprobar('unas vacaciones largas salen enteras', (select max(f) from jsonb_array_elements_text(public.web_negocio('web-prueba')->'cierres') f) = pg_temp.v('ultimo'));
+reset role;
+delete from public.cierres_negocio where negocio_id = pg_temp.v('na');
+update public.negocio_portal set mostrar_precios = 'tras_seleccion' where negocio_id = pg_temp.v('na');
+set local role anon;
+select pg_temp.comprobar('con los precios al elegir, la portada no los dice', not exists (
+  select 1 from jsonb_array_elements(public.web_negocio('web-prueba')->'servicios') s where s->>'precio' is not null));
+reset role;
+update public.negocio_portal set mostrar_precios = 'catalogo' where negocio_id = pg_temp.v('na');
+set local role anon;
+select pg_temp.comprobar('y en el catalogo, si', exists (
+  select 1 from jsonb_array_elements(public.web_negocio('web-prueba')->'servicios') s where (s->>'precio')::numeric = 15));
+reset role;
+
 -- 4. La red, desde la web de quien da el sello.
 insert into public.red_certificadores (negocio_id, activa) values (pg_temp.v('na'), true);
 set local role anon;
@@ -173,6 +200,22 @@ update public.productos set escaparate = true where id = pg_temp.v('sobre')::uui
 select pg_temp.comprobar('con productos, sale con su nombre', public.mi_marca()->'paginas'->>'tienda' = 'Cartas');
 select pg_temp.comprobar('se apunta desde cuando esta', (select escaparate_desde is not null from public.productos where id = pg_temp.v('carta')::uuid));
 select pg_temp.comprobar('nadie toca los apartados a mano', pg_temp.falla('select * from public.tienda_apartados') like '%permission denied%');
+select pg_temp.comprobar('y se sabe si se puede abrir desde la calle', (public.tienda_panel()->>'viva')::boolean);
+-- Lo que no tiene precio, o se mide en mililitros, no sale aunque este marcado.
+update public.productos set escaparate = true, precio_cents = 0 where id = pg_temp.v('interno')::uuid;
+select pg_temp.comprobar('sin precio no cuenta', (public.tienda_panel()->>'en_la_web')::int = 2);
+select pg_temp.comprobar('ni sale', public.tienda_publica('web-prueba')::text not like '%Tinte de barba%');
+update public.productos set precio_cents = 900, unidad_medida = 'mililitros' where id = pg_temp.v('interno')::uuid;
+select pg_temp.comprobar('en mililitros tampoco', public.tienda_publica('web-prueba')::text not like '%Tinte de barba%' and (public.tienda_panel()->>'en_la_web')::int = 2);
+update public.productos set unidad_medida = 'unidades' where id = pg_temp.v('interno')::uuid;
+select pg_temp.comprobar('por unidades y con precio, si', public.tienda_publica('web-prueba')::text like '%Tinte de barba%');
+update public.productos set escaparate = false where id = pg_temp.v('interno')::uuid;
+-- Que sale a la calle lo decide quien lleva el negocio.
+select pg_temp.soy(pg_temp.v('e')::uuid, 'web-empleado@prueba.invalid');
+select pg_temp.comprobar('un empleado no saca nada a la web', pg_temp.falla(format('update public.productos set escaparate = true where id = %L', pg_temp.v('interno'))) = 'solo_gestor');
+select pg_temp.comprobar('ni lo quita', pg_temp.falla(format('update public.productos set escaparate = false where id = %L', pg_temp.v('carta'))) = 'solo_gestor');
+select pg_temp.comprobar('ni lo crea ya puesto', pg_temp.falla(format('insert into public.productos (negocio_id, nombre, precio_cents, escaparate) values (%L, ''Colado'', 100, true)', pg_temp.v('na'))) = 'solo_gestor');
+select pg_temp.comprobar('lo demas lo sigue cambiando', pg_temp.falla(format('update public.productos set descripcion = ''Edicion de 1999'', escaparate = true where id = %L', pg_temp.v('carta'))) = 'no ha fallado');
 reset role;
 
 set local role anon;
@@ -222,6 +265,16 @@ select pg_temp.pon('ap2', public.tienda_apartar('web-prueba', pg_temp.v('sobre')
 select pg_temp.comprobar('con la suya, un toque', pg_temp.v('ap2')::jsonb @> '{"estado":"apartado","unidades":2,"producto":"Sobre"}');
 select pg_temp.comprobar('con el club abierto se dice cuantas fichas da', public.tienda_publica('web-prueba')->>'fichas_por_euro' = '5');
 select pg_temp.comprobar('no pasa del tope', public.tienda_apartar('web-prueba', pg_temp.v('sobre')::uuid, 2, 'clave-0012', pg_temp.v('llave'))->>'error' = 'tope');
+-- El wifi del local es una sola conexion.
+select pg_temp.visita('203.0.113.77');
+do $$
+declare v jsonb; i int;
+begin
+  for i in 1..60 loop v := public.tienda_apartar('web-prueba', pg_temp.v('sobre')::uuid, 1, 'wifi-' || lpad(i::text, 5, '0')); end loop;
+  perform pg_temp.comprobar('sesenta envios desde el mismo wifi se atienden', v->>'error' = 'nombre');
+  v := public.tienda_apartar('web-prueba', pg_temp.v('sobre')::uuid, 1, 'wifi-00061');
+  perform pg_temp.comprobar('y a partir de ahi, no', v->>'error' = 'limite');
+end $$;
 reset role;
 
 -- 8. En el local.
@@ -231,10 +284,12 @@ select pg_temp.comprobar('otro negocio no lo toca', pg_temp.falla(format('select
 select pg_temp.comprobar('ni lo ve', jsonb_array_length(public.tienda_panel()->'apartados') = 0);
 select pg_temp.soy(pg_temp.v('e')::uuid, 'web-empleado@prueba.invalid');
 select pg_temp.comprobar('el equipo ve quien viene y que quiere', public.tienda_panel()->'apartados' @> '[{"producto":"Sobre","nombre":"Lucas Prueba","telefono":"600100001","unidades":2,"origen":"club"}]');
+select pg_temp.comprobar('y como esta lo que pidio', public.tienda_panel()->'apartados' @> '[{"producto":"Sobre","en_stock":12,"libres":10,"a_la_venta":true}]');
 select pg_temp.comprobar('la campana lo dice', public.avisos_del_negocio()->'apartados' @> '[{"producto":"Sobre","nombre":"Lucas Prueba"}]');
 select pg_temp.comprobar('se guarda un dia mas', (public.tienda_cerrar((pg_temp.v('ap2')::jsonb->>'id')::uuid, 'un_dia_mas')->>'hasta')::timestamptz > (pg_temp.v('ap2')::jsonb->>'hasta')::timestamptz);
 select pg_temp.pon('cobro', public.crear_cobro_walkin(jsonb_build_array(jsonb_build_object('nombre', 'Sobre', 'precio_cents', 495, 'cantidad', 2, 'tipo', 'producto', 'ref_id', pg_temp.v('sobre'))), 'efectivo', 0, 0, null, pg_temp.v('lucas')::uuid)::text);
 select pg_temp.comprobar('vendido, con su cobro', public.tienda_cerrar((pg_temp.v('ap2')::jsonb->>'id')::uuid, 'vendido', pg_temp.v('cobro')::uuid)->>'estado' = 'vendido');
+select pg_temp.comprobar('el mismo cobro otra vez contesta lo mismo', public.tienda_cerrar((pg_temp.v('ap2')::jsonb->>'id')::uuid, 'vendido', pg_temp.v('cobro')::uuid)->>'estado' = 'vendido');
 select pg_temp.comprobar('no se vende dos veces', public.tienda_cerrar((pg_temp.v('ap2')::jsonb->>'id')::uuid, 'vendido')->>'error' = 'cerrado');
 select pg_temp.comprobar('el stock baja solo una vez', (select unidades from public.inventario where producto_id = pg_temp.v('sobre')::uuid) = 10);
 reset role;
@@ -251,6 +306,25 @@ begin
   perform pg_temp.comprobar('caduca a la hora de cerrar', to_char(v at time zone 'Europe/Madrid', 'HH24:MI') = case when extract(isodow from d) = 6 then '14:00' else '21:00' end);
   insert into public.cierres_negocio (negocio_id, fecha) values (pg_temp.v('na'), d);
   perform pg_temp.comprobar('un festivo se salta', (public.tienda_hasta(pg_temp.v('na'), 1) at time zone 'Europe/Madrid')::date > d);
+  -- «Un dia mas»: se cuenta desde el dia en que caducaba.
+  perform pg_temp.comprobar('de un viernes a un sabado', public.tienda_hasta(pg_temp.v('na'), 1, '2027-01-15 21:00 Europe/Madrid') = '2027-01-16 14:00 Europe/Madrid');
+  perform pg_temp.comprobar('de un sabado al lunes', public.tienda_hasta(pg_temp.v('na'), 1, '2027-01-16 14:00 Europe/Madrid') = '2027-01-18 21:00 Europe/Madrid');
+  update public.negocio_horarios set apertura = '18:00', cierre = '02:00' where negocio_id = pg_temp.v('na') and dia_semana = 4;
+  perform pg_temp.comprobar('quien cierra a las dos cierra al dia siguiente', public.tienda_hasta(pg_temp.v('na'), 1, '2027-01-14 12:00 Europe/Madrid') = '2027-01-16 02:00 Europe/Madrid');
+  update public.negocio_horarios set cierre = '00:00' where negocio_id = pg_temp.v('na') and dia_semana = 4;
+  perform pg_temp.comprobar('y a medianoche, tambien', public.tienda_hasta(pg_temp.v('na'), 1, '2027-01-14 12:00 Europe/Madrid') = '2027-01-16 00:00 Europe/Madrid');
+  insert into public.tienda_apartados (negocio_id, producto_id, producto, precio_cents, nombre, codigo, caduca_en) values
+    (pg_temp.v('na'), pg_temp.v('sobre')::uuid, 'Sobre', 495, 'De Noche', 'NNNN', '2027-01-16 00:00 Europe/Madrid'),
+    (pg_temp.v('na'), pg_temp.v('sobre')::uuid, 'Sobre', 495, 'De Sabado', 'SSSS', '2027-01-16 14:00 Europe/Madrid');
+end $$;
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid, 'web-duena@prueba.invalid');
+select pg_temp.comprobar('un dia mas a lo del sabado, hasta el lunes', (public.tienda_cerrar((select (x->>'id')::uuid from jsonb_array_elements(public.tienda_panel()->'apartados') x where x->>'codigo' = 'SSSS'), 'un_dia_mas')->>'hasta')::timestamptz = '2027-01-18 21:00 Europe/Madrid');
+select pg_temp.comprobar('y a lo del viernes a medianoche, hasta el sabado', (public.tienda_cerrar((select (x->>'id')::uuid from jsonb_array_elements(public.tienda_panel()->'apartados') x where x->>'codigo' = 'NNNN'), 'un_dia_mas')->>'hasta')::timestamptz = '2027-01-16 14:00 Europe/Madrid');
+reset role;
+delete from public.tienda_apartados where negocio_id = pg_temp.v('na') and codigo in ('NNNN', 'SSSS');
+do $$
+begin
   delete from public.negocio_horarios where negocio_id = pg_temp.v('na');
   perform pg_temp.comprobar('sin horario puesto, un dia de reloj', public.tienda_hasta(pg_temp.v('na'), 1) between now() + interval '23 hours' and now() + interval '25 hours');
 end $$;
@@ -292,6 +366,11 @@ update public.profiles set plan = 'esencial' where negocio_id = pg_temp.v('na');
 set local role anon;
 select pg_temp.visita('203.0.113.5');
 select pg_temp.comprobar('sin inventario en el plan no hay tienda', public.tienda_publica('web-prueba') is null and public.web_negocio('web-prueba')->'paginas'->>'tienda' is null);
+reset role;
+select pg_temp.comprobar('quedaba algo apartado', exists (select 1 from public.tienda_apartados where negocio_id = pg_temp.v('na') and estado = 'apartado' and caduca_en > now()));
+set local role authenticated;
+select pg_temp.soy(pg_temp.v('a')::uuid, 'web-duena@prueba.invalid');
+select pg_temp.comprobar('y la campana no lleva a una pantalla que no se puede abrir', public.avisos_del_negocio()->'apartados' = '[]'::jsonb and not (public.tienda_panel()->>'viva')::boolean);
 reset role;
 update public.profiles set plan = 'free', suscripcion_estado = 'caducada', trial_ends_at = now() - interval '1 day' where negocio_id = pg_temp.v('na');
 set local role anon;

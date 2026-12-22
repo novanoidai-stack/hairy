@@ -37,12 +37,19 @@ comment on column public.productos.escaparate is 'Sale en la pagina de la tienda
 comment on column public.productos.escaparate_nota is 'Lo que hay que saber de esa unidad: estado, edicion, idioma.';
 create index productos_escaparate_idx on public.productos (negocio_id, escaparate_desde desc) where escaparate;
 
+-- La tabla de productos la escribe cualquiera del equipo, pero lo que se ensena en la calle lo decide quien lleva el
+-- negocio. Sin sesion (el servidor, el alta) no hay a quien preguntar.
 create function public.producto_al_escaparate()
 returns trigger
 language plpgsql
+security definer
 set search_path to 'public'
 as $function$
 begin
+  if new.escaparate is distinct from (case when tg_op = 'UPDATE' then old.escaparate else false end)
+     and (select auth.uid()) is not null and not public.club_gestor() then
+    raise exception 'solo_gestor' using errcode = '42501', hint = 'Lo que sale en la web lo decide quien lleva el negocio.';
+  end if;
   if new.escaparate and (tg_op = 'INSERT' or not old.escaparate) then new.escaparate_desde := now(); end if;
   return new;
 end;
@@ -111,6 +118,17 @@ as $function$
      and (p_negocio_id = 'demo_salon_001' or public.plan_incluye(p_negocio_id, 'inventario'));
 $function$;
 
+-- Lo que se puede ensenar: marcado «En la web», con precio (sin el no habria que cobrar) y por unidades. De lo que se
+-- mide en mililitros o gramos se vende el bote, y el stock no sabe cuantos quedan.
+create function public.en_la_tienda(p public.productos)
+returns boolean
+language sql
+immutable
+set search_path to 'public'
+as $function$
+  select p.activo and p.escaparate and coalesce(p.precio_cents, 0) > 0 and coalesce(p.unidad_medida, 'unidades') = 'unidades';
+$function$;
+
 create function public.tienda_queda(p_producto_id uuid)
 returns integer
 language sql
@@ -122,9 +140,9 @@ as $function$
                     where a.producto_id = p_producto_id and a.estado = 'apartado' and a.caduca_en > now()), 0));
 $function$;
 
--- Hasta cuando se guarda: el cierre del dia abierto numero p_dias, contando desde manana. Asi lo apartado un
--- sabado por la noche no caduca un domingo con la puerta cerrada.
-create function public.tienda_hasta(p_negocio_id text, p_dias integer)
+-- Hasta cuando se guarda: el cierre del dia abierto numero p_dias, contando desde el dia siguiente a p_desde. Asi lo
+-- apartado un sabado por la noche no caduca un domingo con la puerta cerrada.
+create function public.tienda_hasta(p_negocio_id text, p_dias integer, p_desde timestamptz default now())
 returns timestamptz
 language plpgsql
 stable
@@ -132,23 +150,28 @@ set search_path to 'public'
 as $function$
 declare
   v_zona text := coalesce(public.zona_negocio(p_negocio_id), 'Europe/Madrid');
-  v_dia date := (now() at time zone v_zona)::date;
+  v_dia date := (p_desde at time zone v_zona)::date;
+  v_abre text;
   v_cierre text;
   v_van integer := 0;
 begin
   for i in 1..60 loop
     v_dia := v_dia + 1;
-    select h.cierre into v_cierre from public.negocio_horarios h
+    select h.apertura, h.cierre into v_abre, v_cierre from public.negocio_horarios h
      where h.negocio_id = p_negocio_id and h.dia_semana = extract(isodow from v_dia)::int - 1 and h.abierto
        and h.cierre ~ '^\d{1,2}:\d{2}'
        and not exists (select 1 from public.cierres_negocio c where c.negocio_id = p_negocio_id and c.fecha = v_dia);
     if found then
       v_van := v_van + 1;
-      if v_van >= p_dias then return (v_dia + v_cierre::time) at time zone v_zona; end if;
+      -- Quien cierra a medianoche o mas tarde, cierra al dia siguiente.
+      if v_van >= p_dias then
+        return (v_dia + v_cierre::time + case when v_abre ~ '^\d{1,2}:\d{2}' and v_cierre::time <= v_abre::time then interval '1 day' else interval '0' end)
+          at time zone v_zona;
+      end if;
     end if;
   end loop;
   -- Sin horario puesto no se sabe cuando abre: dias de reloj.
-  return now() + make_interval(days => p_dias);
+  return p_desde + make_interval(days => p_dias);
 end;
 $function$;
 
@@ -160,13 +183,14 @@ set search_path to 'public'
 as $function$
   select jsonb_build_object(
     'inicio', exists (select 1 from public.negocio_web w where w.negocio_id = p_negocio_id and w.activa),
-    'reservar', exists (select 1 from public.servicios s where s.negocio_id = p_negocio_id and s.activo and s.reservable_online),
+    'reservar', exists (select 1 from public.servicios s
+                         where s.negocio_id = p_negocio_id and s.activo and s.reservable_online and not coalesce(s.es_puntual, false)),
     'domicilio', case when exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa)
                    then exists (select 1 from public.red_a_la_vista(p_negocio_id, 1)) else false end,
     'club', exists (select 1 from public.club_ajustes a where a.negocio_id = p_negocio_id and a.activo and a.abierto),
     'tienda', (select a.nombre from public.tienda_ajustes a
                 where a.negocio_id = p_negocio_id and public.tienda_viva(p_negocio_id)
-                  and exists (select 1 from public.productos p where p.negocio_id = p_negocio_id and p.activo and p.escaparate)));
+                  and exists (select 1 from public.productos p where p.negocio_id = p_negocio_id and p.escaparate and public.en_la_tienda(p))));
 $function$;
 
 create function public.tienda_ficha(p public.tienda_apartados)
@@ -207,7 +231,7 @@ as $function$
              order by x.quedan > 0 desc, x.escaparate_desde desc nulls last, x.nombre)
         from (select p.*, public.tienda_queda(p.id) as quedan
                 from public.productos p
-               where p.negocio_id = np.negocio_id and p.activo and p.escaparate
+               where p.negocio_id = np.negocio_id and p.escaparate and public.en_la_tienda(p)
                order by p.escaparate_desde desc nulls last limit 500) x), '[]'::jsonb))
     from public.negocio_portal np
     join public.tienda_ajustes a on a.negocio_id = np.negocio_id
@@ -249,8 +273,10 @@ begin
   if found then return public.tienda_ficha(v_x); end if;
 
   if v_uds not between 1 and 10 then return jsonb_build_object('error', 'unidades'); end if;
-  if not public.rate_limit_ok('tienda_apartar_ip', v_ip, 12, interval '1 hour')
-     or (select count(*) from public.tienda_apartados t where t.negocio_id = v_negocio and t.creado_en > now() - interval '1 hour') >= 120 then
+  -- Holgado a proposito: el wifi del local, o media ciudad con la misma compania de movil, son una sola conexion. A cada
+  -- persona la frenan su tope de unidades y la comprobacion de que no es un robot.
+  if not public.rate_limit_ok('tienda_apartar_ip', v_negocio || ':' || v_ip, 60, interval '1 hour')
+     or (select count(*) from public.tienda_apartados t where t.negocio_id = v_negocio and t.creado_en > now() - interval '1 hour') >= 400 then
     return jsonb_build_object('error', 'limite');
   end if;
 
@@ -275,7 +301,7 @@ begin
   end if;
 
   select * into v_a from public.tienda_ajustes where negocio_id = v_negocio;
-  select * into v_p from public.productos p where p.id = p_producto_id and p.negocio_id = v_negocio and p.activo and p.escaparate;
+  select * into v_p from public.productos p where p.id = p_producto_id and p.negocio_id = v_negocio and public.en_la_tienda(p);
   if not found then return jsonb_build_object('error', 'producto'); end if;
 
   -- Quien aparta y quien cobra se ponen a la cola en la misma fila.
@@ -293,7 +319,7 @@ begin
     begin
       insert into public.tienda_apartados (negocio_id, producto_id, producto, precio_cents, unidades, cliente_id, nombre, telefono,
                                            codigo, origen, clave, caduca_en)
-      values (v_negocio, v_p.id, v_p.nombre, coalesce(v_p.precio_cents, 0), v_uds, v_cliente, left(v_nombre, 80), left(v_tel, 20),
+      values (v_negocio, v_p.id, v_p.nombre, v_p.precio_cents, v_uds, v_cliente, left(v_nombre, 80), left(v_tel, 20),
               public.club_letras(4), case when p_llave is not null then 'club' else 'web' end, p_clave,
               public.tienda_hasta(v_negocio, v_a.dias))
       returning * into v_x;
@@ -345,6 +371,19 @@ $function$;
 -- Lo del negocio
 -- ---------------------------------------------------------------------------
 
+-- Como esta ahora mismo lo que alguien aparto: puede haberse vendido en caja o dado de baja mientras tanto.
+create function public.tienda_como_esta(p_producto_id uuid)
+returns jsonb
+language sql
+stable
+set search_path to 'public'
+as $function$
+  select jsonb_build_object(
+    'en_stock', (select i.unidades from public.inventario i where i.producto_id = p_producto_id limit 1),
+    'libres', public.tienda_queda(p_producto_id),
+    'a_la_venta', exists (select 1 from public.productos p where p.id = p_producto_id and public.en_la_tienda(p)));
+$function$;
+
 create function public.tienda_panel()
 returns jsonb
 language plpgsql
@@ -359,18 +398,20 @@ begin
   return jsonb_build_object(
     'ajustes', coalesce((select to_jsonb(a) - 'negocio_id' - 'creado_en' - 'actualizado_en' from public.tienda_ajustes a where a.negocio_id = v_negocio),
                         jsonb_build_object('abierta', false, 'nombre', 'Tienda', 'nota', null, 'dias', 1, 'por_persona', 3)),
+    'viva', public.tienda_viva(v_negocio),
     'marca', public.marca_negocio(v_negocio),
-    'en_la_web', (select count(*) from public.productos p where p.negocio_id = v_negocio and p.activo and p.escaparate),
+    'en_la_web', (select count(*) from public.productos p where p.negocio_id = v_negocio and p.escaparate and public.en_la_tienda(p)),
     'apartados', coalesce((
       select jsonb_agg(public.tienda_ficha(t) || jsonb_build_object(
                'nombre', coalesce(c.nombre, t.nombre), 'telefono', coalesce(t.telefono, c.telefono), 'cliente_id', t.cliente_id,
-               'origen', t.origen, 'creado_en', t.creado_en) order by t.caduca_en, t.creado_en)
+               'origen', t.origen, 'creado_en', t.creado_en) || public.tienda_como_esta(t.producto_id) order by t.caduca_en, t.creado_en)
         from public.tienda_apartados t left join public.clientes c on c.id = t.cliente_id
        where t.negocio_id = v_negocio and t.estado = 'apartado' and t.caduca_en > now()), '[]'::jsonb),
     'ultimos', coalesce((
       select jsonb_agg(x.j order by x.cuando desc) from (
         select public.tienda_ficha(t) || jsonb_build_object('nombre', coalesce(c.nombre, t.nombre), 'cliente_id', t.cliente_id,
-                                                            'cuando', coalesce(t.cerrado_en, t.caduca_en)) as j,
+                                                            'cuando', coalesce(t.cerrado_en, t.caduca_en))
+                 || public.tienda_como_esta(t.producto_id) as j,
                coalesce(t.cerrado_en, t.caduca_en) as cuando
           from public.tienda_apartados t left join public.clientes c on c.id = t.cliente_id
          where t.negocio_id = v_negocio and (t.estado <> 'apartado' or t.caduca_en <= now())
@@ -427,6 +468,8 @@ begin
   if p_como not in ('vendido', 'soltado', 'un_dia_mas') then return jsonb_build_object('error', 'como'); end if;
   -- Uno caducado se puede vender igual: ha venido a por el un rato tarde y aqui sigue.
   if v_x.estado <> 'apartado' and not (v_x.estado = 'caducado' and p_como <> 'soltado') then
+    -- El mismo cobro otra vez, porque se corto la red. Asi «cerrado» y «vendido» quiere decir que hay otro cobro.
+    if p_como = 'vendido' and v_x.estado = 'vendido' and v_x.cobro_id = p_cobro_id then return public.tienda_ficha(v_x); end if;
     return jsonb_build_object('error', 'cerrado', 'estado', v_x.estado);
   end if;
   if p_como = 'un_dia_mas' then
@@ -437,7 +480,8 @@ begin
     end if;
     update public.tienda_apartados
        set estado = 'apartado', cerrado_en = null, cerrado_por = null,
-           caduca_en = greatest(v_x.caduca_en + interval '1 day', public.tienda_hasta(v_x.negocio_id, 1))
+           -- El siguiente dia que abra. Seis horas menos, por quien cierra de madrugada: sigue siendo la noche de ese dia.
+           caduca_en = public.tienda_hasta(v_x.negocio_id, 1, greatest(v_x.caduca_en - interval '6 hours', now()))
      where id = p_id returning * into v_x;
   else
     if p_cobro_id is not null and not exists (select 1 from public.cobros k where k.id = p_cobro_id and k.negocio_id = v_x.negocio_id) then
@@ -455,10 +499,12 @@ $function$;
 -- ---------------------------------------------------------------------------
 
 revoke all on function public.producto_al_escaparate() from public, anon, authenticated;
+revoke all on function public.en_la_tienda(public.productos) from public, anon, authenticated;
 revoke all on function public.tienda_viva(text) from public, anon, authenticated;
 revoke all on function public.tienda_queda(uuid) from public, anon, authenticated;
-revoke all on function public.tienda_hasta(text, integer) from public, anon, authenticated;
+revoke all on function public.tienda_hasta(text, integer, timestamptz) from public, anon, authenticated;
 revoke all on function public.tienda_ficha(public.tienda_apartados) from public, anon, authenticated;
+revoke all on function public.tienda_como_esta(uuid) from public, anon, authenticated;
 revoke all on function public.tienda_publica(text) from public, anon, authenticated;
 revoke all on function public.tienda_apartar(text, uuid, integer, text, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.tienda_mios(uuid[]) from public, anon, authenticated;
@@ -466,8 +512,8 @@ revoke all on function public.tienda_soltar(uuid) from public, anon, authenticat
 revoke all on function public.tienda_panel() from public, anon, authenticated;
 revoke all on function public.tienda_guardar(jsonb) from public, anon, authenticated;
 revoke all on function public.tienda_cerrar(uuid, text, uuid) from public, anon, authenticated;
-grant execute on function public.tienda_viva(text), public.tienda_queda(uuid), public.tienda_hasta(text, integer),
-  public.tienda_ficha(public.tienda_apartados) to service_role;
+grant execute on function public.en_la_tienda(public.productos), public.tienda_viva(text), public.tienda_queda(uuid), public.tienda_hasta(text, integer, timestamptz),
+  public.tienda_ficha(public.tienda_apartados), public.tienda_como_esta(uuid) to service_role;
 -- Publicas: la tienda de quien la ha abierto, y apartar en ella. Con tope por conexion, por persona y por negocio.
 grant execute on function public.tienda_publica(text) to anon, authenticated, service_role;
 grant execute on function public.tienda_apartar(text, uuid, integer, text, text, text, text, text) to anon, authenticated, service_role;
@@ -496,14 +542,15 @@ begin
 end;
 $$;
 
--- La campana: lo apartado es alguien que va a venir.
+-- La campana: lo apartado es alguien que va a venir. Sin el stock en el plan no se podria ni abrir, y no se avisa.
 select pg_temp.parchear('public.avisos_del_negocio()',
   $t$    'mensajes_sin_leer', ($t$,
   $t$    'apartados', coalesce((
       select jsonb_agg(jsonb_build_object('id', t.id, 'producto', t.producto, 'nombre', coalesce(cl.nombre, t.nombre),
                                           'creado_en', t.creado_en, 'hasta', t.caduca_en) order by t.creado_en desc)
       from public.tienda_apartados t left join public.clientes cl on cl.id = t.cliente_id
-      where t.negocio_id = v_negocio and t.estado = 'apartado' and t.caduca_en > v_ahora), '[]'::jsonb),
+      where t.negocio_id = v_negocio and t.estado = 'apartado' and t.caduca_en > v_ahora
+        and (v_negocio = 'demo_salon_001' or public.plan_incluye(v_negocio, 'inventario'))), '[]'::jsonb),
     'mensajes_sin_leer', ($t$);
 
 select pg_temp.parchear('public.fusionar_clientes(uuid, uuid)',
