@@ -8,16 +8,16 @@ import './club.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'expo-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { getUserProfile } from '@/lib/auth';
 import { enlaceWhatsapp, nombreDePila } from '@/lib/clientes/mensajes';
 import { escucharCobros, type CobroHecho as Hecho } from '@/lib/club/avisoCobro';
 import { contarSobres, fichas, mensajeDelEnlace } from '@/lib/club/textos';
 import type { DeCobro, SocioClub } from '@/lib/club/tipos';
-import { consultaMarca, pedir } from '@/lib/club/useClub';
+import { pedir } from '@/lib/club/useClub';
 import { formatNumero } from '@/lib/dinero';
 import { useResponsive } from '@/lib/hooks/useResponsive';
 import { urlNegocio } from '@/lib/negocio/enlaces';
+import { leerMiNegocio } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
 import { supabase } from '@/lib/supabase';
 import { Boton, Hoja, Segmento } from '@/components/numeros/kit.web';
@@ -38,7 +38,6 @@ async function personasDe(negocioId: string, ids: string[]): Promise<Map<string,
 }
 
 export function CobroHecho() {
-  const qc = useQueryClient();
   const ruta = usePathname();
   const { isMobile } = useResponsive();
   const [gente, setGente] = useState<Ganado[]>([]);
@@ -57,7 +56,7 @@ export function CobroHecho() {
     try {
       const negocioId = (await getUserProfile())?.negocio_id ?? '';
       const [marca, personas, cobros] = await Promise.all([
-        qc.fetchQuery(consultaMarca(negocioId)),
+        leerMiNegocio(negocioId),
         personasDe(negocioId, ids),
         Promise.all(ids.map((id) => pedir<DeCobro | null>('club_de_cobro', { p_cobro_id: id }))),
       ]);
@@ -90,7 +89,7 @@ export function CobroHecho() {
       // El cobro esta hecho y las fichas dadas: que no se pueda ensenar no es para parar a quien cobra. Lo
       // tiene en la ficha de esa persona.
     }
-  }, [qc, quitar]);
+  }, [quitar]);
 
   useEffect(() => escucharCobros({ abierto: quitar, hecho: (c) => { void ensenar(c); } }), [quitar, ensenar]);
   useEffect(() => { quitar(); }, [ruta, quitar]);

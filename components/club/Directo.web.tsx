@@ -2,14 +2,14 @@
 // vez por persona, hasta que se acaba el tiempo.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { cuando, fichas, loQueQueda } from '@/lib/club/textos';
 import type { CodigoClub, PanelClub } from '@/lib/club/tipos';
-import { cambiar, consultaMarca } from '@/lib/club/useClub';
+import { cambiar } from '@/lib/club/useClub';
 import { limpiarCodigo } from '@/lib/club/vales';
 import { contar, formatNumero } from '@/lib/dinero';
 import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
+import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { Boton, Campo, Dialogo, Entrada, Fila, Hoja, Lista, Pliegue, Seccion, Selector } from '@/components/numeros/kit.web';
 import { entre, fraseDe, irAlFallo, leerEntero, type Acciones } from './comun.web';
 
@@ -141,7 +141,7 @@ function NuevoCodigo({ acciones, onCerrar, onHecho, antes }: {
 
 /** A pantalla completa, para que se lea en el video. */
 function ACamara({ codigo, negocioId, onCerrar }: { codigo: CodigoClub; negocioId: string; onCerrar: () => void }) {
-  const { data: marca } = useQuery(consultaMarca(negocioId));
+  const marca = useMiNegocio(negocioId);
   const marco = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const previo = document.activeElement as HTMLElement | null;

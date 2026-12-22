@@ -9,11 +9,12 @@ import { Qr } from '@/components/club/Qr.web';
 import { enlaceWhatsapp } from '@/lib/clientes/mensajes';
 import { contarSobres, cuando, fichas, fraseDeError, mensajeDelEnlace, textoMovimiento } from '@/lib/club/textos';
 import type { SocioClub, ValeClub } from '@/lib/club/tipos';
-import { cambiar, consultaMarca, consultaSocio, FalloClub, olvidarClub, useClub } from '@/lib/club/useClub';
+import { cambiar, consultaSocio, FalloClub, olvidarClub, useClub } from '@/lib/club/useClub';
 import { porQueNoSeDa } from '@/lib/club/vales';
 import { formatNumero } from '@/lib/dinero';
 import { mensajeDeError } from '@/lib/errores';
 import { urlNegocio } from '@/lib/negocio/enlaces';
+import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
 import { Banda, Boton, Campo, Fila, Hoja, Interruptor, Opciones, Seccion, useTostada } from '../kit.web';
 
@@ -38,7 +39,7 @@ export function SeccionClub({ negocioId, cliente, gestiona }: {
   const avisar = useTostada();
   const club = useClub();
   const { data: socio, isError, refetch } = useQuery({ ...consultaSocio(negocioId, cliente.id), enabled: !!club && !!negocioId });
-  const { data: marca } = useQuery({ ...consultaMarca(negocioId), enabled: !!club && !!negocioId });
+  const marca = useMiNegocio(club ? negocioId : null);
   const [hoja, setHoja] = useState<null | 'enlace' | 'fichas' | ValeClub>(null);
   const [ocupado, setOcupado] = useState(false);
   const enMarcha = useRef(false);

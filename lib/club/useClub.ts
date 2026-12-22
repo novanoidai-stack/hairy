@@ -7,7 +7,6 @@ import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { FRESCURA } from '@/lib/datos/queryClient';
 import { mensajeDeError } from '@/lib/errores';
 import { usePerfil } from '@/lib/hooks/usePerfil';
-import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 import { supabase } from '@/lib/supabase';
 import { apuntarClub, clubEncendido } from './encendido';
 import type { PanelClub, SocioClub } from './tipos';
@@ -69,11 +68,3 @@ export function useTieneClub(): boolean {
   const club = useClub();
   return club === undefined ? clubEncendido() : club !== null;
 }
-
-/** El nombre, la direccion y el color de sus paginas publicas. Null si no tiene portal. */
-export const consultaMarca = (negocioId: string) => ({
-  queryKey: ['negocio_portal', negocioId, 'marca'] as const,
-  queryFn: () => pedir<MarcaNegocio | null>('mi_marca'),
-  enabled: !!negocioId,
-  staleTime: FRESCURA.referencia,
-});

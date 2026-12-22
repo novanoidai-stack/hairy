@@ -22,6 +22,14 @@ const recuerdo = crearRecuerdo({
 export const fijarMiNegocio = recuerdo.fijar;
 export const refrescarMiNegocio = recuerdo.refrescar;
 
+/** Para quien no esta pintando: la que se recuerda y, si aun no hay ninguna, la pide. */
+export async function leerMiNegocio(negocioId: string): Promise<MarcaNegocio | null> {
+  const { marca } = recuerdo.ficha(negocioId);
+  if (!marca) return (await recuerdo.refrescar(negocioId)) ?? null;
+  recuerdo.refrescarSiToca(negocioId);
+  return marca;
+}
+
 function useFicha(negocioId: string | null | undefined) {
   const leer = () => recuerdo.ficha(negocioId);
   const ficha = useSyncExternalStore(recuerdo.suscribir, leer, leer);

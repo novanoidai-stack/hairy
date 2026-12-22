@@ -2,16 +2,15 @@
 // cada persona sale al cobrarle y esta en su ficha.
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
 import type { PanelClub } from '@/lib/club/tipos';
-import { consultaMarca } from '@/lib/club/useClub';
 import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
+import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { Boton, Seccion } from '@/components/numeros/kit.web';
 import type { Acciones } from './comun.web';
 
 export function Enlace({ negocioId, panel, gestiona, acciones }: { negocioId: string; panel: PanelClub; gestiona: boolean; acciones: Acciones }) {
   const router = useRouter();
-  const { data: marca } = useQuery(consultaMarca(negocioId));
+  const marca = useMiNegocio(negocioId);
   const [creando, setCreando] = useState(false);
 
   if (!panel.slug) {
