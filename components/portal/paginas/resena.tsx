@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
 import { Area, Boton, BotonEnlace, Campo, Cargando, EntradaEstrellas, MarcoSimple, MensajeError, Pantalla } from '../ui';
 import { crearResenaPublica, getPortalInfo, type PortalInfo } from '@/lib/reservaPublica';
+import { rutaReserva } from '@/lib/portal/sitio';
 import type { ClaveTexto } from '@/lib/portalI18n';
 
 function Pagina() {
@@ -33,7 +34,7 @@ function Pagina() {
       (i) => {
         setInfo(i);
         setCargando(false);
-        if (i) aplicarMarca({ nombre: i.negocio.nombre, logo: i.negocio.logo_url, color: i.negocio.color_acento, idioma: i.negocio.idioma });
+        if (i) aplicarMarca({ nombre: i.negocio.nombre, logo: i.negocio.logo_url, color: i.negocio.color_acento, idioma: i.negocio.idioma, marca: i.negocio.marca });
       },
       () => setCargando(false),
     );
@@ -70,7 +71,7 @@ function Pagina() {
     cuerpo = (
       <Pantalla titulo={t('rs_ok')} texto={t('rs_ok_texto')} bien>
         {/^https?:\/\//i.test(info.negocio.link_resena_google ?? '') && nota >= 4 ? <BotonEnlace variante="principal" href={info.negocio.link_resena_google ?? ''} target="_blank" rel="noopener noreferrer">{t('rs_google')}</BotonEnlace> : null}
-        <BotonEnlace href={`/app/r/${encodeURIComponent(slug)}`}>{t('rs_reservar')}</BotonEnlace>
+        <BotonEnlace href={rutaReserva(slug)}>{t('rs_reservar')}</BotonEnlace>
       </Pantalla>
     );
   } else {
@@ -111,7 +112,7 @@ function Pagina() {
 
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSimple nombre={info?.negocio.nombre} logo={info?.negocio.logo_url}>{cuerpo}</MarcoSimple>
+      <MarcoSimple nombre={info?.negocio.nombre} logo={info?.negocio.logo_url} marca={info?.negocio.marca}>{cuerpo}</MarcoSimple>
     </Contexto.Provider>
   );
 }

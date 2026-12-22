@@ -18,6 +18,7 @@ import { estadoCita } from '@/lib/portal/desenlace';
 import { clasificarErrorReserva } from '@/lib/portal/erroresReserva';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { leerSesion } from '@/lib/portal/almacen';
+import { rutaReserva } from '@/lib/portal/sitio';
 import type { Hueco } from '@/lib/portal/huecos';
 
 type Vista = 'telefono' | 'ver' | 'cancelar' | 'cambiar' | 'cancelada' | 'cambiada' | 'oferta_ok' | 'propuesta' | 'propuesta_ok' | 'propuesta_no';
@@ -224,7 +225,7 @@ function Cita() {
   if (!enlaceValido) return <Pantalla titulo={t('c_enlace_titulo')} texto={t('c_enlace_texto')} />;
 
   const fechaDe = (iso: string) => ({ fecha: fmtFechaLarga(iso, loc, zona), hora: fmtHora(iso, loc, zona) });
-  const reservarOtra = <BotonEnlace href={`/app/r/${encodeURIComponent(slug)}`}>{t('c_reservar_otra')}</BotonEnlace>;
+  const reservarOtra = <BotonEnlace href={rutaReserva(slug)}>{t('c_reservar_otra')}</BotonEnlace>;
 
   if (vista === 'telefono') {
     if (guardado && ocupado) return <Cargando />;
@@ -362,7 +363,7 @@ function Pagina() {
       (n) => {
         if (!n.ok) return;
         setNegocio(n);
-        aplicarMarca({ nombre: n.nombre, logo: n.logo_url, color: n.color });
+        aplicarMarca({ nombre: n.nombre, logo: n.logo_url, color: n.color, idioma: n.marca?.idioma, marca: n.marca });
       },
       () => undefined,
     );
@@ -370,7 +371,7 @@ function Pagina() {
 
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSimple nombre={negocio?.nombre} logo={negocio?.logo_url}><Cita /></MarcoSimple>
+      <MarcoSimple nombre={negocio?.nombre} logo={negocio?.logo_url} marca={negocio?.marca}><Cita /></MarcoSimple>
     </Contexto.Provider>
   );
 }

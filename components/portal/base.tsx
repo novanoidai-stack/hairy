@@ -11,6 +11,7 @@ import { coloresDeAcento } from '@/lib/portal/acento';
 import { ZONA_POR_DEFECTO } from '@/lib/portal/tiempo';
 import { estaEmbebido, vigilarErrores } from '@/lib/portal/reportar';
 import { paramDeEnlaceWhatsapp } from '@/lib/enlacesWhatsapp';
+import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 
 export interface Ajustes {
   t: TFn;
@@ -33,18 +34,26 @@ export interface Marca {
   logo?: string | null;
   color?: string | null;
   idioma?: string | null;
+  // Lo que anade su web propia (tema e icono). Sin ella, la pagina va en claro.
+  marca?: Pick<MarcaNegocio, 'tema' | 'icono'> | null;
 }
 
 // El salon se adueña de la pagina: su color, su nombre en la pestaña y su logo como icono.
 export function aplicarMarca(m: Marca): void {
-  const { acento, sobreAcento, acentoTexto } = coloresDeAcento(m.color);
+  const oscuro = m.marca?.tema === 'oscuro';
+  const { acento, sobreAcento, acentoTexto } = coloresDeAcento(m.color, oscuro);
   const raiz = document.documentElement;
+  if (oscuro) raiz.dataset.tema = 'oscuro';
+  else delete raiz.dataset.tema;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#0B0B0C' : '#FFFFFF');
   raiz.style.setProperty('--acento', acento);
   raiz.style.setProperty('--sobre-acento', sobreAcento);
   raiz.style.setProperty('--acento-texto', acentoTexto);
   raiz.lang = normLang(m.idioma);
-  if (m.nombre) document.title = m.nombre;
-  if (m.logo) document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', m.logo.replace(/^https:\/\/(www\.)?mechaa\.es(?=\/)/, ''));
+  // El HTML de una web propia ya trae su titulo, que dice mas que el nombre a secas.
+  if (m.nombre && !raiz.dataset.negocio) document.title = m.nombre;
+  const icono = m.marca?.icono || m.logo;
+  if (icono) document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', icono.replace(/^https:\/\/(www\.)?mechaa\.es(?=\/)/, ''));
 }
 
 // Segmento de la ruta: /app/r/<slug>, /app/cita/<id>... Los enlaces viejos de WhatsApp traen un

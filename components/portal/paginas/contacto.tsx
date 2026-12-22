@@ -24,7 +24,7 @@ function Pagina() {
       (n) => {
         setNegocio(n);
         setCargando(false);
-        if (n.ok) aplicarMarca({ nombre: n.nombre, logo: n.logo_url, color: n.color });
+        if (n.ok) aplicarMarca({ nombre: n.nombre, logo: n.logo_url, color: n.color, idioma: n.marca?.idioma, marca: n.marca });
       },
       () => {
         setNegocio({ ok: false });
@@ -59,7 +59,7 @@ function Pagina() {
 
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSimple nombre={negocio?.nombre} logo={negocio?.logo_url}>
+      <MarcoSimple nombre={negocio?.nombre} logo={negocio?.logo_url} marca={negocio?.marca}>
         {cargando ? <Cargando /> : !negocio?.ok ? <Pantalla titulo={t('ct_no_titulo')} texto={t('ct_no_texto')} /> : enviado ? (
           <Pantalla titulo={t('ct_ok')} texto={t('ct_ok_texto')} bien />
         ) : (

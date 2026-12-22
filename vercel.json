@@ -5,6 +5,106 @@
   "outputDirectory": "web",
   "rewrites": [
     {
+      "source": "/inicio",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/inicio.html"
+    },
+    {
+      "source": "/reservar",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/reserva.html"
+    },
+    {
+      "source": "/club",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/club.html"
+    },
+    {
+      "source": "/domicilio",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/domicilio.html"
+    },
+    {
+      "source": "/:nombre(tienda|cartas|productos)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/tienda.html"
+    },
+    {
+      "source": "/app/:pagina(cita|pago|pagar|presupuesto|contacto|resena)/:id",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/:pagina.html"
+    },
+    {
+      "source": "/portal/n/:negocio/:pagina(inicio|reserva|club|tienda|domicilio|cita|pago|pagar|presupuesto|contacto|resena).html",
+      "destination": "/portal/:pagina.html"
+    },
+    {
       "source": "/app/r/:slug",
       "destination": "/portal/reserva.html"
     },
@@ -31,6 +131,22 @@
     {
       "source": "/app/resena/:slug",
       "destination": "/portal/resena.html"
+    },
+    {
+      "source": "/app/inicio/:slug",
+      "destination": "/portal/inicio.html"
+    },
+    {
+      "source": "/app/club/:slug",
+      "destination": "/portal/club.html"
+    },
+    {
+      "source": "/app/tienda/:slug",
+      "destination": "/portal/tienda.html"
+    },
+    {
+      "source": "/app/domicilio/:slug",
+      "destination": "/portal/domicilio.html"
     },
     {
       "source": "/app",
@@ -70,6 +186,74 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/inicio",
+      "permanent": false
+    },
+    {
+      "source": "/:entrada(programa|acceso\\.html)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "https://www.mechaa.es/acceso.html?negocio=:negocio",
+      "permanent": false
+    },
+    {
+      "source": "/app/:resto((?!(?:r|inicio|club|tienda|domicilio|cita|pago|pagar|presupuesto|contacto|resena)/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "https://www.mechaa.es/app/:resto",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "https://www.mechaa.es/app",
+      "permanent": false
+    },
     {
       "source": "/:path*",
       "has": [
@@ -125,7 +309,7 @@
       ]
     },
     {
-      "source": "/((?!$|app/r/|app/cita/|app/pago/|app/pagar/|app/presupuesto/|app/contacto/|app/resena/|index\\.html|acceso\\.html|demo|barberos-a-domicilio|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
+      "source": "/((?!$|app/r/|app/cita/|app/pago/|app/pagar/|app/presupuesto/|app/contacto/|app/resena/|app/inicio/|app/club/|app/tienda/|app/domicilio/|(?:inicio|reservar|club|cartas|tienda|productos|domicilio)$|index\\.html|acceso\\.html|demo|barberos-a-domicilio|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -179,7 +363,16 @@
       ]
     },
     {
-      "source": "/app/(r|cita|pago|pagar|presupuesto|contacto|resena)/:path*",
+      "source": "/app/(r|cita|pago|pagar|presupuesto|contacto|resena|inicio|club|tienda|domicilio)/:path*",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://vtrggiogjrhqtwbhbgia.supabase.co https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://challenges.cloudflare.com https://vtrggiogjrhqtwbhbgia.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://sis.redsys.es https://sis-t.redsys.es:25443; object-src 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/(inicio|reservar|club|cartas|tienda|productos|domicilio)",
       "headers": [
         {
           "key": "Content-Security-Policy",

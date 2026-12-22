@@ -23,14 +23,24 @@ export const RUTAS_PUBLICAS = {
   '/app/presupuesto/:token': 'presupuesto',
   '/app/contacto/:slug': 'contacto',
   '/app/resena/:slug': 'resena',
+  '/app/inicio/:slug': 'inicio',
+  '/app/club/:slug': 'club',
+  '/app/tienda/:slug': 'tienda',
+  '/app/domicilio/:slug': 'domicilio',
 };
 
-// Lo que descarga la pagina de reserva antes de pintar, comprimido. Hoy: 35 KB de JS y 5 KB de CSS.
-export const PRESUPUESTO_JS_KB = 45;
-export const PRESUPUESTO_CSS_KB = 8;
+// Lo que descarga cada pagina antes de pintar, comprimido. La reserva es la que mas se abre desde la
+// calle; el club lleva los juegos.
+export const PRESUPUESTO = {
+  reserva: { js: 45, css: 8 },
+  inicio: { js: 30, css: 11 },
+  club: { js: 60, css: 16 },
+  tienda: { js: 40, css: 11 },
+  domicilio: { js: 40, css: 11 },
+};
 
 const PLANTILLA = 'components/portal/plantilla.html';
-const TEXTOS = 'lib/portalI18n.ts';
+const TEXTOS = ['lib/portalI18n.ts', ...readdirSync(path.join(RAIZ, 'lib/portal/textos')).map((f) => `lib/portal/textos/${f}`)];
 
 export function comprobarReescrituras(vercel) {
   const fallos = [];
@@ -98,8 +108,10 @@ async function ejecutar() {
   for (const fallo of comprobarPlantilla(leer(PLANTILLA))) {
     bloquear(`plantilla:${fallo}`, `La plantilla de las paginas publicas tiene ${fallo}`, 'LENGUAJE.md: nada en linea, para poder quitar unsafe-inline de la CSP. Y en el portal manda el salon.', PLANTILLA);
   }
-  for (const linea of textosConMarca(leer(TEXTOS))) {
-    bloquear(`marca:${linea.slice(0, 40)}`, 'Un texto del portal nombra a Mecha', `«${linea}». En el portal manda el salon: Mecha desaparece.`, TEXTOS);
+  for (const fichero of TEXTOS) {
+    for (const linea of textosConMarca(leer(fichero))) {
+      bloquear(`marca:${linea.slice(0, 40)}`, 'Un texto del portal nombra a Mecha', `«${linea}». En el portal manda el salon: Mecha desaparece.`, fichero);
+    }
   }
 
   const dir = path.join(RAIZ, 'web/portal');
@@ -111,9 +123,16 @@ async function ejecutar() {
     }
     return hallazgos;
   }
-  const kb = pesoInicial(path.join(dir, 'assets'), readFileSync(pagina, 'utf8'));
-  if (kb.js > PRESUPUESTO_JS_KB) bloquear('peso-js', `La reserva carga ${kb.js.toFixed(1)} KB de JS (tope ${PRESUPUESTO_JS_KB})`, 'Alguien ha metido algo pesado en el camino inicial. Cargalo bajo demanda o quitalo.', 'web/portal');
-  if (kb.css > PRESUPUESTO_CSS_KB) bloquear('peso-css', `La reserva carga ${kb.css.toFixed(1)} KB de CSS (tope ${PRESUPUESTO_CSS_KB})`, 'Revisa components/portal/estilos.css.', 'web/portal');
+  for (const [nombre, tope] of Object.entries(PRESUPUESTO)) {
+    const html = path.join(dir, `${nombre}.html`);
+    if (!existsSync(html)) {
+      bloquear(`sin-pagina:${nombre}`, `El build del portal no ha hecho ${nombre}.html`, 'Revisa PAGINAS en scripts/build-portal.mjs.', 'web/portal');
+      continue;
+    }
+    const kb = pesoInicial(path.join(dir, 'assets'), readFileSync(html, 'utf8'));
+    if (kb.js > tope.js) bloquear(`peso-js:${nombre}`, `La pagina ${nombre} carga ${kb.js.toFixed(1)} KB de JS (tope ${tope.js})`, 'Alguien ha metido algo pesado en el camino inicial. Cargalo bajo demanda o quitalo.', 'web/portal');
+    if (kb.css > tope.css) bloquear(`peso-css:${nombre}`, `La pagina ${nombre} carga ${kb.css.toFixed(1)} KB de CSS (tope ${tope.css})`, 'Revisa components/portal/estilos.css y el .css de esa pagina.', 'web/portal');
+  }
   // Partida en dos para no ser ella misma un hallazgo del vigilante `claves`.
   const cabeceraJwt = 'eyJhbGciOiJIUzI1NiIs' + 'InR5cCI6IkpXVCJ9';
   for (const f of readdirSync(path.join(dir, 'assets'))) {

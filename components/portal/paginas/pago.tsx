@@ -11,10 +11,12 @@ import { fmtCentimos } from '@/lib/portal/cesta';
 import { fmtFechaLarga, fmtHora, limiteCancelacion, mayusculaInicial } from '@/lib/portal/tiempo';
 import { guardarSesion, leerSesion } from '@/lib/portal/almacen';
 import { irARedsys } from '@/lib/redsysRedirect';
+import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 
-export const MARCA_PAGO = 'pago:marca';
+const MARCA_PAGO = 'pago:marca';
+type MarcaPago = { nombre?: string; logo?: string | null; color?: string | null; marca?: MarcaNegocio | null };
 
-function Pago({ token, alMarca }: { token: string; alMarca: (m: { nombre?: string; logo?: string | null }) => void }) {
+function Pago({ token, alMarca }: { token: string; alMarca: (m: MarcaPago) => void }) {
   const { t, loc, zona } = useAjustes();
   const [info, setInfo] = useState<PagoInfo | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -29,8 +31,9 @@ function Pago({ token, alMarca }: { token: string; alMarca: (m: { nombre?: strin
         setInfo(i);
         setCargando(false);
         if (i.ok) {
-          alMarca({ nombre: i.salon, logo: i.logo_url });
-          guardarSesion(MARCA_PAGO, { nombre: i.salon, logo: i.logo_url });
+          const m = { nombre: i.salon, logo: i.logo_url, color: i.marca?.color, marca: i.marca };
+          alMarca(m);
+          guardarSesion(MARCA_PAGO, m);
         }
       },
       () => {
@@ -112,7 +115,7 @@ function Pagina() {
   const token = useMemo(parametroDeRuta, []);
   const aj = useMemo(() => ajustes(), []);
   const { t } = aj;
-  const [marca, setMarca] = useState<{ nombre?: string; logo?: string | null } | null>(() => leerSesion(MARCA_PAGO));
+  const [marca, setMarca] = useState<MarcaPago | null>(() => leerSesion(MARCA_PAGO));
 
   useEffect(() => {
     if (marca) aplicarMarca(marca);
@@ -120,7 +123,7 @@ function Pagina() {
 
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSimple nombre={marca?.nombre} logo={marca?.logo}>
+      <MarcoSimple nombre={marca?.nombre} logo={marca?.logo} marca={marca?.marca}>
         {token === 'ok' ? <Pantalla titulo={t('pg_ok_titulo')} texto={t('pg_ok_texto')} bien />
           : token === 'cancelado' ? <Pantalla titulo={t('pg_cancelado_titulo')} texto={t('pg_cancelado_texto')} />
           : <Pago token={token} alMarca={setMarca} />}

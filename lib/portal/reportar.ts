@@ -2,12 +2,17 @@
 // nunca rompe nada, no repite, no manda datos de clientas, y ni en la demo ni desde un navegador
 // automatizado (el canario provoca fallos a proposito y no son de nadie).
 
+import { quien } from './sitio';
+
 const yaEnviados = new Set<string>();
 
 function ruta(): string {
   try {
     // Sin la query: en la gestion de la cita y en los pagos puede llevar referencias de la clienta.
-    return window.location.pathname.slice(0, 200);
+    const { slug, propio } = quien();
+    // En la direccion propia de un negocio la ruta (/club) no dice de quien es, y el servidor lo saca
+    // de la ruta: sin esto, sus errores saldrian sin salon.
+    return `${propio ? `/app/r/${slug}` : ''}${window.location.pathname}`.slice(0, 200);
   } catch {
     return '';
   }

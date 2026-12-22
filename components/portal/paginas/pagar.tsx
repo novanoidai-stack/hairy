@@ -9,8 +9,11 @@ import { fmtCentimos } from '@/lib/portal/cesta';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { guardarSesion } from '@/lib/portal/almacen';
 import { irARedsys } from '@/lib/redsysRedirect';
+import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 
-function Pagar({ token, alMarca }: { token: string; alMarca: (m: { nombre?: string; logo?: string | null }) => void }) {
+type MarcaPago = { nombre?: string; logo?: string | null; color?: string | null; marca?: MarcaNegocio | null };
+
+function Pagar({ token, alMarca }: { token: string; alMarca: (m: MarcaPago) => void }) {
   const { t, loc } = useAjustes();
   const [info, setInfo] = useState<PagoInfo | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -29,8 +32,8 @@ function Pagar({ token, alMarca }: { token: string; alMarca: (m: { nombre?: stri
         setInfo(i);
         setCargando(false);
         if (i.ok) {
-          alMarca({ nombre: i.salon, logo: i.logo_url });
-          guardarSesion('pago:marca', { nombre: i.salon, logo: i.logo_url });
+          alMarca({ nombre: i.salon, logo: i.logo_url, color: i.marca?.color, marca: i.marca });
+          guardarSesion('pago:marca', { nombre: i.salon, logo: i.logo_url, color: i.marca?.color, marca: i.marca });
         }
       },
       () => setCargando(false),
@@ -145,13 +148,13 @@ function Pagar({ token, alMarca }: { token: string; alMarca: (m: { nombre?: stri
 function Pagina() {
   const token = useMemo(parametroDeRuta, []);
   const aj = useMemo(() => ajustes(), []);
-  const [marca, setMarca] = useState<{ nombre?: string; logo?: string | null } | null>(null);
+  const [marca, setMarca] = useState<MarcaPago | null>(null);
   useEffect(() => {
     if (marca) aplicarMarca(marca);
   }, [marca]);
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSimple nombre={marca?.nombre} logo={marca?.logo}><Pagar token={token} alMarca={setMarca} /></MarcoSimple>
+      <MarcoSimple nombre={marca?.nombre} logo={marca?.logo} marca={marca?.marca}><Pagar token={token} alMarca={setMarca} /></MarcoSimple>
     </Contexto.Provider>
   );
 }

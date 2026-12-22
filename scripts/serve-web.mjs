@@ -5,31 +5,44 @@
 //
 // Uso:  node scripts/serve-web.mjs   (PORT configurable, por defecto 8080)
 // Antes hay que generar el build del app:  npm run build:web
+//
+// La web propia de un negocio se ve en http://<slug>.localhost:8080, como <slug>.mechaa.es.
+// ESPEJO_BD=http://localhost:54321 hace que todo hable con la copia local de la base de datos
+// (scripts/api-copia.mjs) en vez de con produccion.
 
 import http from 'node:http';
 import { promises as fs } from 'node:fs';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { cabeceras, resolver } from './portal/rutas.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', 'web');
 const APP_INDEX = path.join(ROOT, 'app', 'index.html');
 const PORT = Number(process.env.PORT) || 8080;
 
-// Las paginas publicas se reescriben igual que en produccion, leyendolo de vercel.json: asi el
-// espejo no puede contar otra cosa que el despliegue. Con ESPEJO_CSP=1 sirve tambien su CSP real,
-// para comprobar que nada de lo que carga el portal se queda fuera.
+// Rutas, redirecciones y CSP salen de vercel.json: asi el espejo no puede contar otra cosa que el
+// despliegue. Con ESPEJO_CSP=1 manda tambien la CSP de verdad de cada pagina, para comprobar que nada
+// de lo que carga se queda fuera.
 const VERCEL = JSON.parse(readFileSync(path.resolve(__dirname, '..', 'vercel.json'), 'utf8'));
-const REESCRITURAS_PORTAL = VERCEL.rewrites
-  .filter((r) => r.destination.startsWith('/portal/'))
-  .map((r) => ({ patron: new RegExp(`^${r.source.replace(/:[a-z]+/g, '[^/]+')}/?$`), destino: r.destination }));
-const CSP_PORTAL = VERCEL.headers
-  .find((h) => h.source.startsWith('/app/(r|'))
-  ?.headers.find((h) => h.key === 'Content-Security-Policy')?.value;
+const ESPEJO_BD = process.env.ESPEJO_BD || '';
+const PRODUCCION = 'https://vtrggiogjrhqtwbhbgia.supabase.co';
+
+// `<slug>.localhost` hace de `<slug>.mechaa.es` y `localhost`, de `www.mechaa.es`.
+function hostDeVercel(req) {
+  const [nombre] = String(req.headers.host || 'localhost').split(':');
+  const propio = /^([a-z0-9-]+)\.localhost$/.exec(nombre);
+  return propio ? `${propio[1]}.mechaa.es` : 'www.mechaa.es';
+}
+
+function esFichero(ruta) {
+  const f = path.normalize(path.join(ROOT, ruta));
+  return f.startsWith(ROOT) && existsSync(f) && statSync(f).isFile();
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -75,48 +88,16 @@ async function exists(file) {
   }
 }
 
-// Resuelve la peticion a un fichero dentro de web/ sin permitir traversal.
-async function resolveFile(urlPath) {
-  let pathname = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
-  if (pathname === '/') pathname = '/index.html';
-
-  // Candidato dentro de ROOT (web/)
-  const candidate = path.normalize(path.join(ROOT, pathname));
-  if (!candidate.startsWith(ROOT)) return null; // traversal -> fuera
-
-  if (await exists(candidate)) return candidate;
-
-  // Carpeta -> index.html
-  if (await exists(path.join(candidate, 'index.html'))) {
-    return path.join(candidate, 'index.html');
-  }
-
-  // Paginas publicas: van antes que la app, como en vercel.json.
-  for (const { patron, destino } of REESCRITURAS_PORTAL) {
-    if (patron.test(pathname) && (await exists(path.join(ROOT, destino)))) return path.join(ROOT, destino);
-  }
-
-  // Reescritura SPA del app (igual que rewrites de vercel.json): /app y /app/*
-  if (pathname === '/app' || pathname.startsWith('/app/')) {
-    if (await exists(APP_INDEX)) return APP_INDEX;
-  }
-
-  // Directorio publico: mismas reescrituras que vercel.json, si no el espejo
-  // local da 404 en las URLs limpias que si funcionan en produccion.
-  if (pathname === '/salones' || pathname === '/barberos-a-domicilio') {
-    const f = path.join(ROOT, `${pathname.slice(1)}.html`);
-    if (await exists(f)) return f;
-  }
-  if (/^\/salon\/[^/]+$/.test(pathname)) {
-    const f = path.join(ROOT, 'salon.html');
-    if (await exists(f)) return f;
-  }
-  if (pathname === '/calculadora-comisiones' || pathname === '/calculadora-ahorro-comisiones') {
-    const f = path.join(ROOT, `${pathname.slice(1)}.html`);
-    if (await exists(f)) return f;
-  }
-
-  return null;
+// Lo que haria Vercel con esa peticion: redirigir, servir un fichero de web/ o nada.
+function destinoDe(req) {
+  let ruta = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
+  if (path.normalize(ruta).startsWith('..')) return null;
+  const host = hostDeVercel(req);
+  const hay = (x) => esFichero(x === '/' ? '/index.html' : x) || esFichero(path.join(x, 'index.html'));
+  const r = resolver(VERCEL, { host, ruta }, hay);
+  if (!r || r.redirige) return r;
+  ruta = r.fichero === '/' ? '/index.html' : r.fichero;
+  return { fichero: path.join(ROOT, esFichero(ruta) ? ruta : path.join(ruta, 'index.html')) };
 }
 
 // Mismas reglas de Cache-Control que vercel.json, para que medir en local se
@@ -157,7 +138,9 @@ async function comprimido(file, enc) {
   const clave = `${enc}:${file}`;
   const guardado = comprimidos.get(clave);
   if (guardado?.version === `${mtimeMs}:${size}`) return guardado.cuerpo;
-  const datos = await fs.readFile(file);
+  let datos = await fs.readFile(file);
+  // La direccion de la base de datos va dentro del JavaScript ya compilado.
+  if (ESPEJO_BD && /\.(js|mjs|html)$/.test(file)) datos = Buffer.from(datos.toString('utf8').replaceAll(PRODUCCION, ESPEJO_BD));
   const cuerpo = enc === 'br'
     ? await brotli(datos, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
     : await gzip(datos);
@@ -167,7 +150,15 @@ async function comprimido(file, enc) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const file = await resolveFile(req.url || '/');
+    const destino = destinoDe(req);
+    if (destino?.redirige) {
+      const puerto = `localhost:${PORT}`;
+      const consulta = (req.url || '').includes('?') ? `${destino.redirige.includes('?') ? '&' : '?'}${req.url.split('?')[1]}` : '';
+      res.writeHead(destino.fijo ? 308 : 307, { Location: destino.redirige.replace('https://www.mechaa.es', `http://${puerto}`) + consulta });
+      res.end();
+      return;
+    }
+    const file = destino?.fichero;
     if (!file) {
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end('<h1>404</h1><p>No encontrado. Si esperabas el software, ejecuta primero <code>npm run build:web</code>.</p>');
@@ -177,8 +168,10 @@ const server = http.createServer(async (req, res) => {
     const type = contentType(file);
     const enc = encoding(req, type);
     const headers = { 'Content-Type': type, 'Cache-Control': cacheControl(pathname) };
-    if (process.env.ESPEJO_CSP && CSP_PORTAL && REESCRITURAS_PORTAL.some((r) => r.patron.test(pathname))) {
-      headers['Content-Security-Policy'] = CSP_PORTAL;
+    if (process.env.ESPEJO_CSP) {
+      const [csp] = cabeceras(VERCEL, { host: hostDeVercel(req), ruta: pathname }, 'Content-Security-Policy');
+      // En local no hay https al que subir, y la base de datos puede ser la copia.
+      if (csp) headers['Content-Security-Policy'] = csp.replace('; upgrade-insecure-requests', '').replaceAll(PRODUCCION, `${PRODUCCION} ${ESPEJO_BD} ${ESPEJO_BD.replace(/^http/, 'ws')}`.trim());
     }
     if (enc) {
       headers['Content-Encoding'] = enc;

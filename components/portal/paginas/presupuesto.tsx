@@ -9,6 +9,7 @@ import {
   type PresupuestoMensaje, type PresupuestoPublico, type TipoMensaje,
 } from '@/lib/reservaPublica';
 import { fmtCentimos } from '@/lib/portal/cesta';
+import { rutaReserva } from '@/lib/portal/sitio';
 
 function Pagina() {
   const token = useMemo(parametroDeRuta, []);
@@ -35,7 +36,7 @@ function Pagina() {
         setAceptado(d.aceptado);
         setRechazado(d.estado === 'rechazado');
         setMensajes(d.mensajes ?? []);
-        aplicarMarca({ nombre: d.salon.nombre, logo: d.salon.logo_url, color: d.salon.color });
+        aplicarMarca({ nombre: d.salon.nombre, logo: d.salon.logo_url, color: d.salon.color, idioma: d.salon.marca?.idioma, marca: d.salon.marca });
       },
       () => setCargando(false),
     );
@@ -127,7 +128,7 @@ function Pagina() {
             : aceptado ? (
               <>
                 <p className="aviso">{t('pr_aceptado')}</p>
-                {datos.salon.slug ? <BotonEnlace variante="principal" href={`/app/r/${datos.salon.slug}`}>{t('pr_pedir_cita')}</BotonEnlace> : null}
+                {datos.salon.slug ? <BotonEnlace variante="principal" href={rutaReserva(datos.salon.slug)}>{t('pr_pedir_cita')}</BotonEnlace> : null}
               </>
             ) : datos.caducado ? <p className="aviso">{t('pr_caducado')}</p>
             : rechazado ? <p className="aviso">{t('pr_rechazado')}</p>
@@ -172,7 +173,7 @@ function Pagina() {
 
   return (
     <Contexto.Provider value={aj}>
-      <MarcoSimple nombre={datos?.salon?.nombre} logo={datos?.salon?.logo_url}>{cuerpo}</MarcoSimple>
+      <MarcoSimple nombre={datos?.salon?.nombre} logo={datos?.salon?.logo_url} marca={datos?.salon?.marca}>{cuerpo}</MarcoSimple>
     </Contexto.Provider>
   );
 }

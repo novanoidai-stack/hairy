@@ -8,17 +8,51 @@
   --tinta-2: #6e6e73;
   --tinta-3: #86868b;
   --linea: rgba(0, 0, 0, .08);
+  --borde: rgba(0, 0, 0, .24);
+  --superficie-2: #e8e8ed;
+  --rayado: #e3e3e8;
+  --apagado: #d2d2d7;
+  --apagado-2: #c7c7cc;
+  --velo: rgba(0, 0, 0, .32);
+  --inverso: #1d1d1f;
+  --sobre-inverso: #ffffff;
   --acento: #1d1d1f;
   --sobre-acento: #ffffff;
   --acento-texto: #1d1d1f;
   --bien: #1e7f4f;
   --aviso: #b25000;
   --error: #d70015;
+  --error-fondo: #d70015;
   --curva: cubic-bezier(.28, .11, .32, 1);
   --lateral: 20px;
   --fuente: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
+
+/* La web propia de un negocio puede ir en oscuro: lo dice su ficha (negocio_web.tema). */
+:root[data-tema="oscuro"] {
+  --fondo: #0b0b0c;
+  --superficie: #1c1c1e;
+  --superficie-2: #2c2c2e;
+  --tinta: #f5f5f7;
+  --tinta-2: #a1a1a6;
+  --tinta-3: #8e8e93;
+  --linea: rgba(255, 255, 255, .12);
+  --borde: rgba(255, 255, 255, .34);
+  --rayado: #2c2c2e;
+  --apagado: #48484a;
+  --apagado-2: #5a5a5e;
+  --velo: rgba(0, 0, 0, .64);
+  --inverso: #2c2c2e;
+  --acento: #f5f5f7;
+  --sobre-acento: #1d1d1f;
+  --acento-texto: #f5f5f7;
+  --bien: #30d158;
+  --aviso: #ffb340;
+  --error: #ff7a70;
+  color-scheme: dark;
+}
+:root[data-tema="oscuro"] .hoja { --fondo: #1c1c1e; --superficie: #2c2c2e; --superficie-2: #3a3a3c; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -58,7 +92,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .boton-principal { background: var(--acento); color: var(--sobre-acento); }
 .boton-secundario { background: var(--superficie); color: var(--tinta); }
 .boton-enlace { background: none; color: var(--acento-texto); font-weight: 500; min-height: 44px; }
-.boton-peligro { background: var(--error); color: #fff; }
+.boton-peligro { background: var(--error-fondo); color: #fff; }
 .boton-icono { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 980px; color: var(--tinta); }
 .acciones { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
 
@@ -79,7 +113,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .casilla input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
 .casilla-marca {
   flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--superficie);
-  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .24); display: grid; place-items: center; color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--borde); display: grid; place-items: center; color: transparent;
   transition: background-color 150ms var(--curva);
 }
 .casilla input:checked + .casilla-marca { background: var(--acento); color: var(--sobre-acento); box-shadow: none; }
@@ -150,7 +184,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 .conmutador {
   flex: none; width: 32px; height: 32px; border-radius: 980px; display: grid; place-items: center;
-  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .24); color: var(--tinta);
+  box-shadow: inset 0 0 0 1.5px var(--borde); color: var(--tinta);
   transition: background-color 150ms var(--curva);
 }
 .fila[aria-pressed="true"] .conmutador { background: var(--acento); color: var(--sobre-acento); box-shadow: none; }
@@ -196,11 +230,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; justify-content: center;
   transition: background-color 150ms var(--curva);
 }
-.hora:active { background: #e8e8ed; }
+.hora:active { background: var(--superficie-2); }
 .hora[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
 /* Reposo: rayas finas, la misma forma que en la agenda del salon. */
 .hora-express, .muestra-express {
-  background: repeating-linear-gradient(135deg, var(--superficie) 0 5px, #e3e3e8 5px 6px);
+  background: repeating-linear-gradient(135deg, var(--superficie) 0 5px, var(--rayado) 5px 6px);
 }
 .hora-express[aria-pressed="true"] { background: var(--acento); }
 .hora-etiqueta { font-size: 13px; line-height: 1.1; font-weight: 400; color: var(--tinta-2); }
@@ -252,7 +286,7 @@ details.plegable summary::-webkit-details-marker { display: none; }
 }
 .hoja[open] { animation: sube 240ms var(--curva) both; }
 @keyframes sube { from { transform: translateY(24px); opacity: 0; } }
-.hoja::backdrop { background: rgba(0, 0, 0, .32); }
+.hoja::backdrop { background: var(--velo); }
 .hoja-cuerpo { padding: 8px var(--lateral) calc(24px + env(safe-area-inset-bottom)); }
 .hoja-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; }
 .hoja-cabecera h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
@@ -272,25 +306,25 @@ details.plegable summary::-webkit-details-marker { display: none; }
 .opinion-autor { font-weight: 600; overflow-wrap: anywhere; }
 .opinion-meta { color: var(--tinta-2); font-size: 13px; margin-top: 2px; }
 .opinion-estrellas { display: inline-flex; gap: 1px; flex: none; }
-.opinion-estrellas .apagada { color: #d2d2d7; }
+.opinion-estrellas .apagada { color: var(--apagado); }
 .opinion-texto { margin-top: 6px; }
 
 /* ------------------------------------------------------------- cookies */
 .cookies {
   position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20;
   display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 14px;
-  background: var(--tinta); color: #fff; border-radius: 18px; font-size: 13px;
+  background: var(--inverso); color: var(--sobre-inverso); border-radius: 18px; font-size: 13px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
 }
 .cookies p { flex: 1 1 180px; }
-.cookies a { color: #fff; }
+.cookies a { color: var(--sobre-inverso); }
 .cookies-botones { display: flex; gap: 6px; }
-.cookies button { min-height: 44px; padding: 0 14px; border-radius: 980px; font-size: 13px; font-weight: 600; color: #fff; }
-.cookies .aceptar { background: #fff; color: var(--tinta); }
+.cookies button { min-height: 44px; padding: 0 14px; border-radius: 980px; font-size: 13px; font-weight: 600; color: var(--sobre-inverso); }
+.cookies .aceptar { background: var(--sobre-inverso); color: var(--inverso); }
 
 /* ------------------------------------------------------------- opiniones */
 .estrellas-entrada { display: flex; gap: 4px; margin-top: 16px; color: var(--tinta); }
-.estrella-boton { width: 44px; height: 44px; display: grid; place-items: center; color: #c7c7cc; border-radius: 8px; }
+.estrella-boton { width: 44px; height: 44px; display: grid; place-items: center; color: var(--apagado-2); border-radius: 8px; }
 .estrella-boton.activa { color: var(--acento-texto); }
 .etiqueta-nota { min-height: 24px; margin-top: 8px; font-size: 17px; font-weight: 500; }
 .nota-linea { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 15px; flex-wrap: wrap; }
@@ -338,6 +372,24 @@ details.plegable summary::-webkit-details-marker { display: none; }
 .pregunta .esqueleto { padding: 24px 0 0; }
 .captcha-sitio { width: 100%; }
 
+/* ------------------------------------------------------------- web de un negocio (sitio.tsx) */
+.sitio { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.sitio-cabecera { display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) var(--lateral) 0; border-bottom: 1px solid var(--linea); background: var(--fondo); }
+.sitio-logo { display: inline-flex; align-items: center; min-height: 48px; color: var(--tinta); text-decoration: none; }
+.sitio-logo .logo { height: 48px; max-width: 220px; border-radius: 0; }
+.sitio-nombre { font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.sitio-menu { display: flex; justify-content: center; gap: 4px; width: 100%; }
+.sitio-menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; color: var(--tinta-2); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 var(--acento); }
+.sitio-menu a[aria-current="page"] { color: var(--tinta); box-shadow: inset 0 -2px 0 var(--acento); }
+.sitio-cuerpo { flex: 1; min-width: 0; }
+.sitio-pie { display: flex; flex-direction: column; gap: 16px; padding: 32px var(--lateral) calc(32px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); font-size: 15px; color: var(--tinta-2); }
+.sitio-pie a { color: inherit; text-decoration: none; }
+.sitio-pie-enlaces { display: flex; gap: 20px; }
+/* La reserva dentro de su web: el logo ya esta en la cabecera, y al ir por la mitad estorba todo menos la pregunta. */
+.sitio-reserva .salon-identidad .logo { display: none; }
+@media (max-width: 959px) { .sitio-reserva:has(.marco:not([data-paso="servicios"])) > :is(.sitio-cabecera, .sitio-pie) { display: none; } }
+.sitio-cuerpo > .pantalla, .sitio-cuerpo > .esqueleto { padding: 40px var(--lateral); max-width: 640px; margin: 0 auto; }
+
 /* Pantallas bajas (movil en horizontal): la portada se quita para que se vea el formulario. */
 @media (max-height: 480px) { .salon-portada { display: none; } }
 
@@ -363,8 +415,8 @@ details.plegable summary::-webkit-details-marker { display: none; }
   .acciones .boton, .formulario .boton, .sin-horas .boton { width: 100%; }
   .horas { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .fila:hover .fila-titulo { color: var(--acento-texto); }
-  .hora:hover:not([aria-pressed="true"]) { background: #e8e8ed; }
-  .dia:not(:disabled):not([aria-pressed="true"]):hover { background: #e8e8ed; }
+  .hora:hover:not([aria-pressed="true"]) { background: var(--superficie-2); }
+  .dia:not(:disabled):not([aria-pressed="true"]):hover { background: var(--superficie-2); }
   .selector-hora { margin-inline: 0; padding-inline: 0; }
   .tira-marco { margin-left: 0; margin-right: 0; display: flex; align-items: center; gap: 4px; }
   .tira { flex: 1; padding: 0; min-width: 0; }
@@ -372,6 +424,15 @@ details.plegable summary::-webkit-details-marker { display: none; }
   .hoja { inset: 0 0 0 auto; width: 460px; height: 100dvh; max-height: none; border-radius: 0; margin: 0 0 0 auto; }
   .hoja[open] { animation-name: entra-lado; }
   .hoja-cuerpo { padding: 16px 32px 32px; }
+  .sitio-cabecera { flex-direction: row; justify-content: space-between; min-height: 80px; padding: 0 40px; }
+  .sitio-logo .logo { height: 56px; }
+  .sitio-menu { width: auto; justify-content: flex-end; gap: 12px; }
+  .sitio-menu a { min-height: 80px; font-size: 17px; }
+  .sitio-menu a:hover { color: var(--tinta); }
+  .sitio-pie { flex-direction: row; justify-content: space-between; padding: 40px; }
+  .sitio-pie a:hover { color: var(--tinta); }
+  .sitio-reserva .salon-lado, .sitio-reserva .marco:not([data-paso="servicios"]) .salon-lado { height: calc(100vh - 81px); height: calc(100dvh - 81px); }
+  .sitio-reserva .marco { min-height: calc(100vh - 81px); min-height: calc(100dvh - 81px); }
   .simple-cabecera { padding-top: 40px; }
   .cookies { left: auto; right: 24px; bottom: 24px; max-width: 420px; }
 }

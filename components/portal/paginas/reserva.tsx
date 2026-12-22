@@ -1,16 +1,18 @@
-// /app/r/<slug>: el portal de reservas del salon.
+// /app/r/<slug>: el portal de reservas del salon. En su web propia, /reservar.
 
 import { useEffect, useMemo, useState } from 'react';
-import { ajustes, aplicarMarca, arrancar, Contexto, parametroDeRuta } from '../base';
+import { ajustes, aplicarMarca, arrancar, Contexto } from '../base';
 import { BotonEnlace, Boton, Cargando, MarcoSimple, Pantalla } from '../ui';
 import { Reserva } from '../reserva/Reserva';
 import { getPortalInfo, getResenasPublicas, type PortalInfo, type ResenaResumen } from '@/lib/reservaPublica';
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
+import { datosDelHtml, quien } from '@/lib/portal/sitio';
+import { CabeceraSitio, PieSitio } from '../sitio';
 
 type Carga = { fase: 'cargando' } | { fase: 'lista'; info: PortalInfo } | { fase: 'no_existe' } | { fase: 'sin_red' };
 
 function Pagina() {
-  const slug = useMemo(parametroDeRuta, []);
+  const { slug, propio } = useMemo(quien, []);
   const memoria = `portal:${slug}`;
   // Quien vuelve a reservar ve su salon al instante: lo guardado se pinta y se refresca detras.
   const [carga, setCarga] = useState<Carga>(() => {
@@ -19,6 +21,7 @@ function Pagina() {
   });
   const [resenas, setResenas] = useState<ResenaResumen | null>(null);
   const [intento, setIntento] = useState(0);
+  const [delHtml] = useState(() => datosDelHtml(slug));
 
   useEffect(() => {
     // Los enlaces antiguos de valoracion traen este parametro.
@@ -59,7 +62,7 @@ function Pagina() {
 
   useEffect(() => {
     if (!info) return;
-    aplicarMarca({ nombre: info.negocio.nombre, logo: info.negocio.logo_url, color: info.negocio.color_acento, idioma: info.negocio.idioma });
+    aplicarMarca({ nombre: info.negocio.nombre, logo: info.negocio.logo_url, color: info.negocio.color_acento, idioma: info.negocio.idioma, marca: info.negocio.marca });
   }, [info]);
 
   const { t } = aj;
@@ -95,7 +98,18 @@ function Pagina() {
     );
   }
 
-  return <Contexto.Provider value={aj}>{cuerpo}</Contexto.Provider>;
+  // Solo con web propia. Sin ella, el portal es el de siempre: su logo y las preguntas.
+  const marca = info ? info.negocio.marca : delHtml;
+  if (!marca?.paginas.inicio) return <Contexto.Provider value={aj}>{cuerpo}</Contexto.Provider>;
+  return (
+    <Contexto.Provider value={aj}>
+      <div className="sitio sitio-reserva">
+        <CabeceraSitio marca={marca} propio={propio} actual="reservar" />
+        {cuerpo}
+        <PieSitio marca={marca} propio={propio} />
+      </div>
+    </Contexto.Provider>
+  );
 }
 
 arrancar(Pagina);

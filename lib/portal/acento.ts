@@ -52,11 +52,37 @@ function legibleSobreBlanco(hex: string): string {
   return TINTA;
 }
 
-export function coloresDeAcento(hex: string | null | undefined): ColoresAcento {
-  const valor = (hex || '').trim().toLowerCase();
-  if (SIN_ELEGIR.has(valor) || !canales(valor)) {
-    return { acento: TINTA, sobreAcento: BLANCO, acentoTexto: TINTA };
+// La web propia de un negocio puede ir en oscuro. Ahi el mismo color se aclara lo justo para que se
+// lea sobre las tarjetas, que son lo mas claro de esa pagina.
+const TARJETA_OSCURA = '#1C1C1E';
+const TINTA_CLARA = '#F5F5F7';
+
+function aclararHasta(base: [number, number, number], minimo: number): string {
+  for (let f = 0; f <= 1; f += 0.04) {
+    const c = base.map((v) => v + (255 - v) * f) as [number, number, number];
+    if (contraste(aHex(c), TARJETA_OSCURA) >= minimo) return aHex(c);
   }
+  return TINTA_CLARA;
+}
+
+// Un negro o un gris aclarados parecen un boton apagado: ahi la marca es el blanco del rotulo.
+function sinTono(c: [number, number, number]): boolean {
+  return Math.max(...c) - Math.min(...c) < 24;
+}
+
+export function coloresDeAcento(hex: string | null | undefined, oscuro = false): ColoresAcento {
+  const valor = (hex || '').trim().toLowerCase();
+  const base = SIN_ELEGIR.has(valor) ? null : canales(valor);
+  if (oscuro) {
+    if (!base || sinTono(base)) return { acento: TINTA_CLARA, sobreAcento: TINTA, acentoTexto: TINTA_CLARA };
+    const acento = aclararHasta(base, 3);
+    return {
+      acento,
+      sobreAcento: contraste(acento, BLANCO) >= contraste(acento, TINTA) ? BLANCO : TINTA,
+      acentoTexto: aclararHasta(base, 4.5),
+    };
+  }
+  if (!base) return { acento: TINTA, sobreAcento: BLANCO, acentoTexto: TINTA };
   const acento = valor.startsWith('#') ? valor : `#${valor}`;
   return {
     acento,

@@ -81,6 +81,7 @@ function crearWidget(ts: Turnstile, claveSitio?: string | null): string | null {
       execution: 'execute',
       appearance: 'interaction-only',
       size: 'flexible',
+      theme: document.documentElement.dataset.tema === 'oscuro' ? 'dark' : 'light',
       callback: (token: string) => acabar(token),
       'error-callback': () => acabar(''),
       'timeout-callback': () => acabar(''),

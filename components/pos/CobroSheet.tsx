@@ -49,8 +49,10 @@ interface CobroSheetCitaProps {
 
 interface CobroSheetWalkinProps {
   mode: 'walkin';
-  // Cobro sin cita (venta suelta): lineas libres, sin catalogo de producto
-  // (disciplina "sin inventario todavia" del dossier).
+  // Venta sin cita. Vacia, o ya con lo que se lleva: un producto apartado en la web, por ejemplo.
+  titulo?: string;
+  lineasIniciales?: CobroSheetCitaProps['lineasIniciales'];
+  clientaInicial?: ClientaElegida | null;
   onClose: () => void;
   onSuccess: (cobroIds: string[]) => void;
 }
@@ -222,7 +224,7 @@ export function CobroSheet(props: CobroSheetProps) {
   // no hay forma de saber quien compro que (ni de contarlo en su ficha ni en el
   // registro de productos vendidos). El RPC ya aceptaba p_cliente_id; era el
   // formulario el que nunca lo mandaba.
-  const [clienta, setClienta] = useState<ClientaElegida | null>(null);
+  const [clienta, setClienta] = useState<ClientaElegida | null>(props.mode === 'walkin' ? props.clientaInicial ?? null : null);
 
   // Los productos siguen aparte del catalogo unificado porque el lector de
   // codigo de barras necesita `codigo_barras`, que solo tienen ellos.
@@ -751,7 +753,7 @@ export function CobroSheet(props: CobroSheetProps) {
     ? (props.titulo || `Cobrar ${props.citaIds.length} cita${props.citaIds.length > 1 ? 's' : ''}`)
     : props.mode === 'presupuesto'
       ? (props.titulo || 'Cobrar presupuesto')
-      : 'Nueva venta';
+      : (props.titulo || 'Nueva venta');
   const subtitulo = props.mode === 'walkin' ? 'Sin cita: producto, servicio o lo que sea.' : props.subtitulo;
   const inline = (props as { inline?: boolean }).inline === true;
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Compila las paginas publicas (portal, gestion de la cita, pagos, presupuesto, contacto, resena).
+// Compila las paginas publicas (portal, gestion de la cita, pagos, presupuesto, contacto, resena y las
+// de la web de un negocio: portada, club, tienda y barberos a domicilio).
 //
 // POR QUE ESTAN FUERA DE LA APP. Dentro del export de Expo, abrir /app/r/<slug> descargaba 969 KB
 // comprimidos de JavaScript (5,2 MB en claro) de la app de gestion: medido en 4G lento con CPU
@@ -20,9 +21,11 @@
 
 import { build } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { manifiesto, paginaDeNegocio, paginaDeTodos } from './portal/documento.mjs';
 import { loadSupabaseConfig } from './seo/data.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,7 +33,7 @@ const SALIDA = path.join(RAIZ, 'web', 'portal');
 const ASSETS = path.join(SALIDA, 'assets');
 
 // Una entrada por pagina. Si anades una, anade tambien su reescritura en vercel.json.
-export const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto', 'resena'];
+export const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto', 'resena', 'inicio', 'club', 'tienda', 'domicilio'];
 
 const ficheroEnv = path.join(RAIZ, '.env');
 if (existsSync(ficheroEnv)) process.loadEnvFile(ficheroEnv);
@@ -104,18 +107,61 @@ function estaticos(fichero, vistos = new Set()) {
   return [...vistos];
 }
 
-const css = Object.keys(salidas).find((f) => f.endsWith('.css'));
+const estilos = Object.keys(salidas).find((f) => /^estilos-.*\.css$/.test(path.basename(f)));
 const plantilla = readFileSync(path.join(RAIZ, 'components/portal/plantilla.html'), 'utf8');
 
-for (const pagina of existentes) {
+function piezasDe(pagina) {
   const js = buscar(entradas[pagina]);
-  const precargas = estaticos(js).map((f) => `<link rel="modulepreload" href="${publico(f)}">`).join('\n');
-  const html = plantilla
-    .replace('{{SUPABASE}}', url)
-    .replace('{{CSS}}', publico(css))
-    .replace('{{PRECARGAS}}', precargas)
-    .replace('{{JS}}', publico(js));
-  writeFileSync(path.join(SALIDA, `${pagina}.html`), html);
+  // Los estilos comunes y, si la pagina trae los suyos (import './club.css'), tambien esos.
+  const css = [estilos, salidas[js].cssBundle].filter(Boolean);
+  return {
+    SUPABASE: url,
+    CSS: css.map((f) => `<link rel="stylesheet" href="${publico(f)}">`).join('\n'),
+    PRECARGAS: estaticos(js).map((f) => `<link rel="modulepreload" href="${publico(f)}">`).join('\n'),
+    JS: publico(js),
+  };
 }
 
-console.log(`[build-portal] ${existentes.length} paginas en web/portal/`);
+for (const pagina of existentes) writeFileSync(path.join(SALIDA, `${pagina}.html`), paginaDeTodos(plantilla, piezasDe(pagina), pagina));
+
+// Los negocios con web propia llevan ademas su HTML ya hecho: al compartir el enlace sale su nombre y
+// su imagen, los buscadores leen sus servicios, y la pagina se ve antes de que llegue el JavaScript.
+// Si la base de datos no contesta no se cae el despliegue: vale el HTML de todos (vercel.json).
+async function websPropias() {
+  try {
+    // En local pueden salir de la copia (scripts/api-copia.mjs), con una migracion aun sin publicar.
+    const res = await fetch(`${process.env.ESPEJO_BD || url}/rest/v1/rpc/webs_propias`, {
+      method: 'POST', headers: { apikey: clave, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.warn(`[build-portal] Sin las webs propias (${e.message}): salen con el HTML de todos.`);
+    return [];
+  }
+}
+
+// La misma pagina que ve la gente, pintada aqui con React de verdad (react-dom/server).
+async function pintor() {
+  const fichero = path.join(RAIZ, 'node_modules/.cache/mecha/portada.cjs');
+  await build({
+    entryPoints: [path.join(RAIZ, 'components/portal/prerender.tsx')], outfile: fichero, bundle: true, platform: 'node', format: 'cjs',
+    jsx: 'automatic', loader: { '.css': 'empty' }, define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning',
+  });
+  const requerir = createRequire(import.meta.url);
+  delete requerir.cache[fichero];
+  return requerir(fichero).pintar;
+}
+
+const webs = await websPropias();
+if (webs.length) {
+  const pintar = await pintor();
+  for (const web of webs) {
+    const carpeta = path.join(SALIDA, 'n', web.slug);
+    mkdirSync(carpeta, { recursive: true });
+    for (const pagina of existentes) writeFileSync(path.join(carpeta, `${pagina}.html`), paginaDeNegocio(plantilla, piezasDe(pagina), pagina, web, pintar(pagina, web)));
+    writeFileSync(path.join(carpeta, 'manifest.webmanifest'), JSON.stringify(manifiesto(web)));
+  }
+}
+
+console.log(`[build-portal] ${existentes.length} paginas en web/portal/ y ${webs.length} negocios con web propia`);

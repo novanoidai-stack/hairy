@@ -71,6 +71,6 @@ test('un texto con la marca se detecta, una mecha de pelo que no sea la palabra 
   assert.equal(textosConMarca("  ok: 'Reservas online',\n").length, 0);
 });
 
-test('las siete rutas publicas estan en la lista', () => {
-  assert.equal(Object.keys(RUTAS_PUBLICAS).length, 7);
+test('las once rutas publicas estan en la lista', () => {
+  assert.equal(Object.keys(RUTAS_PUBLICAS).length, 11);
 });

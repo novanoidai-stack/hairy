@@ -7,6 +7,7 @@
 
 import { escribir, leer, llamarEdge } from './portal/red';
 import type { Hueco } from './portal/huecos';
+import type { MarcaNegocio } from './negocio/enlaces';
 
 export { normalizarTelefonoE164 } from './portal/telefono';
 
@@ -52,6 +53,8 @@ export interface PortalNegocio {
   zona?: string | null;
   funciones?: { lista_espera?: boolean; resenas?: boolean; senales?: boolean } | null;
   link_resena_google?: string | null;
+  // Su web propia: tema, direccion y paginas abiertas (migracion web_propia).
+  marca?: MarcaNegocio | null;
   // Reservar a domicilio desde el portal (migracion domicilio_en_el_portal). Sin ella no llega y el
   // portal solo reserva en el salon. El trayecto no viene: lo pone el servidor.
   domicilio?: PortalDomicilio | null;
@@ -634,6 +637,7 @@ export interface PagoInfo {
   tipo?: 'senal' | 'total' | string;
   salon?: string;
   logo_url?: string | null;
+  marca?: MarcaNegocio | null;
   servicio?: string;
   inicio?: string;
   importe_cents?: number;
@@ -713,7 +717,7 @@ export interface PresupuestoPublico {
   created_at: string;
   lineas: PresupuestoLinea[];
   mensajes: PresupuestoMensaje[];
-  salon: { nombre: string; logo_url: string | null; color: string; slug: string | null; direccion: string | null; telefono: string | null };
+  salon: { nombre: string; logo_url: string | null; color: string; slug: string | null; direccion: string | null; telefono: string | null; marca?: MarcaNegocio | null };
   aceptable: boolean;
   aceptado: boolean;
   cobrado: boolean;
@@ -745,6 +749,7 @@ export interface NegocioContacto {
   slug?: string;
   direccion?: string | null;
   telefono?: string | null;
+  marca?: MarcaNegocio | null;
 }
 
 export function getNegocioContacto(slug: string): Promise<NegocioContacto> {

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 import { formatearTelefono } from '@/lib/portal/telefono';
+import { urlNegocio, type MarcaNegocio } from '@/lib/negocio/enlaces';
 import { useAjustes } from './base';
 
 const TRAZOS = {
@@ -215,14 +216,18 @@ export function Pantalla({ titulo, texto, children, bien }: {
 }
 
 // Identidad del salon en las paginas que no son el flujo de reserva.
-export function MarcoSimple({ nombre, logo, children }: { nombre?: string | null; logo?: string | null; children: ReactNode }) {
+export function MarcoSimple({ nombre, logo, marca, children }: { nombre?: string | null; logo?: string | null; marca?: MarcaNegocio | null; children: ReactNode }) {
   const { t } = useAjustes();
   return (
     <div className="simple">
-      <header className="simple-cabecera">
-        <Logo src={logo} />
-        {nombre ? <span className="simple-nombre">{nombre}</span> : null}
-      </header>
+      {marca?.paginas.inicio && logo ? (
+        <header className="simple-cabecera"><a className="sitio-logo" href={urlNegocio(marca, 'inicio')}><Logo src={logo} alt={nombre ?? ''} /></a></header>
+      ) : (
+        <header className="simple-cabecera">
+          <Logo src={logo} />
+          {nombre ? <span className="simple-nombre">{nombre}</span> : null}
+        </header>
+      )}
       <main className="simple-cuerpo">{children}</main>
       <footer className="simple-pie"><a href="/privacidad.html" target="_blank" rel="noopener noreferrer">{t('privacidad')}</a></footer>
     </div>
@@ -236,10 +241,10 @@ export function urlPropia(src: string): string {
 }
 
 // Si el logo no carga, mejor sin logo que con el icono de imagen rota.
-export function Logo({ src }: { src?: string | null }) {
+export function Logo({ src, alt = '' }: { src?: string | null; alt?: string }) {
   const [roto, setRoto] = useState(false);
-  if (!src || roto) return null;
-  return <img className="logo" src={urlPropia(src)} alt="" onError={() => setRoto(true)} />;
+  if (!src || roto) return alt ? <span className="sitio-nombre">{alt}</span> : null;
+  return <img className="logo" src={urlPropia(src)} alt={alt} onError={() => setRoto(true)} />;
 }
 
 export function Cargando() {
