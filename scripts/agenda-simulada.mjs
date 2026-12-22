@@ -415,7 +415,7 @@ if (pedir('cola')) {
   const m = await abrir(navegador, { movil: true });
   await marco(m.pagina).getByRole('button', { name: 'Más', exact: true }).click();
   await m.pagina.waitForTimeout(300);
-  await marco(m.pagina).getByRole('button', { name: /^Cola del día/ }).click();
+  await marco(m.pagina).getByRole('button', { name: /^Pendiente/ }).click();
   await m.pagina.waitForTimeout(500);
   await foto(m.pagina, 'cola-390');
   await m.contexto.close();

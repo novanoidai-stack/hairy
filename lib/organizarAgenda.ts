@@ -462,6 +462,14 @@ function esMismoDiaLocal(iso: string, refMs: number): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
+/** «35 min», «1 h», «2 h 15 min». En minutos a secas, 354 no le dice nada a nadie. */
+export function duracionTexto(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
 function fmtHora(iso: string): string {
   return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 }
@@ -524,7 +532,7 @@ function detectarRetrasos(
       minutos,
       zona: zona(candidata.c.profesional_id, +new Date(candidata.c.inicio), +new Date(candidata.c.fin)),
       accionCorta: `Va ${minutos} min tarde`,
-      porQue: `Se cuenta como retraso a partir de ${UMBRAL_RETRASO_MIN} min de desfase y hasta ${MAX_RETRASO_MIN / 60} h (mas alla se da por olvidada, no por retrasada).`,
+      porQue: `Se cuenta como retraso a partir de ${UMBRAL_RETRASO_MIN} min de desfase y hasta ${MAX_RETRASO_MIN / 60} h (más allá se da por olvidada, no por retrasada).`,
     });
   }
   return problemas;
@@ -580,8 +588,8 @@ function detectarSolapes(
           Math.min(fases[fijaIdx].ini, fases[intrusaIdx].ini),
           Math.max(fases[fijaIdx].fin, fases[intrusaIdx].fin),
         ),
-        accionCorta: 'Aqui chocan dos citas',
-        porQue: 'Solo cuenta como choque cuando se pisan dos fases ACTIVAS: una cita encajada en el reposo de otra es valida (tiempo muerto aprovechado).',
+        accionCorta: 'Aquí chocan dos citas',
+        porQue: 'Solo cuenta como choque cuando se pisan dos ratos de trabajo: una cita encajada en el reposo de otra es válida.',
       });
     }
   }
@@ -676,7 +684,7 @@ function detectarHuecos(
       tipo: enReposo ? 'reposo_desaprovechado' : 'hueco_muerto',
       profesionalId: cand.profesional_id,
       profesionalNombre: '',
-      titulo: enReposo ? 'Reposo desaprovechado' : 'Hueco muerto',
+      titulo: enReposo ? 'Cabe en un reposo' : 'Se puede compactar',
       descripcion: enReposo
         ? `${cand.cliente ?? 'Una cita'} puede adelantarse a ${fmtFechaHora(update.inicio)}, aprovechando un reposo libre.`
         : `Hay un hueco sin usar antes de ${cand.cliente ?? 'esta cita'}; puede adelantarse a ${fmtFechaHora(update.inicio)}.`,
@@ -709,7 +717,7 @@ function detectarHuecos(
         const tocaTecho = propia.ini - slot >= maxAdelantoMs - 1;
         const base = `No se propone antes porque ${
           tocaTecho
-            ? `el salon no adelanta una cita mas de ${topeMin} min sobre su hora (ajuste "adelanto maximo")`
+            ? `el salón no adelanta una cita más de ${topeMin} min sobre su hora (se cambia en Ajustes → Agenda)`
             : 'antes de esa hora el hueco no cabe entero o hay otra cita delante'
         }.`;
         return `${base} Solo se avisa si se ganan al menos ${Math.round(umbralMs / MIN)} min.`;
@@ -732,6 +740,8 @@ function detectarHuecosVacios(
   // arreglo, no hace falta duplicarlo como aviso informativo.
   yaPropuestos: [number, number][],
   esHoy: boolean,
+  // Horas en las que esa persona trabaja ese dia. Fuera de ahi no hay hueco que vender.
+  tramos: TramoJornada[],
 ): ProblemaAgenda[] {
   if (citasProf.length === 0) return [];
 
@@ -749,7 +759,18 @@ function detectarHuecosVacios(
     }
     for (const v of w) ocupado.push(v);
   }
-  for (const b of bloqueos) ocupado.push([+new Date(b.inicio), +new Date(b.fin)]);
+  // Solo los bloqueos de ESTE dia. Llegan los de toda la ventana cargada, y con el de ayer y el
+  // de mañana como extremos salian «huecos» de madrugada y de un dia entero (1.345 min).
+  const inicioDia = new Date(citasProf[0].inicio);
+  inicioDia.setHours(0, 0, 0, 0);
+  const finDia = new Date(inicioDia);
+  finDia.setDate(finDia.getDate() + 1);
+  for (const b of bloqueos) {
+    const ini = +new Date(b.inicio);
+    const fin = +new Date(b.fin);
+    if (fin <= inicioDia.getTime() || ini >= finDia.getTime()) continue;
+    ocupado.push([ini, fin]);
+  }
   ocupado.sort((a, b) => a[0] - b[0]);
 
   const fundido: [number, number][] = [];
@@ -761,26 +782,31 @@ function detectarHuecosVacios(
 
   const problemas: ProblemaAgenda[] = [];
   for (let i = 1; i < fundido.length; i++) {
-    const fin = fundido[i][0];
-    // Lo ya pasado no se puede aprovechar: cuenta solo el tramo desde ahora.
-    const ini = Math.max(fundido[i - 1][1], ahoraMs);
-    if (fin - ini < umbralMs) continue;
-    if (yaPropuestos.some(([a, b]) => ini < b && a < fin)) continue;
+    // Lo ya pasado no se puede aprovechar: cuenta solo el tramo desde ahora. Y dentro de cada
+    // turno: el hueco entre la mañana y la tarde es la comida, no tiempo parado.
+    const desde = Math.max(fundido[i - 1][1], ahoraMs);
+    const hasta = fundido[i][0];
+    for (const t of tramos) {
+      const ini = Math.max(desde, t.desdeMs);
+      const fin = Math.min(hasta, t.hastaMs);
+      if (fin - ini < umbralMs) continue;
+      if (yaPropuestos.some(([a, b]) => ini < b && a < fin)) continue;
 
-    const min = Math.round((fin - ini) / MIN);
-    problemas.push({
-      id: `hueco_vacio:${citasProf[0].profesional_id}:${ini}`,
-      tipo: 'hueco_vacio',
-      profesionalId: citasProf[0].profesional_id,
-      profesionalNombre: '',
-      titulo: `Hueco libre de ${min} min`,
-      descripcion: `Entre las ${fmtHora(new Date(ini).toISOString())} y las ${fmtHora(new Date(fin).toISOString())} no hay nada, y ninguna cita del dia puede adelantarse a taparlo. Ofrecelo a la lista de espera.`,
-      citaIds: [],
-      estrategias: [],
-      zona: zona(citasProf[0].profesional_id, ini, fin),
-      accionCorta: `${min} min libres`,
-      porQue: voz(`Ninguna cita del dia puede adelantarse hasta aqui sin romper otra cosa (o su clienta tendria que venir demasiado antes de su hora). Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`, `Ninguna cita del dia puede adelantarse hasta aqui sin romper otra cosa (o su cliente tendria que venir demasiado antes de su hora). Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`),
-    });
+      const libre = duracionTexto(Math.round((fin - ini) / MIN));
+      problemas.push({
+        id: `hueco_vacio:${citasProf[0].profesional_id}:${ini}`,
+        tipo: 'hueco_vacio',
+        profesionalId: citasProf[0].profesional_id,
+        profesionalNombre: '',
+        titulo: `${libre} libres`,
+        descripcion: `De ${fmtHora(new Date(ini).toISOString())} a ${fmtHora(new Date(fin).toISOString())} no hay nadie, y ninguna cita del día puede adelantarse. Ofrécelo a la lista de espera.`,
+        citaIds: [],
+        estrategias: [],
+        zona: zona(citasProf[0].profesional_id, ini, fin),
+        accionCorta: `${libre} libres`,
+        porQue: voz(`Ninguna cita del día cabe aquí sin romper otra cosa, o su clienta tendría que venir demasiado antes de su hora. Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`, `Ninguna cita del día cabe aquí sin romper otra cosa, o su cliente tendría que venir demasiado antes de su hora. Solo se avisa a partir de ${Math.round(umbralMs / MIN)} min.`),
+      });
+    }
   }
   return problemas;
 }
@@ -886,7 +912,7 @@ function detectarSinConfirmar(
       estrategias: [],
       zona: zona(c.profesional_id, ini, +new Date(c.fin)),
       accionCorta: 'Sin confirmar',
-      porQue: `Se avisa de las citas pendientes que empiezan en menos de ${Math.round(ventanaMs / 3600000)} h: es el momento de confirmar o avisar, no cuando ya esta en la puerta.`,
+      porQue: `Se avisa de las citas pendientes que empiezan en menos de ${Math.round(ventanaMs / 3600000)} h: es el momento de confirmar o avisar, no cuando ya está en la puerta.`,
     });
   }
   return problemas;
@@ -966,12 +992,12 @@ function detectarJornadaSinCubrir(
       profesionalId: p.id,
       profesionalNombre: '',
       titulo: 'Jornada sin citas',
-      descripcion: `${p.nombre} trabaja este dia segun su horario y no tiene ninguna cita: capacidad desaprovechada.`,
+      descripcion: `${p.nombre} trabaja este día y no tiene ninguna cita.`,
       citaIds: [],
       estrategias: [],
       zona: zona(p.id, primero.desdeMs, primero.hastaMs),
       accionCorta: 'Jornada vacia',
-      porQue: 'Solo se avisa cuando el profesional tiene horario configurado para este dia: sin fila en horarios_profesional no se sabe si le toca trabajar.',
+      porQue: 'Solo se avisa cuando el profesional tiene horario puesto para este día: sin horario no se sabe si le toca trabajar.',
     });
   }
   return problemas;
@@ -1103,6 +1129,7 @@ export function analizarAgendaDia(
         bloqueosPorProf.get(profId) ?? [],
         huecos.map((h) => [+new Date(h.zona.desde), +new Date(h.zona.hasta)] as [number, number]),
         esHoy,
+        tramos,
       ),
     );
 
@@ -1134,7 +1161,7 @@ export function analizarAgendaDia(
         estrategias: [],
         zona: zona('', inicioDelDia.getTime(), inicioDelDia.getTime() + 60 * MIN),
         accionCorta: 'Falta configurar',
-        porQue: 'Sin negocio_horarios, el análisis usa un horario global por defecto y puede proponer horas fuera de tu jornada real.',
+        porQue: 'Sin el horario del salón, el análisis usa un horario global por defecto y puede proponer horas fuera de tu jornada real.',
       });
     }
   }

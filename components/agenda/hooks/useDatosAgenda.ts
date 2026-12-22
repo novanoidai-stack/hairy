@@ -45,6 +45,8 @@ function ordenGuardado(negocioId: string): string[] {
 export interface ConfigAgenda {
   recolocarRetraso: boolean;
   avisarRetraso: boolean;
+  /** 'manual': las reservas online esperan a que el salon las confirme. */
+  confirmacionModo?: string;
   limites: { maxAdelantoMin?: number; umbralHuecoMin?: number; margenReaccionMin?: number };
 }
 
@@ -144,6 +146,7 @@ export function useDatosAgenda(fecha: Date, verCanceladas: boolean) {
         setConfig({
           recolocarRetraso: c.recolocarRetraso !== false,
           avisarRetraso: c.notifRetrasoActiva !== false,
+          confirmacionModo: c.confirmacionModo,
           limites: {
             maxAdelantoMin: c.agendaMaxAdelantoMin,
             umbralHuecoMin: c.agendaUmbralHuecoMin,

@@ -1,6 +1,8 @@
 // La semana en el movil con todo el equipo: siete dias en lista. Con tres personas, la rejilla
 // eran veintiuna calles de un dedo de ancho y ningun nombre se podia leer. Eligiendo a una
 // persona en la tira, la semana vuelve a ser rejilla: con una sola calle por dia si se lee.
+import { EstadoCita } from '../ui/EstadoCita.web';
+import { MarcaLista } from '../rejilla/tono.web';
 import { diaPlegado, type ContextoDia } from '@/lib/agenda/contextoDia';
 import { pasaFiltros, type FiltrosAgenda } from '@/lib/agenda/filtros';
 import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
@@ -42,13 +44,13 @@ function FilaCita({ c, p, ahora }: { c: any; p: Props; ahora: number }) {
   const quien = (p.profesionalMap.get(c.profesional_id)?.nombre ?? '').split(' ')[0];
   return (
     <button type="button" className="ag-lista-fila" data-mecha-cita={c.id} onClick={() => p.onAbrir(c)}>
-      <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
+      <MarcaLista cita={c} forma={v.forma} pendienteCobro={v.pendienteCobro} />
       <span className="ag-lista-hora">{horaDe(c.inicio)}</span>
       <span className="ag-lista-datos">
         <strong>{p.clienteMap.get(c.cliente_id)?.nombre ?? voz('Sin clienta', 'Sin cliente')}</strong>
         <span>{[p.servicioMap.get(c.servicio_id)?.nombre, quien].filter(Boolean).join(' · ')}</span>
       </span>
-      {v.etiqueta ? <span className="ag-lista-estado">{v.etiqueta}</span> : null}
+      {v.etiqueta ? <EstadoCita vista={v} /> : null}
     </button>
   );
 }

@@ -91,10 +91,10 @@ export function PanelCola({
   const porConfirmar = fundirPorConfirmar(remota, porConfirmarLocal);
 
   return (
-    <aside className="ag-panel" aria-label="Cola del día">
+    <aside className="ag-panel" aria-label="Pendiente">
       <div className="ag-panel-cabeza">
-        <span>Cola del día</span>
-        <button type="button" className="ag-boton ag-boton-icono" aria-label="Cerrar la cola" onClick={onCerrar}>
+        <span>Pendiente</span>
+        <button type="button" className="ag-boton ag-boton-icono" aria-label="Cerrar" onClick={onCerrar}>
           <Trazo nombre="cerrar" />
         </button>
       </div>

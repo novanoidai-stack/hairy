@@ -5,6 +5,7 @@
 /* En la raiz y no en .ag-raiz: menus, hojas y dialogos salen fuera de ella por un portal. */
 :root {
   --ag-cita: #e9e9ee;
+  --ag-tinte: 15%;               /* cuanto color lleva una cita: con mas, el gris del servicio no llega a AA */
   --ag-cita-fuera: #e0e0e6;      /* la misma cita sobre horas cerradas */
   --ag-cita-pasada: #f1f1f4;
   --ag-cita-texto-2: var(--m-tinta-2);
@@ -37,6 +38,7 @@
 @media screen {
   :root[data-tema="oscuro"] {
     --ag-cita: #2c2c2e;
+    --ag-tinte: 30%;
     --ag-cita-fuera: #3a3a3c;
     --ag-cita-pasada: #161617;
     --ag-cita-texto-2: #aeaeb2;
@@ -141,6 +143,7 @@
 .ag-linea-h { position: absolute; left: 0; right: 0; height: 1px; background: var(--ag-linea-media); }
 .ag-linea-h[data-hora="si"] { background: var(--ag-linea-hora); }
 .ag-capa-cadenas { position: absolute; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 8; }
+.ag-capa-cadenas[data-capa="linea"] { z-index: 2; }
 .ag-horas { position: sticky; left: 0; z-index: 20; background: var(--m-fondo); }
 .ag-hora { position: absolute; right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--m-pista); font-variant-numeric: tabular-nums; letter-spacing: 0; pointer-events: none; }
 
@@ -201,6 +204,16 @@
 .ag-cita[data-forma="no_vino"] .ag-nombre, .ag-cita[data-forma="cancelada"] .ag-nombre { text-decoration: line-through; }
 .ag-cita[data-forma="cancelada"] { --ag-fondo: var(--m-fondo); --ag-texto: var(--ag-tenue); --ag-texto-2: var(--ag-tenue); cursor: pointer; }
 .ag-cita[data-forma="cancelada"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px dotted rgb(var(--m-contra-rgb) / .28); pointer-events: none; z-index: 6; }
+
+/* El color dice que se le hace (lib/agenda/colorCita.ts); el estado lo sigue diciendo la forma. Por
+   eso el negro de «en el salon» y el blanco de «sin confirmar» no se tinen: solo llevan el canto. */
+.ag-tono { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ag-tono); pointer-events: none; z-index: 5; }
+.ag-cita[data-tono="si"] .ag-texto { padding-left: 11px; }
+.ag-cita[data-tono="si"][data-forma="confirmada"], .ag-cita[data-tono="si"][data-forma="terminada"] { --ag-fondo: color-mix(in srgb, var(--ag-tono) var(--ag-tinte), var(--m-fondo)); --ag-fondo-reposo: color-mix(in srgb, var(--ag-tono) 5%, var(--m-fondo)); --ag-raya: color-mix(in srgb, var(--ag-tono) 38%, transparent); --ag-borde-cita: color-mix(in srgb, var(--ag-tono) 30%, transparent); }
+.ag-cita[data-tono="si"][data-forma="cobrada"] { --ag-fondo: color-mix(in srgb, var(--ag-tono) 6%, var(--m-fondo)); }
+.ag-cita[data-tono="si"][data-forma="cobrada"] .ag-tono { opacity: .45; }
+.ag-cita[data-forma="no_vino"] .ag-tono, .ag-cita[data-forma="cancelada"] .ag-tono, .ag-cita[data-cobro="pendiente"] .ag-tono { display: none; }
+
 .ag-cita[data-arrinconada="si"] { z-index: 6; }
 .ag-arrinconada { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; line-height: 1; color: var(--m-tinta-2); background: var(--m-fondo); box-shadow: inset 0 0 0 1px rgb(var(--m-contra-rgb) / .18); border-radius: inherit; pointer-events: none; z-index: 7; }
 
@@ -428,7 +441,7 @@
 .ag-lienzo[data-vista="semana"] .ag-destino span { position: absolute; left: 0; top: -20px; z-index: 12; }
 /* Lo que cabe en una calle. Por debajo de 34 pixeles la forma lo dice todo. */
 @container (max-width: 120px) { .ag-servicio, .ag-meta, .ag-tramo-etiqueta { display: none; } .ag-hueco span { display: none; } .ag-reloj { display: none; } }
-@container (max-width: 76px) { .ag-texto { padding: 3px 4px; } .ag-nombre { font-size: 12px; line-height: 15px; } .ag-cita .ag-texto .ag-pregunta { display: none; } .ag-cita[data-cobro="pendiente"] .ag-texto { padding-left: 7px; } }
+@container (max-width: 76px) { .ag-tono { width: 3px; } .ag-texto { padding: 3px 4px; } .ag-cita[data-tono="si"] .ag-texto { padding-left: 7px; } .ag-nombre { font-size: 12px; line-height: 15px; } .ag-cita .ag-texto .ag-pregunta { display: none; } .ag-cita[data-cobro="pendiente"] .ag-texto { padding-left: 7px; } }
 @container (max-width: 34px) { .ag-texto { display: none; } }
 
 .ag-mes-vista { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 32px; grid-auto-rows: minmax(104px, 1fr); min-height: 100%; }
@@ -460,12 +473,20 @@
 .ag-lista-datos { flex: 1; min-width: 0; }
 .ag-lista-datos strong { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag-lista-datos span { display: block; font-size: 13px; color: var(--m-tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ag-lista-estado { flex-shrink: 0; font-size: 13px; color: var(--m-tinta-2); }
+.ag-estado { flex-shrink: 0; padding: 0 8px; border-radius: 980px; font-size: 12px; font-weight: 600; line-height: 22px; white-space: nowrap; color: var(--m-tinta-2); background: var(--m-superficie); }
+.ag-estado[data-forma="sin_confirmar"] { color: var(--m-aviso); background: rgb(var(--m-aviso-rgb) / .12); }
+.ag-estado[data-forma="en_salon"] { color: var(--m-sobre-tinta); background: var(--m-tinta); }
+.ag-estado[data-forma="sin_cobrar"] { color: var(--m-sobre-acento); background: var(--m-acento); }
+.ag-estado[data-forma="cobrada"] { color: var(--m-bien); background: rgb(var(--m-bien-rgb) / .1); }
+.ag-estado[data-forma="no_vino"] { color: var(--m-error); background: rgb(var(--m-error-rgb) / .1); }
+.ag-estado[data-forma="cancelada"] { color: var(--m-pista); text-decoration: line-through; }
 .ag-lista-marca { width: 8px; height: 34px; flex-shrink: 0; border-radius: 4px; background: var(--ag-cita); }
 /* Igual que en la rejilla: la terminada sin cobrar lleva el filo. */
 .ag-lista-marca[data-cobro="pendiente"] { width: 3px; margin: 0 2.5px; border-radius: 2px; background: var(--m-tinta); }
 .ag-lista-marca[data-forma="sin_confirmar"] { background: none; box-shadow: inset 0 0 0 1px rgb(var(--m-contra-rgb) / .3); }
 .ag-lista-marca[data-forma="en_salon"] { background: var(--m-tinta); }
+.ag-lista-marca[data-tono="si"]:not([data-forma="no_vino"], [data-forma="cancelada"], [data-forma="sin_confirmar"]) { width: 4px; margin: 0 2px; border-radius: 2px; background: var(--ag-tono); box-shadow: none; }
+.ag-lista-marca[data-tono="si"][data-forma="sin_confirmar"] { width: 6px; margin: 0 1px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--ag-tono); }
 .ag-lista-marca[data-forma="cobrada"] { background: none; box-shadow: inset 0 0 0 1px rgb(var(--m-contra-rgb) / .1); }
 .ag-lista-marca[data-forma="no_vino"], .ag-lista-marca[data-forma="cancelada"] { background: repeating-linear-gradient(45deg, rgb(var(--m-contra-rgb) / .16) 0 1px, transparent 1px 4px); }
 .ag-lista-hueco { width: 100%; min-height: 40px; padding: 0 4px !important; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--m-linea) !important; font-size: 13px; color: var(--m-tinta-2); text-align: left; }
@@ -488,7 +509,11 @@
 .ag-tabla-dia span { flex-shrink: 0; font-size: 13px; color: var(--m-tinta-2); font-variant-numeric: tabular-nums; }
 .ag-tabla-canal { width: 96px; flex-shrink: 0; font-size: 13px; color: var(--m-pista); }
 .ag-tabla-importe { width: 76px; flex-shrink: 0; text-align: right; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ag-tabla-fila .ag-lista-estado[data-pide="si"] { color: var(--m-tinta); font-weight: 500; }
+.ag-tabla-estado { width: 116px; flex-shrink: 0; }
+.ag-tabla-fin { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+/* Lo de antes de hoy va detras y separado: abrir la lista es para ver lo que viene. */
+.ag-tabla-corte { margin: 32px 2px 0; font-size: 21px; font-weight: 600; letter-spacing: -.018em; }
+.ag-tabla-dia strong small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--m-tinta-2); }
 .ag-espera-fila { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 2px; border-bottom: 1px solid var(--m-linea); }
 .ag-espera-fila[data-cerrada="si"] { opacity: .5; }
 .ag-espera-datos { flex: 1; min-width: 0; }
@@ -566,6 +591,9 @@
 .ag-ley .ag-ley-muestra { position: relative; inset: auto; display: block; width: 52px; height: 28px; border-radius: 6px; cursor: default; pointer-events: none; z-index: 0; }
 .ag-ley .ag-ley-muestra .ag-tramo { top: 0; bottom: 0; }
 .ag-ley .ag-franja[data-clase="fuera"].ag-ley-muestra { background: var(--ag-cerrado); box-shadow: inset 0 0 0 1px var(--m-linea); }
+.ag-ley-colores { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 10px 8px; font-size: 13px; }
+.ag-ley-colores span { display: inline-flex; align-items: center; gap: 7px; }
+.ag-ley-colores i { width: 4px; height: 16px; border-radius: 2px; }
 .ag-ley-hecha { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); z-index: 7; font-size: 11px; font-weight: 700; color: var(--m-pista); }
 .ag-ley .ag-ley-cadena { position: static; display: block; }
 .ag-ley-ahora { position: relative; display: block; width: 52px; height: 2px; background: var(--m-acento); }

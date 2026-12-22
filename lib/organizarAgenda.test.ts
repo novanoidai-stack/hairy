@@ -224,6 +224,33 @@ Deno.test('hueco_vacio: un bloqueo (ausencia) tapa el hueco, no se avisa', () =>
   assert(!problemas.some((p) => p.tipo === 'hueco_vacio'));
 });
 
+Deno.test('hueco_vacio: los bloqueos de ayer y de mañana no son los extremos de un hueco de hoy', () => {
+  // Caso real de la demo a las tres de la madrugada: «Hueco libre de 354 min» entre las 03:06 y
+  // las 09:00, y «de 1345 min» entre una cita de la tarde y la formacion del dia siguiente.
+  const citas = [cita('A', 'P2', 9, 0, 30, { grupoId: 'cadena-9' })];
+  const bloqueos = [
+    { profesional_id: 'P2', inicio: iso(14, 0, '2026-07-07'), fin: iso(15, 0, '2026-07-07') },
+    { profesional_id: 'P2', inicio: iso(15, 0, '2026-07-09'), fin: iso(16, 0, '2026-07-09') },
+  ];
+  const problemas = analizarAgendaDia(citas, PROFS, { ahoraMs: ms(3, 6), bloqueos });
+  assertEquals(problemas.filter((p) => p.tipo === 'hueco_vacio').length, 0);
+});
+
+Deno.test('hueco_vacio: el descanso entre dos turnos no es un hueco', () => {
+  const citas = [
+    cita('A', 'P2', 12, 0, 60, { grupoId: 'cadena-1' }),
+    cita('B', 'P2', 17, 0, 60, { grupoId: 'cadena-2' }),
+  ];
+  const dow = new Date(iso(12, 0)).getDay();
+  const horariosProfesional = [
+    { profesional_id: 'P2', dia_semana: dow, hora_inicio: '10:00', hora_fin: '14:00' },
+    { profesional_id: 'P2', dia_semana: dow, hora_inicio: '16:00', hora_fin: '20:00' },
+  ];
+  const huecos = analizarAgendaDia(citas, PROFS, { ahoraMs: ms(9, 0), horariosProfesional }).filter((p) => p.tipo === 'hueco_vacio');
+  assertEquals(huecos.map((h) => [h.zona.desde, h.zona.hasta]), [[iso(13, 0), iso(14, 0)], [iso(16, 0), iso(17, 0)]]);
+  assertEquals(huecos[0].titulo, '1 h libres');
+});
+
 Deno.test('diaMs: analiza el dia que se esta MIRANDO, no solo hoy', () => {
   const manana = '2026-07-09';
   const citas = [
@@ -268,7 +295,7 @@ Deno.test('el tope de adelanto explica "por que a esa hora y no antes"', () => {
   // 15:30 - 60 min = 14:30, no 14:00.
   assertEquals(hueco.estrategias[0].updates[0].inicio, iso(14, 30));
   assertEquals(hueco.accionCorta, 'Adelantar a las 14:30');
-  assert(/adelanto maximo/.test(hueco.porQue ?? ''), `porQue no explica el techo: ${hueco.porQue}`);
+  assert(/no adelanta una cita más de 60 min/.test(hueco.porQue ?? ''), `porQue no explica el techo: ${hueco.porQue}`);
   // Y con el techo subido, si llega a las 14:00.
   const conTechoAlto = analizarAgendaDia(citas, PROFS, { margenReaccionMin: 0, ahoraMs: ms(14, 0), maxAdelantoMin: 240 });
   const hueco2 = conTechoAlto.find((p) => p.tipo === 'hueco_muerto')!;

@@ -263,7 +263,7 @@ export const RejillaSemana = memo(function RejillaSemana(p: RejillaSemanaProps) 
                     onSoltarEspera={onSoltarEspera}
                   />
                 ))}
-                {grupos.length > 0 ? <div className="ag-capa-cadenas" style={{ left: 0 }}><Cadenas grupos={grupos} activa={cadenaActiva} /></div> : null}
+                <Cadenas grupos={grupos} activa={cadenaActiva} izquierda={0} />
                 <LineaAhora dia={x.dia} escala={escala} ahoraMs={ahoraMs} />
               </div>
             );

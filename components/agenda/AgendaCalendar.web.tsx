@@ -30,6 +30,8 @@ import { leerNegocioConfig } from '@/lib/datos/configuracionSalon';
 import { cacheado } from '@/lib/datos/cacheado';
 import { FRESCURA } from '@/lib/datos/queryClient';
 import { vistaAlAbrir } from '@/lib/agenda/ajustes';
+import { tonosEnUso, tonosPorServicio, type ColorAgenda } from '@/lib/agenda/colorCita';
+import { colorGuardado, guardarColor, TonoCitas, type TonoDe } from './rejilla/tono.web';
 import { citasSinLlegar, porConfirmarLocal } from '@/lib/agenda/colaDia';
 import { COLUMNA_SIN_ASIGNAR, columnasDelDia, moverColumna } from '@/lib/agenda/columnas';
 import { escalaDelDia } from '@/lib/agenda/escala';
@@ -147,6 +149,11 @@ export default function AgendaCalendar() {
     setDensidadEstado(d);
     guardarLocal(CLAVE_DENSIDAD, d);
   }, []);
+  const [colorear, setColorearEstado] = useState<ColorAgenda>(colorGuardado);
+  const setColorear = useCallback((c: ColorAgenda) => {
+    setColorearEstado(c);
+    guardarColor(c);
+  }, []);
   const [listaDia, setListaDia] = useState(false);
 
   // Paneles y dialogos.
@@ -220,6 +227,12 @@ export default function AgendaCalendar() {
   const servicioMap = useMemo(() => new Map(servicios.map((s: any) => [s.id, s])), [servicios]);
   const clienteMap = useMemo(() => new Map(clientes.map((c: any) => [c.id, c])), [clientes]);
   const profesionalMap = useMemo(() => new Map(profesionales.map((p: any) => [p.id, p])), [profesionales]);
+  const tonos = useMemo(() => tonosPorServicio(servicios, categorias), [servicios, categorias]);
+  const tonoDe = useCallback<TonoDe>((c) => {
+    if (colorear === 'ninguno') return null;
+    if (colorear === 'profesional') return profesionalMap.get(c.profesional_id ?? '')?.color ?? null;
+    return tonos.get(c.servicio_id ?? '')?.color ?? null;
+  }, [colorear, profesionalMap, tonos]);
 
   // El dia. Un solo calculo para cualquier fecha: la semana usa el mismo con sus siete.
   const entradaDia = useMemo(
@@ -780,7 +793,7 @@ export default function AgendaCalendar() {
   );
   const hoyCitas = useMemo(() => citas.filter((c: any) => mismoDia(new Date(c.inicio), new Date())), [citas]);
   const sinLlegar = useMemo(() => citasSinLlegar(hoyCitas, Date.now(), cfgLlegada), [cfgLlegada, hoyCitas]);
-  const porConfirmar = useMemo(() => porConfirmarLocal(citas, Date.now()), [citas]);
+  const porConfirmar = useMemo(() => porConfirmarLocal(citas, Date.now(), config?.confirmacionModo), [citas, config?.confirmacionModo]);
   const colaCuenta = porConfirmar.length + sinLlegar.length;
 
   const alertasReposo = useMemo(
@@ -897,8 +910,9 @@ export default function AgendaCalendar() {
   };
 
   return (
-    // data-inspector reserva el sitio del inspector del frente Cita, que es un panel fijo:
-    // abrir una cita encoge la rejilla en vez de taparle las columnas de la derecha.
+    <TonoCitas value={tonoDe}>
+    {/* data-inspector reserva el sitio del inspector del frente Cita, que es un panel fijo:
+        abrir una cita encoge la rejilla en vez de taparle las columnas de la derecha. */}
     <div className="ag-raiz" ref={raizRef} data-inspector={showEditCita && !isMobile ? 'si' : 'no'} data-tira={conTira ? 'si' : 'no'}>
       <BarraAgenda
         esMovil={isMobile}
@@ -921,6 +935,8 @@ export default function AgendaCalendar() {
         clienteMap={clienteMap}
         verCanceladas={verCanceladas}
         densidad={densidad}
+        colorear={colorear}
+        colores={colorear === 'servicio' && vista === 'day' ? tonosEnUso(citasDia, tonos) : []}
         listaDia={listaDia}
         colaCuenta={colaCuenta}
         colaAbierta={colaAbierta}
@@ -951,6 +967,7 @@ export default function AgendaCalendar() {
         }}
         onVerCanceladas={setVerCanceladas}
         onDensidad={setDensidad}
+        onColorear={setColorear}
         onListaDia={setListaDia}
         onCola={() => setColaAbierta((v) => !v)}
         onOrganizar={() => setShowOrganizar(true)}
@@ -1580,5 +1597,6 @@ export default function AgendaCalendar() {
         />
       ) : null}
     </div>
+    </TonoCitas>
   );
 }

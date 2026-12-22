@@ -15,6 +15,7 @@ import type { PrimerDia } from '@/lib/agenda/ajustes';
 import { voz } from '@/lib/negocio/voz';
 import { Leyenda } from './Leyenda.web';
 import type { CuentaFormas, OpcionesLeyenda } from '@/lib/agenda/leyenda';
+import { COLORES_AGENDA, type ColorAgenda, type TonoCita } from '@/lib/agenda/colorCita';
 
 export type DensidadAgenda = 'compacta' | 'normal' | 'amplia';
 type Vista = 'day' | 'week' | 'month';
@@ -88,6 +89,9 @@ export interface BarraAgendaProps {
   clienteMap: Map<string, any>;
   verCanceladas: boolean;
   densidad: DensidadAgenda;
+  colorear: ColorAgenda;
+  /** Que color es cada cosa hoy, para la leyenda. */
+  colores: TonoCita[];
   listaDia: boolean;
   colaCuenta: number;
   colaAbierta: boolean;
@@ -111,6 +115,7 @@ export interface BarraAgendaProps {
   onResultado: (cita: any) => void;
   onVerCanceladas: (v: boolean) => void;
   onDensidad: (d: DensidadAgenda) => void;
+  onColorear: (c: ColorAgenda) => void;
   onListaDia: (v: boolean) => void;
   onCola: () => void;
   onOrganizar: () => void;
@@ -268,7 +273,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
             </div>
           ) : null}
           {p.esMovil ? <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onLista(); }}>Todas las citas</button> : null}
-          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onCola(); }}>Cola del día<small>{p.colaCuenta || ''}</small></button>
+          <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onCola(); }}>Pendiente<small>{p.colaCuenta || ''}</small></button>
           <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onOrganizar(); }}>Organizar<small>{p.problemas.corto}</small></button>
           {p.esMovil ? (
             <>
@@ -285,6 +290,14 @@ export function BarraAgenda(p: BarraAgendaProps) {
         <div className="ag-densidad">
           {densidades.map((d) => (
             <button key={d.id} type="button" aria-pressed={p.densidad === d.id} onClick={() => p.onDensidad(d.id)}>{d.texto}</button>
+          ))}
+        </div>
+      </div>
+      <div className="ag-fila-menu">
+        <span>Color por</span>
+        <div className="ag-densidad">
+          {COLORES_AGENDA.map((c) => (
+            <button key={c.id} type="button" aria-pressed={p.colorear === c.id} onClick={() => p.onColorear(c.id)}>{c.texto}</button>
           ))}
         </div>
       </div>
@@ -394,7 +407,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
         {!p.esMovil && !p.compacta ? (
           <>
             <button type="button" className="ag-boton" aria-expanded={p.colaAbierta} data-aviso={p.colaCuenta > 0 ? 'si' : 'no'} onClick={p.onCola} title={voz('Reservas por confirmar, clientas sin llegar, turnos y lista de espera', 'Reservas por confirmar, clientes sin llegar, turnos y lista de espera')}>
-              Cola {p.colaCuenta > 0 ? <small>{p.colaCuenta}</small> : null}
+              Pendiente {p.colaCuenta > 0 ? <small>{p.colaCuenta}</small> : null}
             </button>
             <button type="button" className="ag-boton" data-aviso={p.problemas.urgente ? 'si' : 'no'} onClick={p.onOrganizar} title={p.problemas.largo || 'Revisar el día y arreglar lo que no encaja'}>
               Organizar {p.problemas.corto ? <small>{p.problemas.corto}</small> : null}
@@ -423,7 +436,7 @@ export function BarraAgenda(p: BarraAgendaProps) {
       <Flotante abierto={menu === 'filtros'} ancla={botonFiltros.current ?? botonMas.current} alinear="derecha" ancho={320} onCerrar={cerrar} etiqueta="Filtros">{contenidoFiltros}</Flotante>
       <Flotante abierto={menu === 'mas'} ancla={botonMas.current} alinear="derecha" ancho={300} onCerrar={cerrar} etiqueta="Más">{contenidoMas}</Flotante>
       <Flotante abierto={menu === 'leyenda'} ancla={botonMas.current} alinear="derecha" ancho={380} onCerrar={cerrar} etiqueta="Qué significa cada cosa">
-        <Leyenda opciones={p.leyenda} cuenta={p.cuentaFormas} />
+        <Leyenda opciones={p.leyenda} cuenta={p.cuentaFormas} colores={p.colores} />
       </Flotante>
       <Flotante abierto={menu === 'crear'} ancla={botonCrear.current} alinear="derecha" ancho={240} onCerrar={cerrar} etiqueta="Crear">
         <button type="button" className="ag-opcion" onClick={() => { cerrar(); p.onGrupo(); }}>Reserva de grupo o boda</button>

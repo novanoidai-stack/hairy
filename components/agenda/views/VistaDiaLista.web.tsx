@@ -1,5 +1,7 @@
 // El dia en lista: lo que hay, en orden, y los huecos de 15 minutos o mas para llenarlos.
 // En movil, para quien prefiere leer el dia a verlo.
+import { EstadoCita } from '../ui/EstadoCita.web';
+import { MarcaLista } from '../rejilla/tono.web';
 import { useMemo } from 'react';
 import { formaDeCita, type ModoForma } from '@/lib/agenda/formaCita';
 import { enDia, horaDe, minutosAHora, type RangoDia } from '@/lib/agenda/tiempo';
@@ -55,7 +57,7 @@ export function DayListView({ citas, rango, dia, profesionalId, clienteMap, serv
           const v = formaDeCita(c, ahora, modoForma);
           return (
             <button key={c.id} type="button" className="ag-lista-fila" data-mecha-cita={c.id} data-mecha-estado={c.estado} onClick={() => onAbrir(c)}>
-              <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
+              <MarcaLista cita={c} forma={v.forma} pendienteCobro={v.pendienteCobro} />
               <span className="ag-lista-hora">
                 {horaDe(c.inicio)}
                 <small>{Math.round((+new Date(c.fin) - +new Date(c.inicio)) / 60000)} min</small>
@@ -64,7 +66,7 @@ export function DayListView({ citas, rango, dia, profesionalId, clienteMap, serv
                 <strong>{clienteMap.get(c.cliente_id)?.nombre ?? voz('Sin clienta', 'Sin cliente')}</strong>
                 <span>{[servicioMap.get(c.servicio_id)?.nombre, (profesionalMap.get(c.profesional_id)?.nombre ?? '').split(' ')[0]].filter(Boolean).join(' · ')}</span>
               </span>
-              {v.etiqueta ? <span className="ag-lista-estado">{v.etiqueta}</span> : null}
+              {v.etiqueta ? <EstadoCita vista={v} /> : null}
             </button>
           );
         })}

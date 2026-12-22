@@ -23,19 +23,24 @@ interface CitaCola extends CitaParaEstado {
   deposito_requerido?: boolean | null;
   deposito_pagado?: boolean | null;
   created_at?: string | null;
+  canal?: string | null;
 }
 
 /**
  * Reserva que el salon tiene que confirmar: pendiente y sin señal por pagar. Con señal
  * pendiente no es el salon quien tiene la pelota: la cita se confirma sola al pagarla.
  * Es la misma lista que devuelve la RPC, calculada con lo que la agenda ya tiene, para
- * no gastar una consulta en contar.
+ * no gastar una consulta en contar. Y la misma regla (espera_al_salon): si las reservas entran
+ * solas, o la cita la puso el propio salon, no hay nada que confirmar a mano. Sin esto el boton
+ * decia 4 y el panel salia vacio.
  */
-export function porConfirmarLocal(citas: CitaCola[], ahoraMs: number): PorConfirmar[] {
+export function porConfirmarLocal(citas: CitaCola[], ahoraMs: number, modo: string | null | undefined = 'auto'): PorConfirmar[] {
+  if (modo !== 'manual') return [];
   return citas
     .filter(
       (c) =>
         c.estado === CITA_STATUS.PENDIENTE &&
+        (c.canal ?? '') !== 'manual' &&
         !senalPendiente(c) &&
         new Date(c.fin).getTime() > ahoraMs,
     )

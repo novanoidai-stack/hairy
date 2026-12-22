@@ -1,6 +1,8 @@
 // La leyenda de la agenda: que significa cada forma. Las muestras llevan las mismas clases que
 // la rejilla (agenda.css), asi que si cambia como se pinta una cita, la leyenda cambia con ella.
 // Con `cuenta` dice ademas cuantas hay de cada una en el dia que se esta viendo.
+import { colorDeTono } from '../rejilla/tono.web';
+import type { TonoCita } from '@/lib/agenda/colorCita';
 import {
   formasDeLeyenda, marcasDeLeyenda, piezasDeLeyenda,
   type CuentaFormas, type FormaLeyenda, type OpcionesLeyenda,
@@ -59,9 +61,20 @@ function MuestraMarca({ id }: { id: string }) {
   return <span className="ag-marca" data-tipo={id} aria-hidden>{id === 'alergia' ? '!' : '€'}</span>;
 }
 
-export function Leyenda({ opciones, cuenta }: { opciones: OpcionesLeyenda; cuenta: CuentaFormas | null }) {
+export function Leyenda({ opciones, cuenta, colores }: { opciones: OpcionesLeyenda; cuenta: CuentaFormas | null; colores: TonoCita[] }) {
   return (
     <div className="ag-ley">
+      {colores.length > 0 ? (
+        <>
+          <div className="ag-seccion">Los colores de hoy</div>
+          <div className="ag-ley-colores">
+            {colores.map((c) => (
+              <span key={c.nombre}><i style={{ background: colorDeTono(c.color) }} aria-hidden />{c.nombre}</span>
+            ))}
+          </div>
+          <div className="ag-separador" />
+        </>
+      ) : null}
       <div className="ag-seccion">La cita, de un vistazo</div>
       {formasDeLeyenda(opciones).map((f) => (
         <div key={f.id} className="ag-ley-fila">

@@ -388,24 +388,38 @@ export function DestinoArrastrado({ destino }: { destino: DestinoArrastre | null
   );
 }
 
-export function Cadenas({ grupos, activa, soloMismaColumna }: { grupos: { id: string; rects: RectEslabon[] }[]; activa: string | null; soloMismaColumna?: boolean }) {
+// En dos capas: la linea pasa por detras de las tarjetas y los puntos van encima. En una sola, la
+// linea cruzaba la columna de en medio y tachaba el nombre de otra persona.
+export function Cadenas({ grupos, activa, soloMismaColumna, izquierda }: { grupos: { id: string; rects: RectEslabon[] }[]; activa: string | null; soloMismaColumna?: boolean; izquierda: number }) {
   if (grupos.length === 0) return null;
   const tramos = soloMismaColumna ? trazarCadenaEnUnaColumna : trazarCadena;
+  const trazos = grupos.map((g) => ({ id: g.id, tramos: tramos(g.rects) }));
   return (
-    <svg className="ag-cadenas" width="100%" height="100%" aria-hidden>
-      {grupos.map((g) => (
-        <g key={g.id} data-activa={activa === g.id ? 'si' : 'no'}>
-          {tramos(g.rects).map((t, i) => (
-            <g key={i}>
-              <path className="ag-cadena-halo" d={t.d} />
-              <path d={t.d} />
-              <circle cx={t.desde.x} cy={t.desde.y} r="3" />
-              {t.cola ? null : <circle cx={t.hasta.x} cy={t.hasta.y} r="3" />}
+    <>
+      <div className="ag-capa-cadenas" data-capa="linea" style={{ left: izquierda }}>
+        <svg className="ag-cadenas" width="100%" height="100%" aria-hidden>
+          {trazos.map((g) => (
+            <g key={g.id} data-activa={activa === g.id ? 'si' : 'no'}>
+              {g.tramos.map((t, i) => <path key={i} d={t.d} />)}
             </g>
           ))}
-        </g>
-      ))}
-    </svg>
+        </svg>
+      </div>
+      <div className="ag-capa-cadenas" style={{ left: izquierda }}>
+        <svg className="ag-cadenas" width="100%" height="100%" aria-hidden>
+          {trazos.map((g) => (
+            <g key={g.id}>
+              {g.tramos.map((t, i) => (
+                <g key={i}>
+                  <circle cx={t.desde.x} cy={t.desde.y} r="3" />
+                  {t.cola ? null : <circle cx={t.hasta.x} cy={t.hasta.y} r="3" />}
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+    </>
   );
 }
 
@@ -693,9 +707,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
             />
           ))}
 
-          <div className="ag-capa-cadenas" style={{ left: gutterPx }}>
-            <Cadenas grupos={grupos} activa={cadenaActiva} soloMismaColumna={unaColumnaPorPantalla} />
-          </div>
+          <Cadenas grupos={grupos} activa={cadenaActiva} soloMismaColumna={unaColumnaPorPantalla} izquierda={gutterPx} />
           <LineaAhora dia={dia} escala={escala} ahoraMs={ahoraMs} />
 
           <DestinoArrastrado destino={destino} />

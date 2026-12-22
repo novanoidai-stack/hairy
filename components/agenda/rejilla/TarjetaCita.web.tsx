@@ -3,6 +3,7 @@
 //
 // Una tarjeta de color es un objeto de tres partes: trabajo, reposo y trabajo. El reposo
 // son rayas finas y dentro cabe otra cita, que es una tarjeta hermana colocada encima.
+import { useTono } from './tono.web';
 import { memo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
@@ -328,6 +329,7 @@ export const TarjetaCita = memo(function TarjetaCita({
   acciones,
 }: Props) {
   const cita = bloque.cita;
+  const { style: estiloTono, ...tono } = useTono(cita);
   const estirado = useEstirado(bloque, escala, dia, acciones);
   const fija = forma.forma === 'cancelada';
   const nivel = nivelDeContenido(bloque.altoTextoPx);
@@ -384,6 +386,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       data-mecha-encadenada={enCadena ? 'si' : 'no'}
       data-mecha-solape-forzado={cita.solape_forzado ? 'si' : 'no'}
       data-forma={forma.forma}
+      {...tono}
       data-cobro={forma.pendienteCobro ? 'pendiente' : 'no'}
       data-fuera={fueraHorario ? 'si' : 'no'}
       data-llegada={llegada.estado}
@@ -394,7 +397,7 @@ export const TarjetaCita = memo(function TarjetaCita({
       data-apagada={apagada ? 'si' : 'no'}
       data-seleccionada={seleccionada ? 'si' : 'no'}
       data-cadena={enCadena ? cita.grupo_id : undefined}
-      style={{ top: bloque.topPx, height: bloque.altoPx, left: cssMedida(bloque.izq), width: cssMedida(bloque.ancho) }}
+      style={{ ...estiloTono, top: bloque.topPx, height: bloque.altoPx, left: cssMedida(bloque.izq), width: cssMedida(bloque.ancho) }}
       onMouseDown={(e) => {
         // Lo que nace en el hueco de reposo o en un tirador no es un arrastre.
         if ((e.target as HTMLElement)?.closest?.('[data-ag-sin-arrastre]')) return;
@@ -460,6 +463,7 @@ export const TarjetaCita = memo(function TarjetaCita({
         ),
       )}
 
+      {tono['data-tono'] === 'si' ? <i className="ag-tono" aria-hidden /> : null}
       {bloque.arrinconada ? <span className="ag-arrinconada" aria-hidden>×</span> : null}
       {!bloque.arrinconada ? (
         <div className="ag-texto" data-nivel={nivel} style={{ height: bloque.altoTextoPx }}>

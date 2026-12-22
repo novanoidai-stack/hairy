@@ -14,10 +14,13 @@ import { usePaginaManualVista } from '@/lib/hooks/usePaginaManualVista';
 import { manualCitas } from '@/lib/manuals/citas';
 import { AvisoPrimeraVisita } from '@/components/manuals/AvisoPrimeraVisita.web';
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
-import { format, parseISO, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
 import '@/components/agenda/agenda.css';
 import { voz } from '@/lib/negocio/voz';
+import { tonosPorServicio } from '@/lib/agenda/colorCita';
+import { colorGuardado, MarcaLista, TonoCitas, type TonoDe } from '@/components/agenda/rejilla/tono.web';
+import { EstadoCita } from '@/components/agenda/ui/EstadoCita.web';
 
 // Pagina CITAS (barra inferior): CRM/historial unificado de TODAS las citas con
 // filtros (rango de fecha, estado, profesional, servicio, confirmacion, canal) y
@@ -44,6 +47,14 @@ const CANAL_LABEL: Record<string, string> = {
   manual: 'Mostrador', web: 'Web', whatsapp: 'WhatsApp', agente_voz: 'Voz IA', asistente_ia: 'Asistente',
 };
 
+type DiaDeLista = { clave: string; fecha: Date; citas: Cita[] };
+
+/** «Hoy», «Mañana» o «Ayer»: antes de leer la fecha ya se sabe donde se esta. */
+function cuandoEs(fecha: Date): string | null {
+  const dias = differenceInCalendarDays(fecha, new Date());
+  return dias === 0 ? 'Hoy' : dias === 1 ? 'Mañana' : dias === -1 ? 'Ayer' : null;
+}
+
 interface Cita {
   id: string; inicio: string; fin: string; estado: string;
   profesional_id: string | null; servicio_id: string | null; cliente_id: string | null;
@@ -64,6 +75,7 @@ function CitasCRMScreen() {
   const [clientes, setClientes] = useState<any[]>([]);
   const [servicios, setServicios] = useState<any[]>([]);
   const [profesionales, setProfesionales] = useState<any[]>([]);
+  const [categorias, setCategorias] = useState<{ id: string; nombre: string; color: string | null }[]>([]);
 
   // Filtros
   const [dateRange, setDateRange] = useState<'hoy' | 'semana' | 'mes' | 'todo'>('semana');
@@ -80,11 +92,14 @@ function CitasCRMScreen() {
 
   const fetchBaseData = useCallback(async () => {
     try {
-      const [cliRes, srvRes, profRes] = await Promise.all([
+      const [cliRes, srvRes, profRes, catRes] = await Promise.all([
         supabase.from('clientes').select('id, nombre, telefono, email, notas, bloqueado, etiquetas'),
         supabase.from('servicios').select('id, nombre, duracion_activa_min, duracion_espera_min, precio, categoria_id'),
         supabase.from('profesionales').select('id, nombre, color, activo, foto_perfil').eq('activo', true),
+        supabase.from('categorias_servicio').select('id, nombre, color'),
       ]);
+      if (catRes.error) reportarError(catRes.error, { origen: 'app', tipo: 'operativo' });
+      else setCategorias(catRes.data ?? []);
       if (cliRes.error) reportarError(cliRes.error, { origen: 'app', tipo: 'operativo' });
       if (srvRes.error) reportarError(srvRes.error, { origen: 'app', tipo: 'operativo' });
       if (profRes.error) reportarError(profRes.error, { origen: 'app', tipo: 'operativo' });
@@ -148,6 +163,16 @@ function CitasCRMScreen() {
   const srvMap = useMemo(() => new Map(servicios.map((s) => [s.id, s])), [servicios]);
   const cliMap = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
   const profMap = useMemo(() => new Map(profesionales.map((p) => [p.id, p])), [profesionales]);
+  // Los mismos colores que la agenda, elegidos alli.
+  const tonoDe = useMemo<TonoDe>(() => {
+    const por = colorGuardado();
+    const tonos = tonosPorServicio(servicios, categorias);
+    return (c) => {
+      if (por === 'ninguno') return null;
+      if (por === 'profesional') return profMap.get(c.profesional_id ?? '')?.color ?? null;
+      return tonos.get(c.servicio_id ?? '')?.color ?? null;
+    };
+  }, [servicios, categorias, profMap]);
 
   const filteredCitas = useMemo(() => {
     let list = citas;
@@ -182,8 +207,11 @@ function CitasCRMScreen() {
     return { total: filteredCitas.length, confirmadas, pendientes, noshows, ingresos };
   }, [filteredCitas, srvMap]);
 
-  const porDia = useMemo(() => {
-    const dias: Array<{ clave: string; fecha: Date; citas: Cita[] }> = [];
+  // De hoy en adelante y por orden de hora, que es como se vive el dia. Lo anterior va despues, con
+  // lo mas reciente primero. Antes salia todo del reves: pasado mañana arriba y las 17:00 antes
+  // que las 10:00.
+  const { proximos, anteriores } = useMemo(() => {
+    const dias: DiaDeLista[] = [];
     for (const c of filteredCitas) {
       const fecha = parseISO(c.inicio);
       const clave = format(fecha, 'yyyy-MM-dd');
@@ -191,7 +219,12 @@ function CitasCRMScreen() {
       if (ultimo?.clave === clave) ultimo.citas.push(c);
       else dias.push({ clave, fecha, citas: [c] });
     }
-    return dias;
+    for (const d of dias) d.citas.reverse();
+    const hoy = format(new Date(), 'yyyy-MM-dd');
+    return {
+      proximos: dias.filter((d) => d.clave >= hoy).reverse(),
+      anteriores: dias.filter((d) => d.clave < hoy),
+    };
   }, [filteredCitas]);
 
   const abrirEnAgenda = (c: Cita) => {
@@ -209,6 +242,7 @@ function CitasCRMScreen() {
   };
 
   return (
+    <TonoCitas value={tonoDe}>
     <div className="ag-raiz" style={{ height: 'calc(100vh / var(--mecha-zoom, 1))' }}>
       {/* Lista es una vista mas de Hoy: misma fila que la agenda. */}
       <div className="ag-barra">
@@ -287,10 +321,15 @@ function CitasCRMScreen() {
         ) : filteredCitas.length === 0 ? (
           <div className="ag-vacio" style={{ padding: 48, textAlign: 'center' }}>No hay citas con estos filtros.</div>
         ) : (
-          porDia.map((dia) => (
+          <>
+          {[...proximos, ...anteriores].map((dia, i) => (
             <section key={dia.clave}>
+              {i === proximos.length && i > 0 ? <h2 className="ag-tabla-corte">Días anteriores</h2> : null}
               <h3 className="ag-tabla-dia">
-                <strong>{format(dia.fecha, "EEEE d 'de' MMMM", { locale: es })}</strong>
+                <strong>
+                  {cuandoEs(dia.fecha) ?? format(dia.fecha, "EEEE d 'de' MMMM", { locale: es })}
+                  {cuandoEs(dia.fecha) ? <small>{format(dia.fecha, "EEEE d 'de' MMMM", { locale: es })}</small> : null}
+                </strong>
                 <span>{contar(dia.citas.length, 'cita')}</span>
               </h3>
               {dia.citas.map((c) => {
@@ -301,20 +340,24 @@ function CitasCRMScreen() {
                 return (
                   <button key={c.id} type="button" className="ag-tabla-fila" onClick={() => setSelectedCita(c)}>
                     <span className="ag-tabla-hora">{format(parseISO(c.inicio), 'HH:mm')}</span>
-                    <span className="ag-lista-marca" data-forma={v.forma} data-cobro={v.pendienteCobro ? 'pendiente' : undefined} />
+                    <MarcaLista cita={c} forma={v.forma} pendienteCobro={v.pendienteCobro} />
                     <span className="ag-lista-datos">
                       <strong>{cli?.nombre || voz('Sin clienta', 'Sin cliente')}</strong>
-                      {/* En el movil el estado baja aqui: en su columna dejaba los nombres en «Sara Domíng…». */}
-                      <span>{[isMobile ? v.etiqueta : null, srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
+                      <span>{[srv?.nombre, prof?.nombre?.split(' ')[0]].filter(Boolean).join(' · ')}</span>
                     </span>
                     {!isMobile ? <span className="ag-tabla-canal">{c.canal ? (CANAL_LABEL[c.canal] || c.canal) : ''}</span> : null}
-                    {!isMobile ? <span className="ag-lista-estado" data-pide={v.pendienteCobro || v.forma === 'sin_confirmar' ? 'si' : undefined}>{v.etiqueta || 'Confirmada'}</span> : null}
-                    <span className="ag-tabla-importe">{importe(c)}</span>
+                    {!isMobile ? <span className="ag-tabla-estado"><EstadoCita vista={v} /></span> : null}
+                    <span className="ag-tabla-fin">
+                      <span className="ag-tabla-importe">{importe(c)}</span>
+                      {/* En el movil, debajo del precio: en su columna dejaba los nombres en «Sara Domíng…». */}
+                      {isMobile && v.etiqueta ? <EstadoCita vista={v} /> : null}
+                    </span>
                   </button>
                 );
               })}
             </section>
-          ))
+          ))}
+          </>
         )}
       </div>
 
@@ -362,6 +405,7 @@ function CitasCRMScreen() {
         />
       )}
     </div>
+    </TonoCitas>
   );
 }
 

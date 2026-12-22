@@ -14,18 +14,26 @@ Deno.test('por confirmar: pendiente y sin señal por pagar', () => {
       cita('confirmada', '12:00', '13:00'),
     ],
     a('09:00'),
+    'manual',
   );
   assertEquals(lista.map((c) => c.id), ['sin-senal', 'pagada']);
 });
 
+Deno.test('por confirmar: si las reservas entran solas, o la puso el salon, no hay nada que confirmar', () => {
+  const citas = [cita('web', '12:00', '13:00', { estado: 'pendiente', canal: 'web' }), cita('mostrador', '12:00', '13:00', { estado: 'pendiente', canal: 'manual' })];
+  assertEquals(porConfirmarLocal(citas, a('09:00'), 'auto'), []);
+  assertEquals(porConfirmarLocal(citas, a('09:00'), 'manual').map((c) => c.id), ['web']);
+});
+
 Deno.test('por confirmar: lo ya pasado no se pide confirmar', () => {
-  assertEquals(porConfirmarLocal([cita('x', '08:00', '08:30', { estado: 'pendiente' })], a('09:00')), []);
+  assertEquals(porConfirmarLocal([cita('x', '08:00', '08:30', { estado: 'pendiente' })], a('09:00'), 'manual'), []);
 });
 
 Deno.test('por confirmar: por orden de hora', () => {
   const lista = porConfirmarLocal(
     [cita('tarde', '15:00', '16:00', { estado: 'pendiente' }), cita('pronto', '10:00', '11:00', { estado: 'pendiente' })],
     a('09:00'),
+    'manual',
   );
   assertEquals(lista.map((c) => c.id), ['pronto', 'tarde']);
 });
