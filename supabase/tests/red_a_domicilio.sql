@@ -34,6 +34,10 @@ end $$;
 create temp table t(clave text primary key, valor text);
 grant all on t to public;
 
+-- La copia trae las redes que ya haya de verdad: aqui se parte de ninguna.
+delete from public.red_avisos; delete from public.red_cuotas; delete from public.red_reservas;
+delete from public.red_barberos; delete from public.red_certificadores;
+
 -- 1. Dos cuentas nuevas: la barberia y un barbero. El alta es la de siempre (handle_new_user).
 do $$
 declare
