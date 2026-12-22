@@ -19,6 +19,15 @@ export function callar(si: boolean): void {
   if (motor) salida.gain.value = si ? 0 : 0.5;
 }
 
+/**
+ * Al volver de otra app o de una llamada, un iPhone deja el motor parado («interrupted», que no es «suspended») y solo
+ * lo reanuda dentro de un toque. No todos los sonidos nacen de uno (la bola que cae, una carta que llega), asi que se
+ * mira en cada toque y no solo al ir a sonar.
+ */
+function despertar(): void {
+  if (motor && !mudo && motor.state !== 'running') motor.resume().catch(() => undefined);
+}
+
 function listo(): AudioContext | null {
   if (mudo) return null;
   try {
@@ -31,8 +40,9 @@ function listo(): AudioContext | null {
       ruido = motor.createBuffer(1, motor.sampleRate, motor.sampleRate);
       const datos = ruido.getChannelData(0);
       for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
+      for (const toque of ['touchend', 'click']) window.addEventListener(toque, despertar, { capture: true, passive: true });
     }
-    if (motor.state === 'suspended') motor.resume().catch(() => undefined);
+    despertar();
     return motor;
   } catch {
     // Un navegador sin WebAudio, o con el sonido bloqueado: el club es el mismo en silencio.
