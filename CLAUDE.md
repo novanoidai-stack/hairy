@@ -669,8 +669,12 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      `20261222180000`). PostgREST mete los filtros de la dirección en la misma sentencia que la función: con uno que falle
      cuando el resultado no gusta, se deshace todo, también el intento que apunta el límite. Así se podía probar el PIN del
      propietario sin tope. Lo vigila `vigilancia_bd_ecosistema()`.
-   - **El stock sigue a la venta** (`20261222185000`): baja al vender también en el cobro de una cita y vuelve al anular
-     (`stock_devolver`, por la referencia del movimiento). No lo descuentes en ningún otro sitio.
+   - **El stock sigue a la venta** (`20261222185000` y `20261222187000`): solo sale por `stock_sacar()`, se venda en el
+     mostrador, con una cita, con un bono o con un vale, y vuelve al anular (`stock_devolver`, por la referencia del
+     movimiento). No lo descuentes en ningún otro sitio.
+   - **Un cobro que se corta no se cobra dos veces.** Cobrar varias citas son varias llamadas: `lib/caja/intentoCobro.ts`
+     lleva la cuenta de cuáles han contestado y la pantalla dice lo que falta. Repetir es seguro porque cada cita admite
+     un solo cobro y la venta de mostrador lleva `p_clave`. Una llamada nueva que cobre necesita lo mismo.
    - Tablas nuevas con RLS y sin políticas, como la red: solo por funciones. Una pública nueva va en las DOS listas de la
      decisión 12.
 
