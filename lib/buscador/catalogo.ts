@@ -57,6 +57,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'stock', tipo: 'pantalla', titulo: 'Stock', claves: ['inventario', 'productos', 'almacen', 'pedidos', 'tintes'], destino: { ruta: '/(tabs)/inventario' }, plan: 'inventario' },
   { id: 'campanas', tipo: 'pantalla', titulo: 'Campañas', claves: ['marketing', 'promociones', 'mensajes masivos'], destino: { ruta: '/(tabs)/campanas' }, cap: 'informes.ver', plan: 'recordatorios' },
   { id: 'resenas', tipo: 'pantalla', titulo: 'Reseñas', claves: ['opiniones', 'valoraciones', 'google'], destino: { ruta: '/(tabs)/resenas' }, plan: 'resenas' },
+  { id: 'red', tipo: 'pantalla', titulo: 'Red a domicilio', detalle: 'Barberos con el sello de una barbería', claves: ['barberos a domicilio', 'sello', 'cuota', 'red de barberos'], destino: { ruta: '/(tabs)/red' }, cap: 'config.ver', modulo: 'domicilio' },
   { id: 'ajustes', tipo: 'pantalla', titulo: 'Ajustes', claves: ['configuracion', 'preferencias'], destino: { ruta: RUTA_AJUSTES } },
   { id: 'ayuda', tipo: 'pantalla', titulo: 'Ayuda', claves: ['manual', 'soporte', 'tutorial'], destino: { ruta: '/(tabs)/ayuda' } },
 ];

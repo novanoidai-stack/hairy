@@ -23,7 +23,7 @@ const DESTINOS: Destino[] = [
     label: 'Salón',
     icono: 'storefront',
     href: '/(tabs)/salon',
-    rutas: ['/salon', '/informes', '/equipo', '/mi-jornada', '/inventario', '/campanas', '/resenas'],
+    rutas: ['/salon', '/informes', '/equipo', '/mi-jornada', '/inventario', '/campanas', '/resenas', '/red'],
   },
 ];
 

@@ -15,7 +15,7 @@ import { usePrivacyConsent } from '@/lib/privacyConsentContext';
 import { CURRENT_PRIVACY_POLICY_VERSION } from '@/lib/legal';
 import { tieneAcceso } from '@/lib/planes';
 import { borrarLocal, escribirLocal } from '@/lib/inicio/borrador';
-import { SESION_LISTO, SESION_LUEGO } from '@/lib/inicio/claves';
+import { SESION_LISTO, SESION_LUEGO, SESION_RED } from '@/lib/inicio/claves';
 import { borradorDelSalon, elegirInicial, nombreDePila } from '@/lib/inicio/cargar';
 import { decidirInicio, esPaso, indicePaso, pasoAnterior, pasoSiguiente } from '@/lib/inicio/decidir';
 import { nucleoListo, calcularFalta, type ItemFalta } from '@/lib/inicio/falta';
@@ -383,6 +383,13 @@ function AgendaSimulada({ vista, slug, b }: { vista: VistaPrevia; slug?: string 
   );
 }
 
+// Se lee una vez: la proxima vez que entre va a la agenda, como todo el mundo.
+function vieneDeLaRed(): boolean {
+  const si = sesion()?.getItem(SESION_RED) === '1';
+  sesion()?.removeItem(SESION_RED);
+  return si;
+}
+
 export function Inicio() {
   const router = useRouter();
   const params = useLocalSearchParams<{ paso?: string; solo?: string }>();
@@ -392,7 +399,10 @@ export function Inicio() {
   const privacidad = usePrivacyConsent();
   const [fin, setFin] = useState<{ slug: string | null; b: Borrador } | null>(null);
 
-  const entrar = useCallback(() => { router.replace('/(tabs)' as never); }, [router]);
+  const entrar = useCallback(() => {
+    const aLaRed = vieneDeLaRed();
+    router.replace((aLaRed ? '/(tabs)/red' : '/(tabs)') as never);
+  }, [router]);
 
   useEffect(() => {
     if (a.tipo === 'fuera') entrar();
@@ -414,7 +424,7 @@ export function Inicio() {
     // vocabulario pide cargar la pagina entera: cientos de textos se leyeron al abrirla.
     const cambio = await reconciliarPerfilConCuenta(a.carga.negocioId).catch(() => 'igual' as const);
     const raiz = window.location.pathname.replace(/\/inicio\/?$/, '');
-    if (cambio === 'voz' && raiz !== window.location.pathname) { window.location.replace(raiz || '/'); return; }
+    if (cambio === 'voz' && raiz !== window.location.pathname) { window.location.replace(`${raiz}${vieneDeLaRed() ? '/red' : ''}` || '/'); return; }
     entrar();
   }, [a, cola, entrar, privacidad, soloPaso]);
 

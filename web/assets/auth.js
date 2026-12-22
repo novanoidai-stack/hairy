@@ -399,6 +399,8 @@
     var qs = new URLSearchParams(window.location.search);
     if (qs.get('next') === 'migrar' || qs.get('migrar') === 'true') {
       window.location.href = APP_URL + '/configuracion?tab=migracion_magica';
+    } else if (qs.get('next') === 'red') {
+      window.location.href = APP_URL + '/red';
     } else {
       window.location.href = APP_URL + window.location.search;
     }

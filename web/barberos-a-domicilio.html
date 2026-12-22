@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barbero a domicilio: mira quién va a tu casa | Mecha</title>
+<meta name="description" content="Pon tu código postal y mira qué barberos van a tu casa, cuánto cobran y cuándo pueden. Reservas en un minuto.">
+<!-- Sin barberos en la calle esta pagina no le sirve a nadie que venga de Google: se quita al abrir la red. -->
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://www.mechaa.es/barberos-a-domicilio">
+<meta property="og:title" content="Un barbero en tu casa">
+<meta property="og:description" content="Pon tu código postal y mira quién va, cuánto cobra y cuándo puede.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.mechaa.es/barberos-a-domicilio">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/web.css">
+<link rel="stylesheet" href="/assets/red.css">
+<script src="/assets/reportarError.js" defer></script>
+</head>
+<body class="tono-blanco">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="barra clara">
+  <nav class="barra-dentro" aria-label="Principal">
+    <a class="barra-marca" href="/" aria-label="Mecha, inicio">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z"/></svg>
+      <span>Mecha</span>
+    </a>
+    <div class="barra-final"><a class="enlace-mas" id="ir-barbero" href="#barbero" hidden>Soy barbero</a></div>
+  </nav>
+</header>
+
+<main id="contenido">
+  <p class="red-ejemplo" id="ejemplo" hidden>Esto es un ejemplo: los barberos que salen son inventados.</p>
+
+  <section class="contenedor-texto red-cabecera">
+    <h1 class="titular-medio">Un barbero en tu casa.</h1>
+    <p class="entradilla" id="entradilla">Pon tu código postal y mira quién va, cuánto cobra y cuándo puede.</p>
+    <form class="red-buscador" id="buscar" novalidate>
+      <div class="campo">
+        <input id="cp" name="cp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder=" " aria-describedby="cp-error">
+        <label for="cp">Código postal</label>
+        <span class="error-campo" id="cp-error" hidden></span>
+      </div>
+      <button class="boton" id="ver" type="submit">Ver quién va</button>
+    </form>
+    <p class="red-zonas" id="zonas" hidden></p>
+  </section>
+
+  <section class="contenedor-texto red-resultado" id="resultado" aria-live="polite" hidden></section>
+
+  <section class="contenedor-texto red-texto" id="antes">
+    <h2>Antes de reservar</h2>
+    <dl>
+      <div><dt>Quién va</dt><dd>La barbería que le da su sello le ha hecho una prueba y ha visto su DNI, su alta de autónomo y su seguro.</dd></div>
+      <div><dt>Cuánto cuesta</dt><dd>El precio lo pone cada barbero y ves el total, con el viaje, antes de reservar. Le pagas a él.</dd></div>
+      <div><dt>Quién sale primero</dt><dd>Quien antes puede ir. Nadie paga por salir más arriba.</dd></div>
+      <div><dt>Si es para un menor</dt><dd>Tiene que haber un adulto en casa.</dd></div>
+      <div><dt>Si algo va mal</dt><dd>Escribe a <a href="mailto:contacto@mechaa.es">contacto@mechaa.es</a>. Se lo pasamos a la barbería, que puede retirarle el sello.</dd></div>
+    </dl>
+    <p class="nota">Cada barbero trabaja por su cuenta. Mecha pone la página y la agenda: no corta el pelo ni cobra por la cita.</p>
+  </section>
+
+  <section class="red-barbero tono-claro" id="barbero" hidden>
+    <div class="contenedor-texto">
+      <h2 id="barbero-titulo">¿Eres barbero?</h2>
+      <p class="entradilla">Haces una prueba, te dan el sello y sales aquí cuando alguien busca en tu zona.</p>
+      <dl id="barbero-condiciones"></dl>
+      <a class="boton" href="/acceso.html?next=red#signup">Quiero entrar</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="pie-dentro">
+    <div class="pie-final">
+      <span>© 2026 Mecha · Novanoid AI</span>
+      <span><a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a> · <a href="/cookies.html">Cookies</a></span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/phone-e164.js" defer></script>
+<script src="/assets/red.js" defer></script>
+<script src="/assets/cookies.js" defer></script>
+</body>
+</html>

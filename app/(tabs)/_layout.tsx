@@ -20,6 +20,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
           <Tabs screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } as any, unmountOnBlur: true, sceneStyle: { backgroundColor: c.bg } } as any}>
             <Tabs.Screen name="index" />
             <Tabs.Screen name="salon" />
+            <Tabs.Screen name="red" />
             <Tabs.Screen name="mi-jornada" />
             <Tabs.Screen name="caja" />
             <Tabs.Screen name="presupuestos" />
@@ -63,6 +64,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
     >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="salon" />
+      <Tabs.Screen name="red" />
       <Tabs.Screen name="mi-jornada" />
       <Tabs.Screen name="caja" />
       <Tabs.Screen name="presupuestos" />

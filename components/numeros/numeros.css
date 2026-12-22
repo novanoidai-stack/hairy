@@ -92,7 +92,7 @@ button.n-fila:active { background: rgb(var(--m-contra-rgb) / .05); }
 .n-fila-cifra.bien { color: var(--n-bien); }
 .n-fila.grande { min-height: 76px; padding: 14px 2px; }
 .n-fila.grande .n-fila-titulo { font-size: 17px; font-weight: 600; letter-spacing: -.014em; }
-.n-fila.grande .n-fila-detalle { white-space: normal; }
+.n-fila.grande .n-fila-detalle, .n-lista.entera .n-fila-detalle { white-space: normal; }
 /* La hora delante de un nombre: la lista se recorre por ella. */
 .n-fila-hora { flex-shrink: 0; width: 44px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
 .n-punto { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--m-tinta-2); }

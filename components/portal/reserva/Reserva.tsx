@@ -52,6 +52,8 @@ interface Flujo {
   lugar: Lugar;
   direccion: string;
   cp: string;
+  // Viene de la pagina de barberos a domicilio: la cita se apunta como traida por la red.
+  red: boolean;
   nombre: string;
   telefono: string;
   email: string;
@@ -64,22 +66,35 @@ interface Flujo {
 
 const VACIO: Flujo = {
   paso: 'servicios', cesta: [], anadiendo: false, prof: null, dia: null, hueco: null, perdido: null,
-  lugar: 'salon', direccion: '', cp: '',
+  lugar: 'salon', direccion: '', cp: '', red: false,
   nombre: '', telefono: '', email: '', notas: '', consiente: false, consienteSalud: false, consienteIa: false, resultado: null,
 };
 
+// Como se empieza. Quien llega de la pagina de barberos a domicilio (?red=1&cp=) ya ha dicho que es
+// en su casa y a que codigo postal: no se le vuelve a preguntar.
+function partida(info: PortalInfo): Flujo {
+  const q = new URLSearchParams(window.location.search);
+  if (q.get('red') !== '1' || !info.negocio.domicilio?.activo) return VACIO;
+  const cp = q.get('cp') ?? '';
+  return { ...VACIO, red: true, lugar: 'domicilio', cp: codigoPostalValido(cp) ? normalizarCodigoPostal(cp) : '' };
+}
+
 // Lo guardado solo vale si el salon sigue ofreciendo lo que habia en la cesta.
 function restaurar(slug: string, info: PortalInfo): Flujo {
+  const inicio = partida(info);
   const guardado = leerSesion<Partial<Flujo>>(`flujo:${slug}`);
-  if (!guardado) return VACIO;
+  // Al recargar, el historial ya trae su paso. Sin el, acaba de llegar de la red: empieza de cero, o
+  // seguiria con el codigo postal de la busqueda anterior.
+  const recarga = Boolean((window.history.state as { paso?: Paso } | null)?.paso);
+  if (!guardado || (inicio.red && !recarga)) return inicio;
   // Lo guardado por una version anterior no trae el lugar: se completa con lo de siempre.
   const f: Flujo = { ...VACIO, ...guardado };
   // Si el salon ha dejado de ir a domicilio mientras tanto, se vuelve a preguntar desde el principio.
   if (f.lugar === 'domicilio' && !info.negocio.domicilio?.activo) return VACIO;
   // O si ha dejado de hacer en casa algo de lo que llevaba.
-  if (f.lugar === 'domicilio' && noVanADomicilio(f.cesta.map((s) => s.id), info.negocio.domicilio?.sin_servicios).length > 0) return VACIO;
+  if (f.lugar === 'domicilio' && noVanADomicilio(f.cesta.map((s) => s.id), info.negocio.domicilio?.sin_servicios).length > 0) return inicio;
   const ids = new Set(info.servicios.map((s) => s.id));
-  if (f.cesta.some((s) => !ids.has(s.id))) return VACIO;
+  if (f.cesta.some((s) => !ids.has(s.id))) return inicio;
   if (f.resultado) return { ...f, paso: 'listo' };
   if (f.cesta.length === 0) return { ...f, paso: 'servicios' };
   if (f.paso === 'datos' && !f.hueco) return { ...f, paso: 'cuando' };
@@ -259,7 +274,8 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     setPensando(s.id);
     // Se piden ya: cuando llegue a la hora, ya estaran aqui.
     void diasLibres(slug, lista, null).then((d) => (d[0] ? horasLibres(slug, lista, null, d[0]) : [])).catch(() => undefined);
-    const sug = await conTope(getSugerenciasPortal(slug, lista), ESPERA_SUGERENCIAS_MS, []);
+    const todas = await conTope(getSugerenciasPortal(slug, lista), ESPERA_SUGERENCIAS_MS, []);
+    const sug = f.red ? todas.filter((x) => noVanADomicilio([x.id], dom?.sin_servicios).length === 0) : todas;
     setSugerencias(sug);
     setPensando(null);
     ir(sug.length > 0 ? 'extras' : anadia && !dejaCasa ? 'cuando' : trasExtras());
@@ -328,7 +344,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
       // (grupo_id) una cita que no lo es.
       const r = f.lugar === 'domicilio'
         ? await crearCitaPublicaDomicilio({
-          ...comun, servicioIds: ids, direccion: f.direccion.trim(), codigoPostal: normalizarCodigoPostal(f.cp),
+          ...comun, servicioIds: ids, direccion: f.direccion.trim(), codigoPostal: normalizarCodigoPostal(f.cp), red: f.red,
         })
         : f.cesta.length > 1
           ? await crearCitaPublicaCadena({ ...comun, servicioIds: ids })
@@ -388,7 +404,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     setSugerencias([]);
     setFallo(null);
     olvidarDisponibilidad();
-    setF(VACIO);
+    setF(partida(info));
     history.pushState({ paso: 'servicios' }, '');
   }
 
@@ -478,11 +494,11 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
           {f.paso === 'servicios' ? (
             <PasoServicios
-              info={info} anadiendo={f.anadiendo} cesta={f.cesta} pensando={pensando} precioEnLista={precioEnLista}
+              info={info} soloEnCasa={f.red} anadiendo={f.anadiendo} cesta={f.cesta} pensando={pensando} precioEnLista={precioEnLista}
               aviso={fallo === 'catalogo' ? t('e_catalogo') : null} refTitulo={titulo}
               alElegir={elegirServicio}
               alVolver={() => history.back()}
-              alGrupo={pros.length > 1 ? () => ir('grupo') : null}
+              alGrupo={pros.length > 1 && !f.red ? () => ir('grupo') : null}
             />
           ) : null}
 
@@ -514,7 +530,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
             <PasoDonde
               f={f} poner={poner} refTitulo={titulo} tarifa={tarifa} codigos={dom.codigos_postales ?? []} zonas={zonas}
               salonDireccion={n.direccion}
-              noVan={noVan} sinSalon={equipoEn('salon').length === 0}
+              noVan={noVan} sinSalon={f.red || equipoEn('salon').length === 0}
               precioEnLista={precioEnResumen} textoFallo={fallo === 'direccion' || fallo === 'zona' ? textoFallo(fallo) : null}
               alElegir={elegirLugar} alConfirmar={confirmarDireccion}
             />
@@ -611,8 +627,10 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   );
 }
 
-function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso, refTitulo, alElegir, alVolver, alGrupo }: {
+function PasoServicios({ info, soloEnCasa, anadiendo, cesta, pensando, precioEnLista, aviso, refTitulo, alElegir, alVolver, alGrupo }: {
   info: PortalInfo;
+  // Viene de la pagina de barberos a domicilio: lo que no se hace en una casa no se ofrece.
+  soloEnCasa: boolean;
   anadiendo: boolean;
   cesta: ServicioCesta[];
   pensando: string | null;
@@ -626,7 +644,8 @@ function PasoServicios({ info, anadiendo, cesta, pensando, precioEnLista, aviso,
   const { t, loc } = useAjustes();
   const [q, setQ] = useState('');
   const [abierta, setAbierta] = useState<string | null>(null);
-  const servicios = anadiendo ? info.servicios.filter((s) => !cesta.some((c) => c.id === s.id)) : info.servicios;
+  const noVan = soloEnCasa ? noVanADomicilio(info.servicios.map((s) => s.id), info.negocio.domicilio?.sin_servicios) : [];
+  const servicios = info.servicios.filter((s) => !noVan.includes(s.id) && !(anadiendo && cesta.some((c) => c.id === s.id)));
 
   const grupos = useMemo(() => {
     const salida: { id: string; nombre: string; servicios: PortalServicio[] }[] = [];

@@ -11,7 +11,7 @@ import { RAIZ } from './nucleo.mjs';
 // paginas no rompe ningun test de tipos: rompe el boton en produccion, en silencio, porque el
 // navegador lo bloquea. Por eso se mira aqui, y por eso las dos listas tienen que cuadrar.
 
-const ESTRICTAS = ['index', 'acceso', 'demo', 'reservar', 'terminos', 'privacidad', 'cookies', 'especificaciones', 'restablecer'];
+const ESTRICTAS = ['index', 'acceso', 'demo', 'barberos-a-domicilio', 'reservar', 'terminos', 'privacidad', 'cookies', 'especificaciones', 'restablecer'];
 const vercel = () => JSON.parse(readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
 const cspDe = (regla) => regla.headers.find((h) => h.key === 'Content-Security-Policy')?.value;
 
@@ -58,7 +58,7 @@ test('ninguna ruta recibe dos CSP: las reglas no se pisan', () => {
   const excluye = new RegExp(`^${heredada.source.replace(/^\/\(/, '/(').replace(/\\\\/g, '\\')}$`);
   // Las paginas publicas de la clienta llevan su propia CSP estricta: ver portal-ligero.
   const portal = ['/app/r/demo', '/app/cita/x', '/app/pago/x', '/app/pagar/x', '/app/presupuesto/x', '/app/contacto/x', '/app/resena/x'];
-  for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html', '/especificaciones.html', '/restablecer.html', ...portal]) {
+  for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/barberos-a-domicilio', '/barberos-a-domicilio.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html', '/especificaciones.html', '/restablecer.html', ...portal]) {
     assert.ok(!excluye.test(r), `${r} tambien cae en la regla heredada`);
   }
   for (const r of ['/admin.html', '/app', '/app/agenda', '/salones', '/calculadora-comisiones.html']) {

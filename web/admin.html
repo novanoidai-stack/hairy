@@ -1165,6 +1165,8 @@
   // Resumen por salon (RPC staff_resumen_salones): modo de acceso, si tiene PIN
   // y cuantos profesionales trabajan ahi, tengan correo propio o no.
   var salones = {};
+  // Lo mismo, con quien puede dar el sello de la red a domicilio (staff_red).
+  var redes = {};
   var cuentasLoaded = false;
 
   // Plegar/desplegar un salon entero. Faltaba: la cabecera llamaba a una funcion
@@ -1232,9 +1234,12 @@
     Promise.all([
       api.client.from('profiles').select('*').order('created_at', { ascending: false }),
       api.client.rpc('staff_emails'),
-      api.client.rpc('staff_resumen_salones')
+      api.client.rpc('staff_resumen_salones'),
+      api.client.rpc('staff_red')
     ]).then(function (out) {
-      var res = out[0], st = out[1], rs = out[2];
+      var res = out[0], st = out[1], rs = out[2], rd = out[3];
+      redes = {};
+      if (rd && !rd.error && Array.isArray(rd.data)) rd.data.forEach(function (r) { redes[r.negocio_id] = r; });
       salones = {};
       if (rs && !rs.error && Array.isArray(rs.data)) {
         rs.data.forEach(function (s) { salones[s.negocio_id] = s; });
@@ -1486,6 +1491,22 @@
             : '') +
           '</label>';
       }
+    }
+
+    // Red a domicilio: que barberia puede dar su sello a barberos que van a casas. Apagado, su
+    // pagina de red no existe y nadie sale en /barberos-a-domicilio con ella.
+    if (!isStaffAccount(p) && !isDemo && p.role === 'owner' && p.negocio_id) {
+      var laRed = redes[p.negocio_id];
+      var daSello = !!(laRed && laRed.activa);
+      action += '<label class="plan-switch" onclick="event.stopPropagation()" ' +
+        'title="Con el sello, esta barberia admite barberos a domicilio, les hace la prueba y les cobra la cuota.">' +
+        '<span>Red a domicilio</span>' +
+        '<select data-red-for="' + esc(p.negocio_id) + '">' +
+          '<option value="no"' + (!daSello ? ' selected' : '') + '>No</option>' +
+          '<option value="si"' + (daSello ? ' selected' : '') + '>Da el sello</option>' +
+        '</select>' +
+        (daSello ? '<em style="font-style:normal;font-size:11px;color:var(--text-sec)">' + Number(laRed.barberos || 0) + ' barberos, ' + Number(laRed.pagan || 0) + ' pagan</em>' : '') +
+        '</label>';
     }
 
     // Rol dentro de su salon: quien manda y quien no. Antes solo se veia la
@@ -1864,6 +1885,37 @@
             sel.value = anterior;
             msg($('cueMsg'), 'err', 'No se pudo cambiar el cobro: ' + (e && e.message ? e.message : e));
           });
+      });
+    });
+
+    listEl.querySelectorAll('select[data-red-for]').forEach(function (sel) {
+      var anterior = sel.value;
+      sel.addEventListener('change', function () {
+        var nid = sel.getAttribute('data-red-for');
+        var si = sel.value === 'si';
+        var p = accounts.filter(function (x) { return x.negocio_id === nid && x.role === 'owner'; })[0];
+        var quien = (p && (p.nombre_negocio || p.email)) || nid;
+        if (!window.confirm(si
+          ? '¿Dejar que "' + quien + '" dé su sello a barberos a domicilio?' + String.fromCharCode(10, 10) + 'En su programa aparece Red a domicilio, y su nombre sale en /barberos-a-domicilio.'
+          : '¿Apagar la red de "' + quien + '"?' + String.fromCharCode(10, 10) + 'Sus barberos dejan de salir en /barberos-a-domicilio. No se borra nada: al encenderla, vuelven.')) {
+          sel.value = anterior;
+          return;
+        }
+        sel.disabled = true;
+        api.client.rpc('staff_red', { p_negocio_id: nid, p_activa: si }).then(function (res) {
+          sel.disabled = false;
+          if (res.error) {
+            sel.value = anterior;
+            msg($('cueMsg'), 'err', 'No se pudo cambiar la red: ' + (res.error.message || 'error desconocido'));
+            return;
+          }
+          msg($('cueMsg'), 'ok', si ? '"' + quien + '" ya puede dar su sello.' : 'La red de "' + quien + '" queda apagada.');
+          loadCuentas();
+        }, function (e) {
+          sel.disabled = false;
+          sel.value = anterior;
+          msg($('cueMsg'), 'err', 'No se pudo cambiar la red: ' + (e && e.message ? e.message : e));
+        });
       });
     });
 

@@ -614,6 +614,31 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
    - `web/llms.txt` y `llms-full.txt` dicen también lo que Mecha NO hace; su copia en la raíz es idéntica.
    - Tras publicar páginas nuevas: `npm run seo:avisar` (IndexNow: Bing y otros; Google va por Search Console).
 
+15. **Red a domicilio (22 dic 2026).** Barberos que van a casas con el sello de una barbería. Es un
+   módulo de Mecha, no otra app ni un subdominio: dentro, `app/(tabs)/red.web.tsx` y `components/red/`;
+   fuera, `/barberos-a-domicilio` (`web/barberos-a-domicilio.html`, `web/assets/red.js`). Migración
+   `20261222160000_red_a_domicilio.sql`; sus pruebas, por rol y sin dejar nada, en
+   `supabase/tests/red_a_domicilio.sql` (se pasan sobre la copia restaurada).
+   - **Nace apagada.** La enciende el staff barbería a barbería: panel → Cuentas → «Red a domicilio: Da el
+     sello» (`staff_red`). Sin ninguna encendida, la página dice «Abrimos muy pronto» y no hay buscador.
+   - Las tablas `red_*` tienen RLS y ninguna política: solo se tocan por funciones. Públicas hay tres
+     (`red_buscar`, `red_avisame`, `crear_cita_publica_red`). Una pública nueva va en las DOS listas:
+     la de `vigilancia_bd()` y la de `vigilancia_bd_superficie_anon()`.
+   - `red_falta()` es la única que dice qué le falta a alguien para salir en la página: la usan la página y
+     el panel, para que no digan cosas distintas.
+   - **La barbería ve de cada barbero su contacto, su valoración, su cuota y cuántos clientes le ha traído
+     la red. Nunca su agenda ni quiénes son sus clientes**: trabaja por su cuenta, y así tiene que seguir.
+   - **Mecha no cobra ni envía nada aquí.** La cuota se paga en el enlace de pago de la barbería y ella marca
+     «Ya paga» o «No ha pagado» (a los quince días deja de salir). `red_cuotas` guarda cada periodo con lo que
+     valía la cuota entonces. Cobrarla sola, o avisar por WhatsApp, es tarea de Alexandro.
+   - Mientras está en la red, la cuenta del barbero va incluida (`exenta`, para una persona); al salir pasa a
+     30 días de prueba. A quien ya paga a Mecha no se le toca.
+   - La reserva es la del portal con `?red=1&cp=`: empieza en «A domicilio», sin grupos y solo con lo que se
+     hace en una casa. Solo cuentan para la cuota las personas que ha traído la red y han venido.
+   - Para enseñarla sin datos de nadie: `/barberos-a-domicilio?ejemplo=1` y `/demo.html?share=1&red=1`.
+   - La página lleva `noindex` y no se enlaza desde ningún sitio. Al abrir la red de verdad: quitarlo,
+     añadirla al sitemap y enlazarla.
+
 **Aplicar una migración (17 dic 2026).** `supabase db push` no funciona en este proyecto
 (`LegacyDbPushMissingLocalError`: el historial remoto tiene versiones que no están en local). Se
 aplica con `supabase db query --linked -o json -f <fichero>` (con `begin; … commit;` si tiene varios
@@ -868,4 +893,5 @@ npx tsc --noEmit           # typecheck (ignorar errores de supabase/functions: s
   6. Externo (usuario): apuntar **DNS de `mecha.app`** a Vercel + pasar la app Meta a producción (para clientes reales).
   7. Caja fiscal M-CJ (doc modular 5): NO improvisar, requiere fiscalista.
 - **No hacer aún** (disciplina del dossier): inventario, app nativa del cliente final,
-  contabilidad, marketplace, precios dinámicos.
+  contabilidad, precios dinámicos. (El marketplace estaba aquí: la red a domicilio, decisión 15, la pidió
+  Carlos el 22 dic 2026.)

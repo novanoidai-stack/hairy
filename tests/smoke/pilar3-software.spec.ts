@@ -12,11 +12,12 @@ import { PANTALLAS } from './pantallas';
 const RUTA_DEMO_APP = '/demo.html?share=1&intro=0';
 
 test.describe('Pilar 3: Software de Salón SPA (/app/*)', () => {
-  test('las 17 pantallas del software están inventariadas y tienen anclas válidas', async () => {
-    expect(PANTALLAS.length).toBe(17);
+  test('las 20 pantallas están inventariadas y tienen anclas válidas', async () => {
+    expect(PANTALLAS.length).toBe(20);
     for (const p of PANTALLAS) {
       expect(p.nombre).toBeTruthy();
-      expect(p.ruta).toMatch(/^\/app\//);
+      // Una pagina publica puede ser de la web y no de la app (/barberos-a-domicilio).
+      expect(p.ruta).toMatch(p.tipo === 'software' ? /^\/app(\/|$)/ : /^\//);
       expect(p.ancla).toBeTruthy();
     }
   });

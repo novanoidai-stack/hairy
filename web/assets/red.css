@@ -1,0 +1,43 @@
+/* Barberos a domicilio (web/barberos-a-domicilio.html). Lo comun esta en web.css. */
+.red-ejemplo { padding: 10px 22px; background: var(--superficie); color: var(--tinta-2); font-size: 15px; text-align: center; }
+.red-cabecera { padding: clamp(48px, 8vw, 88px) 0 0; }
+.red-cabecera .entradilla { margin-top: 12px; }
+.red-buscador { display: flex; align-items: flex-start; gap: 12px; margin-top: 28px; }
+.red-buscador .campo { flex: 1; min-width: 0; }
+.red-buscador .boton { min-height: 56px; padding-inline: 26px; }
+.red-zonas { margin-top: 14px; color: var(--tinta-2); font-size: 15px; }
+.red-zonas button { min-height: 32px; padding: 0 2px; margin: 0 -2px; }
+
+.red-resultado { padding-top: 44px; scroll-margin-top: calc(var(--alto-barra) + 8px); }
+.red-resultado h2, .red-texto h2, .red-barbero h2 { font-size: 28px; line-height: 1.14; letter-spacing: -.018em; text-wrap: balance; }
+.red-resultado > p { margin-top: 8px; color: var(--tinta-2); }
+.red-lista { margin-top: 18px; border-bottom: 1px solid var(--linea); }
+.red-fila { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 20px 0; border-top: 1px solid var(--linea); }
+.red-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--superficie); }
+span.red-foto { display: grid; place-items: center; color: var(--tinta-2); font-weight: 600; font-size: 19px; }
+.red-fila h3 { font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+.red-fila p { color: var(--tinta-2); font-size: 15px; line-height: 1.45; }
+.red-fila .red-cuando { color: var(--tinta); }
+.red-fila .boton { grid-column: 3; }
+
+.red-aviso { max-width: 440px; margin-top: 22px; }
+.red-aviso .boton { align-self: flex-start; }
+
+.red-texto { padding: clamp(64px, 9vw, 104px) 0; }
+.red-texto dl, .red-barbero dl { margin-top: 18px; border-bottom: 1px solid var(--linea); }
+.red-texto dl > div, .red-barbero dl > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--linea); }
+.red-texto dt, .red-barbero dt { font-weight: 600; }
+.red-texto dd, .red-barbero dd { color: var(--tinta-2); }
+.red-texto dd a { color: var(--tinta); text-decoration: underline; text-underline-offset: .18em; }
+.red-texto .nota { margin-top: 16px; }
+.red-barbero { padding: clamp(56px, 8vw, 96px) 0; scroll-margin-top: var(--alto-barra); }
+.red-barbero .entradilla { margin-top: 10px; }
+.red-barbero .boton { margin-top: 26px; }
+
+@media (max-width: 640px) {
+  .red-buscador { flex-direction: column; align-items: stretch; }
+  .red-fila { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+  .red-foto { width: 48px; height: 48px; }
+  .red-fila .boton { grid-column: 2; justify-self: start; margin-top: 10px; }
+  .red-texto dl > div, .red-barbero dl > div { grid-template-columns: minmax(0, 1fr); }
+}

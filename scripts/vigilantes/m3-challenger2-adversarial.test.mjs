@@ -148,14 +148,14 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 2]: Chemical Rest metadata and conditional b
 });
 
 // ---------------------------------------------------------------------------
-// PILAR 3: SOFTWARE SPA 18 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
+// PILAR 3: SOFTWARE SPA 20 PANTALLAS, SILENCIOS Y WEBSOCKET REALTIME
 // ---------------------------------------------------------------------------
 
-test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 18 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
+test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 20 Screens catalog invariants and route correspondence in tests/smoke/pantallas.ts', () => {
   const pantallasCode = readFileSync(path.join(RAIZ, 'tests/smoke/pantallas.ts'), 'utf8');
 
   const matches = [...pantallasCode.matchAll(/nombre:\s*'([a-z0-9_-]+)',\s*ruta:\s*'([^']+)',\s*ancla:\s*(\/[^/]+\/[a-z]*),\s*tipo:\s*'([^']+)'/g)];
-  assert.equal(matches.length, 18, `Expected 18 screens in catalog, found ${matches.length}`);
+  assert.equal(matches.length, 20, `Expected 20 screens in catalog, found ${matches.length}`);
 
   const names = new Set();
   const routes = new Set();
@@ -166,8 +166,8 @@ test('REVIEWER 2 ADVERSARIAL [Pilar 3]: 18 Screens catalog invariants and route 
     assert.ok(ruta && typeof ruta === 'string', `Screen must have valid ruta`);
     assert.ok(tipo === 'software' || tipo === 'publica', `Screen ${nombre} must have valid tipo: ${tipo}`);
 
-    // Verify all routes start with /app
-    assert.ok(ruta.startsWith('/app'), `Screen ${nombre} ruta must start with /app: ${ruta}`);
+    // El programa cuelga de /app; una pagina publica puede ser de la web (/barberos-a-domicilio).
+    assert.ok(ruta.startsWith(tipo === 'software' ? '/app' : '/'), `Screen ${nombre} ruta must start with /app: ${ruta}`);
 
     // No duplicate names or routes
     assert.ok(!names.has(nombre), `Duplicate screen nombre found: ${nombre}`);

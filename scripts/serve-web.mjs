@@ -103,8 +103,8 @@ async function resolveFile(urlPath) {
 
   // Directorio publico: mismas reescrituras que vercel.json, si no el espejo
   // local da 404 en las URLs limpias que si funcionan en produccion.
-  if (pathname === '/salones') {
-    const f = path.join(ROOT, 'salones.html');
+  if (pathname === '/salones' || pathname === '/barberos-a-domicilio') {
+    const f = path.join(ROOT, `${pathname.slice(1)}.html`);
     if (await exists(f)) return f;
   }
   if (/^\/salon\/[^/]+$/.test(pathname)) {

@@ -14,6 +14,7 @@ import { diaProfesional, aFecha } from '@/lib/equipo/fechas';
 import { Cabecera, Fila, Lista, Pagina } from '@/components/numeros/kit.web';
 import { EnlaceReservas } from '@/components/salon/EnlaceReservas.web';
 import { voz } from '@/lib/negocio/voz';
+import { contarEsperan, vistaAlgunaVez, type ResumenRed } from '@/lib/red/claves';
 
 type Apartado = { clave: string; titulo: string; texto: string; href: string; cap?: Capability; plan?: FuncionPlan };
 
@@ -26,6 +27,7 @@ const APARTADOS: Apartado[] = [
   { clave: 'stock', titulo: 'Stock', texto: 'Lo que tienes, lo que gastas y lo que falta.', href: '/(tabs)/inventario', plan: 'inventario' },
   { clave: 'campanas', titulo: 'Campañas', texto: voz('Mensajes a tus clientas, cuando toca.', 'Mensajes a tus clientes, cuando toca.'), href: '/(tabs)/campanas', cap: 'informes.ver', plan: 'recordatorios' },
   { clave: 'resenas', titulo: 'Reseñas', texto: 'Lo que dicen de ti y qué contestar.', href: '/(tabs)/resenas', plan: 'resenas' },
+  { clave: 'red', titulo: 'Red a domicilio', texto: 'Barberos que van a casas con el sello de una barbería.', href: '/(tabs)/red', cap: 'config.ver' },
   { clave: 'ajustes', titulo: 'Ajustes', texto: 'Horarios, servicios, reservas, pagos y mensajes.', href: '/(tabs)/configuracion' },
 ];
 
@@ -35,12 +37,15 @@ export default function SalonWeb() {
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null | undefined>(undefined);
   const [estado, setEstado] = useState<Record<string, Estado>>({});
+  // La red solo sale a quien esta en una, o a quien ha abierto su enlace: al resto no le dice nada.
+  const [conRed, setConRed] = useState(false);
 
   useEffect(() => {
     getUserProfile().then(setProfile).catch(() => setProfile(null));
   }, []);
 
   const permitido = (a: Apartado) =>
+    (a.clave !== 'red' || conRed) &&
     (!a.cap || !profile || can(profile, a.cap)) &&
     (!a.plan || IS_DEMO_MODE || !profile || incluyePlan(profile, a.plan));
 
@@ -73,6 +78,15 @@ export default function SalonWeb() {
           const trabajan = new Set((horarios ?? []).map((h) => h.profesional_id)).size;
           poner('equipo', { cifra: `${trabajan} de ${data.length}`, nota: 'trabajan hoy' });
         });
+    }
+    if (!IS_DEMO_MODE && can(profile, 'config.ver')) {
+      void supabase.rpc('red_resumen').then(({ data, error }) => {
+        const red = data as ResumenRed | null;
+        if (!vivo || error) return;
+        setConRed(!!red?.papel || vistaAlgunaVez());
+        const esperan = contarEsperan(red);
+        if (esperan) poner('red', { detalle: esperan });
+      });
     }
     if (IS_DEMO_MODE || incluyePlan(profile, 'inventario')) {
       void supabase.rpc('productos_stock_bajo').then(({ data, error }) => {

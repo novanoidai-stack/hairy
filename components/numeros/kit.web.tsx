@@ -132,8 +132,13 @@ export function Fila({ titulo, detalle, valor, cifra, nota, tono, importe, grand
   );
 }
 
-export function Lista({ children, sinLinea }: { children: ReactNode; sinLinea?: boolean }) {
-  return <div className={clases('n-lista', sinLinea && 'sin-linea')}>{children}</div>;
+export function Lista({ children, sinLinea, entera }: {
+  children: ReactNode;
+  sinLinea?: boolean;
+  /** El detalle se lee entero aunque ocupe dos lineas: condiciones, precios, lo que falta. */
+  entera?: boolean;
+}) {
+  return <div className={clases('n-lista', sinLinea && 'sin-linea', entera && 'entera')}>{children}</div>;
 }
 
 // ---------------------------------------------------------------------------

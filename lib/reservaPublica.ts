@@ -258,9 +258,10 @@ export interface CrearCitaDomicilioResult extends CrearCitaResult {
 // Reserva a domicilio, de uno o de varios servicios. El servidor comprueba que el salon lo ofrece, el
 // codigo postal (y de el saca precio y trayecto), quien va y que el trayecto cabe; despues hace lo de siempre (captcha, telefono, senal).
 export function crearCitaPublicaDomicilio(
-  args: Omit<CrearCitaArgs, 'servicioId' | 'canal'> & { servicioIds: string[]; direccion: string; codigoPostal: string },
+  args: Omit<CrearCitaArgs, 'servicioId' | 'canal'> & { servicioIds: string[]; direccion: string; codigoPostal: string; red?: boolean },
 ): Promise<CrearCitaDomicilioResult> {
-  return escribir<CrearCitaDomicilioResult>('crear_cita_publica_domicilio', {
+  // La de la red hace lo mismo y ademas apunta quien ha traido la cita.
+  return escribir<CrearCitaDomicilioResult>(args.red ? 'crear_cita_publica_red' : 'crear_cita_publica_domicilio', {
     p_slug: args.slug,
     p_servicio_ids: args.servicioIds,
     p_profesional_id: args.profesionalId,

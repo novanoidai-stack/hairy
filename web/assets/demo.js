@@ -135,7 +135,9 @@
       if (atascado) clearTimeout(atascado);
       localnote.hidden = true;
     });
-    frame.src = APP_URL + (APP_URL.indexOf('?') >= 0 ? '&' : '?') + 'demo=1';
+    // ?red=1 abre la red a domicilio, que no sale en ningun menu de la demo.
+    var ruta = new URLSearchParams(location.search).get('red') === '1' && APP_URL.indexOf('?') < 0 ? '/red' : '';
+    frame.src = APP_URL + ruta + (APP_URL.indexOf('?') >= 0 ? '&' : '?') + 'demo=1';
   }
   function enterDemo() { hideGate(); mountApp(); }
 

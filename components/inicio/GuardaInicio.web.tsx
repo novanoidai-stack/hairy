@@ -6,7 +6,7 @@ import { useRouter, useSegments } from 'expo-router';
 import { IS_DEMO_MODE, supabaseTipado } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { tieneAcceso } from '@/lib/planes';
-import { SESION_LUEGO } from '@/lib/inicio/claves';
+import { SESION_LUEGO, SESION_RED } from '@/lib/inicio/claves';
 import { decidirInicio, motivoEsDefinitivo } from '@/lib/inicio/decidir';
 import { nucleoListo } from '@/lib/inicio/falta';
 import { leerHechos } from '@/lib/inicio/hechos';
@@ -63,6 +63,7 @@ export function GuardaInicio() {
         estado: h.inicio.estado,
       });
       if (d.ver) {
+        if (/\/red\/?$/.test(window.location.pathname)) window.sessionStorage.setItem(SESION_RED, '1');
         router.replace('/inicio' as never);
         return;
       }
