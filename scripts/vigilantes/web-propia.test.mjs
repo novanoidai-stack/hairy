@@ -79,7 +79,6 @@ test('la cita, el presupuesto o la opinion de alguien se abren en las dos direcc
 // Compuesta a mano sale siempre la de www, y el cartel de un negocio con web propia lleva la de otro.
 const A_MANO = /\/(?:r|inicio|club|tienda|domicilio|cita|pago|pagar|presupuesto|contacto|resena)\/\$\{/;
 const CON_MOTIVO = {
-  'components/pos/CobroSheet.tsx': 'el QR para pagar en el momento: se ensena en el mostrador y no se guarda',
   'lib/pos/qrPagoRapido.ts': 'no lo usa ninguna pantalla',
 };
 
