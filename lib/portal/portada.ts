@@ -32,6 +32,13 @@ export function ultimasCosas<T extends { quedan: number; imagen: string | null }
   return productos.filter((p) => p.quedan > 0 && p.imagen).slice(0, cuantas);
 }
 
+/** Lo que se puede decir de un euro en el club: en una visita y en un producto puede dar distinto. Null: no da nada. */
+export function fraseFichas(visita: number, producto: number): 'club_texto' | 'club_dos' | 'club_visita' | 'club_producto' | null {
+  if (visita === producto) return visita > 0 ? 'club_texto' : null;
+  if (!producto) return 'club_visita';
+  return visita ? 'club_dos' : 'club_producto';
+}
+
 /** Los premios del club de menos a mas. Si son muchos, el primero, el ultimo y los de en medio repartidos. */
 export function escalera<T extends { fichas: number }>(premios: T[], cuantos = 5): T[] {
   const orden = [...premios].sort((a, b) => a.fichas - b.fichas);

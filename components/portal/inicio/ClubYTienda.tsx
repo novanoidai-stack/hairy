@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { rutaNegocio, rutaTienda } from '@/lib/negocio/enlaces';
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
 import { fmtCentimos } from '@/lib/portal/cesta';
-import { escalera, ultimasCosas } from '@/lib/portal/portada';
+import { escalera, fraseFichas, ultimasCosas } from '@/lib/portal/portada';
 import { leer } from '@/lib/portal/red';
 import type { Producto } from '@/lib/portal/tienda';
 import { getTienda } from '@/lib/portal/tiendaRed';
@@ -38,18 +38,20 @@ function useDatos<T>(clave: string, pedir: () => Promise<T | null>): T | null | 
 }
 
 interface ClubPublico {
-  gana?: { por_euro?: number; bienvenida?: number };
+  gana?: { por_euro?: number; por_euro_tienda?: number; bienvenida?: number };
   premios?: { nombre: string; fichas: number }[];
 }
 
 export function ClubPortada({ w, propio, t, loc }: Props) {
   const club = useDatos(`inicio-club:${w.slug}`, () => leer<ClubPublico | null>('club_publico', { p_slug: w.slug }));
   const premios = escalera(club?.premios ?? []);
-  const { por_euro: porEuro = 0, bienvenida = 0 } = club?.gana ?? {};
+  const { por_euro: visita = 0, por_euro_tienda: producto = 0, bienvenida = 0 } = club?.gana ?? {};
+  const frase = fraseFichas(visita, producto);
+  const n = visita || producto;
   const numero = new Intl.NumberFormat(loc, { useGrouping: true });
   return (
     <Seccion id="club" titulo={t('club')} clase="in-club">
-      <p className="in-texto">{porEuro > 0 && premios.length ? t('club_texto', { n: porEuro }) : '\u00a0'}</p>
+      <p className="in-texto">{frase && premios.length ? t(frase, { n, m: producto, fichas: t(n === 1 ? 'ficha' : 'fichas') }) : '\u00a0'}</p>
       <ol className={club === undefined ? 'in-escalera in-espera' : 'in-escalera'}>
         {premios.map((p) => (
           <li key={`${p.fichas} ${p.nombre}`}><b>{numero.format(p.fichas)}<span className="in-oculto"> {t('fichas')}</span></b><span>{p.nombre}</span></li>
