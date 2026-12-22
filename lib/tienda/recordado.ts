@@ -39,12 +39,20 @@ export function apuntarVistos(caja: Caja, ids: string[]): boolean {
   return true;
 }
 
+export interface CobroSinCerrar {
+  cobro: string;
+  /** Lo que se aparto, para mirar en el cobro cuantas se ha llevado. */
+  producto: string | null;
+  /** Otra caja ya lo habia cobrado: ya no hay nada que cerrar, pero si que contar. */
+  doble?: true;
+}
+
 /** Apartado -> su cobro. Por negocio: en el mismo ordenador se puede entrar con otra cuenta. */
-export const cobradosSinCerrar = (caja: Caja, negocioId: string): Record<string, string> =>
-  leer<Record<string, string>>(caja, COBRADOS + negocioId, {}, (v) => !!v && typeof v === 'object' && !Array.isArray(v));
+export const cobradosSinCerrar = (caja: Caja, negocioId: string): Record<string, CobroSinCerrar> =>
+  leer<Record<string, CobroSinCerrar>>(caja, COBRADOS + negocioId, {}, (v) => !!v && typeof v === 'object' && !Array.isArray(v));
 
 /** Con `null` se quita: ya esta cerrado. */
-export function apuntarCobrado(caja: Caja, negocioId: string, id: string, cobro: string | null): void {
+export function apuntarCobrado(caja: Caja, negocioId: string, id: string, cobro: CobroSinCerrar | null): void {
   const todos = { ...cobradosSinCerrar(caja, negocioId) };
   if (cobro) todos[id] = cobro; else delete todos[id];
   guardar(caja, COBRADOS + negocioId, todos);

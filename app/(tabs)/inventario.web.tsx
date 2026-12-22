@@ -3,7 +3,7 @@
 // Quien vende por la web tiene ademas, lo primero, lo que la gente le ha apartado.
 import '@/components/stock/stock.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { withPlanGate } from '@/components/PlanGateOverlay';
 import { getUserProfile, can, type UserProfile } from '@/lib/auth';
@@ -107,7 +107,8 @@ function InventarioScreen() {
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  // Al volver de otra pestana tambien: sigue montada, y mientras tanto se ha podido vender en caja.
+  useFocusEffect(useCallback(() => { void cargar(); }, [cargar]));
 
   const gestor = can(perfil, 'config.precios_servicios');
   const verDinero = can(perfil, 'informes.ver');
@@ -156,7 +157,6 @@ function InventarioScreen() {
       return porNombre(a, b);
     });
   }, [estados, categoria, proveedor, estadoFiltro, busqueda, orden, gastoPorId, tienda.web]);
-  const existencias = useMemo(() => new Map(activos.map((p) => [p.id, p.stock_actual])), [activos]);
   const agotadosEnLaWeb = useMemo(() => activos.filter((p) => p.stock_actual <= 0 && tienda.web.get(p.id)?.publicado).map((p) => p.id), [activos, tienda.web]);
 
   useEffect(() => { setLimite(CATALOGO_VISIBLE); }, [busqueda, categoria, proveedor, estadoFiltro, orden]);
@@ -276,9 +276,11 @@ function InventarioScreen() {
       ) : null}
       {!cargando && perfil?.negocio_id && (vendeEnLaWeb || pedido) ? (
         <Apartados
-          tienda={tienda} negocioId={perfil.negocio_id} gestor={gestor} existencias={existencias} agotadosEnLaWeb={agotadosEnLaWeb}
+          tienda={tienda} negocioId={perfil.negocio_id} gestor={gestor} agotadosEnLaWeb={agotadosEnLaWeb}
           pedido={pedido ?? null} onPedido={pedidoAtendido} onOcupado={setConApartado} onVendido={() => { setCambios((c) => c + 1); cargar(); }}
           onAjustes={() => router.push('/(tabs)/configuracion?tab=tienda' as never)}
+          onPortal={() => router.push('/(tabs)/configuracion?tab=reserva&ajuste=portal_activo' as never)}
+          onCaja={() => router.push('/(tabs)/caja' as never)}
           onVerTienda={miNegocio?.paginas.tienda ? () => window.open(urlNegocio(miNegocio, 'tienda'), '_blank', 'noopener') : null}
           mostrar={mostrar}
         />

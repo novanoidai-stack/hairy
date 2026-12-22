@@ -12,7 +12,8 @@ import { IS_DEMO_MODE } from '@/lib/supabase';
 import { contar } from '@/lib/dinero';
 import { rutaTienda, urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
 import { useDireccion } from '@/lib/negocio/miNegocio';
-import { cargarTienda, ErrorTienda, fraseDeFallo, guardarTienda, type AjustesTienda, type PanelTienda } from '@/lib/tienda/datos';
+import { cargarTienda, fraseDeFallo, guardarTienda, type AjustesTienda, type PanelTienda } from '@/lib/tienda/datos';
+import { ErrorTienda } from '@/lib/tienda/respuesta';
 
 const NOMBRES = ['Tienda', 'Cartas', 'Productos'];
 const NOMBRE_MAXIMO = 24;

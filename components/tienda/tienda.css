@@ -5,6 +5,12 @@
 .td-codigo { flex-shrink: 0; width: 58px; font-size: 17px; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--m-tinta); }
 .td-codigo.ya { color: var(--m-tinta-2); font-weight: 500; }
 .td-hoy { color: var(--m-aviso); font-weight: 500; }
+.td-falta { color: var(--m-error); font-weight: 500; }
+/* Con botones: en el movil van debajo, o el texto se queda en una columna de dos palabras. */
+.td-aviso { margin: 4px 0 12px; }
+.td-aviso .n-aviso { flex-wrap: wrap; }
+.td-aviso .n-aviso-texto { flex-basis: 220px; }
+.td-aviso .n-aviso-acciones { margin-left: 20px; }
 .td-buscar { margin: 8px 0 4px; }
 .td-linea { margin: 12px 0 0; max-width: 62ch; color: var(--m-tinta-2); }
 .td-pliegue { margin-top: 4px; }

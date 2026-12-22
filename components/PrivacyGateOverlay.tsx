@@ -5,13 +5,19 @@ import { Btn } from '@/components/ui/DesignComponents';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { usePrivacyConsent } from '@/lib/privacyConsentContext';
 
-// Envuelve la pantalla de una ruta que trata datos de clientes: si el usuario
-// (real, no demo) todavia no acepto la politica de privacidad, muestra el aviso
-// en vez de montar la pantalla real (asi no dispara sus fetches de datos).
+// El usuario (real, no demo) todavia no acepto la politica de privacidad: no se le
+// ensenan datos de clientes. Para la pantalla que solo los tiene en una parte.
+export function useSinAceptarPrivacidad(): boolean {
+  const { accepted, loading, isDemo } = usePrivacyConsent();
+  return !isDemo && !loading && !accepted;
+}
+
+// Envuelve la pantalla de una ruta que trata datos de clientes: si falta aceptar,
+// muestra el aviso en vez de montar la pantalla real (asi no dispara sus fetches
+// de datos).
 export function withClientDataGate<P extends object>(Screen: React.ComponentType<P>, seccion: string) {
   return function GatedScreen(props: P) {
-    const { accepted, loading, isDemo } = usePrivacyConsent();
-    if (!isDemo && !loading && !accepted) return <PrivacyGateOverlay seccion={seccion} />;
+    if (useSinAceptarPrivacidad()) return <PrivacyGateOverlay seccion={seccion} />;
     return <Screen {...props} />;
   };
 }
