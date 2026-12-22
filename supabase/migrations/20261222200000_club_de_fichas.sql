@@ -132,12 +132,15 @@ create table public.club_premios (
   check (tipo <> 'descuento' or importe_cents is not null)
 );
 create index club_premios_negocio_idx on public.club_premios (negocio_id, orden);
+create index club_premios_servicio_idx on public.club_premios (servicio_id);
+create index club_premios_producto_idx on public.club_premios (producto_id);
 comment on column public.club_premios.al_mes is 'Unidades que se pueden coger al mes entre todos. Null: sin tope.';
 comment on column public.club_premios.por_persona is 'Veces al mes que lo puede coger la misma persona.';
 comment on column public.club_premios.coste_cents is 'Lo que le cuesta al negocio. Solo para sus cuentas: nunca sale en la pagina.';
 
 alter table public.club_ajustes
   add constraint club_ajustes_coleccion_fk foreign key (coleccion_premio_id) references public.club_premios(id) on delete set null;
+create index club_ajustes_coleccion_idx on public.club_ajustes (coleccion_premio_id);
 
 create table public.club_vales (
   id uuid primary key default gen_random_uuid(),
@@ -192,6 +195,7 @@ create table public.club_manos (
   ultima_clave text,
   ultima jsonb
 );
+create index club_manos_partida_idx on public.club_manos (partida_id);
 
 create table public.club_codigos (
   id uuid primary key default gen_random_uuid(),
