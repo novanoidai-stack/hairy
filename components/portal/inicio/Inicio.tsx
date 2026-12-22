@@ -6,6 +6,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { rutaNegocio } from '@/lib/negocio/enlaces';
+import { enlaceMapa } from '@/lib/portal/calendario';
 import { fmtPrecio } from '@/lib/portal/cesta';
 import { cierresSeguidos, diaSemana, estadoLocal, horaDe, tramosDe } from '@/lib/portal/horario';
 import { agruparServicios, fotosDePortada, redesDe, type Foto } from '@/lib/portal/portada';
@@ -190,13 +191,12 @@ function Donde(p: Props) {
   const { w, t } = p;
   const telefono = enlaceTelefono(w.telefono);
   const redes = redesDe(w.redes);
-  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([w.nombre, w.direccion, w.ciudad].filter(Boolean).join(', '))}`;
   return (
     <Seccion id="donde" titulo={t('donde')} clase="in-donde">
       <div className="in-sitio">
         {w.direccion ? <address>{w.direccion}<br />{[w.codigo_postal, w.ciudad].filter(Boolean).join(' ')}</address> : null}
         <div className="in-botones">
-          {w.direccion ? <BotonEnlace href={mapa} target="_blank" rel="noopener noreferrer">{t('como_llegar')}</BotonEnlace> : null}
+          {w.direccion ? <BotonEnlace href={enlaceMapa([w.nombre, w.direccion].filter(Boolean).join(', '), w.ciudad)} target="_blank" rel="noopener noreferrer">{t('como_llegar')}</BotonEnlace> : null}
           {telefono ? <BotonEnlace href={telefono}>{w.telefono}</BotonEnlace> : null}
         </div>
         {redes.length ? <p className="in-redes">{redes.map((r) => <a key={r.nombre} href={r.url} target="_blank" rel="noopener noreferrer me">{r.nombre}</a>)}</p> : null}
