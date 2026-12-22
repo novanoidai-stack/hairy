@@ -2,7 +2,7 @@
 // Derivado de datos, mantenible. Fuente de verdad para Hub y manuales.
 // SESIÓN 9 - PLAN-IA-CHISPA-V2-REDISENO.md
 
-import { local } from './negocio/local';
+import { local } from './negocio/local.ts';
 
 export interface FuncionIA {
   id: string;
