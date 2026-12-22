@@ -1,6 +1,6 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/tienda/recordado.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { almacen, apuntarCobrado, apuntarVistos, cobradosSinCerrar, vistos } from './recordado.ts';
+import { almacen, apuntarCobrado, apuntarVistos, cobradosSinCerrar, recordarCategoria, ultimaCategoria, vistos } from './recordado.ts';
 
 function caja(inicial: Record<string, string> = {}) {
   const m = new Map(Object.entries(inicial));
@@ -25,12 +25,20 @@ Deno.test('no crece sin fin: se olvidan los mas viejos', () => {
 
 Deno.test('un cobro sin cerrar se recuerda con su apartado hasta que se cierra', () => {
   const c = caja();
-  apuntarCobrado(c, 'local', 'apartado-1', 'cobro-1');
-  apuntarCobrado(c, 'local', 'apartado-2', 'cobro-2');
-  assertEquals(cobradosSinCerrar(c, 'local'), { 'apartado-1': 'cobro-1', 'apartado-2': 'cobro-2' });
+  const uno = { cobro: 'cobro-1', producto: 'p1' };
+  const dos = { cobro: 'cobro-2', producto: null };
+  apuntarCobrado(c, 'local', 'apartado-1', uno);
+  apuntarCobrado(c, 'local', 'apartado-2', dos);
+  assertEquals(cobradosSinCerrar(c, 'local'), { 'apartado-1': uno, 'apartado-2': dos });
   assertEquals(cobradosSinCerrar(c, 'otro'), {});
   apuntarCobrado(c, 'local', 'apartado-1', null);
-  assertEquals(cobradosSinCerrar(c, 'local'), { 'apartado-2': 'cobro-2' });
+  assertEquals(cobradosSinCerrar(c, 'local'), { 'apartado-2': dos });
+});
+
+Deno.test('la ultima categoria es de cada negocio', () => {
+  const c = caja({ 'mecha:tienda:categoria:roto': '{', 'mecha:tienda:categoria:otra-cosa': '7' });
+  recordarCategoria(c, 'local', 'Cartas');
+  assertEquals(['local', 'otro', 'roto', 'otra-cosa'].map((n) => ultimaCategoria(c, n)), ['Cartas', '', '', '']);
 });
 
 Deno.test('con el almacen roto, lleno o sin el, sigue', () => {
@@ -38,7 +46,7 @@ Deno.test('con el almacen roto, lleno o sin el, sigue', () => {
   assertEquals(vistos(rota).size, 0);
   assertEquals(cobradosSinCerrar(rota, 'local'), {});
   const llena = { getItem: () => null, setItem: () => { throw new Error('QuotaExceeded'); } };
-  apuntarCobrado(llena, 'local', 'a', 'b');
+  apuntarCobrado(llena, 'local', 'a', { cobro: 'b', producto: null });
 });
 
 Deno.test('donde el navegador no deja guardar, un cobro sin cerrar tampoco se olvida en la visita', () => {
@@ -46,8 +54,8 @@ Deno.test('donde el navegador no deja guardar, un cobro sin cerrar tampoco se ol
   const antes = Object.getOwnPropertyDescriptor(globalThis, 'window');
   g.window = { get localStorage() { throw new Error('SecurityError'); } };
   try {
-    apuntarCobrado(almacen(), 'local', 'a', 'cobro');
-    assertEquals(cobradosSinCerrar(almacen(), 'local'), { a: 'cobro' });
+    apuntarCobrado(almacen(), 'local', 'a', { cobro: 'cobro', producto: 'p1' });
+    assertEquals(cobradosSinCerrar(almacen(), 'local'), { a: { cobro: 'cobro', producto: 'p1' } });
   } finally {
     if (antes) Object.defineProperty(globalThis, 'window', antes); else delete g.window;
   }

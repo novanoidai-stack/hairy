@@ -8,6 +8,7 @@ import {
 } from '@/lib/avisosCategorias';
 import { analizarAgendaDia, type ProblemaAgenda } from '@/lib/organizarAgenda';
 import { avisosDeApartados, type ApartadoNuevo } from '@/lib/tienda/apartados';
+import { cerrarPendientes } from '@/lib/tienda/datos';
 import { almacen, apuntarVistos, vistos } from '@/lib/tienda/recordado';
 import { voz } from '../negocio/voz';
 
@@ -178,6 +179,7 @@ function engancharEventos() {
   window.addEventListener('mecha_calendar_refresh', programarPorEvento);
   window.addEventListener('mecha_cita_moved', programarPorEvento);
   window.addEventListener('mecha_avisos_refresh', programarPorEvento);
+  window.addEventListener('online', programarPorEvento);
   document.addEventListener('visibilitychange', () => {
     if (ocultaLaPestana() || oyentesActivos === 0) return;
     // Al volver: solo recarga si lo que hay en pantalla ya esta rancio.
@@ -214,6 +216,10 @@ async function cargar(): Promise<void> {
       // tienen que usar el mismo reloj que ve la persona en pantalla.
       const ahora = new Date();
       const hoy0 = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+
+      // Un apartado cobrado al que se le fue la red a mitad: se cierra desde aqui, que esta en todas las pantallas, o
+      // en otra caja lo cobrarian otra vez. Casi nunca hay ninguno, y entonces no se pide nada.
+      await cerrarPendientes(negocioId);
 
       // UNA sola llamada. Antes esto eran ~14 consultas en TRES viajes de red
       // encadenados (Promise.all de 8, luego los nombres de cliente, luego

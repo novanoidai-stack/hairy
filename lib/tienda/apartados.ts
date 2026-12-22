@@ -18,6 +18,10 @@ export interface Apartado {
   creado_en?: string;
   // Solo en los cerrados: cuando se cerro o caduco.
   cuando?: string;
+  // Como esta ahora lo que aparto. Lo que hay en Stock, o null si ese producto no lleva la cuenta.
+  en_stock?: number | null;
+  // Si el producto sigue saliendo en la web: de alta, publicado y con precio.
+  a_la_venta?: boolean;
 }
 
 const DIA_MS = 86_400_000;
@@ -105,19 +109,69 @@ export function porQueNoEspera(a: Apartado, ahora: number): string {
   return `Caducó ${cuando}.`;
 }
 
+// Se cuenta aqui y no con lo libre que dice el servidor, que a uno que caduca con la pagina abierta aun lo tenia por apartado.
+const deOtros = (a: Apartado, esperan: Apartado[]) =>
+  esperan.filter((x) => x.producto_id === a.producto_id && x.id !== a.id).reduce((n, x) => n + x.unidades, 0);
+
 /**
- * Uno caducado vuelve a la venta. Antes de guardarselo otra vez, o de cobrarlo, hay que ver que siga
- * habiendo: puede que lo haya apartado otra persona. El servidor lo mira al guardarlo, no al cobrarlo.
+ * Si hay para darselo. A uno que espera se lo pueden haber vendido en caja. Uno caducado vuelve a la venta: lo que tengan
+ * apartado otros ya no es suyo. Sin la cuenta en Stock no se sabe: decide quien lo tiene delante.
  */
-export function quedaPara(a: Apartado, existencias: number | null | undefined, esperan: Apartado[]): boolean {
-  if (existencias == null || a.producto_id == null) return true;
-  const deOtros = esperan.filter((x) => x.producto_id === a.producto_id && x.id !== a.id).reduce((n, x) => n + x.unidades, 0);
-  return existencias - deOtros >= a.unidades;
+export function hayPara(a: Apartado, esperan: Apartado[]): boolean {
+  if (a.en_stock == null) return true;
+  return a.en_stock - (a.estado === 'apartado' ? 0 : deOtros(a, esperan)) >= a.unidades;
 }
+
+/** De uno que espera y no se puede dar entero. */
+export const loQueQueda = (a: Apartado): string => (a.en_stock ? `Solo ${a.en_stock === 1 ? 'queda' : 'quedan'} ${a.en_stock}` : 'Ya no queda');
+
+/** De uno caducado: que ha sido de lo que aparto. Nada, si no se sabe. */
+export function queFueDe(a: Apartado, hay: boolean): string {
+  if (a.en_stock == null) return '';
+  if (!hay) return 'Ya no queda: se vendió o lo ha apartado otra persona.';
+  return a.a_la_venta ? 'Está otra vez a la venta y sigue libre.' : 'Ya no está en la web, pero aún te queda.';
+}
+
+/** Al soltarlo, si alguien lo puede apartar en la web: que quede, y que no sea para otro que ya espera. */
+export const vuelveALaVenta = (a: Apartado, esperan: Apartado[]): boolean => !!a.a_la_venta && (a.en_stock ?? 0) > deOtros(a, esperan);
+
+/** Las unidades de un producto que alguien va a venir a recoger. */
+export const apartadasDe = (productoId: string, apartados: Apartado[], ahora: number): number =>
+  apartados.filter((a) => a.producto_id === productoId && !caducado(a, ahora)).reduce((n, a) => n + a.unidades, 0);
+
+// --- Al cobrarlo -------------------------------------------------------------------------------
+
+/**
+ * Cuantas de lo apartado hay en el cobro: en la hoja se puede bajar la cantidad o quitar la linea. Null si no se sabe. Sin
+ * ninguna linea a la vista no es que no se haya llevado nada: quien no lleva el negocio solo lee los cobros suyos.
+ */
+export function llevadas(lineas: { ref_id: string | null; cantidad: number }[], productoId: string | null): number | null {
+  if (!productoId || lineas.length === 0) return null;
+  return lineas.filter((l) => l.ref_id === productoId).reduce((n, l) => n + l.cantidad, 0);
+}
+
+/** Lo que se dice al volver de cobrar. Sin saber cuantas se ha llevado, se da por entero. */
+export function trasCobrar(a: Apartado, lleva: number | null): string {
+  if (lleva === 0) return `Cobrado, pero sin ${a.producto}: sigue apartado.`;
+  if (lleva != null && lleva < a.unidades) return `Cobrado. Había apartado ${a.unidades} y se ha llevado ${lleva}.`;
+  return `Cobrado: ${queEs({ producto: a.producto, unidades: lleva ?? a.unidades })}${a.nombre ? `, de ${a.nombre}` : ''}.`;
+}
+
+const COBRADO_PERO: Record<string, string> = {
+  red: 'Cobrado. Se apuntará como recogido en cuanto vuelva la conexión.',
+  soltado: 'Cobrado. Lo habían soltado mientras tanto, pero el cobro está en Caja.',
+  vendido: 'Cobrado, pero ya lo habían cobrado en otra caja. Hay dos cobros: anula uno en Caja.',
+  apartado: 'Cobrado. El apartado ya no existía.',
+};
+
+/** Cobrado y sin poder cerrar el apartado. Va primero el dinero: si no, se lee que hay que cobrarlo otra vez. */
+export const cobradoPero = (codigo: string): string =>
+  COBRADO_PERO[codigo] ?? 'Cobrado, pero el apartado sigue abierto. Suéltalo para que nadie lo cobre otra vez.';
 
 // --- La campana ------------------------------------------------------------------------------
 
-export interface ApartadoNuevo { id: string; producto: string; nombre: string | null; creado_en: string; hasta: string }
+// `unidades`: avisos_del_negocio() aun no las manda; sin ellas se dice solo el producto.
+export interface ApartadoNuevo { id: string; producto: string; unidades?: number; nombre: string | null; creado_en: string; hasta: string }
 
 /**
  * Un aviso por cada apartado que nadie ha visto todavia: hay que quitarlo del mostrador antes de que lo
@@ -129,7 +183,7 @@ export function avisosDeApartados(apartados: ApartadoNuevo[], vistos: ReadonlySe
     id: `apartado:${a.id}`,
     categoria: 'inventario',
     urgencia: 'alta',
-    titulo: `${(a.nombre ?? '').trim() || 'Alguien'} ha apartado ${a.producto}`,
+    titulo: `${(a.nombre ?? '').trim() || 'Alguien'} ha apartado ${queEs({ producto: a.producto, unidades: a.unidades ?? 1 })}`,
     subtitulo: `Guárdalo hasta ${cuandoEs(a.hasta, ahora)}`,
     accion: 'Ver',
     ts: Date.parse(a.creado_en),

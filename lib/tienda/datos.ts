@@ -6,23 +6,24 @@ import { reportarError } from '@/lib/reportarError';
 import { crearProducto } from '@/lib/inventario/datos';
 import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 import { fijarMiNegocio } from '@/lib/negocio/miNegocio';
-import type { Apartado } from './apartados';
+import { llevadas, type Apartado } from './apartados';
 import { BUCKET, rutaDeFoto, rutaPropia } from './fotos';
-import { almacen, apuntarCobrado, cobradosSinCerrar } from './recordado';
+import { almacen, apuntarCobrado, cobradosSinCerrar, type CobroSinCerrar } from './recordado';
+import { conTope, ErrorTienda, esDeRed, sinRespuesta } from './respuesta';
 import type { Puertos } from './subida';
 
 export interface AjustesTienda { abierta: boolean; nombre: string; nota: string | null; dias: number; por_persona: number }
 
 export interface PanelTienda {
   ajustes: AjustesTienda;
+  /** Se puede abrir desde la calle: la tienda abierta y el portal encendido. */
+  viva: boolean;
+  /** Null si el negocio aun no tiene portal. */
   marca: MarcaNegocio | null;
+  /** Sin contar lo marcado que no sale: sin precio, o medido en ml o gramos. */
   en_la_web: number;
   apartados: Apartado[];
   ultimos: Apartado[];
-}
-
-export class ErrorTienda extends Error {
-  constructor(readonly codigo: string, mensaje: string) { super(mensaje); }
 }
 
 const FRASES: Record<string, string> = {
@@ -30,9 +31,8 @@ const FRASES: Record<string, string> = {
   sin_portal: 'Tu portal está apagado. Enciéndelo y vuelve a abrir la tienda.',
   valor: 'Algún dato no vale. Revísalo y guárdalo otra vez.',
   apartado: 'Ese apartado ya no existe.',
-  cobro: 'El cobro está en Caja, pero no se ha podido enlazar con el apartado.',
   vendido: 'Ya estaba cobrado.',
-  soltado: 'Ya lo habían soltado: está otra vez a la venta.',
+  soltado: 'Ya lo habían soltado.',
   agotado: 'Ya no queda ninguna: se la ha llevado otra persona.',
 };
 
@@ -45,35 +45,21 @@ function abrir<T>(data: unknown, error: unknown): T {
   const r = data as { error?: string; estado?: string } | null;
   if (!r || r.error) {
     const codigo = r?.error === 'cerrado' ? r.estado ?? 'cerrado' : r?.error ?? 'vacio';
+    if (!FRASES[codigo]) reportarError(new Error(`tienda: ${codigo}`), { origen: 'app', tipo: 'operativo' });
     throw new ErrorTienda(codigo, FRASES[codigo] ?? 'No se ha podido hacer. Recarga la página y prueba otra vez.');
   }
   return data as T;
 }
 
-/** Falla la red y no el servidor: no se sabe si llego a hacerse. */
-export function esDeRed(e: unknown): boolean {
-  const x = e as { code?: unknown; message?: unknown } | null;
-  return x?.code === '' || /Failed to fetch|NetworkError|Load failed|fetch failed|sin_respuesta/i.test(String(x?.message ?? ''));
-}
-
-/** Una peticion colgada no puede dejar un boton girando para siempre. */
-function conTope<T>(peticion: PromiseLike<T>, ms: number): Promise<T> {
-  let reloj: ReturnType<typeof setTimeout>;
-  return Promise.race([
-    Promise.resolve(peticion),
-    new Promise<never>((_, mal) => { reloj = setTimeout(() => mal(new Error('sin_respuesta')), ms); }),
-  ]).finally(() => clearTimeout(reloj));
-}
-
-const frase = (e: unknown, porDefecto: string) => (String((e as Error)?.message) === 'sin_respuesta'
-  ? 'La conexión va muy lenta y no ha llegado respuesta. Prueba otra vez.'
-  : mensajeDeError(e, porDefecto));
+export const fraseDeFallo = (e: unknown, porDefecto: string): string => (e instanceof ErrorTienda ? e.message
+  : sinRespuesta(e) ? 'La conexión va muy lenta y no ha llegado respuesta. Prueba otra vez.'
+    : mensajeDeError(e, porDefecto));
 
 // --- Apartados y ajustes ----------------------------------------------------------------------
 
 export async function cargarTienda(negocioId: string): Promise<PanelTienda> {
   // Lo cobrado que no llego a cerrarse, antes de nada: si no, saldria como si siguiera esperando.
-  await Promise.allSettled(Object.entries(cobradosSinCerrar(almacen(), negocioId)).map(([id, cobro]) => cerrarVendido(negocioId, id, cobro)));
+  await cerrarPendientes(negocioId);
   const { data, error } = await supabase.rpc('tienda_panel');
   const panel = abrir<PanelTienda>(data, error);
   fijarMiNegocio(negocioId, panel.marca);
@@ -81,14 +67,14 @@ export async function cargarTienda(negocioId: string): Promise<PanelTienda> {
 }
 
 export async function guardarTienda(negocioId: string, cambios: Partial<AjustesTienda>): Promise<PanelTienda> {
-  const { data, error } = await supabase.rpc('tienda_guardar', { p_cambios: cambios });
+  const { data, error } = await conTope(supabase.rpc('tienda_guardar', { p_cambios: cambios }));
   const panel = abrir<PanelTienda>(data, error);
   fijarMiNegocio(negocioId, panel.marca);
   return panel;
 }
 
 export async function cerrarApartado(id: string, como: 'soltado' | 'un_dia_mas'): Promise<Apartado | null> {
-  const { data, error } = await supabase.rpc('tienda_cerrar', { p_id: id, p_como: como });
+  const { data, error } = await conTope(supabase.rpc('tienda_cerrar', { p_id: id, p_como: como }));
   try { return abrir<Apartado>(data, error); } catch (e) {
     // Un segundo toque, o un reintento de lo que si llego: ya esta como se queria.
     if (e instanceof ErrorTienda && e.codigo === como) return null;
@@ -96,22 +82,42 @@ export async function cerrarApartado(id: string, como: 'soltado' | 'un_dia_mas')
   }
 }
 
-/** El dinero ya esta en caja: se apunta antes de llamar, y no se olvida hasta que el servidor contesta. */
-export async function cerrarVendido(negocioId: string, id: string, cobro: string): Promise<void> {
-  apuntarCobrado(almacen(), negocioId, id, cobro);
+/**
+ * El dinero ya esta en caja: se apunta antes de llamar, y no se olvida hasta que la tienda contesta. Devuelve las unidades
+ * que se ha llevado, o null si no se sabe. Sin ninguna, no se cierra: sigue esperando.
+ */
+export async function cerrarVendido(negocioId: string, id: string, c: CobroSinCerrar): Promise<number | null> {
+  const caja = almacen();
+  apuntarCobrado(caja, negocioId, id, c);
   try {
-    const { data, error } = await supabase.rpc('tienda_cerrar', { p_id: id, p_como: 'vendido', p_cobro_id: cobro });
-    abrir(data, error);
+    const { data: lineas, error: sinLineas } = await conTope(supabase.from('cobro_lineas').select('ref_id, cantidad').eq('cobro_id', c.cobro));
+    // Sin red se espera a saberlo. Con un no de la base de datos se da por entero: si no, no se cerraria nunca.
+    if (sinLineas) {
+      if (esDeRed(sinLineas)) throw sinLineas;
+      reportarError(sinLineas, { origen: 'app', tipo: 'operativo' });
+    }
+    const lleva = llevadas(lineas ?? [], c.producto);
+    if (lleva !== 0) {
+      const { data, error } = await conTope(supabase.rpc('tienda_cerrar', { p_id: id, p_como: 'vendido', p_cobro_id: c.cobro }));
+      abrir(data, error);
+    }
+    apuntarCobrado(caja, negocioId, id, null);
+    return lleva;
   } catch (e) {
-    if (esDeRed(e)) throw e;
-    apuntarCobrado(almacen(), negocioId, id, null);
-    if (!(e instanceof ErrorTienda && e.codigo === 'vendido')) throw e;
-    return;
+    // Solo un no lo da por terminado: con cualquier otro fallo sigue pendiente y se reintenta. Y que hay dos cobros no se
+    // olvida hasta que alguien lo lee.
+    if (e instanceof ErrorTienda) apuntarCobrado(caja, negocioId, id, e.codigo === 'vendido' ? { ...c, doble: true } : null);
+    throw e;
   }
-  apuntarCobrado(almacen(), negocioId, id, null);
+}
+
+/** Lo que se cobro sin poder cerrarlo. No falla: lo que siga sin respuesta espera a la siguiente. */
+export async function cerrarPendientes(negocioId: string): Promise<void> {
+  await Promise.allSettled(Object.entries(cobradosAqui(negocioId)).filter(([, c]) => !c.doble).map(([id, c]) => cerrarVendido(negocioId, id, c)));
 }
 
 export const cobradosAqui = (negocioId: string) => cobradosSinCerrar(almacen(), negocioId);
+export const olvidarCobrado = (negocioId: string, id: string) => apuntarCobrado(almacen(), negocioId, id, null);
 
 // --- Que esta en la web -------------------------------------------------------------------------
 
@@ -210,8 +216,6 @@ export function puertosDeSubida(negocioId: string, fotos: ReadonlyMap<string, Bl
     }), 30_000),
     publicar: (id) => ponerEnLaWeb(negocioId, [id], true),
     esDeRed,
-    mensaje: (e) => frase(e, 'No se ha podido guardar. Prueba otra vez.'),
+    mensaje: (e) => fraseDeFallo(e, 'No se ha podido guardar. Prueba otra vez.'),
   };
 }
-
-export const fraseDeFallo = frase;

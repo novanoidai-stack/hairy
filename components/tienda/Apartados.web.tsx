@@ -1,16 +1,20 @@
 // Lo que la gente ha apartado en la web y espera en el mostrador. Va lo primero en Stock: hay que quitarlo de
 // la venta antes de que se lo lleve otro, y quien viene a recogerlo ensena un codigo de cuatro letras.
 import './tienda.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { useSinAceptarPrivacidad } from '@/components/PrivacyGateOverlay';
 import { CobroSheet } from '@/components/pos/CobroSheet';
 import { centimosATexto, contar, formatEUR, formatNumero } from '@/lib/dinero';
-import { reportarError } from '@/lib/reportarError';
 import { verApartados } from '@/lib/hooks/useAvisos';
+import { voz } from '@/lib/negocio/voz';
+import { usePrivacyConsent } from '@/lib/privacyConsentContext';
 import {
-  coincide, conApartado, cuandoCorto, cuandoEs, diasHasta, importeDe, porQueNoEspera, quedaPara, queEs, repartir, type Apartado,
+  cobradoPero, coincide, conApartado, cuandoCorto, cuandoEs, diasHasta, hayPara, importeDe, loQueQueda, porQueNoEspera, queEs, queFueDe,
+  repartir, trasCobrar, vuelveALaVenta, type Apartado,
 } from '@/lib/tienda/apartados';
-import { cerrarApartado, cerrarVendido, cobradosAqui, ErrorTienda, esDeRed, fraseDeFallo, guardarTienda, ponerEnLaWeb } from '@/lib/tienda/datos';
+import { cerrarApartado, cerrarVendido, cobradosAqui, fraseDeFallo, guardarTienda, olvidarCobrado, ponerEnLaWeb } from '@/lib/tienda/datos';
+import { ErrorTienda } from '@/lib/tienda/respuesta';
 import type { Tienda } from '@/lib/tienda/useTienda';
 import {
   Aviso, Boton, Buscador, Dialogo, Enlace, Fila, Hoja, Lista, Pliegue, Seccion,
@@ -32,12 +36,10 @@ function useAhora(): number {
   return ahora;
 }
 
-export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLaWeb, pedido, onPedido, onOcupado, onVendido, onAjustes, onVerTienda, mostrar }: {
+export function Apartados({ tienda, negocioId, gestor, agotadosEnLaWeb, pedido, onPedido, onOcupado, onVendido, onAjustes, onPortal, onCaja, onVerTienda, mostrar }: {
   tienda: Tienda;
   negocioId: string;
   gestor: boolean;
-  /** Lo que queda de cada producto, para no guardar dos veces la misma pieza. */
-  existencias: ReadonlyMap<string, number>;
   /** Vendidos que siguen ensenandose: con piezas unicas se acumulan. */
   agotadosEnLaWeb: string[];
   /** El que se ha pedido abrir desde fuera: la campana, o un enlace. */
@@ -47,25 +49,34 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
   onOcupado: (si: boolean) => void;
   onVendido: () => void;
   onAjustes: () => void;
+  onPortal: () => void;
+  onCaja: () => void;
   onVerTienda: (() => void) | null;
   mostrar: Mostrar;
 }) {
   const { panel, recargar, ponerPanel, cambiarWeb } = tienda;
   const ahora = useAhora();
+  // Llevan nombre y telefono. El resto de Stock no tiene datos de nadie y se ve igual.
+  const tapados = useSinAceptarPrivacidad();
+  const { openGate } = usePrivacyConsent();
   const [busqueda, setBusqueda] = useState('');
   const [abiertoId, setAbiertoId] = useState<string | null>(null);
   const [cobrando, setCobrando] = useState<Apartado | null>(null);
   const [abriendo, setAbriendo] = useState(false);
+  const [, repintar] = useReducer((n: number) => n + 1, 0);
 
   const { esperan, cerrados, hoy } = useMemo(() => repartir(panel?.apartados ?? [], panel?.ultimos ?? [], ahora), [panel, ahora]);
-  const sinCerrar = cobradosAqui(negocioId);
+  const cobrados = Object.entries(cobradosAqui(negocioId));
+  const sinCerrar = new Map(cobrados.filter(([, c]) => !c.doble).map(([id, c]) => [id, c.cobro]));
+  const dobles = cobrados.filter(([, c]) => c.doble).map(([id]) => id);
 
   // Vistos, al irse de aqui y no al llegar: en una tablet que se queda en Stock todo el dia, el nuevo
   // entraria en la lista sin que nadie lo mirase y la campana no diria nada.
   const aLaVista = useRef<string[]>([]);
-  aLaVista.current = esperan.map((a) => a.id);
+  aLaVista.current = tapados ? [] : esperan.map((a) => a.id);
   useFocusEffect(useCallback(() => () => verApartados(aLaVista.current), []));
-  useEffect(() => { if (abiertoId) verApartados([abiertoId]); }, [abiertoId]);
+  // Y se vuelve a mirar cuanto queda: se ha podido vender en caja con esta pagina abierta.
+  useEffect(() => { if (abiertoId) { verApartados([abiertoId]); void recargar(); } }, [abiertoId, recargar]);
 
   const ocupado = !!abiertoId || !!cobrando;
   useEffect(() => {
@@ -77,7 +88,7 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
   // vuelve a leer.
   const buscando = useRef<string | null>(null);
   useEffect(() => {
-    if (!pedido || !panel || buscando.current === pedido) return;
+    if (!pedido || !panel || tapados || buscando.current === pedido) return;
     const esta = (p: typeof panel) => [...p.apartados, ...p.ultimos].some((a) => a.id === pedido);
     if (esta(panel)) { setAbiertoId(pedido); onPedido(); return; }
     buscando.current = pedido;
@@ -87,7 +98,7 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
       else mostrar(p ? 'Ese apartado ya se cerró.' : 'No se ha podido abrir el apartado. Prueba otra vez.', { error: !p });
       onPedido();
     });
-  }, [pedido, panel, recargar, onPedido, mostrar]);
+  }, [pedido, panel, tapados, recargar, onPedido, mostrar]);
 
   const cambiado = useCallback((a: Apartado) => {
     ponerPanel((p) => (p ? conApartado(p, a) : p));
@@ -99,19 +110,19 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
 
   const cerrarCobro = useCallback(async (a: Apartado, cobro: string) => {
     try {
-      await cerrarVendido(negocioId, a.id, cobro);
-      cambiado({ ...a, estado: 'vendido', cuando: new Date().toISOString() });
-      mostrar(`Cobrado: ${queEs(a)}${a.nombre ? `, de ${a.nombre}` : ''}.`);
+      const lleva = await cerrarVendido(negocioId, a.id, { cobro, producto: a.producto_id });
+      if (lleva !== 0) cambiado({ ...a, estado: 'vendido', cuando: new Date().toISOString() });
+      mostrar(trasCobrar(a, lleva));
     } catch (e) {
-      reportarError(e, { origen: 'app', tipo: 'operativo' });
-      mostrar(esDeRed(e) ? 'Cobrado. Se apuntará como recogido en cuanto vuelva la conexión.' : fraseDeFallo(e, 'Cobrado, pero no se ha podido cerrar el apartado.'), { error: true });
+      const codigo = e instanceof ErrorTienda ? e.codigo : 'red';
+      mostrar(cobradoPero(codigo), { error: codigo !== 'red' && codigo !== 'soltado' });
       void recargar();
     }
     onVendido();
   }, [negocioId, mostrar, onVendido, recargar, cambiado]);
 
   if (!panel) return null;
-  const { ajustes, en_la_web: enLaWeb } = panel;
+  const { ajustes, viva, en_la_web: enLaWeb } = panel;
 
   const abrirTienda = async () => {
     setAbriendo(true);
@@ -120,7 +131,7 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
       mostrar('Tienda abierta. Ya se ve en la web.');
     } catch (e) {
       mostrar(fraseDeFallo(e, 'No se ha podido abrir la tienda.'), {
-        error: true, accion: e instanceof ErrorTienda && e.codigo === 'sin_portal' ? { etiqueta: 'Ir a Ajustes', onPress: onAjustes } : undefined,
+        error: true, accion: e instanceof ErrorTienda && e.codigo === 'sin_portal' ? { etiqueta: 'Encender el portal', onPress: onPortal } : undefined,
       });
     }
     setAbriendo(false);
@@ -141,17 +152,22 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
     }
   };
 
+  const verlos = () => openGate(`Para ver los apartados necesitas aceptar la política de privacidad: aquí se tratan datos de ${voz('tus clientas', 'tus clientes')}.`);
+
   const filtra = busqueda.trim() !== '';
   const visibles = esperan.filter((a) => coincide(a, busqueda));
   const yaNo = filtra ? cerrados.filter((a) => coincide(a, busqueda)) : [];
-  const abierto = abiertoId ? [...esperan, ...cerrados].find((a) => a.id === abiertoId) ?? null : null;
+  const abierto = abiertoId && !tapados ? [...esperan, ...cerrados].find((a) => a.id === abiertoId) ?? null : null;
 
+  const nota = (a: Apartado) => {
+    if (sinCerrar.has(a.id)) return <span className="td-hoy">Cobrado</span>;
+    if (!hayPara(a, esperan)) return <span className="td-falta">{loQueQueda(a)}</span>;
+    return <span className={diasHasta(a.hasta, ahora) === 0 ? 'td-hoy' : undefined}>Hasta {cuandoCorto(a.hasta, ahora)}</span>;
+  };
   const fila = (a: Apartado) => (
     <Fila
       key={a.id} inicio={<span className="td-codigo">{a.codigo}</span>} titulo={queEs(a)} detalle={a.nombre || 'Sin nombre'}
-      cifra={formatEUR(importeDe(a), { decimales: 'auto' })}
-      nota={sinCerrar[a.id] ? <span className="td-hoy">Cobrado</span> : <span className={diasHasta(a.hasta, ahora) === 0 ? 'td-hoy' : undefined}>Hasta {cuandoCorto(a.hasta, ahora)}</span>}
-      flecha onPress={() => setAbiertoId(a.id)}
+      cifra={formatEUR(importeDe(a), { decimales: 'auto' })} nota={nota(a)} flecha onPress={() => setAbiertoId(a.id)}
     />
   );
   const filaCerrada = (a: Apartado) => (
@@ -164,39 +180,66 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
   return (
     <div data-demo="inventario-apartados">
       <Seccion
-        titulo="Apartados" nota={esperan.length ? `${formatNumero(esperan.length)}${hoy ? `, ${formatNumero(hoy)} ${hoy === 1 ? 'caduca' : 'caducan'} hoy` : ''}` : undefined}
+        titulo="Apartados" nota={esperan.length ? `${formatNumero(esperan.length)}${hoy ? `, hoy ${hoy === 1 ? 'caduca' : 'caducan'} ${formatNumero(hoy)}` : ''}` : undefined}
         accion={gestor ? <Enlace neutro onClick={onAjustes}>Ajustes de la tienda</Enlace> : undefined}
       >
-        {!ajustes.abierta ? (
-          <div style={{ margin: '4px 0 12px' }}>
+        {dobles.map((id) => {
+          const a = panel.ultimos.find((x) => x.id === id);
+          return (
+            <div key={id} className="td-aviso">
+              <Aviso
+                tono="error" titulo={`${a ? queEs(a) : 'Un apartado'} se ha cobrado dos veces`} texto="Una aquí y otra en otra caja. Anula en Caja la que sobra."
+                acciones={(
+                  <>
+                    <Boton tipo="tinta" compacto onClick={onCaja}>Ir a Caja</Boton>
+                    <Boton tipo="quieto" compacto onClick={() => { olvidarCobrado(negocioId, id); repintar(); }}>Entendido</Boton>
+                  </>
+                )}
+              />
+            </div>
+          );
+        })}
+        {!viva ? (
+          <div className="td-aviso">
             <Aviso
-              tono="aviso" titulo="La tienda está cerrada"
-              texto={enLaWeb > 0 ? `Tienes ${contar(enLaWeb, 'producto')} para la web. Nadie los ve hasta que la abras.` : 'Nadie puede apartar nada hasta que la abras.'}
-              acciones={gestor ? <Boton tipo="tinta" compacto onClick={() => void abrirTienda()} disabled={abriendo}>{abriendo ? 'Abriendo…' : 'Abrir la tienda'}</Boton> : undefined}
+              tono="aviso" titulo={ajustes.abierta ? 'Tu portal está apagado, y con él la tienda' : 'La tienda está cerrada'}
+              texto={`${enLaWeb > 0 ? `Tienes ${contar(enLaWeb, 'producto')} para la web. Nadie los ve` : 'Nadie puede apartar nada'} hasta que ${ajustes.abierta ? 'lo enciendas' : 'la abras'}.`}
+              acciones={!gestor ? undefined : ajustes.abierta
+                ? <Boton tipo="tinta" compacto onClick={onPortal}>Encender el portal</Boton>
+                : <Boton tipo="tinta" compacto onClick={() => void abrirTienda()} disabled={abriendo}>{abriendo ? 'Abriendo…' : 'Abrir la tienda'}</Boton>}
             />
           </div>
         ) : null}
 
-        {esperan.length || cerrados.length ? (
+        {tapados && (esperan.length || cerrados.length) ? (
+          <div className="td-aviso">
+            <Aviso
+              tono="aviso" titulo="Los apartados necesitan tu aceptación"
+              texto={`Llevan el nombre y el teléfono de ${voz('tus clientas', 'tus clientes')}. Acepta la política de privacidad para verlos.`}
+              acciones={<Boton tipo="tinta" compacto onClick={verlos}>Aceptar y continuar</Boton>}
+            />
+          </div>
+        ) : null}
+        {!tapados && (esperan.length || cerrados.length) ? (
           // Con Intro se abre el primero: es un codigo, no hace falta buscarlo en la lista.
           <form className="td-buscar" role="search" onSubmit={(e) => { e.preventDefault(); const primero = visibles[0] ?? yaNo[0]; if (filtra && primero) setAbiertoId(primero.id); }}>
             <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Código o nombre" etiqueta="Buscar un apartado por su código o por quién es" />
           </form>
         ) : null}
 
-        {visibles.length ? <Lista>{visibles.map(fila)}</Lista> : null}
-        {yaNo.length ? <Lista sinLinea={visibles.length > 0}>{yaNo.map(filaCerrada)}</Lista> : null}
+        {!tapados && visibles.length ? <Lista>{visibles.map(fila)}</Lista> : null}
+        {!tapados && yaNo.length ? <Lista sinLinea={visibles.length > 0}>{yaNo.map(filaCerrada)}</Lista> : null}
         {filtra && !visibles.length && !yaNo.length ? (
           <p className="td-linea">Ningún apartado con «{busqueda.trim()}». Repasa el código con quien lo trae. <Enlace onClick={() => setBusqueda('')}>Verlos todos</Enlace></p>
         ) : null}
-        {!filtra && !esperan.length && ajustes.abierta ? (
+        {!filtra && !esperan.length && viva ? (
           <p className="td-linea">
             Nadie tiene nada apartado ahora. {enLaWeb > 0 ? `Hay ${contar(enLaWeb, 'producto')} en tu tienda. ` : 'Aún no has puesto nada en la web. '}
             {onVerTienda && enLaWeb > 0 ? <Enlace onClick={onVerTienda}>Verla</Enlace> : null}
           </p>
         ) : null}
 
-        {!filtra && cerrados.length ? (
+        {!tapados && !filtra && cerrados.length ? (
           <div className="td-pliegue">
             <Pliegue titulo="Anteriores" nota={cerrados.length === 1 ? 'El último' : `Los últimos ${formatNumero(cerrados.length)}`}>
               <Lista sinLinea>{cerrados.map(filaCerrada)}</Lista>
@@ -204,7 +247,7 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
           </div>
         ) : null}
 
-        {!filtra && gestor && agotadosEnLaWeb.length ? (
+        {!filtra && gestor && viva && agotadosEnLaWeb.length ? (
           <p className="td-linea">
             {contar(agotadosEnLaWeb.length, 'producto')} sin existencias {agotadosEnLaWeb.length === 1 ? 'sigue' : 'siguen'} en la web, al final y como {agotadosEnLaWeb.length === 1 ? 'agotado' : 'agotados'}. <Enlace onClick={() => void quitarAgotados()}>{agotadosEnLaWeb.length === 1 ? 'Quitarlo' : 'Quitarlos'}</Enlace>
           </p>
@@ -213,8 +256,8 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
 
       {abierto ? (
         <InspectorApartado
-          key={abierto.id} apartado={abierto} ahora={ahora} cobro={sinCerrar[abierto.id] ?? null}
-          queda={quedaPara(abierto, abierto.producto_id ? existencias.get(abierto.producto_id) : null, esperan)}
+          key={abierto.id} apartado={abierto} ahora={ahora} cobro={sinCerrar.get(abierto.id) ?? null}
+          hay={hayPara(abierto, esperan)} vuelve={vuelveALaVenta(abierto, esperan)}
           onCerrar={() => setAbiertoId(null)}
           onCobrar={() => { setAbiertoId(null); setCobrando(abierto); }}
           onApuntar={(cobro) => { setAbiertoId(null); void cerrarCobro(abierto, cobro); }}
@@ -231,20 +274,33 @@ export function Apartados({ tienda, negocioId, gestor, existencias, agotadosEnLa
             ref_id: cobrando.producto_id ?? undefined, tipo: 'producto',
           }]}
           clientaInicial={cobrando.cliente_id ? { id: cobrando.cliente_id, nombre: cobrando.nombre ?? '', telefono: cobrando.telefono ?? null } : null}
-          onClose={() => setCobrando(null)}
-          onSuccess={(cobros) => { setCobrando(null); if (cobros[0]) void cerrarCobro(cobrando, cobros[0]); }}
+          onClose={(dudoso) => {
+            setCobrando(null);
+            if (!dudoso) return;
+            mostrar('Puede que ya esté cobrado. Mira en Caja antes de repetirlo.', { error: true, accion: { etiqueta: 'Ir a Caja', onPress: onCaja } });
+            onVendido();
+            void recargar();
+          }}
+          onSuccess={(cobros) => {
+            setCobrando(null);
+            // Sin cobro, solo se ha entregado un vale.
+            if (cobros[0]) void cerrarCobro(cobrando, cobros[0]); else mostrar(`Hecho. ${queEs(cobrando)} sigue sin cobrar.`);
+          }}
         />
       ) : null}
     </div>
   );
 }
 
-function InspectorApartado({ apartado: a, ahora, cobro, queda, onCerrar, onCobrar, onApuntar, onHecho, onRechazado }: {
+function InspectorApartado({ apartado: a, ahora, cobro, hay, vuelve, onCerrar, onCobrar, onApuntar, onHecho, onRechazado }: {
   apartado: Apartado;
   ahora: number;
   /** Cobrado en este dispositivo, pero sin que el servidor se haya enterado. */
   cobro: string | null;
-  queda: boolean;
+  /** Si hay unidades para darselo. */
+  hay: boolean;
+  /** Si al soltarlo alguien lo puede apartar en la web. */
+  vuelve: boolean;
   onCerrar: () => void;
   onCobrar: () => void;
   onApuntar: (cobro: string) => void;
@@ -269,7 +325,7 @@ function InspectorApartado({ apartado: a, ahora, cobro, queda, onCerrar, onCobra
     setError('');
     try {
       const hasta = (await cerrarApartado(a.id, como))?.hasta ?? a.hasta;
-      if (como === 'soltado') onHecho({ ...a, estado: 'soltado', cuando: new Date().toISOString() }, `${queEs(a)} vuelve a estar a la venta.`);
+      if (como === 'soltado') onHecho({ ...a, estado: 'soltado', cuando: new Date().toISOString() }, `${queEs(a)} ${vuelve ? 'vuelve a estar a la venta' : 'ya no está apartado'}.`);
       else onHecho({ ...a, estado: 'apartado', hasta }, `Guardado hasta ${cuandoEs(hasta, Date.now())}.`);
     } catch (e) {
       setError(fraseDeFallo(e, 'No se ha podido hacer. Prueba otra vez.'));
@@ -283,9 +339,9 @@ function InspectorApartado({ apartado: a, ahora, cobro, queda, onCerrar, onCobra
   const importe = formatEUR(importeDe(a), { decimales: 'auto' });
   const pie = cobro
     ? <Boton tipo="principal" ancho grande onClick={() => onApuntar(cobro)}>Apuntarlo como recogido</Boton>
-    : espera || (caduco && queda) ? (
+    : espera || (caduco && hay) ? (
       <div className="td-acciones">
-        <Boton tipo="principal" ancho grande onClick={onCobrar} disabled={ocupado}>Cobrar {importe}</Boton>
+        <Boton tipo={hay ? 'principal' : 'secundario'} ancho grande onClick={onCobrar} disabled={ocupado}>Cobrar {importe}</Boton>
         <Boton ancho onClick={() => void hacer('un_dia_mas')} disabled={ocupado} style={espera ? undefined : { gridColumn: '1 / -1' }}>{espera ? 'Un día más' : 'Guardarlo un día más'}</Boton>
         {espera ? <Boton ancho onClick={() => setSoltar(true)} disabled={ocupado}>Soltar</Boton> : null}
       </div>
@@ -296,11 +352,12 @@ function InspectorApartado({ apartado: a, ahora, cobro, queda, onCerrar, onCobra
       <div className="td-grande" aria-label={`Código ${a.codigo.split('').join(' ')}`}>{a.codigo}</div>
       {error ? <div style={{ marginBottom: 12 }}><Aviso tono="error" texto={error} /></div> : null}
       {cobro ? <div style={{ marginBottom: 12 }}><Aviso tono="aviso" titulo="Ya está cobrado" texto="Falta apuntarlo como recogido: se cortó la conexión. No lo cobres otra vez." /></div> : null}
-      {caduco && !cobro ? (
-        <p className="n-parrafo" style={{ marginBottom: 14 }}>
-          {porQueNoEspera(a, ahora)} {error ? '' : queda ? 'Está otra vez a la venta y sigue libre.' : 'Ya no queda: se vendió o lo ha apartado otra persona.'}
-        </p>
+      {espera && !hay && !cobro ? (
+        <div style={{ marginBottom: 12 }}>
+          <Aviso tono="aviso" titulo={`${loQueQueda(a)} en stock`} texto="Se ha vendido en caja o se ha quitado del stock. Si lo tienes delante, puedes cobrarlo igual." />
+        </div>
       ) : null}
+      {caduco && !cobro ? <p className="n-parrafo" style={{ marginBottom: 14 }}>{porQueNoEspera(a, ahora)} {error ? '' : queFueDe(a, hay)}</p> : null}
       {a.estado === 'vendido' || a.estado === 'soltado' ? <p className="n-parrafo" style={{ marginBottom: 14 }}>{porQueNoEspera(a, ahora)}</p> : null}
       <Lista>
         {espera ? <Fila titulo="Se guarda hasta" valor={<span className={diasHasta(a.hasta, ahora) === 0 ? 'td-hoy' : undefined}>{cuandoEs(a.hasta, ahora)}</span>} /> : null}
@@ -310,7 +367,8 @@ function InspectorApartado({ apartado: a, ahora, cobro, queda, onCerrar, onCobra
       </Lista>
       {soltar ? (
         <Dialogo
-          titulo={`¿Soltar ${queEs(a)}?`} texto={`Vuelve a estar a la venta y ${pila || 'esa persona'} se queda sin ello. No le llega ningún aviso.`}
+          titulo={`¿Soltar ${queEs(a)}?`}
+          texto={`${vuelve ? `Vuelve a estar a la venta y ${pila || 'esa persona'}` : pila || 'Esa persona'} se queda sin ello. No le llega ningún aviso.`}
           confirmar="Soltar" cancelar="Dejarlo apartado" ocupado={ocupado} onConfirmar={() => void hacer('soltado')} onCancelar={() => setSoltar(false)}
         />
       ) : null}

@@ -7,6 +7,10 @@ import type { ConsumoCita, MovimientoStock, ProductoStock } from './stock';
 
 const LOTE = 1000;
 
+/** El nombre no se repite en el negocio, y uno dado de baja lo sigue ocupando sin que se vea en el catalogo. */
+const esNombreRepetido = (e: { code?: string; message?: string } | null) => e?.code === '23505' && !!e.message?.includes('nombre');
+const NOMBRE_REPETIDO = 'Ya hay un producto con ese nombre, quizá dado de baja. Ponle otro.';
+
 function comprobar<T extends { ok?: boolean; error?: string }>(data: T | null, error: unknown, porDefecto: string): T {
   if (error) {
     reportarError(error, { origen: 'app', tipo: 'operativo' });
@@ -80,11 +84,13 @@ export async function crearProducto(d: DatosProducto & { inicial: number; ubicac
     p_iva_porcentaje: d.iva_porcentaje, p_stock_minimo: d.stock_minimo, p_codigo_barras: d.codigo_barras, p_imagen_url: d.imagen ?? null,
     p_proveedor: d.proveedor, p_inicial_unidades: d.inicial, p_ubicacion: d.ubicacion,
   });
+  if (esNombreRepetido(error)) throw new Error(NOMBRE_REPETIDO);
   return comprobar(data, error, 'No se ha podido crear el producto.').producto_id as string;
 }
 
 export async function guardarDatosProducto(negocioId: string, id: string, d: DatosProducto, ubicacion: string | null): Promise<void> {
   const { error } = await supabase.from('productos').update(d).eq('id', id).eq('negocio_id', negocioId);
+  if (esNombreRepetido(error)) throw new Error(NOMBRE_REPETIDO);
   if (error) {
     reportarError(error, { origen: 'app', tipo: 'operativo' });
     throw error;

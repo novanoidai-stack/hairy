@@ -54,7 +54,12 @@ export interface Puertos {
   mensaje: (e: unknown) => string;
 }
 
-export async function subirFila(f: FilaSubida, categoria: string, p: Puertos, avanzar: (cambio: Partial<FilaSubida>) => void): Promise<boolean> {
+/**
+ * `parada`: se ha pedido parar. Lo que ya se esta creando se acaba y sale a la web; lo que aun iba por la foto, no empieza.
+ */
+export async function subirFila(
+  f: FilaSubida, categoria: string, p: Puertos, avanzar: (cambio: Partial<FilaSubida>) => void, parada: () => boolean = () => false,
+): Promise<boolean> {
   avanzar({ estado: 'subiendo', error: null });
   try {
     let foto = f.foto;
@@ -65,6 +70,7 @@ export async function subirFila(f: FilaSubida, categoria: string, p: Puertos, av
     let productoId = f.productoId;
     if (!productoId && f.enDuda && foto) productoId = await p.buscarPorFoto(foto);
     if (!productoId) {
+      if (parada()) { avanzar({ estado: 'lista', enDuda: false }); return false; }
       avanzar({ enDuda: true });
       try {
         productoId = await p.crear({ nombre: f.nombre.trim(), precioCents: aCentimos(f.precio) ?? 0, unidades: f.unidades, categoria, foto });
@@ -92,6 +98,9 @@ export async function enTandas<T>(cosas: T[], hacer: (c: T) => Promise<unknown>,
   }));
 }
 
+/** Ya hay algo en camino hacia el catalogo: salir ahora seria publicarlo sin que nadie lo viera. */
+export const seEstaCreando = (f: FilaSubida) => f.estado === 'subiendo' && (f.enDuda || !!f.productoId);
+
 export interface Marcador { total: number; hechas: number; subiendo: number; fallidas: number; listas: number; preparando: number; ilegibles: number }
 
 export function marcadorDe(filas: FilaSubida[]): Marcador {
@@ -99,12 +108,12 @@ export function marcadorDe(filas: FilaSubida[]): Marcador {
   return { total: filas.length, hechas: n('hecha'), subiendo: n('subiendo'), fallidas: n('fallo'), listas: n('lista'), preparando: n('preparando'), ilegibles: n('ilegible') };
 }
 
-/** El boton dice lo que va a pasar. `abierta`: con la tienda cerrada se guardan, pero nadie los ve aun. */
-export function textoBoton(m: Marcador, trabajando: boolean, abierta: boolean): string {
+/** El boton dice lo que va a pasar. Sin `viva` (la tienda cerrada, o el portal apagado) se guardan, pero nadie los ve aun. */
+export function textoBoton(m: Marcador, trabajando: boolean, viva: boolean): string {
   if (trabajando) return `Subiendo ${Math.min(m.hechas + m.fallidas + 1, m.total)} de ${m.total}…`;
   if (m.preparando > 0) return 'Preparando las fotos…';
   if (m.fallidas > 0 && m.listas === 0) return m.fallidas === 1 ? 'Reintentar la que falta' : `Reintentar las ${m.fallidas} que faltan`;
   const n = m.listas + m.fallidas;
-  if (n === 0) return abierta ? 'Poner en la web' : 'Guardar';
-  return abierta ? `Poner ${n === 1 ? 'uno' : n} en la web` : `Guardar ${contar(n, 'producto')}`;
+  if (n === 0) return viva ? 'Poner en la web' : 'Guardar';
+  return viva ? `Poner ${n === 1 ? 'uno' : n} en la web` : `Guardar ${contar(n, 'producto')}`;
 }

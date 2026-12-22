@@ -5,17 +5,21 @@ import { useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { IS_DEMO_MODE } from '@/lib/supabase';
 import { cambiarFoto, fraseDeFallo, ponerEnLaWeb, type EnLaWeb as Estado } from '@/lib/tienda/datos';
+import { comoSeVe, porQueNoSale } from '@/lib/tienda/enLaWeb';
 import { prepararFoto } from '@/lib/tienda/prepararFoto.web';
 import type { ProductoStock } from '@/lib/inventario/stock';
 import { Area, Boton, Campo, Interruptor } from '@/components/numeros/kit.web';
 
 export const NOTA_MAXIMA = 140;
 
-export function EnLaWeb({ negocioId, producto: p, estado, tiendaAbierta, gestor, nota, onNota, onCambio, avisar }: {
+export function EnLaWeb({ negocioId, producto: p, estado, cuando, apartadas, gestor, nota, onNota, onCambio, avisar }: {
   negocioId: string;
   producto: ProductoStock;
   estado: Estado;
-  tiendaAbierta: boolean;
+  /** Lo que falta para que la tienda se vea desde la calle, detras de «cuando». Null si ya se ve. */
+  cuando: string | null;
+  /** Las unidades que ya esperan a alguien. */
+  apartadas: number;
   gestor: boolean;
   nota: string;
   onNota: (v: string) => void;
@@ -30,15 +34,16 @@ export function EnLaWeb({ negocioId, producto: p, estado, tiendaAbierta, gestor,
   const [error, setError] = useState('');
   const foto = estado.foto;
   const publicado = poniendo ?? estado.publicado;
+  const no = porQueNoSale(p);
 
   const alternar = async (valor: boolean) => {
     setError('');
-    if (valor && p.precio_cents <= 0) { setError('Ponle precio antes, en «Datos del producto»: ahora saldría a 0\u00a0€.'); return; }
+    if (valor && no === 'precio') { setError('Ponle precio antes, en «Datos del producto», y guárdalo. Sin precio no sale en la web.'); return; }
     setPoniendo(valor);
     try {
       await ponerEnLaWeb(negocioId, [p.id], valor);
       onCambio({ publicado: valor });
-      avisar(valor ? (tiendaAbierta ? `${p.nombre} ya está en la web.` : `${p.nombre} saldrá cuando abras la tienda.`) : `${p.nombre} ya no está en la web.`);
+      avisar(!valor ? `${p.nombre} ya no está en la web.` : cuando ? `${p.nombre} saldrá cuando ${cuando}.` : `${p.nombre} ya está en la web.`);
     } catch (e) {
       setError(fraseDeFallo(e, 'No se ha podido cambiar. Prueba otra vez.'));
     }
@@ -65,19 +70,16 @@ export function EnLaWeb({ negocioId, producto: p, estado, tiendaAbierta, gestor,
     setOcupado(false);
   };
 
-  const como = !publicado ? 'Nadie lo ve en tu tienda.'
-    : !tiendaAbierta ? 'Se verá cuando abras la tienda.'
-      : p.stock_actual <= 0 ? 'Sale al final, como agotado.' : 'Se ve en tu tienda y se puede apartar.';
-
   if (!gestor && !publicado && !foto) return null;
   return (
     <div className="td-web">
       <div className="td-web-cabeza">
         <span style={{ minWidth: 0 }}>
           <span className="td-web-titulo">En la web</span>
-          <span className="td-web-detalle">{como}</span>
+          <span className="td-web-detalle">{comoSeVe(p, publicado, apartadas, cuando)}</span>
         </span>
-        {gestor ? <Interruptor etiqueta={`Enseñar ${p.nombre} en la web`} activo={publicado} disabled={poniendo !== null} onCambio={(v) => void alternar(v)} /> : null}
+        {/* Si se mide en ml o gramos no se puede encender, pero si apagar. */}
+        {gestor ? <Interruptor etiqueta={`Enseñar ${p.nombre} en la web`} activo={publicado} disabled={poniendo !== null || (no === 'medida' && !publicado)} onCambio={(v) => void alternar(v)} /> : null}
       </div>
       {error ? <p className="td-foto-nota error" role="alert">{error}</p> : null}
       {foto || gestor ? (

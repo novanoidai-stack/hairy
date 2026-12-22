@@ -3,7 +3,7 @@
 // Quien vende por la web tiene ademas, lo primero, lo que la gente le ha apartado.
 import '@/components/stock/stock.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { withPlanGate } from '@/components/PlanGateOverlay';
 import { getUserProfile, can, type UserProfile } from '@/lib/auth';
@@ -19,7 +19,9 @@ import {
 } from '@/lib/inventario/stock';
 import { urlNegocio } from '@/lib/negocio/enlaces';
 import { useMiNegocio } from '@/lib/negocio/miNegocio';
+import { apartadasDe } from '@/lib/tienda/apartados';
 import { FUERA_DE_LA_WEB } from '@/lib/tienda/datos';
+import { cuandoSeVe, porQueNoSale } from '@/lib/tienda/enLaWeb';
 import { useTienda } from '@/lib/tienda/useTienda';
 import { manualInventario } from '@/lib/manuals/inventario';
 import { ManualPanel } from '@/components/manuals/ManualPanel.web';
@@ -107,7 +109,8 @@ function InventarioScreen() {
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  // Al volver de otra pestana tambien: sigue montada, y mientras tanto se ha podido vender en caja.
+  useFocusEffect(useCallback(() => { void cargar(); }, [cargar]));
 
   const gestor = can(perfil, 'config.precios_servicios');
   const verDinero = can(perfil, 'informes.ver');
@@ -115,8 +118,11 @@ function InventarioScreen() {
   const tienda = useTienda(perfil?.negocio_id);
   const miNegocio = useMiNegocio(perfil?.negocio_id);
   const panel = tienda.panel;
-  const tiendaAbierta = panel?.ajustes.abierta ?? false;
-  const vendeEnLaWeb = !!panel && (tiendaAbierta || panel.en_la_web > 0 || panel.apartados.length > 0);
+  const viva = panel?.viva ?? false;
+  const cuando = cuandoSeVe(panel);
+  const vendeEnLaWeb = !!panel && (panel.ajustes.abierta || panel.en_la_web > 0 || panel.apartados.length > 0);
+  // Marcado y con todo lo que hace falta: lo que no lo tiene no sale, y aqui no se dice que si.
+  const seVe = useCallback((p: ProductoStock) => !!tienda.web.get(p.id)?.publicado && !porQueNoSale(p), [tienda.web]);
   // Se sabe de antemano que hay tienda: se espera a sus apartados para que no empujen el resto al llegar.
   const esperandoTienda = !!miNegocio?.paginas.tienda && !panel && !tienda.error;
   const pedidoAtendido = useCallback(() => router.setParams({ apartado: undefined } as never), [router]);
@@ -141,7 +147,7 @@ function InventarioScreen() {
     const lista = estados.filter(({ producto: p, nivel }) => {
       if (categoria !== 'todas' && (p.categoria ?? '').trim() !== categoria) return false;
       if (proveedor === 'ninguno' ? (p.proveedor ?? '').trim() !== '' : proveedor !== 'todos' && (p.proveedor ?? '').trim() !== proveedor) return false;
-      if (estadoFiltro === 'web' && !tienda.web.get(p.id)?.publicado) return false;
+      if (estadoFiltro === 'web' && !seVe(p)) return false;
       if (estadoFiltro === 'falta' && nivel === 'ok') return false;
       if (estadoFiltro === 'agotados' && nivel !== 'agotado') return false;
       if (estadoFiltro === 'sin-coste' && costeBaseMicros(p) != null) return false;
@@ -155,9 +161,8 @@ function InventarioScreen() {
       if (orden === 'gasto') return (gastoPorId.get(b.producto.id) ?? 0) - (gastoPorId.get(a.producto.id) ?? 0) || porNombre(a, b);
       return porNombre(a, b);
     });
-  }, [estados, categoria, proveedor, estadoFiltro, busqueda, orden, gastoPorId, tienda.web]);
-  const existencias = useMemo(() => new Map(activos.map((p) => [p.id, p.stock_actual])), [activos]);
-  const agotadosEnLaWeb = useMemo(() => activos.filter((p) => p.stock_actual <= 0 && tienda.web.get(p.id)?.publicado).map((p) => p.id), [activos, tienda.web]);
+  }, [estados, categoria, proveedor, estadoFiltro, busqueda, orden, gastoPorId, seVe]);
+  const agotadosEnLaWeb = useMemo(() => activos.filter((p) => p.stock_actual <= 0 && seVe(p)).map((p) => p.id), [activos, seVe]);
 
   useEffect(() => { setLimite(CATALOGO_VISIBLE); }, [busqueda, categoria, proveedor, estadoFiltro, orden]);
 
@@ -276,9 +281,11 @@ function InventarioScreen() {
       ) : null}
       {!cargando && perfil?.negocio_id && (vendeEnLaWeb || pedido) ? (
         <Apartados
-          tienda={tienda} negocioId={perfil.negocio_id} gestor={gestor} existencias={existencias} agotadosEnLaWeb={agotadosEnLaWeb}
+          tienda={tienda} negocioId={perfil.negocio_id} gestor={gestor} agotadosEnLaWeb={agotadosEnLaWeb}
           pedido={pedido ?? null} onPedido={pedidoAtendido} onOcupado={setConApartado} onVendido={() => { setCambios((c) => c + 1); cargar(); }}
           onAjustes={() => router.push('/(tabs)/configuracion?tab=tienda' as never)}
+          onPortal={() => router.push('/(tabs)/configuracion?tab=reserva&ajuste=portal_activo' as never)}
+          onCaja={() => router.push('/(tabs)/caja' as never)}
           onVerTienda={miNegocio?.paginas.tienda ? () => window.open(urlNegocio(miNegocio, 'tienda'), '_blank', 'noopener') : null}
           mostrar={mostrar}
         />
@@ -460,14 +467,14 @@ function InventarioScreen() {
                   {filtrados.slice(0, limite).map((e) => {
                     const p = e.producto;
                     const pasoProducto = capacidadDe(p);
-                    const enLaWeb = tienda.web.get(p.id)?.publicado ?? false;
+                    const enLaWeb = seVe(p);
                     return (
                       <div className="s-fila" key={p.id}>
                         <button type="button" className="s-abrir" onClick={() => setAbiertoId(p.id)}>
                           <span className="n-fila-principal">
                             <span className="n-fila-titulo">{p.nombre}</span>
                             <span className="n-fila-detalle">
-                              {enLaWeb ? <><b className="s-en-la-web">En la web</b>{' · '}</> : null}
+                              {enLaWeb ? <><b className="s-en-la-web">{viva ? 'En la web' : 'Para la web'}</b>{' · '}</> : null}
                               {[nombreCategoria(p.categoria), p.proveedor, p.ubicacion].filter(Boolean).join(' · ')}
                             </span>
                           </span>
@@ -497,7 +504,8 @@ function InventarioScreen() {
       {abierto && perfil?.negocio_id ? (
         <InspectorProducto
           key={abierto.producto.id} estado={abierto} negocioId={perfil.negocio_id} gestor={gestor} verDinero={verDinero}
-          web={tienda.web.get(abierto.producto.id) ?? FUERA_DE_LA_WEB} tiendaAbierta={tiendaAbierta}
+          web={panel ? tienda.web.get(abierto.producto.id) ?? FUERA_DE_LA_WEB : null} cuando={cuando}
+          apartadas={apartadasDe(abierto.producto.id, panel?.apartados ?? [], Date.now())}
           onWeb={(cambio) => { tienda.cambiarWeb([abierto.producto.id], cambio); if (cambio.publicado !== undefined) void tienda.recargar(); }}
           categorias={categorias} proveedores={proveedores} pendiente={cambios}
           onPaso={(delta) => paso(abierto.producto, delta)} onCerrar={() => setAbiertoId(null)}
@@ -512,16 +520,17 @@ function InventarioScreen() {
       ) : null}
       {anadiendo && perfil?.negocio_id ? (
         <AnadirFotos
-          negocioId={perfil.negocio_id} categorias={categorias} abierta={tiendaAbierta}
+          negocioId={perfil.negocio_id} categorias={categorias} viva={viva} cuando={cuando}
           onCerrar={(guardados) => {
             setAnadiendo(false);
-            if (guardados === 0) return;
-            const uno = guardados === 1;
-            avisar(tiendaAbierta
-              ? `${contar(guardados, 'producto')} ${uno ? 'nuevo' : 'nuevos'} en tu web.`
-              : `${contar(guardados, 'producto')} ${uno ? 'guardado' : 'guardados'}. ${uno ? 'Se verá' : 'Se verán'} cuando abras la tienda.`);
+            // Aunque no haya acabado ninguno: si uno se ha creado y no ha llegado a la web, ya esta en el catalogo.
             cargar();
             void tienda.recargar();
+            if (guardados === 0) return;
+            const uno = guardados === 1;
+            avisar(viva
+              ? `${contar(guardados, 'producto')} ${uno ? 'nuevo' : 'nuevos'} en tu web.`
+              : `${contar(guardados, 'producto')} ${uno ? 'guardado' : 'guardados'}.${cuando ? ` ${uno ? 'Se verá' : 'Se verán'} cuando ${cuando}.` : ''}`);
           }}
         />
       ) : null}

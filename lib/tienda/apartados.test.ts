@@ -1,7 +1,8 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/tienda/apartados.test.ts
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
-  avisosDeApartados, coincide, conApartado, cuandoCorto, cuandoEs, importeDe, porQueNoEspera, quedaPara, queEs, repartir, type Apartado,
+  apartadasDe, avisosDeApartados, cobradoPero, coincide, conApartado, cuandoCorto, cuandoEs, hayPara, importeDe, llevadas, loQueQueda,
+  porQueNoEspera, queEs, queFueDe, repartir, trasCobrar, vuelveALaVenta, type Apartado,
 } from './apartados.ts';
 
 // Martes 22 de diciembre de 2026, a las 12:00 del reloj de quien mira.
@@ -58,15 +59,76 @@ Deno.test('de uno cerrado se dice que paso', () => {
   assertEquals(porQueNoEspera(uno({ estado: 'caducado', hasta: en(21) }), AHORA), 'Caducó ayer a las 20:00.');
 });
 
+Deno.test('uno que espera, y se ha vendido en caja', () => {
+  assert(hayPara(uno({ en_stock: 1 }), []));
+  assert(!hayPara(uno({ en_stock: 0 }), []));
+  assert(!hayPara(uno({ unidades: 2, en_stock: 1 }), []));
+  // Lo que esperen otros no le quita lo suyo.
+  assert(hayPara(uno({ en_stock: 1 }), [uno({ id: 'otro' })]));
+  assert(hayPara(uno({ en_stock: null }), []), 'sin la cuenta en Stock, decide quien lo tiene delante');
+  assertEquals([0, 1, 2].map((n) => loQueQueda(uno({ en_stock: n }))), ['Ya no queda', 'Solo queda 1', 'Solo quedan 2']);
+});
+
 Deno.test('uno caducado no se guarda otra vez si ya es de otra persona', () => {
-  const mio = uno({ id: 'mio', estado: 'caducado', hasta: en(21) });
+  const mio = (en_stock: number | null) => uno({ id: 'mio', estado: 'caducado', hasta: en(21), en_stock });
   const suyo = uno({ id: 'suyo' });
-  assert(quedaPara(mio, 1, []));
-  assert(!quedaPara(mio, 1, [suyo]));
-  assert(quedaPara(mio, 2, [suyo]));
-  assert(!quedaPara(mio, 0, []));
-  assert(quedaPara(mio, 1, [uno({ id: 'otro', producto_id: 'p2' })]));
-  assert(quedaPara(mio, null, [suyo]), 'sin saber lo que hay, decide quien esta delante');
+  assert(hayPara(mio(1), []));
+  assert(!hayPara(mio(1), [suyo]));
+  assert(hayPara(mio(2), [suyo]));
+  assert(!hayPara(mio(0), []));
+  assert(hayPara(mio(1), [uno({ id: 'otro', producto_id: 'p2' })]));
+  assert(hayPara(mio(null), [suyo]));
+});
+
+Deno.test('uno que caduca con la pagina abierta sigue siendo suyo si nadie mas lo tiene', () => {
+  const { cerrados, esperan } = repartir([uno({ hasta: en(22, 11), en_stock: 1, a_la_venta: true })], [], AHORA);
+  assertEquals([cerrados[0].estado, hayPara(cerrados[0], esperan)], ['caducado', true]);
+});
+
+Deno.test('de uno caducado solo se dice que sigue a la venta si es verdad', () => {
+  const de = (x: Partial<Apartado>, hay: boolean) => queFueDe(uno({ estado: 'caducado', en_stock: 1, a_la_venta: true, ...x }), hay);
+  assertEquals(de({}, true), 'Está otra vez a la venta y sigue libre.');
+  assertEquals(de({ a_la_venta: false }, true), 'Ya no está en la web, pero aún te queda.');
+  assertEquals(de({ en_stock: 0 }, false), 'Ya no queda: se vendió o lo ha apartado otra persona.');
+  assertEquals(de({ a_la_venta: false }, false), 'Ya no queda: se vendió o lo ha apartado otra persona.');
+  assertEquals(de({ en_stock: null }, true), '');
+});
+
+Deno.test('soltarlo no lo pone a la venta si se vendio, si es para otro, si esta de baja o si no se sabe', () => {
+  const suyo = uno({ en_stock: 1, a_la_venta: true });
+  assert(vuelveALaVenta(suyo, [suyo]));
+  assert(!vuelveALaVenta(suyo, [suyo, uno({ id: 'b' })]));
+  assert(!vuelveALaVenta(uno({ en_stock: 0, a_la_venta: true }), []));
+  assert(!vuelveALaVenta(uno({ en_stock: 1, a_la_venta: false }), []));
+  assert(!vuelveALaVenta(uno({}), []));
+});
+
+Deno.test('lo que hay apartado de un producto: solo lo que aun se guarda', () => {
+  const todos = [uno({ unidades: 2 }), uno({ id: 'b' }), uno({ id: 'c', hasta: en(21) }), uno({ id: 'd', producto_id: 'p2' })];
+  assertEquals([apartadasDe('p1', todos, AHORA), apartadasDe('p3', todos, AHORA)], [3, 0]);
+});
+
+Deno.test('lo que se ha llevado es lo que hay en el cobro, no lo que aparto', () => {
+  const linea = (ref_id: string | null, cantidad: number) => ({ ref_id, cantidad });
+  assertEquals(llevadas([linea('p1', 1), linea('p9', 4)], 'p1'), 1);
+  assertEquals(llevadas([linea('p1', 1), linea('p1', 2)], 'p1'), 3);
+  assertEquals(llevadas([linea('p9', 1), linea(null, 1)], 'p1'), 0);
+  assertEquals(llevadas([], 'p1'), null, 'sin permiso para verlas no se sabe');
+  assertEquals(llevadas([linea('p9', 1)], null), null);
+});
+
+Deno.test('al volver de cobrar se dice lo que se ha llevado', () => {
+  const dos = uno({ unidades: 2 });
+  assertEquals(trasCobrar(dos, 2), 'Cobrado: 2 × Dragón de brasas, de Dani Prueba.');
+  assertEquals(trasCobrar(dos, null), 'Cobrado: 2 × Dragón de brasas, de Dani Prueba.');
+  assertEquals(trasCobrar(dos, 1), 'Cobrado. Había apartado 2 y se ha llevado 1.');
+  assertEquals(trasCobrar(dos, 3), 'Cobrado: 3 × Dragón de brasas, de Dani Prueba.');
+  assertEquals(trasCobrar(uno({ nombre: null }), 0), 'Cobrado, pero sin Dragón de brasas: sigue apartado.');
+});
+
+Deno.test('pase lo que pase con el apartado, lo primero es que esta cobrado', () => {
+  for (const codigo of ['red', 'soltado', 'vendido', 'apartado', 'cobro', 'cualquiera']) assert(cobradoPero(codigo).startsWith('Cobrado'), codigo);
+  assert(cobradoPero('vendido').includes('anula uno'));
 });
 
 Deno.test('uno cambiado se mueve de lista al momento, y no sale dos veces', () => {
@@ -91,6 +153,7 @@ Deno.test('campana: uno por apartado nuevo, y lleva a el', () => {
   assertEquals(a.subtitulo, 'Guárdalo hasta mañana a las 20:00');
   assertEquals(a.ruta, '/(tabs)/inventario?apartado=x');
   assertEquals(avisosDeApartados([nuevo('y', null)], new Set(), AHORA)[0].titulo, 'Alguien ha apartado Dragón de brasas');
+  assertEquals(avisosDeApartados([{ ...nuevo('z'), unidades: 2 }], new Set(), AHORA)[0].titulo, 'Dani Prueba ha apartado 2 × Dragón de brasas');
 });
 
 Deno.test('campana: visto o caducado, deja de avisar', () => {

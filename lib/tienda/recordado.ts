@@ -1,11 +1,12 @@
-// Lo que este dispositivo recuerda de la tienda: que apartados ha visto ya alguien, y cuales se cobraron
-// sin llegar a cerrarse porque la red se fue a mitad. Lo segundo no se puede perder: el dinero ya esta en
-// caja, y ofrecer «Cobrar» otra vez seria cobrarle dos veces a la misma persona.
+// Lo que este dispositivo recuerda de la tienda: que apartados ha visto ya alguien, la ultima categoria, y
+// cuales se cobraron sin llegar a cerrarse porque la red se fue a mitad. Esto no se puede perder: el dinero ya
+// esta en caja, y ofrecer «Cobrar» otra vez seria cobrarle dos veces a la misma persona.
 
 type Caja = Pick<Storage, 'getItem' | 'setItem'>;
 
 const VISTOS = 'mecha:tienda:vistos';
 const COBRADOS = 'mecha:tienda:cobrados:';
+const CATEGORIA = 'mecha:tienda:categoria:';
 // Un apartado vive como mucho dos semanas: con esto sobra y no crece sin fin.
 const MAX_VISTOS = 300;
 
@@ -39,13 +40,25 @@ export function apuntarVistos(caja: Caja, ids: string[]): boolean {
   return true;
 }
 
+export interface CobroSinCerrar {
+  cobro: string;
+  /** Lo que se aparto, para mirar en el cobro cuantas se ha llevado. */
+  producto: string | null;
+  /** Otra caja ya lo habia cobrado: ya no hay nada que cerrar, pero si que contar. */
+  doble?: true;
+}
+
 /** Apartado -> su cobro. Por negocio: en el mismo ordenador se puede entrar con otra cuenta. */
-export const cobradosSinCerrar = (caja: Caja, negocioId: string): Record<string, string> =>
-  leer<Record<string, string>>(caja, COBRADOS + negocioId, {}, (v) => !!v && typeof v === 'object' && !Array.isArray(v));
+export const cobradosSinCerrar = (caja: Caja, negocioId: string): Record<string, CobroSinCerrar> =>
+  leer<Record<string, CobroSinCerrar>>(caja, COBRADOS + negocioId, {}, (v) => !!v && typeof v === 'object' && !Array.isArray(v));
 
 /** Con `null` se quita: ya esta cerrado. */
-export function apuntarCobrado(caja: Caja, negocioId: string, id: string, cobro: string | null): void {
+export function apuntarCobrado(caja: Caja, negocioId: string, id: string, cobro: CobroSinCerrar | null): void {
   const todos = { ...cobradosSinCerrar(caja, negocioId) };
   if (cobro) todos[id] = cobro; else delete todos[id];
   guardar(caja, COBRADOS + negocioId, todos);
 }
+
+/** La categoria de la ultima vez que se subieron fotos, que casi siempre es la misma. */
+export const ultimaCategoria = (caja: Caja, negocioId: string): string => leer(caja, CATEGORIA + negocioId, '', (v) => typeof v === 'string');
+export const recordarCategoria = (caja: Caja, negocioId: string, categoria: string): void => guardar(caja, CATEGORIA + negocioId, categoria);

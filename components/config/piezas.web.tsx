@@ -74,10 +74,10 @@ if (typeof document !== 'undefined') {
       .aj-area { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--m-superficie) !important; color: var(--m-tinta); font: inherit; font-size: 15px; line-height: 1.45; resize: vertical; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms var(--m-curva); }
       .aj-area:focus { box-shadow: inset 0 0 0 2px var(--m-acento); }
 
-      .aj-estado { position: fixed; left: 50%; bottom: 24px; z-index: 600; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-size: 15px; box-shadow: var(--m-flota); transform: translateX(-50%); animation: ajEntra 150ms var(--m-curva); }
+      .aj-estado { position: fixed; left: 16px; right: 16px; bottom: 24px; z-index: 600; display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 40px; margin: 0 auto; padding: 9px 18px; border-radius: 20px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-size: 15px; line-height: 1.4; box-shadow: var(--m-flota); animation: ajEntra 150ms var(--m-curva); }
       .aj-estado span { color: inherit; }
-      .aj-estado button { padding: 0; border: 0; background: none; color: var(--m-sobre-tinta); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
-      @keyframes ajEntra { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+      .aj-estado button { flex-shrink: 0; padding: 0; border: 0; background: none; color: var(--m-sobre-tinta); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+      @keyframes ajEntra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
       .aj-velo { position: fixed; inset: 0; z-index: 400; background: var(--m-velo-suave); animation: ajVelo 240ms var(--m-curva); }
       @keyframes ajVelo { from { opacity: 0; } to { opacity: 1; } }

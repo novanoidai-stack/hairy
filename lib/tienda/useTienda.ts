@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { useFocusEffect } from 'expo-router';
 import { useAvisos } from '@/lib/hooks/useAvisos';
 import { cargarEnLaWeb, cargarTienda, fraseDeFallo, FUERA_DE_LA_WEB, type EnLaWeb, type PanelTienda } from './datos';
+import { conTope } from './respuesta';
 
 export interface Tienda {
   /** Null mientras no se sabe, o si el negocio no puede tener tienda. */
@@ -28,12 +29,13 @@ export function useTienda(negocioId: string | null | undefined): Tienda {
   const recargar = useCallback(async () => {
     if (!negocioId) return null;
     const mio = ++turno.current;
-    try {
-      const [p, w] = await Promise.all([cargarTienda(negocioId), cargarEnLaWeb(negocioId)]);
+    const lectura = Promise.all([cargarTienda(negocioId), cargarEnLaWeb(negocioId)]).then(([p, w]) => {
       // Una lectura lenta no puede pisar a otra posterior.
       if (mio === turno.current) { setPanel(p); setWeb(w); setError(''); }
       return p;
-    } catch (e) {
+    });
+    // Stock no espera sin fin a la tienda: a los diez segundos se ve sin ella. Si contesta mas tarde, tambien vale.
+    try { return await conTope(lectura); } catch (e) {
       if (mio === turno.current) setError(fraseDeFallo(e, 'No se ha podido cargar la tienda.'));
       return null;
     }
