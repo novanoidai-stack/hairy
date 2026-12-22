@@ -1,6 +1,8 @@
-// Ejecutar: deno test --no-check --sloppy-imports lib/portal/tienda.test.ts
-import { assert, assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+// Ejecutar: deno test --no-check --sloppy-imports --allow-env lib/portal/tienda.test.ts
+import { assert, assertEquals, assertMatch, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { ErrorPortal } from './red.ts';
 import { alDia, cabenAun, categorias, claveNueva, claveSinRespuesta, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, textoTope, vendeCartas, type Apartado } from './tienda.ts';
+import { apartar } from './tiendaRed.ts';
 
 const AHORA = new Date('2026-12-22T14:00:00Z');
 const apartado = (id: string, mas: Partial<Apartado> = {}): Apartado => ({
@@ -94,6 +96,17 @@ Deno.test('tienda: de un envio sin respuesta se pregunta durante dos horas', () 
   // Con el reloj del movil cambiado no se sabe cuanto hace.
   assertEquals(a(-1), null);
   for (const roto of [null, undefined, 'abc12345', {}, { clave: 'abc12345' }, { cuando }]) assertEquals(claveSinRespuesta(roto, cuando), null);
+});
+
+Deno.test('tienda: si contesta «nada», no se sabe si se ha apartado', async () => {
+  const antes = globalThis.fetch;
+  globalThis.fetch = (() => Promise.resolve(new Response('null'))) as typeof fetch;
+  try {
+    const envio = { p_producto_id: 'p1', p_unidades: 1, p_clave: 'abc12345', p_llave: null, p_nombre: 'Ana', p_telefono: '600000000' };
+    assert((await assertRejects(() => apartar('ejemplo', envio), ErrorPortal)).sinRespuesta);
+  } finally {
+    globalThis.fetch = antes;
+  }
 });
 
 Deno.test('tienda: una carta se reconoce por la forma de su foto', () => {
