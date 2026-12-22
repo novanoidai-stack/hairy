@@ -65,9 +65,7 @@ export const usarCodigo = (llave: string, codigo: string) =>
 export const esDeRed = (e: unknown) => e instanceof ErrorPortal && e.deRed;
 
 /** No ha llegado respuesta, o la ha dado un intermediario: puede haberse hecho igualmente. */
-export function sinRespuesta(e: unknown): boolean {
-  return esDeRed(e) || (e instanceof ErrorPortal && /^HTTP 5/.test(e.message));
-}
+export const sinRespuesta = (e: unknown) => e instanceof ErrorPortal && e.sinRespuesta;
 
 const PAUSAS_MS = [1200, 2500, 5000];
 const PACIENCIA_MS = 25_000;

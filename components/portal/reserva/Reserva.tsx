@@ -381,7 +381,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
 
   function alFallar(e: unknown) {
     const error = e as ErrorPortal;
-    const motivo: MotivoReserva = error?.deRed ? 'red' : clasificarErrorReserva(String(error?.message ?? ''));
+    const motivo: MotivoReserva = error?.sinRespuesta ? 'red' : clasificarErrorReserva(String(error?.message ?? ''));
     if (motivo === 'red') {
       // Sin respuesta no sabemos si se guardo. El siguiente «ocupado» puede ser su propia cita.
       quizaGuardada.current = true;
