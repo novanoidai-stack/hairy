@@ -68,6 +68,11 @@ export function useValesDelCobro({ activo, negocioId, quien, ticket, onCliente, 
     setPuestos((p) => [...p.filter((x) => x.id !== v.id), v]);
   };
   const quitar = (id: string) => setPuestos((p) => p.filter((x) => x.id !== id));
+  // El boton que se pulsa desaparece. A quien va con el teclado se le perderia el foco: sigue al vale a su sitio nuevo.
+  const seguir = (v: ValeConDueno) => {
+    if (!document.activeElement?.matches(':focus-visible')) return;
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-vale="${v.codigo}"] button`)?.focus());
+  };
 
   const buscar = async () => {
     const limpio = limpiarCodigo(codigo);
@@ -120,7 +125,7 @@ export function useValesDelCobro({ activo, negocioId, quien, ticket, onCliente, 
           <span className="n-fila-detalle" style={{ whiteSpace: 'normal' }}>{detalle}</span>
         </span>
         {uso.como === 'descuenta' ? <span className="n-fila-valor">−{formatEUR(uso.cents)}</span> : null}
-        <button type="button" className="n-hoja-cerrar" style={{ margin: 0, width: 44, height: 44 }} aria-label={`Quitar el vale ${v.nombre}`} onClick={() => quitar(v.id)}>
+        <button type="button" className="n-hoja-cerrar" style={{ margin: 0, width: 44, height: 44 }} aria-label={`Quitar el vale ${v.nombre}`} onClick={() => { quitar(v.id); seguir(v); }}>
           <Ionicons color="currentColor" name="close" size={18} />
         </button>
       </div>
@@ -154,7 +159,7 @@ export function useValesDelCobro({ activo, negocioId, quien, ticket, onCliente, 
                   titulo={v.nombre}
                   detalle={varias && v.cliente ? `De ${v.cliente}. ${detalle}` : detalle}
                   accion={uso.como === 'no' ? undefined : (
-                    <Boton aria-label={`${uso.como === 'entrega' ? 'Entregar' : 'Usar'} el vale ${v.nombre}`} onClick={() => usar(v)}>
+                    <Boton aria-label={`${uso.como === 'entrega' ? 'Entregar' : 'Usar'} el vale ${v.nombre}`} onClick={() => { usar(v); seguir(v); }}>
                       {uso.como === 'entrega' ? 'Entregar' : uso.como === 'descuenta' && uso.dudoso ? 'Usar igual' : 'Usar'}
                     </Boton>
                   )}

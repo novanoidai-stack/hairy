@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
-import { supabase } from '@/lib/supabase';
+import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { identidadActiva } from '@/lib/identidadActiva';
 import { mensajeDeError } from '@/lib/errores';
@@ -174,6 +174,7 @@ const unidadesDe = (l: { cantidad: string }) => Math.max(1, parseInt(l.cantidad,
 export function CobroSheet(props: CobroSheetProps) {
   const { onClose, onSuccess } = props;
   const isWalkin = props.mode === 'walkin';
+  const inline = (props as { inline?: boolean }).inline === true;
 
   const [metodo, setMetodo] = useState<CobroMetodo>(metodoRecordado);
   const [efectivoSplit, setEfectivoSplit] = useState(''); // parte en efectivo cuando metodo='mixto'
@@ -732,8 +733,12 @@ export function CobroSheet(props: CobroSheetProps) {
     };
   };
 
+  // El navegador puede decir que no hay red cuando la hay (una VPN, por ejemplo): antes de no cobrar, se comprueba.
+  const hayRed = async (): Promise<boolean> => navigator.onLine !== false
+    || aTiempo(fetch(SUPABASE_URL, { method: 'HEAD', mode: 'no-cors', cache: 'no-store' }), 4000).then(() => true, () => false);
+
   const pedir = async <T,>(peticion: () => PromiseLike<{ data: unknown; error: unknown }>): Promise<T> => {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw SIN_RED;
+    if (!(await hayRed())) throw SIN_RED;
     const { data, error: fallo } = await aTiempo(peticion());
     if (fallo) throw fallo;
     return data as T;
@@ -818,9 +823,15 @@ export function CobroSheet(props: CobroSheetProps) {
     if (intento && algoHecho(intento)) void terminar(intento);
     else onClose(!!intento);
   };
-  // Dentro de la cita se sale con la flecha de volver o abriendo otra, y de eso aqui no se avisa.
+  // Dentro de la cita se sale con la flecha de volver o abriendo otra, y de eso aqui no se avisa. Lo que no se sabe si
+  // se ha cobrado, que se vuelva a mirar.
   const alSalirRef = useRef<() => void>(() => {});
-  useEffect(() => { alSalirRef.current = () => { if (intento && algoHecho(intento)) void terminar(intento); }; });
+  useEffect(() => {
+    alSalirRef.current = () => {
+      if (intento && algoHecho(intento)) void terminar(intento);
+      else if (intento && inline) onClose(true);
+    };
+  });
   useEffect(() => {
     abiertaRef.current = true;
     return () => { abiertaRef.current = false; alSalirRef.current(); };
@@ -883,7 +894,6 @@ export function CobroSheet(props: CobroSheetProps) {
       ? (props.titulo || 'Cobrar presupuesto')
       : (props.titulo || 'Nueva venta');
   const subtitulo = props.mode === 'walkin' ? 'Sin cita: producto, servicio o lo que sea.' : props.subtitulo;
-  const inline = (props as { inline?: boolean }).inline === true;
 
   const sugerencia = props.mode === 'cita' ? props.sugerencia ?? null : null;
   const sugerenciaEnTicket = !!sugerencia && lineas.some((l) => l.ref_id === sugerencia.id);
