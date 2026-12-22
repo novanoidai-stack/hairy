@@ -75,6 +75,7 @@ if (typeof document !== 'undefined') {
       .aj-area:focus { box-shadow: inset 0 0 0 2px var(--m-acento); }
 
       .aj-estado { position: fixed; left: 50%; bottom: 24px; z-index: 600; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-size: 15px; box-shadow: var(--m-flota); transform: translateX(-50%); animation: ajEntra 150ms var(--m-curva); }
+      .aj-estado span { color: inherit; }
       .aj-estado button { padding: 0; border: 0; background: none; color: var(--m-sobre-tinta); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
       @keyframes ajEntra { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
