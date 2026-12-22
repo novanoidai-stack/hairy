@@ -379,7 +379,8 @@ details.plegable summary::-webkit-details-marker { display: none; }
 .sitio-logo { display: inline-flex; align-items: center; min-height: 48px; color: var(--tinta); text-decoration: none; }
 .sitio-logo .logo { height: 48px; max-width: 220px; border-radius: 0; }
 .sitio-nombre { font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
-.sitio-menu { display: flex; justify-content: center; gap: 4px; width: 100%; }
+/* Con la letra grande no caben todos en una fila: pasan a otra. Usa tambien los margenes, para que con la normal quepan a 320 px. */
+.sitio-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; align-self: stretch; margin: 0 calc(var(--lateral) * -1); }
 .sitio-menu a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; color: var(--tinta-2); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 var(--acento); }
 .sitio-menu a[aria-current="page"] { color: var(--tinta); box-shadow: inset 0 -2px 0 var(--acento); }
 .sitio-cuerpo { flex: 1; min-width: 0; }
@@ -427,7 +428,7 @@ details.plegable summary::-webkit-details-marker { display: none; }
   .hoja-cuerpo { padding: 16px 32px 32px; }
   .sitio-cabecera { flex-direction: row; justify-content: space-between; min-height: 80px; padding: 0 40px; }
   .sitio-logo .logo { height: 56px; }
-  .sitio-menu { width: auto; justify-content: flex-end; gap: 12px; }
+  .sitio-menu { align-self: auto; margin: 0; justify-content: flex-end; gap: 0 12px; }
   .sitio-menu a { min-height: 80px; font-size: 17px; }
   .sitio-menu a:hover { color: var(--tinta); }
   .sitio-pie { flex-direction: row; justify-content: space-between; padding: 40px; }
