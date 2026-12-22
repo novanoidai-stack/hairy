@@ -60,10 +60,11 @@ function columnaDe(e: ErrLike): string | undefined {
   // not-null: null value in column "telefono"
   let m = /column "([^"]+)"/i.exec(txt);
   if (m) return m[1];
-  // unique: Key (email)=(x) already exists
+  // unique: Key (email)=(x) already exists. En una clave de varias, el negocio es de quien es y no lo que se repite.
   m = /Key \(([^)]+)\)=/i.exec(txt);
-  if (m) return m[1].split(',')[0].trim();
-  return undefined;
+  if (!m) return undefined;
+  const columnas = m[1].split(',').map((c) => c.trim());
+  return columnas.find((c) => c !== 'negocio_id') ?? columnas[0];
 }
 
 // Codigos tecnicos snake_case que lanzan las RPC/edges (raise exception '...') -> frase
@@ -89,6 +90,7 @@ const CODIGOS: Record<string, string> = {
   cita_futura: 'La cita aún no ha pasado.',
   estado_no_valido: 'La cita no está en un estado válido para esto.',
   no_autorizado: 'No tienes permiso para hacer esto.',
+  solo_gestor: 'Esto lo hace quien lleva el negocio.',
   plan_insuficiente: 'Esto es del plan Estudio. Puedes cambiar de plan en Ajustes > Suscripción.',
   baja_salon_requerida: local('Este salón tiene datos: su baja se tramita desde Soporte.'),
   cannot_delete_demo: 'La cuenta de la demo no se puede eliminar.',
@@ -195,7 +197,7 @@ function resolverMensaje(e: ErrLike, fallback: string): string {
     case '23514': return `El valor de ${etiqueta(columnaDe(e))} no es válido.`;
     case '22001': return `El texto de ${etiqueta(columnaDe(e))} es demasiado largo.`;
     case '22P02': return 'Hay un valor con formato incorrecto. Revisa los campos.';
-    case '42501': return 'No tienes permisos para hacer esto.';
+    case '42501': return CODIGOS[msg.trim()] ?? 'No tienes permisos para hacer esto.';
     case 'P0001': return textoDeCodigo(msg) ?? (msg || fallback); // raise_exception: RPC en español, o codigo snake_case humanizado
     case '23P01': return 'Ese horario se solapa con otra reserva. Elige otro hueco.';
   }
