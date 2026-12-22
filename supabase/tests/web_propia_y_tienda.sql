@@ -194,6 +194,13 @@ select pg_temp.soy(pg_temp.v('a')::uuid, 'web-duena@prueba.invalid');
 select pg_temp.comprobar('la duena la abre y le pone nombre', public.tienda_guardar('{"abierta":true,"nombre":" Cartas ","nota":"Se pagan al recogerlas."}')->'ajustes' @> '{"abierta":true,"nombre":"Cartas","dias":1,"por_persona":3}');
 select pg_temp.comprobar('un valor fuera de sitio se rechaza', public.tienda_guardar('{"dias":99}')->>'error' = 'valor' and public.tienda_guardar('{"nombre":""}')->>'error' = 'valor' and public.tienda_guardar('{"dias":"hola"}')->>'error' = 'valor');
 select pg_temp.comprobar('y no cambia nada', public.tienda_panel()->'ajustes' @> '{"dias":1,"nombre":"Cartas"}');
+-- Con el portal apagado no se abre, pero lo demas se puede seguir cambiando y cerrarla tambien.
+update public.negocio_portal set portal_activo = false where negocio_id = pg_temp.v('na');
+select pg_temp.comprobar('con el portal apagado se cambia lo demas', public.tienda_guardar('{"dias":2}')->'ajustes' @> '{"abierta":true,"dias":2}' and not (public.tienda_panel()->>'viva')::boolean);
+select pg_temp.comprobar('se puede cerrar', public.tienda_guardar('{"abierta":false}')->'ajustes'->>'abierta' = 'false');
+select pg_temp.comprobar('y volver a abrirla no', public.tienda_guardar('{"abierta":true}')->>'error' = 'sin_portal');
+update public.negocio_portal set portal_activo = true where negocio_id = pg_temp.v('na');
+select pg_temp.comprobar('con el portal encendido, si', public.tienda_guardar('{"abierta":true,"dias":1}')->'ajustes' @> '{"abierta":true,"dias":1}');
 select pg_temp.comprobar('sin nada en la web, no sale en el menu', public.mi_marca()->'paginas'->>'tienda' is null);
 update public.productos set escaparate = true, escaparate_nota = 'Casi nueva, en ingles' where id = pg_temp.v('carta')::uuid;
 update public.productos set escaparate = true where id = pg_temp.v('sobre')::uuid;
@@ -285,7 +292,7 @@ select pg_temp.comprobar('ni lo ve', jsonb_array_length(public.tienda_panel()->'
 select pg_temp.soy(pg_temp.v('e')::uuid, 'web-empleado@prueba.invalid');
 select pg_temp.comprobar('el equipo ve quien viene y que quiere', public.tienda_panel()->'apartados' @> '[{"producto":"Sobre","nombre":"Lucas Prueba","telefono":"600100001","unidades":2,"origen":"club"}]');
 select pg_temp.comprobar('y como esta lo que pidio', public.tienda_panel()->'apartados' @> '[{"producto":"Sobre","en_stock":12,"libres":10,"a_la_venta":true}]');
-select pg_temp.comprobar('la campana lo dice', public.avisos_del_negocio()->'apartados' @> '[{"producto":"Sobre","nombre":"Lucas Prueba"}]');
+select pg_temp.comprobar('la campana lo dice', public.avisos_del_negocio()->'apartados' @> '[{"producto":"Sobre","nombre":"Lucas Prueba"}]' and (public.avisos_del_negocio()->'apartados'->0->>'unidades')::int >= 1);
 select pg_temp.comprobar('se guarda un dia mas', (public.tienda_cerrar((pg_temp.v('ap2')::jsonb->>'id')::uuid, 'un_dia_mas')->>'hasta')::timestamptz > (pg_temp.v('ap2')::jsonb->>'hasta')::timestamptz);
 select pg_temp.pon('cobro', public.crear_cobro_walkin(jsonb_build_array(jsonb_build_object('nombre', 'Sobre', 'precio_cents', 495, 'cantidad', 2, 'tipo', 'producto', 'ref_id', pg_temp.v('sobre'))), 'efectivo', 0, 0, null, pg_temp.v('lucas')::uuid)::text);
 select pg_temp.comprobar('vendido, con su cobro', public.tienda_cerrar((pg_temp.v('ap2')::jsonb->>'id')::uuid, 'vendido', pg_temp.v('cobro')::uuid)->>'estado' = 'vendido');

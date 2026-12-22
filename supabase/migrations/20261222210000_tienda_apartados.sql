@@ -430,6 +430,7 @@ as $function$
 declare
   v_negocio text := public.my_negocio_id_text();
   v public.tienda_ajustes%rowtype;
+  v_estaba boolean;
 begin
   perform public.exige_mi_negocio(v_negocio, true);
   if v_negocio <> 'demo_salon_001' and not public.plan_incluye(v_negocio, 'inventario') then
@@ -437,11 +438,13 @@ begin
   end if;
   insert into public.tienda_ajustes (negocio_id) values (v_negocio) on conflict do nothing;
   select * into v from public.tienda_ajustes where negocio_id = v_negocio for update;
+  v_estaba := v.abierta;
   begin
     v := jsonb_populate_record(v, (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(coalesce(p_cambios, '{}'::jsonb)) e
            where e.key in ('abierta', 'nombre', 'nota', 'dias', 'por_persona')));
     v.nota := nullif(btrim(coalesce(v.nota, '')), '');
-    if v.abierta and not exists (select 1 from public.negocio_portal np where np.negocio_id = v_negocio and np.portal_activo and coalesce(np.slug, '') <> '') then
+    -- Solo para abrirla. Si ya lo estaba y se apaga el portal, lo demas se sigue pudiendo cambiar.
+    if v.abierta and not v_estaba and not exists (select 1 from public.negocio_portal np where np.negocio_id = v_negocio and np.portal_activo and coalesce(np.slug, '') <> '') then
       return jsonb_build_object('error', 'sin_portal');
     end if;
     update public.tienda_ajustes set abierta = v.abierta, nombre = btrim(v.nombre), nota = v.nota, dias = v.dias,
@@ -548,7 +551,7 @@ $$;
 select pg_temp.parchear('public.avisos_del_negocio()',
   $t$    'mensajes_sin_leer', ($t$,
   $t$    'apartados', coalesce((
-      select jsonb_agg(jsonb_build_object('id', t.id, 'producto', t.producto, 'nombre', coalesce(cl.nombre, t.nombre),
+      select jsonb_agg(jsonb_build_object('id', t.id, 'producto', t.producto, 'unidades', t.unidades, 'nombre', coalesce(cl.nombre, t.nombre),
                                           'creado_en', t.creado_en, 'hasta', t.caduca_en) order by t.creado_en desc)
       from public.tienda_apartados t left join public.clientes cl on cl.id = t.cliente_id
       where t.negocio_id = v_negocio and t.estado = 'apartado' and t.caduca_en > v_ahora
