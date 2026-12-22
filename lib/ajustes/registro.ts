@@ -68,6 +68,7 @@ export const SECCIONES: Seccion[] = [
   { id: 'asistente', grupo: 'agenda_servicios', titulo: 'Asistente', que: 'Qué puede hacer Chispa por ti', sinonimos: ['chispa', 'ia', 'inteligencia artificial', 'bot', 'voz', 'dictar'] },
 
   { id: 'reserva', grupo: 'reservas_pagos', titulo: 'Portal de reservas', que: voz('La página donde tus clientas piden cita', 'La página donde tus clientes piden cita'), sinonimos: ['reserva online', 'pagina de reservas', 'web de reservas', 'citas online', 'booking'] },
+  { id: 'tienda', grupo: 'reservas_pagos', titulo: 'Tienda', que: 'Lo que vendes, para verlo y apartarlo desde tu web', sinonimos: ['tienda online', 'vender productos', 'productos en la web', 'cartas', 'escaparate', 'apartados'], plan: 'inventario' },
   { id: 'directorio', grupo: 'reservas_pagos', titulo: 'Directorio', que: 'Que te encuentren en el buscador de salones', sinonimos: ['buscador de salones', 'salir en mecha', 'marketplace', 'ficha publica'] },
   { id: 'politicas', grupo: 'reservas_pagos', titulo: 'Señal y fianza', que: 'Pedir un pago al reservar para evitar plantones', sinonimos: ['deposito', 'anticipo', 'prepago', 'adelanto', 'garantia', 'no show', 'plantones', 'cobrar senal', 'cobrar reserva'], plan: 'senales' },
   { id: 'pagos', grupo: 'reservas_pagos', titulo: 'Cobros online', que: 'Cobrar con tarjeta por internet', sinonimos: ['pasarela', 'tarjeta', 'banco', 'cuenta bancaria', 'tpv'] },
@@ -176,6 +177,14 @@ export const AJUSTES: Ajuste[] = [
   { id: 'idioma', seccion: 'reserva', etiqueta: 'Idioma del portal', ayuda: voz('En qué idioma lo ven tus clientas.', 'En qué idioma lo ven tus clientes.'), sinonimos: ['ingles', 'espanol', 'traducir', 'lengua'] },
   { id: 'fondo_portal_url', seccion: 'reserva', etiqueta: 'Foto de fondo', ayuda: 'La imagen grande de tu portal.', sinonimos: ['portada', 'imagen', 'banner', 'cabecera'] },
   { id: 'analytics', seccion: 'reserva', etiqueta: 'Google Analytics', ayuda: voz('Mide las visitas a tu portal, solo si la clienta lo acepta.', 'Mide las visitas a tu portal, solo si el cliente lo acepta.'), sinonimos: ['estadisticas', 'visitas', 'ga4', 'medicion', 'g-'] },
+
+  // --- Tienda
+  { id: 'tienda_abierta', seccion: 'tienda', etiqueta: 'Tienda abierta', ayuda: 'La gente ve lo que pongas a la venta, lo aparta y lo paga al recogerlo.', sinonimos: ['abrir la tienda', 'cerrar la tienda', 'vender por internet', 'activar tienda'] },
+  { id: 'tienda_enlace', seccion: 'tienda', etiqueta: 'El enlace de tu tienda', ayuda: 'Para mandarlo, ponerlo en tus redes o imprimir su código QR.', sinonimos: ['compartir tienda', 'qr de la tienda', 'direccion de la tienda'] },
+  { id: 'tienda_nombre', seccion: 'tienda', etiqueta: 'Cómo se llama', ayuda: 'Es el título de la página y como sale en el menú.', sinonimos: ['nombre de la tienda', 'cartas', 'productos'] },
+  { id: 'tienda_nota', seccion: 'tienda', etiqueta: 'Nota para quien la visita', ayuda: 'Sale arriba, antes de los productos.', sinonimos: ['texto de la tienda', 'novedades', 'aviso'] },
+  { id: 'tienda_dias', seccion: 'tienda', etiqueta: 'Lo apartado se guarda', ayuda: 'Hasta que cierres ese día. Solo cuentan los días que abres.', sinonimos: ['cuanto se guarda', 'caduca', 'dias de reserva', 'recoger'] },
+  { id: 'tienda_por_persona', seccion: 'tienda', etiqueta: 'Unidades por persona', ayuda: 'Cuántas puede tener apartadas a la vez.', sinonimos: ['limite por persona', 'maximo', 'cuantas cosas'] },
 
   // --- Directorio
   { id: 'directorio_visible', seccion: 'directorio', etiqueta: 'Salir en el directorio', ayuda: 'Apagado, no sales en el buscador. Tu enlace sigue funcionando.', sinonimos: ['aparecer', 'publicar', 'listado', 'visible', 'mecha salones'] },

@@ -33,6 +33,7 @@ import { SeccionAgenda } from '@/components/config/secciones/Agenda.web';
 import { SeccionPlantillas } from '@/components/config/secciones/Plantillas.web';
 import { SeccionAsistente } from '@/components/config/secciones/Asistente.web';
 import { SeccionPortal } from '@/components/config/secciones/Portal.web';
+import { SeccionTienda } from '@/components/config/secciones/Tienda.web';
 import { SeccionDirectorio } from '@/components/config/secciones/Directorio.web';
 import { SeccionSenal } from '@/components/config/secciones/Senal.web';
 import { SeccionCobros } from '@/components/config/secciones/Cobros.web';
@@ -50,6 +51,7 @@ import { SeccionPrivacidad } from '@/components/config/secciones/Privacidad.web'
 import { SeccionAyuda } from '@/components/config/secciones/Ayuda.web';
 import { voz } from '@/lib/negocio/voz';
 import { usePerfilNegocio } from '@/lib/negocio/usePerfil';
+import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { nombreRed, REDES, tieneRedes } from '@/lib/negocio/redes';
 
@@ -69,6 +71,7 @@ const CONTENIDO: Record<string, ComponentType> = {
   migracion_magica: Importar,
   asistente: SeccionAsistente,
   reserva: SeccionPortal,
+  tienda: SeccionTienda,
   directorio: SeccionDirectorio,
   politicas: SeccionSenal,
   pagos: SeccionCobros,
@@ -435,7 +438,7 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
 }
 
 // El valor de la derecha en cada fila: lo que pasa ahora, sin tener que entrar.
-function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen | null): { texto?: string; aviso?: boolean } {
+function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen | null, marca: MarcaNegocio | null): { texto?: string; aviso?: boolean } {
   const seccion = seccionDe(id);
   if (seccion?.plan && !c.incluye(seccion.plan)) return { texto: 'Plan Estudio' };
   switch (id) {
@@ -446,6 +449,7 @@ function valorDeSeccion(id: string, c: ReturnType<typeof useAjustes>, r: Resumen
       return r.pasarela ? { texto: r.pasarela === 'stripe' ? 'Stripe' : 'Tu banco' } : { texto: 'Sin conectar', aviso: true };
     case 'fiscal': return r && !r.nif ? { texto: 'Falta el NIF', aviso: true } : {};
     case 'reserva': return { texto: c.portal?.portal_activo ? 'Activo' : 'Apagado' };
+    case 'tienda': return { texto: marca?.paginas.tienda ? 'Abierta' : undefined };
     case 'directorio': return { texto: c.portal?.directorio_visible ? 'Listado' : 'No listado' };
     case 'politicas': return { texto: c.cfg.depositoDinamicoActivo ? voz('Según la clienta', 'Según el cliente') : 'Por servicio' };
     case 'lista_espera': return { texto: c.cfg.listaEsperaMatchingActivo ? 'Sola' : 'A mano' };
@@ -466,7 +470,7 @@ function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | nu
       <h1 tabIndex={-1}>{titulo}</h1>
       <div>
         {seccionesDe(grupo).map((s) => {
-          const v = valorDeSeccion(s.id, c, resumen);
+          const v = valorDeSeccion(s.id, c, resumen, marca);
           return <FilaIr key={s.id} titulo={s.titulo} sub={s.que} valor={v.texto} aviso={v.aviso} onClick={() => c.ir(s.id)} />;
         })}
       </div>
