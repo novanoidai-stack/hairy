@@ -104,7 +104,8 @@ set search_path to 'public'
 as $function$
   select jsonb_build_object(
     'inicio', exists (select 1 from public.negocio_web w where w.negocio_id = p_negocio_id and w.activa),
-    'reservar', exists (select 1 from public.servicios s where s.negocio_id = p_negocio_id and s.activo and s.reservable_online),
+    'reservar', exists (select 1 from public.servicios s
+                         where s.negocio_id = p_negocio_id and s.activo and s.reservable_online and not coalesce(s.es_puntual, false)),
     'domicilio', case when exists (select 1 from public.red_certificadores r where r.negocio_id = p_negocio_id and r.activa)
                    then exists (select 1 from public.red_a_la_vista(p_negocio_id, 1)) else false end,
     'club', false,
@@ -146,12 +147,13 @@ as $function$
     'servicios', coalesce((
       select jsonb_agg(jsonb_build_object(
                'id', s.id, 'nombre', s.nombre, 'descripcion', s.descripcion,
-               'precio', case when np.mostrar_precios <> 'nunca' then s.precio end,
+               -- «Al elegirlo» es dentro de la reserva: aqui, a la vista de todos, solo si salen en el catalogo.
+               'precio', case when np.mostrar_precios = 'catalogo' then s.precio end,
                'duracion', s.duracion_activa_min + coalesce(s.duracion_espera_min, 0) + coalesce(s.duracion_activa_extra_min, 0),
                'categoria', coalesce(cs.nombre, s.categoria), 'foto', s.foto_url, 'reservable', s.reservable_online)
              order by cs.orden nulls last, s.precio desc nulls last, s.nombre)
         from public.servicios s left join public.categorias_servicio cs on cs.id = s.categoria_id
-       where s.negocio_id = np.negocio_id and s.activo), '[]'::jsonb),
+       where s.negocio_id = np.negocio_id and s.activo and not coalesce(s.es_puntual, false)), '[]'::jsonb),
     'equipo', coalesce((
       select jsonb_agg(jsonb_build_object('id', pr.id, 'nombre', pr.nombre, 'foto', pr.foto_perfil) order by pr.created_at)
         from public.profesionales pr where pr.negocio_id = np.negocio_id and pr.activo), '[]'::jsonb),
@@ -159,9 +161,16 @@ as $function$
       select jsonb_agg(jsonb_build_object('dia', h.dia_semana, 'abierto', h.abierto, 'apertura', h.apertura, 'cierre', h.cierre,
                                           'pausa_inicio', h.pausa_inicio, 'pausa_fin', h.pausa_fin) order by h.dia_semana)
         from public.negocio_horarios h where h.negocio_id = np.negocio_id), '[]'::jsonb),
+    -- Los que empiezan de aqui a un mes, enteros: unas vacaciones se dicen hasta el dia que acaban. Saltando los dias
+    -- que ya cierra cada semana, que no hace falta apuntar.
     'cierres', coalesce((
-      select jsonb_agg(ci.fecha order by ci.fecha) from public.cierres_negocio ci
-       where ci.negocio_id = np.negocio_id and ci.fecha between current_date - 1 and current_date + 30), '[]'::jsonb),
+      with recursive c as (
+        select ci.fecha from public.cierres_negocio ci
+         where ci.negocio_id = np.negocio_id and ci.fecha between current_date - 1 and current_date + 30
+        union
+        select s.fecha from c join public.cierres_negocio s
+          on s.negocio_id = np.negocio_id and s.fecha > c.fecha and s.fecha <= c.fecha + 7)
+      select jsonb_agg(c.fecha order by c.fecha) from c), '[]'::jsonb),
     'valoracion', (select round(avg(r.puntuacion)::numeric, 1) from public.resenas r where r.negocio_id = np.negocio_id and r.visible),
     'resenas_total', (select count(*) from public.resenas r where r.negocio_id = np.negocio_id and r.visible),
     'resenas', coalesce((
@@ -338,7 +347,7 @@ begin
                sv.duracion_activa_min + coalesce(sv.duracion_espera_min, 0) + coalesce(sv.duracion_activa_extra_min, 0) as min,
                row_number() over (order by (sv.nombre ilike '%corte%') desc, sv.precio, sv.nombre) as orden
           from public.servicios sv
-         where sv.negocio_id = b.negocio_id and sv.activo = true and sv.reservable_online = true
+         where sv.negocio_id = b.negocio_id and sv.activo = true and sv.reservable_online = true and not coalesce(sv.es_puntual, false)
            and coalesce(sv.precio, 0) > 0
            and not (sv.id = any ((select d.sin_servicios from public.config_domicilio(b.negocio_id) d)::uuid[]))
       ) s
@@ -444,6 +453,19 @@ select pg_temp.parchear('public.portal_info(text)',
   $t$jsonb_build_object('id', pr.id, 'nombre', pr.nombre, 'color', pr.color)$t$,
   $t$jsonb_build_object('id', pr.id, 'nombre', pr.nombre, 'color', pr.color, 'foto',
         case when exists (select 1 from public.negocio_web w where w.negocio_id = np.negocio_id and w.activa) then pr.foto_perfil end)$t$);
+
+-- Un servicio puntual se crea para una sola cita y puede llevar en el nombre a quien se le hizo. Ajustes dice que no sale
+-- en el catalogo, y salia en las reservas, en el buscador de salones y en la ficha para Google.
+select pg_temp.parchear('public.portal_info(text)',
+  $t$where s.negocio_id = np.negocio_id and s.reservable_online = true and s.activo = true$t$,
+  $t$where s.negocio_id = np.negocio_id and s.reservable_online = true and s.activo = true and not coalesce(s.es_puntual, false)$t$);
+select pg_temp.parchear('public.salon_directorio_publico(text)',
+  $t$s.activo and s.reservable_online$t$, $t$s.activo and s.reservable_online and not coalesce(s.es_puntual, false)$t$);
+select pg_temp.parchear('public.buscar_salones_publico(text, text, text, double precision, double precision, integer, integer)',
+  $t$s.activo and s.reservable_online$t$, $t$s.activo and s.reservable_online and not coalesce(s.es_puntual, false)$t$);
+select pg_temp.parchear('public.red_falta(text)',
+  $t$s.activo = true and s.reservable_online = true$t$,
+  $t$s.activo = true and s.reservable_online = true and not coalesce(s.es_puntual, false)$t$);
 
 -- Un error en una de estas paginas tambien dice de que negocio es: sale de la ruta.
 select pg_temp.parchear('public.registrar_error_cliente(text,text,text,text,text,text)',
