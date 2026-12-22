@@ -268,7 +268,9 @@ begin
   if v_negocio is null or not public.tienda_viva(v_negocio) then return jsonb_build_object('error', 'cerrada'); end if;
   if coalesce(p_clave, '') !~ '^[A-Za-z0-9_-]{8,60}$' then return jsonb_build_object('error', 'clave'); end if;
 
-  -- El mismo envio otra vez, porque se corto la red: se contesta lo mismo.
+  -- El mismo envio otra vez, porque se corto la red: se contesta lo mismo. En fila, que el primero puede seguir en marcha y
+  -- este veria agotado, o el tope de la persona, por lo que esta a punto de apartar aquel.
+  perform pg_advisory_xact_lock(hashtextextended('tienda-clave:' || v_negocio || ':' || p_clave, 0));
   select * into v_x from public.tienda_apartados t where t.negocio_id = v_negocio and t.clave = p_clave;
   if found then return public.tienda_ficha(v_x); end if;
 
