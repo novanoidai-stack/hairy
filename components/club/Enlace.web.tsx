@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import type { PanelClub } from '@/lib/club/tipos';
 import { urlCorta, urlNegocio } from '@/lib/negocio/enlaces';
-import { useMiNegocio } from '@/lib/negocio/miNegocio';
+import { useDireccion, useMiNegocio } from '@/lib/negocio/miNegocio';
 import { Boton, Seccion } from '@/components/numeros/kit.web';
 import type { Acciones } from './comun.web';
 
 export function Enlace({ negocioId, panel, gestiona, acciones }: { negocioId: string; panel: PanelClub; gestiona: boolean; acciones: Acciones }) {
   const router = useRouter();
+  const dir = useDireccion(negocioId, panel.slug);
   const marca = useMiNegocio(negocioId);
   const [creando, setCreando] = useState(false);
 
@@ -21,18 +22,18 @@ export function Enlace({ negocioId, panel, gestiona, acciones }: { negocioId: st
       </Seccion>
     );
   }
-  if (!marca) return null;
-  const enlace = urlNegocio(marca, 'club');
+  if (!dir) return null;
+  const enlace = urlNegocio(dir, 'club');
 
   const cartel = async () => {
     setCreando(true);
     try {
       const { cartelDeReservas } = await import('@/lib/inicio/cartel.web');
-      const pdf = await cartelDeReservas({ nombre: marca.nombre ?? '', enlace, legible: urlCorta(enlace), color: marca.color, frase: 'Gana fichas cada vez que vienes' });
+      const pdf = await cartelDeReservas({ nombre: marca?.nombre ?? '', enlace, legible: urlCorta(enlace), color: marca?.color, frase: 'Gana fichas cada vez que vienes' });
       const url = URL.createObjectURL(pdf);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `cartel-club-${marca.slug}.pdf`;
+      a.download = `cartel-club-${dir.slug}.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       acciones.mostrar('Cartel descargado. Imprímelo en A4.');

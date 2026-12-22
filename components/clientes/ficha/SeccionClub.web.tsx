@@ -14,7 +14,7 @@ import { porQueNoSeDa } from '@/lib/club/vales';
 import { formatNumero } from '@/lib/dinero';
 import { mensajeDeError } from '@/lib/errores';
 import { urlNegocio } from '@/lib/negocio/enlaces';
-import { useMiNegocio } from '@/lib/negocio/miNegocio';
+import { useDireccion } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
 import { Banda, Boton, Campo, Fila, Hoja, Interruptor, Opciones, Seccion, useTostada } from '../kit.web';
 
@@ -39,7 +39,7 @@ export function SeccionClub({ negocioId, cliente, gestiona }: {
   const avisar = useTostada();
   const club = useClub();
   const { data: socio, isError, refetch } = useQuery({ ...consultaSocio(negocioId, cliente.id), enabled: !!club && !!negocioId });
-  const marca = useMiNegocio(club ? negocioId : null);
+  const dir = useDireccion(club ? negocioId : null, socio?.slug);
   const [hoja, setHoja] = useState<null | 'enlace' | 'fichas' | ValeClub>(null);
   const [ocupado, setOcupado] = useState(false);
   const enMarcha = useRef(false);
@@ -83,7 +83,7 @@ export function SeccionClub({ negocioId, cliente, gestiona }: {
     if (await hacer(() => cambiar('club_dar_vale', { p_vale_id: v.id, p_cobro_id: null }, porQueNoSeDa), 'Entregado')) setHoja(null);
   };
 
-  const enlace = marca && socio.slug ? urlNegocio(marca, 'club', `#${socio.llave}`) : null;
+  const enlace = dir && socio.slug ? urlNegocio(dir, 'club', `#${socio.llave}`) : null;
   const conMesa = club.ajustes.juegos.length > 0 || socio.de_la_casa || socio.mayor_edad !== null;
 
   return (
@@ -105,7 +105,7 @@ export function SeccionClub({ negocioId, cliente, gestiona }: {
       {socio.sobres > 0 ? <Renglon titulo={`${contarSobres(socio.sobres)} por abrir`} /> : null}
       <Renglon
         titulo="Su enlace del club"
-        detalle={!enlace ? 'Hace falta encender las reservas por internet.' : socio.entro_en ? 'Ya lo ha abierto.' : 'Todavía no lo ha abierto.'}
+        detalle={!socio.slug ? 'Hace falta encender las reservas por internet.' : socio.entro_en ? 'Ya lo ha abierto.' : 'Todavía no lo ha abierto.'}
         accion={enlace ? <Boton aria-label="Enseñar su enlace" onClick={() => setHoja('enlace')}>Enseñar</Boton> : undefined}
       />
       {conMesa ? (

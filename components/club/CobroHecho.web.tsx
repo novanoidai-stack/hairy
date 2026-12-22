@@ -16,7 +16,7 @@ import type { DeCobro, SocioClub } from '@/lib/club/tipos';
 import { pedir } from '@/lib/club/useClub';
 import { formatNumero } from '@/lib/dinero';
 import { useResponsive } from '@/lib/hooks/useResponsive';
-import { urlNegocio } from '@/lib/negocio/enlaces';
+import { direccionDe, urlNegocio } from '@/lib/negocio/enlaces';
 import { leerMiNegocio } from '@/lib/negocio/miNegocio';
 import { voz } from '@/lib/negocio/voz';
 import { supabase } from '@/lib/supabase';
@@ -74,12 +74,13 @@ export function CobroHecho() {
       const porSocio = new Map<string, Ganado>();
       cobros.forEach((c, i) => {
         const socio = c?.socio;
+        const dir = socio?.slug ? direccionDe(marca, socio.slug) : null;
         // Sin pagina que abrir (club cerrado, persona bloqueada o portal apagado) el QR no llevaria a nada.
-        if (!c || !socio || !marca || socio.bloqueado || !(socio.abierto || socio.de_la_casa)) return;
+        if (!c || !socio || !dir || socio.bloqueado || !(socio.abierto || socio.de_la_casa)) return;
         const previo = porSocio.get(socio.id);
         porSocio.set(socio.id, {
           socio, quien: personas.get(ids[i]), dadas: (previo?.dadas ?? 0) + c.dadas,
-          enlace: urlNegocio(marca, 'club', `#${socio.llave}`),
+          enlace: urlNegocio(dir, 'club', `#${socio.llave}`),
         });
       });
       setGente([...porSocio.values()]);
