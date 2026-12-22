@@ -21,6 +21,7 @@ import {
   conDefectos, esValorGuardable, slugDe, type ClaveAjuste, type ConfigAjustes,
 } from '@/lib/ajustes/config';
 import { ColaDeGuardado } from '@/lib/ajustes/guardado';
+import { useAjustesTienda, type AjustesDeTienda, type FalloAlGuardar } from '@/lib/tienda/useAjustesTienda';
 
 export interface Profesional {
   id: string;
@@ -59,6 +60,8 @@ interface Contexto {
   ponerPortal: (cambios: Record<string, unknown>) => void;
   asegurarPortal: () => Promise<Portal | null>;
   setPortal: (p: Portal | null) => void;
+  // La tienda se guarda por su cuenta, pero lo que falle sale en la misma linea que lo demas.
+  tienda: AjustesDeTienda;
   profesionales: Profesional[];
   recargarProfesionales: () => Promise<void>;
   incluye: (funcion: FuncionPlan) => boolean;
@@ -242,6 +245,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     setAvisoTexto(texto);
     setTimeout(() => setAvisoTexto((t) => (t === texto ? '' : t)), 2200);
   }, []);
+  const { tienda, fallo: falloTienda } = useAjustesTienda(negocioId, avisar);
 
   const confirmar = useCallback((o: OpcionesConfirmar) => new Promise<boolean>((resolver) => {
     setEscrito('');
@@ -263,6 +267,7 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     ponerPortal,
     asegurarPortal,
     setPortal,
+    tienda,
     profesionales,
     recargarProfesionales,
     // La demo lo ensena todo: es el escaparate.
@@ -272,9 +277,10 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
     confirmar,
     ir,
     foco,
-  }), [negocioId, perfil, cfg, poner, ponerVarias, guardarYa, portal, ponerPortal, asegurarPortal, setPortal, profesionales,
+  }), [negocioId, perfil, cfg, poner, ponerVarias, guardarYa, portal, ponerPortal, asegurarPortal, setPortal, tienda, profesionales,
     recargarProfesionales, estado, avisar, confirmar, ir, foco]);
 
+  const fallo: FalloAlGuardar | null = estado === 'error' ? { texto: errorTexto, reintentar: escribir } : falloTienda;
   const puedeConfirmar = !dialogo?.escribir || escrito.trim().toLowerCase() === dialogo.escribir.trim().toLowerCase();
 
   return (
@@ -284,10 +290,10 @@ export function AjustesProvider({ perfil, configInicial, portalInicial, profesio
       {/* Una sola linea flotante para todo lo que pasa sin que se haya pedido ver. */}
       <Flotante>
       <div aria-live="polite">
-        {estado === 'error' ? (
+        {fallo ? (
           <div className="aj-estado" role="alert">
-            <span>{errorTexto}</span>
-            <button type="button" onClick={() => { void escribir(); }}>Reintentar</button>
+            <span>{fallo.texto}</span>
+            {fallo.reintentar ? <button type="button" onClick={() => { void fallo.reintentar?.(); }}>Reintentar</button> : null}
           </div>
         ) : avisoTexto ? (
           <div className="aj-estado">{avisoTexto}</div>

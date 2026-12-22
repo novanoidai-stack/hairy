@@ -1,6 +1,7 @@
 // El proveedor de Ajustes con su guardado real y la base de datos falsa. Hace falta aqui porque en
 // la demo el guardado no se ejecuta, y contra produccion no se prueba: sin este test, nadie veria
 // que se manda de verdad al tocar un ajuste.
+import { useEffect, type ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,9 +11,21 @@ const bd = vi.hoisted(() => ({
   updates: [] as Record<string, unknown>[],
   inserts: [] as Record<string, unknown>[],
   fallarUpsert: false,
+  tienda: { abierta: true, nombre: 'Tienda', nota: null as string | null, dias: 1, por_persona: 3 },
+  tiendaGuardada: [] as Record<string, unknown>[],
+  tiendaDice: null as { error: string } | 'sin red' | null,
 }));
 
 vi.mock('@/lib/supabase', () => {
+  const rpc = async (nombre: string, args?: { p_cambios?: Record<string, unknown> }) => {
+    if (nombre === 'tienda_guardar') {
+      if (bd.tiendaDice === 'sin red') return { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } };
+      if (bd.tiendaDice) return { data: bd.tiendaDice, error: null };
+      bd.tiendaGuardada.push(args?.p_cambios ?? {});
+      bd.tienda = { ...bd.tienda, ...args?.p_cambios };
+    }
+    return { data: { ajustes: { ...bd.tienda }, viva: true, marca: null, en_la_web: 0, apartados: [], ultimos: [] }, error: null };
+  };
   const tabla = (nombre: string) => {
     const b: Record<string, unknown> = {};
     const encadenar = () => b;
@@ -36,7 +49,7 @@ vi.mock('@/lib/supabase', () => {
     };
     return b;
   };
-  return { supabase: { from: tabla }, IS_DEMO_MODE: false };
+  return { supabase: { from: tabla, rpc }, IS_DEMO_MODE: false };
 });
 vi.mock('@/lib/reportarError', () => ({ reportarError: vi.fn() }));
 vi.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
@@ -65,6 +78,16 @@ const montar = (portal: Record<string, unknown> | null = { negocio_id: 'n1', slu
   </AjustesProvider>,
 );
 
+function SeccionDeLaTienda() {
+  const { cargar, cambiar, valores } = useAjustes().tienda;
+  useEffect(() => { void cargar(); }, [cargar]);
+  return valores ? <button onClick={() => cambiar({ abierta: false }, 0)}>tienda:{valores.abierta ? 'abierta' : 'cerrada'}</button> : null;
+}
+
+const enAjustes = (seccion: ReactNode) => (
+  <AjustesProvider perfil={perfil} configInicial={bd.config} portalInicial={null} profesionalesIniciales={[]} ir={vi.fn()} foco={null}>{seccion}</AjustesProvider>
+);
+
 describe('AjustesProvider', () => {
   beforeEach(() => {
     bd.config = { presupuesto_reply_to: 'salon' };
@@ -72,6 +95,9 @@ describe('AjustesProvider', () => {
     bd.updates = [];
     bd.inserts = [];
     bd.fallarUpsert = false;
+    bd.tienda = { abierta: true, nombre: 'Tienda', nota: null, dias: 1, por_persona: 3 };
+    bd.tiendaGuardada = [];
+    bd.tiendaDice = null;
   });
 
   it('enseña los defectos sin escribirlos', async () => {
@@ -136,5 +162,39 @@ describe('AjustesProvider', () => {
     fireEvent.click(screen.getByText('color'));
     unmount();
     await waitFor(() => expect(bd.updates).toHaveLength(1));
+  });
+
+  it('la tienda: lo que falla al salir de su seccion se dice, y se guarda al volver la red', async () => {
+    const { rerender } = render(enAjustes(<SeccionDeLaTienda />));
+    bd.tiendaDice = 'sin red';
+    fireEvent.click(await screen.findByText('tienda:abierta'));
+    rerender(enAjustes(null));
+    expect(await screen.findByText('Reintentar')).toBeTruthy();
+    expect(bd.tiendaGuardada).toHaveLength(0);
+    bd.tiendaDice = null;
+    fireEvent(window, new Event('online'));
+    await waitFor(() => expect(bd.tiendaGuardada).toEqual([{ abierta: false }]));
+    await waitFor(() => expect(screen.queryByText('Reintentar')).toBeNull());
+  });
+
+  it('la tienda: al volver a su seccion, lo que fallo se guarda antes de leer', async () => {
+    const { rerender } = render(enAjustes(<SeccionDeLaTienda />));
+    bd.tiendaDice = 'sin red';
+    fireEvent.click(await screen.findByText('tienda:abierta'));
+    rerender(enAjustes(null));
+    await screen.findByText('Reintentar');
+    bd.tiendaDice = null;
+    rerender(enAjustes(<SeccionDeLaTienda />));
+    await waitFor(() => expect(bd.tienda.abierta).toBe(false));
+    expect(await screen.findByText('tienda:cerrada')).toBeTruthy();
+  });
+
+  it('la tienda: con un no del servidor vuelve lo que habia, y no hay nada que reintentar', async () => {
+    render(enAjustes(<SeccionDeLaTienda />));
+    bd.tiendaDice = { error: 'plan' };
+    fireEvent.click(await screen.findByText('tienda:abierta'));
+    expect(await screen.findByText('La tienda va con el plan Estudio.')).toBeTruthy();
+    expect(screen.getByText('tienda:abierta')).toBeTruthy();
+    expect(screen.queryByText('Reintentar')).toBeNull();
   });
 });
