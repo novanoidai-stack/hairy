@@ -5,8 +5,7 @@
 // es quitar las palabras que no dicen nada, llevar cada palabra a su raiz para que «cobrar» case
 // con «cobro», y los sinonimos de lib/ajustes/registro.ts, escritos con las palabras del salon.
 
-import { AJUSTES, GRUPOS, SECCIONES, ajusteDe, ajusteEnUso, seccionDe, type Ajuste, type GrupoId, type Seccion } from './registro';
-import { enUso } from '../negocio/perfil';
+import { AJUSTES, GRUPOS, SECCIONES, ajusteDe, ajusteEnUso, seccionDe, seccionEnUso, type Ajuste, type GrupoId, type Seccion } from './registro';
 
 // Algo del propio salon: un servicio, una persona. Lo que busca quien escribe «precio del balayage».
 export interface EntradaExtra {
@@ -178,7 +177,7 @@ export function buscarAjustes(consulta: string, limite = 8, extras: EntradaExtra
   for (const entrada of [...INDICE, ...extras.map(indexarExtra)]) {
     // Lo que este negocio no usa no se ofrece: el indice es fijo, el perfil se mira al buscar.
     const r = entrada.resultado;
-    if (r.tipo === 'ajuste' ? !ajusteEnUso(ajusteDe(r.id)) : !enUso(seccionDe(r.seccion))) continue;
+    if (r.tipo === 'ajuste' ? !ajusteEnUso(ajusteDe(r.id)) : !seccionEnUso(seccionDe(r.seccion))) continue;
     const puntos = puntuar(limpia, palabras, entrada.campos);
     if (puntos > 0) encontrados.push({ ...entrada.resultado, puntos });
   }

@@ -2,6 +2,7 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { buscarAjustes, normalizar, palabrasDe, raiz } from './buscar';
 import { AJUSTES, GRUPOS, SECCIONES, destinoDe, seccionesDe } from './registro';
+import { apuntarClub } from '../club/encendido';
 
 // Lo que escribe un salon de verdad, y donde tiene que llevarle.
 const CASOS: [string, string][] = [
@@ -117,6 +118,19 @@ Deno.test('los id de ?tab= que usan otras pantallas siguen llevando a su seccion
   const heredados = ['general', 'horarios', 'servicios', 'agenda', 'recursos', 'comisiones', 'pagos', 'presupuestos', 'plantillas',
     'migracion_magica', 'notificaciones', 'politicas', 'reserva', 'recompensas', 'referidos', 'accesos', 'cuenta', 'soporte'];
   for (const tab of heredados) assertEquals(destinoDe(tab).tipo, 'seccion', tab);
+});
+
+Deno.test('con club de fichas no se ofrece la fidelizacion antigua, y su enlace sigue abriendo', () => {
+  const hay = () => seccionesDe('mensajes').some((s) => s.id === 'recompensas');
+  const sale = () => buscarAjustes('puntos de fidelización').some((r) => r.seccion === 'recompensas');
+  assert(hay() && sale());
+  apuntarClub(true);
+  try {
+    assert(!hay() && !sale());
+    assertEquals(destinoDe('recompensas').tipo, 'seccion');
+  } finally {
+    apuntarClub(false);
+  }
 });
 
 Deno.test('un grupo se abre por su id y lo desconocido cae en la portada', () => {

@@ -14,6 +14,7 @@
 import type { FuncionPlan } from '../planes';
 import { voz } from '../negocio/voz';
 import { enUso, type Modulo } from '../negocio/perfil';
+import { clubEncendido } from '../club/encendido';
 
 export type GrupoId = 'salon' | 'agenda_servicios' | 'reservas_pagos' | 'mensajes' | 'equipo_accesos' | 'tu_cuenta';
 
@@ -34,6 +35,8 @@ export interface Seccion {
   plan?: FuncionPlan;
   // Solo para el negocio que usa ese modulo (una barberia no ve presupuestos). Ver lib/negocio.
   modulo?: Modulo;
+  // Con club de fichas esto lo hace el club, que tiene su pantalla: dos sistemas a la vez confunden.
+  sinClub?: boolean;
 }
 
 export interface Ajuste {
@@ -77,7 +80,7 @@ export const SECCIONES: Seccion[] = [
   { id: 'notificaciones', grupo: 'mensajes', titulo: voz('Avisos a clientas', 'Avisos a clientes'), que: 'Confirmaciones, recordatorios y retrasos por WhatsApp', sinonimos: ['mensajes automaticos', 'whatsapp', 'avisos', 'notificaciones', 'sms'] },
   { id: 'lista_espera', grupo: 'mensajes', titulo: 'Lista de espera', que: 'A quién avisar cuando se libra un hueco', sinonimos: ['hueco libre', 'cancelacion', 'avisar hueco', 'cola'], plan: 'lista_espera' },
   { id: 'resenas', grupo: 'mensajes', titulo: 'Reseñas', que: 'Pedir opinión después de cada visita', sinonimos: ['opiniones', 'valoraciones', 'estrellas', 'google'], plan: 'resenas' },
-  { id: 'recompensas', grupo: 'mensajes', titulo: 'Fidelización', que: 'Puntos y premios para que vuelvan', sinonimos: ['puntos', 'premios', 'tarjeta de puntos', 'niveles', 'logros', 'recompensas'] },
+  { id: 'recompensas', grupo: 'mensajes', titulo: 'Fidelización', que: 'Puntos y premios para que vuelvan', sinonimos: ['puntos', 'premios', 'tarjeta de puntos', 'niveles', 'logros', 'recompensas'], sinClub: true },
 
   { id: 'accesos', grupo: 'equipo_accesos', titulo: 'Accesos y roles', que: 'Quién entra en el programa y qué puede ver', sinonimos: ['permisos', 'invitar', 'cuentas', 'usuarios', 'staff', 'contrasena de empleado'] },
   { id: 'comisiones', grupo: 'equipo_accesos', titulo: 'Comisiones', que: 'Qué porcentaje se lleva cada persona', sinonimos: ['porcentaje', 'nomina', 'reparto', 'liquidacion', 'sueldo'] },
@@ -284,10 +287,11 @@ const GRUPO_POR_ID = new Map(GRUPOS.map((g) => [g.id, g]));
 export const seccionDe = (id: string): Seccion | undefined => SECCION_POR_ID.get(id);
 export const ajusteDe = (id: string): Ajuste | undefined => AJUSTE_POR_ID.get(id);
 export const grupoDe = (id: string): Grupo | undefined => GRUPO_POR_ID.get(id as GrupoId);
-// Las de un grupo que este negocio usa. Quien las pinta se suscribe al perfil (usePerfilNegocio).
-export const seccionesDe = (grupo: GrupoId): Seccion[] => SECCIONES.filter((s) => s.grupo === grupo && enUso(s));
+export const seccionEnUso = (s: Seccion | undefined): boolean => enUso(s) && !(s?.sinClub && clubEncendido());
+// Las de un grupo que este negocio usa. Quien las pinta se suscribe al perfil (usePerfilNegocio) y al club.
+export const seccionesDe = (grupo: GrupoId): Seccion[] => SECCIONES.filter((s) => s.grupo === grupo && seccionEnUso(s));
 // Un ajuste se ve si su modulo esta en uso y el de su seccion tambien.
-export const ajusteEnUso = (a: Ajuste | undefined): boolean => !a || (enUso(a) && enUso(SECCION_POR_ID.get(a.seccion)));
+export const ajusteEnUso = (a: Ajuste | undefined): boolean => !a || (enUso(a) && seccionEnUso(SECCION_POR_ID.get(a.seccion)));
 
 export type Destino =
   | { tipo: 'portada' }

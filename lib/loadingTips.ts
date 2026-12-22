@@ -3,7 +3,11 @@
 // no hay build compartido entre la app Expo y la web estática. Ver
 // docs/superpowers/specs/2026-07-03-loading-tips-design.md
 
+import { clubEncendido } from './club/encendido';
 import { voz } from './negocio/voz';
+
+// Con club de fichas, recompensas y niveles no se ofrecen: aconsejarlos mandaria a una pantalla que no sale.
+const sinClub = (...consejos: string[]) => (clubEncendido() ? [] : consejos);
 
 export const LOADING_TIPS: string[] = [
   'Desde la ficha de una cita puedes cobrar al momento con el botón "Cobrar": queda registrado en Caja sin pasos extra.',
@@ -15,12 +19,12 @@ export const LOADING_TIPS: string[] = [
   'Los presupuestos se envían con un enlace de pago: el cliente los acepta y paga sin salir del correo.',
   'En Informes puedes comparar lo estimado con lo realmente cobrado, para ver si hay hueco entre lo previsto y la caja.',
   'La ficha de color guarda las fases activa y de reposo del tinte, para no perder ningún detalle técnico entre visitas.',
-  'Puedes crear recompensas — descuento, producto o servicio — que canjeas cuando el cliente llega al número de visitas que marques.',
+  ...sinClub('Puedes crear recompensas — descuento, producto o servicio — que canjeas cuando el cliente llega al número de visitas que marques.'),
   'Puedes cerrar el salón un día concreto desde Agenda sin tocar los horarios generales del equipo.',
   'La Bandeja de mensajes reúne las conversaciones de cada cliente junto a su presupuesto o cita.',
   'El arqueo de caja del día se calcula solo: efectivo, datáfono y propinas, listo para cuadrar al cerrar.',
   'Cada reseña que deja un cliente aparece automáticamente en su portal público, sin copiarla a mano.',
-  'Los niveles de fidelización (Nuevo, Habitual, VIP...) se calculan solos según las visitas o el gasto de cada cliente.',
+  ...sinClub('Los niveles de fidelización (Nuevo, Habitual, VIP...) se calculan solos según las visitas o el gasto de cada cliente.'),
   'El checklist "Pon en marcha tu salón" te guía paso a paso hasta tener todo listo para tu primer cliente real.',
   'Desde Equipo puedes vincular la cuenta de acceso de cada profesional a su ficha, para que gestione su propia jornada.',
   'La agenda evita solapes automáticamente, incluso en servicios con fases de tinte encadenadas entre profesionales.',

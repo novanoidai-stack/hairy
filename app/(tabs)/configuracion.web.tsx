@@ -54,11 +54,29 @@ import { usePerfilNegocio } from '@/lib/negocio/usePerfil';
 import type { MarcaNegocio } from '@/lib/negocio/enlaces';
 import { useMiNegocio } from '@/lib/negocio/miNegocio';
 import { nombreRed, REDES, tieneRedes } from '@/lib/negocio/redes';
+import { useTieneClub } from '@/lib/club/useClub';
 
 function Recursos() { const { negocioId } = useAjustes(); return <TabRecursos negocioId={negocioId} />; }
 function Presupuestos() { const { negocioId } = useAjustes(); return <TabPresupuestoConceptos negocioId={negocioId} />; }
 function Importar() { const { negocioId } = useAjustes(); return <TabMigracionMagica negocioId={negocioId} />; }
-function Recompensas() { const { negocioId } = useAjustes(); return <TabRecompensas negocioId={negocioId} />; }
+
+// Con club de fichas esta seccion no sale en la lista ni en el buscador. A quien llega por un enlace antiguo se
+// le dice a donde ir, y lo que ya tuviera creado sigue ahi.
+function Recompensas() {
+  const { negocioId } = useAjustes();
+  const router = useRouter();
+  if (!useTieneClub()) return <TabRecompensas negocioId={negocioId} />;
+  return (
+    <>
+      <Mensaje>De premiar a quien vuelve se encarga ahora el club de fichas.</Mensaje>
+      <FilaIr titulo="Abrir el club" sub="Fichas, premios, vales y sobres." onClick={() => router.push('/(tabs)/club' as never)} />
+      <details style={{ marginTop: 24 }}>
+        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', color: 'var(--m-tinta-2)' }}>Lo que tenías antes del club</summary>
+        <TabRecompensas negocioId={negocioId} />
+      </details>
+    </>
+  );
+}
 
 const CONTENIDO: Record<string, ComponentType> = {
   general: SeccionDatos,
@@ -366,7 +384,8 @@ function Portada({ resumen }: { resumen: Resumen | null }) {
       ayuda: `Comisión ${p.comision_pct ?? c.cfg.comisionBase} %`, sinonimos: ['comision', 'porcentaje'],
     })),
   ], [resumen, conRedes, c.profesionales, c.cfg.comisionBase]);
-  const resultados = useMemo(() => buscarAjustes(consulta, 8, extras), [consulta, extras]);
+  const conClub = useTieneClub();
+  const resultados = useMemo(() => buscarAjustes(consulta, 8, extras), [consulta, extras, conClub]);
   const entrada = useRef<HTMLInputElement>(null);
   const buscando = consulta.trim().length > 0;
 
@@ -463,6 +482,7 @@ function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | nu
   const c = useAjustes();
   usePerfilNegocio();
   const marca = useMiNegocio(c.negocioId);
+  useTieneClub();
   const titulo = grupoDe(grupo)?.titulo ?? '';
   return (
     <>

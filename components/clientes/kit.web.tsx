@@ -1,5 +1,5 @@
 // Piezas de la interfaz del destino Clientes, con el lenguaje de docs/fase-b/LENGUAJE.md.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 // @ts-ignore: react-dom no trae tipos en este proyecto
 import { createPortal } from 'react-dom';
@@ -103,6 +103,7 @@ export function Hoja({ titulo, subtitulo, onCerrar, children, pie, ancha, bloque
   bloqueada?: boolean;
 }) {
   const caja = useRef<HTMLDivElement>(null);
+  const idTitulo = useId();
   const cerrar = useRef(onCerrar);
   cerrar.current = onCerrar;
   const bloqueo = useRef(bloqueada);
@@ -129,10 +130,10 @@ export function Hoja({ titulo, subtitulo, onCerrar, children, pie, ancha, bloque
     <div className="mc">
       <Estilos />
       <div className="mc-velo" onClick={() => { if (!bloqueada) onCerrar(); }} />
-      <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" className={`mc-hoja${ancha ? ' mc-hoja-ancha' : ''}`} style={{ outline: 'none' }}>
+      <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={idTitulo} className={`mc-hoja${ancha ? ' mc-hoja-ancha' : ''}`} style={{ outline: 'none' }}>
         <div className="mc-hoja-cabeza">
           <div style={{ minWidth: 0 }}>
-            <h2>{titulo}</h2>
+            <h2 id={idTitulo}>{titulo}</h2>
             {subtitulo ? <p className="mc-segundo" style={{ marginTop: 2 }}>{subtitulo}</p> : null}
           </div>
           <button type="button" className="mc-btn mc-btn-texto mc-btn-icono" aria-label="Cerrar" onClick={onCerrar} disabled={bloqueada}>

@@ -1,5 +1,8 @@
 // Bonos y recompensas. Sin recompensas configuradas no se pinta nada: antes salia una tarjeta de diez
 // sellos inventada, que prometia un premio que el salon no habia definido.
+//
+// Con club de fichas las recompensas por visitas dejan de ofrecerse: no puede haber dos sistemas contando a la
+// vez. La que ya se habia ganado se sigue viendo y se canjea igual.
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -7,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { euros } from '@/lib/clientes/cartera';
 import { bonoTexto } from '@/lib/clientes/ficha';
+import { useTieneClub } from '@/lib/club/useClub';
 import { useBonos, useRecompensas } from '@/lib/datos/fichaCliente';
 import { Boton, Seccion, useTostada } from '../kit.web';
 
@@ -16,6 +20,7 @@ export function SeccionBonos({ negocioId, clienteId, citasCompletadas, refCaja }
   const qc = useQueryClient();
   const avisar = useTostada();
   const router = useRouter();
+  const conClub = useTieneClub();
   const [canjeando, setCanjeando] = useState(false);
 
   const lista = bonos.data ?? [];
@@ -24,6 +29,7 @@ export function SeccionBonos({ negocioId, clienteId, citasCompletadas, refCaja }
   const canjeadas = new Set(canjes.map((c) => c.recompensa_id));
   const disponible = recompensas.find((r) => citasCompletadas >= r.umbral_visitas && !canjeadas.has(r.id));
   const siguiente = recompensas.find((r) => citasCompletadas < r.umbral_visitas);
+  const conRecompensas = conClub ? !!disponible : recompensas.length > 0;
 
   async function canjear(id: string) {
     setCanjeando(true);
@@ -42,8 +48,8 @@ export function SeccionBonos({ negocioId, clienteId, citasCompletadas, refCaja }
   }
 
   return (
-    <Seccion id="ficha-bonos" titulo="Bonos y recompensas" refCaja={refCaja} acciones={<button type="button" className="mc-enlace" onClick={() => router.push('/(tabs)/caja' as never)}>Vender bono</button>}>
-      {lista.length === 0 && recompensas.length === 0 ? <p className="mc-segundo" style={{ padding: '12px 0' }}>Sin bonos.</p> : null}
+    <Seccion id="ficha-bonos" titulo={conClub && !disponible ? 'Bonos' : 'Bonos y recompensas'} refCaja={refCaja} acciones={<button type="button" className="mc-enlace" onClick={() => router.push('/(tabs)/caja' as never)}>Vender bono</button>}>
+      {lista.length === 0 && !conRecompensas ? <p className="mc-segundo" style={{ padding: '12px 0' }}>Sin bonos.</p> : null}
       {lista.map((b) => (
         <div key={b.id} className="mc-objeto">
           <div className="mc-objeto-cabeza"><h3>{b.servicio ?? 'Bono'}</h3><span className="mc-segundo" style={{ fontSize: 13 }}>{euros(b.precio_cents)}</span></div>
@@ -65,7 +71,7 @@ export function SeccionBonos({ negocioId, clienteId, citasCompletadas, refCaja }
           ) : null}
         </div>
       ))}
-      {recompensas.length > 0 ? (
+      {conRecompensas ? (
         <div className="mc-fila mc-sinlinea" style={{ marginTop: 4 }}>
           <span className="mc-fila-valor">
             {disponible ? `Tiene lista: ${disponible.nombre}` : siguiente ? `${citasCompletadas} de ${siguiente.umbral_visitas} visitas para ${siguiente.nombre}` : 'Ha conseguido todas las recompensas'}

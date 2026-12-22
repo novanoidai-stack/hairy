@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { TAG_RESENO_MECHA, TAG_RESENO_SALON, TAGS_RESENA } from '@/lib/constants';
 import { mensajeDeError } from '@/lib/errores';
 import { telefonoLegible } from '@/lib/clientes/telefono';
+import { useTieneClub } from '@/lib/club/useClub';
 import { guardarCliente } from '@/lib/datos/cartera';
 import { useNiveles, type ClienteCompleto } from '@/lib/datos/fichaCliente';
 import { COMO_NOS_CONOCIO } from '../hojas/ClienteHoja.web';
@@ -26,6 +27,8 @@ export function SeccionDatos({ negocioId, cliente, etiquetasSalon, profHabitual,
 }) {
   const avisar = useTostada();
   const niveles = useNiveles(negocioId);
+  // Con club de fichas los niveles no se ofrecen. A quien ya le pusieron uno a mano se le sigue viendo.
+  const conNiveles = !useTieneClub() || !!cliente.nivel_fidelizacion_override;
   const [nueva, setNueva] = useState('');
   const etiquetas = cliente.etiquetas ?? [];
   const propias = etiquetas.filter((e) => !TAGS_RESENA.includes(e));
@@ -87,7 +90,7 @@ export function SeccionDatos({ negocioId, cliente, etiquetasSalon, profHabitual,
         <summary>Preferencias y reglas</summary>
         <Fila etiqueta="Le escribes por" accion={selector(cliente.canal_preferido ?? 'whatsapp', CANALES, 'canal_preferido', 'Canal preferido')} />
         <Fila etiqueta="Señal online" accion={selector(cliente.deposito_perfil_override ?? '', SENAL, 'deposito_perfil_override', 'Señal al reservar online')} />
-        {(niveles.data?.length ?? 0) > 0 ? (
+        {conNiveles && (niveles.data?.length ?? 0) > 0 ? (
           <Fila etiqueta="Nivel" accion={selector(cliente.nivel_fidelizacion_override ?? '', [{ id: '', etiqueta: 'Según sus visitas' }, ...(niveles.data ?? []).map((n) => ({ id: n.id, etiqueta: n.nombre }))], 'nivel_fidelizacion_override', 'Nivel de fidelidad')} />
         ) : null}
         <div className="mc-campo">

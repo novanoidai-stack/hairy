@@ -61,6 +61,7 @@ export const CSS_CLIENTES = `
   .mc-btn { min-height: 44px; }
   .mc-btn-pequeno { min-height: 36px; }
   .mc-btn-icono { width: 44px; }
+  .mc-interruptor::before { content: ""; position: absolute; inset: -9px -1px; }
 }
 .mc-enlace { font-size: 13px; font-weight: 500; color: var(--m-tinta-2); text-decoration: none; white-space: nowrap; }
 @media (hover: hover) { .mc button.mc-enlace:hover, .mc a.mc-enlace:hover { color: var(--m-acento); } }
@@ -175,6 +176,7 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-pliegue > summary::-webkit-details-marker { display: none; }
 .mc-pliegue > summary::after { content: "+"; font-size: 15px; color: var(--m-pista); }
 .mc-pliegue[open] > summary::after { content: "–"; }
+@media (pointer: coarse) { .mc-pliegue > summary, .mc-hoja .mc-opcion { min-height: 44px; } }
 @media (hover: hover) { .mc-pliegue > summary:hover { color: var(--m-tinta); } }
 
 /* PhoneInput trae sus propios estilos en linea: aqui se igualan a los demas campos. */
@@ -195,8 +197,10 @@ select.mc-entrada { appearance: none; -webkit-appearance: none; padding-right: 3
 .mc-menu hr { width: 100%; height: 1px; border: 0; background: var(--m-linea); margin: 6px 0; }
 
 /* Aviso flotante */
-.mc-tostada { position: fixed; z-index: 1300; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 16px; display: flex; align-items: center; gap: 14px; border-radius: 12px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-size: 15px; box-shadow: var(--m-flota); animation: mcAparece .15s var(--m-curva); }
+.mc-tostada { position: fixed; z-index: 1300; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; display: flex; align-items: center; gap: 14px; border-radius: 12px; background: var(--m-tinta); color: var(--m-sobre-tinta); font-size: 15px; box-shadow: var(--m-flota); animation: mcAparece .15s var(--m-curva); }
 .mc-tostada button { color: var(--m-sobre-tinta); font-weight: 600; }
+/* La raiz pinta todo de tinta (app/_layout.tsx) y el aviso va del reves: sin esto, sus letras no se ven. */
+.mc-tostada span { color: inherit; }
 @media (max-width: 767px) { .mc-tostada { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
 
 /* Para hoy */

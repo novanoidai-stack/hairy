@@ -24,6 +24,7 @@ import { FusionarHoja } from '../hojas/FusionarHoja.web';
 import { SupresionHoja } from '../hojas/SupresionHoja.web';
 import { Avatar, Banda, Boton, Campo, Fila, Hoja, Icono, Menu, useTostada } from '../kit.web';
 import { SeccionBonos } from './SeccionBonos.web';
+import { SeccionClub } from './SeccionClub.web';
 import { SeccionColor } from './SeccionColor.web';
 import { SeccionDatos } from './SeccionDatos.web';
 import { SeccionFotos } from './SeccionFotos.web';
@@ -319,6 +320,7 @@ export function FichaCliente({ cliente: c, negocioId, perfil, servicios, profesi
 
         <div className="mc-ficha-col">
           <div className="mc-orden-1"><SeccionNotas negocioId={negocioId} clienteId={c.id} notas={completo.data?.notas ?? ''} plantillas={config.data?.plantillasNota ?? []} verInternas={can(perfil, 'clientes.notas_internas')} /></div>
+          <div className="mc-orden-2"><SeccionClub negocioId={negocioId} cliente={c} gestiona={can(perfil, 'config.ver')} /></div>
           <div className="mc-orden-2"><SeccionBonos negocioId={negocioId} clienteId={c.id} citasCompletadas={citasCompletadas} /></div>
           <div className="mc-orden-2"><SeccionFotos negocioId={negocioId} clienteId={c.id} publicarPermitido={fotoPermitida} /></div>
           {completo.data ? (
