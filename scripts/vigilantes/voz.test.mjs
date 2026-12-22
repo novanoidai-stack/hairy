@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vigilante, { auditar, auditarLocal, esCandidato, normalizar } from './voz.mjs';
+import vigilante, { auditar, auditarDatos, auditarLocal, esCandidato, normalizar } from './voz.mjs';
 import { textosDe, LOCAL } from '../voz/escaner.mjs';
 
 const candidatosDe = (rel, src) =>
@@ -92,4 +92,12 @@ test('«salón» a pelo es un hallazgo; con local(), como llamada o como etiquet
     export const c = voz(local('Las clientas del salón'), local('Los clientes del salón'));
     export const ruta = '/(tabs)/salon';
     export function D() { return <p>{local('El salón está cerrado')}</p>; }`), []);
+});
+
+test('una etiqueta que se guarda en la base de datos no pasa por local()', () => {
+  const de = (src) => auditarDatos(textosDe('lib/a.ts', src, LOCAL).textos.map((t) => ({ fichero: 'lib/a.ts', texto: t.texto, linea: t.linea, envuelto: t.envuelto })));
+  const h = de("export const TAG = local('Reseñó salón');");
+  assert.equal(h.length, 1);
+  assert.equal(h[0].nivel, 'bloqueante');
+  assert.deepEqual(de("export const TAG = 'Reseñó salón'; export const a = local('Del salón');"), []);
 });

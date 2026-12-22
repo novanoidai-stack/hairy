@@ -1,5 +1,3 @@
-import { local } from './negocio/local';
-
 export const NEGOCIO_ID_FALLBACK = 'prueba_46980';
 
 export const HORARIO_APERTURA = {
@@ -154,7 +152,7 @@ export function categoriaCumple(
 // Etiquetas reservadas para el seguimiento manual de resenas. Las resenas del portal son
 // anonimas, asi que el staff marca a mano si un cliente ha valorado el salon y/o Mecha.
 // Se guardan en clientes.etiquetas pero NO se muestran como etiquetas manuales.
-export const TAG_RESENO_SALON = local('Reseñó salón');
+export const TAG_RESENO_SALON = 'Reseñó salón';
 export const TAG_RESENO_MECHA = 'Reseñó Mecha';
 export const TAGS_RESENA = [TAG_RESENO_SALON, TAG_RESENO_MECHA];
 

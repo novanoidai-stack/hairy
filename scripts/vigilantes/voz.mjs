@@ -24,7 +24,8 @@
 // Y EL NOMBRE DEL SITIO (22 dic 2026)
 // Lo mismo con «salón»: en una barberia se lee «barbería», y para eso el texto va en
 // `local('Horario del salón')` (lib/negocio/local.ts), que cambia el nombre y lo que concuerda. Aqui
-// no hay excepciones por texto: los pocos ficheros que se quedan fuera estan en SIN_LOCAL.
+// no hay excepciones por texto: los pocos ficheros que se quedan fuera estan en SIN_LOCAL. Y al reves:
+// lo de DATOS se guarda en la base de datos, y traducirlo es dejar de encontrar lo que ya hay.
 //
 // LO QUE NO MIRA, PARA QUE NADIE CREA QUE SI
 //   - Otras palabras con genero que no llevan «clienta» («Avisada el…», «las dormidas»).
@@ -47,6 +48,21 @@ export const SIN_LOCAL = {
   'lib/portalI18n.ts': 'las paginas publicas tienen su propia tabla (BARBERIA) y su prueba',
   'lib/inicio/puertoSimulado.ts': 'negocios inventados para probar el alta: son nombres propios',
 };
+
+// Etiquetas que se guardan tal cual en la base de datos. No son textos de pantalla.
+export const DATOS = new Set(['Reseñó salón']);
+
+export function auditarDatos(textos) {
+  return textos.filter((t) => t.envuelto && DATOS.has(normalizar(t.texto))).map((t) => hallazgo({
+    clave: `voz/dato-con-local-${t.fichero}-${normalizar(t.texto)}`,
+    nivel: 'bloqueante',
+    ambito: 'coherencia',
+    titulo: `${t.fichero}:${t.linea} pasa «${normalizar(t.texto)}» por local(), y es un dato guardado`,
+    detalle: 'Una barberia lo guardaria y lo buscaria con otro nombre: las fichas que ya lo tienen lo perderian. Dejalo a pelo.',
+    fichero: t.fichero,
+    linea: t.linea,
+  }));
+}
 
 export function auditarLocal(textos) {
   return textos.map((t) => hallazgo({
@@ -152,6 +168,7 @@ async function ejecutar() {
 
   const candidatos = [];
   const sitios = [];
+  const datos = [];
   let envueltos = 0;
   let conLocal = 0;
   const ficheros = ficherosDe(RAIZ);
@@ -159,8 +176,8 @@ async function ejecutar() {
     const src = readFileSync(path.join(RAIZ, rel), 'utf8');
     if (!(rel in SIN_LOCAL) && LOCAL.re.test(src)) {
       for (const t of textosDe(rel, src, LOCAL).textos) {
-        if (t.envuelto) conLocal += 1;
-        else if (!t.saltar) sitios.push({ fichero: rel, texto: t.texto, linea: t.linea });
+        if (t.envuelto) { conLocal += 1; datos.push({ fichero: rel, texto: t.texto, linea: t.linea, envuelto: true }); }
+        else if (!t.saltar && !DATOS.has(normalizar(t.texto))) sitios.push({ fichero: rel, texto: t.texto, linea: t.linea });
       }
     }
     if (!/clienta/i.test(src)) continue;
@@ -179,7 +196,7 @@ async function ejecutar() {
     );
   }
 
-  return [...auditar(candidatos, excepciones), ...auditarLocal(sitios)];
+  return [...auditar(candidatos, excepciones), ...auditarLocal(sitios), ...auditarDatos(datos)];
 }
 
 export default {
