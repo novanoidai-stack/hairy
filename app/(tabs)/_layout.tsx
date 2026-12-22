@@ -6,6 +6,7 @@ import { BarraGlobal } from '@/components/layout/BarraGlobal';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
 import { GateFichaje } from '@/components/jornada/GateFichaje';
 import { AvisoCobroFallido } from '@/components/acceso/AvisoCobroFallido';
+import { CobroHecho } from '@/components/club/CobroHecho';
 
 export default function TabsLayout({ children }: { children?: React.ReactNode }) {
   const { c } = useTheme();
@@ -40,6 +41,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
         </View>
         {/* Control horario: aviso (o bloqueo, si el salon lo activa) de fichaje. */}
         <GateFichaje />
+        <CobroHecho />
       </View>
     );
   }
@@ -53,6 +55,7 @@ export default function TabsLayout({ children }: { children?: React.ReactNode })
     <>
     <GateFichaje />
     <AvisoCobroFallido />
+    <CobroHecho />
     <Tabs
       tabBar={(props) => <MobileTabBar state={props.state} navigation={props.navigation} />}
       screenOptions={{

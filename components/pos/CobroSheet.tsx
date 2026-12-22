@@ -1,16 +1,24 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
 import { supabase } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { identidadActiva } from '@/lib/identidadActiva';
 import { mensajeDeError } from '@/lib/errores';
 import { useLectorCodigoBarras } from '@/lib/hooks/useLectorCodigoBarras';
+import { usePerfil } from '@/lib/hooks/usePerfil';
 import { calcularTicket, repartoMixto } from '@/lib/caja/ticket';
+import { avisarCobroAbierto, avisarCobroHecho } from '@/lib/club/avisoCobro';
+import { fichasDeVenta } from '@/lib/club/cuentas';
+import { fichas } from '@/lib/club/textos';
+import { olvidarClub, useClub } from '@/lib/club/useClub';
+import { fraseDeVale, type ValeConDueno } from '@/lib/club/vales';
 import { centimosATexto, formatEUR } from '@/lib/dinero';
 import { Ionicons } from '@expo/vector-icons';
 import {
   Aviso, Boton, Campo, Enlace, Entrada, Fila, Hoja, Interruptor, Lista, Pliegue, Segmento, Selector,
 } from '@/components/numeros/kit.web';
+import { useValesDelCobro } from '@/components/club/valesDelCobro.web';
 import { SelectorCatalogo, type ItemCatalogo, type TipoCatalogo } from './SelectorCatalogo';
 import { BuscaClienta, type ClientaElegida } from './BuscaClienta.web';
 import { voz } from '@/lib/negocio/voz';
@@ -132,6 +140,10 @@ interface CitaCobrable {
   // en p_base_cents: la señal la descuenta el mismo).
   precioCents: number;
   senalCents: number;
+  // De quien es y que servicio lleva, para saber que vales del club caben. Null tambien si no se pudo leer.
+  clienteId: string | null;
+  clienteNombre: string | null;
+  servicioId: string | null;
 }
 
 // Una relacion de Supabase llega como objeto o como array segun la cardinalidad
@@ -159,6 +171,12 @@ export function CobroSheet(props: CobroSheetProps) {
   const [error, setError] = useState('');
   const [bonoDisponible, setBonoDisponible] = useState<any>(null);
   const [usarBono, setUsarBono] = useState(false);
+  const qc = useQueryClient();
+  const perfil = usePerfil();
+  const club = useClub();
+
+  // Lo que se ensenaba del cobro anterior se quita: ya se esta cobrando otro.
+  useEffect(() => { avisarCobroAbierto(); }, []);
 
   // --- Tarjeta Regalo ---
   const [trCodigo, setTrCodigo] = useState('');
@@ -353,11 +371,14 @@ export function CobroSheet(props: CobroSheetProps) {
     (async () => {
       const { data, error: dbErr } = await supabase
         .from('citas')
-        .select('id, servicios(nombre, precio), pagos(tipo, importe_cents, estado)')
+        .select('id, cliente_id, servicio_id, clientes(nombre), servicios(nombre, precio), pagos(tipo, importe_cents, estado)')
         .in('id', props.citaIds);
       if (dbErr || !data) { setDetalleFallo(true); return; }
       type FilaCita = {
         id: string;
+        cliente_id: string | null;
+        servicio_id: string | null;
+        clientes: { nombre: string | null } | Array<{ nombre: string | null }> | null;
         servicios: { nombre: string | null; precio: number | null } | Array<{ nombre: string | null; precio: number | null }> | null;
         pagos: Array<{ tipo: string | null; importe_cents: number | null; estado: string | null }> | null;
       };
@@ -376,6 +397,9 @@ export function CobroSheet(props: CobroSheetProps) {
             senalCents: (f.pagos ?? [])
               .filter((p) => p.tipo === 'senal' && SENAL_PAGADA.includes(p.estado ?? ''))
               .reduce((s, p) => s + (p.importe_cents ?? 0), 0),
+            clienteId: f.cliente_id,
+            clienteNombre: relacionUnica(f.clientes)?.nombre ?? null,
+            servicioId: f.servicio_id,
           }];
         }),
       );
@@ -405,19 +429,17 @@ export function CobroSheet(props: CobroSheetProps) {
   // --- Add-ons de la cita(s): solo dinero (no ocupan agenda desde 2026-09-01),
   // pero hay que cobrarlos. El RPC los suma server-side; aqui solo se muestran
   // para que el total del ticket cuadre con lo que ve el usuario. ---
-  const [addonsCita, setAddonsCita] = useState<Array<{ nombre: string; precio: number }>>([]);
+  const [addonsCita, setAddonsCita] = useState<Array<{ citaId: string; nombre: string; precio: number }>>([]);
   useEffect(() => {
     if (props.mode !== 'cita') return;
     (async () => {
       try {
         const { data } = await supabase
           .from('cita_addons')
-          .select('service_addons(nombre, precio)')
+          .select('cita_id, service_addons(nombre, precio)')
           .in('cita_id', props.citaIds);
         setAddonsCita(
-          (data ?? [])
-            .map((ca: any) => ca.service_addons)
-            .filter(Boolean),
+          (data ?? []).flatMap((ca: any) => (ca.service_addons ? [{ ...ca.service_addons, citaId: ca.cita_id }] : [])),
         );
       } catch { /* mejor esfuerzo: el RPC igualmente los cobra */ }
     })();
@@ -508,7 +530,10 @@ export function CobroSheet(props: CobroSheetProps) {
   const filasCita: CitaCobrable[] = citasDetalle.length > 0
     ? citasDetalle
     : (props.mode === 'cita' && props.citaIds.length === 1
-        ? [{ id: props.citaIds[0], nombre: props.subtitulo || 'Servicio', precioCents: pendienteBaseCents + senalCents, senalCents }]
+        ? [{
+            id: props.citaIds[0], nombre: props.subtitulo || 'Servicio', precioCents: pendienteBaseCents + senalCents, senalCents,
+            clienteId: null, clienteNombre: null, servicioId: null,
+          }]
         : []);
 
   const baseDeCita = (c: CitaCobrable) => basesPorCita[c.id] ?? c.precioCents;
@@ -539,12 +564,7 @@ export function CobroSheet(props: CobroSheetProps) {
   };
 
   const propinaCents = Math.round(aEntero(propina) * 100);
-  const {
-    pendienteCents,
-    descuentoCents,
-    tarjetaAplicadaCents: trAplicadoCents,
-    totalCents,
-  } = calcularTicket({
+  const cuenta = {
     baseCents: baseEfectivaCents,
     addonsCents,
     lineasCents: lineasBaseCents,
@@ -553,7 +573,47 @@ export function CobroSheet(props: CobroSheetProps) {
     propinaCents,
     usarBono,
     saldoTarjetaCents: trUsarSaldo && trTarjeta ? trTarjeta.saldo_actual_cents : 0,
+  };
+
+  // --- Vales del club. Sin club (o cobrando un presupuesto) no hay nada de esto: ni consultas, ni filas. ---
+  const vales = useValesDelCobro({
+    // Con el enlace de pago ya hecho, su importe no puede cambiar.
+    activo: !!club && props.mode !== 'presupuesto' && !qrEnlace && (isWalkin || citasDetalle.length > 0),
+    negocioId: perfil?.negocio_id ?? '',
+    quien: isWalkin
+      ? (clienta ? [{ id: clienta.id, nombre: clienta.nombre }] : [])
+      : [...new Map(citasDetalle.flatMap((c) => (c.clienteId ? [[c.clienteId, c.clienteNombre] as const] : [])))].map(([id, nombre]) => ({ id, nombre })),
+    ticket: {
+      modo: isWalkin ? 'venta' : 'cita',
+      citas: citasDetalle.map((c) => ({
+        id: c.id, clienteId: c.clienteId, servicioId: c.servicioId, nombre: c.nombre, precioCents: baseDeCita(c), senalCents: c.senalCents,
+        addonsCents: addonsCita.reduce((s, a) => s + (a.citaId === c.id ? Math.round(a.precio * 100) : 0), 0),
+      })),
+      lineas: lineas.map((l) => ({
+        tipo: l.tipo, refId: l.ref_id ?? null, nombre: l.nombre, unidadCents: Math.round(aEntero(l.precio) * 100),
+        cantidad: Math.max(1, parseInt(l.cantidad || '1', 10)),
+      })),
+      clienteId: clienta?.id ?? null,
+      descuentoCents: calcularTicket(cuenta).descuentoCents,
+      usarBono,
+    },
+    onCliente: setClienta,
+    onServicio: (v: ValeConDueno) => setLineas((prev) => [...prev, {
+      nombre: catalogo.find((i) => i.tipo === 'servicio' && i.id === v.servicio_id)?.nombre ?? v.nombre,
+      precio: centimosATexto(v.valor_cents), cantidad: '1', ref_id: v.servicio_id ?? undefined, tipo: 'servicio',
+    }]),
   });
+  const {
+    descuentoCents,
+    valeAplicadoCents,
+    netoCents,
+    tarjetaAplicadaCents: trAplicadoCents,
+    totalCents,
+  } = calcularTicket({ ...cuenta, valeCents: vales.deDinero?.cents });
+  // El servidor no apunta una venta sin cita de cero euros. Si un vale paga el servicio entero, o solo se lleva
+  // la bebida, no hay venta: se dan los vales y ya esta. Con productos no, que saldrian del local sin apuntar.
+  const soloVales = isWalkin && totalCents <= 0
+    && (lineas.length === 0 ? vales.entregar.length > 0 : vales.deDinero !== null && !lineas.some((l) => l.tipo === 'producto'));
   // Split efectivo+datafono (solo cobro de 1 cita). El datafono es el resto: siempre cuadra.
   const puedeMixto = props.mode === 'cita' && props.citaIds.length === 1;
   const { efectivoCents: efectivoSplitCents, datafonoCents: datafonoSplitCents } =
@@ -582,28 +642,92 @@ export function CobroSheet(props: CobroSheetProps) {
   const enviandoRef = useRef(false);
 
   // Sin pantalla de exito: cobrar es lo frecuente y esa pantalla era un tercer toque. Quien abre la
-  // hoja confirma con su propio aviso.
-  const terminar = (ids: string[]) => {
+  // hoja confirma con su propio aviso. Con club, ademas, CobroHecho ensena lo que se ha ganado.
+  const terminar = async (ids: string[]) => {
+    const fallos = await vales.entregarCon(ids[0] ?? null);
     recordarMetodo(metodo);
+    if (club) {
+      void olvidarClub(qc);
+      avisarCobroHecho({ ids, fallos });
+    }
     onSuccess(ids);
+  };
+
+  const lineasPayload = lineas.map((l) => ({
+    nombre: l.nombre,
+    precio_cents: Math.round(aEntero(l.precio) * 100),
+    cantidad: Math.max(1, parseInt(l.cantidad || '1', 10)),
+    ref_id: l.ref_id,
+    tipo: l.tipo,
+  }));
+
+  // Lo que cambia de una cita a otra. El importe corregido a mano va POR CITA: el RPC espera la base del
+  // servicio (bruta de señal) porque el descuenta la señal solo. Sin correccion no se manda y el servidor
+  // usa su catalogo.
+  const datosDeCita = (id: string) => ({
+    p_cita_id: id,
+    ...(basesPorCita[id] !== undefined ? { p_base_cents: basesPorCita[id] } : {}),
+    ...(metodo === 'mixto' ? { p_efectivo_cents: efectivoSplitCents, p_datafono_cents: datafonoSplitCents } : {}),
+  });
+
+  // Cobra esas citas a la vez. Propina, descuento y lineas se adjuntan al PRIMER cobro del lote para no
+  // repetirlos en cada cita; si ya fueron con otro (el del vale), no se mandan.
+  const cobrarCitas = async (ids: string[], conTicket: boolean, hechos = 0): Promise<string[]> => {
+    const resultados = await Promise.all(ids.map((id, idx) => supabase.rpc('crear_cobro_desde_cita', {
+      ...datosDeCita(id),
+      p_metodo: metodo,
+      p_propina_cents: conTicket && idx === 0 ? propinaCents : 0,
+      p_descuento_cents: conTicket && idx === 0 ? descuentoCents : 0,
+      p_lineas_extra: conTicket && idx === 0 ? lineasPayload : [],
+    })));
+    const fallidos = resultados.filter((r) => r.error);
+    const cobroIds = resultados.filter((r) => !r.error && r.data).map((r) => r.data as string);
+    if (fallidos.length > 0) {
+      throw fallidos.length === ids.length && hechos === 0
+        ? fallidos[0].error
+        : new Error(`${fallidos.length} de ${ids.length + hechos} cobros fallaron (${cobroIds.length + hechos} completados).`);
+    }
+    return cobroIds;
+  };
+
+  // Con un vale que descuenta va primero, y sola, la cita a la que se aplica. Si el vale ya no sirve no se ha
+  // cobrado nada; si entra, las demas se cobran como siempre.
+  const cobrarConVale = async ({ vale, citaId }: { vale: ValeConDueno; citaId: string | null }) => {
+    const { data, error: rpcErr } = await supabase.rpc('club_cobrar_con_vale', {
+      ...(citaId ? datosDeCita(citaId) : { p_profesional_id: profesionalId || null }),
+      p_vale_id: vale.id,
+      p_metodo: metodo,
+      p_descuento_cents: descuentoCents + valeAplicadoCents,
+      p_propina_cents: propinaCents,
+      p_lineas: lineasPayload,
+    });
+    if (rpcErr) throw rpcErr;
+    const cobroId = data as string;
+    const resto = props.mode === 'cita' ? props.citaIds.filter((id) => id !== citaId) : [];
+    const otros = await cobrarCitas(resto, false, 1);
+    await aplicarTarjetaRegalo(cobroId);
+    await terminar([cobroId, ...otros]);
   };
 
   const confirmar = async () => {
     if (enviandoRef.current) return;
-    if (isWalkin && lineas.length === 0) { setError('Añade al menos una línea.'); return; }
-    if (totalCents <= 0 && !usarBono && trAplicadoCents <= 0) { setError('El total debe ser mayor que 0.'); return; }
+    if (isWalkin && lineas.length === 0 && !soloVales) { setError('Añade al menos una línea.'); return; }
+    if (totalCents <= 0 && !usarBono && trAplicadoCents <= 0 && !soloVales) {
+      if (!vales.deDinero) { setError('El total debe ser mayor que 0.'); return; }
+      if (isWalkin) { setError('El vale deja la venta a cero, y sin cita hay que cobrar algo. Quita el vale o añade algo más.'); return; }
+    }
     setError('');
     enviandoRef.current = true;
     setEnviando(true);
     try {
-      if (props.mode === 'walkin') {
-        const lineasPayload = lineas.map((l) => ({
-          nombre: l.nombre,
-          precio_cents: Math.round(aEntero(l.precio) * 100),
-          cantidad: Math.max(1, parseInt(l.cantidad || '1', 10)),
-          ref_id: l.ref_id,
-          tipo: l.tipo,
-        }));
+      if (soloVales) {
+        const fallos = await vales.entregarCon(null, vales.deDinero ? [vales.deDinero.vale] : []);
+        void olvidarClub(qc);
+        if (fallos.length > 0) { setError(fallos.join(' ')); return; }
+        onSuccess([]);
+      } else if (vales.deDinero && props.mode !== 'presupuesto') {
+        await cobrarConVale(vales.deDinero);
+      } else if (props.mode === 'walkin') {
         const { data, error: rpcErr } = await supabase.rpc('crear_cobro_walkin', {
           p_lineas: lineasPayload,
           p_metodo: metodo,
@@ -615,7 +739,7 @@ export function CobroSheet(props: CobroSheetProps) {
         if (rpcErr) throw rpcErr;
         const cobroId = data as string;
         await aplicarTarjetaRegalo(cobroId);
-        terminar([cobroId]);
+        await terminar([cobroId]);
       } else if (props.mode === 'presupuesto') {
         const { data, error: rpcErr } = await supabase.rpc('crear_cobro_desde_presupuesto', {
           p_presupuesto_id: props.presupuestoId,
@@ -626,72 +750,32 @@ export function CobroSheet(props: CobroSheetProps) {
         if (rpcErr) throw rpcErr;
         const cobroId = data as string;
         await aplicarTarjetaRegalo(cobroId);
-        terminar([cobroId]);
+        await terminar([cobroId]);
       } else {
         if (usarBono && bonoDisponible && props.citaIds.length === 1) {
           // Productos extra del ticket: el bono cubre la cita, pero los
           // productos (y su descuento) se cobran a parte dentro del mismo cobro.
-          const lineasExtraBono = lineas.map((l) => ({
-            nombre: l.nombre,
-            precio_cents: Math.round(aEntero(l.precio) * 100),
-            cantidad: Math.max(1, parseInt(l.cantidad || '1', 10)),
-            ref_id: l.ref_id,
-            tipo: l.tipo,
-          }));
           const { data, error: rpcErr } = await supabase.rpc('consumir_bono_cita', {
             p_cita_id: props.citaIds[0],
             p_bono_id: bonoDisponible.id,
             p_propina_cents: propinaCents,
-            p_lineas_extra: lineasExtraBono,
+            p_lineas_extra: lineasPayload,
             p_descuento_cents: descuentoCents,
             p_metodo: metodo === 'mixto' ? 'efectivo' : metodo,
           });
           if (rpcErr) throw rpcErr;
-          terminar([data as string]);
+          await terminar([data as string]);
         } else {
-          // Productos extra del ticket: se adjuntan al PRIMER cobro del lote
-          // para no duplicarlos en cada cita. Antes solo se enviaban con 1 cita
-          // (p_lineas_extra = [] en multi-cita), lo que hacía imposible cobrar
-          // "varias citas + productos" en un solo ticket desde Caja.
-          const lineasExtra = lineas.map((l) => ({
-            nombre: l.nombre,
-            precio_cents: Math.round(aEntero(l.precio) * 100),
-            cantidad: Math.max(1, parseInt(l.cantidad || '1', 10)),
-            ref_id: l.ref_id,
-            tipo: l.tipo,
-          }));
-          const resultados = await Promise.all(
-            props.citaIds.map((id, idx) =>
-              supabase.rpc('crear_cobro_desde_cita', {
-                p_cita_id: id,
-                p_metodo: metodo,
-                p_propina_cents: idx === 0 ? propinaCents : 0,
-                p_descuento_cents: idx === 0 ? descuentoCents : 0,
-                p_lineas_extra: idx === 0 ? lineasExtra : [],
-                // Importe corregido a mano, POR CITA: el RPC espera la base del
-                // servicio (bruta de señal) porque el descuenta la señal solo.
-                // Sin correccion no se manda y el servidor usa su catalogo.
-                ...(basesPorCita[id] !== undefined ? { p_base_cents: basesPorCita[id] } : {}),
-                ...(metodo === 'mixto'
-                  ? { p_efectivo_cents: efectivoSplitCents, p_datafono_cents: datafonoSplitCents }
-                  : {}),
-              })
-            )
-          );
-          const fallidos = resultados.filter((r) => r.error);
-          const cobroIds = resultados.filter((r) => !r.error && r.data).map((r) => r.data as string);
-          if (fallidos.length > 0) {
-            throw fallidos.length === props.citaIds.length
-              ? fallidos[0].error
-              : new Error(`${fallidos.length} de ${props.citaIds.length} cobros fallaron (${cobroIds.length} completados).`);
-          }
+          const cobroIds = await cobrarCitas(props.citaIds, true);
           // Aplicar tarjeta regalo al primer cobro (si hay multiples citas)
           if (cobroIds.length > 0) await aplicarTarjetaRegalo(cobroIds[0]);
-          terminar(cobroIds);
+          await terminar(cobroIds);
         }
       }
     } catch (err: any) {
-      setError(mensajeDeError(err, 'No se pudo registrar el cobro. No se ha cobrado nada: inténtalo otra vez.'));
+      setError(fraseDeVale(err) ?? mensajeDeError(err, 'No se pudo registrar el cobro. No se ha cobrado nada: inténtalo otra vez.'));
+      // El vale puede haberse usado en otro sitio mientras tanto.
+      if (vales.hay) void olvidarClub(qc);
     } finally {
       enviandoRef.current = false;
       setEnviando(false);
@@ -703,6 +787,8 @@ export function CobroSheet(props: CobroSheetProps) {
   const generarQr = async () => {
     if (qrBusyRef.current) return;
     if (props.mode !== 'cita' || props.citaIds.length !== 1) return;
+    // iniciar_cobro_online no sabe de vales: se pagaria con descuento y el vale seguiria vivo.
+    if (vales.hay) { setError('Con un vale no se puede cobrar por enlace. Cobra aquí o quita el vale.'); return; }
     if (totalCents <= 0) { setError('El total debe ser mayor que 0.'); return; }
     setError('');
     qrBusyRef.current = true;
@@ -775,6 +861,12 @@ export function CobroSheet(props: CobroSheetProps) {
     propinaCents > 0 ? `Propina ${formatEUR(propinaCents, { decimales: 'auto' })}` : '',
     trAplicadoCents > 0 ? `Tarjeta regalo ${formatEUR(trAplicadoCents, { decimales: 'auto' })}` : '',
   ].filter(Boolean).join(' · ');
+
+  // En una venta se puede poner a la persona aqui mismo; en una cita se pone en la cita.
+  const importeDe = (producto: boolean) => lineasPayload.reduce((s, l) => s + ((l.tipo === 'producto') === producto ? l.precio_cents * l.cantidad : 0), 0);
+  const fichasSinDueno = club && isWalkin && !clienta
+    ? fichasDeVenta({ serviciosCents: importeDe(false), productosCents: importeDe(true), netoCents }, club.ajustes) : 0;
+  const citaSinCliente = !!club && props.mode === 'cita' && citasDetalle.length > 0 && citasDetalle.every((c) => !c.clienteId);
 
   const cuerpo = (
     <>
@@ -851,6 +943,8 @@ export function CobroSheet(props: CobroSheetProps) {
             </button>
           </div>
         ))}
+
+        {vales.enTicket}
       </Lista>
 
       {bonoDisponible ? (
@@ -869,6 +963,13 @@ export function CobroSheet(props: CobroSheetProps) {
           detalle={formatEUR(sugerencia.precio_cents, { decimales: 'auto' })}
           accion={<Boton compacto onClick={anadirSugerencia}>Añadir</Boton>}
         />
+      ) : null}
+
+      {isWalkin ? null : vales.lista}
+      {citaSinCliente ? (
+        <p className="n-t13 n-suave" style={{ margin: '12px 0' }}>
+          {voz('Esta cita no tiene clienta: sus fichas del club no serán de nadie. Ponla en la cita antes de cobrar.', 'Esta cita no tiene cliente: sus fichas del club no serán de nadie. Ponlo en la cita antes de cobrar.')}
+        </p>
       ) : null}
 
       {isWalkin || props.mode === 'cita' ? (
@@ -899,10 +1000,17 @@ export function CobroSheet(props: CobroSheetProps) {
               <BuscaClienta valor={clienta} onCambio={setClienta} placeholder="Opcional" />
             </div>
           </div>
+          {fichasSinDueno > 0 ? (
+            <p className="n-t13 n-suave" style={{ margin: '-2px 0 8px' }}>
+              {voz('Sin clienta', 'Sin cliente')}, {fichasSinDueno === 1 ? 'esta ficha' : `estas ${fichas(fichasSinDueno)}`} del club no son de nadie.
+            </p>
+          ) : null}
+          {vales.lista}
         </div>
       ) : null}
 
       <div style={{ marginTop: 8 }}>
+        {vales.porCodigo}
         {isWalkin || props.mode === 'cita' ? (
           <Pliegue titulo="Línea a mano">
             <div style={{ display: 'flex', gap: 8 }}>
@@ -970,11 +1078,13 @@ export function CobroSheet(props: CobroSheetProps) {
     </>
   );
 
-  const sinNada = isWalkin && lineas.length === 0;
+  const sinNada = isWalkin && lineas.length === 0 && !soloVales;
   const textoBoton = enviando
     ? 'Registrando…'
     : sinNada ? 'Elige qué vas a cobrar'
-      : totalCents > 0 ? `Cobrar ${formatEUR(totalCents, { decimales: 'auto' })} ${TEXTO_METODO[metodo]}` : 'Registrar';
+      : soloVales ? 'Entregar el vale'
+      : totalCents > 0 ? `Cobrar ${formatEUR(totalCents, { decimales: 'auto' })} ${TEXTO_METODO[metodo]}`
+        : vales.deDinero && !usarBono ? 'Terminar sin cobrar' : 'Registrar';
 
   const pie = qrEnlace ? (
     <div style={{ textAlign: 'center' }}>
@@ -1011,7 +1121,8 @@ export function CobroSheet(props: CobroSheetProps) {
           </Campo>
         </div>
       ) : null}
-      {metodo === 'bizum' ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>Pide {formatEUR(totalCents)} al Bizum del salón.</div> : null}
+      {metodo === 'bizum' && totalCents > 0 ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>Pide {formatEUR(totalCents)} al Bizum del salón.</div> : null}
+      {soloVales ? <div className="n-t13 n-suave" style={{ marginTop: 8 }}>No hay nada que cobrar. Queda apuntado en el club, no en Caja.</div> : null}
       {error ? <div className="n-error-texto" role="alert" style={{ marginTop: 8 }}>{error}</div> : null}
       <div style={{ marginTop: 10 }}>
         <Boton tipo="principal" grande ancho onClick={confirmar} disabled={enviando || sinNada}>{textoBoton}</Boton>

@@ -44,3 +44,19 @@ Deno.test('reparto mixto: siempre cuadra y no se sale del total', () => {
   assertEquals(repartoMixto(4500, 9000), { efectivoCents: 4500, datafonoCents: 0 });
   assertEquals(repartoMixto(4500, -5), { efectivoCents: 0, datafonoCents: 4500 });
 });
+
+Deno.test('el vale quita despues del descuento y antes de la tarjeta regalo', () => {
+  const t = calcularTicket({ ...base, descuento: 5, valeCents: 1500, saldoTarjetaCents: 1000, propinaCents: 100 });
+  assertEquals([t.descuentoCents, t.valeAplicadoCents, t.netoCents, t.tarjetaAplicadaCents], [500, 1500, 2500, 1000]);
+  assertEquals(t.totalCents, 1500 + 100);
+});
+
+Deno.test('el vale no deja el ticket en negativo ni se come la propina', () => {
+  const t = calcularTicket({ ...base, valeCents: 9000, propinaCents: 200 });
+  assertEquals([t.valeAplicadoCents, t.totalCents], [4500, 200]);
+});
+
+Deno.test('con bono el vale no quita nada, y sin vale todo sigue igual', () => {
+  assertEquals(calcularTicket({ ...base, usarBono: true, lineasCents: 1000, valeCents: 500 }).totalCents, 1000);
+  assertEquals(calcularTicket(base).valeAplicadoCents, 0);
+});

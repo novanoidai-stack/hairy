@@ -470,7 +470,7 @@ function CajaScreen() {
         />
       ) : null}
       {cobro?.tipo === 'walkin' ? (
-        <CobroSheet mode="walkin" onClose={() => setCobro(null)} onSuccess={() => void trasCobrar('Venta registrada')} />
+        <CobroSheet mode="walkin" onClose={() => setCobro(null)} onSuccess={(ids) => void trasCobrar(ids.length > 0 ? 'Venta registrada' : 'Vale entregado')} />
       ) : null}
       {cobro?.tipo === 'presupuesto' ? (
         <CobroSheet
