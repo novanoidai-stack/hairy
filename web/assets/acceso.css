@@ -33,6 +33,13 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .sso-btn svg { width: 18px; height: 18px; }
 .auth-foot { margin-top: 22px; color: var(--tinta-2); font-size: 15px; }
 .legal { margin-top: 14px; color: var(--tinta-2); font-size: 13px; line-height: 1.45; }
+/* Con la marca de un negocio (?negocio=<slug>): su logo, y sin «Crear cuenta», que es cosa de Mecha. */
+.barra-logo { display: block; height: 30px; max-width: 170px; object-fit: contain; }
+.marca-pendiente .barra-marca, .marca-pendiente .barra-final { visibility: hidden; }
+/* El boton, en la tinta de la pagina: el fuego es de Mecha y el color del negocio puede no leerse aqui. */
+.con-marca .auth .boton { background: var(--tinta); border-color: var(--tinta); color: var(--fondo); }
+.tono-negro .seg button.on { background: #3A3A3C; color: #F5F5F7; }
+.solo-entrar .seg, .solo-entrar #paneLogin .auth-foot { display: none !important; }
 .opcion { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 66px; padding: 12px 0; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--tinta); text-align: left; font-size: 17px; cursor: pointer; }
 .opcion:last-child { border-bottom: 1px solid var(--linea); }
 .opcion small { display: block; color: var(--tinta-2); font-size: 13px; line-height: 1.35; }

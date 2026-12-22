@@ -8,6 +8,7 @@ import { fmtDuracion, fmtFechaLarga, fmtHora } from '@/lib/portal/tiempo';
 import { contenidoIcs, enlaceGoogle, enlaceMapa, type EventoCita } from '@/lib/portal/calendario';
 import { desenlaceReserva } from '@/lib/portal/desenlace';
 import type { Hueco } from '@/lib/portal/huecos';
+import { FichasClub } from './FichasClub';
 
 function descargarIcs(evento: EventoCita, salon: string): void {
   const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}@mechaa.es`;
@@ -21,7 +22,7 @@ function descargarIcs(evento: EventoCita, salon: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOtra, conResenas, domicilio }: {
+export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOtra, conResenas, domicilio, telefono }: {
   info: PortalInfo;
   slug: string;
   cesta: ServicioCesta[];
@@ -32,6 +33,7 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
   conResenas: boolean;
   // A domicilio: donde y cuanto cuesta ir. null en el salon.
   domicilio?: { direccion: string; tarifa: number } | null;
+  telefono: string;
 }) {
   const { t, loc, zona } = useAjustes();
   const n = info.negocio;
@@ -89,6 +91,8 @@ export function PasoListo({ info, slug, cesta, hueco, resultado, refTitulo, alOt
           </div>
         </>
       )}
+
+      {n.marca?.paginas.club ? <FichasClub marca={n.marca} slug={slug} citaId={resultado.cita_id} telefono={telefono} /> : null}
 
       <div className="acciones">
         <Boton variante="enlace" onClick={alOtra}>{t('otra')}</Boton>

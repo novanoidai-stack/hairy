@@ -78,6 +78,10 @@ if (html.includes('mecha-splash')) {
 // llevan este script. Misma logica que lib/tema.ts: scripts/vigilantes/tema.test.mjs lo comprueba.
 const SCRIPT_TEMA = `(function(){try{var m=localStorage.getItem('mecha:tema');if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-tema','oscuro');document.querySelector('meta[name="theme-color"]').setAttribute('content','#000000')}}catch(e){}})()`;
 
+// Con la marca del negocio puesta (lib/negocio/marca.ts la recuerda en este navegador), la carga ya
+// sale con su logo y la pestana con su nombre. La demo va en un iframe y no la toca.
+const SCRIPT_MARCA = `(function(){try{if(window.top!==window.self)return;var m=JSON.parse(localStorage.getItem('mecha:marca')||'null');if(!m)return;if(m.nombre)document.title=m.nombre;var s=document.querySelector('.mecha-splash-mark');if(!s||!/^https:/.test(m.logo||''))return;var i=new Image();i.className='mecha-splash-logo';i.alt='';i.onerror=function(){i.remove()};i.src=m.logo;s.replaceWith(i)}catch(e){}})()`;
+
 const headInject = `
     <meta name="theme-color" content="#FFFFFF" />
     <script>${SCRIPT_TEMA}</script>
@@ -101,6 +105,7 @@ const headInject = `
         gap: 14px; background: #fff; z-index: 0;
       }
       .mecha-splash-mark { width: 34px; height: 34px; fill: #1D1D1F; }
+      .mecha-splash-logo { height: 52px; max-width: 220px; object-fit: contain; }
       .mecha-splash-spinner {
         width: 22px; height: 22px; border-radius: 50%;
         border: 2px solid rgba(0,0,0,0.12); border-top-color: #1D1D1F; animation: mecha-splash-gira .8s linear infinite;
@@ -110,6 +115,7 @@ const headInject = `
       @media (prefers-reduced-motion: reduce) { .mecha-splash-spinner { animation-duration: 2.4s; } }
       html[data-tema="oscuro"], html[data-tema="oscuro"] body, html[data-tema="oscuro"] #root, html[data-tema="oscuro"] .mecha-splash { background: #000; color-scheme: dark; }
       html[data-tema="oscuro"] .mecha-splash-mark { fill: #F5F5F7; }
+      html[data-tema="oscuro"] .mecha-splash-logo { background: #fff; padding: 6px 12px; border-radius: 8px; }
       html[data-tema="oscuro"] .mecha-splash-spinner { border-color: rgba(255,255,255,0.18); border-top-color: #F5F5F7; }
       html[data-tema="oscuro"] .mecha-splash-hint { color: #86868B; }
     </style>
@@ -118,8 +124,8 @@ const headInject = `
 const splashHtml = `<div class="mecha-splash" id="mecha-splash" aria-hidden="true">
       <svg class="mecha-splash-mark" viewBox="0 0 64 64" role="img" aria-label="Mecha"><path d="M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z"/></svg>
       <div class="mecha-splash-spinner"></div>
-      <div class="mecha-splash-hint">Cargando tu salón…</div>
-    </div>`;
+      <div class="mecha-splash-hint">Abriendo tu agenda…</div>
+    </div><script>${SCRIPT_MARCA}</script>`;
 
 html = html.replace('</head>', `${headInject}</head>`);
 html = html.replace('<div id="root"></div>', `<div id="root">${splashHtml}</div>`);

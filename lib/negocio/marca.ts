@@ -11,6 +11,10 @@ import { contraste } from '../portal/acento.ts';
 export interface MarcaPrograma {
   color: string | null;
   logo: string | null;
+  // Para la pestana del navegador, la carga y la pantalla de entrar.
+  nombre?: string | null;
+  slug?: string | null;
+  icono?: string | null;
 }
 
 export type Variables = Record<string, string>;
@@ -97,11 +101,14 @@ export function marcaDesde(
   fila: object | null | undefined,
 ): MarcaPrograma | null {
   if (config?.marcaEnPrograma !== true) return null;
-  // La fila del portal llega con tipos distintos segun quien la lea: aqui solo importan dos campos.
-  const portal = (fila ?? {}) as { color_acento?: unknown; logo_url?: unknown };
+  // La fila del portal llega con tipos distintos segun quien la lea: aqui solo importan estos campos.
+  const portal = (fila ?? {}) as { color_acento?: unknown; logo_url?: unknown; nombre_publico?: unknown; slug?: unknown; icono_url?: unknown };
   const color = typeof portal.color_acento === 'string' && variablesDeMarca(portal.color_acento) ? portal.color_acento.trim() : null;
-  const logo = typeof portal.logo_url === 'string' && /^https:\/\//.test(portal.logo_url) ? portal.logo_url : null;
-  return color || logo ? { color, logo } : null;
+  const imagen = (v: unknown) => (typeof v === 'string' && /^https:\/\//.test(v) ? v : null);
+  const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  const logo = imagen(portal.logo_url);
+  if (!color && !logo) return null;
+  return { color, logo, nombre: texto(portal.nombre_publico), slug: texto(portal.slug), icono: imagen(portal.icono_url) };
 }
 
 // --- En este navegador -------------------------------------------------------------------
@@ -110,6 +117,7 @@ export function marcaDesde(
 
 const CLAVE = 'mecha:marca';
 const ID_HOJA = 'm-marca';
+const ID_ICONO = 'm-marca-icono';
 
 const g = globalThis as unknown as { window?: any; document?: any };
 
@@ -124,13 +132,30 @@ function recordada(): MarcaPrograma | null {
     const crudo = g.window?.localStorage?.getItem(clave());
     if (!crudo) return null;
     const o = JSON.parse(crudo) as Record<string, unknown>;
-    return marcaDesde({ marcaEnPrograma: true }, { color_acento: o.color, logo_url: o.logo });
+    return marcaDesde({ marcaEnPrograma: true }, { color_acento: o.color, logo_url: o.logo, nombre_publico: o.nombre, slug: o.slug, icono_url: o.icono });
   } catch { return null; }
 }
+
+let tituloDeSiempre: string | null = null;
 
 function pintar(m: MarcaPrograma | null): void {
   const d = g.document;
   if (!d?.head) return;
+  // La pestana del navegador: el nombre y el icono del salon mientras su marca este puesta.
+  tituloDeSiempre ??= String(d.title ?? '');
+  if (m?.nombre) d.title = m.nombre;
+  else if (actual?.nombre) d.title = tituloDeSiempre;
+  let icono = d.getElementById(ID_ICONO);
+  if (!m?.icono) icono?.remove();
+  else {
+    if (!icono) {
+      icono = d.createElement('link');
+      icono.id = ID_ICONO;
+      icono.rel = 'icon';
+      d.head.appendChild(icono);
+    }
+    icono.href = m.icono;
+  }
   const css = cssDeMarca(m?.color);
   let hoja = d.getElementById(ID_HOJA);
   if (!css) { hoja?.remove(); return; }
@@ -142,8 +167,8 @@ function pintar(m: MarcaPrograma | null): void {
   hoja.textContent = css;
 }
 
-let actual: MarcaPrograma | null = recordada();
-pintar(actual);
+let actual: MarcaPrograma | null = null;
+pintar((actual = recordada()));
 const oyentes = new Set<() => void>();
 
 export const marcaActual = (): MarcaPrograma | null => actual;
@@ -154,10 +179,17 @@ export function suscribirMarca(fn: () => void): () => void {
 }
 
 /** Pone (o quita, con null) la marca: se pinta ya y se recuerda en este navegador. */
-export function fijarMarca(m: MarcaPrograma | null, recordar = true): void {
+export function fijarMarca(nueva: MarcaPrograma | null, recordar = true): void {
+  // Ajustes solo sabe del color y del logo: lo demas sigue siendo lo que ya habia.
+  const m = nueva && {
+    ...nueva,
+    nombre: nueva.nombre ?? actual?.nombre ?? null,
+    slug: nueva.slug ?? actual?.slug ?? null,
+    icono: nueva.icono ?? actual?.icono ?? null,
+  };
   const igual = (actual?.color ?? null) === (m?.color ?? null) && (actual?.logo ?? null) === (m?.logo ?? null);
-  actual = m;
   pintar(m);
+  actual = m;
   if (recordar) {
     try {
       if (m) g.window?.localStorage?.setItem(clave(), JSON.stringify(m));

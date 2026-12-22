@@ -29,6 +29,71 @@
     });
   }
 
+  // LA ENTRADA CON LA MARCA DE UN NEGOCIO. /programa en su direccion trae aqui con ?negocio=<slug>, y
+  // quien sale de un programa con marca vuelve a la suya (la recuerda lib/negocio/marca.ts). Se guarda
+  // en la sesion porque Google devuelve a esta pagina sin parametros.
+  var NEGOCIO_KEY = 'mecha_negocio';
+  function negocioDeLaEntrada() {
+    var s = new URLSearchParams(location.search).get('negocio');
+    try {
+      if (s) sessionStorage.setItem(NEGOCIO_KEY, s);
+      else s = sessionStorage.getItem(NEGOCIO_KEY) || (JSON.parse(localStorage.getItem('mecha:marca') || '{}') || {}).slug;
+    } catch (e) {}
+    return /^[a-z0-9][a-z0-9-]{1,60}$/.test(s || '') ? s : null;
+  }
+  function ponerMarca(m) {
+    var portada = m.dominio ? 'https://' + m.dominio + '/' : '/app/' + (m.paginas && m.paginas.inicio ? 'inicio' : 'r') + '/' + m.slug;
+    var enlace = document.querySelector('.barra-marca');
+    enlace.href = portada;
+    enlace.setAttribute('aria-label', m.nombre);
+    enlace.textContent = '';
+    if (/^https?:/.test(m.logo || '')) {
+      var logo = new Image();
+      logo.alt = '';
+      logo.className = 'barra-logo';
+      logo.src = m.logo;
+      logo.onerror = function () { enlace.textContent = m.nombre; };
+      enlace.appendChild(logo);
+    } else {
+      enlace.textContent = m.nombre;
+    }
+    document.querySelector('.barra-final .enlace-mas').href = portada;
+    document.title = m.nombre + ' | Entrar';
+    if (m.tema === 'oscuro') {
+      document.body.className = 'tono-negro';
+      document.querySelector('.barra').classList.remove('clara');
+      document.querySelector('meta[name="theme-color"]').content = '#000000';
+      document.querySelector('meta[name="color-scheme"]').content = 'dark';
+    }
+    document.body.classList.add('con-marca');
+    document.getElementById('pieMarca').textContent = 'Funciona con Mecha · Novanoid AI';
+    // Aqui entra su equipo, con la cuenta que ya le han dado. Darse de alta solo tiene sentido para
+    // quien viene a pedir entrar en su red a domicilio.
+    if (nextDest === 'red') {
+      document.querySelector('#paneSignup .auth-h').textContent = 'Crea tu cuenta.';
+      document.querySelector('#paneSignup .auth-p').textContent = 'Con ella pides entrar en la red de ' + m.nombre
+        + '. Te hacen una prueba y, si la pasas, sales en su página con su sello y con tu agenda dentro.';
+      document.querySelector('label[for="suSalon"]').textContent = 'Nombre con el que trabajas';
+    } else {
+      document.body.classList.add('solo-entrar');
+    }
+  }
+  var negocio = negocioDeLaEntrada();
+  if (negocio) {
+    // Hasta saber de quien es no se ensena ninguna marca: ver la de Mecha y que cambie parece un error.
+    var raiz = document.documentElement;
+    raiz.classList.add('marca-pendiente');
+    var listo = function () { raiz.classList.remove('marca-pendiente'); };
+    setTimeout(listo, 2500);
+    var cliente = window.MechaAPI && window.MechaAPI.client;
+    if (!cliente) listo();
+    else cliente.rpc('negocio_contacto_publico', { p_slug: negocio }).then(function (r) {
+      var m = r && r.data && r.data.marca;
+      if (m && m.nombre) ponerMarca(m);
+      listo();
+    }, listo);
+  }
+
   var tabLogin = document.getElementById('tabLogin');
   var tabSignup = document.getElementById('tabSignup');
   var paneLogin = document.getElementById('paneLogin');

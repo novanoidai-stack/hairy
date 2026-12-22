@@ -1167,6 +1167,9 @@
   var salones = {};
   // Lo mismo, con quien puede dar el sello de la red a domicilio (staff_red).
   var redes = {};
+  // Y quien tiene club de fichas (staff_club) y web propia (staff_web).
+  var clubes = {};
+  var webs = {};
   var cuentasLoaded = false;
 
   // Plegar/desplegar un salon entero. Faltaba: la cabecera llamaba a una funcion
@@ -1235,11 +1238,19 @@
       api.client.from('profiles').select('*').order('created_at', { ascending: false }),
       api.client.rpc('staff_emails'),
       api.client.rpc('staff_resumen_salones'),
-      api.client.rpc('staff_red')
+      api.client.rpc('staff_red'),
+      api.client.rpc('staff_club'),
+      api.client.rpc('staff_web')
     ]).then(function (out) {
-      var res = out[0], st = out[1], rs = out[2], rd = out[3];
-      redes = {};
-      if (rd && !rd.error && Array.isArray(rd.data)) rd.data.forEach(function (r) { redes[r.negocio_id] = r; });
+      var res = out[0], st = out[1], rs = out[2];
+      var porNegocio = function (r) {
+        var m = {};
+        if (r && !r.error && Array.isArray(r.data)) r.data.forEach(function (x) { m[x.negocio_id] = x; });
+        return m;
+      };
+      redes = porNegocio(out[3]);
+      clubes = porNegocio(out[4]);
+      webs = porNegocio(out[5]);
       salones = {};
       if (rs && !rs.error && Array.isArray(rs.data)) {
         rs.data.forEach(function (s) { salones[s.negocio_id] = s; });
@@ -1255,6 +1266,25 @@
       cuentasLoaded = true;
       renderCuentas();
     });
+  }
+
+  function nombreDelNegocio(nid) {
+    var p = accounts.filter(function (x) { return x.negocio_id === nid && x.role === 'owner'; })[0];
+    return (p && (p.nombre_negocio || p.email)) || nid;
+  }
+
+  // Un cambio del panel sobre un negocio: pregunta, llama y, pase lo que pase, vuelve a pintar lo que
+  // hay guardado de verdad.
+  function guardarDeNegocio(control, rpc, params, pregunta, hecho) {
+    if (pregunta && !window.confirm(pregunta)) { renderCuentas(); return; }
+    var fallo = function (texto) { renderCuentas(); msg($('cueMsg'), 'err', 'No se ha guardado: ' + texto); };
+    control.disabled = true;
+    api.client.rpc(rpc, params).then(function (res) {
+      var motivo = (res.error && res.error.message) || (res.data && res.data.error);
+      if (motivo) { fallo(motivo === 'sin_portal' ? 'antes necesita un enlace de reservas (Ajustes, Portal).' : motivo); return; }
+      loadCuentas();
+      msg($('cueMsg'), 'ok', hecho);
+    }, function (e) { fallo((e && e.message) || String(e)); });
   }
 
   function getTrialInfo(p) {
@@ -1273,6 +1303,14 @@
         style: manual
           ? 'background:rgba(34,197,94,0.10);color:#15803d;border:1px dashed rgba(34,197,94,0.55)'
           : 'background:rgba(34,197,94,0.15);color:#16a34a;border:1px solid rgba(34,197,94,0.3)'
+      };
+    }
+    // Acceso que ponemos nosotros, sin fecha de fin: ni paga ni esta en prueba.
+    if (p.suscripcion_estado === 'exenta') {
+      return {
+        tipo: 'exenta',
+        label: 'Acceso incluido · ' + (PLAN_TXT[planCanonico(p)] || planCanonico(p)),
+        style: 'background:rgba(59,130,246,0.10);color:#2563eb;border:1px solid rgba(59,130,246,0.30)'
       };
     }
     if (p.trial_ends_at) {
@@ -1331,12 +1369,12 @@
     var staffN = accounts.filter(isStaffAccount).length;
     var internas = accounts.length - total - staffN;
     var enPruebaActiva = reales.filter(function (p) {
-      if (p.suscripcion_estado === 'activa') return false;
+      if (p.suscripcion_estado === 'activa' || p.suscripcion_estado === 'exenta') return false;
       if (!p.trial_ends_at) return false;
       return new Date(p.trial_ends_at).getTime() > Date.now();
     }).length;
     var pruebasCaducadas = reales.filter(function (p) {
-      if (p.suscripcion_estado === 'activa') return false;
+      if (p.suscripcion_estado === 'activa' || p.suscripcion_estado === 'exenta') return false;
       if (!p.trial_ends_at) return false;
       return new Date(p.trial_ends_at).getTime() <= Date.now();
     }).length;
@@ -1424,7 +1462,7 @@
     grid += cell('Negocio', p.nombre_negocio);
     grid += cell('Identificador (negocio_id)', p.negocio_id);
     grid += cell('Código postal', p.codigo_postal);
-    if (p.trial_ends_at) {
+    if (p.trial_ends_at && p.suscripcion_estado !== 'exenta') {
       grid += cell('Fin de prueba (30d)', fmtDate(p.trial_ends_at) + (tInfo.dias != null ? (tInfo.dias > 0 ? ' (' + tInfo.dias + ' d restantes)' : ' (vencida hace ' + Math.abs(tInfo.dias) + ' d)') : ''));
     }
     grid += cell('Visitas demo usadas', p.demo_visits_used != null ? String(p.demo_visits_used) : '');
@@ -1434,7 +1472,7 @@
       : '<span class="granted-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>Acceso salón activo</span>';
 
     // Botón para extender prueba +30 días
-    if (!isStaffAccount(p) && p.suscripcion_estado !== 'activa') {
+    if (!isStaffAccount(p) && p.suscripcion_estado !== 'activa' && p.suscripcion_estado !== 'exenta') {
       action += '<button class="btn-extend-trial" style="padding:6px 12px;font-size:12px;background:rgba(245,158,11,0.12);color:#d97706;border:1px solid rgba(245,158,11,0.3);border-radius:6px;cursor:pointer;font-weight:700" data-extend-user="' + esc(p.id) + '" data-days="30">+30 días prueba</button>';
     }
 
@@ -1507,6 +1545,42 @@
         '</select>' +
         (daSello ? '<em style="font-style:normal;font-size:11px;color:var(--text-sec)">' + Number(laRed.barberos || 0) + ' barberos, ' + Number(laRed.pagan || 0) + ' pagan</em>' : '') +
         '</label>';
+    }
+
+    // Club de fichas y web propia. No estan en los planes: se encienden negocio a negocio.
+    if (!isStaffAccount(p) && !isDemo && p.role === 'owner' && p.negocio_id) {
+      var elClub = clubes[p.negocio_id];
+      var conClub = !!(elClub && elClub.activo);
+      action += '<label class="plan-switch" onclick="event.stopPropagation()" ' +
+        'title="Fichas por cada visita, premios y juegos. Encenderlo solo se lo instala: lo abre el negocio cuando quiera.">' +
+        '<span>Club</span>' +
+        '<select data-club-for="' + esc(p.negocio_id) + '">' +
+          '<option value="no"' + (!conClub ? ' selected' : '') + '>No</option>' +
+          '<option value="si"' + (conClub ? ' selected' : '') + '>Instalado</option>' +
+        '</select>' +
+        (conClub ? '<em style="font-style:normal;font-size:11px;color:var(--text-sec)">' +
+          (elClub.abierto ? 'abierto' : 'cerrado') + (elClub.mesa ? ', con mesa' : '') + ', ' + Number(elClub.personas || 0) + ' personas</em>' : '') +
+        '</label>';
+      var laWeb = webs[p.negocio_id];
+      var tema = laWeb && laWeb.activa ? laWeb.tema : 'no';
+      action += '<label class="plan-switch" onclick="event.stopPropagation()" ' +
+        'title="Portada con su marca, y la reserva, el club, la tienda y el domicilio en su dirección.">' +
+        '<span>Web propia</span>' +
+        '<select data-web-for="' + esc(p.negocio_id) + '" data-que="tema">' +
+          [['no', 'No'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(function (o) {
+            return '<option value="' + o[0] + '"' + (tema === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+          }).join('') +
+        '</select></label>';
+      if (tema !== 'no') {
+        action += '<label class="plan-switch" onclick="event.stopPropagation()" title="Si Google puede enseñar su web. Mejor cuando esté todo relleno.">' +
+          '<span>En Google</span>' +
+          '<select data-web-for="' + esc(p.negocio_id) + '" data-que="buscadores">' +
+            '<option value="no"' + (!laWeb.buscadores ? ' selected' : '') + '>No</option>' +
+            '<option value="si"' + (laWeb.buscadores ? ' selected' : '') + '>Sí</option>' +
+          '</select></label>' +
+          '<button type="button" class="btn-visits" data-dominio-for="' + esc(p.negocio_id) + '" ' +
+          'title="Antes tiene que estar en Vercel y en el DNS.">' + (laWeb.dominio ? esc(laWeb.dominio) : 'Poner dirección') + '</button>';
+      }
     }
 
     // Rol dentro de su salon: quien manda y quien no. Antes solo se veia la
@@ -1909,13 +1983,47 @@
             msg($('cueMsg'), 'err', 'No se pudo cambiar la red: ' + (res.error.message || 'error desconocido'));
             return;
           }
-          msg($('cueMsg'), 'ok', si ? '"' + quien + '" ya puede dar su sello.' : 'La red de "' + quien + '" queda apagada.');
           loadCuentas();
+          msg($('cueMsg'), 'ok', si ? '"' + quien + '" ya puede dar su sello.' : 'La red de "' + quien + '" queda apagada.');
         }, function (e) {
           sel.disabled = false;
           sel.value = anterior;
           msg($('cueMsg'), 'err', 'No se pudo cambiar la red: ' + (e && e.message ? e.message : e));
         });
+      });
+    });
+
+    listEl.querySelectorAll('select[data-club-for]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var nid = sel.getAttribute('data-club-for');
+        var si = sel.value === 'si';
+        var quien = nombreDelNegocio(nid);
+        var aviso = si
+          ? '¿Instalar el club de fichas a "' + quien + '"?' + String.fromCharCode(10, 10) + 'Aparece en su programa, cerrado. Lo prepara y lo abre el negocio.'
+          : '¿Quitar el club a "' + quien + '"?' + String.fromCharCode(10, 10) + 'Se cierra su página. Las fichas de la gente no se borran: al volver a ponerlo, siguen ahí.';
+        guardarDeNegocio(sel, 'staff_club', { p_negocio_id: nid, p_dar: si }, aviso, si ? 'Club instalado a "' + quien + '".' : 'Club quitado a "' + quien + '".');
+      });
+    });
+    listEl.querySelectorAll('select[data-web-for]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var nid = sel.getAttribute('data-web-for');
+        var quien = nombreDelNegocio(nid);
+        var cambios = sel.getAttribute('data-que') === 'buscadores'
+          ? { buscadores: sel.value === 'si' }
+          : sel.value === 'no' ? { activa: false } : { activa: true, tema: sel.value };
+        guardarDeNegocio(sel, 'staff_web', { p_negocio_id: nid, p_cambios: cambios },
+          sel.value === 'no' && 'activa' in cambios ? '¿Quitar la web propia de "' + quien + '"? Sus reservas siguen en la dirección de siempre.' : null,
+          'Web de "' + quien + '" guardada. La portada se rehace con el próximo despliegue.');
+      });
+    });
+    listEl.querySelectorAll('button[data-dominio-for]').forEach(function (btn) {
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var nid = btn.getAttribute('data-dominio-for');
+        var ahora = (webs[nid] && webs[nid].dominio) || '';
+        var nuevo = window.prompt('Dirección de la web, sin https (vacío para quitarla). Antes tiene que estar en Vercel y en el DNS.', ahora);
+        if (nuevo === null || nuevo.trim() === ahora) return;
+        guardarDeNegocio(btn, 'staff_web', { p_negocio_id: nid, p_cambios: { dominio: nuevo.trim() } }, null, 'Dirección guardada.');
       });
     });
 

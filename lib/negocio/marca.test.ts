@@ -59,12 +59,18 @@ Deno.test('marca: las mismas variables que define globals.css, en los dos temas'
 
 Deno.test('marca: apagada no hay marca; encendida, color y logo validos', () => {
   const portal = { color_acento: '#0A7A5C', logo_url: 'https://ejemplo.test/logo.png' };
+  const sinMas = { nombre: null, slug: null, icono: null };
   assertEquals(marcaDesde({}, portal), null);
   assertEquals(marcaDesde({ marcaEnPrograma: 'si' }, portal), null);
-  assertEquals(marcaDesde({ marcaEnPrograma: true }, portal), { color: '#0A7A5C', logo: 'https://ejemplo.test/logo.png' });
+  assertEquals(marcaDesde({ marcaEnPrograma: true }, portal), { color: '#0A7A5C', logo: 'https://ejemplo.test/logo.png', ...sinMas });
   // Solo logo: el color sigue siendo el de Mecha.
-  assertEquals(marcaDesde({ marcaEnPrograma: true }, { color_acento: '#f4501e', logo_url: portal.logo_url }), { color: null, logo: portal.logo_url });
+  assertEquals(marcaDesde({ marcaEnPrograma: true }, { color_acento: '#f4501e', logo_url: portal.logo_url }), { color: null, logo: portal.logo_url, ...sinMas });
   // Ni color propio ni logo: no hay nada que poner. Y una direccion que no es https no se pinta.
   assertEquals(marcaDesde({ marcaEnPrograma: true }, { color_acento: '', logo_url: 'javascript:alert(1)' }), null);
   assertEquals(marcaDesde({ marcaEnPrograma: true }, null), null);
+  // Con el nombre, la direccion y el icono: son la pestana del navegador, la carga y la pantalla de entrar.
+  assertEquals(
+    marcaDesde({ marcaEnPrograma: true }, { ...portal, nombre_publico: ' Barberia Sol ', slug: 'sol', icono_url: 'http://ejemplo.test/i.png' }),
+    { color: '#0A7A5C', logo: portal.logo_url, nombre: 'Barberia Sol', slug: 'sol', icono: null },
+  );
 });

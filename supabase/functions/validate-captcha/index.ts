@@ -13,24 +13,11 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { claveServicio } from '../shared/claveServicio.ts';
 import { ipDelVisitante } from '../shared/limiteIA.ts';
+import { corsPublico as cors } from '../shared/origenes.ts';
 
 const SECRET = Deno.env.get('TURNSTILE_SECRET_KEY') ?? '';
 const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', claveServicio());
 
-const ORIGENES = ['https://www.mechaa.es', 'https://mechaa.es', 'https://hairy-two.vercel.app', 'https://www.novanoidai.com'];
-function esOrigenPermitido(o: string): boolean {
-  if (ORIGENES.includes(o)) return true;
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
-}
-function cors(req: Request) {
-  const o = req.headers.get('origin') || '';
-  return {
-    'Access-Control-Allow-Origin': esOrigenPermitido(o) ? o : ORIGENES[0],
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-forwarded-for',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
 const json = (b: unknown, status: number, req: Request) =>
   new Response(JSON.stringify(b), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
 

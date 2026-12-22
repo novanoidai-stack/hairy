@@ -12,6 +12,7 @@ import { HojaSalon } from './HojaSalon';
 import { ListaEspera } from './ListaEspera';
 import { Grupo } from './Grupo';
 import { AvisoCookies } from './AvisoCookies';
+import { recordarInvitacion } from './FichasClub';
 import { PasoListo } from './PasoListo';
 import {
   crearCitaPublica, crearCitaPublicaCadena, crearCitaPublicaDomicilio, getSugerenciasPortal,
@@ -280,6 +281,21 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
     setPensando(null);
     ir(sug.length > 0 ? 'extras' : anadia && !dejaCasa ? 'cuando' : trasExtras());
   }
+
+  // Quien pulsa «Reservar» junto a un servicio en la portada (?servicio=) ya ha elegido. Se quita de la
+  // direccion: al volver atras tiene que salir la lista, no el mismo servicio otra vez.
+  useEffect(() => {
+    recordarInvitacion(slug);
+    const url = new URL(window.location.href);
+    const pedido = url.searchParams.get('servicio');
+    if (!pedido) return;
+    url.searchParams.delete('servicio');
+    history.replaceState(history.state, '', url);
+    const s = info.servicios.find((x) => x.id === pedido);
+    if (!s) return;
+    if (f.resultado) poner({ resultado: null });
+    void elegirServicio(s);
+  }, []);
 
   // La hora elegida no se toca: si con la cesta nueva deja de caber, «¿Cuándo?» lo dice (H-14.2).
   function alternarExtra(s: ServicioSugerido) {
@@ -604,7 +620,7 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
           {f.paso === 'listo' && f.resultado && f.hueco ? (
             <PasoListo
               info={info} slug={slug} cesta={f.cesta} hueco={f.hueco} resultado={f.resultado} refTitulo={titulo} alOtra={reiniciar} conResenas={conResenas}
-              domicilio={f.lugar === 'domicilio' ? { direccion: f.direccion.trim(), tarifa: extraLugar } : null}
+              domicilio={f.lugar === 'domicilio' ? { direccion: f.direccion.trim(), tarifa: extraLugar } : null} telefono={f.telefono}
             />
           ) : null}
 
