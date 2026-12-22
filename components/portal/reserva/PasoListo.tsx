@@ -8,7 +8,10 @@ import { fmtDuracion, fmtFechaLarga, fmtHora } from '@/lib/portal/tiempo';
 import { contenidoIcs, enlaceGoogle, enlaceMapa, type EventoCita } from '@/lib/portal/calendario';
 import { desenlaceReserva } from '@/lib/portal/desenlace';
 import type { Hueco } from '@/lib/portal/huecos';
-import { FichasClub } from './FichasClub';
+import { diferido } from '../diferido';
+
+// Es un detalle del final: si no llega, la cita ya esta puesta y no se dice nada.
+const FichasClub = diferido(() => import('./FichasClub').then((m) => m.FichasClub), true);
 
 function descargarIcs(evento: EventoCita, salon: string): void {
   const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}@mechaa.es`;

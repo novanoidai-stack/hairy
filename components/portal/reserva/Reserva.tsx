@@ -9,11 +9,10 @@ import { useAjustes } from '../base';
 import { Boton, BotonEnlace, Campo, CampoTelefono, Area, Casilla, Cargando, Dato, Enlace, Estrella, Icono, Logo, MensajeError } from '../ui';
 import { SelectorHora } from '../SelectorHora';
 import { HojaSalon } from './HojaSalon';
-import { ListaEspera } from './ListaEspera';
-import { Grupo } from './Grupo';
 import { AvisoCookies } from './AvisoCookies';
-import { recordarInvitacion } from './FichasClub';
 import { PasoListo } from './PasoListo';
+import { diferido } from '../diferido';
+import { recordarInvitacion } from '@/lib/portal/invitacion';
 import {
   crearCitaPublica, crearCitaPublicaCadena, crearCitaPublicaDomicilio, getSugerenciasPortal,
   type CrearCitaResult, type PortalInfo, type PortalServicio, type ResenaResumen, type ServicioSugerido,
@@ -33,6 +32,9 @@ import { medirPaso, medirReserva } from '@/lib/portal/analitica';
 import { ErrorPortal } from '@/lib/portal/red';
 import type { Hueco } from '@/lib/portal/huecos';
 import type { ClaveTexto } from '@/lib/portalI18n';
+
+const ListaEspera = diferido(() => import('./ListaEspera').then((m) => m.ListaEspera));
+const Grupo = diferido(() => import('./Grupo').then((m) => m.Grupo));
 
 export type Paso = 'servicios' | 'extras' | 'donde' | 'profesional' | 'cuando' | 'datos' | 'listo' | 'espera' | 'grupo';
 

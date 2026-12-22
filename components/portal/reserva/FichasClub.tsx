@@ -3,19 +3,11 @@
 
 import { useEffect, useState } from 'react';
 import { rutaNegocio, type MarcaNegocio } from '@/lib/negocio/enlaces';
-import { guardarSesion, leerSesion } from '@/lib/portal/almacen';
+import { quienInvita } from '@/lib/portal/invitacion';
 import { leer } from '@/lib/portal/red';
 import { quien } from '@/lib/portal/sitio';
 import { useAjustes } from '../base';
 import { BotonEnlace } from '../ui';
-
-const CLAVE = (slug: string) => `amigo:${slug}`;
-
-/** Se guarda al entrar: entre medias puede recargar la pagina o salir a pagar la senal. */
-export function recordarInvitacion(slug: string): void {
-  const codigo = new URLSearchParams(window.location.search).get('amigo')?.trim().toUpperCase() ?? '';
-  if (/^[A-Z0-9]{4,12}$/.test(codigo)) guardarSesion(CLAVE(slug), codigo);
-}
 
 export function FichasClub({ marca, slug, citaId, telefono }: { marca: MarcaNegocio; slug: string; citaId: string; telefono: string }) {
   const { t } = useAjustes();
@@ -23,7 +15,7 @@ export function FichasClub({ marca, slug, citaId, telefono }: { marca: MarcaNego
 
   useEffect(() => {
     let vivo = true;
-    const amigo = leerSesion<string>(CLAVE(slug));
+    const amigo = quienInvita(slug);
     Promise.all([
       leer<{ gana?: { por_reservar?: number } } | null>('club_publico', { p_slug: slug }),
       amigo
