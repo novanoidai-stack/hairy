@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { direccionPropia, quien } from '@/lib/portal/sitio';
 import { Boton, Hoja } from '../ui';
+import { dejarLlave, ponerEnLaBarra } from './acceso';
 import { useClub } from './contexto';
 
 interface Oferta extends Event {
@@ -19,7 +20,7 @@ const alCambiar = new Set<() => void>();
 const avisar = () => alCambiar.forEach((f) => f());
 
 // Un iPad se presenta como un Mac: lo delata que tenga pantalla tactil.
-const esIphone = () => /iP(hone|od|ad)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export const esIphone = () => /iP(hone|od|ad)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const yaPuesto = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
 function poner(etiqueta: 'link' | 'meta', atributos: Record<string, string>): void {
@@ -49,12 +50,11 @@ export function vigilarInstalacion(): void {
 
 /** Mientras se siguen los pasos, la llave esta en la direccion: es lo que guarda el icono. Al cerrar, se quita. */
 function PasosIphone({ abierta, alCerrar }: { abierta: boolean; alCerrar: () => void }) {
-  const { t, llave } = useClub();
+  const { t, slug, llave } = useClub();
   useEffect(() => {
     if (!abierta) return;
-    const limpia = window.location.pathname + window.location.search;
-    window.history.replaceState(window.history.state, '', `${limpia}#${llave}`);
-    return () => window.history.replaceState(window.history.state, '', limpia);
+    ponerEnLaBarra(llave);
+    return () => dejarLlave(slug, llave);
   }, [abierta, llave]);
   return (
     <Hoja abierta={abierta} alCerrar={alCerrar} titulo={t('poner_boton')}>

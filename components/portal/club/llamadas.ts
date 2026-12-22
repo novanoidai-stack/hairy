@@ -1,11 +1,18 @@
 // Lo que el club le pide al servidor. Cada llamada devuelve lo suyo o { error }, que es como dice que no.
 
-import type { Apuestas, CartaSobre, ClubPublico, Direccion, EstadoClub, Premio, Vale } from '@/lib/portal/club';
+import type { Apuestas, CartaSobre, ClubPublico, EstadoClub, PendienteDe, Premio, Vale } from '@/lib/portal/club';
+import type { ClaveClub } from '@/lib/portal/textos/club';
 import { ErrorPortal, escribir, leer } from '@/lib/portal/red';
 
 export interface Negativa {
   error: string;
   saldo?: number;
+  // Un codigo ya usado: las fichas que dio.
+  fichas?: number;
+  // Una carta jugada contra una mesa que ya no es la que se veia: la que hay ahora.
+  carta?: number;
+  bote?: number | null;
+  racha?: number;
 }
 export type Respuesta<T> = T | Negativa;
 
@@ -49,8 +56,9 @@ export const entrar = (llave: string) => leer<Respuesta<EstadoClub>>('club_entra
 
 export const girar = (llave: string, apuestas: Apuestas, clave: string) =>
   escribir<Respuesta<Tirada>>('club_girar', { p_llave: llave, p_apuestas: apuestas, p_clave: clave });
-export const jugarCarta = (llave: string, accion: Direccion | 'plantar', apuesta: number, clave: string) =>
-  escribir<Respuesta<JugadaCarta>>('club_jugar_carta', { p_llave: llave, p_accion: accion, p_apuesta: apuesta, p_clave: clave });
+/** Con la carta y el bote que se estan viendo: si en otro movil se ha jugado, el servidor no la hace y dice que hay. */
+export const jugarCarta = (llave: string, { accion, apuesta, clave, carta, bote }: PendienteDe<'cartas'>) =>
+  escribir<Respuesta<JugadaCarta>>('club_jugar_carta', { p_llave: llave, p_accion: accion, p_apuesta: apuesta, p_clave: clave, p_carta: carta, p_bote: bote });
 /** La primera carta de alguien que nunca ha jugado: hasta que se pide no hay ninguna en la mesa. */
 export const verCarta = (llave: string, clave: string) =>
   leer<Respuesta<{ carta: number; bote: number | null; racha: number; saldo: number }>>('club_jugar_carta', { p_llave: llave, p_accion: 'ver', p_apuesta: 0, p_clave: clave });
@@ -66,6 +74,9 @@ export const esDeRed = (e: unknown) => e instanceof ErrorPortal && e.deRed;
 
 /** No ha llegado respuesta, o la ha dado un intermediario: puede haberse hecho igualmente. */
 export const sinRespuesta = (e: unknown) => e instanceof ErrorPortal && e.sinRespuesta;
+
+/** Que se dice de una llamada que ha fallado: mirar el wifi solo sirve si el fallo es de la conexion. */
+export const fraseDe = (e: unknown): ClaveClub => (esDeRed(e) ? 'sin_red_texto' : sinRespuesta(e) ? 'averia_texto' : 'fallo');
 
 const PAUSAS_MS = [1200, 2500, 5000];
 const PACIENCIA_MS = 25_000;

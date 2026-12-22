@@ -23,10 +23,9 @@ function SoloAdultos() {
 export function Mesa() {
   const { slug, estado, t } = useClub();
   const [elegido, setElegido] = useState<Juego | null>(() => {
-    const jugada = leerPendiente(slug, estado.codigo);
-    if (jugada?.tipo === 'ruleta' || jugada?.tipo === 'cartas') return jugada.tipo;
+    const jugada = leerPendiente(slug, estado.codigo, ['ruleta', 'cartas']);
     // Una mano a medias se sigue antes que nada.
-    return estado.mesa?.bote ? 'cartas' : null;
+    return jugada?.tipo ?? (estado.mesa?.bote ? 'cartas' : null);
   });
   const { mesa } = estado;
   if (!mesa) return <SoloAdultos />;

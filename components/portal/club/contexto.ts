@@ -36,6 +36,8 @@ export interface Club {
   /** Una jugada a la vez. False: ya hay otra en marcha. */
   empezar(): boolean;
   acabar(): void;
+  /** Quita el club de este movil. Para volver hace falta el enlace. */
+  salir(): void;
   compartir(logro: Logro): void;
 }
 

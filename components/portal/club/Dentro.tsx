@@ -8,7 +8,8 @@ import { estaEmbebido } from '@/lib/portal/reportar';
 import { datosDelHtml, enSuDireccion } from '@/lib/portal/sitio';
 import { textosClub, type TClub } from '@/lib/portal/textos/club';
 import { ajustes, aplicarMarca, Contexto, useIdioma } from '../base';
-import { Boton, Cargando, Logo, Pantalla } from '../ui';
+import { Boton, Cargando, Hoja, Logo, Pantalla } from '../ui';
+import { ponerEnLaBarra } from './acceso';
 import { Compartir } from './Compartir';
 import { ContextoClub, useClub, type Club, type Logro } from './contexto';
 import type { Porque } from './Fuera';
@@ -42,7 +43,7 @@ interface Guardado {
 }
 
 /** El estado del club de esta persona: lo guardado se pinta ya y lo del servidor llega detras. */
-function useEstado(slug: string, llave: string, alSalir: (porque: Porque) => void) {
+function useEstado({ slug, llave, otra, alSalir }: Pick<PropsDentro, 'slug' | 'llave' | 'otra' | 'alSalir'>) {
   const memoria = `club-estado:${slug}`;
   const de = llave.slice(0, 8);
   const [estado, setEstado] = useState<EstadoClub | null>(() => {
@@ -51,10 +52,21 @@ function useEstado(slug: string, llave: string, alSalir: (porque: Porque) => voi
   });
   const [fallo, setFallo] = useState<'sin_red' | 'averia' | 'limite' | null>(null);
   const [bienvenida, setBienvenida] = useState(0);
+  // El enlace que ha llegado, cuando el servidor ya ha dicho que el de aqui sigue valiendo: entonces hay que preguntar.
+  const [enDuda, setEnDuda] = useState<string | null>(null);
   const jugando = useRef(false);
   const version = useRef(0);
   const ultima = useRef(0);
   const viejo = useRef(false);
+  // Se ha jugado despues de la ultima vez que se miro. El saldo ya se sabe; los movimientos, no.
+  const atrasado = useRef(false);
+  // Mientras contesta el servidor puede llegar otro enlace: se mira lo que hay al contestar, no lo que habia al preguntar.
+  const ahora = useRef({ otra, alSalir });
+  ahora.current = { otra, alSalir };
+  // Lo que conteste despues de quitarse esta llave ya no es de nadie. NaN no es igual ni a si mismo: ninguna cuadra.
+  useEffect(() => () => {
+    version.current = Number.NaN;
+  }, []);
 
   useEffect(() => {
     if (estado) guardarLocal(memoria, { de, estado } satisfies Guardado);
@@ -68,12 +80,14 @@ function useEstado(slug: string, llave: string, alSalir: (porque: Porque) => voi
     }
     const mia = ++version.current;
     ultima.current = Date.now();
+    atrasado.current = false;
     try {
       const r = await entrar(llave);
       if (mia !== version.current) return;
       if (!esNegativa(r)) {
         setEstado(r);
         setFallo(null);
+        setEnDuda(ahora.current.otra);
         if (r.bienvenida) setBienvenida(r.bienvenida);
         return;
       }
@@ -82,7 +96,7 @@ function useEstado(slug: string, llave: string, alSalir: (porque: Porque) => voi
       const publico = await verClub(slug);
       if (mia !== version.current) return;
       guardarLocal(memoria, null);
-      alSalir(publico?.abierto ? 'llave' : 'cerrado');
+      ahora.current.alSalir(publico?.abierto ? 'llave' : 'cerrado');
     } catch (e) {
       // Lo que no es de la red ya lo ha apuntado red.ts.
       if (mia === version.current) setFallo(esDeRed(e) ? 'sin_red' : 'averia');
@@ -107,12 +121,18 @@ function useEstado(slug: string, llave: string, alSalir: (porque: Porque) => voi
   };
   const acabar = () => {
     jugando.current = false;
+    atrasado.current = true;
     if (viejo.current) {
       viejo.current = false;
       refrescar().catch(() => undefined);
     }
   };
-  return { estado, setEstado, fallo, bienvenida, setBienvenida, refrescar, empezar, acabar, ultima };
+  /** Se va por su pie: en este movil no queda nada suyo. */
+  const salir = () => {
+    guardarLocal(memoria, null);
+    alSalir(null);
+  };
+  return { estado, setEstado, fallo, enDuda, bienvenida, setBienvenida, refrescar, empezar, acabar, salir, ultima, atrasado };
 }
 
 function useQuieto(): boolean {
@@ -200,8 +220,35 @@ function Recado({ recado }: { recado: { id: number; texto: string } | null }) {
   return <div className="club-recados" role="status">{recado ? <p key={recado.id} className="club-recado">{recado.texto}</p> : null}</div>;
 }
 
-export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio: boolean; llave: string; alSalir: (porque: Porque) => void }) {
-  const { estado, setEstado, fallo, bienvenida, setBienvenida, refrescar, empezar, acabar, ultima } = useEstado(slug, llave, alSalir);
+/** Ha llegado el enlace de otra persona. Cambiarlo sin preguntar dejaria fuera a la que ya estaba. */
+function OtroEnlace({ abierta, alElegir }: { abierta: boolean; alElegir: (cambia: boolean) => void }) {
+  const { estado, t } = useClub();
+  return (
+    <Hoja abierta={abierta} alCerrar={() => alElegir(false)} titulo={t('otro')}>
+      <p className="club-frase">{estado.persona ? t('otro_texto', { persona: estado.persona }) : t('otro_texto_sin')}</p>
+      <div className="acciones">
+        <Boton onClick={() => alElegir(false)}>{t('otro_no')}</Boton>
+        <Boton variante="enlace" onClick={() => alElegir(true)}>{t('otro_si')}</Boton>
+      </div>
+    </Hoja>
+  );
+}
+
+interface PropsDentro {
+  slug: string;
+  propio: boolean;
+  llave: string;
+  // La que acaba de llegar por la direccion, si es otra: hay que preguntar si se cambia a ella.
+  otra: string | null;
+  // Se ha vuelto a esta llave porque la otra no valia.
+  devuelto: boolean;
+  alElegir: (cambia: boolean) => void;
+  // Null: se va porque quiere.
+  alSalir: (porque: Porque | null) => void;
+}
+
+export function Dentro({ slug, propio, llave, otra, devuelto, alElegir, alSalir }: PropsDentro) {
+  const { estado, setEstado, fallo, enDuda, bienvenida, setBienvenida, refrescar, empezar, acabar, salir, ultima, atrasado } = useEstado({ slug, llave, otra, alSalir });
   const [parte, ir] = useParte();
   const [retenidas, setRetenidas] = useState(0);
   const [reanudar, setReanudar] = useState(0);
@@ -215,7 +262,7 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
   useIdioma(marca?.idioma);
   const n = useMemo(() => formato(loc), [loc]);
 
-  // El efecto de abajo se monta una vez; lo que llama tiene que ser lo de ahora.
+  // El efecto de abajo no se monta en cada vuelta; lo que llama tiene que ser lo de ahora.
   const mirar = useRef(refrescar);
   mirar.current = refrescar;
   useEffect(() => {
@@ -233,14 +280,16 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
       document.removeEventListener('visibilitychange', alVolver);
       window.removeEventListener('online', conRed);
     };
-  }, []);
+    // Al llegar otro enlace se vuelve a mirar si el de aqui vale: puede que se lo hayan dado porque ya no.
+  }, [otra]);
 
   useEffect(() => {
     if (!marca) return;
     // A quien entra por la direccion de todos teniendo el negocio la suya, aplicarMarca le lleva alli con lo que haya
-    // en la barra. Alli la memoria es otra: sin la llave llegaria como si viniera de fuera.
-    const { hostname, pathname, search } = window.location;
-    if (!estaEmbebido() && enSuDireccion(hostname, pathname, '', marca)) window.history.replaceState(window.history.state, '', `${pathname}${search}#${llave}`);
+    // en la barra. Alli la memoria es otra: sin la llave llegaria como si viniera de fuera. Si ha traido una nueva, la
+    // pregunta se le hace alli.
+    const { hostname, pathname } = window.location;
+    if (!estaEmbebido() && enSuDireccion(hostname, pathname, '', marca)) ponerEnLaBarra(otra ?? llave);
     aplicarMarca({ nombre: marca.nombre, logo: marca.logo, color: marca.color, idioma: marca.idioma, marca });
   }, [marca?.slug, marca?.color, marca?.tema]);
 
@@ -254,6 +303,7 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
   const listo = Boolean(estado);
   useEffect(() => {
     if (!estado) return;
+    if (devuelto) setRecado({ id: 0, texto: t('otro_malo') });
     const jugada = leerPendiente(slug, estado.codigo);
     if (jugada) ir(PARTE_DE[jugada.tipo]);
     // Lo demas del club se va trayendo cuando el movil no tiene otra cosa que hacer.
@@ -263,6 +313,12 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
       if (estado.sobres.length) traer('sobres').catch(() => undefined);
     });
   }, [listo]);
+
+  const actual = estado && pestanasDe(estado).includes(parte) ? parte : 'inicio';
+  // Los movimientos solo se ven en Inicio: se piden al llegar, y no despues de cada tirada.
+  useEffect(() => {
+    if (actual === 'inicio' && atrasado.current) refrescar().catch(() => undefined);
+  }, [actual]);
 
   if (!estado) {
     let cuerpo: ReactNode = <Cargando />;
@@ -283,13 +339,12 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
     ir(p);
   };
   const club: Club = {
-    slug, propio, llave, marca: estado.negocio, estado, saldo: estado.saldo - retenidas, t, loc, n, quieto, reanudar, ir: irA, refrescar, empezar, acabar,
+    slug, propio, llave, marca: estado.negocio, estado, saldo: estado.saldo - retenidas, t, loc, n, quieto, reanudar, ir: irA, refrescar, empezar, acabar, salir,
     cambiar: (cambio) => setEstado((e) => (e ? { ...e, ...cambio } : e)),
     retener: setRetenidas,
     avisar: (texto) => setRecado({ id: Date.now(), texto }),
     compartir: setLogro,
   };
-  const actual = pestanasDe(estado).includes(parte) ? parte : 'inicio';
 
   return (
     <Contexto.Provider value={aj}>
@@ -300,7 +355,7 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
             <BotonSonido t={t} />
             <Saldo alTocar={() => ir('inicio')} />
           </header>
-          <main className="club-cuerpo">
+          <main className="club-cuerpo" tabIndex={-1}>
             {fallo === 'sin_red' || fallo === 'averia' ? <p className="club-nota-red" role="status">{t(`${fallo}_aviso`)}</p> : null}
             {!estado.abierto ? <p className="club-nota-red">{t('equipo_aviso')}</p> : null}
             {actual === 'inicio' ? <Inicio bienvenida={bienvenida} alCerrarBienvenida={() => setBienvenida(0)} /> : null}
@@ -310,6 +365,8 @@ export function Dentro({ slug, propio, llave, alSalir }: { slug: string; propio:
           <Recado recado={recado} />
           <Partes club={club} parte={actual} />
           {logro ? <Compartir logro={logro} alCerrar={() => setLogro(null)} /> : null}
+          {/* Si la llave de aqui ya no vale no se pregunta: se entra con la otra. */}
+          <OtroEnlace abierta={otra !== null && (enDuda === otra || fallo !== null)} alElegir={alElegir} />
         </div>
       </ContextoClub.Provider>
     </Contexto.Provider>
