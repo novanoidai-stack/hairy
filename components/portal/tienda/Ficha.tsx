@@ -252,7 +252,7 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
       </div>
 
       <div className="ti-precio">
-        <b>{p.precio_cents ? fmtCentimos(p.precio_cents * pedidas, loc) : t('precio_local')}</b>
+        <b>{fmtCentimos(p.precio_cents * pedidas, loc)}</b>
         <span>{quedan === 'ninguna' ? t('no_quedan') : quedan === 'ultima' ? t('ultima') : quedan === 'pocas' ? t('quedan', { n: p.quedan }) : null}</span>
       </div>
       {/* Al escribir el nombre ya se ha leido: lo que hace falta es que el boton se vea. */}

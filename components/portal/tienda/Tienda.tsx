@@ -75,7 +75,7 @@ function Cosa({ p, codigo, primera, alAbrir, t, loc }: { p: Producto; codigo?: s
         <Foto p={p} primera={primera} />
         <span className="ti-nombre">{p.nombre}</span>
         <span className="ti-datos">
-          <span>{p.precio_cents ? fmtCentimos(p.precio_cents, loc) : null}</span>
+          <span>{fmtCentimos(p.precio_cents, loc)}</span>
           {cuantas ? <span className="ti-quedan">{cuantas}</span> : null}
         </span>
       </a>

@@ -19,7 +19,6 @@ const ES = {
   cerrada_texto: 'Ahora mismo no se puede apartar nada desde aquí. Pregunta en el local.',
   ya_no_esta: 'Eso ya no está. Mira lo que hay ahora.',
   // Una cosa
-  precio_local: 'Pregunta el precio en el local',
   fichas: 'Al pagar te llevas {n} fichas.',
   fichas_club: 'Si estás en el club, al pagar te llevas {n} fichas.',
   se_guarda: 'Te lo guardamos hasta {cuando}. Se paga al recogerlo.',
@@ -103,7 +102,6 @@ const EN: Record<keyof typeof ES, string> = {
   cerrada_titulo: 'The shop is closed',
   cerrada_texto: 'You can’t reserve anything here right now. Ask at the shop.',
   ya_no_esta: 'That one’s gone. Here’s what we have now.',
-  precio_local: 'Ask for the price at the shop',
   fichas: 'You get {n} chips when you pay.',
   fichas_club: 'If you’re in the club, you get {n} chips when you pay.',
   se_guarda: 'We’ll keep it for you until {cuando}. You pay when you pick it up.',
