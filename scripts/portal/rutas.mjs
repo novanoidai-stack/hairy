@@ -40,7 +40,7 @@ export function patron(fuente) {
       re += fuente.slice(i, i + 2);
       i += 2;
     } else {
-      re += fuente[i].replace(/[.+?^${}|[\]]/g, '\\$&');
+      re += fuente[i].replace(/[\\.+?^${}|[\]]/g, '\\$&');
       i++;
     }
   }

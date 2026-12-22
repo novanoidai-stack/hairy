@@ -754,4 +754,22 @@ test.describe('Portal de reservas — Public Booking E2E Suite', () => {
     const profs = enviado!.p_asistentes.map((a) => a.profesional_id);
     expect(new Set(profs).size).toBe(2);
   });
+
+  // Los enlaces ya repartidos van a www. Con direccion propia se sigue alli, y al limpiar la barra antes
+  // de saltar se perdia el servicio que traian.
+  test('30. Un enlace de siempre sigue en la direccion del negocio sin perder lo que traia', async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const conWeb = JSON.parse(JSON.stringify(mockPortalInfo));
+    conWeb.negocio.marca = { slug: 'demo', nombre: conWeb.negocio.nombre, dominio: 'ejemplo.mechaa.es', paginas: {} };
+    await json(page, '**/rest/v1/rpc/portal_info*', conWeb);
+    await conHoras(page);
+    // Las dos direcciones las sirve el servidor de aqui.
+    await page.route(/^https:\/\/(www|ejemplo)\.mechaa\.es\//, async (route: any) => {
+      const { pathname } = new URL(route.request().url());
+      await route.fulfill({ response: await page.request.get(`${baseURL}${pathname === '/reservar' ? RUTA : pathname}`, { headers: { 'accept-encoding': 'identity' } }) });
+    });
+    await page.goto(`https://www.mechaa.es${RUTA}?servicio=${conWeb.servicios[0].id}&amigo=AB12`);
+    await expect(page).toHaveURL('https://ejemplo.mechaa.es/reservar?amigo=AB12');
+    await expect(page.locator('.hora').first()).toBeVisible();
+  });
 });

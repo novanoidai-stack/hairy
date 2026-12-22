@@ -130,7 +130,7 @@ async function atender(req, res) {
     if (req.method === 'DELETE') { responder(200, []); return; }
     let datos = cuerpo;
     let tipo = req.headers['content-type'] || 'application/octet-stream';
-    const frontera = /^multipart\/form-data; boundary=(.+)$/.exec(tipo)?.[1];
+    const frontera = tipo.startsWith('multipart/form-data') ? tipo.split('boundary=')[1] : null;
     if (frontera) {
       // El fichero es el trozo que lleva `filename`; supabase-js manda ademas cacheControl.
       const texto = cuerpo.toString('latin1');
@@ -191,5 +191,5 @@ process.on('SIGINT', cerrar);
 process.on('SIGTERM', cerrar);
 await esperar(PUERTOS.rest, '/');
 await esperar(PUERTOS.auth, '/health');
-http.createServer((req, res) => atender(req, res).catch((e) => { res.writeHead(500, CORS); res.end(JSON.stringify({ error: e.message })); }))
+http.createServer((req, res) => atender(req, res).catch((e) => { res.writeHead(500, { ...CORS, 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: e.message })); }))
   .listen(PUERTOS.api, '127.0.0.1', () => console.log(`La API de la copia escucha en http://localhost:${PUERTOS.api}`));

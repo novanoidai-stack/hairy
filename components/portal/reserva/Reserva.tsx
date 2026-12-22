@@ -5,7 +5,7 @@
 // historial, asi que el gesto de atras del movil vuelve al paso anterior y no se sale del portal.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAjustes } from '../base';
+import { aSuDireccion, useAjustes } from '../base';
 import { Boton, BotonEnlace, Campo, CampoTelefono, Area, Casilla, Cargando, Dato, Enlace, Estrella, Icono, Logo, MensajeError } from '../ui';
 import { SelectorHora } from '../SelectorHora';
 import { HojaSalon } from './HojaSalon';
@@ -285,12 +285,13 @@ export function Reserva({ info, resenas, slug }: { info: PortalInfo; resenas: Re
   }
 
   // Quien pulsa «Reservar» junto a un servicio en la portada (?servicio=) ya ha elegido. Se quita de la
-  // direccion: al volver atras tiene que salir la lista, no el mismo servicio otra vez.
+  // direccion: al volver atras tiene que salir la lista, no el mismo servicio otra vez. Si la pagina va a
+  // seguir en la direccion del negocio se deja donde esta, que alli hace falta.
   useEffect(() => {
     recordarInvitacion(slug);
     const url = new URL(window.location.href);
     const pedido = url.searchParams.get('servicio');
-    if (!pedido) return;
+    if (!pedido || aSuDireccion(info.negocio.marca)) return;
     url.searchParams.delete('servicio');
     history.replaceState(history.state, '', url);
     const s = info.servicios.find((x) => x.id === pedido);

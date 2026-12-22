@@ -48,9 +48,15 @@ export interface Marca {
   marca?: Partial<MarcaNegocio> | null;
 }
 
+/** La direccion propia del negocio, con lo que lleve la barra, si esta pagina se ha abierto por la de todos. */
+export function aSuDireccion(marca: Marca['marca']): string | null {
+  const { hostname, pathname, search, hash } = window.location;
+  return estaEmbebido() ? null : enSuDireccion(hostname, pathname, search + hash, marca);
+}
+
 // El salon se adueña de la pagina: su color, su nombre en la pestaña y su logo como icono.
 export function aplicarMarca(m: Marca): void {
-  const suya = estaEmbebido() ? null : enSuDireccion(window.location.hostname, window.location.pathname, window.location.search + window.location.hash, m.marca);
+  const suya = aSuDireccion(m.marca);
   if (suya) window.location.replace(suya);
   const oscuro = m.marca?.tema === 'oscuro';
   const { acento, sobreAcento, acentoTexto } = coloresDeAcento(m.color, oscuro);

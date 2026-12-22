@@ -4,10 +4,9 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNod
 import { rutaNegocio } from '@/lib/negocio/enlaces';
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
 import { leerPendiente, pestanasDe, type EstadoClub, type Pendiente, type Pestana } from '@/lib/portal/club';
-import { estaEmbebido } from '@/lib/portal/reportar';
-import { datosDelHtml, enSuDireccion } from '@/lib/portal/sitio';
+import { datosDelHtml } from '@/lib/portal/sitio';
 import { textosClub, type TClub } from '@/lib/portal/textos/club';
-import { ajustes, aplicarMarca, Contexto, useIdioma } from '../base';
+import { ajustes, aplicarMarca, aSuDireccion, Contexto, useIdioma } from '../base';
 import { Boton, Cargando, Hoja, Logo, Pantalla } from '../ui';
 import { ponerEnLaBarra } from './acceso';
 import { Compartir } from './Compartir';
@@ -288,8 +287,7 @@ export function Dentro({ slug, propio, llave, otra, devuelto, alElegir, alSalir 
     // A quien entra por la direccion de todos teniendo el negocio la suya, aplicarMarca le lleva alli con lo que haya
     // en la barra. Alli la memoria es otra: sin la llave llegaria como si viniera de fuera. Si ha traido una nueva, la
     // pregunta se le hace alli.
-    const { hostname, pathname } = window.location;
-    if (!estaEmbebido() && enSuDireccion(hostname, pathname, '', marca)) ponerEnLaBarra(otra ?? llave);
+    if (aSuDireccion(marca)) ponerEnLaBarra(otra ?? llave);
     aplicarMarca({ nombre: marca.nombre, logo: marca.logo, color: marca.color, idioma: marca.idioma, marca });
   }, [marca?.slug, marca?.color, marca?.tema]);
 
