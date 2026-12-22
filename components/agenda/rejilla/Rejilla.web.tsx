@@ -50,7 +50,7 @@ export interface RejillaProps {
   zonas: ProblemaAgenda[];
   propuestaPorCitaId: Map<string, any>;
   alertasReposo: Map<string, PicoReposos>;
-  diaCerrado: { titulo: string; detalle: string } | null;
+  diaCerrado: { titulo: string; detalle: string; accion?: { texto: string; hacer: () => void } } | null;
   arrancarArriba: boolean;
   raizRef: React.RefObject<HTMLDivElement | null>;
   previsualizar: (cita: any, profId: string, inicioMs: number) => DecisionSuelta;
@@ -618,6 +618,7 @@ export const Rejilla = memo(function Rejilla(p: RejillaProps) {
       <div className="ag-dia-cerrado" style={{ left: gutterPx }}>
         <strong>{diaCerrado.titulo}</strong>
         <span>{diaCerrado.detalle}</span>
+        {diaCerrado.accion ? <button type="button" className="ag-accion" data-principal="si" onClick={diaCerrado.accion.hacer}>{diaCerrado.accion.texto}</button> : null}
       </div>
     ) : null}
     <div className="ag-lienzo" ref={lienzoRef}>

@@ -26,7 +26,9 @@ export function WebScrollbarStyles() {
       ::-webkit-scrollbar-thumb { background: rgb(var(--m-acento-rgb) / .32); border-radius: 999px; }
       ::-webkit-scrollbar-thumb:hover { background: rgb(var(--m-acento-rgb) / .55); }
       * { scrollbar-width: thin; scrollbar-color: rgb(var(--m-acento-rgb) / .32) transparent; }
-      input, textarea { background: transparent !important; outline: none; }
+      /* Sin !important: con el, ningun campo de la aplicacion podia tener fondo y las cajas de
+         busqueda no parecian cajas. Dos etiquetas para ganar a la regla suelta de _layout. */
+      html input, html textarea { background: transparent; outline: none; }
     `;
     document.head.appendChild(style);
     return () => {

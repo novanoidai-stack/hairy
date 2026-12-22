@@ -151,7 +151,11 @@ export function resumenOrganizar(problemas: { tipo: string }[]): ResumenOrganiza
   const largo = trozos.length > 1 ? `${trozos.slice(0, -1).join(', ')} y ${trozos[trozos.length - 1]}` : trozos[0] ?? '';
   const arreglar = [...cuenta.entries()].reduce((s, [k, n]) => (POR_ARREGLAR.has(k) ? s + n : s), 0);
   const huecos = cuenta.get('hueco') ?? 0;
-  const corto = arreglar > 0 ? `${arreglar} por arreglar` : huecos > 0 ? `${huecos} ${huecos === 1 ? 'hueco' : 'huecos'}` : '';
+  // Lo que se arregla con un boton («3 mejoras») y el tiempo libre («2 huecos») no son lo mismo.
+  const mejoras = problemas.filter((p) => p.tipo === 'hueco_muerto' || p.tipo === 'reposo_desaprovechado').length;
+  const corto = arreglar > 0 ? `${arreglar} por arreglar`
+    : mejoras > 0 ? `${mejoras} ${mejoras === 1 ? 'mejora' : 'mejoras'}`
+      : huecos > 0 ? `${huecos} ${huecos === 1 ? 'hueco' : 'huecos'}` : '';
   return { corto, largo, urgente: arreglar > 0 };
 }
 

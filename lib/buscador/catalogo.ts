@@ -42,7 +42,7 @@ export const CATALOGO: EntradaCatalogo[] = [
   { id: 'ensenar', tipo: 'accion', titulo: 'Enséñame esta pantalla', claves: ['ayuda', 'como funciona', 'guia', 'explicame'], destino: { hacer: 'ensenar-pantalla' } },
 
   // --- Pantallas ---
-  { id: 'hoy', tipo: 'pantalla', titulo: 'Hoy', detalle: 'La agenda', claves: ['agenda', 'calendario', 'dia', 'inicio'], destino: { ruta: '/(tabs)' } },
+  { id: 'hoy', tipo: 'pantalla', titulo: 'Agenda', detalle: 'Las citas del día', claves: ['hoy', 'calendario', 'dia', 'inicio', 'citas'], destino: { ruta: '/(tabs)' } },
   { id: 'citas', tipo: 'pantalla', titulo: 'Citas', detalle: 'La lista de citas', claves: ['listado de citas', 'reservas'], destino: { ruta: '/(tabs)/citas' }, cap: 'agenda.ver_todas' },
   { id: 'lista-espera', tipo: 'pantalla', titulo: 'Lista de espera', claves: ['espera', 'waitlist'], destino: { ruta: '/(tabs)/lista-espera' }, cap: 'agenda.ver_todas', plan: 'lista_espera' },
   { id: 'clientes', tipo: 'pantalla', titulo: 'Clientes', claves: ['clientas', 'fichas', 'cartera'], destino: { ruta: '/(tabs)/clientes' }, cap: 'clientes.ver' },

@@ -127,7 +127,11 @@
 .ci-boton kbd { font: inherit; font-size: 13px; font-weight: 500; opacity: .7; }
 
 .ci-gestos { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px -10px 0; }
+.ci-contacto { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 2px; }
+.ci .ci-contacto > * { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 980px; background: var(--m-superficie); color: var(--m-tinta); font-size: 13px; font-weight: 500; text-decoration: none; }
+.ci .ci-contacto > *:hover { background: var(--ci-superficie-2); }
 .ci-gesto {
+  display: inline-flex; align-items: center; gap: 7px;
   min-height: 44px; padding: 0 10px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--m-tinta);
   transition: background .15s var(--m-curva);
 }

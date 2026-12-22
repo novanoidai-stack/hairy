@@ -51,7 +51,7 @@ export default function EquipoWeb() {
 
   // Deep-link desde el onboarding (?focus=horarios): abre la ficha del primer profesional activo para
   // que el dueno configure su horario sin tener que buscarlo.
-  const params = useLocalSearchParams<{ focus?: string }>();
+  const params = useLocalSearchParams<{ focus?: string; alta?: string }>();
   const focoAtendido = useRef(false);
   useEffect(() => {
     if (focoAtendido.current || !datos) return;
@@ -61,6 +61,9 @@ export default function EquipoWeb() {
     const primera = datos.personas.find((p) => p.activo) ?? datos.personas[0];
     setAbierta({ id: primera.id, seccion: 'horario' });
   }, [params.focus, datos]);
+
+  // Desde la agenda vacia de un salon nuevo: directo al formulario (solo lo pinta quien gestiona).
+  useEffect(() => { if (params.alta === '1') setAlta(true); }, [params.alta]);
 
   const hoy = aFecha(new Date());
   const estados = useMemo(() => (datos ? datos.personas.map((p) => ({
@@ -232,7 +235,7 @@ export default function EquipoWeb() {
         />
       ) : null}
 
-      {alta ? (
+      {alta && gestiona ? (
         <Hoja titulo="Nuevo profesional" onCerrar={() => setAlta(false)} alta>
           <AltaPersona negocioId={datos.negocioId} onCreada={(t) => { setAlta(false); breve.mostrar(t); recargar(); }} />
         </Hoja>

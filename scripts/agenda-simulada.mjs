@@ -407,7 +407,7 @@ if (pedir('semana') || pedir('mes')) {
 if (pedir('cola')) {
   const { pagina, contexto, errores } = await abrir(navegador);
   await scroll(pagina, 170);
-  await marco(pagina).getByRole('button', { name: /^Cola/ }).click();
+  await marco(pagina).getByRole('button', { name: /^Pendiente/ }).click();
   await pagina.waitForTimeout(600);
   await foto(pagina, 'cola-1440');
   if (errores.length) informe.push(`cola: ${errores.join(' | ')}`);

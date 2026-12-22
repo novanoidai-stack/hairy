@@ -1,5 +1,5 @@
-// La barra de arriba. Cuatro destinos escritos en palabras: antes eran catorce iconos de colores
-// en un rail que habia que aprenderse. Lo demas vive dentro de cada destino o en el menu de la
+// La barra de arriba. Cuatro destinos con su icono y su palabra, los mismos que en el movil: antes
+// eran catorce iconos de colores en un rail que habia que aprenderse. Lo demas vive dentro de cada destino o en el menu de la
 // persona. Ver docs/fase-b/LENGUAJE.md.
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'expo-router';
@@ -13,14 +13,15 @@ import { identidadActiva, soltarIdentidad, suscribirIdentidad, type IdentidadAct
 import { useThemeMode } from '@/lib/themeContext';
 import { OPCIONES_TEMA } from '@/lib/tema';
 
-type Destino = { label: string; href: string; cap?: Capability; rutas: string[] };
+type Destino = { label: string; icono: string; href: string; cap?: Capability; rutas: string[] };
 
 const DESTINOS: Destino[] = [
-  { label: 'Hoy', href: '/(tabs)', rutas: ['/', '/citas', '/lista-espera'] },
-  { label: 'Clientes', href: '/(tabs)/clientes', cap: 'clientes.ver', rutas: ['/clientes', '/bandeja'] },
-  { label: 'Caja', href: '/(tabs)/caja', cap: 'config.ver', rutas: ['/caja', '/presupuestos'] },
+  { label: 'Agenda', icono: 'calendar', href: '/(tabs)', rutas: ['/', '/citas', '/lista-espera'] },
+  { label: 'Clientes', icono: 'people', href: '/(tabs)/clientes', cap: 'clientes.ver', rutas: ['/clientes', '/bandeja'] },
+  { label: 'Caja', icono: 'wallet', href: '/(tabs)/caja', cap: 'config.ver', rutas: ['/caja', '/presupuestos'] },
   {
     label: 'Salón',
+    icono: 'storefront',
     href: '/(tabs)/salon',
     rutas: ['/salon', '/informes', '/equipo', '/mi-jornada', '/inventario', '/campanas', '/resenas'],
   },
@@ -93,7 +94,7 @@ export function BarraGlobal() {
   return (
     <header className="m-barra">
       <nav className="m-barra-dentro" aria-label="Principal">
-        <button type="button" className="m-barra-marca" onClick={() => ir('/(tabs)')} aria-label="Ir a Hoy">
+        <button type="button" className="m-barra-marca" onClick={() => ir('/(tabs)')} aria-label="Ir a la agenda">
           <MarcaDeLaBarra />
         </button>
 
@@ -107,6 +108,7 @@ export function BarraGlobal() {
               aria-current={activo ? 'page' : undefined}
               onClick={() => ir(d.href)}
             >
+              <Ionicons name={(activo ? d.icono : `${d.icono}-outline`) as never} size={18} color="currentColor" />
               {d.label}
             </button>
           );
@@ -130,10 +132,13 @@ export function BarraGlobal() {
           type="button"
           className="m-barra-icono"
           aria-label={avisos.total > 0 ? `Avisos: ${avisos.total}` : 'Avisos'}
+          title="Avisos"
+          aria-haspopup="dialog"
+          aria-expanded={avisosAbiertos}
           onClick={() => { avisos.refresh(); setAvisosAbiertos(true); }}
         >
           <Ionicons name="notifications-outline" size={19} color="var(--m-tinta)" />
-          {avisos.total > 0 ? <span className="m-barra-punto" /> : null}
+          {avisos.total > 0 ? <span className="m-barra-cuenta">{avisos.total > 9 ? '9+' : avisos.total}</span> : null}
         </button>
 
         <div className="m-barra-persona" ref={menu}>

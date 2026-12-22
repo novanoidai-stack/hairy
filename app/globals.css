@@ -348,7 +348,7 @@ body, html {
    blanca: los logos se hacen para fondo claro y uno negro desapareceria. */
 .m-barra-logo { display: block; height: 26px; max-width: 112px; object-fit: contain; border-radius: 5px; }
 @media screen { :root[data-tema="oscuro"] .m-barra-logo { background: #fff; padding: 2px 4px; } }
-.m-barra-enlace { height: 36px; padding: 0 12px !important; border-radius: 8px; font-size: 15px !important; font-weight: 500; color: var(--m-tinta-2) !important; transition: color .15s var(--m-curva); }
+.m-barra-enlace { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px !important; border-radius: 8px; font-size: 15px !important; font-weight: 500; color: var(--m-tinta-2) !important; transition: color .15s var(--m-curva); }
 .m-barra-enlace:hover { color: var(--m-tinta) !important; }
 .m-barra-enlace.activo { color: var(--m-tinta) !important; font-weight: 600; }
 .m-barra-hueco { flex: 1; }
@@ -357,7 +357,7 @@ body, html {
 .m-barra-busca kbd { font: inherit; font-size: 12px; color: var(--m-pista); }
 .m-barra-icono { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; }
 .m-barra-icono:hover { background: var(--m-superficie) !important; }
-.m-barra-punto { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--m-acento); box-shadow: 0 0 0 2px var(--m-fondo); }
+.m-barra-cuenta { position: absolute; top: 2px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--m-acento); color: var(--m-sobre-acento); box-shadow: 0 0 0 2px var(--m-fondo); font-size: 12px; line-height: 17px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 .m-barra-persona { position: relative; margin-left: 6px; }
 .m-barra-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--m-tinta) !important; color: var(--m-sobre-tinta) !important; font-size: 12px !important; font-weight: 600; display: grid; place-items: center; }
 .m-menu { position: absolute; right: 0; top: 40px; width: 272px; padding: 6px; background: var(--m-fondo); border-radius: 14px; box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); display: flex; flex-direction: column; }
@@ -371,6 +371,36 @@ body, html {
 .m-menu-tema button { flex: 1; min-width: 0; height: 30px; padding: 0 4px !important; border-radius: 8px; font-size: 13px !important; font-weight: 500; text-align: center; color: var(--m-tinta-2) !important; }
 .m-menu-tema button:hover { background: none !important; color: var(--m-tinta) !important; }
 .m-menu-tema button[aria-checked="true"], .m-menu-tema button[aria-checked="true"]:hover { background: var(--m-elevado) !important; color: var(--m-tinta) !important; font-weight: 600; box-shadow: var(--m-sombra-boton); }
+/* Avisos: panel junto a la campana en ordenador, hoja desde abajo en movil. */
+.m-avisos-velo { position: fixed; inset: 0; z-index: 300; }
+.m-avisos { position: fixed; z-index: 301; top: 50px; right: 16px; width: 408px; max-height: min(640px, calc(100vh / var(--mecha-zoom, 1) - 70px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 10px; background: var(--m-fondo); border-radius: 16px; box-shadow: var(--m-flota), 0 0 0 1px var(--m-linea); outline: none; }
+.m-avisos button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; text-align: left; }
+.m-avisos-cabeza { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 2px 10px; }
+.m-avisos-cabeza h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.014em; }
+.m-avisos-cabeza button { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; color: var(--m-pista); }
+.m-avisos-cabeza button:hover { background: var(--m-superficie); }
+.m-avisos h3 { margin: 14px 10px 4px; font-size: 13px; font-weight: 500; color: var(--m-tinta-2); }
+.m-avisos-vacio { margin: 0; padding: 22px 10px 26px; font-size: 15px; line-height: 1.45; color: var(--m-tinta-2); }
+.m-aviso { display: flex; align-items: center; border-radius: 10px; }
+.m-aviso:hover { background: var(--m-superficie); }
+.m-avisos .m-aviso-fila { flex: 1; min-width: 0; min-height: 52px; padding: 8px 10px; display: flex; align-items: center; gap: 12px; color: var(--m-pista); }
+.m-aviso[data-prisa="si"] .m-aviso-fila > :first-child { color: var(--m-acento) !important; }
+.m-aviso-fila > span { flex: 1; min-width: 0; }
+.m-aviso-fila strong { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--m-tinta); }
+.m-aviso-fila small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 18px; color: var(--m-tinta-2); }
+.m-avisos em { flex-shrink: 0; font-style: normal; font-size: 13px; font-weight: 600; color: var(--m-acento); }
+.m-avisos .m-aviso-quitar { flex-shrink: 0; width: 36px; height: 36px; display: grid; place-items: center; color: var(--m-pista); }
+.m-avisos .m-aviso-sub { width: 100%; min-height: 40px; padding: 4px 10px 4px 41px; display: flex; align-items: center; gap: 10px; border-radius: 10px; font-size: 15px; }
+.m-avisos .m-aviso-sub:hover { background: var(--m-superficie); }
+.m-aviso-sub span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-aviso-sub small { font-size: 13px; color: var(--m-tinta-2); }
+@media (max-width: 767px) {
+  .m-avisos-velo { background: var(--m-velo); }
+  .m-avisos { top: auto; right: 0; left: 0; bottom: 0; width: auto; max-height: 82%; padding: 10px 8px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
+  .m-avisos-cabeza button { width: 44px; height: 44px; }
+  .m-avisos .m-aviso-quitar { width: 44px; height: 44px; }
+  .m-avisos .m-aviso-sub { min-height: 46px; }
+}
 @media (max-width: 1180px) { .m-barra-busca { width: 170px; } .m-barra-busca kbd { display: none; } }
 
 /* Destino Salon */

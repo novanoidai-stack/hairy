@@ -526,7 +526,7 @@ function detectarRetrasos(
       profesionalId: candidata.c.profesional_id,
       profesionalNombre: '',
       titulo: `Retraso de ${minutos} min`,
-      descripcion: `${candidata.c.cliente ?? voz('La clienta', 'El cliente')} deberia haber terminado ${fmtFechaHora(candidata.c.fin_activa || candidata.c.fin)} y la cita sigue abierta.`,
+      descripcion: `${candidata.c.cliente ?? voz('La clienta', 'El cliente')} debería haber terminado ${fmtFechaHora(candidata.c.fin_activa || candidata.c.fin)} y la cita sigue abierta.`,
       citaIds: Array.from(citaIds),
       estrategias,
       minutos,
@@ -578,8 +578,8 @@ function detectarSolapes(
         tipo: 'solape',
         profesionalId: intrusa.profesional_id,
         profesionalNombre: '',
-        titulo: 'Dos citas se solapan',
-        descripcion: `${intrusa.cliente ?? 'Una cita'} choca con ${fija.cliente ?? 'otra cita'}. Hay ${estrategias.length} forma${estrategias.length > 1 ? 's' : ''} de resolverlo.`,
+        titulo: `${intrusa.cliente ?? 'Una cita'} choca con ${fija.cliente ?? 'otra cita'}`,
+        descripcion: `Están a la vez con la misma persona. Hay ${estrategias.length} forma${estrategias.length > 1 ? 's' : ''} de resolverlo.`,
         citaIds: [intrusa.id, fija.id],
         estrategias,
         // La zona cubre las dos citas: el resalte tiene que dejar ver el choque.
@@ -670,7 +670,7 @@ function detectarHuecos(
         alternativas.push({
           tipo: 'mover_hueco',
           titulo: `Adelantar ${Math.round((propia.ini - slotNormal!) / MIN)} min (a ${fmtFechaHora(updAlt.inicio)})`,
-          resumen: `${cand.cliente ?? 'La cita'} pasa a ${fmtFechaHora(updAlt.inicio)}, compactando el hueco.`,
+          resumen: `${cand.cliente ?? 'La cita'} pasa a las ${fmtHora(updAlt.inicio)} y queda un hueco menos.`,
           citasMovidas: 1,
           retrasoCierreMin: 0,
           updates: [updAlt],
@@ -684,18 +684,19 @@ function detectarHuecos(
       tipo: enReposo ? 'reposo_desaprovechado' : 'hueco_muerto',
       profesionalId: cand.profesional_id,
       profesionalNombre: '',
-      titulo: enReposo ? 'Cabe en un reposo' : 'Se puede compactar',
+      // El titulo es la accion: con doce tarjetas llamadas igual habia que leerlas enteras.
+      titulo: `Adelantar a ${cand.cliente ?? 'la cita'} a las ${fmtHora(update.inicio)}`,
       descripcion: enReposo
-        ? `${cand.cliente ?? 'Una cita'} puede adelantarse a ${fmtFechaHora(update.inicio)}, aprovechando un reposo libre.`
-        : `Hay un hueco sin usar antes de ${cand.cliente ?? 'esta cita'}; puede adelantarse a ${fmtFechaHora(update.inicio)}.`,
+        ? `Ahora viene a las ${fmtHora(cand.inicio)}. Cabe antes, mientras otra cita está en reposo.`
+        : `Ahora viene a las ${fmtHora(cand.inicio)}, después de un hueco sin usar.`,
       citaIds: [cand.id],
       estrategias: [
         {
           tipo: enReposo ? 'aprovechar_reposo' : 'mover_hueco',
           titulo: `Adelantar ${desplazoMin} min (a ${fmtFechaHora(update.inicio)})`,
           resumen: enReposo
-            ? `Aprovechas un tiempo muerto: ${cand.cliente ?? 'la cita'} pasa a ${fmtFechaHora(update.inicio)}.`
-            : `${cand.cliente ?? 'La cita'} pasa a ${fmtFechaHora(update.inicio)}, compactando el hueco.`,
+            ? `Ganas ${duracionTexto(desplazoMin)} al final sin perder ninguna cita.`
+            : `Ganas ${duracionTexto(desplazoMin)} seguidos más tarde.`,
           citasMovidas: 1,
           retrasoCierreMin: 0,
           updates: [update],
@@ -869,8 +870,8 @@ function detectarFueraJornada(
       tipo: 'fuera_jornada',
       profesionalId: c.profesional_id,
       profesionalNombre: '',
-      titulo: diaCerrado ? 'Cita en día cerrado' : 'Cita fuera de jornada',
-      descripcion: `${c.cliente ?? 'Una cita'} (${fmtFechaHora(c.inicio)}): ${razon}. Reubícala, propón otro día al cliente o asígnala a otro profesional.`,
+      titulo: `${c.cliente ?? 'Una cita'}: ${diaCerrado ? 'el salón está cerrado' : 'fuera de horario'}`,
+      descripcion: `Tiene cita ${fmtFechaHora(c.inicio)}: ${razon}. Cámbiala de hora, de día o de profesional.`,
       citaIds: [c.id],
       estrategias: [],
       zona: zona(c.profesional_id, f.ini, f.fin),
@@ -906,8 +907,8 @@ function detectarSinConfirmar(
       tipo: 'sin_confirmar',
       profesionalId: c.profesional_id,
       profesionalNombre: '',
-      titulo: 'Cita sin confirmar',
-      descripcion: `${c.cliente ?? voz('Una clienta', 'Un cliente')} llega ${fmtFechaHora(c.inicio)} y la cita sigue pendiente de confirmar.`,
+      titulo: `${c.cliente ?? voz('Una clienta', 'Un cliente')} sin confirmar`,
+      descripcion: `Viene ${fmtFechaHora(c.inicio)} y todavía no ha contestado.`,
       citaIds: [c.id],
       estrategias: [],
       zona: zona(c.profesional_id, ini, +new Date(c.fin)),
@@ -948,13 +949,13 @@ function detectarNoShowRiesgo(
       tipo: 'no_show_riesgo',
       profesionalId: c.profesional_id,
       profesionalNombre: '',
-      titulo: 'Riesgo de ausencia',
-      descripcion: `${c.cliente} no se presento ${faltas} vez${faltas > 1 ? 'es' : ''} antes y tiene cita ${fmtFechaHora(c.inicio)}. Confirma o pide senal.`,
+      titulo: `${c.cliente} podría no venir`,
+      descripcion: `Faltó ${faltas} ${faltas > 1 ? 'veces' : 'vez'} y tiene cita ${fmtFechaHora(c.inicio)}. Confírmala o pide una señal.`,
       citaIds: [c.id],
       estrategias: [],
       zona: zona(c.profesional_id, +new Date(c.inicio), +new Date(c.fin)),
-      accionCorta: 'Riesgo de ausencia',
-      porQue: `El aviso salta a partir de ${umbralNoShow} ausencia${umbralNoShow > 1 ? 's' : ''} previa${umbralNoShow > 1 ? 's' : ''} del mismo cliente dentro de la ventana de citas cargada.`,
+      accionCorta: 'Podría no venir',
+      porQue: `Se avisa cuando alguien ya ha faltado ${umbralNoShow} ${umbralNoShow > 1 ? 'veces' : 'vez'} en las últimas semanas.`,
     });
   }
   return problemas;
@@ -991,12 +992,12 @@ function detectarJornadaSinCubrir(
       tipo: 'jornada_sin_cubrir',
       profesionalId: p.id,
       profesionalNombre: '',
-      titulo: 'Jornada sin citas',
-      descripcion: `${p.nombre} trabaja este día y no tiene ninguna cita.`,
+      titulo: `${p.nombre} no tiene ninguna cita`,
+      descripcion: 'Trabaja este día y tiene toda la agenda libre.',
       citaIds: [],
       estrategias: [],
       zona: zona(p.id, primero.desdeMs, primero.hastaMs),
-      accionCorta: 'Jornada vacia',
+      accionCorta: 'Jornada vacía',
       porQue: 'Solo se avisa cuando el profesional tiene horario puesto para este día: sin horario no se sabe si le toca trabajar.',
     });
   }
@@ -1156,7 +1157,7 @@ export function analizarAgendaDia(
         profesionalId: '',
         profesionalNombre: 'Salón',
         titulo: 'Horario del salón sin configurar',
-        descripcion: 'No hay horarios en Configuración, así que el organizador está usando un horario de respaldo genérico. Configura tus horarios para que las propuestas encajen con tu jornada real.',
+        descripcion: 'Pon tus horarios en Ajustes y las propuestas encajarán con tu jornada real. Mientras tanto se usa uno genérico.',
         citaIds: [],
         estrategias: [],
         zona: zona('', inicioDelDia.getTime(), inicioDelDia.getTime() + 60 * MIN),

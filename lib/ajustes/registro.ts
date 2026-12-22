@@ -27,6 +27,8 @@ export interface Seccion {
   id: string;
   grupo: GrupoId;
   titulo: string;
+  /** Que hay dentro, en una linea: «Puestos» o «Directorio» solos no le dicen nada a nadie. */
+  que: string;
   sinonimos?: string[];
   // Funcion de plan que hace falta. El servidor la exige igual: aqui solo se dice antes de fallar.
   plan?: FuncionPlan;
@@ -54,37 +56,37 @@ export const GRUPOS: Grupo[] = [
 ];
 
 export const SECCIONES: Seccion[] = [
-  { id: 'general', grupo: 'salon', titulo: 'Datos del salón', sinonimos: ['datos', 'identidad', 'marca', 'negocio'] },
-  { id: 'horarios', grupo: 'salon', titulo: 'Horario y festivos', sinonimos: ['horas', 'apertura', 'calendario laboral'] },
-  { id: 'recursos', grupo: 'salon', titulo: 'Puestos', sinonimos: ['lavacabezas', 'pila', 'cabina', 'sillon', 'tocador', 'aparatologia', 'laser', 'capacidad', 'cuello de botella', 'sitio', 'recursos'] },
+  { id: 'general', grupo: 'salon', titulo: 'Datos del salón', que: 'Nombre, logo, color, tipo de negocio y qué usa tu salón', sinonimos: ['datos', 'identidad', 'marca', 'negocio'] },
+  { id: 'horarios', grupo: 'salon', titulo: 'Horario y festivos', que: 'Cuándo abres y qué días cierras', sinonimos: ['horas', 'apertura', 'calendario laboral'] },
+  { id: 'recursos', grupo: 'salon', titulo: 'Puestos', que: 'Lavacabezas, cabinas o sillones que se comparten', sinonimos: ['lavacabezas', 'pila', 'cabina', 'sillon', 'tocador', 'aparatologia', 'laser', 'capacidad', 'cuello de botella', 'sitio', 'recursos'] },
 
-  { id: 'servicios', grupo: 'agenda_servicios', titulo: 'Servicios', sinonimos: ['catalogo', 'tarifa', 'lista de precios', 'carta', 'precios', 'duraciones', 'categorias'] },
-  { id: 'agenda', grupo: 'agenda_servicios', titulo: 'Agenda', sinonimos: ['calendario', 'reglas', 'citas'] },
-  { id: 'plantillas', grupo: 'agenda_servicios', titulo: 'Plantillas', sinonimos: ['textos', 'predefinido', 'ficha'] },
-  { id: 'presupuestos', grupo: 'agenda_servicios', titulo: 'Presupuestos', sinonimos: ['cotizacion', 'novias', 'eventos'], plan: 'presupuestos', modulo: 'presupuestos' },
-  { id: 'migracion_magica', grupo: 'agenda_servicios', titulo: 'Traer tus datos', sinonimos: ['migrar', 'migracion', 'importar', 'csv', 'excel', 'foto', 'booksy', 'fresha', 'traspaso', 'otro programa', 'cambiar de programa'] },
-  { id: 'asistente', grupo: 'agenda_servicios', titulo: 'Asistente', sinonimos: ['chispa', 'ia', 'inteligencia artificial', 'bot', 'voz', 'dictar'] },
+  { id: 'servicios', grupo: 'agenda_servicios', titulo: 'Servicios', que: 'Lo que ofreces, cuánto cuesta y cuánto dura', sinonimos: ['catalogo', 'tarifa', 'lista de precios', 'carta', 'precios', 'duraciones', 'categorias'] },
+  { id: 'agenda', grupo: 'agenda_servicios', titulo: 'Agenda', que: 'Cómo se ve y qué reglas sigue', sinonimos: ['calendario', 'reglas', 'citas'] },
+  { id: 'plantillas', grupo: 'agenda_servicios', titulo: 'Plantillas', que: 'Textos y fichas que se rellenan solos', sinonimos: ['textos', 'predefinido', 'ficha'] },
+  { id: 'presupuestos', grupo: 'agenda_servicios', titulo: 'Presupuestos', que: 'Conceptos y precios para bodas y eventos', sinonimos: ['cotizacion', 'novias', 'eventos'], plan: 'presupuestos', modulo: 'presupuestos' },
+  { id: 'migracion_magica', grupo: 'agenda_servicios', titulo: 'Traer tus datos', que: 'Pásate desde otro programa, un Excel o una foto', sinonimos: ['migrar', 'migracion', 'importar', 'csv', 'excel', 'foto', 'booksy', 'fresha', 'traspaso', 'otro programa', 'cambiar de programa'] },
+  { id: 'asistente', grupo: 'agenda_servicios', titulo: 'Asistente', que: 'Qué puede hacer Chispa por ti', sinonimos: ['chispa', 'ia', 'inteligencia artificial', 'bot', 'voz', 'dictar'] },
 
-  { id: 'reserva', grupo: 'reservas_pagos', titulo: 'Portal de reservas', sinonimos: ['reserva online', 'pagina de reservas', 'web de reservas', 'citas online', 'booking'] },
-  { id: 'directorio', grupo: 'reservas_pagos', titulo: 'Directorio', sinonimos: ['buscador de salones', 'salir en mecha', 'marketplace', 'ficha publica'] },
-  { id: 'politicas', grupo: 'reservas_pagos', titulo: 'Señal y fianza', sinonimos: ['deposito', 'anticipo', 'prepago', 'adelanto', 'garantia', 'no show', 'plantones', 'cobrar senal', 'cobrar reserva'], plan: 'senales' },
-  { id: 'pagos', grupo: 'reservas_pagos', titulo: 'Cobros online', sinonimos: ['pasarela', 'tarjeta', 'banco', 'cuenta bancaria', 'tpv'] },
-  { id: 'fiscal', grupo: 'reservas_pagos', titulo: 'Tickets y facturas', sinonimos: ['fiscalidad', 'hacienda', 'impuestos', 'asesor', 'gestoria', 'emisor', 'verifactu', 'ticketbai'] },
+  { id: 'reserva', grupo: 'reservas_pagos', titulo: 'Portal de reservas', que: voz('La página donde tus clientas piden cita', 'La página donde tus clientes piden cita'), sinonimos: ['reserva online', 'pagina de reservas', 'web de reservas', 'citas online', 'booking'] },
+  { id: 'directorio', grupo: 'reservas_pagos', titulo: 'Directorio', que: 'Que te encuentren en el buscador de salones', sinonimos: ['buscador de salones', 'salir en mecha', 'marketplace', 'ficha publica'] },
+  { id: 'politicas', grupo: 'reservas_pagos', titulo: 'Señal y fianza', que: 'Pedir un pago al reservar para evitar plantones', sinonimos: ['deposito', 'anticipo', 'prepago', 'adelanto', 'garantia', 'no show', 'plantones', 'cobrar senal', 'cobrar reserva'], plan: 'senales' },
+  { id: 'pagos', grupo: 'reservas_pagos', titulo: 'Cobros online', que: 'Cobrar con tarjeta por internet', sinonimos: ['pasarela', 'tarjeta', 'banco', 'cuenta bancaria', 'tpv'] },
+  { id: 'fiscal', grupo: 'reservas_pagos', titulo: 'Tickets y facturas', que: 'Tus datos fiscales y cómo salen los tickets', sinonimos: ['fiscalidad', 'hacienda', 'impuestos', 'asesor', 'gestoria', 'emisor', 'verifactu', 'ticketbai'] },
 
-  { id: 'notificaciones', grupo: 'mensajes', titulo: voz('Avisos a clientas', 'Avisos a clientes'), sinonimos: ['mensajes automaticos', 'whatsapp', 'avisos', 'notificaciones', 'sms'] },
-  { id: 'lista_espera', grupo: 'mensajes', titulo: 'Lista de espera', sinonimos: ['hueco libre', 'cancelacion', 'avisar hueco', 'cola'], plan: 'lista_espera' },
-  { id: 'resenas', grupo: 'mensajes', titulo: 'Reseñas', sinonimos: ['opiniones', 'valoraciones', 'estrellas', 'google'], plan: 'resenas' },
-  { id: 'recompensas', grupo: 'mensajes', titulo: 'Fidelización', sinonimos: ['puntos', 'premios', 'tarjeta de puntos', 'niveles', 'logros', 'recompensas'] },
+  { id: 'notificaciones', grupo: 'mensajes', titulo: voz('Avisos a clientas', 'Avisos a clientes'), que: 'Confirmaciones, recordatorios y retrasos por WhatsApp', sinonimos: ['mensajes automaticos', 'whatsapp', 'avisos', 'notificaciones', 'sms'] },
+  { id: 'lista_espera', grupo: 'mensajes', titulo: 'Lista de espera', que: 'A quién avisar cuando se libra un hueco', sinonimos: ['hueco libre', 'cancelacion', 'avisar hueco', 'cola'], plan: 'lista_espera' },
+  { id: 'resenas', grupo: 'mensajes', titulo: 'Reseñas', que: 'Pedir opinión después de cada visita', sinonimos: ['opiniones', 'valoraciones', 'estrellas', 'google'], plan: 'resenas' },
+  { id: 'recompensas', grupo: 'mensajes', titulo: 'Fidelización', que: 'Puntos y premios para que vuelvan', sinonimos: ['puntos', 'premios', 'tarjeta de puntos', 'niveles', 'logros', 'recompensas'] },
 
-  { id: 'accesos', grupo: 'equipo_accesos', titulo: 'Accesos y roles', sinonimos: ['permisos', 'invitar', 'cuentas', 'usuarios', 'staff', 'contrasena de empleado'] },
-  { id: 'comisiones', grupo: 'equipo_accesos', titulo: 'Comisiones', sinonimos: ['porcentaje', 'nomina', 'reparto', 'liquidacion', 'sueldo'] },
-  { id: 'jornada', grupo: 'equipo_accesos', titulo: 'Jornada y fichajes', sinonimos: ['fichar', 'control horario', 'registro de jornada', 'horas trabajadas', 'mi jornada'] },
+  { id: 'accesos', grupo: 'equipo_accesos', titulo: 'Accesos y roles', que: 'Quién entra en el programa y qué puede ver', sinonimos: ['permisos', 'invitar', 'cuentas', 'usuarios', 'staff', 'contrasena de empleado'] },
+  { id: 'comisiones', grupo: 'equipo_accesos', titulo: 'Comisiones', que: 'Qué porcentaje se lleva cada persona', sinonimos: ['porcentaje', 'nomina', 'reparto', 'liquidacion', 'sueldo'] },
+  { id: 'jornada', grupo: 'equipo_accesos', titulo: 'Jornada y fichajes', que: 'Control de horas y qué ve cada profesional', sinonimos: ['fichar', 'control horario', 'registro de jornada', 'horas trabajadas', 'mi jornada'] },
 
-  { id: 'cuenta', grupo: 'tu_cuenta', titulo: 'Tus datos', sinonimos: ['perfil', 'mi cuenta', 'nombre'] },
-  { id: 'plan', grupo: 'tu_cuenta', titulo: 'Plan', sinonimos: ['suscripcion', 'facturacion', 'precio de mecha', 'pagar mecha', 'cambiar de plan', 'cuota', 'recepcionista'] },
-  { id: 'referidos', grupo: 'tu_cuenta', titulo: 'Invita y gana', sinonimos: ['referidos', 'codigo', 'amigos', 'recomendar', 'descuento en mecha'] },
-  { id: 'privacidad', grupo: 'tu_cuenta', titulo: 'Datos y privacidad', sinonimos: ['rgpd', 'proteccion de datos', 'exportar', 'descargar datos', 'borrar', 'baja', 'derecho al olvido'] },
-  { id: 'soporte', grupo: 'tu_cuenta', titulo: 'Ayuda', sinonimos: ['soporte', 'contacto', 'incidencia', 'problema', 'telefono de mecha', 'hablar con alguien'] },
+  { id: 'cuenta', grupo: 'tu_cuenta', titulo: 'Tus datos', que: 'Tu nombre, tu correo y tu contraseña', sinonimos: ['perfil', 'mi cuenta', 'nombre'] },
+  { id: 'plan', grupo: 'tu_cuenta', titulo: 'Plan', que: 'Qué tienes contratado y cuánto pagas', sinonimos: ['suscripcion', 'facturacion', 'precio de mecha', 'pagar mecha', 'cambiar de plan', 'cuota', 'recepcionista'] },
+  { id: 'referidos', grupo: 'tu_cuenta', titulo: 'Invita y gana', que: 'Trae a otro salón y paga menos', sinonimos: ['referidos', 'codigo', 'amigos', 'recomendar', 'descuento en mecha'] },
+  { id: 'privacidad', grupo: 'tu_cuenta', titulo: 'Datos y privacidad', que: 'Exportar o borrar los datos del salón', sinonimos: ['rgpd', 'proteccion de datos', 'exportar', 'descargar datos', 'borrar', 'baja', 'derecho al olvido'] },
+  { id: 'soporte', grupo: 'tu_cuenta', titulo: 'Ayuda', que: 'Hablar con nosotros y resolver dudas', sinonimos: ['soporte', 'contacto', 'incidencia', 'problema', 'telefono de mecha', 'hablar con alguien'] },
 ];
 
 export const AJUSTES: Ajuste[] = [

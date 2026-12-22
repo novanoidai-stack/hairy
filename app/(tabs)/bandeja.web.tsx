@@ -317,7 +317,7 @@ function Pantalla() {
                     <span className={`mc-hilo-punto${c.leido_at ? '' : ' sinleer'}`} aria-label={c.leido_at ? undefined : 'Sin leer'} />
                     <span className="mc-hilo-texto">
                       <span className="mc-hilo-linea"><strong style={c.leido_at ? undefined : { fontWeight: 600 }}>{c.contacto_nombre || 'Sin nombre'}</strong><small>{format(parseISO(c.ultimo_mensaje_at), 'd MMM', { locale: es })}</small></span>
-                      <p>{origenTexto(c)}{c.estado === 'resuelta' ? ' · Resuelta' : ''}</p>
+                      <p>{origenTexto(c)}{c.estado === 'resuelta' ? (c.leido_at ? ' · Resuelta' : ' · Ha vuelto a escribir') : ''}</p>
                     </span>
                   </button>
                 ))}

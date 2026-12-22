@@ -38,6 +38,7 @@ export interface AvisoItem {
   hallazgoId?: string;      // si es un hallazgo resoluble (resolver/descartar)
   meta?: string;            // etiqueta corta opcional (p.ej. "3 casos")
   subItems?: AvisoItem[];   // para agrupar avisos del mismo tipo (ej. citas sin confirmar)
+  accion?: string;          // el verbo que lo resuelve («Cobrar», «Leer»)
 }
 
 // Peso para ordenar por urgencia (mayor = mas arriba).
@@ -66,14 +67,14 @@ export interface CategoriaMeta {
 
 export const CATEGORIA_META: Record<AvisoCategoria, CategoriaMeta> = {
   citas:        { label: 'Citas',        ionicon: 'calendar-outline',      tint: T.primary },
-  pagos:        { label: 'Señales',      ionicon: 'card-outline',          tint: T.warning },
+  pagos:        { label: 'Cobros',       ionicon: 'card-outline',          tint: T.warning },
   agenda:       { label: 'Agenda',       ionicon: 'time-outline',          tint: T.primaryHi },
-  ineficiencia: { label: 'Eficiencia',   ionicon: 'sparkles',              tint: T.primaryHi },
+  ineficiencia: { label: 'Eficiencia',   ionicon: 'swap-vertical-outline', tint: T.primaryHi },
   mensajes:     { label: 'Mensajes',     ionicon: 'mail-outline',          tint: T.cyan },
   clientes:     { label: voz('Clientas', 'Clientes'),     ionicon: 'people-outline',        tint: T.rose },
   inventario:   { label: 'Inventario',   ionicon: 'cube-outline',          tint: T.warning },
   presupuestos: { label: 'Presupuestos', ionicon: 'document-text-outline', tint: T.cyan },
-  otros:        { label: 'Otros',        ionicon: 'sparkles-outline',      tint: T.textTertiary },
+  otros:        { label: 'Otros',        ionicon: 'information-circle-outline', tint: T.textTertiary },
 };
 
 // Orden de aparicion de los chips de categoria (los vacios se ocultan en la UI).
@@ -119,6 +120,24 @@ export function ordenarAvisos(items: AvisoItem[]): AvisoItem[] {
     // hace/dentro de 3 dias): ordena por distancia absoluta al momento actual.
     return Math.abs(a.ts - ahora) - Math.abs(b.ts - ahora);
   });
+}
+
+// Los avisos en el orden en que se atienden. Lo de «Para saber» (un cumpleanos) no cuenta en la
+// campana: un numero que nunca baja se deja de mirar.
+export function tramosDeAvisos(items: AvisoItem[]): { titulo: string; items: AvisoItem[] }[] {
+  return [
+    { titulo: 'Para ahora', items: items.filter((i) => i.urgencia === 'urgente' || i.urgencia === 'alta') },
+    { titulo: 'Cuando puedas', items: items.filter((i) => i.urgencia === 'media') },
+    { titulo: 'Para saber', items: items.filter((i) => i.urgencia === 'baja') },
+  ].filter((t) => t.items.length > 0);
+}
+export const avisosQueCuentan = (items: AvisoItem[]) => items.filter((i) => i.urgencia !== 'baja').length;
+
+/** «Marcos, Hugo y 2 más»: quien es, sin tener que desplegar. */
+export function nombresCortos(nombres: string[], max = 2): string {
+  const n = nombres.map((x) => x.split(' ')[0]).filter(Boolean);
+  if (n.length <= max) return n.join(' y ');
+  return `${n.slice(0, max).join(', ')} y ${n.length - max} más`;
 }
 
 // Etiqueta de tiempo relativa y corta para la fila del aviso ("en 2 h", "hoy",

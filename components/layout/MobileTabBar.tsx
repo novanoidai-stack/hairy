@@ -30,7 +30,7 @@ type NavItem = {
 // Los cuatro destinos de la app, igual que en la barra de escritorio. `agrupa`: las pantallas que
 // viven dentro de ese destino, para que siga marcado al entrar en ellas.
 const PRIMARY: NavItem[] = [
-  { name: 'index', label: 'Hoy', labelKey: 'nav_hoy', icon: 'today', route: '/(tabs)', agrupa: ['citas', 'lista-espera'] },
+  { name: 'index', label: 'Agenda', labelKey: 'nav_hoy', icon: 'calendar', route: '/(tabs)', agrupa: ['citas', 'lista-espera'] },
   { name: 'clientes', label: 'Clientes', labelKey: 'nav_clientes', icon: 'people', route: '/(tabs)/clientes', cap: 'clientes.ver', agrupa: ['bandeja'] },
   { name: 'caja', label: 'Caja', labelKey: 'nav_caja', icon: 'wallet', route: '/(tabs)/caja', managerOnly: true, agrupa: ['presupuestos'] },
   { name: 'salon', label: 'Salón', labelKey: 'nav_salon', icon: 'storefront', route: '/(tabs)/salon', agrupa: ['informes', 'equipo', 'mi-jornada', 'inventario', 'campanas', 'resenas'] },
@@ -162,13 +162,13 @@ export function MobileTabBar({ state }: TabBarProps) {
             <Ionicons
               name={(moreActive || moreOpen ? 'menu' : 'menu-outline') as any}
               size={23}
-              color={moreActive || moreOpen ? tokens.primary : tokens.textTertiary}
+              color={moreActive || moreOpen ? tokens.text : tokens.textTertiary}
             />
             {avisos.total > 0 && (
-              <View style={{ position: 'absolute', top: -1, right: -3, width: 7, height: 7, borderRadius: 999, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.danger : tokens.warning }} />
+              <View style={{ position: 'absolute', top: -1, right: -3, width: 7, height: 7, borderRadius: 999, backgroundColor: tokens.primary }} />
             )}
           </View>
-          <TText style={[s.tabLabel, { color: moreActive || moreOpen ? tokens.primary : tokens.textTertiary }]} numberOfLines={1}>
+          <TText style={[s.tabLabel, { color: moreActive || moreOpen ? tokens.text : tokens.textTertiary }]} numberOfLines={1}>
             {t('nav_mas')}
           </TText>
         </TouchableOpacity>
@@ -207,8 +207,8 @@ export function MobileTabBar({ state }: TabBarProps) {
             </View>
             <TText style={s.rowLabel} numberOfLines={1}>Avisos</TText>
             {avisos.total > 0 && (
-              <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: avisos.sinConfirmar.length > 0 ? tokens.dangerSoft : tokens.warningSoft }}>
-                <TText style={{ fontSize: 11, fontWeight: '700', color: avisos.sinConfirmar.length > 0 ? tokens.danger : tokens.warning }}>{avisos.total}</TText>
+              <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: tokens.primary }}>
+                <TText style={{ fontSize: 12, fontWeight: '700', color: tokens.onPrimary }}>{avisos.total}</TText>
               </View>
             )}
             <Ionicons name="chevron-forward" size={18} color={tokens.textTertiary} />
@@ -234,8 +234,6 @@ export function MobileTabBar({ state }: TabBarProps) {
               })}
             </View>
           )}
-
-          <TText style={s.sheetLabel}>SECCIONES</TText>
 
           <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
             {moreItems.map((item) => {
@@ -394,16 +392,6 @@ const s = StyleSheet.create({
   temaTextoActivo: {
     fontWeight: '600',
     color: tokens.text,
-  },
-  sheetLabel: {
-    fontSize: 10,
-    letterSpacing: 1.5,
-    color: tokens.textTertiary,
-    textTransform: 'uppercase',
-    fontWeight: '700',
-    marginTop: tokens.spacing.sm,
-    marginBottom: tokens.spacing.md,
-    paddingHorizontal: 2,
   },
   row: {
     flexDirection: 'row',

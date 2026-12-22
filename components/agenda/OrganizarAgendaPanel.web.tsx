@@ -60,7 +60,7 @@ const T = {
   danger: DESIGN_TOKENS.danger,
   dangerSoft: DESIGN_TOKENS.dangerSoft,
 };
-const FIRE = DESIGN_TOKENS.fireGradient;
+const FIRE = DESIGN_TOKENS.primary;
 
 interface CitaCruda {
   id: string;
@@ -107,6 +107,8 @@ export interface OrganizarAgendaPanelProps {
   onEnsenarPlan?: (pasos: ProblemaAgenda[], indice: number) => void;
 }
 
+const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
 function iconoTipo(tipo: ProblemaAgenda['tipo']) {
   switch (tipo) {
     case 'retraso':
@@ -133,7 +135,7 @@ function iconoTipo(tipo: ProblemaAgenda['tipo']) {
       // Engranaje: falta configuracion del salon.
       return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.amber} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>;
     default:
-      return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.primary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></svg>;
+      return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={T.primary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>;
   }
 }
 function fondoTipo(tipo: ProblemaAgenda['tipo']): string {
@@ -404,7 +406,7 @@ export default function OrganizarAgendaPanel({
           .slice(0, 3);
         if (mejores.length === 0) {
           setPlanesCrudos([]);
-          setErrorPlanes('Hoy la demo no tiene ningún hueco que reorganizar. En tu cuenta, Chispa buscaría aquí jugadas que el motor no sabe hacer.');
+          setErrorPlanes('Hoy la demo no tiene ningún hueco que reorganizar. En tu cuenta, Chispa buscaría aquí otras formas de colocar el día.');
           return;
         }
         const ejemplo: PlanIABruto = {
@@ -414,7 +416,7 @@ export default function OrganizarAgendaPanel({
           razonamiento: 'Moviendo estas citas hacia la apertura, los ratos sueltos se funden en un bloque continuo a mediodía, que es la franja de más demanda de este salón.',
           confianza: 'alta',
           impactoMin: mejores.reduce((n, c) => n + Math.max(0, c.gananciaMin), 0),
-          riesgos: ['En tu cuenta este plan lo inventa la IA; aquí es un ejemplo montado con el motor para que veas cómo funciona.'],
+          riesgos: ['En tu cuenta este plan lo prepara la IA; aquí es un ejemplo para que veas cómo funciona.'],
           movimientos: mejores.map((c) => ({
             citaId: c.citaId,
             tipo: 'mover',
@@ -425,7 +427,7 @@ export default function OrganizarAgendaPanel({
         const validado = validarPlanes([ejemplo], opcionesValidacion());
         setPlanesCrudos(validado);
         if (validado.length === 0) {
-          setErrorPlanes('Hoy la demo no tiene ningún hueco que reorganizar. En tu cuenta, Chispa buscaría aquí jugadas que el motor no sabe hacer.');
+          setErrorPlanes('Hoy la demo no tiene ningún hueco que reorganizar. En tu cuenta, Chispa buscaría aquí otras formas de colocar el día.');
         }
         return;
       }
@@ -457,7 +459,7 @@ export default function OrganizarAgendaPanel({
       }
       setPlanesCrudos(data.planes as PlanIAValidado[]);
       if (data.planes.length === 0) {
-        setErrorPlanes(data.motivo ?? 'Chispa no ve ninguna jugada que merezca la pena ahora mismo.');
+        setErrorPlanes(data.motivo ?? 'Chispa no ve ningún cambio que merezca la pena ahora mismo.');
       }
     } catch {
       setErrorPlanes('No se pudieron generar planes.');
@@ -572,6 +574,11 @@ export default function OrganizarAgendaPanel({
     return null;
   };
   const aplicables = pendientes.filter((p) => resolverProblema(p) !== null);
+  // Un hueco libre no es un problema con boton: se ensena en una linea, despues de lo que si se
+  // puede arreglar. Mezclados, doce tarjetas de «nada que mover» tapaban la que servia.
+  const esHueco = (p: ProblemaAgenda) => p.tipo === 'hueco_vacio' && resolverProblema(p) === null;
+  const huecos = pendientes.filter(esHueco);
+  const conTarjeta = pendientes.filter((p) => !esHueco(p));
 
   // Oportunidades del motor: citas SIN problema donde aun cabe compactar/ganar
   // minutos. Es la prueba visible de que el organizador "evalua miles de
@@ -599,7 +606,7 @@ export default function OrganizarAgendaPanel({
     try {
       if (esDemoCompartida) {
         // Guardrail: la demo compartida nunca escribe de verdad (igual que ChispaPanel).
-        await new Promise((r) => setTimeout(r, 350)); // da tiempo a ver el estado "Aplicando..."
+        await new Promise((r) => setTimeout(r, 350)); // da tiempo a ver el estado "Aplicando…"
         setResueltasDemo((prev) => new Set(prev).add(problema.id));
         setAvisoDemo('Hecho (demostracion). En tu cuenta esto se aplicaria de verdad; en la demo no se guardan cambios.');
         return true;
@@ -644,7 +651,7 @@ export default function OrganizarAgendaPanel({
     setAplicandoId(estadoId);
     try {
       if (esDemoCompartida) {
-        await new Promise((r) => setTimeout(r, 350)); // da tiempo a ver "Aplicando..."
+        await new Promise((r) => setTimeout(r, 350)); // da tiempo a ver "Aplicando…"
         setResueltasDemo((prev) => new Set(prev).add(estadoId));
         setAvisoDemo('Hecho (demostracion). En tu cuenta esto se aplicaria de verdad; en la demo no se guardan cambios.');
         return true;
@@ -710,7 +717,7 @@ export default function OrganizarAgendaPanel({
     try {
       if (esDemoCompartida) {
         await new Promise((r) => setTimeout(r, 350));
-        setAvisoDemo('Hecho (demostracion). En tu cuenta se enviaria el WhatsApp y se reservaria el hueco hasta que conteste.');
+        setAvisoDemo('Hecho (es la demo). En tu cuenta se enviaría el WhatsApp y el hueco quedaría guardado hasta que conteste.');
         return;
       }
       if (!userId) {
@@ -722,8 +729,8 @@ export default function OrganizarAgendaPanel({
       if (!res.ok) {
         setError(
           res.sinTelefono
-            ? voz('Esta clienta no tiene telefono en ficha: no se le puede avisar por WhatsApp.', 'Este cliente no tiene telefono en ficha: no se le puede avisar por WhatsApp.')
-            : (res.error || 'No se pudo proponer el cambio. Quiza la hora ya no es valida.'),
+            ? voz('Esta clienta no tiene teléfono en su ficha: no se le puede avisar por WhatsApp.', 'Este cliente no tiene teléfono en su ficha: no se le puede avisar por WhatsApp.')
+            : (res.error || 'No se pudo proponer el cambio. Quizá la hora ya no es válida.'),
         );
         return;
       }
@@ -748,22 +755,17 @@ export default function OrganizarAgendaPanel({
         {/* Cabecera */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, padding: '18px 20px 14px', borderBottom: `1px solid ${T.border}`, position: 'sticky', top: 0, background: T.panel, zIndex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ display: 'inline-flex', width: 34, height: 34, borderRadius: 10, background: T.primarySoft, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <CerebroIAIcon size={22} variant={analizandoIA ? 'thinking' : pendientes.length > 0 ? 'alerta' : 'idle'} />
-            </span>
             <div>
-              <div style={{ fontSize: 16.5, fontWeight: 800, color: T.text }}>Organizar mi agenda</div>
-              <div style={{ fontSize: 12.5, color: T.textSec, marginTop: 2 }}>
+              <div style={{ fontSize: 17, fontWeight: 600, color: T.text }}>Organizar la agenda</div>
+              <div style={{ fontSize: 13, color: T.textSec, marginTop: 2 }}>
                 {pendientes.length === 0
-                  ? `Tu agenda de ${vista === 'semana' ? 'la semana' : cuandoTxt} esta en orden`
-                  : `${pendientes.length} problema${pendientes.length > 1 ? 's' : ''} detectado${pendientes.length > 1 ? 's' : ''} ${vista === 'semana' ? 'esta semana' : cuandoTxt}`}
+                  ? 'Todo en orden'
+                  : [
+                      aplicables.length > 0 ? `${aplicables.length} ${aplicables.length === 1 ? 'mejora lista' : 'mejoras listas'} para aplicar` : null,
+                      huecos.length > 0 ? `${huecos.length} ${huecos.length === 1 ? 'hueco libre' : 'huecos libres'}` : null,
+                      pendientes.length - aplicables.length - huecos.length > 0 ? `${pendientes.length - aplicables.length - huecos.length} para revisar` : null,
+                    ].filter(Boolean).join(' · ')}
               </div>
-              {propuestasPorCita.size > 0 && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 5, padding: '3px 9px', borderRadius: 999, background: T.primarySoft, color: T.primaryHi, fontSize: 11, fontWeight: 700, alignSelf: 'flex-start' }}>
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
-                  Motor activo · {propuestasPorCita.size} cita{propuestasPorCita.size > 1 ? 's' : ''} analizadas
-                </div>
-              )}
             </div>
           </div>
           <button onClick={onClose} aria-label="Cerrar" style={{ padding: 6, background: 'transparent', border: 'none', color: T.textTer, cursor: 'pointer', flexShrink: 0 }}>
@@ -783,7 +785,7 @@ export default function OrganizarAgendaPanel({
                 onClick={() => setVista(v)}
                 disabled={bloqueado}
                 style={{
-                  flex: 1, padding: '8px 10px', borderRadius: 9, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer',
+                  flex: 1, padding: '8px 10px', borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer',
                   background: activo ? T.primarySoft : T.card,
                   color: activo ? T.primaryHi : T.textSec,
                   border: `1px solid ${activo ? T.primaryHi : T.border}`,
@@ -812,23 +814,23 @@ export default function OrganizarAgendaPanel({
               <span style={{ display: 'inline-flex', width: 40, height: 40, borderRadius: 999, background: T.successSoft, alignItems: 'center', justifyContent: 'center' }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={T.success} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
               </span>
-              <div style={{ fontSize: 14, color: T.textSec, maxWidth: 320 }}>
-                Sin retrasos, solapes ni huecos muertos por resolver. Vuelve a pulsar este boton si algo cambia durante el dia.
+              <div style={{ fontSize: 15, color: T.textSec, maxWidth: 320 }}>
+                No hay retrasos, citas que choquen ni tiempo perdido. Si algo cambia durante el día, vuelve a mirar aquí.
               </div>
               {/* Que no haya averias no significa que no haya nada que ganar:
                   los planes buscan justo lo que el motor no sabe ver. */}
               <button
                 onClick={pedirPlanes}
                 disabled={bloqueado}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.card, color: T.textSec, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: T.card, color: T.textSec, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer' }}
               >
                 <CerebroIAIcon size={15} variant="idle" />
-                Buscar planes de Chispa
+                Pedir ideas a Chispa
               </button>
               {esDemoCompartida && (
-                <div style={{ fontSize: 12.5, color: T.textTer, maxWidth: 340, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ fontSize: 13, color: T.textTer, maxWidth: 340, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <CerebroIAIcon size={16} variant="idle" />
-                  En tu cuenta, aquí Chispa analiza tu agenda con IA buscando patrones y optimizaciones.
+                  En tu cuenta, Chispa mira aquí tu agenda y te propone mejoras.
                 </div>
               )}
             </div>
@@ -840,13 +842,13 @@ export default function OrganizarAgendaPanel({
                 type Cabecera = { key: string; fecha?: string; problemas: ProblemaAgenda[] };
                 const grupos: Cabecera[] = vista === 'semana'
                   ? Object.values(
-                      pendientes.reduce<Record<string, Cabecera>>((acc, p) => {
+                      conTarjeta.reduce<Record<string, Cabecera>>((acc, p) => {
                         const k = p.fechaDia ?? 'sindia';
                         (acc[k] ??= { key: k, fecha: p.fechaDia, problemas: [] }).problemas.push(p);
                         return acc;
                       }, {}),
                     ).sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''))
-                  : [{ key: 'unico', problemas: pendientes }];
+                  : [{ key: 'unico', problemas: conTarjeta }];
 
                 const fmtFecha = (ymd: string) => {
                   const d = new Date(`${ymd}T00:00:00`);
@@ -861,7 +863,7 @@ export default function OrganizarAgendaPanel({
                   const elems: React.ReactElement[] = [];
                   if (g.fecha && vista === 'semana') {
                     elems.push(
-                      <div key={`h-${g.key}`} style={{ fontSize: 11.5, fontWeight: 800, color: T.textTer, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 6, marginBottom: 2, paddingLeft: 2 }}>
+                      <div key={`h-${g.key}`} style={{ fontSize: 12, fontWeight: 600, color: T.textTer, marginTop: 6, marginBottom: 2, paddingLeft: 2 }}>
                         {fmtFecha(g.fecha)} · {g.problemas.length}
                       </div>,
                     );
@@ -885,50 +887,48 @@ export default function OrganizarAgendaPanel({
                       <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 8, background: fondoTipo(p.tipo), alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         {iconoTipo(p.tipo)}
                       </span>
-                      <span style={{ fontSize: 13.5, fontWeight: 800, color: T.text, flex: 1, minWidth: 0 }}>{p.titulo}</span>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: T.textTer, whiteSpace: 'nowrap' }}>{p.profesionalNombre}</span>
+                      <span style={{ fontSize: 15, fontWeight: 600, color: T.text, flex: 1, minWidth: 0 }}>{p.titulo}</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: T.textTer, whiteSpace: 'nowrap' }}>{p.profesionalNombre}</span>
                     </div>
-                    <div style={{ fontSize: 12.5, color: T.textSec, lineHeight: 1.45, marginLeft: 34 }}>{p.descripcion}</div>
+                    <div style={{ fontSize: 13, color: T.textSec, lineHeight: 1.45, marginLeft: 34 }}>{p.descripcion}</div>
                     {recomendada ? (
-                      <div style={{ fontSize: 12.5, color: T.primaryHi, lineHeight: 1.4, marginLeft: 34, fontWeight: 600 }}>→ {recomendada.resumen}</div>
+                      <div style={{ fontSize: 13, color: T.primaryHi, lineHeight: 1.4, marginLeft: 34, fontWeight: 600 }}>→ {recomendada.resumen}</div>
                     ) : motorDirecto ? (
-                      <div style={{ fontSize: 12.5, color: T.primaryHi, lineHeight: 1.4, marginLeft: 34, fontWeight: 600 }}>→ {motorDirecto.razonScore}</div>
+                      <div style={{ fontSize: 13, color: T.primaryHi, lineHeight: 1.4, marginLeft: 34, fontWeight: 600 }}>→ {motorDirecto.razonScore}</div>
                     ) : null}
                     {/* Por que esa hora y no otra. Sin esto la propuesta parece un
                         capricho ("¿por que a las 14:30 y no a las 14:00?"): casi
                         siempre la respuesta es el tope de adelanto del salon. */}
                     {p.porQue && (
-                      <div style={{ display: 'flex', gap: 6, marginLeft: 34, alignItems: 'flex-start' }}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={T.textTer} strokeWidth="2" strokeLinecap="round" style={{ flexShrink: 0, marginTop: 2 }}>
-                          <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                        <span style={{ fontSize: 11.5, color: T.textTer, lineHeight: 1.4 }}>{p.porQue}</span>
-                      </div>
+                      <details style={{ marginLeft: 34, fontSize: 13, color: T.textSec, lineHeight: 1.45 }}>
+                        <summary style={{ cursor: 'pointer', color: T.textTer }}>¿Por qué?</summary>
+                        {p.porQue}
+                      </details>
                     )}
                     <div style={{ display: 'flex', gap: 8, marginLeft: 34, marginTop: 2, flexWrap: 'wrap' }}>
                       {recomendada ? (
                         <button
                           onClick={() => aplicarRecomendada(p)}
                           disabled={bloqueado}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
                         >
-                          {aplicandoEsta ? 'Aplicando...' : 'Aplicar'}
+                          {aplicandoEsta ? 'Aplicando…' : 'Aplicar'}
                         </button>
                       ) : motorDirecto && citaPrincipal ? (
                         <button
                           onClick={() => aplicarCandidato(p.id, citaPrincipal, motorDirecto)}
                           disabled={bloqueado}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
                         >
-                          {aplicandoEsta ? 'Aplicando...' : 'Aplicar'}
+                          {aplicandoEsta ? 'Aplicando…' : 'Aplicar'}
                         </button>
                       ) : motorCruzado ? (
-                        <span style={{ padding: '7px 0', fontSize: 11.5, color: T.textTer, fontWeight: 600, lineHeight: 1.4 }}>
-                          El motor no encuentra hueco hoy. {motorCruzado.razonScore} — requiere avisar al cliente (próxima fase).
+                        <span style={{ padding: '7px 0', fontSize: 12, color: T.textTer, fontWeight: 600, lineHeight: 1.4 }}>
+                          Hoy no cabe en otro sitio. {motorCruzado.razonScore}: habría que hablarlo antes.
                         </span>
                       ) : (
-                        <span style={{ padding: '7px 0', fontSize: 11.5, color: T.textTer, fontWeight: 600 }}>
-                          Nada que mover: es un aviso para llenarlo tu.
+                        <span style={{ padding: '7px 0', fontSize: 12, color: T.textTer, fontWeight: 600 }}>
+                          No hay que mover nada: es para que lo tengas en cuenta.
                         </span>
                       )}
                       {/* Proponer al cliente: solo cuando hay candidato directo del
@@ -939,15 +939,15 @@ export default function OrganizarAgendaPanel({
                         <button
                           onClick={() => proponerAlCliente(p.id, citaPrincipal, motorDirecto)}
                           disabled={bloqueado}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.primaryHi}`, background: 'transparent', color: T.primaryHi, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.5 : 1 }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.primaryHi}`, background: 'transparent', color: T.primaryHi, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.5 : 1 }}
                         >
-                          Proponer al cliente
+                          Preguntarle antes
                         </button>
                       )}
                       {onEnsenar && (
                         <button
                           onClick={() => onEnsenar(p)}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                         >
                           Enséñamelo
                         </button>
@@ -956,15 +956,15 @@ export default function OrganizarAgendaPanel({
                         <button
                           onClick={() => setRetrasoAbierto(p)}
                           disabled={bloqueado}
-                          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.5 : 1 }}
+                          style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.5 : 1 }}
                         >
                           Ver opciones
                         </button>
                       )}
                     </div>
                     {recomendada && motorCruzado && (
-                      <div style={{ fontSize: 11.5, color: T.textTer, lineHeight: 1.4, marginLeft: 34 }}>
-                        El motor también ve: {motorCruzado.razonScore} (requiere avisar al cliente).
+                      <div style={{ fontSize: 12, color: T.textTer, lineHeight: 1.4, marginLeft: 34 }}>
+                        También se puede: {motorCruzado.razonScore} (habría que hablarlo antes).
                       </div>
                     )}
                   </div>
@@ -973,6 +973,20 @@ export default function OrganizarAgendaPanel({
                   return elems;
                 });
               })()}
+              {huecos.length > 0 && (
+                <section style={{ marginTop: conTarjeta.length > 0 ? 10 : 0 }}>
+                  <h3 style={{ margin: '0 2px 2px', fontSize: 15, fontWeight: 600, color: T.text }}>Huecos libres</h3>
+                  <p style={{ margin: '0 2px 6px', fontSize: 13, lineHeight: 1.45, color: T.textSec }}>Tiempo sin citas que puedes ofrecer a quien está en la lista de espera.</p>
+                  {huecos.map((h) => (
+                    <button key={h.id} type="button" onClick={() => onEnsenar?.(h)} disabled={!onEnsenar} className="og-hueco">
+                      <span>{h.profesionalNombre.split(' ')[0]}</span>
+                      <b>{vista === 'semana' ? `${new Date(h.zona.desde).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' })} · ` : ''}{hora(h.zona.desde)} – {hora(h.zona.hasta)}</b>
+                      <small>{h.titulo.replace(' libres', '')}</small>
+                      {onEnsenar ? <em>Ver</em> : null}
+                    </button>
+                  ))}
+                </section>
+              )}
               {/* Planes de Chispa (motor generativo, F1). Va ENCIMA del
                   análisis a propósito: un plan es accionable y el análisis no.
                   Cada tarjeta es una solución inventada por la IA que ya ha
@@ -981,32 +995,32 @@ export default function OrganizarAgendaPanel({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: pendientes.length > 0 || oportunidades.length > 0 ? 6 : 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 2 }}>
                   <CerebroIAIcon size={16} variant={generandoPlanes ? 'thinking' : planes.length > 0 ? 'alerta' : 'idle'} />
-                  <span style={{ fontSize: 11.5, fontWeight: 800, color: T.textTer, textTransform: 'uppercase', letterSpacing: 0.4, flex: 1 }}>
-                    Planes de Chispa{planes.length > 0 ? ` · ${planes.length}` : ''}
+                  <span style={{ fontSize: 12, fontWeight: 600, color: T.textTer, flex: 1 }}>
+                    Otras ideas de Chispa{planes.length > 0 ? ` · ${planes.length}` : ''}
                   </span>
                   {!generandoPlanes && (
                     <button
                       onClick={pedirPlanes}
                       disabled={bloqueado}
-                      style={{ padding: '3px 10px', borderRadius: 7, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 11, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer' }}
+                      style={{ padding: '3px 10px', borderRadius: 7, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 12, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer' }}
                     >
-                      {planesPedidos ? 'Volver a buscar' : 'Buscar planes'}
+                      {planesPedidos ? 'Volver a buscar' : 'Pedir ideas'}
                     </button>
                   )}
                 </div>
 
                 {generandoPlanes ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 12.5, color: T.textSec }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 13, color: T.textSec }}>
                     <CerebroIAIcon size={20} variant="thinking" />
-                    Buscando jugadas que el motor no sabe hacer...
+                    Buscando otra forma de colocar el día…
                   </div>
                 ) : !planesPedidos ? (
-                  <div style={{ padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 12.5, color: T.textSec, lineHeight: 1.5 }}>
-                    Cuando el motor no encuentra arreglo, Chispa puede inventar uno: una secuencia de movimientos concreta, con su porqué y su botón. Pulsa <strong>Buscar planes</strong>.
+                  <div style={{ padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 13, color: T.textSec, lineHeight: 1.5 }}>
+                    ¿Nada te convence? Chispa busca otra forma de colocar el día y te explica cada cambio antes de hacerlo.
                   </div>
                 ) : planes.length === 0 ? (
                   <div style={{ padding: '10px 12px', borderRadius: 10, background: T.card, border: `1px solid ${T.border}`, fontSize: 12, color: T.textSec }}>
-                    {errorPlanes || 'Chispa no ve ninguna jugada que merezca la pena ahora mismo.'}
+                    {errorPlanes || 'Chispa no ve ningún cambio que merezca la pena ahora mismo.'}
                   </div>
                 ) : (
                   planes.map((p) => {
@@ -1022,25 +1036,25 @@ export default function OrganizarAgendaPanel({
                           <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 8, background: T.primarySoft, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <CerebroIAIcon size={15} variant="idle" glow={0.5} />
                           </span>
-                          <span style={{ fontSize: 13.5, fontWeight: 800, color: T.text, flex: 1, minWidth: 0 }}>{p.titulo}</span>
-                          <span style={{ padding: '2px 8px', borderRadius: 999, background: fondoConfianza, color: tonoConfianza, fontSize: 10.5, fontWeight: 800, whiteSpace: 'nowrap' }}>
+                          <span style={{ fontSize: 15, fontWeight: 600, color: T.text, flex: 1, minWidth: 0 }}>{p.titulo}</span>
+                          <span style={{ padding: '2px 8px', borderRadius: 999, background: fondoConfianza, color: tonoConfianza, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
                             {p.confianza}
                           </span>
                         </div>
 
-                        <div style={{ fontSize: 12.5, color: T.textSec, lineHeight: 1.45, marginLeft: 34 }}>{p.diagnostico}</div>
+                        <div style={{ fontSize: 13, color: T.textSec, lineHeight: 1.45, marginLeft: 34 }}>{p.diagnostico}</div>
 
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginLeft: 34 }}>
                           {p.impactoMin > 0 && (
-                            <span style={{ padding: '3px 9px', borderRadius: 999, background: T.successSoft, color: T.success, fontSize: 11, fontWeight: 700 }}>
+                            <span style={{ padding: '3px 9px', borderRadius: 999, background: T.successSoft, color: T.success, fontSize: 12, fontWeight: 600 }}>
                               +{p.impactoMin} min de agenda
                             </span>
                           )}
-                          <span style={{ padding: '3px 9px', borderRadius: 999, background: T.primarySoft, color: T.primaryHi, fontSize: 11, fontWeight: 700 }}>
+                          <span style={{ padding: '3px 9px', borderRadius: 999, background: T.primarySoft, color: T.primaryHi, fontSize: 12, fontWeight: 600 }}>
                             {p.movimientos.length} movimiento{p.movimientos.length > 1 ? 's' : ''}
                           </span>
                           {p.requierenPropuesta > 0 && (
-                            <span style={{ padding: '3px 9px', borderRadius: 999, background: T.amberSoft, color: T.amber, fontSize: 11, fontWeight: 700 }}>
+                            <span style={{ padding: '3px 9px', borderRadius: 999, background: T.amberSoft, color: T.amber, fontSize: 12, fontWeight: 600 }}>
                               {p.requierenPropuesta} necesita{p.requierenPropuesta > 1 ? 'n' : ''} {voz('el visto bueno de la clienta', 'el visto bueno del cliente')}
                             </span>
                           )}
@@ -1051,12 +1065,12 @@ export default function OrganizarAgendaPanel({
                             <button
                               onClick={() => aplicarPlan(p)}
                               disabled={bloqueado}
-                              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEste ? T.primarySoft : FIRE, color: aplicandoEste ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEste ? 0.5 : 1 }}
+                              style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEste ? T.primarySoft : FIRE, color: aplicandoEste ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEste ? 0.5 : 1 }}
                             >
-                              {aplicandoEste ? 'Aplicando...' : `Aplicar ${p.aplicablesEnCaliente}`}
+                              {aplicandoEste ? 'Aplicando…' : `Aplicar ${p.aplicablesEnCaliente}`}
                             </button>
                           ) : (
-                            <span style={{ padding: '7px 0', fontSize: 11.5, color: T.textTer, fontWeight: 600, lineHeight: 1.4, maxWidth: 300 }}>
+                            <span style={{ padding: '7px 0', fontSize: 12, color: T.textTer, fontWeight: 600, lineHeight: 1.4, maxWidth: 300 }}>
                               {voz('Todo este plan afecta a la hora de alguna clienta, así que no se aplica en frío: hay que proponérselo.', 'Todo este plan afecta a la hora de algún cliente, así que no se aplica en frío: hay que proponérselo.')}
                             </span>
                           )}
@@ -1066,14 +1080,14 @@ export default function OrganizarAgendaPanel({
                                 onEnsenarPlan(pasos, paso);
                                 setPasoPorPlan((prev) => ({ ...prev, [p.id]: (paso + 1) % pasos.length }));
                               }}
-                              style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                              style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                             >
                               {pasos.length > 1 ? `Enséñamelo (${pasos.length} pasos)` : 'Enséñamelo'}
                             </button>
                           )}
                           <button
                             onClick={() => setPorQueAbierto(abierto ? null : p.id)}
-                            style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: abierto ? T.cardHi : 'transparent', color: T.textSec, fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                            style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.border}`, background: abierto ? T.cardHi : 'transparent', color: T.textSec, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                           >
                             ¿Por qué?
                           </button>
@@ -1090,7 +1104,7 @@ export default function OrganizarAgendaPanel({
                             )}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               {p.movimientos.map((m, i) => (
-                                <div key={m.citaId} style={{ fontSize: 11.5, color: T.textSec, lineHeight: 1.4 }}>
+                                <div key={m.citaId} style={{ fontSize: 12, color: T.textSec, lineHeight: 1.4 }}>
                                   <strong>{i + 1}.</strong> {m.clienteNombre ?? 'Cita'} · {new Date(m.zonaOrigen.desde).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} → {new Date(m.inicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                                   {m.cambioProfesional ? ` · pasa a ${profesionales.find((pr) => pr.id === m.profesionalId)?.nombre ?? 'otra persona'}` : ''}
                                   {m.requiereConsentimiento ? ` · ${m.motivoConsentimiento}` : ' · no hace falta avisar'}
@@ -1098,13 +1112,13 @@ export default function OrganizarAgendaPanel({
                               ))}
                             </div>
                             {p.riesgos.length > 0 && (
-                              <div style={{ fontSize: 11.5, color: T.amber, lineHeight: 1.4 }}>
+                              <div style={{ fontSize: 12, color: T.amber, lineHeight: 1.4 }}>
                                 Riesgos: {p.riesgos.join(' · ')}
                               </div>
                             )}
                             {p.podados.length > 0 && (
-                              <div style={{ fontSize: 11.5, color: T.textTer, lineHeight: 1.4 }}>
-                                Descartado por el validador: {p.podados.map((d) => d.detalle).join(' ')}
+                              <div style={{ fontSize: 12, color: T.textTer, lineHeight: 1.4 }}>
+                                Descartado porque no cabía: {p.podados.map((d) => d.detalle).join(' ')}
                               </div>
                             )}
                           </div>
@@ -1120,41 +1134,41 @@ export default function OrganizarAgendaPanel({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: pendientes.length > 0 || oportunidades.length > 0 ? 6 : 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 2 }}>
                   <CerebroIAIcon size={16} variant={analizandoIA ? 'thinking' : 'idle'} />
-                  <span style={{ fontSize: 11.5, fontWeight: 800, color: T.textTer, textTransform: 'uppercase', letterSpacing: 0.4, flex: 1 }}>
-                    Análisis de Chispa
+                  <span style={{ fontSize: 12, fontWeight: 600, color: T.textTer, flex: 1 }}>
+                    Consejos de Chispa
                   </span>
                   {!analizandoIA && (
                     <button
                       onClick={pedirAnalisisIA}
                       disabled={bloqueado}
-                      style={{ padding: '3px 10px', borderRadius: 7, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 11, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer' }}
+                      style={{ padding: '3px 10px', borderRadius: 7, border: `1px solid ${T.border}`, background: 'transparent', color: T.textSec, fontSize: 12, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer' }}
                     >
-                      Re-analizar
+                      Volver a mirar
                     </button>
                   )}
                 </div>
                 {analizandoIA ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 12.5, color: T.textSec }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 13, color: T.textSec }}>
                     <CerebroIAIcon size={20} variant="thinking" />
-                    Mirando tu agenda en busca de patrones y optimizaciones...
+                    Mirando tu agenda…
                   </div>
                 ) : errorIA ? (
                   <div style={{ padding: '10px 12px', borderRadius: 10, background: T.card, border: `1px solid ${T.border}`, fontSize: 12, color: T.textSec }}>
                     {errorIA}{' '}
                     {!errorIAPermanente && (
-                      <button onClick={pedirAnalisisIA} style={{ background: 'none', border: 'none', color: T.primaryHi, fontWeight: 700, cursor: 'pointer', fontSize: 12, padding: 0 }}>
+                      <button onClick={pedirAnalisisIA} style={{ background: 'none', border: 'none', color: T.primaryHi, fontWeight: 600, cursor: 'pointer', fontSize: 12, padding: 0 }}>
                         Reintentar
                       </button>
                     )}
                   </div>
                 ) : analisisIA ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 12.5, color: T.textSec, lineHeight: 1.5 }}>
+                    <div style={{ padding: '12px 14px', borderRadius: 14, background: T.card, border: `1px solid ${T.border}`, fontSize: 13, color: T.textSec, lineHeight: 1.5 }}>
                       {analisisIA.resumen}
                       {analisisIA.metricas && analisisIA.metricas.length > 0 && (
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                           {analisisIA.metricas.slice(0, 5).map((m, i) => (
-                            <span key={i} style={{ padding: '3px 9px', borderRadius: 999, background: T.primarySoft, color: T.primaryHi, fontSize: 11, fontWeight: 700 }}>
+                            <span key={i} style={{ padding: '3px 9px', borderRadius: 999, background: T.primarySoft, color: T.primaryHi, fontSize: 12, fontWeight: 600 }}>
                               {m.nombre}: {m.valor}
                             </span>
                           ))}
@@ -1165,15 +1179,15 @@ export default function OrganizarAgendaPanel({
                       <div key={i} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: '13px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <CerebroIAIcon size={14} variant="idle" glow={0.4} />
-                          <span style={{ fontSize: 13, fontWeight: 800, color: T.text, flex: 1 }}>{r.titulo}</span>
+                          <span style={{ fontSize: 13, fontWeight: 600, color: T.text, flex: 1 }}>{r.titulo}</span>
                           {typeof r.impacto_min === 'number' && r.impacto_min > 0 && (
-                            <span style={{ fontSize: 11, fontWeight: 700, color: T.success, whiteSpace: 'nowrap' }}>~{r.impacto_min} min</span>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: T.success, whiteSpace: 'nowrap' }}>~{r.impacto_min} min</span>
                           )}
                         </div>
-                        <div style={{ fontSize: 12.5, color: T.textSec, lineHeight: 1.45, marginLeft: 22 }}>{r.detalle}</div>
+                        <div style={{ fontSize: 13, color: T.textSec, lineHeight: 1.45, marginLeft: 22 }}>{r.detalle}</div>
                         {r.confianza && (
-                          <div style={{ fontSize: 11, color: T.textTer, marginLeft: 22 }}>
-                            Confianza: {r.confianza} · tipo: {r.tipo}
+                          <div style={{ fontSize: 12, color: T.textTer, marginLeft: 22 }}>
+                            {r.confianza === 'alta' ? 'Muy seguro' : r.confianza === 'media' ? 'Bastante seguro' : 'Poco seguro'}
                           </div>
                         )}
                       </div>
@@ -1183,8 +1197,8 @@ export default function OrganizarAgendaPanel({
               </div>
               {oportunidades.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: pendientes.length > 0 ? 6 : 0 }}>
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: T.textTer, textTransform: 'uppercase', letterSpacing: 0.4, paddingLeft: 2 }}>
-                    Oportunidades del motor · {oportunidades.length}
+                  <div style={{ fontSize: 12, fontWeight: 600, color: T.textTer, paddingLeft: 2 }}>
+                    También puedes ganar tiempo
                   </div>
                   {oportunidades.map(({ cita, cand }) => {
                     const prof = profesionales.find((pp) => pp.id === cita.profesional_id);
@@ -1195,25 +1209,25 @@ export default function OrganizarAgendaPanel({
                           <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 8, background: T.primarySoft, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={T.primaryHi} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
                           </span>
-                          <span style={{ fontSize: 13.5, fontWeight: 800, color: T.text, flex: 1, minWidth: 0 }}>{cita.cliente || 'Cita'}</span>
-                          <span style={{ fontSize: 11, fontWeight: 700, color: T.textTer, whiteSpace: 'nowrap' }}>{prof?.nombre ?? ''}</span>
+                          <span style={{ fontSize: 15, fontWeight: 600, color: T.text, flex: 1, minWidth: 0 }}>{cita.cliente || 'Cita'}</span>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: T.textTer, whiteSpace: 'nowrap' }}>{prof?.nombre ?? ''}</span>
                         </div>
-                        <div style={{ fontSize: 12.5, color: T.primaryHi, lineHeight: 1.4, marginLeft: 34, fontWeight: 600 }}>→ {cand.razonScore}</div>
+                        <div style={{ fontSize: 13, color: T.primaryHi, lineHeight: 1.4, marginLeft: 34, fontWeight: 600 }}>→ {cand.razonScore}</div>
                         <div style={{ display: 'flex', gap: 8, marginLeft: 34, marginTop: 2, flexWrap: 'wrap' }}>
                           <button
                             onClick={() => aplicarCandidato(cita.id, cita, cand)}
                             disabled={bloqueado}
-                            style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
+                            style={{ padding: '7px 14px', borderRadius: 9, border: 'none', background: aplicandoEsta ? T.primarySoft : FIRE, color: aplicandoEsta ? T.primaryHi : DESIGN_TOKENS.onPrimary, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado && !aplicandoEsta ? 0.5 : 1 }}
                           >
-                            {aplicandoEsta ? 'Aplicando...' : 'Aplicar'}
+                            {aplicandoEsta ? 'Aplicando…' : 'Aplicar'}
                           </button>
                           {cand.fases.ini < +new Date(cita.inicio) && (
                             <button
                               onClick={() => proponerAlCliente(cita.id, cita, cand)}
                               disabled={bloqueado}
-                              style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.primaryHi}`, background: 'transparent', color: T.primaryHi, fontSize: 12.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.5 : 1 }}
+                              style={{ padding: '7px 14px', borderRadius: 9, border: `1px solid ${T.primaryHi}`, background: 'transparent', color: T.primaryHi, fontSize: 13, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.5 : 1 }}
                             >
-                              Proponer al cliente
+                              Preguntarle antes
                             </button>
                           )}
                         </div>
@@ -1228,16 +1242,16 @@ export default function OrganizarAgendaPanel({
 
         {/* Acciones */}
         <div style={{ display: 'flex', gap: 10, padding: isMobile ? '4px 20px 88px' : '4px 20px 20px' }}>
-          <button onClick={onClose} disabled={bloqueado} style={{ flex: 1, padding: '13px', borderRadius: 13, border: `1.5px solid ${T.border}`, background: T.card, color: T.textSec, fontSize: 14.5, fontWeight: 700, cursor: bloqueado ? 'default' : 'pointer' }}>
+          <button onClick={onClose} disabled={bloqueado} style={{ flex: 1, padding: '13px', borderRadius: 13, border: `1.5px solid ${T.border}`, background: T.card, color: T.textSec, fontSize: 15, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer' }}>
             Cerrar
           </button>
           {aplicables.length > 1 && (
             <button
               onClick={aplicarTodos}
               disabled={bloqueado}
-              style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: FIRE, color: DESIGN_TOKENS.onPrimary, fontSize: 14.5, fontWeight: 800, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.7 : 1, boxShadow: '0 10px 26px rgba(181,48,0,0.25)' }}
+              style={{ flex: 2, padding: '13px', borderRadius: 13, border: 'none', background: FIRE, color: DESIGN_TOKENS.onPrimary, fontSize: 15, fontWeight: 600, cursor: bloqueado ? 'default' : 'pointer', opacity: bloqueado ? 0.7 : 1 }}
             >
-              {aplicandoTodo ? 'Aplicando todo...' : `Aplicar los ${aplicables.length}`}
+              {aplicandoTodo ? 'Aplicando…' : `Aplicar los ${aplicables.length}`}
             </button>
           )}
         </div>

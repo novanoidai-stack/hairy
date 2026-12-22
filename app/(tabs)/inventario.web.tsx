@@ -312,7 +312,7 @@ function InventarioScreen() {
               <Cifras>
                 <Cifra
                   grande etiqueta="Ha salido" valor={`${formatNumero(gasto.unidades, 1)} ud`}
-                  nota={<Delta pct={gasto.variacionPct} sufijo={mes === 0 ? 'frente a los mismos días del mes pasado' : 'frente al mes anterior'} />}
+                  nota={<Delta bueno="ninguno" pct={gasto.variacionPct} sufijo={mes === 0 ? 'frente a los mismos días del mes pasado' : 'frente al mes anterior'} />}
                 />
                 {verDinero ? (
                   <Cifra

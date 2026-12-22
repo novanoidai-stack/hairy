@@ -22,7 +22,7 @@ type Dict = Record<string, string>;
 
 const es: Dict = {
   // Navegacion (MobileTabBar + Sidebar)
-  nav_hoy: 'Hoy',
+  nav_hoy: 'Agenda',
   nav_salon: 'Salón',
   nav_agenda: 'Agenda',
   nav_citas: 'Citas',
@@ -33,7 +33,7 @@ const es: Dict = {
   nav_mi_jornada: 'Mi jornada',
   nav_bandeja: 'Bandeja',
   nav_inventario: 'Inventario',
-  nav_configuracion: 'Configuración',
+  nav_configuracion: 'Ajustes',
   nav_mas: 'Más',
   nav_lista_espera: 'Lista de espera',
   nav_lista_espera_corta: 'Espera',
@@ -93,7 +93,7 @@ const es: Dict = {
 };
 
 const en: Dict = {
-  nav_hoy: 'Today', nav_salon: 'Salon', nav_agenda: 'Schedule', nav_citas: 'Appointments', nav_clientes: 'Clients', nav_equipo: 'Team',
+  nav_hoy: 'Schedule', nav_salon: 'Salon', nav_agenda: 'Schedule', nav_citas: 'Appointments', nav_clientes: 'Clients', nav_equipo: 'Team',
   nav_informes: 'Reports', nav_caja: 'Cashier', nav_mi_jornada: 'My day',
   nav_bandeja: 'Inbox', nav_inventario: 'Inventory', nav_configuracion: 'Settings',
   nav_mas: 'More', nav_lista_espera: 'Waitlist', nav_lista_espera_corta: 'Waitlist', nav_presupuestos: 'Estimates',

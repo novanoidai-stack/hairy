@@ -11,8 +11,11 @@ identidad propia: negro, blanco, aire, tipografía grande y el producto como pro
 1. **El producto se explica solo.** Se enseña, no se describe. Una agenda de verdad dice más que
    tres párrafos.
 2. **Una idea por sección y una decisión por pantalla.**
-3. **El color significa algo.** Neutros y un solo acento. El acento marca la acción principal, el
-   «ahora» y lo seleccionado. Nada más.
+3. **El color significa algo.** Neutros y un acento, que marca la acción principal, el «ahora» y lo
+   seleccionado. Desde el 22 dic 2026 («más intuitivo que bonito») hay tres usos más, y ninguno es
+   decorar: **qué se le hace** a cada cita en la agenda (abajo), **el estado** en las listas (pastilla
+   de `EstadoCita`) y **si una variación es buena o mala** (verde o rojo, y quien la pinta dice cuál:
+   más gastos es malo).
 4. **Jerarquía con tamaño y aire, no con cajas.** Una tarjeta solo existe si es un objeto real: una
    cita, un cobro. Para agrupar basta el espacio y una línea fina.
 5. **El estado se ve por la forma** (relleno, contorno, rayas), para no depender del color.
@@ -89,11 +92,11 @@ Escala: 12 · 13 · 15 · 17 · 21 · 28 · 40 · 56 · 80. En la app no se pasa
 
 ## Arquitectura de la aplicación
 
-Cuatro destinos, en palabras, en una barra superior:
+Cuatro destinos en una barra superior, cada uno con su icono y su palabra (los mismos en el móvil):
 
 | Destino | Contiene |
 |---|---|
-| **Hoy** | Agenda (día, semana, mes), lista de citas, lista de espera, cola del día, bloqueos |
+| **Agenda** | Día, semana, mes, lista de citas, lista de espera, pendiente, bloqueos. Se llamó «Hoy», igual que el botón que vuelve al día de hoy |
 | **Clientes** | Clientas, ficha, historial, color, bonos y mensajes |
 | **Caja** | Cobros, arqueo, gastos y presupuestos |
 | **Salón** | Números, equipo, jornada, stock, campañas y reseñas |
@@ -108,12 +111,27 @@ Patrones comunes:
 - **Fila:** etiqueta a la izquierda, valor o control a la derecha, línea fina debajo.
 - **Acción principal única:** una por pantalla, y cambia según el estado.
 
+**Avisos.** En ordenador, un panel junto a la campana; en móvil, una hoja. Ordenados por prisa («Para
+ahora», «Cuando puedas», «Para saber»), no por categorías, y cada fila termina en el verbo que la
+resuelve. El número de la campana es lo que se ve al abrirla; un cumpleaños no cuenta.
+
+**Una acción se titula con lo que hace**: «Adelantar a Carmen a las 09:00», no «Hueco muerto». El
+porqué va plegado.
+
+## La cita, por color
+
+El color dice qué se le hace (la familia del servicio) y la forma, en qué estado está. Las dos cosas a la
+vez y sin mezclarse: el negro de «en el salón» no se tiñe, solo lleva el canto. Se elige en «···» →
+Color por: servicio (de serie), persona o nada. Sale de `lib/agenda/colorCita.ts` (primero el color de la
+categoría; si el salón no tiene categorías, por el nombre del servicio) y se pinta con
+`components/agenda/rejilla/tono.web.tsx`. La leyenda enseña los colores de ese día.
+
 ## La cita, por forma
 
 | Estado | Forma |
 |---|---|
 | Sin confirmar | Contorno discontinuo, fondo blanco |
-| Confirmada | Superficie gris clara, sin borde |
+| Confirmada | Superficie con un tinte del color del servicio (gris si no hay color), sin borde |
 | En el salón | Tinta: fondo negro, texto blanco. De un vistazo, quién está en silla |
 | Terminada, sin cobrar | Superficie con filo de tinta y pastilla llena «Sin cobrar»: es lo único de la rejilla que pide hacer algo ya |
 | Cobrada | Muy tenue, con ✓ |

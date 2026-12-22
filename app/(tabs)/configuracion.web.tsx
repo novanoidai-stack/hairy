@@ -461,7 +461,7 @@ function PaginaGrupo({ grupo, resumen }: { grupo: GrupoId; resumen: Resumen | nu
       <div>
         {seccionesDe(grupo).map((s) => {
           const v = valorDeSeccion(s.id, c, resumen);
-          return <FilaIr key={s.id} titulo={s.titulo} valor={v.texto} aviso={v.aviso} onClick={() => c.ir(s.id)} />;
+          return <FilaIr key={s.id} titulo={s.titulo} sub={s.que} valor={v.texto} aviso={v.aviso} onClick={() => c.ir(s.id)} />;
         })}
       </div>
     </>

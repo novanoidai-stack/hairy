@@ -161,17 +161,18 @@ export function Cifras({ children }: { children: ReactNode }) {
 }
 
 /**
- * Variacion contra el periodo anterior. Neutra a proposito: el color es para confirmar, avisar y
- * fallar, no para decorar. La flecha ya dice hacia donde va.
+ * Variacion contra el periodo anterior: verde si es buena, rojo si es mala. `bueno` lo dice quien la
+ * pinta, porque subir no siempre es bueno: mas gastos o mas cancelaciones van en rojo.
  */
-export function Delta({ pct, puntos, sufijo }: { pct?: number | null; puntos?: number | null; sufijo?: string }) {
+export function Delta({ pct, puntos, sufijo, bueno = 'sube' }: { pct?: number | null; puntos?: number | null; sufijo?: string; bueno?: 'sube' | 'baja' | 'ninguno' }) {
   const v = pct ?? puntos;
   if (v == null || !Number.isFinite(v)) return null;
   const redondeado = Math.round(Math.abs(v));
   if (redondeado === 0) return <span className="n-delta">Igual{sufijo ? ` ${sufijo}` : ''}</span>;
   const flecha = v > 0 ? '↑' : '↓';
   const texto = pct != null ? formatPct(Math.abs(pct)) : `${formatNumero(Math.abs(v))} ${redondeado === 1 ? 'punto' : 'puntos'}`;
-  return <span className="n-delta">{flecha} {texto}{sufijo ? ` ${sufijo}` : ''}</span>;
+  const tono = bueno === 'ninguno' ? undefined : (v > 0) === (bueno === 'sube') ? 'bien' : 'mal';
+  return <span className="n-delta" data-tono={tono}>{flecha} {texto}{sufijo ? ` ${sufijo}` : ''}</span>;
 }
 
 // ---------------------------------------------------------------------------

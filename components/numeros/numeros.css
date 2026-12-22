@@ -109,6 +109,8 @@ button.n-fila:active { background: rgb(var(--m-contra-rgb) / .05); }
 .n-cifra.derecha { text-align: right; }
 .n-cifra-nota { margin-top: 2px; font-size: 13px; color: var(--m-tinta-2); }
 .n-delta { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.n-delta[data-tono="bien"] { color: var(--m-bien); font-weight: 500; }
+.n-delta[data-tono="mal"] { color: var(--m-error); font-weight: 500; }
 
 /* ---------- Botones ---------- */
 .n-btn {
@@ -280,7 +282,13 @@ button.n-fila:active { background: rgb(var(--m-contra-rgb) / .05); }
 @media (max-width: 767px) {
   .n-lienzo { padding: 20px 16px 96px; }
   .n-cabeza { margin-bottom: 22px; }
+  .n-cabeza { position: relative; }
   .n-cabeza-acciones { width: 100%; }
+  .n-cabeza-acciones .n-btn { flex: 1; }
+  .n-cabeza-acciones .n-btn.principal { order: -1; flex-basis: 100%; }
+  /* La ayuda, arriba junto al titulo: dejaba la accion principal en segunda linea. */
+  .n-cabeza > div:first-child { padding-right: 44px; }
+  .n-cabeza-acciones .n-btn[aria-label^="Manual"] { position: absolute; top: -6px; right: -8px; width: 44px; height: 44px; padding: 0; }
   .n-seccion { margin-top: 36px; }
   .n-seccion-cabeza { flex-wrap: wrap; gap: 2px 12px; }
   .n-seccion-cabeza .n-seccion-nota { flex-basis: 100%; order: 3; }

@@ -71,7 +71,7 @@ Deno.test('organizar: sin problemas no se dice nada', () => {
 
 Deno.test('organizar: un hueco no es algo por arreglar', () => {
   const r = resumenOrganizar(tipos('hueco_muerto', 'hueco_vacio', 'reposo_desaprovechado'));
-  assertEquals(r, { corto: '3 huecos', largo: '3 huecos', urgente: false });
+  assertEquals(r, { corto: '2 mejoras', largo: '3 huecos', urgente: false });
   assertEquals(resumenOrganizar(tipos('hueco_vacio')).corto, '1 hueco');
 });
 

@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { getUserProfile } from '@/lib/auth';
 import { marcarHallazgo, type Hallazgo, type EstadoHallazgo } from '@/lib/hallazgos';
 import {
-  categoriaDeHallazgo, ordenarAvisos,
+  avisosQueCuentan, categoriaDeHallazgo, nombresCortos, ordenarAvisos, tiempoRelativo,
   type AvisoItem, type AvisoUrgencia,
 } from '@/lib/avisosCategorias';
 import { analizarAgendaDia, type ProblemaAgenda } from '@/lib/organizarAgenda';
@@ -125,9 +125,9 @@ function emitir() {
 function fijar(parcial: Partial<Datos>) {
   datos = { ...datos, ...parcial };
   datos.items = construirItems(datos);
-  datos.total =
-    datos.sinConfirmar.length + datos.cobrosPendientes.length + datos.cumples.length +
-    datos.mensajesSinLeer + datos.clientesFuga + datos.hallazgos.length + datos.ineficiencias.length;
+  // Lo que se ve al abrir, ni mas ni menos: sumaba clientas y mensajes sueltos y la campana decia 20
+  // cuando dentro habia 8 cosas.
+  datos.total = avisosQueCuentan(datos.items);
   emitir();
 }
 
@@ -356,9 +356,10 @@ function construirItems(d: Datos): AvisoItem[] {
         categoria: 'pagos',
         urgencia: 'alta' as AvisoUrgencia,
         titulo: `${c.clienteNombre} — ${c.servicioNombre}`,
-        subtitulo: `Cita no marcada como cobrada (${c.precio}€)`,
+        subtitulo: `${c.precio} €`,
+        accion: 'Cobrar',
         ts,
-        ruta: '/(tabs)/caja',
+        ruta: `/(tabs)/?cita=${c.id}`,
       };
     });
     const minTs = Math.min(...subItems.map((i) => i.ts));
@@ -366,8 +367,8 @@ function construirItems(d: Datos): AvisoItem[] {
       id: 'cobros_pendientes_grupo',
       categoria: 'pagos',
       urgencia: 'alta',
-      titulo: `${cobrosPendientes.length} ${cobrosPendientes.length === 1 ? 'cobro pendiente' : 'cobros pendientes'} de registrar`,
-      subtitulo: 'Citas pasadas o completadas sin marcar como cobradas',
+      titulo: `${cobrosPendientes.length} ${cobrosPendientes.length === 1 ? 'cita sin cobrar' : 'citas sin cobrar'}`,
+      subtitulo: nombresCortos(cobrosPendientes.map((c) => c.clienteNombre)),
       ts: minTs,
       ruta: '/(tabs)/caja',
       meta: String(cobrosPendientes.length),
@@ -384,7 +385,8 @@ function construirItems(d: Datos): AvisoItem[] {
         categoria: 'citas',
         urgencia: (ts - ahora < 24 * 3600000 ? 'alta' : 'media') as AvisoUrgencia,
         titulo: c.clienteNombre,
-        subtitulo: 'Sin confirmar por el cliente',
+        subtitulo: tiempoRelativo(ts),
+        accion: 'Ver cita',
         ts,
         ruta: `/(tabs)/?cita=${c.id}`,
       };
@@ -396,8 +398,8 @@ function construirItems(d: Datos): AvisoItem[] {
       id: 'citas_sin_confirmar_grupo',
       categoria: 'citas',
       urgencia: maxUrgencia,
-      titulo: `${sinConfirmar.length} citas sin confirmar por el cliente`,
-      subtitulo: 'Pendientes de confirmación SMS/link',
+      titulo: `${sinConfirmar.length} ${sinConfirmar.length === 1 ? 'cita sin confirmar' : 'citas sin confirmar'}`,
+      subtitulo: nombresCortos(sinConfirmar.map((c) => c.clienteNombre)),
       ts: minTs,
       ruta: '', // No navega, se expande en la campana
       meta: String(sinConfirmar.length),
@@ -412,7 +414,8 @@ function construirItems(d: Datos): AvisoItem[] {
       categoria: 'mensajes',
       urgencia: 'media',
       titulo: `${mensajesSinLeer} ${mensajesSinLeer === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}`,
-      subtitulo: 'En Bandeja',
+      subtitulo: undefined,
+      accion: 'Leer',
       ts: ahora,
       ruta: '/(tabs)/bandeja',
       meta: String(mensajesSinLeer),
@@ -425,8 +428,9 @@ function construirItems(d: Datos): AvisoItem[] {
       id: 'fuga',
       categoria: 'clientes',
       urgencia: 'media',
-      titulo: `${clientesFuga} ${clientesFuga === 1 ? voz('clienta en riesgo de fuga', 'cliente en riesgo de fuga') : voz('clientas en riesgo de fuga', 'clientes en riesgo de fuga')}`,
-      subtitulo: 'Hace tiempo que no vienen',
+      titulo: `${clientesFuga} ${clientesFuga === 1 ? voz('clienta ha dejado de venir', 'cliente ha dejado de venir') : voz('clientas han dejado de venir', 'clientes han dejado de venir')}`,
+      subtitulo: 'Un mensaje a tiempo suele bastar para que vuelvan',
+      accion: 'Ver',
       ts: ahora,
       ruta: '/(tabs)/clientes?filtro=fuga',
       meta: String(clientesFuga),
@@ -479,20 +483,36 @@ function construirItems(d: Datos): AvisoItem[] {
   // campana no se queda sin avisos de agenda.
   const tiposConHallazgo = new Set(hallazgos.map((h) => h.tipo));
   const tiposDescartados = tiposDescartadosRecientes(ahora);
+  const ideas: AvisoItem[] = [];
   ineficiencias.forEach((prob) => {
     if (prob.tipo === 'hueco_muerto') return; // The user asked to remove "huecos muertos" notifications
     if (tiposConHallazgo.has(prob.tipo)) return; // ya lo pinta el hallazgo del servidor, mejor informado
     if (tiposDescartados.has(prob.tipo)) return; // el usuario lo descartó hace <1 h: el descarte manda
-    out.push({
+    const corre = prob.tipo === 'retraso' || prob.tipo === 'solape';
+    (corre ? out : ideas).push({
       id: `ineficiencia:${prob.id}`,
-      categoria: 'ineficiencia',
-      urgencia: prob.tipo === 'retraso' || prob.tipo === 'solape' ? 'alta' : 'media',
+      categoria: corre ? 'agenda' : 'ineficiencia',
+      urgencia: corre ? 'alta' : 'media',
       titulo: prob.titulo,
       subtitulo: prob.descripcion,
       ts: ahora,
-      ruta: '/(tabs)/', // abre la agenda
+      ruta: '/(tabs)/?organizar=1',
+      accion: 'Resolver',
     });
   });
+  // Lo que solo mejora la agenda va en una linea: ocho ideas sueltas tapaban lo que si corre prisa.
+  if (ideas.length > 0) {
+    out.push({
+      id: 'ideas_agenda',
+      categoria: 'ineficiencia',
+      urgencia: 'media',
+      titulo: 'La agenda de hoy se puede ordenar mejor',
+      subtitulo: 'Ganas tiempo libre sin perder ninguna',
+      ts: ahora,
+      ruta: '/(tabs)/?organizar=1',
+      accion: 'Ver',
+    });
+  }
 
   return ordenarAvisos(out);
 }

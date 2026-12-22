@@ -76,6 +76,9 @@ import {
   PaginaRetraso,
 } from './paginas.web';
 import { voz } from '@/lib/negocio/voz';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { enlaceWhatsapp } from '@/lib/clientes/mensajes';
 import { useModulo } from '@/lib/negocio/usePerfil';
 
 type Pagina =
@@ -110,6 +113,19 @@ const ETIQUETA_GESTO: Record<Gesto, string> = {
   retraso: 'Retraso',
   encadenar: 'Añadir servicio',
   terminar: 'Terminar',
+};
+
+const ICONO_GESTO: Record<Gesto, string> = {
+  mover: 'swap-horizontal-outline',
+  repetir: 'repeat-outline',
+  cancelar: 'close-circle-outline',
+  rechazar: 'close-circle-outline',
+  confirmar: 'checkmark-circle-outline',
+  llegada: 'enter-outline',
+  no_vino: 'person-remove-outline',
+  retraso: 'time-outline',
+  encadenar: 'add-circle-outline',
+  terminar: 'checkmark-done-outline',
 };
 
 function borradorDe(c: any): Borrador {
@@ -160,6 +176,8 @@ export function Inspector(props: PropsInspector) {
   const { onClose, allCitas, onDuplicate } = props;
   const v = useCitaViva(props);
   const { cita, fase, ahora, cliente, servicio, profesional, resumen, senal, extras } = v;
+  const router = useRouter();
+  const whatsapp = enlaceWhatsapp(cliente?.telefono, '');
   const { triggerRefresh } = useCalendarRefresh();
 
   const [pagina, setPagina] = useState<Pagina | null>(null);
@@ -758,6 +776,14 @@ export function Inspector(props: PropsInspector) {
               )}
               <h2 className="ci-titulo">{cliente?.nombre ?? voz('Sin clienta', 'Sin cliente')}</h2>
               <p className="ci-sub">{servicio?.nombre ?? 'Sin servicio'}</p>
+              {/* Lo que mas se hace con una cita delante es hablar con esa persona. */}
+              {cliente ? (
+                <div className="ci-contacto">
+                  {cliente.telefono ? <a href={`tel:${cliente.telefono}`}><Ionicons name="call-outline" size={17} color="currentColor" />Llamar</a> : null}
+                  {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer"><Ionicons name="logo-whatsapp" size={17} color="currentColor" />WhatsApp</a> : null}
+                  <button type="button" onClick={() => router.push(`/(tabs)/clientes?clienteId=${cliente.id}` as never)}><Ionicons name="person-outline" size={17} color="currentColor" />Ver ficha</button>
+                </div>
+              ) : null}
               <p className="ci-meta" style={{ marginTop: 6 }}>
                 {fechaTxt} · {hhmm(cita.inicio)}–{hhmm(cita.fin)} · {textoDuracion(total)}
               </p>
@@ -782,6 +808,7 @@ export function Inspector(props: PropsInspector) {
                         className={`ci-gesto${g === 'cancelar' || g === 'rechazar' ? ' ci-gesto--peligro' : ''}`}
                         onClick={() => hacerGesto(g)}
                       >
+                        <Ionicons name={ICONO_GESTO[g] as never} size={18} color="currentColor" />
                         {ETIQUETA_GESTO[g]}
                       </button>
                     ))}

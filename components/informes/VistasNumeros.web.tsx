@@ -222,7 +222,7 @@ export function VistaIngresos({ d }: { d: DatosNumeros }) {
     <>
       <Cifras>
         <Cifra grande etiqueta="Ingresos" valor={eur0(m.ingresosCents)} nota={<Delta pct={variacion(m.ingresosCents, d.mAnt.ingresosCents)} />} />
-        <Cifra grande etiqueta="Gastos apuntados" valor={eur0(d.gastosCents)} nota={<Delta pct={variacion(d.gastosCents, d.gastosAntCents)} />} />
+        <Cifra grande etiqueta="Gastos apuntados" valor={eur0(d.gastosCents)} nota={<Delta bueno="baja" pct={variacion(d.gastosCents, d.gastosAntCents)} />} />
         <Cifra grande etiqueta={resultado >= 0 ? 'Has ganado' : 'Has perdido'} valor={eur0(Math.abs(resultado))} nota={d.gastosCents === 0 ? 'Sin gastos apuntados no es real' : undefined} />
       </Cifras>
       <p className="n-parrafo" style={{ marginTop: 14 }}>
@@ -288,7 +288,7 @@ export function VistaAgenda({ d }: { d: DatosNumeros }) {
       <Cifras>
         <Cifra grande etiqueta="Ocupación" valor={d.ocupacionPct != null ? formatPct(d.ocupacionPct) : '—'} nota={d.ocupacionPct != null ? voz('Minutos con clienta sobre minutos de horario', 'Minutos con cliente sobre minutos de horario') : 'Falta el horario del equipo'} />
         <Cifra grande etiqueta="Ausencias" valor={formatNumero(m.ausencias)} nota={m.tasaAusenciaPct != null ? `${formatPct(m.tasaAusenciaPct, 1)} de las citas` : undefined} />
-        <Cifra grande etiqueta="Canceladas" valor={formatNumero(m.canceladas)} nota={<Delta pct={variacion(m.canceladas, mAnt.canceladas)} />} />
+        <Cifra grande etiqueta="Canceladas" valor={formatNumero(m.canceladas)} nota={<Delta bueno="baja" pct={variacion(m.canceladas, mAnt.canceladas)} />} />
       </Cifras>
 
       {d.ocupacionPorProf.some((p) => p.pct != null) ? (

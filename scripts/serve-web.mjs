@@ -11,7 +11,7 @@ import { promises as fs } from 'node:fs';
 import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { pipeline } from 'node:stream';
+import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -137,6 +137,9 @@ function cacheControl(pathname) {
 
 // Vercel comprime todo lo que sirve. Sin esto, medir tamanos en local engana:
 // el bundle del app pasa de ~7 MB en claro a una fraccion por la red.
+const brotli = promisify(zlib.brotliCompress);
+const gzip = promisify(zlib.gzip);
+
 const COMPRIMIBLE = /^(text\/|application\/(javascript|json|manifest|xml)|image\/svg)/;
 function encoding(req, type) {
   if (!COMPRIMIBLE.test(type)) return null;
@@ -144,6 +147,22 @@ function encoding(req, type) {
   if (/\bbr\b/.test(acepta)) return 'br';
   if (/\bgzip\b/.test(acepta)) return 'gzip';
   return null;
+}
+
+// Cada fichero se comprime una vez, no en cada peticion. Con la calidad maxima de brotli (la de
+// serie) y sin guardar, el bundle tardaba 10 s en salir y cada pasada de pruebas esperaba de mas.
+const comprimidos = new Map();
+async function comprimido(file, enc) {
+  const { mtimeMs, size } = await fs.stat(file);
+  const clave = `${enc}:${file}`;
+  const guardado = comprimidos.get(clave);
+  if (guardado?.version === `${mtimeMs}:${size}`) return guardado.cuerpo;
+  const datos = await fs.readFile(file);
+  const cuerpo = enc === 'br'
+    ? await brotli(datos, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+    : await gzip(datos);
+  comprimidos.set(clave, { version: `${mtimeMs}:${size}`, cuerpo });
+  return cuerpo;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -194,10 +213,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const cuerpo = await comprimido(file, enc);
+    headers['Content-Length'] = cuerpo.length;
     res.writeHead(200, headers);
-    const origen = createReadStream(file);
-    const compresor = enc === 'br' ? zlib.createBrotliCompress() : zlib.createGzip();
-    pipeline(origen, compresor, res, () => {});
+    res.end(cuerpo);
   } catch (err) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('500 ' + (err?.message || 'error'));

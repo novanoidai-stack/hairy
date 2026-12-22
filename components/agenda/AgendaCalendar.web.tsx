@@ -374,7 +374,7 @@ export default function AgendaCalendar() {
   }, [negocioId, puesta.elegible, qc]);
 
   // Enlaces profundos.
-  const params = useLocalSearchParams<{ onboarding?: string; cita?: string; fecha?: string; orgnow?: string }>();
+  const params = useLocalSearchParams<{ onboarding?: string; cita?: string; fecha?: string; orgnow?: string; organizar?: string }>();
   const ahoraOverrideMs = useMemo(() => {
     if (!params?.orgnow) return undefined;
     const t = new Date(params.orgnow).getTime();
@@ -384,6 +384,13 @@ export default function AgendaCalendar() {
   useEffect(() => {
     if (params?.onboarding === '1' && puesta.elegible) puesta.setAbierto(true);
   }, [params?.onboarding, puesta.elegible]);
+
+  // Desde un aviso de la campana: abre directamente lo que propone, sin buscar el boton.
+  useEffect(() => {
+    if (params?.organizar !== '1') return;
+    setShowOrganizar(true);
+    router.setParams({ organizar: undefined } as any);
+  }, [params?.organizar, router]);
 
   const citaConsumida = useRef<string | null>(null);
   useEffect(() => {
@@ -877,10 +884,11 @@ export default function AgendaCalendar() {
   const compacta = anchoVentana < 1120;
   const conListaEspera = !perfil || IS_DEMO_MODE || incluyePlan(perfil, 'lista_espera');
   const focoProf = foco !== 'todos' ? profesionalMap.get(foco) : null;
-  const diaCerrado = cerradoHoy
+  const diaCerrado: { titulo: string; detalle: string; accion?: { texto: string; hacer: () => void } } | null = cerradoHoy
     ? { titulo: 'Cerrado', detalle: cierre?.motivo || 'El salón no abre este día' }
     : columnas.length === 0 && !cargando
-      ? { titulo: 'Nadie trabaja hoy', detalle: profesionales.length === 0 ? 'Añade a tu equipo en Salón.' : 'Todo el equipo está de vacaciones.' }
+      ? { titulo: profesionales.length === 0 ? 'Empieza por tu equipo' : 'Nadie trabaja hoy', detalle: profesionales.length === 0 ? 'Cada persona de tu equipo es una columna de la agenda.' : 'Todo el equipo está de vacaciones.',
+          accion: profesionales.length === 0 ? { texto: 'Añadir a la primera persona', hacer: () => router.push('/(tabs)/equipo?alta=1' as never) } : undefined }
       : null;
 
   const navegador = zonas.length > 0 || ensenar;
