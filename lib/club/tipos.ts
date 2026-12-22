@@ -76,9 +76,8 @@ export interface MesClub {
   en_la_calle: number;
   vales: number;
   por_dar: number;
+  /** El coste y lo facturado, null para quien no lleva el negocio. Lo facturado es de todo el mundo, este o no en el club. */
   coste_cents: number;
-  /** Lo cobrado en el mes a todo el mundo, este o no en el club. */
-  /** Null para quien no lleva el negocio: lo facturado no es cosa suya. */
   facturado_cents: number | null;
   jugadas: number;
   apostado: number;

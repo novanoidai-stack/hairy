@@ -1617,7 +1617,9 @@ begin
   return jsonb_build_object(
     'ajustes', to_jsonb(v_a) - 'negocio_id' - 'activo',
     'slug', (select np.slug from public.negocio_portal np where np.negocio_id = v_neg and np.portal_activo),
-    'premios', coalesce((select jsonb_agg((to_jsonb(p) - 'negocio_id') || jsonb_build_object('dados', u.dados) order by p.orden, p.fichas)
+    -- Lo que cuesta cada premio y lo que se factura, solo a quien lleva el negocio.
+    'premios', coalesce((select jsonb_agg((to_jsonb(p) - 'negocio_id' - case when v_gestor then '' else 'coste_cents' end)
+                                          || jsonb_build_object('dados', u.dados) order by p.orden, p.fichas)
                            from public.club_premios p cross join lateral public.club_premio_uso(p.id, null) u
                           where p.negocio_id = v_neg), '[]'::jsonb),
     'cartas', coalesce((select jsonb_agg(to_jsonb(c) - 'negocio_id' order by c.orden, c.nombre)
@@ -1636,7 +1638,9 @@ begin
       'en_la_calle', (select coalesce(sum(s.saldo), 0) from public.club_socios s where s.negocio_id = v_neg),
       'vales', (select count(*) from public.club_vales v where v.negocio_id = v_neg and v.estado = 'usado' and v.usado_en >= v_mes),
       'por_dar', (select count(*) from public.club_vales v where v.negocio_id = v_neg and v.estado = 'pendiente' and v.caduca_en > now()),
-      'coste_cents', (select coalesce(sum(v.coste_cents), 0) from public.club_vales v where v.negocio_id = v_neg and v.estado = 'usado' and v.usado_en >= v_mes),
+      'coste_cents', case when v_gestor then (
+                        select coalesce(sum(v.coste_cents), 0) from public.club_vales v
+                         where v.negocio_id = v_neg and v.estado = 'usado' and v.usado_en >= v_mes) end,
       'facturado_cents', case when v_gestor then (
                            select coalesce(sum(c.total_cents - c.propina_cents), 0) from public.cobros c
                             where c.negocio_id = v_neg and c.estado = 'completado' and c.cobrado_at >= v_mes) end,

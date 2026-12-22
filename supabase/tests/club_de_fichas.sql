@@ -702,8 +702,11 @@ select pg_temp.comprobar('dado otra vez, sale otra vez', (select unidades from p
 
 -- Lo que ve y lo que toca quien no lleva el negocio.
 select pg_temp.comprobar('quien lo lleva ve lo cobrado en el mes', jsonb_typeof(public.club_panel()->'mes'->'facturado_cents') = 'number');
+select pg_temp.comprobar('y lo que cuesta cada premio', jsonb_typeof(public.club_panel()->'premios'->0->'coste_cents') = 'number' and jsonb_typeof(public.club_panel()->'mes'->'coste_cents') = 'number');
 select pg_temp.soy(pg_temp.v('e')::uuid);
 select pg_temp.comprobar('el resto del equipo no', jsonb_typeof(public.club_panel()->'mes'->'facturado_cents') = 'null');
+select pg_temp.comprobar('ni lo que cuestan los premios', jsonb_typeof(public.club_panel()->'mes'->'coste_cents') = 'null'
+  and (public.club_panel()->'premios'->0) ? 'nombre' and not (public.club_panel()->'premios'->0) ? 'coste_cents');
 select pg_temp.comprobar('si no puede con todo lo que pide, no se hace nada', public.club_cambiar_socio(pg_temp.v('rita')::uuid, '{"llave_nueva": true, "bloqueado": true}')->>'error' = 'solo_gestor');
 reset role;
 select pg_temp.comprobar('ni siquiera la llave', (select llave from public.club_socios where cliente_id = pg_temp.v('rita')::uuid) = pg_temp.v('llave_rita'));
