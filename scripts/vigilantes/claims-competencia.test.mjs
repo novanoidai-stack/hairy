@@ -41,6 +41,13 @@ describe('claims-competencia: textos', () => {
     assert.ok(claves.some((c) => c.includes('telefono-inventado')));
   });
 
+  it('no se promete cobrar acercando la tarjeta al movil, y si se puede decir que no existe', () => {
+    const claves = (texto) => analizarTexto(texto, 'x.mjs').map((h) => h.clave).join();
+    assert.match(claves('Mecha soporta Stripe Terminal y Tap to Pay'), /cobro-con-el-movil/);
+    assert.match(claves('Cobras arrimando la tarjeta al móvil (Tap to Pay)'), /cobro-con-el-movil/);
+    assert.equal(claves('Mecha no soporta Tap to Pay. Booksy cobra el 0,99 % en Tap to Pay'), '');
+  });
+
   it('la revision de tarifas avisa pasados 6 meses y no antes', () => {
     assert.deepEqual(revisionCaducada('2026-11-06', new Date('2027-04-01')), []);
     assert.equal(revisionCaducada('2026-11-06', new Date('2027-06-01'))[0].nivel, 'aviso');

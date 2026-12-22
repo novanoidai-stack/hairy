@@ -36,7 +36,7 @@ export const LANDING_PAGES = [
       { q: '¿Puedo pasar mi agenda de papel o de otro programa a Mecha?', a: 'Sí. Puedes importar tus clientes y tu agenda desde Booksy o Fresha en unos 10 minutos, o subir una foto de tu agenda de papel y el importador IA de Mecha la convierte en datos.' },
       { q: '¿El registro de jornada de Mecha sirve para una inspección de trabajo?', a: 'Sí. El fichaje es inalterable, registra hora del servidor, conserva los datos 4 años y se exporta en PDF/CSV. Las correcciones requieren doble conformidad de empresa y empleado, como pide la norma.' },
       { q: '¿Cobra Mecha comisión por cada reserva o cobro?', a: 'No. Mecha tiene precios cerrados (Esencial 39 €/mes, Estudio 59 €/mes, más IVA), sin comisión por reserva ni por cobro. Puedes cobrar por Stripe, Redsys o Bizum sin que Mecha se lleve un porcentaje.' },
-      { q: '¿Necesito un datáfono aparte para cobrar con tarjeta?', a: 'No es obligatorio. Mecha soporta Stripe Terminal y Tap to Pay (cobro por NFC con el móvil), además de Redsys/Bizum con el conector de tu TPV y cobro por QR en el local.' }
+      { q: '¿Necesito un datáfono aparte para cobrar con tarjeta?', a: 'No es obligatorio. Con Stripe o Redsys conectado, al cobrar una cita sacas un QR: el cliente lo escanea y paga con tarjeta en su móvil. Si ya tienes datáfono, puedes seguir usándolo. Cobrar acercando la tarjeta a tu móvil todavía no está disponible.' }
     ]
   },
   {

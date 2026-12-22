@@ -726,8 +726,8 @@
       font-weight: 700;
     }
 
-    /* 4. Tap to Pay Widget */
-    .taptopay-widget {
+    /* 4. Cobro por QR */
+    .cobroqr-widget {
       display: flex;
       justify-content: center;
       align-items: center;
@@ -799,11 +799,12 @@
     }
 
     .credit-card-mockup {
-      width: 120px;
-      height: 76px;
+      /* El movil del cliente, que es quien escanea y paga. */
+      width: 60px;
+      height: 104px;
       background: linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
       position: absolute;
       top: 60px;
       right: 15px;
@@ -818,11 +819,11 @@
     }
     
     .card-chip {
-      width: 16px;
-      height: 12px;
-      background: #ffcf4a;
-      border-radius: 2px;
-      margin: 10px 0 0 10px;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #fff;
+      border-radius: 5px;
+      margin: 36px auto 0;
     }
 
     /* ============================================================
@@ -1693,7 +1694,7 @@
               </li>
               <li class="value-bullet-item">
                 <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                <span><strong>El cobro NFC:</strong> Cobras arrimando la tarjeta al móvil del estilista (Tap to Pay), sin datáfonos de hardware tradicionales.</span>
+                <span><strong>El cobro por QR:</strong> Al cobrar una cita sacas un QR, tu cliente lo escanea y paga con tarjeta en su móvil. Si tienes datáfono, lo sigues usando.</span>
               </li>
             </ul>
           </div>
@@ -1701,15 +1702,15 @@
             <div class="motion-widget-container">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
                 <span style="font-family:var(--mono);font-size:9.5px;color:var(--accent-hi)">PROCESADOR BANCARIO DIRECTO</span>
-                <button class="sim-control-btn" id="taptopaySimBtn">SIMULAR COBRO NFC</button>
+                <button class="sim-control-btn" id="cobroqrSimBtn">SIMULAR COBRO POR QR</button>
               </div>
-              <div class="taptopay-widget" id="taptopayWidget">
+              <div class="cobroqr-widget" id="cobroqrWidget">
                 <div class="phone-mockup">
                   <div class="phone-notch"></div>
                   <div class="phone-screen">
                     <div class="nfc-ring" id="nfcRing"></div>
                     <span class="payment-value" id="paymentValue">45,00 €</span>
-                    <span class="payment-status" id="paymentStatus">ACERQUE TARJETA</span>
+                    <span class="payment-status" id="paymentStatus">ESCANEA EL QR</span>
                   </div>
                 </div>
                 <div class="credit-card-mockup" id="creditCard">
@@ -2490,11 +2491,11 @@
 
 
     // ============================================================
-    // 📱 WIDGET 4: TAP TO PAY SIMULATOR
+    // 📱 WIDGET 4: SIMULADOR DE COBRO POR QR
     // ============================================================
     const creditCard = document.getElementById('creditCard');
-    const taptopayWidget = document.getElementById('taptopayWidget');
-    const taptopaySimBtn = document.getElementById('taptopaySimBtn');
+    const cobroqrWidget = document.getElementById('cobroqrWidget');
+    const cobroqrSimBtn = document.getElementById('cobroqrSimBtn');
     const nfcRing = document.getElementById('nfcRing');
     const paymentStatus = document.getElementById('paymentStatus');
     const paymentValue = document.getElementById('paymentValue');
@@ -2507,7 +2508,7 @@
       startX = e.clientX;
       startY = e.clientY;
       const rect = creditCard.getBoundingClientRect();
-      const parentRect = taptopayWidget.getBoundingClientRect();
+      const parentRect = cobroqrWidget.getBoundingClientRect();
       currentLeft = rect.left - parentRect.left;
       currentTop = rect.top - parentRect.top;
       
@@ -2529,7 +2530,7 @@
       
       const dist = Math.sqrt(Math.pow(cardRect.left - phoneRect.left, 2) + Math.pow(cardRect.top - phoneRect.top, 2));
       if (dist < 70 && !isTapping) {
-        triggerNFCTap();
+        simularCobroQr();
       }
     }
 
@@ -2550,7 +2551,7 @@
       }
     }
 
-    function triggerNFCTap() {
+    function simularCobroQr() {
       isTapping = true;
       document.removeEventListener('mousemove', onDragCard);
       
@@ -2583,7 +2584,7 @@
             ease: 'power2.in',
             onComplete: () => {
               setTimeout(() => {
-                paymentStatus.textContent = "ACERQUE TARJETA";
+                paymentStatus.textContent = "ESCANEA EL QR";
                 paymentStatus.style.color = "var(--text-ter)";
                 paymentValue.style.color = "#fff";
                 gsap.set(creditCard, { left: '', top: 60, x: 0, y: 0, rotation: -15, opacity: 1 });
@@ -2595,9 +2596,9 @@
       });
     }
 
-    taptopaySimBtn.addEventListener('click', () => {
+    cobroqrSimBtn.addEventListener('click', () => {
       if (isTapping) return;
-      triggerNFCTap();
+      simularCobroQr();
     });
 
 

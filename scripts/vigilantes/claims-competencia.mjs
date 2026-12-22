@@ -77,6 +77,11 @@ export const PROHIBIDO = [
     porque: 'Mecha no envia nada a la AEAT: lo que hay es un libro de tickets encadenado.',
   },
   {
+    clave: 'cobro-con-el-movil',
+    re: /(?<!\bno )(soporta|cobras|puedes cobrar)[^.\n]{0,80}(tap to pay|\bNFC\b)/i,
+    porque: 'La app no tiene Tap to Pay: solo existe la parte del servidor. En el local se cobra por QR o con datafono.',
+  },
+  {
     clave: 'profesionales-ilimitados',
     re: /profesionales ilimitados|con 20 profesionales/i,
     porque: 'El limite por defecto son 15 (limite_negocio).',
