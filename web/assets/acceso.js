@@ -59,6 +59,13 @@
     }
     document.querySelector('.barra-final .enlace-mas').href = portada;
     document.title = m.nombre + ' | Entrar';
+    // El de la pestana y el que queda si alguien guarda esta pagina en la pantalla de inicio.
+    if (/^https?:/.test(m.icono || '')) {
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function (l) {
+        l.removeAttribute('type');
+        l.href = m.icono;
+      });
+    }
     if (m.tema === 'oscuro') {
       document.body.className = 'tono-negro';
       document.querySelector('.barra').classList.remove('clara');

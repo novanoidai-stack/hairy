@@ -119,7 +119,6 @@ export function marcaDesde(
 
 const CLAVE = 'mecha:marca';
 const ID_HOJA = 'm-marca';
-const ID_ICONO = 'm-marca-icono';
 
 const g = globalThis as unknown as { window?: any; document?: any };
 
@@ -140,6 +139,17 @@ function recordada(): MarcaPrograma | null {
 
 let tituloDeSiempre: string | null = null;
 
+// El icono de la pestana, y el icono y el nombre que quedan al guardar el programa en la pantalla de
+// inicio del movil o de la tablet. Se guarda lo que traia la pagina (scripts/postbuild-web.mjs) para
+// devolverlo al quitar la marca.
+const deSiempre: Record<string, string> = {};
+function enCabecera(selector: string, atributo: string, valor?: string | null): void {
+  const nodo = g.document?.querySelector?.(selector);
+  if (!nodo) return;
+  deSiempre[selector] ??= nodo.getAttribute(atributo) ?? '';
+  nodo.setAttribute(atributo, valor || deSiempre[selector]);
+}
+
 function pintar(m: MarcaPrograma | null): void {
   const d = g.document;
   if (!d?.head) return;
@@ -147,17 +157,9 @@ function pintar(m: MarcaPrograma | null): void {
   tituloDeSiempre ??= String(d.title ?? '');
   if (m?.nombre) d.title = m.nombre;
   else if (actual?.nombre) d.title = tituloDeSiempre;
-  let icono = d.getElementById(ID_ICONO);
-  if (!m?.icono) icono?.remove();
-  else {
-    if (!icono) {
-      icono = d.createElement('link');
-      icono.id = ID_ICONO;
-      icono.rel = 'icon';
-      d.head.appendChild(icono);
-    }
-    icono.href = m.icono;
-  }
+  enCabecera('link[rel="icon"]', 'href', m?.icono);
+  enCabecera('link[rel="apple-touch-icon"]', 'href', m?.icono);
+  enCabecera('meta[name="apple-mobile-web-app-title"]', 'content', m?.nombre);
   d.documentElement?.toggleAttribute?.('data-marca-oscura', m?.tema === 'oscuro');
   const css = cssDeMarca(m?.color);
   let hoja = d.getElementById(ID_HOJA);

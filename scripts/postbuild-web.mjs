@@ -85,6 +85,9 @@ const SCRIPT_MARCA = `(function(){try{if(window.top!==window.self)return;var m=J
 const headInject = `
     <meta name="theme-color" content="#FFFFFF" />
     <script>${SCRIPT_TEMA}</script>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Mecha" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="preconnect" href="https://vtrggiogjrhqtwbhbgia.supabase.co" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

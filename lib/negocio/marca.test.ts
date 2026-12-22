@@ -1,6 +1,6 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { contraste } from '../portal/acento.ts';
-import { cssDeMarca, marcaDesde, variablesDeMarca } from './marca.ts';
+import { cssDeMarca, fijarMarca, marcaDesde, variablesDeMarca } from './marca.ts';
 
 const COLORES = ['#1D1D1F', '#0A7A5C', '#1F5FBF', '#7A3EB1', '#B3246B', '#FFD400', '#FFFFFF', '#000000', '#FF8A00', '#8ED1FC'];
 
@@ -81,4 +81,28 @@ Deno.test('marca: apagada no hay marca; encendida, color y logo validos', () => 
     marcaDesde({ marcaEnPrograma: true }, { ...portal, nombre_publico: ' Barberia Sol ', slug: 'sol', icono_url: 'http://ejemplo.test/i.png', tema: 'oscuro' }),
     { color: '#0A7A5C', logo: portal.logo_url, nombre: 'Barberia Sol', slug: 'sol', icono: null, tema: 'oscuro' },
   );
+});
+
+Deno.test('marca: la pestana y la pantalla de inicio son del negocio, y sin marca vuelven a ser Mecha', () => {
+  const g = globalThis as Record<string, any>;
+  const deMecha: Record<string, string> = {
+    'link[rel="icon"]': '/favicon.svg',
+    'link[rel="apple-touch-icon"]': '/assets/apple-touch-icon.png',
+    'meta[name="apple-mobile-web-app-title"]': 'Mecha',
+  };
+  const hay = { ...deMecha };
+  const antes = g.document;
+  g.document = {
+    title: 'Mecha', head: { appendChild() {} }, getElementById: () => null, createElement: () => ({}),
+    querySelector: (s: string) => ({ getAttribute: () => hay[s], setAttribute: (_: string, v: string) => { hay[s] = v; } }),
+  };
+  try {
+    const suyo = 'https://ejemplo.test/i.png';
+    fijarMarca({ color: '#111111', logo: null, nombre: 'Barberia Sol', icono: suyo }, false);
+    assertEquals([Object.values(hay), g.document.title], [[suyo, suyo, 'Barberia Sol'], 'Barberia Sol']);
+    fijarMarca(null, false);
+    assertEquals([hay, g.document.title], [deMecha, 'Mecha']);
+  } finally {
+    g.document = antes;
+  }
 });
