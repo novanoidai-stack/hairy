@@ -26,7 +26,7 @@ export function CuerpoAMedias({ intento, metodo }: { intento: Intento; metodo: s
   const { titulo, texto } = loQuePasa(intento, metodo);
   return (
     <div data-cobro-a-medias="">
-      <Aviso tono="aviso" titulo={titulo} texto={texto} />
+      <div style={{ marginBottom: 14 }}><Aviso tono="aviso" titulo={titulo} texto={texto} /></div>
       <Lista>
         {intento.partes.map((p, i) => (
           <Fila key={i} titulo={p.nombre} detalle={estado(PARTE[p.estado])} valor={p.cents === null ? undefined : formatEUR(p.cents)} />
