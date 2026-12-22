@@ -639,6 +639,41 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
    - La página lleva `noindex` y solo la enlazan los términos. Al abrir la red de verdad: quitarlo,
      añadirla al sitemap y enlazarla desde la portada.
 
+
+16. **Web propia, club de fichas y tienda (22 dic 2026).** Lo que un negocio puede tener además del portal. Nace todo
+   apagado: la web y el club los enciende el staff (panel → Cuentas), la tienda el negocio en Ajustes. Migraciones
+   `20261222190000_web_propia.sql`, `…200000_club_de_fichas.sql` y `…210000_tienda_apartados.sql`; sus pruebas, en
+   `supabase/tests/` (sobre la copia restaurada). Las cabeceras de esas migraciones cuentan el porqué de cada regla.
+   - **Web propia** (`negocio_web`): portada, reservas, club, tienda y domicilio en `<slug>.mechaa.es`, con su icono y su
+     tarjeta al compartir. Las direcciones salen SIEMPRE de `lib/negocio/enlaces.ts` (`urlNegocio`, `urlCorta`), nunca a
+     mano; dentro del programa, la del negocio la da `useDireccion()` (`lib/negocio/miNegocio.ts`). `vercel.json` lleva las reglas por dominio y `scripts/serve-web.mjs` las imita: `<slug>.localhost:8080`. Un enlace
+     antiguo de www salta a su sitio (`enSuDireccion`); los de pago no se mueven. Dar de alta una: dominio en Vercel, CNAME en
+     Hostinger, panel de staff y volver a desplegar (el build deja hecho su HTML). `buscadores` nace apagado: se enciende
+     cuando el negocio abre de verdad. Cada página trae sus textos (`lib/portal/textos/`) y el inglés común se baja aparte:
+     hay que esperar a `useIdioma()` antes de pintar.
+   - **Su marca, también en el programa**: con `marcaEnPrograma`, la barra, la carga, la pestaña y la entrada
+     (`/acceso.html?negocio=<slug>`) llevan su logo. Y en una barbería se lee «barbería»: **ningún texto dice «salón» a pelo**,
+     va en `local('Horario del salón')` (`lib/negocio/local.ts`), que cambia el nombre y lo que concuerda. Con huecos, como
+     etiqueta (``local`${nombre} no está en el salón` ``). Lo vigila `voz.mjs`.
+   - **Club de fichas**: cada cobro da fichas (disparador diferido `club_cobro`, que nunca impide cobrar) y se cambian por
+     premios con unidades al mes. Todo movimiento pasa por `club_mover()`. **Las fichas no se compran, no se pasan y no se
+     cambian por dinero: no añadas nada que lo haga.** Se entra con una llave personal, sin contraseña; lo que gasta o da
+     fichas lleva `p_clave`, y al reintentar se manda la misma. Con club, «Fidelización» desaparece de Ajustes.
+   - **La mesa y los sobres tienen ley.** En Madrid la ruleta es exclusiva de los casinos (Ley 6/2001, art. 8.1) y un sorteo
+     entre clientes se comunica antes (arts. 4.1 y 15.3). Por eso cada juego lo permite antes el staff
+     (`club_ajustes.juegos`), solo con un sí por escrito de quien lleve lo legal, y solo para mayores de edad confirmados en
+     el local. Quien está marcado «de la casa» puede probarlo todo con el club cerrado.
+   - **Tienda**: el stock marcado «En la web» se aparta hasta el cierre del siguiente día abierto y se paga en el local. Aquí
+     no se cobra ni se envía nada. Lo que queda lo dice `tienda_queda()`; nombre y móvil se borran a los 30 días.
+   - **Lo que sortea algo o compara un PIN llama a `exige_peticion_limpia()` en su primera línea** (migración
+     `20261222180000`). PostgREST mete los filtros de la dirección en la misma sentencia que la función: con uno que falle
+     cuando el resultado no gusta, se deshace todo, también el intento que apunta el límite. Así se podía probar el PIN del
+     propietario sin tope. Lo vigila `vigilancia_bd_ecosistema()`.
+   - **El stock sigue a la venta** (`20261222185000`): baja al vender también en el cobro de una cita y vuelve al anular
+     (`stock_devolver`, por la referencia del movimiento). No lo descuentes en ningún otro sitio.
+   - Tablas nuevas con RLS y sin políticas, como la red: solo por funciones. Una pública nueva va en las DOS listas de la
+     decisión 12.
+
 **Aplicar una migración (17 dic 2026).** `supabase db push` no funciona en este proyecto
 (`LegacyDbPushMissingLocalError`: el historial remoto tiene versiones que no están en local). Se
 aplica con `supabase db query --linked -o json -f <fichero>` (con `begin; … commit;` si tiene varios
