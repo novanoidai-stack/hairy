@@ -70,14 +70,17 @@ function Estado({ w, t }: Props) {
   );
 }
 
-function Servicio({ s, href, t, loc }: { s: ServicioWeb; href: string | null } & Textos) {
+function Servicio({ s, reserva, t, loc }: { s: ServicioWeb; reserva: string | null } & Textos) {
+  const href = reserva && s.reservable ? `${reserva}?servicio=${encodeURIComponent(s.id)}` : null;
+  // Solo donde los demas si se reservan por internet: si no se reserva ninguno, no hay nada que aclarar.
+  const enElLocal = reserva && !s.reservable;
   const dentro = (
     <>
       {s.foto ? <img src={urlPropia(s.foto)} alt="" loading="lazy" /> : null}
       <span className="in-serv-nombre">{s.nombre}</span>
       {s.precio === null ? null : <span className="in-serv-precio">{Number(s.precio) > 0 ? fmtPrecio(Number(s.precio), loc) : t('consultar')}</span>}
       {s.descripcion ? <span className="in-serv-desc">{s.descripcion}</span> : null}
-      <span className="in-serv-min">{s.reservable ? fmtDuracion(s.duracion) : t('en_el_local')}</span>
+      <span className="in-serv-min">{enElLocal ? t('en_el_local') : fmtDuracion(s.duracion)}</span>
       {href ? <span className="in-serv-pedir">{t('reservar')}<Icono nombre="derecha" tam={16} /></span> : null}
     </>
   );
@@ -96,9 +99,7 @@ function Servicios(p: Props) {
           <div key={g.categoria ?? ''}>
             {g.categoria && grupos.length > 1 ? <h3 className="in-categoria">{g.categoria}</h3> : null}
             <ul className="in-lista">
-              {g.servicios.map((s) => (
-                <Servicio key={s.id} s={s} t={t} loc={p.loc} href={reserva && s.reservable ? `${reserva}?servicio=${encodeURIComponent(s.id)}` : null} />
-              ))}
+              {g.servicios.map((s) => <Servicio key={s.id} s={s} t={t} loc={p.loc} reserva={reserva} />)}
             </ul>
           </div>
         ))}
