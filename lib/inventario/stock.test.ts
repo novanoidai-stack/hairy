@@ -46,6 +46,19 @@ Deno.test('deshacer una salida la anula y deshacer una entrada no cuenta como ga
   assertEquals(salidasDe([mov({ tipo: 'salida', unidades: 3, motivo: 'Deshacer' })], []).length, 0);
 });
 
+Deno.test('una venta anulada se resta de las ventas, y un vale devuelto de los regalos', () => {
+  const [vendido, vuelto] = salidasDe([
+    mov({ unidades: -2, motivo: 'venta', referencia_tipo: 'cobro' }),
+    mov({ tipo: 'entrada', unidades: 2, motivo: 'Deshacer', referencia_tipo: 'cobro' }),
+  ], []);
+  assertEquals([vendido.clase, vuelto.clase, vendido.cantidad + vuelto.cantidad], ['venta', 'venta', 0]);
+  const [regalado, devuelto] = salidasDe([
+    mov({ unidades: -1, motivo: 'regalo', referencia_tipo: 'vale' }),
+    mov({ tipo: 'entrada', unidades: 1, motivo: 'Deshacer', referencia_tipo: 'vale' }),
+  ], []);
+  assertEquals([regalado.clase, devuelto.clase, regalado.cantidad + devuelto.cantidad], ['merma', 'merma', 0]);
+});
+
 Deno.test('un recuento no es consumo', () => {
   assertEquals(salidasDe([mov({ tipo: 'ajuste', unidades: -6 })], []).length, 0);
 });

@@ -108,7 +108,9 @@ export function salidasDe(movimientos: MovimientoStock[], consumos: ConsumoCita[
       if (m.motivo === MOTIVO_DESHACER) continue; // retira una entrada equivocada: no se ha gastado nada
       salidas.push({ productoId: m.producto_id, cantidad: Math.abs(m.unidades), clase: clasificarSalida(m.motivo, m.referencia_tipo), fechaMs, costeMicros: null });
     } else if (m.tipo === 'entrada' && (m.motivo === 'Quitado de cita' || m.motivo === MOTIVO_DESHACER)) {
-      salidas.push({ productoId: m.producto_id, cantidad: -Math.abs(m.unidades), clase: 'uso', fechaMs, costeMicros: null });
+      // Se resta de donde se conto al salir: una venta anulada, de las ventas; un vale del club devuelto, de los regalos.
+      const clase = m.referencia_tipo === 'cobro' ? 'venta' : m.referencia_tipo === 'vale' ? 'merma' : 'uso';
+      salidas.push({ productoId: m.producto_id, cantidad: -Math.abs(m.unidades), clase, fechaMs, costeMicros: null });
     }
   }
   for (const c of consumos) {
