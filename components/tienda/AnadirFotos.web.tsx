@@ -18,11 +18,13 @@ const CATEGORIA = 'mecha:tienda:categoria';
 const ultimaCategoria = () => { try { return window.localStorage.getItem(CATEGORIA) ?? ''; } catch { return ''; } };
 const recordarCategoria = (c: string) => { try { window.localStorage.setItem(CATEGORIA, c); } catch { /* sin almacen */ } };
 
-export function AnadirFotos({ negocioId, categorias, abierta, onCerrar }: {
+export function AnadirFotos({ negocioId, categorias, viva, cuando, onCerrar }: {
   negocioId: string;
   categorias: string[];
-  /** Con la tienda cerrada se guardan igual, pero nadie los ve todavia. */
-  abierta: boolean;
+  /** La tienda se ve desde la calle. Si no, se guardan igual, pero nadie los ve todavia. */
+  viva: boolean;
+  /** Lo que falta para que se vean, detras de «cuando». Null si no falta nada, o si no se sabe. */
+  cuando: string | null;
   /** Cuantos se han guardado, aunque se salga a medias. */
   onCerrar: (guardados: number) => void;
 }) {
@@ -171,7 +173,7 @@ export function AnadirFotos({ negocioId, categorias, abierta, onCerrar }: {
     ? `${faltan === 1 ? 'A una le falta' : `A ${formatNumero(faltan)} les falta`} el nombre o el precio.`
     : guardados > 0
       ? `${contar(guardados, 'producto')} ${guardados === 1 ? 'guardado' : 'guardados'}. ${m.fallidas === 1 ? 'Uno se ha quedado a medias.' : m.fallidas > 1 ? `${formatNumero(m.fallidas)} se han quedado a medias.` : 'Falta lo de esta lista.'}`
-      : abierta ? null : 'La tienda está cerrada: se guardan, y se verán cuando la abras.';
+      : cuando ? `Se guardan, y se verán cuando ${cuando}.` : null;
 
   return (
     <Hoja
@@ -180,7 +182,7 @@ export function AnadirFotos({ negocioId, categorias, abierta, onCerrar }: {
         <>
           {nota ? <p className={`td-pie-nota${faltan ? ' error' : ''}`} role={faltan ? 'alert' : 'status'}>{nota}</p> : null}
           <Boton tipo="principal" ancho grande onClick={() => void guardar()} disabled={trabajando || m.preparando > 0 || m.listas + m.fallidas === 0}>
-            {textoBoton(m, trabajando, abierta)}
+            {textoBoton(m, trabajando, viva)}
           </Boton>
         </>
       ) : undefined}
@@ -202,7 +204,7 @@ export function AnadirFotos({ negocioId, categorias, abierta, onCerrar }: {
           <ul className="td-fotos" ref={lista} onKeyDown={siguiente}>
             {filas.map((f, i) => (
               <FilaFoto
-                key={f.id} fila={f} numero={i + 1} vista={vistas[f.id]} revisar={revisar} trabajando={trabajando} abierta={abierta}
+                key={f.id} fila={f} numero={i + 1} vista={vistas[f.id]} revisar={revisar} trabajando={trabajando} viva={viva}
                 onCambio={(c) => cambiar(f.id, c)} onQuitar={() => quitar(f.id)}
                 onOtraFoto={() => { cambiando.current = f.id; otra.current?.click(); }}
               />
@@ -237,13 +239,13 @@ export function AnadirFotos({ negocioId, categorias, abierta, onCerrar }: {
   );
 }
 
-function FilaFoto({ fila: f, numero, vista, revisar, trabajando, abierta, onCambio, onQuitar, onOtraFoto }: {
+function FilaFoto({ fila: f, numero, vista, revisar, trabajando, viva, onCambio, onQuitar, onOtraFoto }: {
   fila: FilaSubida;
   numero: number;
   vista: string | undefined;
   revisar: boolean;
   trabajando: boolean;
-  abierta: boolean;
+  viva: boolean;
   onCambio: (cambio: Partial<FilaSubida>) => void;
   onQuitar: () => void;
   onOtraFoto: () => void;
@@ -282,7 +284,7 @@ function FilaFoto({ fila: f, numero, vista, revisar, trabajando, abierta, onCamb
         {faltas ? <p className="td-foto-nota error">{[faltas.nombre, faltas.precio].filter(Boolean).join(' ')}</p> : null}
         {f.estado === 'fallo' ? <p className="td-foto-nota error" role="alert">{f.error}</p> : null}
         {f.estado === 'subiendo' ? <p className="td-foto-nota">Subiendo…</p> : null}
-        {f.estado === 'hecha' ? <p className="td-foto-nota"><Marca tono="bien">{abierta ? 'En la web' : 'Guardado'}</Marca></p> : null}
+        {f.estado === 'hecha' ? <p className="td-foto-nota"><Marca tono="bien">{viva ? 'En la web' : 'Guardado'}</Marca></p> : null}
         {f.estado === 'ilegible' ? (
           <p className="td-foto-nota error">
             Este navegador no puede abrir esa foto. Guárdala como JPG y <Enlace onClick={onOtraFoto}>elígela otra vez</Enlace>.

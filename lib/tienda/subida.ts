@@ -99,12 +99,12 @@ export function marcadorDe(filas: FilaSubida[]): Marcador {
   return { total: filas.length, hechas: n('hecha'), subiendo: n('subiendo'), fallidas: n('fallo'), listas: n('lista'), preparando: n('preparando'), ilegibles: n('ilegible') };
 }
 
-/** El boton dice lo que va a pasar. `abierta`: con la tienda cerrada se guardan, pero nadie los ve aun. */
-export function textoBoton(m: Marcador, trabajando: boolean, abierta: boolean): string {
+/** El boton dice lo que va a pasar. Sin `viva` (la tienda cerrada, o el portal apagado) se guardan, pero nadie los ve aun. */
+export function textoBoton(m: Marcador, trabajando: boolean, viva: boolean): string {
   if (trabajando) return `Subiendo ${Math.min(m.hechas + m.fallidas + 1, m.total)} de ${m.total}…`;
   if (m.preparando > 0) return 'Preparando las fotos…';
   if (m.fallidas > 0 && m.listas === 0) return m.fallidas === 1 ? 'Reintentar la que falta' : `Reintentar las ${m.fallidas} que faltan`;
   const n = m.listas + m.fallidas;
-  if (n === 0) return abierta ? 'Poner en la web' : 'Guardar';
-  return abierta ? `Poner ${n === 1 ? 'uno' : n} en la web` : `Guardar ${contar(n, 'producto')}`;
+  if (n === 0) return viva ? 'Poner en la web' : 'Guardar';
+  return viva ? `Poner ${n === 1 ? 'uno' : n} en la web` : `Guardar ${contar(n, 'producto')}`;
 }
