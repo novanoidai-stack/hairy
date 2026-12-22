@@ -82,6 +82,7 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
   const [aMedias, setAMedias] = useState(() => !!claveSinRespuesta(leerLocal(memoriaEnvio), Date.now()));
+  const [volviaDeUnCorte] = useState(aMedias);
   const [casilla, setCasilla] = useState(false);
   const [hecho, setHecho] = useState<Apartado | null>(null);
   const [copiado, setCopiado] = useState<'si' | 'a_mano' | null>(null);
@@ -245,8 +246,10 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
   const quedan = cuantasQuedan(p.quedan);
   const fichas = fichasQueDa(p.precio_cents, pedidas, datos.fichas_por_euro);
   const escribiendo = !llave && pideDatos;
+  // Al escribir el nombre, o al volver de un corte, lo demas ya se ha leido: lo que hace falta es que el boton se vea.
+  const recogida = escribiendo || volviaDeUnCorte;
   return (
-    <form className={escribiendo ? 'ti-ficha ti-escribiendo' : 'ti-ficha'} ref={formulario} onSubmit={apartarlo} noValidate>
+    <form className={recogida ? 'ti-ficha ti-recogida' : 'ti-ficha'} ref={formulario} onSubmit={apartarlo} noValidate>
       <div className="ti-grande" onPointerMove={inclinar} onPointerLeave={enderezar} onPointerCancel={enderezar} onPointerUp={enderezar}>
         <Foto p={p} primera alt={p.nombre} />
       </div>
@@ -255,10 +258,9 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
         <b>{fmtCentimos(p.precio_cents * pedidas, loc)}</b>
         <span>{quedan === 'ninguna' ? t('no_quedan') : quedan === 'ultima' ? t('ultima') : quedan === 'pocas' ? t('quedan', { n: p.quedan }) : null}</span>
       </div>
-      {/* Al escribir el nombre ya se ha leido: lo que hace falta es que el boton se vea. */}
-      {p.nota && !escribiendo ? <p className="ti-texto">{p.nota}</p> : null}
-      {p.detalle && !escribiendo ? <p className="ti-texto">{p.detalle}</p> : null}
-      {fichas > 1 && puede && !escribiendo ? <p className="ti-texto">{t(llave ? 'fichas' : 'fichas_club', { n: fichas })}</p> : null}
+      {p.nota && !recogida ? <p className="ti-texto">{p.nota}</p> : null}
+      {p.detalle && !recogida ? <p className="ti-texto">{p.detalle}</p> : null}
+      {fichas > 1 && puede && !recogida ? <p className="ti-texto">{t(llave ? 'fichas' : 'fichas_club', { n: fichas })}</p> : null}
       {codigo ? <p className="ti-texto"><b>{t('ya_tienes', { c: codigo })}</b></p> : null}
 
       {caben > 1 ? (
