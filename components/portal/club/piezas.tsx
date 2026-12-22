@@ -1,6 +1,6 @@
 // Piezas que usan varias partes del club.
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { coloresDeAcento } from '@/lib/portal/acento';
 import { diasHasta, type Gana, type Vale } from '@/lib/portal/club';
 import type { TClub } from '@/lib/portal/textos/club';
@@ -111,6 +111,16 @@ export function Saldo({ alTocar }: { alTocar?: () => void }) {
 }
 
 /**
+ * Al cerrarse un dialogo, el navegador devuelve el foco al boton que lo abrio. Si ese boton ya no esta (era el ultimo
+ * sobre), el foco se queda en la nada: quien va con teclado sigue desde el principio de la parte.
+ */
+function recogerFoco(): void {
+  setTimeout(() => {
+    if (document.activeElement === document.body) document.querySelector<HTMLElement>('.club-cuerpo')?.focus({ preventScroll: true });
+  });
+}
+
+/**
  * La sala a oscuras: lo que pasa aqui (la ruleta, un sobre, un vale recien hecho) se lleva la pantalla entera. Va
  * siempre en oscuro, tambien en un negocio claro, y por eso vuelve a calcular el acento. El saldo sigue a la vista.
  */
@@ -123,6 +133,7 @@ export function Escena({ abierta, titulo, alCerrar, cerrable = true, children }:
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const quitada = useRef(false);
   const { marca, t } = useClub();
   useEffect(() => {
     const d = ref.current;
@@ -135,8 +146,18 @@ export function Escena({ abierta, titulo, alCerrar, cerrable = true, children }:
     if (!abierta && d.open) {
       if (typeof d.close === 'function') d.close();
       else d.removeAttribute('open');
+      recogerFoco();
     }
   }, [abierta]);
+  // Quien la quita de la pagina sin cerrarla antes tambien tiene que devolver el foco, y eso solo lo hace close().
+  useLayoutEffect(() => {
+    const d = ref.current;
+    return () => {
+      quitada.current = true;
+      if (d?.open && typeof d.close === 'function') d.close();
+      recogerFoco();
+    };
+  }, []);
   const { acento, sobreAcento, acentoTexto } = coloresDeAcento(marca.color, true);
   return (
     <dialog
@@ -151,6 +172,7 @@ export function Escena({ abierta, titulo, alCerrar, cerrable = true, children }:
         if (!cerrable) e.preventDefault();
       }}
       onClose={() => {
+        if (quitada.current) return;
         // Insistiendo con el gesto de atras, Android la cierra aunque se le diga que no: se vuelve a abrir.
         if (abierta && !cerrable) ref.current?.showModal();
         else alCerrar();
