@@ -36,7 +36,7 @@ Deno.test('portada: no se prometen las fichas de una visita por comprar un produ
   const { t } = textosInicio('es');
   const dice = (visita: number, producto: number) => {
     const frase = fraseFichas(visita, producto);
-    return frase && t(frase, { n: visita || producto, m: producto, fichas: 'fichas' });
+    return frase && t(frase, { n: visita || producto, m: producto, fichas: 'fichas' }).replace('\u00a0', ' ');
   };
   assertEquals(dice(10, 10), '10 fichas por cada euro. Se cambian por esto.');
   assertEquals(dice(10, 5), '10 fichas por cada euro, 5 en productos. Se cambian por esto.');

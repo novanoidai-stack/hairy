@@ -4,7 +4,7 @@
 .in { --aire: 88px; padding-bottom: 32px; }
 .in ul, .in ol { list-style: none; margin: 0; padding: 0; }
 .in-seccion { padding: 0 var(--lateral); margin-top: var(--aire); }
-.in-titulo { font-size: 40px; line-height: 1.06; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.in-titulo { font-size: 40px; line-height: 1.06; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: break-word; }
 .in-texto { color: var(--tinta-2); text-wrap: pretty; }
 .in-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
