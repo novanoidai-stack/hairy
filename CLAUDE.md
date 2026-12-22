@@ -636,8 +636,8 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
    - La reserva es la del portal con `?red=1&cp=`: empieza en «A domicilio», sin grupos y solo con lo que se
      hace en una casa. Solo cuentan para la cuota las personas que ha traído la red y han venido.
    - Para enseñarla sin datos de nadie: `/barberos-a-domicilio?ejemplo=1` y `/demo.html?share=1&red=1`.
-   - La página lleva `noindex` y no se enlaza desde ningún sitio. Al abrir la red de verdad: quitarlo,
-     añadirla al sitemap y enlazarla.
+   - La página lleva `noindex` y solo la enlazan los términos. Al abrir la red de verdad: quitarlo,
+     añadirla al sitemap y enlazarla desde la portada.
 
 **Aplicar una migración (17 dic 2026).** `supabase db push` no funciona en este proyecto
 (`LegacyDbPushMissingLocalError`: el historial remoto tiene versiones que no están en local). Se
