@@ -6,7 +6,7 @@
 // direccion solo mientras la hoja con los pasos esta abierta.
 
 import { useEffect, useState } from 'react';
-import { direccionPropia, quien } from '@/lib/portal/sitio';
+import { quien } from '@/lib/portal/sitio';
 import { Boton, Hoja } from '../ui';
 import { dejarLlave, ponerEnLaBarra } from './acceso';
 import { useClub } from './contexto';
@@ -31,7 +31,9 @@ function poner(etiqueta: 'link' | 'meta', atributos: Record<string, string>): vo
 
 /** Al arrancar, antes que nada: el navegador hace su oferta una vez y no la repite. */
 export function vigilarInstalacion(): void {
-  if (!direccionPropia(window.location.hostname) || yaPuesto()) return;
+  // Solo en su propia direccion: en la de otro negocio no hay manifiesto suyo que pedir.
+  const { slug, propio } = quien();
+  if (!propio || yaPuesto()) return;
   if (esIphone()) {
     poner('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
     return;
@@ -45,7 +47,7 @@ export function vigilarInstalacion(): void {
     oferta = null;
     avisar();
   });
-  poner('link', { rel: 'manifest', href: `/portal/n/${encodeURIComponent(quien().slug)}/manifest.webmanifest` });
+  poner('link', { rel: 'manifest', href: `/portal/n/${encodeURIComponent(slug)}/manifest.webmanifest` });
 }
 
 /** Mientras se siguen los pasos, la llave esta en la direccion: es lo que guarda el icono. Al cerrar, se quita. */
