@@ -130,7 +130,7 @@ async function atender(req, res) {
     if (req.method === 'DELETE') { responder(200, []); return; }
     let datos = cuerpo;
     let tipo = req.headers['content-type'] || 'application/octet-stream';
-    const frontera = /multipart\/form-data; boundary=(.+)$/.exec(tipo)?.[1];
+    const frontera = /^multipart\/form-data; boundary=(.+)$/.exec(tipo)?.[1];
     if (frontera) {
       // El fichero es el trozo que lleva `filename`; supabase-js manda ademas cacheControl.
       const texto = cuerpo.toString('latin1');

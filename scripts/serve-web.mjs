@@ -39,9 +39,11 @@ function hostDeVercel(req) {
   return propio ? `${propio[1]}.mechaa.es` : 'www.mechaa.es';
 }
 
-function esFichero(ruta) {
-  const f = path.normalize(path.join(ROOT, ruta));
-  return f.startsWith(ROOT) && existsSync(f) && statSync(f).isFile();
+// El fichero de web/ que hay en esa ruta, o null. Nunca uno de fuera: el espejo se abre a la red para probar con el movil.
+function ficheroDe(ruta) {
+  const f = path.resolve(ROOT, `.${path.sep}${ruta}`);
+  if (!f.startsWith(ROOT + path.sep)) return null;
+  return existsSync(f) && statSync(f).isFile() ? f : null;
 }
 
 const MIME = {
@@ -90,14 +92,12 @@ async function exists(file) {
 
 // Lo que haria Vercel con esa peticion: redirigir, servir un fichero de web/ o nada.
 function destinoDe(req) {
-  let ruta = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
-  if (path.normalize(ruta).startsWith('..')) return null;
+  const ruta = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
   const host = hostDeVercel(req);
-  const hay = (x) => esFichero(x === '/' ? '/index.html' : x) || esFichero(path.join(x, 'index.html'));
-  const r = resolver(VERCEL, { host, ruta }, hay);
+  const enDisco = (x) => ficheroDe(x) ?? ficheroDe(path.join(x, 'index.html'));
+  const r = resolver(VERCEL, { host, ruta }, (x) => enDisco(x) !== null);
   if (!r || r.redirige) return r;
-  ruta = r.fichero === '/' ? '/index.html' : r.fichero;
-  return { fichero: path.join(ROOT, esFichero(ruta) ? ruta : path.join(ruta, 'index.html')) };
+  return { fichero: enDisco(r.fichero) };
 }
 
 // Mismas reglas de Cache-Control que vercel.json, para que medir en local se
