@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { estadoPremio, nuevaClave, type PendienteDe, type Premio, type Vale } from '@/lib/portal/club';
+import { reportarErrorPortal } from '@/lib/portal/reportar';
 import type { ClaveClub } from '@/lib/portal/textos/club';
 import { Boton, Hoja } from '../ui';
 import { delNegocio, lanzarConfeti } from './confeti';
@@ -62,19 +63,26 @@ export function Premios() {
     setPidiendo(true);
     setEnElAire(jugada);
     setError(null);
-    const r = await pedirJugada(club, jugada, () => canjear(club.llave, jugada.premio, jugada.clave), () => setError(t('sin_respuesta')));
-    if (!turno.sigue()) {
-      // Se ha ido a otra parte antes de que llegara: el vale ya es suyo, y hay que decirle donde esta.
-      if (r !== null && !esNegativa(r)) club.avisar(t('s_en_vales'));
-      return;
+    let contesta = false;
+    try {
+      const r = await pedirJugada(club, jugada, () => canjear(club.llave, jugada.premio, jugada.clave), () => setError(t('sin_respuesta')));
+      contesta = r !== null;
+      if (!turno.sigue()) {
+        // Se ha ido a otra parte antes de que llegara: el vale ya es suyo, y hay que decirle donde esta.
+        if (r !== null && !esNegativa(r)) club.avisar(t('s_en_vales'));
+        return;
+      }
+      if (r !== null) setEnElAire(null);
+      if (r === null) setError(t('a_medias'));
+      else if (esNegativa(r)) setError(t(FALLOS[r.error] ?? 'fallo'));
+      else entregar(r.vale, r.saldo, r.premios);
+    } catch (e) {
+      reportarErrorPortal(e);
+      setError(t('fallo'));
     }
     setPidiendo(false);
-    if (r !== null) setEnElAire(null);
-    if (r === null) setError(t('a_medias'));
-    else if (esNegativa(r)) setError(t(FALLOS[r.error] ?? 'fallo'));
-    else entregar(r.vale, r.saldo, r.premios);
     turno.soltar();
-    if (r !== null) club.refrescar().catch(() => undefined);
+    if (contesta) club.refrescar().catch(() => undefined);
   };
   useRetomar(club, 'canje', resolver);
 
