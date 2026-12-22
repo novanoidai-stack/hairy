@@ -50,8 +50,14 @@ export function cuantasQuedan(quedan: number): Quedan {
   return quedan <= 5 ? 'pocas' : 'de_sobra';
 }
 
+// «general» es lo que pone el almacen cuando nadie elige categoria: hacia fuera no dice nada.
+const categoriaDe = (p: Pick<Producto, 'categoria'>) => {
+  const c = p.categoria?.trim() ?? '';
+  return c.toLowerCase() === 'general' ? '' : c;
+};
+
 export function categorias(productos: Pick<Producto, 'categoria'>[]): string[] {
-  return [...new Set(productos.map((p) => p.categoria?.trim() ?? '').filter(Boolean))];
+  return [...new Set(productos.map(categoriaDe).filter(Boolean))];
 }
 
 const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -60,7 +66,7 @@ const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 export function filtrar<T extends Pick<Producto, 'nombre' | 'detalle' | 'nota' | 'categoria'>>(productos: T[], categoria: string | null, busca: string): T[] {
   const palabras = llano(busca).split(/\s+/).filter(Boolean);
   return productos.filter((p) => {
-    if (categoria && p.categoria?.trim() !== categoria) return false;
+    if (categoria && categoriaDe(p) !== categoria) return false;
     const texto = llano([p.nombre, p.detalle, p.nota, p.categoria].filter(Boolean).join(' '));
     return palabras.every((x) => texto.includes(x));
   });
@@ -102,6 +108,16 @@ export function alDia(mios: Apartado[], servidor: Apartado[], ahora: Date): Apar
 /** La clave de un envio. Se repite tal cual al reintentar: es lo que impide apartar dos veces. */
 export function claveNueva(): string {
   return [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+
+/** «Apartar esta carta» solo si lo es: lo dice su categoria y, si no tiene, el nombre de la tienda. */
+export function sonCartas(tienda: string, p: Pick<Producto, 'categoria'>): boolean {
+  return /^cartas?$/i.test(categoriaDe(p) || tienda.trim());
+}
+
+/** Con cartas a la venta todos los huecos son verticales; sin ellas, cuadrados. Uno solo para que no baile la rejilla. */
+export function vendeCartas(tienda: string, productos: Pick<Producto, 'categoria'>[]): boolean {
+  return productos.some((p) => sonCartas(tienda, p));
 }
 
 /** Una carta de coleccion mide 63 x 88: si la foto tiene esa forma, se ensena como lo que es. */

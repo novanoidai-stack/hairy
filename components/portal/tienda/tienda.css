@@ -1,0 +1,120 @@
+/* La tienda: un escaparate. Las cosas a la venta son lo unico con color; lo demas se aparta. */
+
+.sitio-cuerpo { min-height: 100vh; }
+.ti { padding: 40px var(--lateral) 88px; }
+.ti ul { list-style: none; margin: 0; padding: 0; }
+.ti-titulo { font-size: 40px; line-height: 1.04; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.ti-nota { margin-top: 10px; color: var(--tinta-2); text-wrap: pretty; }
+.ti-aviso { margin: 24px 0 0; }
+
+/* ------------------------------------------------------------- una foto */
+.ti-foto { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: var(--superficie); }
+.ti-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* A una carta se le miran las esquinas: entera siempre. La que mide como una carta lleva las suyas. */
+.ti-de-cartas .ti-foto { aspect-ratio: 63 / 88; }
+.ti-de-cartas .ti-foto img, .ti-carta img { object-fit: contain; }
+.ti-de-cartas .ti-carta { border-radius: 4.76% / 3.41%; background: none; }
+.ti-de-cartas .ti-carta img { object-fit: cover; }
+.ti-sin-foto { font-size: 56px; font-weight: 600; color: var(--tinta-3); }
+
+/* ------------------------------------------------------------- filtros */
+.ti-filtros { margin-top: 24px; }
+.ti-filtros .buscador { margin-top: 0; }
+.ti-categorias { display: flex; gap: 8px; margin: 12px calc(var(--lateral) * -1) 0; padding: 0 var(--lateral); overflow-x: auto; scroll-padding: 0 var(--lateral); scrollbar-width: none; }
+.ti-categorias::-webkit-scrollbar { display: none; }
+.ti-categorias .pildora { flex: none; }
+
+/* ------------------------------------------------------------- lo que hay */
+.ti .ti-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 12px; margin-top: 28px; }
+.ti-cosa { display: block; color: var(--tinta); text-decoration: none; }
+.ti-cosa .ti-foto { transition: transform 240ms var(--curva); }
+.ti-cosa:active .ti-foto { transform: scale(.98); }
+.ti-nombre { display: block; margin-top: 12px; font-size: 17px; line-height: 1.25; font-weight: 500; overflow-wrap: anywhere; text-wrap: pretty; }
+.ti-datos { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 2px; font-size: 15px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.ti-quedan { color: var(--tinta); font-weight: 500; }
+.ti-agotada .ti-foto { filter: grayscale(1); opacity: .4; }
+.ti-agotada .ti-nombre, .ti-agotada .ti-quedan { color: var(--tinta-2); font-weight: 400; }
+.ti-vacia { margin-top: 48px; color: var(--tinta-2); }
+.ti-vacia h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; color: var(--tinta); }
+.ti-vacia .boton { margin-top: 20px; }
+
+/* ------------------------------------------------------------- lo que tienes apartado */
+.ti-mios { margin-top: 32px; }
+.ti-mios h2 { font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.ti .ti-mios ul { display: flex; gap: 12px; margin: 16px calc(var(--lateral) * -1) 0; padding: 0 var(--lateral); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--lateral); scrollbar-width: none; }
+.ti-mios ul::-webkit-scrollbar { display: none; }
+.ti-mio { flex: none; width: 88%; scroll-snap-align: start; display: grid; grid-template-columns: 88px minmax(0, 1fr); align-content: start; gap: 0 16px; padding: 16px 16px 4px; border-radius: 18px; background: var(--superficie); }
+.ti-mio:only-child { width: 100%; }
+.ti-mio .ti-foto:not(.ti-carta) { background: var(--superficie-2); }
+.ti-codigo { font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: .06em; }
+.ti-mio-que { margin-top: 10px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.ti-mio-datos { margin-top: 2px; font-size: 15px; color: var(--tinta-2); text-wrap: balance; }
+.ti-soltar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 8px; font-size: 15px; color: var(--tinta-2); }
+.ti-soltar span { flex: 1 1 100%; }
+.ti-soltar .nota-error { margin: 0 0 12px; }
+.ti-soltar button, .ti-pasado button, .ti-sabido button { min-height: 44px; font-weight: 600; color: var(--tinta); }
+.ti-soltar button:disabled { opacity: .5; }
+.ti-cerrada { padding-top: 0; }
+.ti-cerrada .ti-mios { margin-top: 0; }
+.ti-pasado { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; font-size: 15px; color: var(--tinta-2); }
+
+/* ------------------------------------------------------------- una cosa */
+.ti-grande { display: grid; place-items: center; height: min(42dvh, 420px); margin: 4px 0 20px; touch-action: pan-y; }
+/* Lo que no es una carta se ve entero a todo lo ancho; la carta, a su tamano y con sus esquinas. */
+.ti-grande .ti-foto { width: 100%; height: 100%; aspect-ratio: auto; background: none; }
+.ti-grande .ti-foto img { object-fit: contain; }
+.ti-grande .ti-carta { width: auto; aspect-ratio: 63 / 88; border-radius: 4.76% / 3.41%; transition: transform 240ms var(--curva); will-change: transform; }
+.ti-grande .ti-sin-foto { background: var(--superficie); }
+.ti-precio { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ti-precio b { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ti-precio span { font-weight: 500; }
+/* Al escribir el nombre, la foto se queda en una esquina con su precio al lado. */
+.ti-escribiendo { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 16px; }
+.ti-escribiendo > * { grid-column: 1 / -1; }
+.ti-escribiendo > .ti-grande { grid-column: 1; height: 72px; margin: 4px 0 0; }
+.ti-de-cartas .ti-escribiendo > .ti-grande { height: 100px; }
+.ti-escribiendo > .ti-precio { grid-column: 2; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
+.ti-texto { margin-top: 8px; color: var(--tinta-2); text-wrap: pretty; }
+.ti-texto b { font-weight: 600; color: var(--tinta); }
+.ti-unidades { display: flex; align-items: center; gap: 4px; margin-top: 16px; }
+.ti-unidades span { flex: 1; }
+.ti-unidades button { width: 48px; height: 48px; border-radius: 980px; background: var(--superficie); font-size: 21px; line-height: 1; }
+.ti-unidades button:disabled { opacity: .4; }
+.ti-unidades output { min-width: 40px; text-align: center; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ti-quien { border: 0; margin: 24px 0 0; padding: 0; }
+.ti-quien legend { padding: 0; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.ti-quien .campo { margin-top: 14px; }
+.ti-sabido { margin-top: 12px; color: var(--tinta-2); }
+.ti-sabido button { text-decoration: underline; text-underline-offset: 2px; }
+.ti-ficha :is(.boton-principal, .boton-secundario) { margin-top: 20px; width: 100%; }
+.ti-ficha .boton-enlace { margin-top: 4px; width: 100%; }
+.ti-ficha .nota-final { text-wrap: balance; }
+.ti-enlace { user-select: all; overflow-wrap: anywhere; color: var(--tinta); }
+
+/* ------------------------------------------------------------- apartado */
+.ti-hecho-codigo { display: flex; gap: .06em; margin-top: 8px; font-size: 80px; line-height: 1; font-weight: 600; letter-spacing: 0; }
+.ti-hecho-codigo span { animation: ti-letra 400ms var(--curva) both; }
+.ti-hecho-codigo span:nth-child(2) { animation-delay: 60ms; }
+.ti-hecho-codigo span:nth-child(3) { animation-delay: 120ms; }
+.ti-hecho-codigo span:nth-child(4) { animation-delay: 180ms; }
+@keyframes ti-letra { from { opacity: 0; transform: translateY(16px); } }
+.ti-hecho-hasta { margin-top: 20px; font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.ti-hecho-que { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--linea); }
+.ti-hecho-que span { color: var(--tinta-2); }
+
+@media (min-width: 700px) {
+  .ti .ti-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; }
+  .ti-mio, .ti-mio:only-child { width: 380px; }
+}
+@media (min-width: 960px) {
+  .ti { --lateral: max(40px, calc((100vw - 1200px) / 2)); padding-bottom: 152px; }
+  .ti:not(.ti-cerrada) { padding-top: 72px; }
+  .ti-titulo { font-size: 80px; line-height: 1; letter-spacing: -.035em; }
+  .ti-nota { margin-top: 16px; font-size: 21px; letter-spacing: -.015em; }
+  .ti .ti-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 64px 32px; margin-top: 56px; }
+  .ti-filtros { display: flex; align-items: center; gap: 24px; margin-top: 40px; }
+  .ti-filtros .buscador { flex: 0 1 360px; }
+  .ti-categorias { margin: 0; padding: 0; flex-wrap: wrap; }
+  .ti-cosa:hover .ti-foto { transform: translateY(-8px); }
+  .ti-grande { height: min(52vh, 520px); }
+}

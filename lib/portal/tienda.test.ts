@@ -1,6 +1,6 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/portal/tienda.test.ts
 import { assert, assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { alDia, cabenAun, categorias, claveNueva, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, type Apartado } from './tienda.ts';
+import { alDia, cabenAun, categorias, claveNueva, cuantasQuedan, esCarta, fichasQueDa, filtrar, recordar, sonCartas, vendeCartas, type Apartado } from './tienda.ts';
 
 const AHORA = new Date('2026-12-22T14:00:00Z');
 const apartado = (id: string, mas: Partial<Apartado> = {}): Apartado => ({
@@ -13,7 +13,18 @@ Deno.test('tienda: solo se cuentan las que quedan cuando son pocas', () => {
 });
 
 Deno.test('tienda: las categorias salen una vez, en orden y sin vacias', () => {
-  assertEquals(categorias([{ categoria: 'Cartas' }, { categoria: null }, { categoria: ' Sobres ' }, { categoria: 'Cartas' }, { categoria: '' }]), ['Cartas', 'Sobres']);
+  assertEquals(categorias([{ categoria: 'Cartas' }, { categoria: null }, { categoria: ' Sobres ' }, { categoria: 'Cartas' }, { categoria: '' }, { categoria: 'general' }]), ['Cartas', 'Sobres']);
+});
+
+Deno.test('tienda: solo se llama carta a lo que lo es', () => {
+  assert(sonCartas('Cartas', { categoria: null }));
+  assert(sonCartas('Cartas', { categoria: 'general' }));
+  assert(sonCartas('Tienda', { categoria: 'Cartas' }));
+  assert(!sonCartas('Cartas', { categoria: 'Fundas' }));
+  assert(!sonCartas('Productos', { categoria: null }));
+  assert(vendeCartas('Tienda', [{ categoria: 'Fundas' }, { categoria: 'Cartas' }]));
+  assert(!vendeCartas('Tienda', [{ categoria: 'venta' }]));
+  assert(!vendeCartas('Cartas', []));
 });
 
 Deno.test('tienda: se busca sin tildes y por palabras sueltas', () => {
