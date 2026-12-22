@@ -345,9 +345,10 @@ body, html {
 .m-barra button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
 .m-barra-marca { display: flex; align-items: center; margin-right: 18px; }
 /* El logo del salon en vez de la llama (lib/negocio/marca.ts). En oscuro va sobre una pastilla
-   blanca: los logos se hacen para fondo claro y uno negro desapareceria. */
+   blanca: los logos se hacen para fondo claro y uno negro desapareceria. Sin pastilla si la web del
+   negocio ya es oscura: ahi se ve que el suyo se lee sobre negro. */
 .m-barra-logo { display: block; height: 26px; max-width: 112px; object-fit: contain; border-radius: 5px; }
-@media screen { :root[data-tema="oscuro"] .m-barra-logo { background: #fff; padding: 2px 4px; } }
+@media screen { :root[data-tema="oscuro"]:not([data-marca-oscura]) .m-barra-logo { background: #fff; padding: 2px 4px; } }
 .m-barra-enlace { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px !important; border-radius: 8px; font-size: 15px !important; font-weight: 500; color: var(--m-tinta-2) !important; transition: color .15s var(--m-curva); }
 .m-barra-enlace:hover { color: var(--m-tinta) !important; }
 .m-barra-enlace.activo { color: var(--m-tinta) !important; font-weight: 600; }

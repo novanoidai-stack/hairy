@@ -24,5 +24,5 @@ export async function reconciliarMarcaConCuenta(config: Record<string, unknown>,
   // La misma lectura que usan los enlaces: no se pide dos veces.
   const m = await refrescarMiNegocio(negocioId);
   if (m === undefined) return;
-  fijarMarca(marcaDesde(config, m && { color_acento: m.color, logo_url: m.logo, nombre_publico: m.nombre, slug: m.slug, icono_url: m.icono }));
+  fijarMarca(marcaDesde(config, m && { color_acento: m.color, logo_url: m.logo, nombre_publico: m.nombre, slug: m.slug, icono_url: m.icono, tema: m.tema }));
 }

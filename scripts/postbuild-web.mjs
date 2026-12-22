@@ -80,7 +80,7 @@ const SCRIPT_TEMA = `(function(){try{var m=localStorage.getItem('mecha:tema');if
 
 // Con la marca del negocio puesta (lib/negocio/marca.ts la recuerda en este navegador), la carga ya
 // sale con su logo y la pestana con su nombre. La demo va en un iframe y no la toca.
-const SCRIPT_MARCA = `(function(){try{if(window.top!==window.self)return;var m=JSON.parse(localStorage.getItem('mecha:marca')||'null');if(!m)return;if(m.nombre)document.title=m.nombre;var s=document.querySelector('.mecha-splash-mark');if(!s||!/^https:/.test(m.logo||''))return;var i=new Image();i.className='mecha-splash-logo';i.alt='';i.onerror=function(){i.remove()};i.src=m.logo;s.replaceWith(i)}catch(e){}})()`;
+const SCRIPT_MARCA = `(function(){try{if(window.top!==window.self)return;var m=JSON.parse(localStorage.getItem('mecha:marca')||'null');if(!m)return;if(m.nombre)document.title=m.nombre;if(m.tema==='oscuro')document.documentElement.setAttribute('data-marca-oscura','');var s=document.querySelector('.mecha-splash-mark');if(!s||!/^https:/.test(m.logo||''))return;var i=new Image();i.className='mecha-splash-logo';i.alt='';i.onerror=function(){i.remove()};i.src=m.logo;s.replaceWith(i)}catch(e){}})()`;
 
 const headInject = `
     <meta name="theme-color" content="#FFFFFF" />
@@ -115,7 +115,7 @@ const headInject = `
       @media (prefers-reduced-motion: reduce) { .mecha-splash-spinner { animation-duration: 2.4s; } }
       html[data-tema="oscuro"], html[data-tema="oscuro"] body, html[data-tema="oscuro"] #root, html[data-tema="oscuro"] .mecha-splash { background: #000; color-scheme: dark; }
       html[data-tema="oscuro"] .mecha-splash-mark { fill: #F5F5F7; }
-      html[data-tema="oscuro"] .mecha-splash-logo { background: #fff; padding: 6px 12px; border-radius: 8px; }
+      html[data-tema="oscuro"]:not([data-marca-oscura]) .mecha-splash-logo { background: #fff; padding: 6px 12px; border-radius: 8px; }
       html[data-tema="oscuro"] .mecha-splash-spinner { border-color: rgba(255,255,255,0.18); border-top-color: #F5F5F7; }
       html[data-tema="oscuro"] .mecha-splash-hint { color: #86868B; }
     </style>

@@ -55,7 +55,7 @@ function legibleSobreBlanco(hex: string): string {
 // La web propia de un negocio puede ir en oscuro. Ahi el mismo color se aclara lo justo para que se
 // lea sobre las tarjetas, que son lo mas claro de esa pagina.
 const TARJETA_OSCURA = '#1C1C1E';
-const TINTA_CLARA = '#F5F5F7';
+export const TINTA_CLARA = '#F5F5F7';
 
 function aclararHasta(base: [number, number, number], minimo: number): string {
   for (let f = 0; f <= 1; f += 0.04) {
@@ -66,7 +66,7 @@ function aclararHasta(base: [number, number, number], minimo: number): string {
 }
 
 // Un negro o un gris aclarados parecen un boton apagado: ahi la marca es el blanco del rotulo.
-function sinTono(c: [number, number, number]): boolean {
+export function sinTono(c: [number, number, number]): boolean {
   return Math.max(...c) - Math.min(...c) < 24;
 }
 

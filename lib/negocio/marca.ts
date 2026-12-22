@@ -6,7 +6,7 @@
 // separa del fondo, lo escrito encima pasa AA y el acento usado como texto tambien, en claro y
 // en oscuro. Se pisan las variables --m-acento* de app/globals.css; el resto del programa no
 // se entera.
-import { contraste } from '../portal/acento.ts';
+import { contraste, sinTono, TINTA_CLARA } from '../portal/acento.ts';
 
 export interface MarcaPrograma {
   color: string | null;
@@ -15,6 +15,8 @@ export interface MarcaPrograma {
   nombre?: string | null;
   slug?: string | null;
   icono?: string | null;
+  // El de su web. Si es 'oscuro', su logo se lee sobre negro y aqui no necesita placa blanca.
+  tema?: string | null;
 }
 
 export type Variables = Record<string, string>;
@@ -74,7 +76,7 @@ export function variablesDeMarca(hex: string | null | undefined): { claro: Varia
     '--m-sobre-acento': encima(acento, false),
   };
 
-  const luz = hastaContraste(base, SUPERFICIE_OSCURA, 4.5, 255);
+  const luz = sinTono(base) ? TINTA_CLARA : hastaContraste(base, SUPERFICIE_OSCURA, 4.5, 255);
   const oscuro: Variables = {
     '--m-acento': luz,
     '--m-acento-rgb': trio(luz),
@@ -102,13 +104,13 @@ export function marcaDesde(
 ): MarcaPrograma | null {
   if (config?.marcaEnPrograma !== true) return null;
   // La fila del portal llega con tipos distintos segun quien la lea: aqui solo importan estos campos.
-  const portal = (fila ?? {}) as { color_acento?: unknown; logo_url?: unknown; nombre_publico?: unknown; slug?: unknown; icono_url?: unknown };
+  const portal = (fila ?? {}) as { color_acento?: unknown; logo_url?: unknown; nombre_publico?: unknown; slug?: unknown; icono_url?: unknown; tema?: unknown };
   const color = typeof portal.color_acento === 'string' && variablesDeMarca(portal.color_acento) ? portal.color_acento.trim() : null;
   const imagen = (v: unknown) => (typeof v === 'string' && /^https:\/\//.test(v) ? v : null);
   const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
   const logo = imagen(portal.logo_url);
   if (!color && !logo) return null;
-  return { color, logo, nombre: texto(portal.nombre_publico), slug: texto(portal.slug), icono: imagen(portal.icono_url) };
+  return { color, logo, nombre: texto(portal.nombre_publico), slug: texto(portal.slug), icono: imagen(portal.icono_url), tema: texto(portal.tema) };
 }
 
 // --- En este navegador -------------------------------------------------------------------
@@ -132,7 +134,7 @@ function recordada(): MarcaPrograma | null {
     const crudo = g.window?.localStorage?.getItem(clave());
     if (!crudo) return null;
     const o = JSON.parse(crudo) as Record<string, unknown>;
-    return marcaDesde({ marcaEnPrograma: true }, { color_acento: o.color, logo_url: o.logo, nombre_publico: o.nombre, slug: o.slug, icono_url: o.icono });
+    return marcaDesde({ marcaEnPrograma: true }, { color_acento: o.color, logo_url: o.logo, nombre_publico: o.nombre, slug: o.slug, icono_url: o.icono, tema: o.tema });
   } catch { return null; }
 }
 
@@ -156,6 +158,7 @@ function pintar(m: MarcaPrograma | null): void {
     }
     icono.href = m.icono;
   }
+  d.documentElement?.toggleAttribute?.('data-marca-oscura', m?.tema === 'oscuro');
   const css = cssDeMarca(m?.color);
   let hoja = d.getElementById(ID_HOJA);
   if (!css) { hoja?.remove(); return; }
@@ -186,6 +189,7 @@ export function fijarMarca(nueva: MarcaPrograma | null, recordar = true): void {
     nombre: nueva.nombre ?? actual?.nombre ?? null,
     slug: nueva.slug ?? actual?.slug ?? null,
     icono: nueva.icono ?? actual?.icono ?? null,
+    tema: nueva.tema ?? actual?.tema ?? null,
   };
   const igual = (actual?.color ?? null) === (m?.color ?? null) && (actual?.logo ?? null) === (m?.logo ?? null);
   pintar(m);

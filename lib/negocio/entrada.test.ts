@@ -77,7 +77,7 @@ Deno.test('una barberia con su marca entra ya como barberia y con su marca, y no
   assertEquals(location.href, '/app');
   const { perfil, marca, alLeer } = await arrancar(local, 'barberia');
   assertEquals([perfil.tipo, perfil.tratamiento, perfil.modulos.domicilio, perfil.modulos.color], ['barberia', 'clientes', true, false]);
-  assertEquals([marca?.slug, marca?.nombre, marca?.color, marca?.logo, marca?.icono], ['la-prueba', 'La Prueba', '#111111', MARCA.logo, MARCA.icono]);
+  assertEquals([marca?.slug, marca?.nombre, marca?.color, marca?.logo, marca?.icono, marca?.tema], ['la-prueba', 'La Prueba', '#111111', MARCA.logo, MARCA.icono, 'oscuro']);
   assertEquals(alLeer(BARBERIA), 'igual');
 });
 

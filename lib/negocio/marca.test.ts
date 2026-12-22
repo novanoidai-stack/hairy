@@ -47,6 +47,14 @@ Deno.test('marca: un color que ya se lee no se toca', () => {
   assertEquals(v?.claro['--m-sobre-acento'], '#FFFFFF');
 });
 
+Deno.test('marca: un negro o un gris en oscuro van en blanco, no en gris de boton apagado', () => {
+  for (const c of ['#111111', '#000000', '#5A5F66']) {
+    const v = variablesDeMarca(c)!;
+    assertEquals([v.oscuro['--m-acento'], v.oscuro['--m-sobre-acento']], ['#F5F5F7', '#000000'], c);
+  }
+  assert(variablesDeMarca('#7A1022')!.oscuro['--m-acento'] !== '#F5F5F7');
+});
+
 Deno.test('marca: las mismas variables que define globals.css, en los dos temas', () => {
   const v = variablesDeMarca('#0A7A5C');
   const esperadas = ['--m-acento', '--m-acento-rgb', '--m-acento-encima', '--m-acento-hondo', '--m-acento-hondo-rgb', '--m-acento-suave', '--m-sobre-acento'];
@@ -59,7 +67,7 @@ Deno.test('marca: las mismas variables que define globals.css, en los dos temas'
 
 Deno.test('marca: apagada no hay marca; encendida, color y logo validos', () => {
   const portal = { color_acento: '#0A7A5C', logo_url: 'https://ejemplo.test/logo.png' };
-  const sinMas = { nombre: null, slug: null, icono: null };
+  const sinMas = { nombre: null, slug: null, icono: null, tema: null };
   assertEquals(marcaDesde({}, portal), null);
   assertEquals(marcaDesde({ marcaEnPrograma: 'si' }, portal), null);
   assertEquals(marcaDesde({ marcaEnPrograma: true }, portal), { color: '#0A7A5C', logo: 'https://ejemplo.test/logo.png', ...sinMas });
@@ -70,7 +78,7 @@ Deno.test('marca: apagada no hay marca; encendida, color y logo validos', () => 
   assertEquals(marcaDesde({ marcaEnPrograma: true }, null), null);
   // Con el nombre, la direccion y el icono: son la pestana del navegador, la carga y la pantalla de entrar.
   assertEquals(
-    marcaDesde({ marcaEnPrograma: true }, { ...portal, nombre_publico: ' Barberia Sol ', slug: 'sol', icono_url: 'http://ejemplo.test/i.png' }),
-    { color: '#0A7A5C', logo: portal.logo_url, nombre: 'Barberia Sol', slug: 'sol', icono: null },
+    marcaDesde({ marcaEnPrograma: true }, { ...portal, nombre_publico: ' Barberia Sol ', slug: 'sol', icono_url: 'http://ejemplo.test/i.png', tema: 'oscuro' }),
+    { color: '#0A7A5C', logo: portal.logo_url, nombre: 'Barberia Sol', slug: 'sol', icono: null, tema: 'oscuro' },
   );
 });

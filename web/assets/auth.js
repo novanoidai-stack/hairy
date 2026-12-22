@@ -415,7 +415,7 @@
       localStorage.setItem('mecha:negocio-perfil', JSON.stringify({ tipo: cfg.tipoSalon, tratamiento: cfg.tratamiento, modulos: cfg.modulos }));
       if (cfg.marcaEnPrograma !== true) { localStorage.removeItem('mecha:marca'); return; }
       var m = (await client.rpc('mi_marca')).data;
-      if (m && m.slug) localStorage.setItem('mecha:marca', JSON.stringify({ color: m.color, logo: m.logo, nombre: m.nombre, slug: m.slug, icono: m.icono }));
+      if (m && m.slug) localStorage.setItem('mecha:marca', JSON.stringify({ color: m.color, logo: m.logo, nombre: m.nombre, slug: m.slug, icono: m.icono, tema: m.tema }));
     } catch (e) {}
   }
 
