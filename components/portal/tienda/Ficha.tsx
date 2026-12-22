@@ -188,6 +188,12 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
         alNoPoder(r);
         return;
       }
+      // Lo de antes si llego, pero ya no esta guardado: se dice, y al pulsar otra vez se aparta de nuevo.
+      if (r.estado !== 'apartado') {
+        setFallo(t(`ya_${r.estado}`));
+        alCambiar();
+        return;
+      }
       setHecho(r);
       alApartar(r);
       alCambiar();

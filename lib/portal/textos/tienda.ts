@@ -79,6 +79,10 @@ const ES = {
   e_generico: 'No se ha podido apartar. Prueba otra vez.',
   e_soltar: 'No se ha podido soltar. Mira tu conexión y prueba otra vez.',
   a_medias: 'Antes se cortó la conexión mientras lo apartabas. Pulsa otra vez y lo comprobamos: no se aparta dos veces.',
+  // Al comprobarlo: llego, pero ya no esta guardado. Tambien lo puede soltar el local.
+  ya_vendido: 'Eso ya lo recogiste.',
+  ya_soltado: 'Lo apartaste y después se soltó.',
+  ya_caducado: 'Lo apartaste, pero se pasó el plazo para recogerlo.',
 };
 
 const EN: Record<keyof typeof ES, string> = {
@@ -153,6 +157,9 @@ const EN: Record<keyof typeof ES, string> = {
   e_generico: 'We couldn’t reserve it. Try again.',
   e_soltar: 'We couldn’t let it go. Check your connection and try again.',
   a_medias: 'The connection dropped while you were reserving this. Tap again and we’ll check: it won’t be reserved twice.',
+  ya_vendido: 'You’ve already picked that one up.',
+  ya_soltado: 'You did reserve it, but it was let go afterwards.',
+  ya_caducado: 'You did reserve it, but the time to pick it up has passed.',
 };
 
 export const textosTienda = (idioma?: string | null) => textosDe(ES, EN, idioma);
