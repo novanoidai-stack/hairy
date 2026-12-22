@@ -1,6 +1,6 @@
 // Ejecutar: deno test --no-check --sloppy-imports lib/negocio/enlaces.test.ts
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { direccionDe, rutaNegocio, rutaTienda, urlCorta, urlNegocio, urlSuelta } from './enlaces.ts';
+import { direccionDe, rutaNegocio, rutaTienda, salida, urlCorta, urlNegocio, urlSuelta } from './enlaces.ts';
 
 const sinWeb = { slug: 'el-local', dominio: null };
 const conWeb = { slug: 'el-local', dominio: 'el-local.mechaa.es', paginas: { tienda: 'Cartas' } };
@@ -41,4 +41,12 @@ Deno.test('recien cambiado el enlace, manda el nuevo y no el recordado', () => {
   assertEquals(direccionDe(conWeb, 'otro'), { slug: 'otro' });
   assertEquals(direccionDe(null, 'el-local'), { slug: 'el-local' });
   assertEquals(direccionDe(null, null), null);
+});
+
+Deno.test('salir del programa: a lo del negocio si lleva su marca, y si no a Mecha', () => {
+  const conPortada = { ...conWeb, paginas: { inicio: true } };
+  assertEquals([salida(conPortada, 'web'), salida(conPortada, 'entrar')], ['https://el-local.mechaa.es', '/acceso.html?negocio=el-local']);
+  assertEquals(salida(conWeb, 'web'), 'https://el-local.mechaa.es/reservar');
+  assertEquals(salida(sinWeb, 'web'), 'https://www.mechaa.es/app/r/el-local');
+  assertEquals([salida(null, 'web'), salida(null, 'entrar')], ['/', '/']);
 });

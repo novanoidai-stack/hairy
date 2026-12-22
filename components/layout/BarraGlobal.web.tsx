@@ -8,11 +8,12 @@ import { MechaMark } from '@/components/ui/MechaMark';
 import { useMarca } from '@/lib/negocio/usePerfil';
 import { AvisosSheet } from '@/components/avisos/AvisosSheet';
 import { useAvisos } from '@/lib/hooks/useAvisos';
-import { getUserProfile, can, roleLabel, signOut, type UserProfile, type Capability } from '@/lib/auth';
+import { getUserProfile, can, roleLabel, type UserProfile, type Capability } from '@/lib/auth';
 import { identidadActiva, soltarIdentidad, suscribirIdentidad, type IdentidadActiva } from '@/lib/identidadActiva';
 import { useThemeMode } from '@/lib/themeContext';
 import { OPCIONES_TEMA } from '@/lib/tema';
 import { local } from '@/lib/negocio/local';
+import { cerrarSesion, volverALaWeb } from '@/lib/negocio/salida';
 
 type Destino = { label: string; icono: string; href: string; cap?: Capability; rutas: string[] };
 
@@ -81,15 +82,6 @@ export function BarraGlobal() {
   const ir = (href: string) => {
     setMenuAbierto(false);
     router.replace(href as any);
-  };
-
-  const salirALaWeb = () => {
-    try { (window.top || window).location.href = '/'; } catch { window.location.href = '/'; }
-  };
-
-  const cerrarSesion = async () => {
-    await signOut();
-    salirALaWeb();
   };
 
   return (
@@ -176,8 +168,8 @@ export function BarraGlobal() {
                 </button>
               ) : null}
               <hr />
-              <button type="button" role="menuitem" onClick={salirALaWeb}>Volver a la web</button>
-              <button type="button" role="menuitem" onClick={cerrarSesion}>Cerrar sesión</button>
+              <button type="button" role="menuitem" onClick={() => volverALaWeb(profile?.negocio_id)}>Volver a la web</button>
+              <button type="button" role="menuitem" onClick={() => { void cerrarSesion(profile?.negocio_id); }}>Cerrar sesión</button>
             </div>
           ) : null}
         </div>

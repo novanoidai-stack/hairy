@@ -13,6 +13,8 @@ import { useAppLang } from '@/lib/hooks/useAppLang';
 import { useThemeMode } from '@/lib/themeContext';
 import { OPCIONES_TEMA } from '@/lib/tema';
 import { local } from '@/lib/negocio/local';
+import { cerrarSesion, volverALaWeb } from '@/lib/negocio/salida';
+import { identidadActiva, soltarIdentidad, suscribirIdentidad } from '@/lib/identidadActiva';
 
 const tokens = DESIGN_TOKENS;
 
@@ -70,6 +72,12 @@ export function MobileTabBar({ state }: TabBarProps) {
   useEffect(() => {
     getUserProfile().then(setProfile).catch(() => setProfile(null));
   }, []);
+  // Al cambiar de persona en un dispositivo compartido cambia el rol, y con el, lo que se ensena.
+  const [identidad, setIdentidad] = useState(identidadActiva());
+  useEffect(() => suscribirIdentidad((i) => {
+    setIdentidad(i);
+    getUserProfile().then(setProfile).catch(() => {});
+  }), []);
   const allows = (item: NavItem) => {
     // Plan contratado: mismo criterio que el Sidebar. La demo lo ensena todo.
     if (item.plan && !IS_DEMO_MODE && profile && !incluyePlan(profile, item.plan)) return false;
@@ -99,7 +107,7 @@ export function MobileTabBar({ state }: TabBarProps) {
     router.replace(item.route as any);
   };
 
-  const fullName = [profile?.nombre, profile?.apellido].filter(Boolean).join(' ').trim();
+  const fullName = identidad?.nombre || [profile?.nombre, profile?.apellido].filter(Boolean).join(' ').trim();
   const accountName = fullName || profile?.email || 'Mi cuenta';
   const salonName = (profile?.nombre_negocio || '').trim();
   const roleText = profile ? roleLabel(profile) : '';
@@ -108,12 +116,12 @@ export function MobileTabBar({ state }: TabBarProps) {
     ? fullName.split(/\s+/).map((w) => w[0]).join('').toUpperCase().slice(0, 2)
     : (profile?.email ? profile.email.charAt(0).toUpperCase() : 'M');
 
-  const exitToWeb = () => {
-    setMoreOpen(false);
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    try { (window.top || window).location.href = '/'; }
-    catch (e) { window.location.href = '/'; }
-  };
+  // Lo mismo que hay al final del menu de la persona en escritorio.
+  const salidas = [
+    { icono: 'people-outline', texto: 'Cambiar de persona', hay: !!identidad, ir: () => { void soltarIdentidad(); } },
+    { icono: 'arrow-back-outline', texto: 'Volver a la web', hay: Platform.OS === 'web', ir: () => volverALaWeb(profile?.negocio_id) },
+    { icono: 'log-out-outline', texto: 'Cerrar sesión', hay: true, ir: () => { void cerrarSesion(profile?.negocio_id); } },
+  ].filter((x) => x.hay);
 
   const renderTab = (item: NavItem) => {
     const active = currentName === item.name || !!item.agrupa?.includes(currentName);
@@ -261,10 +269,20 @@ export function MobileTabBar({ state }: TabBarProps) {
           </ScrollView>
 
           {!IS_DEMO_MODE && (
-            <TouchableOpacity style={s.exitRow} onPress={exitToWeb} activeOpacity={0.7}>
-              <Ionicons name="arrow-back-outline" size={18} color={tokens.textSecondary} />
-              <TText style={s.exitLabel}>Volver al sitio web</TText>
-            </TouchableOpacity>
+            <View style={s.salidas}>
+              {salidas.map((x) => (
+                <TouchableOpacity
+                  key={x.texto}
+                  style={s.exitRow}
+                  onPress={() => { setMoreOpen(false); x.ir(); }}
+                  activeOpacity={0.7}
+                  {...({ accessibilityRole: 'button', accessibilityLabel: x.texto } as any)}
+                >
+                  <Ionicons name={x.icono as any} size={18} color={tokens.textSecondary} />
+                  <TText style={s.exitLabel}>{x.texto}</TText>
+                </TouchableOpacity>
+              ))}
+            </View>
           )}
         </View>
       </Modal>
@@ -426,15 +444,18 @@ const s = StyleSheet.create({
     color: tokens.primaryHi,
     fontWeight: '700',
   },
+  salidas: {
+    marginTop: tokens.spacing.md,
+    paddingTop: tokens.spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: tokens.border,
+  },
   exitRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacing.md,
-    paddingVertical: tokens.spacing.md,
+    minHeight: 44,
     paddingHorizontal: 2,
-    marginTop: tokens.spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: tokens.border,
   },
   exitLabel: {
     fontSize: tokens.fontSize.base,

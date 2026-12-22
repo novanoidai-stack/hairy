@@ -138,8 +138,10 @@ export async function signIn(email: string, password: string) {
   return supabase.auth.signInWithPassword({ email, password });
 }
 
+// Solo este aparato: con la cuenta del negocio puesta en el movil y en la tablet del mostrador, salir en
+// uno no puede echar al otro.
 export async function signOut() {
-  return supabase.auth.signOut();
+  return supabase.auth.signOut({ scope: 'local' });
 }
 
 export function isOwner(profile: UserProfile | null): boolean {

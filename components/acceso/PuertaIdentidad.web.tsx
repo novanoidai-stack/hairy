@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { elegirIdentidad, pidePin, ROL_ACCESO_DESC, ROL_ACCESO_LABEL, type RolAcceso } from '@/lib/identidadActiva';
 import type { FichaElegible } from '@/lib/hooks/useAccesoSalon';
 import { local } from '@/lib/negocio/local';
+import { useResponsive } from '@/lib/hooks/useResponsive';
 
 const T = {
   bg: DESIGN_TOKENS.bg,
@@ -44,6 +45,7 @@ interface Props {
 const ENTRADA_PROPIETARIO = '__propietario__';
 
 export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalon, onElegida }: Props) {
+  const { isMobile } = useResponsive();
   const [pendiente, setPendiente] = useState<{ id: string; nombre: string; rol: RolAcceso } | null>(null);
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -311,7 +313,7 @@ export function PuertaIdentidad({ fichas, negocioId, tienePin, email, nombreSalo
 
         <p style={{ marginTop: 22, textAlign: 'center', fontSize: 11.5, color: T.textTer }}>
           Este dispositivo entra con {email || local('el correo del salón')}. Puedes cambiar de persona en cualquier
-          momento desde tu nombre, arriba a la derecha.
+          momento desde {isMobile ? '«Más», abajo' : 'tu nombre, arriba'} a la derecha.
         </p>
       </div>
     </div>

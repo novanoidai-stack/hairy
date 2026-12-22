@@ -11,6 +11,7 @@ import { Ajuste, CampoLargo, FilaIr, Mensaje } from '@/components/config/piezas.
 import { useAjustes } from '@/components/config/AjustesContexto.web';
 import { mensajeDeError } from '@/lib/errores';
 import { local } from '@/lib/negocio/local';
+import { volverALaWeb } from '@/lib/negocio/salida';
 
 // Canal de contacto oficial: el mismo que en las paginas legales de la web.
 const SOPORTE_EMAIL = 'novanoidai@gmail.com';
@@ -132,7 +133,7 @@ export function SeccionAyuda() {
         {isMobile && !IS_DEMO_MODE ? (
           <FilaIr
             titulo="Volver a la web"
-            onClick={() => { try { (window.top || window).location.href = '/'; } catch { window.location.href = '/'; } }}
+            onClick={() => volverALaWeb(negocioId)}
           />
         ) : null}
       </Section>

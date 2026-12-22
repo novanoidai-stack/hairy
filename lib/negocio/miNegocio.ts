@@ -21,6 +21,8 @@ const recuerdo = crearRecuerdo({
 /** Quien acaba de cambiar la marca y ya la tiene delante (la tienda la devuelve al guardar) la deja aqui. */
 export const fijarMiNegocio = recuerdo.fijar;
 export const refrescarMiNegocio = recuerdo.refrescar;
+/** Lo que se sabe ya, sin esperar a la red. */
+export const miNegocioRecordado = (negocioId: string | null | undefined): MarcaNegocio | null => recuerdo.ficha(negocioId).marca;
 
 /** Para quien no esta pintando: la que se recuerda y, si aun no hay ninguna, la pide. */
 export async function leerMiNegocio(negocioId: string): Promise<MarcaNegocio | null> {

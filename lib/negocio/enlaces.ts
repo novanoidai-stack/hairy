@@ -63,6 +63,13 @@ export function urlNegocio(m: Direccion, pagina: PaginaNegocio, extra = ''): str
   return `${ORIGEN_GENERAL}${rutaNegocio(m, pagina, false)}${extra}`;
 }
 
+/** A donde lleva salir del programa: a la web del negocio o a su pantalla de entrar. Sin negocio, a Mecha. */
+export function salida(m: Direccion | null | undefined, a: 'web' | 'entrar'): string {
+  if (!m?.slug) return '/';
+  if (a === 'entrar') return `/acceso.html?negocio=${encodeURIComponent(m.slug)}`;
+  return urlNegocio(m, m.paginas?.inicio ? 'inicio' : 'reservar');
+}
+
 /** Donde esta, en el mapa del movil. */
 export function enlaceMapa(direccion: string, ciudad?: string | null): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([direccion, ciudad].filter(Boolean).join(', '))}`;

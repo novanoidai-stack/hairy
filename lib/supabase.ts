@@ -74,7 +74,7 @@ export const IS_DEMO_MODE = detectDemoMode();
 // escribe acceso.html, por eso el salto landing -> /app conserva el login.
 export const AUTH_STORAGE_KEY = IS_DEMO_MODE
   ? 'mecha-demo-auth'
-  : `sb-${supabaseUrl.replace(/^https?:\/\//, '').split('.')[0]}-auth-token`;
+  : `sb-${supabaseUrl.replace(/^https?:\/\//, '').split(/[.:/]/)[0]}-auth-token`;
 
 // --- Una sola peticion para cada lectura repetida --------------------------
 //
