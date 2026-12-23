@@ -58,10 +58,12 @@ function prepararCopia() {
     notify pgrst, 'reload schema';`);
 }
 
-// La copia no tiene puertos abiertos: cada conexion entra por `podman exec`.
+// La copia no tiene puertos abiertos: cada conexion entra en su red desde aqui.
 function abrirTunel() {
+  // Con nsenter y no con `podman exec`: podman guarda cada ejecucion y, a las miles, tarda dos segundos en abrir otra.
+  const pid = podman('inspect', COPIA, '--format', '{{.State.Pid}}').trim();
   const tunel = net.createServer((s) => {
-    const p = spawn('podman', ['exec', '-i', COPIA, 'nc', '127.0.0.1', '5432'], { stdio: ['pipe', 'pipe', 'ignore'] });
+    const p = spawn('nsenter', ['-t', pid, '-U', '--preserve-credentials', '-m', '-n', 'nc', '127.0.0.1', '5432'], { stdio: ['pipe', 'pipe', 'ignore'] });
     s.pipe(p.stdin);
     p.stdout.pipe(s);
     const fin = () => { s.destroy(); p.kill(); };
