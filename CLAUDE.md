@@ -52,10 +52,11 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      free"). Hoy el alta es AUTOSERVICIO: `handle_new_user` crea `negocio_id` propio con
      `generar_negocio_id_unico()` y sella `plan='esencial'`, `suscripcion_estado='prueba'` y
      `trial_ends_at = now()+30d`. `free` ya solo significa **prueba agotada**. El trigger NO
-     crea perfil si `auth.users.invited_at` no es nulo: esas altas son invitaciones de
-     empleado y el perfil lo crea `crear-acceso-empleado` con el negocio y el plan heredados
-     (si lo creara el trigger, ese upsert seria un UPDATE y `guard_profile_identity_columns`
-     le revertiria negocio_id/role/plan en silencio, tambien para service_role).
+     crea perfil en una invitación de empleado: ese lo crea `crear-acceso-empleado` con el negocio
+     y el plan heredados. La reconoce por `invitado_al_equipo` en los metadatos y no solo por
+     `invited_at`, que Supabase rellena DESPUÉS de insertar la fila: hasta el 23 dic 2026 cada
+     invitado nacía con un negocio propio y vacío, y `guard_profile_identity_columns` revertía en
+     silencio el intento de meterlo en el bueno.
      `staff_grant_full_access` sigue existiendo para los salones que preconfiguramos nosotros.
 2. **Portal público de reserva:** `/app/r/<slug>` (+ reseñas en `/app/resena/<slug>`).
    Anónimo; todo pasa por RPCs `security definer` (`portal_info`, `disponibilidad_publica`,
@@ -600,6 +601,10 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
      añades una variable de acento a `app/globals.css`, añádela también ahí (el test compara la lista).
    - Arranca síncrono desde localStorage (sin parpadeo naranja) y la cuenta manda al entrar. Con la
      marca apagada no se hace ninguna consulta de más.
+   - La siguen también la pestaña y el icono al guardarlo en el móvil, a dónde lleva «Volver a la web»
+     y «Cerrar sesión» (`lib/negocio/salida.ts`), y los correos y el informe de los lunes
+     (`shared/correoNegocio.ts`: un correo nuevo sale de ahí, no con su propio HTML). En un correo un
+     SVG no se ve y un asunto con acentos muy largo rompe las cabeceras: ya lo resuelven `cabeceraCliente()` y `asunto()`.
 
 14. **Lo que ve Google (22 dic 2026).** Todo sale de `scripts/seo/` en el build; no se edita el HTML generado.
    - **Una página sin contenido propio no se indexa.** Las ciudades y las parejas ciudad × servicio sin
@@ -808,6 +813,11 @@ npx tsc --noEmit           # typecheck (ignorar errores de supabase/functions: s
   - **Invitar / reenviar / revocar**: todo en la edge `crear-acceso-empleado` (campo `accion`).
     La invitación aterriza en **`/restablecer.html`**, donde la persona ELIGE SU CONTRASEÑA
     (antes iba a `acceso.html`, que la trataba como login normal: entraba una vez y nunca más).
+    El enlace es nuestro, firmado y de 7 días (`shared/invitacion.ts`; lo abre la edge pública
+    `abrir-invitacion`): los de Supabase duran una hora y los gasta el antivirus del correo. El de
+    cambiar la contraseña dura una hora y solo se gasta al guardar. **Sin un enlace bueno esa página
+    nunca enseña el formulario**: antes cambiaba la contraseña de quien tuviera la sesión abierta.
+    Retirar un acceso pasa por `borrar_cuenta_datos`, o quien ya había dado una cita no se podía borrar.
     Al invitar se puede pasar `profesional_id` (vincula la ficha en el servidor) o `crear_ficha`.
   - Capa común en el cliente: **`lib/equipoAccesos.ts`** — la usan Equipo y Ajustes → Accesos y roles.
   - Un trabajador NO ve la pantalla de "completa tu salón" ni la de contratar: `acceso.html`

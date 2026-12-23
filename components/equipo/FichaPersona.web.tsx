@@ -164,7 +164,7 @@ export function FichaPersona({ persona, datos, seccion, diaHorario, enLinea, vel
           </Pliegue>
         ) : null}
         {gestiona ? (
-          <Pliegue titulo="Acceso al software" nota={notaDeAcceso(cuentas[persona.id])}>
+          <Pliegue titulo="Acceso al programa" nota={notaDeAcceso(cuentas[persona.id])}>
             <AccesoPersona
               persona={persona} cuenta={cuentas[persona.id]} negocioId={negocioId} puedeRetirar={!!perfil && roleOf(perfil) === 'propietario'}
               onCambio={hecho}

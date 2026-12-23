@@ -223,21 +223,19 @@
     }
   }
 
-  // Envia el correo de recuperacion branded de Mecha (Edge Function send-reset).
-  // Ademas -decision de producto- indica si el correo NO tiene cuenta.
-  // Devuelve { ok, status, exists, sent, error }. Si la funcion no esta lista
-  // (p.ej. sin RESEND_API_KEY) el cliente puede hacer fallback a resetPassword.
-  async function sendReset(email, redirectTo) {
+  function llamar(funcion, cuerpo) {
+    return fetch(SUPABASE_URL + '/functions/v1/' + funcion, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY },
+      body: JSON.stringify(cuerpo)
+    });
+  }
+
+  // Envia el correo para poner una contrasena nueva (edge send-reset). Ademas -decision de producto-
+  // indica si el correo NO tiene cuenta. Devuelve { ok, status, exists, sent, error }.
+  async function sendReset(email) {
     try {
-      var res = await fetch(SUPABASE_URL + '/functions/v1/send-reset', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({ email: email, redirectTo: redirectTo }),
-      });
+      var res = await llamar('send-reset', { email: email });
       var body = {};
       try { body = await res.json(); } catch (e) {}
       return {
@@ -252,8 +250,6 @@
     }
   }
 
-  // Tras volver del enlace de recuperacion (sesion temporal ya activa), fija la
-  // nueva contrasena. Devuelve { error }.
   // Misma proteccion que en el alta, tambien al CAMBIAR la contrasena (el alta
   // la comprueba en el servidor; aqui no hay servidor de por medio, asi que se
   // hace en el navegador). K-anonimato: solo salen 5 caracteres del hash SHA-1,
@@ -281,16 +277,41 @@
     }
   }
 
-  async function updatePassword(newPassword) {
+  // Lo que hay detras del enlace de una invitacion: { ok, correo, negocio } o { error }. Mirar no lo gasta.
+  async function invitacion(codigo) {
+    try { return await (await llamar('abrir-invitacion', { codigo: codigo })).json(); } catch (e) { return { error: 'network' }; }
+  }
+
+  // Estas dos devuelven null si ha ido bien, y si no, el codigo de lo que ha pasado.
+  async function aceptarInvitacion(codigo, correo, contrasena) {
     try {
-      if (await contrasenaFiltrada(newPassword)) {
-        return { error: { message: signupErrorMessage('leaked_password'), code: 'leaked_password' } };
+      if (await contrasenaFiltrada(contrasena)) return 'leaked_password';
+      var r = await (await llamar('abrir-invitacion', { codigo: codigo, contrasena: contrasena })).json();
+      if (!r.ok) return r.error || 'no_guardada';
+      // Si esto falla, la contrasena ya esta puesta: la pagina de entrar se la pide y listo.
+      await signIn({ email: correo, password: contrasena });
+      return null;
+    } catch (e) { return 'network'; }
+  }
+
+  // Con el codigo del correo, o con la sesion que ya haya abierto el enlace. El codigo se gasta al canjearlo:
+  // si luego falla algo, el siguiente intento sigue con esa sesion.
+  var canjeado = null;
+  async function cambiarContrasena(contrasena, codigo) {
+    try {
+      if (await contrasenaFiltrada(contrasena)) return 'leaked_password';
+      if (codigo && codigo !== canjeado) {
+        var v = await client.auth.verifyOtp({ token_hash: codigo, type: 'recovery' });
+        if (v.error) return v.error.status >= 400 && v.error.status < 500 && v.error.status !== 429 ? 'no_valida' : 'network';
+        canjeado = codigo;
       }
-      var res = await client.auth.updateUser({ password: newPassword });
-      return { error: res.error || null };
-    } catch (e) {
-      return { error: e };
-    }
+      var r = await client.auth.updateUser({ password: contrasena });
+      // Poner la misma de antes no es un fallo.
+      if (r.error && r.error.code !== 'same_password') return r.error.code === 'weak_password' ? 'weak_password' : 'no_guardada';
+      // La contrasena ya esta puesta: cerrar las demas sesiones no es motivo para tener a nadie esperando.
+      await Promise.race([client.auth.signOut({ scope: 'others' }), new Promise(function (r) { setTimeout(r, 3000); })]);
+      return null;
+    } catch (e) { return 'network'; }
   }
 
   async function isStaff() {
@@ -446,7 +467,9 @@
     signOut: signOut,
     resetPassword: resetPassword,
     sendReset: sendReset,
-    updatePassword: updatePassword,
+    invitacion: invitacion,
+    aceptarInvitacion: aceptarInvitacion,
+    cambiarContrasena: cambiarContrasena,
     isStaff: isStaff,
     getProfile: getProfile,
     updateProfile: updateProfile,

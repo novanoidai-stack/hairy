@@ -131,7 +131,7 @@ export function AltaPersona({ negocioId, onCreada }: { negocioId: string; onCrea
         <div className="eq-bloque">
           <label className="eq-casilla">
             <input type="checkbox" checked={darAcceso} onChange={(e) => setDarAcceso(e.target.checked)} />
-            <span>Darle acceso al software<small>Entrará con su correo y verá su agenda y sus cobros.</small></span>
+            <span>Darle acceso al programa<small>Entrará con su correo y verá su agenda y sus cobros.</small></span>
           </label>
           {darAcceso ? <Campo etiqueta="Correo"><Entrada type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="correo@ejemplo.com" /></Campo> : null}
         </div>

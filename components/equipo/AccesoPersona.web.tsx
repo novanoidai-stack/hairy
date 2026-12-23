@@ -70,7 +70,7 @@ export function AccesoPersona({ persona, cuenta, negocioId, puedeRetirar, onCamb
     const res = await invitarAcceso({ email: mail, nombre: persona.nombre, rol: 'employee', profesionalId: persona.id });
     setOcupado(false);
     if (!res.ok) { setError(res.error ?? 'No se pudo enviar la invitación.'); return; }
-    onCambio(avisoDeAcceso(res.data) ?? 'Invitación enviada. Ya está vinculada a esta ficha.');
+    onCambio(avisoDeAcceso(res.data) ?? 'Invitación enviada. El enlace le vale una semana.');
   };
 
   const reenviar = async () => {
@@ -135,14 +135,14 @@ export function AccesoPersona({ persona, cuenta, negocioId, puedeRetirar, onCamb
         <p className="n-t13 n-suave" style={{ margin: 0 }}>{alta.detalle}</p>
       ) : (
         <>
-          <p className="n-t13 n-suave" style={{ margin: '0 0 10px' }}>No entra al software. Le puedes dar citas igual; si quieres que vea su agenda y sus cobros, invítala.</p>
+          <p className="n-t13 n-suave" style={{ margin: '0 0 10px' }}>Ahora no entra al programa, aunque le puedas dar citas. Si quieres que vea su agenda y sus cobros, dale acceso con su correo.</p>
           <Campo etiqueta="Correo"><Entrada type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="correo@ejemplo.com" /></Campo>
           <Boton tipo="secundario" disabled={ocupado} onClick={invitar}>{ocupado ? 'Enviando…' : 'Invitar por correo'}</Boton>
         </>
       )}
       {!cuenta && libres.length > 0 ? (
         <div className="eq-separado">
-          <Campo etiqueta={local('O vincúlala a una cuenta que ya existe en tu salón')}>
+          <Campo etiqueta={local('O usa una cuenta que ya existe en tu salón')}>
             <Selector value={vincular} onChange={(e) => setVincular(e.target.value)}>
               <option value="">Sin vincular</option>
               {libres.map((c) => {
@@ -157,7 +157,7 @@ export function AccesoPersona({ persona, cuenta, negocioId, puedeRetirar, onCamb
       {error ? <div className="eq-separado"><Aviso tono="error" texto={error} /></div> : null}
       {retirar ? (
         <Dialogo
-          titulo="Retirar el acceso" texto="No podrá entrar al software. Su ficha y su historial de citas se quedan."
+          titulo="Retirar el acceso" texto="No podrá entrar al programa. Su ficha y su historial de citas se quedan."
           confirmar="Retirar acceso" peligro ocupado={ocupado} onConfirmar={confirmarRetirar} onCancelar={() => setRetirar(false)}
         />
       ) : null}

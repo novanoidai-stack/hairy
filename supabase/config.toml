@@ -117,6 +117,11 @@ verify_jwt = false
 [functions.send-reset]
 verify_jwt = false
 
+# La abre quien han invitado a un equipo, para elegir su contrasena: todavia no puede tener sesion.
+# La autoriza la firma del enlace que le llego por correo.
+[functions.abrir-invitacion]
+verify_jwt = false
+
 # Envio de presupuesto al cliente final por enlace publico.
 [functions.enviar-presupuesto]
 verify_jwt = false

@@ -78,7 +78,7 @@ export async function consultarAltaDeAcceso(): Promise<AltaDeAcceso> {
   return {
     ok: d.ok === true,
     motivo: (d.motivo as string) ?? null,
-    detalle: (d.detalle as string) ?? null,
+    detalle: d.detalle ? local(d.detalle as string) : null,
     plan: (d.plan as string) ?? 'free',
     modo: d.modo === 'compartido' ? 'compartido' : 'individual',
     cuentas: Number(d.cuentas ?? 0),
@@ -167,7 +167,7 @@ async function llamarEdge(body: Record<string, unknown>): Promise<{ ok: boolean;
     if (error) reportarError(error, { origen: 'app', tipo: 'operativo' });
     // El `detalle` del servidor explica ademas COMO se arregla (cambiar el modo
     // de acceso, contratar un plan...). Se prefiere al texto corto de la tabla.
-    let msg = resp?.detalle?.trim() || mensaje(resp?.error);
+    let msg = local(resp?.detalle?.trim() ?? '') || mensaje(resp?.error);
     if (msg === 'No se pudo completar la operación.' && error) {
       msg = `${msg} Detalles: ${error.message || 'Error de conexión'}`;
     }

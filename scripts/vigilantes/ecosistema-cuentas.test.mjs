@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vigilante, {
   analizarGuarda,
+  analizarInvitacion,
   buscarDeduccionesAMano,
   soloCodigo,
   COLUMNAS_CONGELADAS,
@@ -134,6 +135,17 @@ test('el regex no casa con un `role = owner` suelto', () => {
 });
 
 // --- El repo de verdad, hoy -------------------------------------------------
+
+test('a quien se invita no le nace un negocio: la marca, en la edge y en el ultimo handle_new_user', () => {
+  const define = (cuerpo) => `create or replace function public.handle_new_user() returns trigger as $$ ${cuerpo} $$;`;
+  const buena = { rel: 'b.sql', texto: define("if new.raw_user_meta_data ? 'invitado_al_equipo' then return new; end if;") };
+  const vieja = { rel: 'a.sql', texto: define('if new.invited_at is not null then return new; end if;') };
+  const edge = "options: { data: { nombre, invitado_al_equipo: true } }";
+  assert.deepEqual(analizarInvitacion(edge, [vieja, buena]), []);
+  assert.deepEqual(analizarInvitacion(edge, [buena, vieja]).map((h) => h.fichero), ['a.sql'], 'manda la ultima');
+  assert.equal(analizarInvitacion('// invitado_al_equipo\ndata: { nombre }', [buena]).length, 1, 'nombrarla en un comentario no vale');
+  assert.throws(() => analizarInvitacion(edge, [{ rel: 'c.sql', texto: 'select 1' }]), /handle_new_user/);
+});
 
 test('el guarda que hay en el repo ahora mismo esta bien', () => {
   assert.deepEqual(analizarGuarda(readFileSync(FICHERO, 'utf8'), FICHERO), []);

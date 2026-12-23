@@ -27,6 +27,11 @@
 //
 //   4. Quien invita pregunta antes si puede. crear-acceso-empleado invitaba sin
 //      mirar el modo de acceso, ni el plan, ni la prueba caducada, ni el tope.
+//
+//   5. (23 dic 2026) A quien se invita no le nace un negocio propio. La marca
+//      va en dos sitios --los datos con los que crea la cuenta la edge y el
+//      disparador que los lee-- y si falta en uno, la invitacion «funciona» y la
+//      persona entra de propietaria en un salon vacio.
 
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -148,6 +153,32 @@ export function buscarDeduccionesAMano(ficheros) {
   return fuera;
 }
 
+/** La marca de las invitaciones, en los dos sitios. `migraciones` va en orden. */
+export function analizarInvitacion(edge, migraciones) {
+  const MARCA = /invitado_al_equipo/;
+  const define = /create\s+or\s+replace\s+function\s+public\.handle_new_user\b/i;
+  const ultima = migraciones.filter((m) => define.test(soloCodigo(m.texto))).at(-1);
+  if (!ultima) {
+    throw new AnclaPerdida(
+      `Ninguna migracion define handle_new_user(), que es quien decide si a una cuenta nueva le nace un negocio.`,
+      { fichero: DIR_MIGRACIONES, ancla: 'handle_new_user' },
+    );
+  }
+  const falta = [[edge, EDGE_ACCESO], [ultima.texto, ultima.rel]].filter(([texto]) => !MARCA.test(soloCodigo(texto)));
+  return falta.map(([, rel]) => ({
+    clave: `cuentas/invitacion-sin-marca-${rel.replace(/[^\w]+/g, '-')}`,
+    nivel: 'bloqueante',
+    ambito: 'cuentas',
+    titulo: `${rel} ya no lleva la marca invitado_al_equipo`,
+    detalle:
+      'GoTrue crea la cuenta y DESPUES le apunta `invited_at`, asi que el disparador no puede saber por ' +
+      'esa columna que es una invitacion. Lo sabe por `invitado_al_equipo`, que la edge manda al crearla. ' +
+      'Sin la marca en los dos sitios, a la persona invitada le nace un negocio propio y entra en el de ' +
+      'nadie: asi estuvo hasta el 23 dic 2026, y ningun error lo decia.',
+    fichero: rel,
+  }));
+}
+
 async function ejecutar() {
   const hallazgos = [];
 
@@ -253,6 +284,10 @@ async function ejecutar() {
       }),
     );
   }
+
+  // --- 5. A quien se invita no le nace un negocio ---------------------------
+  const migraciones = fuentes.filter((f) => f.rel.startsWith(`${DIR_MIGRACIONES}/`)).sort((a, b) => (a.rel < b.rel ? -1 : 1));
+  for (const h of analizarInvitacion(edge, migraciones)) hallazgos.push(hallazgo(h));
 
   // Y que las dos pantallas que ofrecen el boton pregunten lo mismo.
   for (const rel of ['components/config/secciones/Accesos.web.tsx', 'components/equipo/AccesoPersona.web.tsx', 'components/equipo/PersonaForm.web.tsx']) {

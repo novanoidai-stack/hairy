@@ -37,7 +37,7 @@ export const manualEquipo: ManualContent = {
     },
     {
       titulo: 'Dar acceso a la app',
-      texto: local('Una ficha sin cuenta es normal: esa persona recibe citas pero no entra al software. Desde "Acceso al software", en su ficha, puedes invitarla por correo, reenviar la invitación o vincularla a una cuenta que ya existe. El propietario puede retirar el acceso: la ficha y su historial se quedan. En los salones que entran con un solo correo, ahí se elige qué ve cada persona al identificarse.'),
+      texto: local('Una ficha sin cuenta es normal: esa persona recibe citas pero no entra al programa. Desde "Acceso al programa", en su ficha, puedes invitarla por correo, reenviar la invitación o vincularla a una cuenta que ya existe. El propietario puede retirar el acceso: la ficha y su historial se quedan. En los salones que entran con un solo correo, ahí se elige qué ve cada persona al identificarse.'),
     },
     {
       titulo: 'Editar o desactivar',

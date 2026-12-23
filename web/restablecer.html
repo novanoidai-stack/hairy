@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mecha | Restablecer contraseña</title>
+<title>Mecha | Tu contraseña</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
@@ -22,29 +22,30 @@
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3C20 17 12 29 12 42c0 11 8 19 18 19C21 53 20 41 27 30c3-5 5-12 5-27Zm3 12c2 10 7 15 11 22 3 6 3 13-1 18 7-4 11-11 11-19 0-10-11-13-21-21Z"/></svg>
       <span>Mecha</span>
     </a>
-    <div class="barra-final"><a class="enlace-mas" href="/acceso.html">Volver a acceso</a></div>
+    <div class="barra-final"><a class="enlace-mas" href="/acceso.html" data-entrada>Entrar</a></div>
   </nav>
 </header>
 <main class="auth" id="contenido">
   <div class="auth-card">
     <section id="stateLoading">
-      <h1 class="auth-h">Restablecer contraseña</h1>
-      <p class="auth-p">Verificando el enlace…</p>
+      <h1 class="auth-h">Un momento…</h1>
+      <p class="auth-p">Estamos abriendo tu enlace.</p>
     </section>
 
     <section id="stateInvalid" hidden>
-      <h1 class="auth-h">Enlace no válido</h1>
-      <p class="auth-p">Este enlace ya se usó o caducó. Pide uno nuevo desde la pantalla de acceso.</p>
-      <div class="acciones"><a class="boton boton-ancho" href="acceso.html">Volver a acceso</a></div>
+      <h1 class="auth-h">Este enlace ya no vale</h1>
+      <p class="auth-p">Pide otro en la pantalla de entrar.</p>
+      <div class="acciones"><a class="boton boton-ancho" href="/acceso.html" data-entrada>Entrar</a></div>
     </section>
 
     <section id="stateForm" hidden>
-      <h1 class="auth-h">Crea tu nueva contraseña</h1>
-      <p class="auth-p">Mínimo 8 caracteres.</p>
+      <h1 class="auth-h">Pon una contraseña nueva</h1>
+      <p class="auth-p">Mínimo 8 caracteres. Al guardarla se cierra tu sesión en los demás dispositivos.</p>
       <form class="formulario" novalidate>
-        <div class="campo"><input type="password" id="pw1" placeholder=" " autocomplete="new-password"><label for="pw1">Nueva contraseña</label></div>
-        <div class="campo"><input type="password" id="pw2" placeholder=" " autocomplete="new-password"><label for="pw2">Repite la contraseña</label></div>
-        <button type="submit" class="boton boton-ancho" id="saveBtn">Guardar contraseña</button>
+        <div class="campo" id="campoCorreo" hidden><input type="email" id="correo" placeholder=" " autocomplete="username" readonly><label for="correo">Correo</label></div>
+        <div class="campo campo-pw"><input type="password" id="pw1" placeholder=" " autocomplete="new-password"><label for="pw1">Contraseña nueva</label><button class="pw-toggle" type="button">Ver</button></div>
+        <div class="campo"><input type="password" id="pw2" placeholder=" " autocomplete="new-password"><label for="pw2">Escríbela otra vez</label></div>
+        <button type="submit" class="boton boton-ancho" id="saveBtn">Guardar y entrar</button>
         <div class="auth-msg" id="formMsg" role="status"></div>
       </form>
     </section>
@@ -53,14 +54,16 @@
 <footer class="pie">
   <div class="pie-dentro">
     <div class="pie-final">
-      <span>© 2026 Mecha · Novanoid AI</span>
+      <span id="pieMarca">© 2026 Mecha · Novanoid AI</span>
       <span><a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a> · <a href="/cookies.html">Cookies</a></span>
     </div>
   </div>
 </footer>
 <script src="/assets/vendor/supabase-2.45.4.js" crossorigin="anonymous" defer></script>
-<script src="assets/auth.js" defer></script>
-<script src="assets/restablecer.js" defer></script>
+<!-- Los .js se guardan hasta un dia: con el numero, nadie abre esta pagina con uno de antes. Se sube al cambiarlos. -->
+<script src="assets/auth.js?v=2" defer></script>
+<script src="assets/marca-negocio.js?v=2" defer></script>
+<script src="assets/restablecer.js?v=2" defer></script>
 <script src="assets/cookies.js" defer></script>
 </body>
 </html>

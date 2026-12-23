@@ -221,6 +221,23 @@
       "permanent": false
     },
     {
+      "source": "/restablecer.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "https://www.mechaa.es/restablecer.html?negocio=:negocio",
+      "permanent": false
+    },
+    {
       "source": "/app/:resto((?!(?:r|inicio|club|tienda|domicilio|cita|pago|pagar|presupuesto|contacto|resena)/).*)",
       "has": [
         {

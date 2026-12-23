@@ -35,6 +35,8 @@ test('si el build no llego a hacer su HTML, vale el de todos', () => {
 test('el programa se abre siempre en www: las funciones solo aceptan ese origen', () => {
   assert.equal(ir(PROPIO, '/programa').redirige, 'https://www.mechaa.es/acceso.html?negocio=el-local');
   assert.equal(ir(PROPIO, '/acceso.html').redirige, 'https://www.mechaa.es/acceso.html?negocio=el-local');
+  // Los correos de la contrasena llevan a la direccion del negocio; el codigo va tras la almohadilla.
+  assert.equal(ir(PROPIO, '/restablecer.html').redirige, 'https://www.mechaa.es/restablecer.html?negocio=el-local');
   assert.equal(ir(PROPIO, '/app').redirige, 'https://www.mechaa.es/app');
   assert.equal(ir(PROPIO, '/app/agenda').redirige, 'https://www.mechaa.es/app/agenda');
   assert.equal(ir(PROPIO, '/app/clientes/123').redirige, 'https://www.mechaa.es/app/clientes/123');

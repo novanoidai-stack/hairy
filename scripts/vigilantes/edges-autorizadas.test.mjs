@@ -79,10 +79,11 @@ test('hoy ninguna edge con verify_jwt = false esta abierta', async () => {
 //
 // `redsys-probe` NO esta y no debe estarlo: corre en produccion pero su fuente no
 // vive en el repo. Ver el comentario en config.toml.
-test('las diecinueve que corren sin verify_jwt siguen declaradas en el toml', async () => {
+test('las veinte que corren sin verify_jwt siguen declaradas en el toml', async () => {
   const { readFileSync } = await import('node:fs');
   const toml = readFileSync('supabase/config.toml', 'utf8');
   assert.deepEqual(funcionesSinVerificacion(toml).sort(), [
+    'abrir-invitacion',
     'agenda-optimizador',
     'avisar-fin-prueba',
     'chispa-dudas-demo',

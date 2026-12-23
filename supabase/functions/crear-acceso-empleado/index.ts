@@ -13,68 +13,25 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { clavePublicable, claveServicio } from '../shared/claveServicio.ts';
+import { asunto, correo, correoContrasena, marcaDelNegocio, paginaContrasena, remitente, type MarcaCorreo } from '../shared/correoNegocio.ts';
+import { DIAS_INVITACION, firmarInvitacion } from '../shared/invitacion.ts';
+import { corsPublico as cors } from '../shared/origenes.ts';
 
-const ALLOWED_ORIGINS = [
-  'https://www.mechaa.es',
-  'https://mechaa.es',
-  'https://hairy-two.vercel.app',
-  'https://www.novanoidai.com',
-  'http://localhost:8080',
-  'http://localhost:3000',
-  'http://localhost:19006',
-];
-
-function corsHeaders(req: Request) {
-  const origin = req.headers.get('origin') || '';
-  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowed,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
-
-function json(body: unknown, status = 200, req?: Request) {
-  const headers = req ? corsHeaders(req) : { 'Access-Control-Allow-Origin': ALLOWED_ORIGINS[0], 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Vary': 'Origin' };
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...headers, 'Content-Type': 'application/json' },
-  });
-}
-
-// La pagina de destino: donde la persona ELIGE SU CONTRASENA. Antes se enviaba a
-// acceso.html, que trata el enlace como un login normal y nunca pedia contrasena:
-// se entraba una vez y ya no se podia volver a entrar nunca mas.
-// Sin query string a proposito: la allowlist de "Redirect URLs" de Supabase Auth
-// ya tiene /restablecer.html (lo usa el "olvide mi contrasena") y una URL con
-// parametros podria no casar. La pagina distingue la invitacion por el `type`
-// que Supabase deja en el hash.
-function destino(req: Request): string {
-  const origin = req.headers.get('origin') || '';
-  const base = ALLOWED_ORIGINS.includes(origin) ? origin : 'https://www.mechaa.es';
-  return `${base}/restablecer.html`;
-}
-
-function emailInvitacion(o: { nombre: string; link: string; salon: string; color: string; reenvio: boolean }): string {
-  const titulo = o.reenvio ? `Vuelve a entrar en ${o.salon}` : `Únete al equipo de ${o.salon}`;
-  const cuerpo = o.reenvio
-    ? `Hola ${o.nombre}, aquí tienes un enlace nuevo para entrar en <strong>${o.salon}</strong> con Mecha. Pulsa el botón y elige tu contraseña.`
-    : `Hola ${o.nombre}, te han invitado a trabajar con <strong>${o.salon}</strong> en Mecha. Pulsa el botón, elige tu contraseña y ya podrás entrar con tu correo siempre que quieras.`;
-  return `<div style='background:#F5F5F7;padding:28px 14px'><div style='max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden'><div style='padding:28px'><p style='margin:0 0 10px;font:bold 20px Arial;color:#1D1D1F'>Mecha</p><h1 style='margin:0 0 12px;font:bold 21px Arial;color:#1D1D1F'>${titulo}</h1><p style='margin:0 0 22px;font:14px Arial;line-height:1.6;color:#6E6E73'>${cuerpo}</p><a href='${o.link}' style='display:inline-block;padding:13px 28px;background:${o.color};color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:11px'>Elegir mi contraseña y entrar</a><p style='margin:22px 0 6px;font:12px Arial;color:#6E6E73'>Si el botón no funciona, copia y pega este enlace en tu navegador:</p><p style='margin:0 0 18px;font:12px Arial;word-break:break-all'><a href='${o.link}' style='color:#c0260a'>${o.link}</a></p><p style='margin:0;font:12px Arial;color:#6E6E73'>El enlace caduca en 24 horas. Si caduca, pide a tu salón que te lo reenvíe.</p></div></div></div>`;
+function json(body: unknown, status: number, req: Request) {
+  return new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLES_PERMITIDOS = ['admin', 'recepcion', 'employee'];
 const COLORES_FICHA = ['#D83A00', '#c0260a', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6'];
 
-async function enviarCorreo(o: { to: string; subject: string; html: string }): Promise<string | null> {
+async function enviarCorreo(o: { marca: MarcaCorreo; to: string; subject: string; html: string }): Promise<string | null> {
   const host = Deno.env.get('SMTP_HOST') || Deno.env.get('EMAIL_HOST') || 'smtp.hostinger.com';
   const port = Number(Deno.env.get('SMTP_PORT') || Deno.env.get('EMAIL_PORT') || '465');
   const usr = Deno.env.get('SMTP_USER') || Deno.env.get('EMAIL_USER');
   const pass = Deno.env.get('SMTP_PASS') || Deno.env.get('EMAIL_PASS');
   if (!usr || !pass) return 'smtp_not_configured';
-  const from = Deno.env.get('SMTP_FROM') || Deno.env.get('EMAIL_FROM') || `Mecha <${usr}>`;
+  const from = remitente(o.marca, Deno.env.get('SMTP_FROM') || Deno.env.get('EMAIL_FROM') || usr);
   const client = new SMTPClient({ connection: { hostname: host, port, tls: true, auth: { username: usr, password: pass } } });
   try {
     await client.send({ from, to: o.to, subject: o.subject, html: o.html });
@@ -88,7 +45,7 @@ async function enviarCorreo(o: { to: string; subject: string; html: string }): P
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, req);
 
   let payload: Record<string, unknown> = {};
@@ -147,17 +104,25 @@ Deno.serve(async (req: Request) => {
   };
 
   // Datos del salon para el correo.
-  const { data: portal } = await admin
-    .from('negocio_portal')
-    .select('nombre_publico, color_acento')
-    .eq('negocio_id', negocioId)
-    .maybeSingle();
-  const salon = portal?.nombre_publico || 'tu salón';
-  const rawColor = portal?.color_acento || '';
-  const color = /^#?[0-9a-f]{6}$/i.test(rawColor) ? (rawColor.startsWith('#') ? rawColor : `#${rawColor}`) : '#D83A00';
+  const [{ data: portal }, marca] = await Promise.all([
+    admin.from('negocio_portal').select('nombre_publico').eq('negocio_id', negocioId).maybeSingle(),
+    marcaDelNegocio(admin, negocioId),
+  ]);
+  const salon = portal?.nombre_publico || 'tu negocio';
+  const origen = req.headers.get('origin');
+  // El enlace lo firmamos nosotros: el de Supabase caduca en una hora (shared/invitacion.ts).
+  const correoInvitacion = async (cuenta: string, nombre: string) =>
+    correo({
+      marca,
+      titulo: `Únete al equipo de ${salon}`,
+      texto: `${nombre ? `Hola, ${nombre}. ` : ''}Ya tienes tu cuenta${marca.propia ? '' : ` en Mecha para trabajar con ${salon}`}. Elige tu contraseña y entrarás siempre con este correo.`,
+      boton: 'Elegir mi contraseña',
+      enlace: paginaContrasena(marca, origen, `invitacion=${await firmarInvitacion(cuenta)}`),
+      aviso: `El enlace vale ${DIAS_INVITACION} días. Si caduca, pide que te lo reenvíen.`,
+    });
 
   // -------------------------------------------------------------------------
-  // REENVIAR: enlace nuevo para quien no llego a activar (o perdio la contrasena)
+  // REENVIAR: otra invitacion para quien no llego a entrar, o un enlace para cambiar la contrasena
   // -------------------------------------------------------------------------
   if (accion === 'reenviar') {
     const targetId = String(payload.target_id || '');
@@ -171,22 +136,27 @@ Deno.serve(async (req: Request) => {
     if (!target) return json({ error: 'target_not_found' }, 404, req);
     if (target.negocio_id !== negocioId) return json({ error: 'cross_tenant' }, 403, req);
 
-    // 'recovery' funciona tanto si nunca activo la cuenta como si olvido la
-    // contrasena, y aterriza en la pantalla donde se elige contrasena.
-    const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
-      type: 'recovery',
-      email: target.email,
-      options: { redirectTo: destino(req) },
-    });
-    if (linkErr || !linkData?.properties?.action_link) {
-      return json({ error: 'link_failed', detail: linkErr?.message || '' }, 400, req);
+    const { data: cuenta, error: cuentaErr } = await admin.auth.admin.getUserById(targetId);
+    if (cuentaErr || !cuenta?.user) return json({ error: 'link_failed', detail: cuentaErr?.message || '' }, 400, req);
+
+    let html: string;
+    if (cuenta.user.email_confirmed_at) {
+      const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({ type: 'recovery', email: target.email });
+      if (linkErr || !linkData?.properties?.hashed_token) {
+        return json({ error: 'link_failed', detail: linkErr?.message || '' }, 400, req);
+      }
+      html = correoContrasena({
+        marca,
+        origen,
+        testigo: linkData.properties.hashed_token,
+        texto: `${target.nombre ? `Hola, ${target.nombre}. ` : ''}Con este enlace pones una contraseña nueva para entrar en ${salon}.`,
+        aviso: 'Si caduca, pide otro en la pantalla de entrar, en «¿Olvidaste tu contraseña?».',
+      });
+    } else {
+      html = await correoInvitacion(targetId, target.nombre || '');
     }
 
-    const err = await enviarCorreo({
-      to: target.email,
-      subject: `Tu acceso a ${salon}`,
-      html: emailInvitacion({ nombre: target.nombre || '', link: linkData.properties.action_link, salon, color, reenvio: true }),
-    });
+    const err = await enviarCorreo({ marca, to: target.email, subject: asunto(`Tu acceso a ${salon}`), html });
     if (err === 'smtp_not_configured') return json({ error: 'smtp_not_configured' }, 500, req);
     if (err) return json({ error: 'send_failed', detail: err }, 502, req);
 
@@ -211,16 +181,11 @@ Deno.serve(async (req: Request) => {
     if (target.negocio_id !== negocioId) return json({ error: 'cross_tenant' }, 403, req);
     if (target.role === 'owner') return json({ error: 'no_se_revoca_propietario' }, 400, req);
 
-    // La ficha del profesional NO se borra: su historial de citas sigue siendo
-    // del salon. Solo se suelta el vinculo con la cuenta.
-    await admin.from('profesionales').update({ profile_id: null }).eq('profile_id', targetId);
-    const { error: delProfileErr } = await admin.from('profiles').delete().eq('id', targetId);
-    if (delProfileErr) return json({ error: 'delete_failed', detail: delProfileErr.message }, 500, req);
-    const { error: delUserErr } = await admin.auth.admin.deleteUser(targetId);
-    if (delUserErr) {
-      // El perfil ya no existe: sin perfil no hay acceso a ningun dato del salon.
-      console.error('auth_delete_failed', delUserErr.message);
-    }
+    // La ficha del profesional NO se borra: su historial de citas sigue siendo del salon y solo suelta el
+    // vinculo con la cuenta. Todo va en una sola llamada porque quien ya habia dado una cita o movido stock
+    // no se podia borrar a mano: o fallaba, o se quedaba el correo ocupado y no habia forma de volver a invitarle.
+    const { error: errBorrar } = await admin.rpc('borrar_cuenta_datos', { p_user_id: targetId });
+    if (errBorrar) return json({ error: 'delete_failed', detail: errBorrar.message }, 500, req);
 
     return json({ ok: true, revocado: true, email: target.email }, 200, req);
   }
@@ -280,10 +245,11 @@ Deno.serve(async (req: Request) => {
   const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
     type: 'invite',
     email,
-    options: { redirectTo: destino(req), data: { nombre } },
+    // `invitado_al_equipo` lo mira handle_new_user: sin eso le naceria un negocio propio.
+    options: { data: { nombre, invitado_al_equipo: true } },
   });
 
-  if (linkErr || !linkData?.properties?.action_link) {
+  if (linkErr || !linkData?.user) {
     const m = (linkErr?.message || '').toLowerCase();
     if (m.includes('already') || m.includes('registered') || m.includes('exists')) {
       return json({ error: 'email_exists' }, 409, req);
@@ -291,23 +257,20 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'create_failed', detail: linkErr?.message || 'link_generation_failed' }, 400, req);
   }
 
-  const actionLink = linkData.properties.action_link;
   const user = linkData.user;
-  if (!user) return json({ error: 'create_failed' }, 500, req);
+  // GoTrue no da error si la cuenta ya existia y nadie la ha estrenado: puede ser la invitacion de otro
+  // negocio, y ni se toca ni se deshace.
+  const { data: previo, error: previoErr } = await admin.from('profiles').select('id').eq('id', user.id).maybeSingle();
+  if (previo) return json({ error: 'email_exists' }, 409, req);
+  if (previoErr) return json({ error: 'create_failed', detail: previoErr.message }, 500, req);
 
-  const errCorreo = await enviarCorreo({
-    to: email,
-    subject: `Únete al equipo de ${salon}`,
-    html: emailInvitacion({ nombre, link: actionLink, salon, color, reenvio: false }),
-  });
-  if (errCorreo) {
-    // Sin correo enviado no hay invitacion: se deshace para poder reintentar.
+  const deshacer = async () => {
+    await admin.from('profiles').delete().eq('id', user.id);
     await admin.auth.admin.deleteUser(user.id).catch(() => {});
-    if (errCorreo === 'smtp_not_configured') return json({ error: 'smtp_not_configured' }, 500, req);
-    return json({ error: 'send_failed', detail: errCorreo }, 502, req);
-  }
+  };
 
-  const { error: pErr } = await admin.from('profiles').upsert({
+  // Primero el perfil y despues el correo: quien lo abre al momento ya tiene donde entrar.
+  const { error: pErr } = await admin.from('profiles').insert({
     id: user.id,
     email,
     nombre,
@@ -315,11 +278,19 @@ Deno.serve(async (req: Request) => {
     role: rol,
     plan: planHeredado,
     ia_nivel: iaNivelHeredado,
-  }, { onConflict: 'id' });
+  });
 
   if (pErr) {
-    await admin.auth.admin.deleteUser(user.id).catch(() => {});
+    await deshacer();
     return json({ error: 'profile_failed', detail: pErr.message }, 500, req);
+  }
+
+  const errCorreo = await enviarCorreo({ marca, to: email, subject: asunto(`Únete al equipo de ${salon}`), html: await correoInvitacion(user.id, nombre) });
+  if (errCorreo) {
+    // Sin correo enviado no hay invitacion: se deshace para poder reintentar.
+    await deshacer();
+    if (errCorreo === 'smtp_not_configured') return json({ error: 'smtp_not_configured' }, 500, req);
+    return json({ error: 'send_failed', detail: errCorreo }, 502, req);
   }
 
   // Vinculo con la ficha del profesional: se hace AQUI, no al guardar el

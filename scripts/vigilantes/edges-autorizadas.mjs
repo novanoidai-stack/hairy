@@ -112,10 +112,20 @@ const AUTORIZAN_A_SU_MANERA = {
       '(check_rate_limit con el cubo signup_ip, 4 altas/hora). Esa es la puerta.',
   },
   'send-reset': {
-    senal: /rate_limit_reset/,
+    senal: /'check_rate_limit'/,
     porque:
       'Restablecer la contrasena lo pide justo quien no puede entrar, asi que no hay JWT ' +
-      'posible. La protege el limite de 3 intentos por email y hora (tabla rate_limit_reset).',
+      'posible. La protege el limite de 3 correos por direccion y 10 por IP cada hora ' +
+      '(check_rate_limit). Hasta el 23 dic 2026 esta linea vigilaba una tabla, rate_limit_reset, que ' +
+      'no existia: el nombre seguia en el codigo y el limite no habia funcionado nunca.',
+  },
+  'abrir-invitacion': {
+    senal: /'error' in invitacion\) return/,
+    porque:
+      'La abre alguien a quien han invitado a un equipo para elegir su contrasena, asi que ' +
+      'no puede tener sesion. La puerta es la firma del codigo que le llego por correo ' +
+      '(leerInvitacion, shared/invitacion.ts): caduca a la semana, y deja de valer en cuanto ' +
+      'la cuenta tiene contrasena. Sin una firma buena no se toca la base de datos.',
   },
   'chispa-landing': {
     senal: /quedaCupoIA/,

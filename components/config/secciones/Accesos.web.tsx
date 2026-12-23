@@ -338,7 +338,7 @@ export function SeccionAccesos() {
               <SSelect width={200} value={formRol} onChange={setFormRol} options={ROLES_INVITABLES} />
             </FieldRow>
             {formRol === 'employee' ? (
-              <FieldRow label="Crearle su columna en la agenda" hint="Sin ella entra al software, pero nadie puede darle citas.">
+              <FieldRow label="Crearle su columna en la agenda" hint="Sin ella entra al programa, pero nadie puede darle citas.">
                 <Toggle on={formFicha} onChange={setFormFicha} />
               </FieldRow>
             ) : null}
@@ -366,7 +366,7 @@ export function SeccionAccesos() {
         ) : null}
         {!cargando && sinFicha > 0 ? (
           <Mensaje tono="aviso">
-            {sinFicha === 1 ? 'Hay 1 profesional con cuenta y sin columna en la agenda' : `Hay ${sinFicha} profesionales con cuenta y sin columna en la agenda`}: entran al software, pero nadie puede darles citas. Se arregla en Equipo, creando su ficha.
+            {sinFicha === 1 ? 'Hay 1 profesional con cuenta y sin columna en la agenda' : `Hay ${sinFicha} profesionales con cuenta y sin columna en la agenda`}: entran al programa, pero nadie puede darles citas. Se arregla en Equipo, creando su ficha.
           </Mensaje>
         ) : null}
         {errorCarga ? <Mensaje tono="error">{errorCarga}</Mensaje> : null}

@@ -1,5 +1,5 @@
 /* Mecha · entrar y crear cuenta. La logica de siempre, fuera del HTML para que la CSP no necesite
-   unsafe-inline. Depende de auth.js, loading-tips.js y phone-e164.js, cargados antes con defer. */
+   unsafe-inline. Depende de auth.js, marca-negocio.js, loading-tips.js y phone-e164.js, cargados antes con defer. */
 (function () {
   var nextDest = new URLSearchParams(location.search).get('next');
   // La intencion de "ver demo" se guarda para que sobreviva al ida y vuelta del
@@ -33,47 +33,20 @@
   // quien sale de un programa con marca vuelve a la suya (la recuerda lib/negocio/marca.ts). Se guarda
   // en la sesion porque Google devuelve a esta pagina sin parametros.
   var NEGOCIO_KEY = 'mecha_negocio';
+  // Si ese fichero no llega se entra igual, con la marca de Mecha.
+  var Marca = window.MechaMarca || { slug: function () { return null; }, poner: function () {} };
   function negocioDeLaEntrada() {
     var s = new URLSearchParams(location.search).get('negocio');
     try {
       if (s) sessionStorage.setItem(NEGOCIO_KEY, s);
       else s = sessionStorage.getItem(NEGOCIO_KEY) || (JSON.parse(localStorage.getItem('mecha:marca') || '{}') || {}).slug;
     } catch (e) {}
-    return /^[a-z0-9][a-z0-9-]{1,60}$/.test(s || '') ? s : null;
+    return Marca.slug(s);
   }
-  function ponerMarca(m) {
-    var portada = m.dominio ? 'https://' + m.dominio + '/' : '/app/' + (m.paginas && m.paginas.inicio ? 'inicio' : 'r') + '/' + m.slug;
-    var enlace = document.querySelector('.barra-marca');
-    enlace.href = portada;
-    enlace.setAttribute('aria-label', m.nombre);
-    enlace.textContent = '';
-    if (/^https?:/.test(m.logo || '')) {
-      var logo = new Image();
-      logo.alt = '';
-      logo.className = 'barra-logo';
-      logo.src = m.logo;
-      logo.onerror = function () { enlace.textContent = m.nombre; };
-      enlace.appendChild(logo);
-    } else {
-      enlace.textContent = m.nombre;
-    }
-    document.querySelector('.barra-final .enlace-mas').href = portada;
+  var negocio = negocioDeLaEntrada();
+  Marca.poner(negocio, function (m, portada) {
     document.title = m.nombre + ' | Entrar';
-    // El de la pestana y el que queda si alguien guarda esta pagina en la pantalla de inicio.
-    if (/^https?:/.test(m.icono || '')) {
-      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function (l) {
-        l.removeAttribute('type');
-        l.href = m.icono;
-      });
-    }
-    if (m.tema === 'oscuro') {
-      document.body.className = 'tono-negro';
-      document.querySelector('.barra').classList.remove('clara');
-      document.querySelector('meta[name="theme-color"]').content = '#000000';
-      document.querySelector('meta[name="color-scheme"]').content = 'dark';
-    }
-    document.body.classList.add('con-marca');
-    document.getElementById('pieMarca').textContent = 'Funciona con Mecha · Novanoid AI';
+    document.querySelector('.barra-final .enlace-mas').href = portada;
     // Aqui entra su equipo, con la cuenta que ya le han dado. Darse de alta solo tiene sentido para
     // quien viene a pedir entrar en su red a domicilio.
     if (nextDest === 'red') {
@@ -84,22 +57,7 @@
     } else {
       document.body.classList.add('solo-entrar');
     }
-  }
-  var negocio = negocioDeLaEntrada();
-  if (negocio) {
-    // Hasta saber de quien es no se ensena ninguna marca: ver la de Mecha y que cambie parece un error.
-    var raiz = document.documentElement;
-    raiz.classList.add('marca-pendiente');
-    var listo = function () { raiz.classList.remove('marca-pendiente'); };
-    setTimeout(listo, 2500);
-    var cliente = window.MechaAPI && window.MechaAPI.client;
-    if (!cliente) listo();
-    else cliente.rpc('negocio_contacto_publico', { p_slug: negocio }).then(function (r) {
-      var m = r && r.data && r.data.marca;
-      if (m && m.nombre) ponerMarca(m);
-      listo();
-    }, listo);
-  }
+  });
 
   var tabLogin = document.getElementById('tabLogin');
   var tabSignup = document.getElementById('tabSignup');
@@ -437,6 +395,14 @@
   // true solo si al abrir la pagina YA habia sesion guardada en el navegador.
   // Distingue "vengo con las cookies puestas" de "acabo de autenticarme".
   var sesionPrevia = false;
+  // Viene de elegir su contrasena en restablecer.html: acaba de entrar.
+  function recienEntrado() {
+    try {
+      var si = sessionStorage.getItem('mecha_recien') === '1';
+      sessionStorage.removeItem('mecha_recien');
+      return si;
+    } catch (e) { return false; }
+  }
 
   // Mostrar carga inmediata al volver de Google (Supabase tarda en procesar el hash)
   var isSSOCallback = window.location.hash.indexOf('access_token=') !== -1 || window.location.search.indexOf('code=') !== -1;
@@ -468,7 +434,7 @@
       if (s) {
         if (!isSSOCallback) {
           routed = false;
-          sesionPrevia = true;
+          sesionPrevia = !recienEntrado();
           go();
         }
       } else {
@@ -656,9 +622,8 @@
       if (!email) { msg(loginMsg, 'err', 'Escribe tu correo arriba y vuelve a pulsar.'); return; }
       if (!api || !api.sendReset) { msg(loginMsg, 'err', 'No se pudo conectar. Recarga la página.'); return; }
       var prev = forgotLink.textContent; forgotLink.textContent = 'Enviando...';
-      var redirectTo = window.location.origin + '/restablecer.html';
-      // Correo branded de Mecha + aviso si el correo no existe (Edge Function).
-      api.sendReset(email, redirectTo).then(function (r) {
+      // Con la marca de su negocio, y avisa si el correo no existe (edge send-reset).
+      api.sendReset(email).then(function (r) {
         if (r && r.exists === false) {
           forgotLink.textContent = prev;
           msg(loginMsg, 'err', 'No hay ninguna cuenta con ese correo. Revisa la dirección o crea una cuenta nueva.');
@@ -666,14 +631,18 @@
         }
         if (r && r.sent) {
           forgotLink.textContent = prev;
-          msg(loginMsg, 'ok', 'Te hemos enviado un correo para restablecer tu contraseña. Revisa tu bandeja (y el spam).');
+          msg(loginMsg, 'ok', 'Te hemos enviado un correo para poner una contraseña nueva. Mira también en el correo no deseado.');
           return;
         }
-        // Funcion no lista (sin Resend) o fallo de envio: fallback al correo
-        // nativo de Supabase para no dejar al usuario sin enlace.
-        api.resetPassword(email, redirectTo).then(function () {
+        if (r && r.status === 429) {
           forgotLink.textContent = prev;
-          msg(loginMsg, 'ok', 'Te hemos enviado un correo para restablecer tu contraseña. Revisa tu bandeja (y el spam).');
+          msg(loginMsg, 'err', 'Ya te hemos enviado varios. Mira en el correo no deseado o prueba dentro de una hora.');
+          return;
+        }
+        // Si nuestro correo no sale, el de Supabase, para no dejar a nadie sin enlace.
+        api.resetPassword(email, window.location.origin + '/restablecer.html').then(function () {
+          forgotLink.textContent = prev;
+          msg(loginMsg, 'ok', 'Te hemos enviado un correo para poner una contraseña nueva. Mira también en el correo no deseado.');
         });
       });
     });
