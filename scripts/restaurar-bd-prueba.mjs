@@ -151,6 +151,8 @@ async function main() {
       if (!igual) diferencias += 1;
       console.log(`${igual ? 'OK     ' : 'DISTINTO'} ${concepto}: produccion ${prod.n}, restaurada ${n}`);
     }
+    // Las tareas programadas de la copia llaman a las funciones de verdad. Sin llave las rechazan, pero no tienen que ir.
+    psqlLocal('update cron.job set active = false');
     for (const e of errores) console.log(`ERROR    ${e.slice(0, 180)}`);
     const bien = diferencias === 0 && errores.length === 0;
     console.log(bien ? '\nLa copia restaura igual que produccion.' : `\n${diferencias} diferencias, ${errores.length} errores.`);
