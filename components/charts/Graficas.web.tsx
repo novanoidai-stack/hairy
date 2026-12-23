@@ -260,7 +260,7 @@ export function MapaCalor({ columnas, filas, valor, texto, titulo }: {
 }) {
   const tintaEncima = useTintaSobreGris();
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `52px repeat(${columnas.length}, minmax(0, 1fr))`, gap: 3, fontSize: 12, color: TINTA_2 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: `60px repeat(${columnas.length}, minmax(0, 1fr))`, gap: 3, fontSize: 12, color: TINTA_2 }}>
       <span />
       {columnas.map((c) => <span key={c} style={{ textAlign: 'center', paddingBottom: 3 }}>{c}</span>)}
       {filas.map((f, i) => (

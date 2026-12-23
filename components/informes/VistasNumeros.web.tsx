@@ -276,7 +276,9 @@ export function VistaIngresos({ d }: { d: DatosNumeros }) {
   );
 }
 
-const FRANJAS = ['9–11', '11–13', '13–15', '15–17', '17–20'];
+// La primera y la ultima no tienen tope: hay quien abre a las 8 y quien cierra a las 21.
+const FRANJAS = ['Hasta 11', '11–13', '13–15', '15–17', 'Desde 17'];
+const FRANJAS_LARGAS = ['antes de las 11', 'de 11 a 13', 'de 13 a 15', 'de 15 a 17', 'desde las 17'];
 const DIAS_MAPA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DIAS_LARGOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
@@ -317,7 +319,7 @@ export function VistaAgenda({ d }: { d: DatosNumeros }) {
           filas={FRANJAS}
           valor={(f, c) => (d.mapa[f][c] / maxMapa) * 100}
           texto={(f, c) => (d.mapa[f][c] > 0 ? String(d.mapa[f][c]) : '')}
-          titulo={(f, c) => `${DIAS_LARGOS[c]}, de ${FRANJAS[f]}: ${contar(d.mapa[f][c], 'cita')}`}
+          titulo={(f, c) => `${DIAS_LARGOS[c]}, ${FRANJAS_LARGAS[f]}: ${contar(d.mapa[f][c], 'cita')}`}
         />
       </Seccion>
 

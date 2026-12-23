@@ -12,6 +12,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { claveServicio } from '../shared/claveServicio.ts';
 import { corsPublico as cors } from '../shared/origenes.ts';
+import { asunto, correo, marcaDelNegocio, remitente } from '../shared/correoNegocio.ts';
 
 function json(body: unknown, status = 200, req?: Request) {
   return new Response(JSON.stringify(body), { status, headers: { ...(req ? cors(req) : {}), 'Content-Type': 'application/json' } });
@@ -63,20 +64,17 @@ Deno.serve(async (req: Request) => {
   const link = `${base}/app/bandeja`;
   const nombre = (conv.contacto_nombre || 'Un cliente').trim();
   const accion = TIPO_LABEL[claimed.tipo] || TIPO_LABEL.mensaje;
-  const asunto = conv.origen === 'presupuesto'
+  const titulo = conv.origen === 'presupuesto'
     ? `${nombre} ${accion}${numero ? ` (P-${numero})` : ''}`
-    : `${nombre} te ha escrito desde tu pagina de contacto`;
+    : `${nombre} te ha escrito desde tu página de contacto`;
   const cuerpoCorto = (claimed.cuerpo || '').slice(0, 280);
 
-  const html = `<div style='background:#F5F5F7;padding:24px 14px'><div style='max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:26px'>
-    <h1 style='margin:0 0 14px;font:bold 20px Arial;color:#1D1D1F'>${asunto}</h1>
-    ${cuerpoCorto ? `<p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#6E6E73;white-space:pre-wrap'>${cuerpoCorto}</p>` : ''}
-    <a href='${link}' style='display:inline-block;padding:12px 28px;background:#D83A00;color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:10px'>Ver y responder</a>
-  </div></div>`;
+  const marca = await marcaDelNegocio(admin, conv.negocio_id);
+  const html = correo({ marca, titulo, texto: cuerpoCorto, boton: 'Ver y responder', enlace: link, verEnlace: false });
 
   const client = new SMTPClient({ connection: { hostname: host, port, tls: true, auth: { username: usr, password: pass } } });
   try {
-    await client.send({ from: `Mecha <${usr}>`, to, subject: asunto, html });
+    await client.send({ from: remitente(marca, usr), to, subject: asunto(titulo), html });
     await client.close();
   } catch (e) {
     console.error('smtp_error', String(e));

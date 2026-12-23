@@ -3,6 +3,7 @@
 import { formatEUR, formatNumero, formatPct } from '@/lib/dinero';
 import { etiquetaCanal } from '@/lib/informes/lecturaNegocio';
 import { frasesPorQue, type DatosNumeros } from './VistasNumeros.web';
+import { marcaActual } from '@/lib/negocio/marca';
 import { voz } from '@/lib/negocio/voz';
 
 const decimal = (cents: number | null | undefined) => ((cents ?? 0) / 100).toFixed(2).replace('.', ',');
@@ -105,7 +106,7 @@ export function abrirInformePdf(d: DatosNumeros, etiqueta: string) {
     ['Vuelven cada', d.frecuencia.global.intervalos > 0 ? `${formatNumero(d.frecuencia.global.medianaDias)} días` : '—'],
     ['En riesgo', String(d.enRiesgo.length)],
   ])}
-  <footer>Mecha · ${esc(new Date().toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }))}</footer>
+  <footer>${esc(marcaActual()?.nombre || 'Mecha')} · ${esc(new Date().toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }))}</footer>
   </body></html>`;
 
   // Sin noopener: con esa bandera window.open devuelve null y no se puede escribir el documento.

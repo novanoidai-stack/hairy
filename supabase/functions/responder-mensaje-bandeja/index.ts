@@ -11,17 +11,9 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { claveServicio } from '../shared/claveServicio.ts';
+import { asunto, cabeceraCliente, COLA, esc, remitente } from '../shared/correoNegocio.ts';
+import { corsPublico as cors } from '../shared/origenes.ts';
 
-const ORIGINS = ['https://www.mechaa.es','https://mechaa.es','https://hairy-two.vercel.app','https://www.novanoidai.com','http://localhost:8080','http://localhost:8081','http://localhost:3000','http://localhost:19006'];
-function cors(req: Request) {
-  const o = req.headers.get('origin') || '';
-  return {
-    'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
 function json(body: unknown, status = 200, req?: Request) {
   return new Response(JSON.stringify(body), { status, headers: { ...(req ? cors(req) : {}), 'Content-Type': 'application/json' } });
 }
@@ -63,6 +55,8 @@ Deno.serve(async (req: Request) => {
   if (!to || !to.includes('@')) return json({ sent: false, error: 'sin_email' }, 400, req);
 
   const { data: portal } = await admin.from('negocio_portal').select('nombre_publico, color_acento, logo_url, web, slug').eq('negocio_id', conv.negocio_id).maybeSingle();
+  const { data: marcaNegocio } = await admin.rpc('marca_negocio', { p_negocio_id: conv.negocio_id });
+  const ficha = (marcaNegocio ?? {}) as { nombre?: string; icono?: string };
   const { data: owner } = await admin.from('profiles').select('email').eq('negocio_id', conv.negocio_id).eq('role', 'owner').order('created_at', { ascending: true }).limit(1).maybeSingle();
 
   const host = Deno.env.get('SMTP_HOST') || Deno.env.get('EMAIL_HOST') || 'smtp.hostinger.com';
@@ -73,10 +67,9 @@ Deno.serve(async (req: Request) => {
 
   let base = Deno.env.get('PUBLIC_APP_URL') || 'https://www.mechaa.es';
   if (base.endsWith('/')) base = base.slice(0, -1);
-  const salon = portal?.nombre_publico || 'tu salon';
+  const salon = portal?.nombre_publico || ficha.nombre || 'Tu peluquería';
   const rawColor = portal?.color_acento || '';
   const color = /^#?[0-9a-f]{6}$/i.test(rawColor) ? (rawColor.startsWith('#') ? rawColor : `#${rawColor}`) : '#D83A00';
-  const logoUrl = (portal?.logo_url || '').trim();
   const salonEmail = (owner?.email || '').trim().toLowerCase();
   const nombre = (conv.contacto_nombre || '').split(' ')[0] || '';
 
@@ -86,24 +79,24 @@ Deno.serve(async (req: Request) => {
     if (pre?.token) presupuestoLink = `${base}/app/presupuesto/${pre.token}`;
   }
 
-  const marca = logoUrl
-    ? `<img src='${logoUrl}' alt='${salon}' style='max-height:56px;max-width:220px;display:inline-block'/>`
-    : `<span style='font:bold 23px Arial;color:#1D1D1F'>${salon}</span>`;
+  const marca = cabeceraCliente(salon, portal?.logo_url, ficha.icono);
 
-  const html = `<div style='background:#F5F5F7;padding:24px 14px'><div style='max-width:520px;margin:0 auto'><div style='text-align:center;padding:6px 0 18px'>${marca}</div><div style='background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden'><div style='padding:26px'>
-    <p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#1D1D1F'>Hola ${nombre}, ${salon} te ha respondido:</p>
-    <p style='margin:0 0 20px;padding:14px 16px;background:#F5F5F7;border-radius:10px;font:14px Arial;line-height:1.6;color:#1D1D1F;white-space:pre-wrap'>${(msg.cuerpo || '').slice(0, 2000)}</p>
-    ${presupuestoLink ? `<a href='${presupuestoLink}' style='display:inline-block;padding:12px 28px;background:${color};color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:10px'>Ver tu presupuesto</a>` : ''}
-  </div></div><div style='text-align:center;padding:16px 6px 0;font:12px Arial;color:#6E6E73'><div style='font:bold 13px Arial;color:#6E6E73'>${salon}</div></div></div></div>`;
+  // Sin saltos de linea dentro: un renglon que acaba en espacio sale escrito como «=20» en medio del correo.
+  const respuesta = esc((msg.cuerpo || '').slice(0, 2000)).replace(/[ \t]*\r?\n/g, '<br>');
+  const html = `<div style='background:#F5F5F7;padding:24px 14px'><div style='max-width:520px;margin:0 auto'><div style='text-align:center;padding:6px 0 18px'>${marca}</div>`
+    + `<div style='background:#FFFFFF;border:1px solid rgba(0,0,0,.08);border-radius:14px;overflow:hidden'><div style='padding:26px'>`
+    + `<p style='margin:0 0 18px;font:14px Arial;line-height:1.6;color:#1D1D1F'>Hola${nombre ? ` ${esc(nombre)}` : ''}, ${esc(salon)} te ha respondido:</p>`
+    + `<p style='margin:0;padding:14px 16px;background:#F5F5F7;border-radius:10px;font:14px Arial;line-height:1.6;color:#1D1D1F'>${respuesta}</p>`
+    + (presupuestoLink ? `<a href='${presupuestoLink}' style='display:inline-block;margin-top:20px;padding:12px 28px;background:${color};color:#fff;font:bold 15px Arial;text-decoration:none;border-radius:10px'>Ver tu presupuesto</a>` : '')
+    + `</div></div><div style='text-align:center;padding:16px 6px 0;font:bold 13px Arial;color:#6E6E73'>${esc(salon)}</div></div></div>${COLA}`;
 
-  const fromName = salon.replace(/[<>"]/g, '').slice(0, 60);
   const client = new SMTPClient({ connection: { hostname: host, port, tls: true, auth: { username: usr, password: pass } } });
   try {
     await client.send({
-      from: `${fromName} <${usr}>`,
+      from: remitente({ nombre: salon }, usr),
       replyTo: salonEmail || usr,
       to,
-      subject: `Respuesta de ${salon}`,
+      subject: asunto(`Respuesta de ${salon}`),
       html,
     });
     await client.close();

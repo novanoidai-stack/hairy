@@ -17,7 +17,7 @@
 //   SMTP_FROM (def = SMTP_USER) PUBLIC_APP_URL (def https://www.mechaa.es)
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'npm:pdf-lib@1.17.1';
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from 'npm:pdf-lib@1.17.1';
 import { calcularComisiones } from './lib/motor.js';
 import { AVISO_LEGAL, CUOTA_PATRONAL_PCT } from './lib/parametrosLegales.js';
 import {
@@ -25,6 +25,8 @@ import {
   frasesCohortes, type VisitaHistorica,
 } from './lib/retencionClientes.ts';
 import { claveServicio, peticionDeServicio } from '../shared/claveServicio.ts';
+import { asunto, correo, marcaDelNegocio, remitente, type MarcaCorreo } from '../shared/correoNegocio.ts';
+import { perfilDesdeConfig } from '../../../lib/negocio/perfil.ts';
 
 const SERVICE_ROLE = claveServicio();
 const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', SERVICE_ROLE);
@@ -42,8 +44,8 @@ const ESTADOS_ACTIVOS = new Set(['pendiente', 'confirmada', 'completada']);
 const COMISION_PCT_POR_DEFECTO = 15;
 const MESES_HISTORICO = 13;
 const TOPE_HISTORICO = 20000;
-const DIAS_SEMANA = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
-const FRANJAS = ['09-11', '11-13', '13-15', '15-17', '17-20'];
+const DIAS_SEMANA = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const FRANJAS = ['Antes de las 11', 'De 11 a 13', 'De 13 a 15', 'De 15 a 17', 'Desde las 17'];
 function franjaIndex(hora: number): number {
   if (hora < 11) return 0;
   if (hora < 13) return 1;
@@ -52,8 +54,8 @@ function franjaIndex(hora: number): number {
   return 4;
 }
 
-const fmtEur = (n: number) => `${(n || 0).toFixed(2)} EUR`;
-const fmtPct = (n: number) => `${Math.round(n || 0)}%`;
+const fmtEur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0);
+const fmtPct = (n: number) => `${Math.round(n || 0)} %`;
 
 type Destinatario = { profile_id: string; negocio_id: string; email: string; nombre_negocio: string | null };
 type Rango = { desde: string; hasta: string };
@@ -71,8 +73,13 @@ function fmtDateEs(iso: string): string {
   return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(iso));
 }
 function fmtMonthEs(iso: string): string {
-  const s = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(iso));
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }).format(new Date(iso));
+}
+// «del 21 al 27 de diciembre de 2026», y con los dos meses si la semana cae entre dos.
+function fmtSemanaEs(r: Rango): string {
+  const [desde, hasta] = [fmtDateEs(r.desde), fmtDateEs(r.hasta)];
+  const [dia, , mes, , ano] = desde.split(' ');
+  return desde.slice(dia.length) === hasta.slice(hasta.indexOf(' ')) ? `del ${dia} al ${hasta}` : `del ${desde.endsWith(hasta.slice(-4)) ? `${dia} de ${mes}` : `${dia} de ${mes} de ${ano}`} al ${hasta}`;
 }
 function madridDateKey(iso: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
@@ -94,24 +101,25 @@ function madridHourAndDay(iso: string): { hour: number; day: number } {
 const PAGE_W = 595.28, PAGE_H = 841.89; // A4
 const L = 44, R = PAGE_W - 44;
 const BOTTOM = 46;
-const FUEGO = rgb(216 / 255, 58 / 255, 0);
+const deHex = (h: string): RGB => rgb(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]);
 const INK = rgb(29 / 255, 29 / 255, 31 / 255);
 const GREY = rgb(110 / 255, 110 / 255, 115 / 255);
 const LINE = rgb(0.9, 0.9, 0.91);
 
-type Ctx = { doc: PDFDocument; font: PDFFont; bold: PDFFont; page: PDFPage; y: number };
+type Ctx = { doc: PDFDocument; font: PDFFont; bold: PDFFont; page: PDFPage; y: number; acento: RGB };
 
 function newPage(ctx: Ctx) {
   ctx.page = ctx.doc.addPage([PAGE_W, PAGE_H]);
-  ctx.page.drawRectangle({ x: 0, y: PAGE_H - 6, width: PAGE_W, height: 6, color: FUEGO });
+  ctx.page.drawRectangle({ x: 0, y: PAGE_H - 6, width: PAGE_W, height: 6, color: ctx.acento });
   ctx.y = PAGE_H - 40;
 }
 function ensure(ctx: Ctx, need: number) {
   if (ctx.y - need < BOTTOM) newPage(ctx);
 }
 function sectionTitle(ctx: Ctx, t: string, subtitle?: string) {
-  ensure(ctx, 40);
-  ctx.page.drawLine({ start: { x: L, y: ctx.y + 12 }, end: { x: R, y: ctx.y + 12 }, thickness: 1, color: FUEGO });
+  // Con sitio para lo primero de la seccion: un titulo solo al pie de la pagina no se entiende.
+  ensure(ctx, 100);
+  ctx.page.drawLine({ start: { x: L, y: ctx.y + 12 }, end: { x: R, y: ctx.y + 12 }, thickness: 1, color: ctx.acento });
   ctx.page.drawText(t, { x: L, y: ctx.y, size: 12.5, font: ctx.bold, color: INK });
   if (subtitle) {
     const w = ctx.font.widthOfTextAtSize(subtitle, 9);
@@ -152,7 +160,8 @@ function drawKpiGrid(ctx: Ctx, items: Array<{ label: string; value: string }>, c
   ctx.y = topY - rows * 32 - 8;
 }
 function drawColumns(ctx: Ctx, cols: Array<{ title: string; rows: Array<[string, string]> }>) {
-  const n = cols.length;
+  // Una columna sola ocupa media pagina: a lo ancho, el numero queda lejisimos de su nombre.
+  const n = Math.max(2, cols.length);
   const gap = 18;
   const colW = (R - L - gap * (n - 1)) / n;
   const maxRows = Math.max(1, ...cols.map(c => c.rows.length));
@@ -187,10 +196,10 @@ function drawTable(
   headers.forEach((h, i) => {
     const w = widths[i];
     if (aligns[i] === 'right') {
-      const tw = ctx.bold.widthOfTextAtSize(h, 7.5);
+      const tw = ctx.bold.widthOfTextAtSize(h.toUpperCase(), 7.5);
       ctx.page.drawText(h.toUpperCase(), { x: x + w - tw, y: ctx.y, size: 7.5, font: ctx.bold, color: GREY });
     } else {
-      ctx.page.drawText(h.toUpperCase(), { x, y: ctx.y, size: 7.5, font: ctx.bold, color: GREY });
+      ctx.page.drawText(h.toUpperCase(), { x: x + (i ? 14 : 0), y: ctx.y, size: 7.5, font: ctx.bold, color: GREY });
     }
     x += w;
   });
@@ -209,7 +218,7 @@ function drawTable(
         ctx.page.drawText(c, { x: x + w - tw, y: ctx.y, size: 9, font: f, color: INK });
       } else {
         const txt = c.length > 34 ? `${c.slice(0, 32)}...` : c;
-        ctx.page.drawText(txt, { x, y: ctx.y, size: 9, font: f, color: INK });
+        ctx.page.drawText(txt, { x: x + (i ? 14 : 0), y: ctx.y, size: 9, font: f, color: INK });
       }
       x += w;
     });
@@ -234,10 +243,11 @@ function drawTable(
 // ===========================================================================
 interface DatosInforme {
   salon: string; tipoLabel: string; periodoLabel: string; generado: string;
+  marca: MarcaCorreo;
   kpis: Array<{ label: string; value: string }>;
   ocupacion: { porProf: Array<[string, string]>; porFranja: Array<[string, string]>; porDia: Array<[string, string]> };
   noShows: { subtitle: string; porProf: Array<[string, string]>; porServicio: Array<[string, string]> };
-  tiempos: { subtitle: string; espera: Array<[string, string]>; reposo: Array<[string, string]> };
+  tiempos: { subtitle: string; espera: Array<[string, string]>; reposo: Array<[string, string]> | null };
   ingresos: { porProf: Array<[string, string]>; porServicio: Array<[string, string]>; porCliente: Array<[string, string]> };
   servicios: { ranking: Array<[string, string]>; combos: Array<[string, string]> };
   fidelizacion: { kpis: Array<{ label: string; value: string }>; frase: string };
@@ -252,62 +262,64 @@ async function construirInformePdf(d: DatosInforme): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const ctx: Ctx = { doc, font, bold, page: doc.addPage([PAGE_W, PAGE_H]), y: 0 };
-  ctx.page.drawRectangle({ x: 0, y: PAGE_H - 6, width: PAGE_W, height: 6, color: FUEGO });
+  const ctx: Ctx = { doc, font, bold, page: doc.addPage([PAGE_W, PAGE_H]), y: 0, acento: deHex(d.marca.color) };
+  // Un nombre con un emoji hacia fallar el informe entero: esta letra no sabe pintarlo.
+  const cabe = new Set(font.getCharacterSet());
+  d = JSON.parse(JSON.stringify(d), (_, v) => (typeof v === 'string' ? [...v].filter((l) => cabe.has(l.codePointAt(0)!)).join('').trim() : v));
+  ctx.page.drawRectangle({ x: 0, y: PAGE_H - 6, width: PAGE_W, height: 6, color: ctx.acento });
   ctx.y = PAGE_H - 44;
 
-  ctx.page.drawText('mecha.', { x: L, y: ctx.y, size: 21, font: bold, color: INK });
+  const rotulo = d.marca.propia ? d.marca.nombre : 'mecha.';
+  ctx.page.drawText(rotulo, { x: L, y: ctx.y, size: Math.min(21, 21 * 290 / bold.widthOfTextAtSize(rotulo, 21)), font: bold, color: INK });
   ctx.page.drawText(d.tipoLabel, { x: L, y: ctx.y - 15, size: 10, font, color: GREY });
   const rightLine = (text: string, ty: number, f: PDFFont, color = GREY) => {
     const w = f.widthOfTextAtSize(text, 9.5);
     ctx.page.drawText(text, { x: R - w, y: ty, size: 9.5, font: f, color });
   };
-  rightLine(d.salon, ctx.y, bold, INK);
+  if (!d.marca.propia) rightLine(d.salon, ctx.y, bold, INK);
   rightLine(d.periodoLabel, ctx.y - 13, font);
   rightLine(`Generado el ${d.generado}`, ctx.y - 26, font);
-  ctx.y -= 46;
-  ctx.page.drawLine({ start: { x: L, y: ctx.y }, end: { x: R, y: ctx.y }, thickness: 1.5, color: FUEGO });
-  ctx.y -= 22;
+  ctx.y -= 62;
 
   sectionTitle(ctx, 'Resumen');
   drawKpiGrid(ctx, d.kpis, 3);
 
-  sectionTitle(ctx, 'Distribucion de citas', `${d.kpis[0]?.value ?? ''} citas en el periodo`);
+  sectionTitle(ctx, 'Reparto de citas', `${d.kpis[0]?.value ?? ''} citas en el periodo`);
   drawColumns(ctx, [
     { title: 'Por profesional', rows: d.ocupacion.porProf },
     { title: 'Por franja horaria', rows: d.ocupacion.porFranja },
-    { title: 'Por dia', rows: d.ocupacion.porDia },
+    { title: 'Por día', rows: d.ocupacion.porDia },
   ]);
 
-  sectionTitle(ctx, 'No-shows', d.noShows.subtitle);
+  sectionTitle(ctx, 'Ausencias', d.noShows.subtitle);
   drawColumns(ctx, [
     { title: 'Por profesional', rows: d.noShows.porProf },
     { title: 'Por servicio', rows: d.noShows.porServicio },
   ]);
 
-  sectionTitle(ctx, 'Tiempos productivos', d.tiempos.subtitle);
+  sectionTitle(ctx, 'Huecos entre citas', d.tiempos.subtitle);
   drawColumns(ctx, [
-    { title: 'Espera media entre citas', rows: d.tiempos.espera },
-    { title: 'Reposo aprovechado', rows: d.tiempos.reposo },
+    { title: 'Hueco medio', rows: d.tiempos.espera },
+    ...(d.tiempos.reposo ? [{ title: 'Reposo aprovechado', rows: d.tiempos.reposo }] : []),
   ]);
 
-  sectionTitle(ctx, 'Ingresos');
+  sectionTitle(ctx, 'Ingresos', 'según el precio de cada servicio');
   drawColumns(ctx, [
     { title: 'Por profesional', rows: d.ingresos.porProf },
-    { title: 'Por servicio (top 10)', rows: d.ingresos.porServicio },
-    { title: 'Por cliente (top 10)', rows: d.ingresos.porCliente },
+    { title: 'Por servicio', rows: d.ingresos.porServicio },
+    { title: 'Por cliente', rows: d.ingresos.porCliente },
   ]);
 
   sectionTitle(ctx, 'Servicios');
   drawColumns(ctx, [
-    { title: 'Ranking (top 10)', rows: d.servicios.ranking },
-    { title: 'Combinaciones frecuentes', rows: d.servicios.combos },
+    { title: 'Los más pedidos', rows: d.servicios.ranking },
+    { title: 'El mismo día', rows: d.servicios.combos },
   ]);
 
-  sectionTitle(ctx, 'Fidelizacion de clientes', '13 meses de historial');
+  sectionTitle(ctx, 'Clientes que vuelven', 'con los últimos 13 meses');
   drawKpiGrid(ctx, d.fidelizacion.kpis, 3);
-  drawParagraph(ctx, d.fidelizacion.frase);
-  ctx.y -= 4;
+  if (d.fidelizacion.frase) drawParagraph(ctx, d.fidelizacion.frase);
+  ctx.y -= 14;
 
   sectionTitle(ctx, 'Comisiones', d.comisiones.subtitle);
   drawTable(ctx, d.comisiones.headers, d.comisiones.rows, d.comisiones.widths, d.comisiones.aligns, d.comisiones.totals);
@@ -315,21 +327,11 @@ async function construirInformePdf(d: DatosInforme): Promise<Uint8Array> {
 
   ensure(ctx, 20);
   ctx.page.drawText(
-    'Informe generado automaticamente por Mecha a partir de los mismos calculos que ves en la app.',
+    'Con las mismas cuentas que ves en Informes, dentro del programa.',
     { x: L, y: BOTTOM - 14, size: 7.5, font, color: GREY },
   );
 
   return doc.save();
-}
-
-function emailHtml(o: { titulo: string; salon: string; periodoLabel: string; cta: string }): string {
-  return `<div style='max-width:520px;margin:0 auto;padding:28px 22px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1c1814;'>`
-    + `<div style='font-size:20px;font-weight:800;color:#f4501e;'>mecha.</div>`
-    + `<div style='background:#fffdfb;border:1px solid rgba(40,30,24,0.10);border-radius:14px;padding:24px;margin-top:16px;'>`
-    + `<h1 style='font-size:18px;margin:0 0 10px;'>${o.titulo}</h1>`
-    + `<p style='font-size:14px;line-height:1.6;color:#5c5249;margin:0 0 20px;'>Aqui tienes el informe completo de ${o.salon} del periodo <strong>${o.periodoLabel}</strong>, en el PDF adjunto.</p>`
-    + `<a href='${o.cta}' style='display:inline-block;background:#f4501e;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;'>Ver informe en la app</a>`
-    + `</div></div>`;
 }
 
 // ===========================================================================
@@ -381,7 +383,7 @@ Deno.serve(async (req) => {
   }
 
   const tipoLabel = tipo === 'semanal' ? 'Informe semanal' : 'Informe mensual';
-  const periodoLabel = tipo === 'semanal' ? `${fmtDateEs(rango.desde)} - ${fmtDateEs(rango.hasta)}` : fmtMonthEs(rango.desde);
+  const periodoLabel = tipo === 'semanal' ? fmtSemanaEs(rango) : `de ${fmtMonthEs(rango.desde)}`;
   const generado = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(new Date());
   const cta = `${APP_URL}/app/informes`;
   const trecemesesAtras = new Date();
@@ -389,7 +391,7 @@ Deno.serve(async (req) => {
 
   const client = new SMTPClient({ connection: { hostname: SMTP_HOST, port: SMTP_PORT, tls: true, auth: { username: SMTP_USER, password: SMTP_PASS } } });
 
-  let enviados = 0; let fallidos = 0;
+  let enviados = 0; let fallidos = 0; let sinActividad = 0;
   for (const dest of pendientes) {
     try {
       const [citasRes, cobrosRes, gastosRes, srvRes, profRes, cltRes, histRes, cfgRes, fiscalRes] = await Promise.all([
@@ -412,6 +414,10 @@ Deno.serve(async (req) => {
 
       const citas = (citasRes.data ?? []) as CitaRow[];
       const cobros = cobrosRes.data ?? [];
+      // Un negocio que aun no ha empezado, o cerrado por vacaciones: un informe a cero no dice nada.
+      if (!citas.length && !cobros.length && !testEmail) { sinActividad++; continue; }
+      const config = (cfgRes.data?.config ?? {}) as Record<string, unknown>;
+      const marca = await marcaDelNegocio(admin, dest.negocio_id);
       const gastos = gastosRes.data ?? [];
       const servicios = srvRes.data ?? [];
       const profesionales = profRes.data ?? [];
@@ -564,18 +570,14 @@ Deno.serve(async (req) => {
       const frecuencia = frecuenciaRetorno(visitasHistoricas);
       const cohortes = cohortesRetencion(visitasHistoricas, { meses: 12, hasta: new Date(), offsets: 6 });
       const fraseCohortes = frasesCohortes(cohortes);
-      const inactivos60 = (() => {
-        const now = new Date();
-        let n = 0;
-        const porCliente: Record<string, number> = {};
-        activas.forEach(c => { if (c.cliente_id) porCliente[c.cliente_id] = Math.max(porCliente[c.cliente_id] ?? 0, new Date(c.inicio).getTime()); });
-        Object.values(porCliente).forEach(t => { if ((now.getTime() - t) / 86400000 > 60) n++; });
-        return n;
-      })();
+      // Con las visitas de los 13 meses: mirando solo las del periodo salia siempre cero.
+      const ultimaVisita = new Map<string, number>();
+      visitasHistoricas.forEach((v) => ultimaVisita.set(v.clienteId, Math.max(ultimaVisita.get(v.clienteId) ?? 0, v.fecha.getTime())));
+      const inactivos60 = [...ultimaVisita.values()].filter((t) => (Date.now() - t) / 86400000 > 60).length;
 
       // -- Comisiones: mismo motor que la app (modelo "configurado": % de ficha, con
       // COMISION_PCT_POR_DEFECTO como respaldo si el profesional no tiene el suyo). --
-      const cfgSalon = (cfgRes.data?.config ?? {}) as { comisionBase?: number; comisionBaseImporte?: string };
+      const cfgSalon = config as { comisionBase?: number; comisionBaseImporte?: string };
       const pctSalon = Number(cfgSalon.comisionBase ?? COMISION_PCT_POR_DEFECTO);
       const facturacionPorProf = [...profsActivos].map((p: { id: string; nombre: string; comision_pct: number | null }) => {
         const profCobros = cobros.filter((c: { profesional_id: string | null }) => c.profesional_id === p.id);
@@ -606,16 +608,17 @@ Deno.serve(async (req) => {
       // ---------------------------------------------------------------------
       // Ensamblar los datos del PDF
       // ---------------------------------------------------------------------
-      const salon = dest.nombre_negocio || 'tu salon';
+      const salon = dest.nombre_negocio || 'tu negocio';
+      // Quien no trabaja con reposos no los ve, salvo que haya habido alguno.
+      const conReposo = perfilDesdeConfig(config).modulos.fases || reposoGlobalTotal > 0;
       const kpis = [
         { label: 'Citas totales', value: String(totalCitas) },
         { label: hayCobros ? 'Cobrado (real)' : 'Ingresos (estim.)', value: fmtEur(ingresosReal) },
-        { label: 'Citas / profesional', value: (Math.round(ocupacionGlobal * 10) / 10).toString() },
-        { label: 'No-shows', value: `${noShows.length} (${fmtPct(tasaNoShow)})` },
-        { label: 'Espera media', value: `${Math.round(esperaGlobal)} min` },
-        { label: 'Reposo aprovechado', value: fmtPct(reposoGlobalPct) },
-        { label: 'Clientes activos', value: String(clientesActivosSet.size) },
-        { label: 'Vuelven cada', value: frecuencia.global.intervalos > 0 ? `${Math.round(frecuencia.global.medianaDias)} dias` : 'Sin datos' },
+        { label: 'Citas / profesional', value: (Math.round(ocupacionGlobal * 10) / 10).toLocaleString('es-ES') },
+        { label: 'Ausencias', value: `${noShows.length} (${fmtPct(tasaNoShow)})` },
+        { label: 'Hueco medio', value: `${Math.round(esperaGlobal)} min` },
+        ...(conReposo ? [{ label: 'Reposo aprovechado', value: fmtPct(reposoGlobalPct) }] : []),
+        { label: 'Clientes atendidos', value: String(clientesActivosSet.size) },
         ...(gastos.length > 0 ? [{ label: 'Margen (cobrado - gastos)', value: fmtEur(ingresosReal - totalGastos) }] : []),
       ];
 
@@ -623,12 +626,12 @@ Deno.serve(async (req) => {
         const l = comisionCalculo.lineas[i];
         return [
           p.nombre, String(p.citas), fmtEur(l?.baseSinIva ?? 0), fmtEur(l?.comision ?? 0),
-          `${Math.round(l?.porcentajeEfectivo ?? 0)}%`, fmtEur(l?.costeEmpresa ?? 0), p.real ? 'Real' : 'Estimado',
+          `${Math.round(l?.porcentajeEfectivo ?? 0)} %`, fmtEur(l?.costeEmpresa ?? 0), p.real ? 'Real' : 'Estimado',
         ];
       });
 
       const datos: DatosInforme = {
-        salon, tipoLabel, periodoLabel, generado, kpis,
+        marca, salon, tipoLabel, periodoLabel, generado, kpis,
         ocupacion: {
           porProf: ocupacionPorProf.map(p => [p.nombre, String(p.citas)]),
           porFranja: FRANJAS.map((f, i) => [f, String(franjaCount[i])]),
@@ -640,17 +643,17 @@ Deno.serve(async (req) => {
           porServicio: Object.entries(nsPorServicio).sort(([, a], [, b]) => b - a).map(([id, c]) => [srvMap.get(id)?.nombre || id, String(c)]),
         },
         tiempos: {
-          subtitle: `${Math.round(reposoGlobalPct)}% de reposo aprovechado en global`,
+          subtitle: conReposo ? `${Math.round(reposoGlobalPct)} % de reposo aprovechado` : '',
           espera: [...profsActivos].map((p: { id: string; nombre: string }) => {
             const gaps = esperaPorProf[p.id] || [];
             const avg = gaps.length > 0 ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
             return [p.nombre, `${avg} min`] as [string, string];
           }),
-          reposo: [...profsActivos].flatMap((p: { id: string; nombre: string }) => {
+          reposo: !conReposo ? null : [...profsActivos].flatMap((p: { id: string; nombre: string }) => {
             const r = reposoPorProf[p.id];
             if (!r) return [];
             const pct = r.totalMin > 0 ? (r.usedMin / r.totalMin) * 100 : 0;
-            return [[p.nombre, `${Math.round(pct)}%`] as [string, string]];
+            return [[p.nombre, `${Math.round(pct)} %`] as [string, string]];
           }),
         },
         ingresos: {
@@ -664,18 +667,18 @@ Deno.serve(async (req) => {
         },
         fidelizacion: {
           kpis: [
-            { label: 'Base fidelizada hoy', value: String(baseFidelizadaHoy) },
-            { label: 'Vuelven cada', value: frecuencia.global.intervalos > 0 ? `${Math.round(frecuencia.global.medianaDias)} dias` : 'Sin datos' },
-            { label: 'Estrenaron el salon', value: String(embudo.nuevos) },
-            { label: 'Volvieron 2a vez', value: `${embudo.volvieron} (${Math.round(embudo.pctVuelven)}%)` },
-            { label: 'Ya son del salon (3+)', value: `${embudo.fieles} (${Math.round(embudo.pctFieles)}%)` },
-            { label: 'En riesgo (60+ dias)', value: String(inactivos60) },
+            { label: 'Clientes fijos hoy', value: String(baseFidelizadaHoy) },
+            { label: 'Vuelven cada', value: frecuencia.global.intervalos > 0 ? `${Math.round(frecuencia.global.medianaDias)} días` : 'Sin datos' },
+            { label: 'Vinieron por primera vez', value: String(embudo.nuevos) },
+            { label: 'Volvieron otra vez', value: `${embudo.volvieron} (${Math.round(embudo.pctVuelven)} %)` },
+            { label: 'Con 3 visitas o más', value: `${embudo.fieles} (${Math.round(embudo.pctFieles)} %)` },
+            { label: 'Más de 60 días sin venir', value: String(inactivos60) },
           ],
-          frase: fraseCohortes,
+          frase: cohortes.cohortes.some((x) => x.tamano > 0) ? fraseCohortes : '',
         },
         comisiones: {
-          subtitle: 'porcentaje configurado de cada profesional (o 30% si no tiene uno propio)',
-          headers: ['Profesional', 'Citas', 'Base s/IVA', 'Comision', '%', 'Coste empresa', 'Origen'],
+          subtitle: `el porcentaje de cada profesional, o el ${pctSalon} % si no tiene uno propio`,
+          headers: ['Profesional', 'Citas', 'Base sin IVA', 'Comisión', '%', 'Coste empresa', 'Origen'],
           rows: comRows,
           widths: [128, 42, 78, 72, 38, 84, 60],
           aligns: ['left', 'right', 'right', 'right', 'right', 'right', 'left'],
@@ -684,17 +687,20 @@ Deno.serve(async (req) => {
             fmtEur(comisionCalculo.totales.baseSinIva), fmtEur(comisionCalculo.totales.comisiones), '',
             fmtEur(comisionCalculo.totales.costeEmpresa), '',
           ],
-          aviso: `Comision sobre la base sin IVA (el IVA es de Hacienda, no del salon). El coste de empresa anade la cuota patronal del ${CUOTA_PATRONAL_PCT}%. ${AVISO_LEGAL}`,
+          aviso: `Comisión sobre la base sin IVA (el IVA es de Hacienda, no del negocio). El coste de empresa añade la cuota patronal del ${String(CUOTA_PATRONAL_PCT).replace('.', ',')} %. ${AVISO_LEGAL}`,
         },
       };
 
       const pdfBytes = await construirInformePdf(datos);
 
       await client.send({
-        from: `Mecha <${SMTP_FROM}>`,
+        from: remitente(marca, SMTP_FROM),
         to: dest.email,
-        subject: `${tipoLabel} de ${salon} - ${periodoLabel}`,
-        html: emailHtml({ titulo: tipoLabel, salon, periodoLabel, cta }),
+        subject: asunto(`${tipoLabel} ${periodoLabel}`),
+        html: correo({
+          marca, titulo: `${tipoLabel} ${periodoLabel}`, verEnlace: false, boton: 'Ver en el programa', enlace: cta,
+          texto: `En el PDF tienes la actividad de ${salon}: citas, ingresos, clientes que vuelven y comisiones.`,
+        }),
         attachments: [{ filename: `${tipo === 'semanal' ? 'informe-semanal' : 'informe-mensual'}-${periodoDesdeDate}.pdf`, content: toB64(pdfBytes), encoding: 'base64', contentType: 'application/pdf' }],
       });
 
@@ -710,5 +716,5 @@ Deno.serve(async (req) => {
   }
   try { await client.close(); } catch { /* ignore */ }
 
-  return json({ ok: true, enviados, fallidos });
+  return json({ ok: true, enviados, fallidos, sin_actividad: sinActividad });
 });
