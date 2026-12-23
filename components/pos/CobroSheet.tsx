@@ -676,9 +676,9 @@ export function CobroSheet(props: CobroSheetProps) {
   // Que se cobra y con que llamadas. La primera lleva los productos, la propina y el vale: con varias citas es la
   // del vale. Se monta una vez y al reintentar van las mismas, que es lo que impide cobrar dos veces.
   const montarIntento = (): Intento => {
-    const tarjeta: Intento['tarjeta'] = trAplicadoCents > 0 ? { cents: trAplicadoCents, estado: 'pendiente', motivo: '' } : null;
+    const tarjeta: Intento['tarjeta'] = trAplicadoCents > 0 ? { cents: trAplicadoCents, aplicadoCents: 0, estado: 'pendiente', motivo: '' } : null;
     const vale = vales.deDinero;
-    const una = (nombre: string, citaId: string | null, llamada: Llamada): Intento => ({ partes: [parte({ nombre, citaId, llamada, cents: enteroCents })], tarjeta });
+    const una = (nombre: string, citaId: string | null, llamada: Llamada): Intento => ({ partes: [parte({ nombre, citaId, llamada, cents: enteroCents, propinaCents })], tarjeta });
 
     if (props.mode === 'walkin') {
       const args = {
@@ -735,6 +735,7 @@ export function CobroSheet(props: CobroSheetProps) {
           citaId: id,
           clienteId: filas.get(id)?.clienteId,
           cents: reparto?.[n].cents ?? (orden.length === 1 ? enteroCents : null),
+          propinaCents: args.p_propina_cents,
           llamada: vale && n === 0
             ? { rpc: 'club_cobrar_con_vale', args: { ...args, p_vale_id: vale.vale.id, p_lineas: lineasPayload } }
             : { rpc: 'crear_cobro_desde_cita', args: { ...args, p_lineas_extra: n === 0 ? lineasPayload : [] } },
@@ -760,10 +761,10 @@ export function CobroSheet(props: CobroSheetProps) {
     cobroDe: async (p: Parte) => (await pedir<{ cobro_id: string | null } | null>(() => (props.mode === 'presupuesto'
       ? supabase.from('presupuestos').select('cobro_id').eq('id', props.presupuestoId).maybeSingle()
       : supabase.from('citas').select('cobro_id').eq('id', p.citaId).maybeSingle())))?.cobro_id ?? null,
-    // El servidor bloquea la tarjeta y hace saldo y movimiento en una sola transaccion. No hay otro camino a
+    // El servidor bloquea la tarjeta y hace saldo y movimientos en una sola transaccion. No hay otro camino a
     // proposito: esas tablas no tienen politicas de escritura.
-    descontarTarjeta: (cobroId: string) => pedir<void>(() => supabase.rpc('aplicar_tarjeta_regalo_a_cobro', {
-      p_tarjeta_id: trTarjeta?.id, p_cobro_id: cobroId, p_importe_cents: trAplicadoCents,
+    descontarTarjeta: (cobroIds: string[], cents: number) => pedir<number>(() => supabase.rpc('pagar_con_tarjeta_regalo', {
+      p_tarjeta_id: trTarjeta?.id, p_cobros: cobroIds, p_importe_cents: cents,
     })),
     frase: (e: unknown) => {
       if (e === SIN_RED) return SIN_RED.message;
@@ -855,6 +856,8 @@ export function CobroSheet(props: CobroSheetProps) {
     if (props.mode !== 'cita' || props.citaIds.length !== 1) return;
     // iniciar_cobro_online no sabe de vales: se pagaria con descuento y el vale seguiria vivo.
     if (vales.hay) { setError('Con un vale no se puede cobrar por enlace. Cobra aquí o quita el vale.'); return; }
+    // Ni de tarjetas regalo: el enlace pediria el total entero.
+    if (trAplicadoCents > 0) { setError('Con una tarjeta regalo no se puede cobrar por enlace. Cobra aquí o deja de usar su saldo.'); return; }
     if (totalCents <= 0) { setError('El total debe ser mayor que 0.'); return; }
     setError('');
     qrBusyRef.current = true;

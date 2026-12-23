@@ -11,6 +11,7 @@ import { ProductosVendidosSection } from '@/components/informes/ProductosVendido
 import { ControlHorarioSection } from '@/components/informes/ControlHorarioSection.web';
 import { AuditoriaSection } from '@/components/informes/AuditoriaSection';
 import { descargarCajaDiariaCsv, type DiaCaja } from '@/components/informes/exportarInforme.web';
+import { porFormaDePago } from '@/lib/caja/resumenDia';
 import type { CobroInforme } from '@/lib/informes/lecturaNegocio';
 
 type Registro = 'tickets' | 'caja' | 'productos' | 'jornada' | 'cambios';
@@ -32,18 +33,22 @@ export function RegistrosLegales({ negocioId, desde, hasta, cobros, clientes, pr
       if (!c.cobrado_at) continue;
       // Dia del salon, no de Greenwich: un cobro a las 00:30 no es de ayer.
       const dia = format(new Date(c.cobrado_at), 'yyyy-MM-dd');
-      const e = mapa.get(dia) ?? { fecha: dia, cobros: 0, totalCents: 0, efectivoCents: 0, tarjetaCents: 0, otrosCents: 0, propinasCents: 0 };
+      const e = mapa.get(dia) ?? { fecha: dia, cobros: 0, totalCents: 0, efectivoCents: 0, tarjetaCents: 0, otrosCents: 0, regaloCents: 0, propinasCents: 0 };
+      const pago = porFormaDePago(c);
       e.cobros += 1;
       e.totalCents += c.total_cents ?? 0;
-      e.efectivoCents += c.efectivo_cents ?? 0;
-      e.tarjetaCents += c.datafono_cents ?? 0;
-      e.otrosCents += (c.online_cents ?? 0) + (c.bizum_cents ?? 0);
+      e.efectivoCents += pago.efectivoCents;
+      e.tarjetaCents += pago.tarjetaCents;
+      e.otrosCents += pago.onlineCents + pago.bizumCents;
+      e.regaloCents += pago.regaloCents;
       e.propinasCents += c.propina_cents ?? 0;
       mapa.set(dia, e);
     }
     return Array.from(mapa.values()).sort((a, b) => b.fecha.localeCompare(a.fecha));
   }, [cobros]);
 
+  // Quien no vende tarjetas regalo no tiene por que ver una columna a cero.
+  const conRegalo = dias.some((d) => d.regaloCents > 0);
   const mapaClientes = useMemo(() => new Map(clientes.map((c) => [c.id, { nombre: c.nombre }])), [clientes]);
   const mapaProfesionales = useMemo(() => new Map(profesionales.map((p) => [p.id, { nombre: p.nombre }])), [profesionales]);
 
@@ -85,6 +90,7 @@ export function RegistrosLegales({ negocioId, desde, hasta, cobros, clientes, pr
                     <th className="n-derecha">Efectivo</th>
                     <th className="n-derecha">Tarjeta</th>
                     <th className="n-derecha">Bizum y online</th>
+                    {conRegalo ? <th className="n-derecha">Tarjeta regalo</th> : null}
                     <th className="n-derecha">Propinas</th>
                   </tr>
                 </thead>
@@ -97,6 +103,7 @@ export function RegistrosLegales({ negocioId, desde, hasta, cobros, clientes, pr
                       <td className="n-derecha">{formatEUR(d.efectivoCents)}</td>
                       <td className="n-derecha">{formatEUR(d.tarjetaCents)}</td>
                       <td className="n-derecha">{formatEUR(d.otrosCents)}</td>
+                      {conRegalo ? <td className="n-derecha">{formatEUR(d.regaloCents)}</td> : null}
                       <td className="n-derecha">{formatEUR(d.propinasCents)}</td>
                     </tr>
                   ))}

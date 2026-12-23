@@ -7,24 +7,19 @@ import { es } from 'date-fns/locale';
 import { supabase } from '@/lib/supabase';
 import { mensajeDeError } from '@/lib/errores';
 import { formatEUR } from '@/lib/dinero';
-import { METODO_LABEL } from '@/lib/caja/resumenDia';
+import { comoSePago, porFormaDePago, regaloDe, vendeRegalo, type CobroDia } from '@/lib/caja/resumenDia';
 import { olvidarClub, useTieneClub } from '@/lib/club/useClub';
 import { Boton, Campo, Dialogo, Entrada, Fila, Hoja, Lista, Vacio } from '@/components/numeros/kit.web';
 import { voz } from '@/lib/negocio/voz';
 
-export type CobroListado = {
+export type CobroListado = CobroDia & {
   id: string;
   cobrado_at: string;
   total_cents: number;
-  propina_cents?: number | null;
-  descuento_cents?: number | null;
-  metodo?: string | null;
   cita_id?: string | null;
   idempotency_key?: string | null;
   clienteNombre?: string | null;
   profesionalNombre?: string | null;
-  efectivo_cents?: number | null;
-  datafono_cents?: number | null;
 };
 
 type Linea = { nombre: string; precio_cents: number; cantidad: number };
@@ -75,6 +70,14 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
 
   // Lo cobrado por pasarela se devuelve por la pasarela; lo demas se anula en el libro.
   const porPasarela = (cobro.idempotency_key ?? '').startsWith('pago:');
+  const pago = porFormaDePago(cobro);
+  const alAnular = [
+    'Queda anotado con tu nombre y el motivo.',
+    cobro.cita_id ? 'La cita vuelve a estar por cobrar.' : '',
+    regaloDe(cobro) > 0 ? `Los ${formatEUR(regaloDe(cobro), { decimales: 'auto' })} de la tarjeta regalo vuelven a su saldo.` : '',
+    vendeRegalo(cobro) ? 'La tarjeta regalo se queda sin saldo.' : '',
+    conClub ? 'Sus fichas del club se quitan y, si se usó un vale, vuelve a valer.' : '',
+  ].filter(Boolean).join(' ');
 
   const anular = async () => {
     setOcupado(true);
@@ -132,7 +135,16 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
         )}
         <div style={{ marginTop: 16 }}>
           <Lista sinLinea>
-            <Fila titulo="Método" valor={METODO_LABEL[cobro.metodo ?? ''] ?? cobro.metodo ?? '—'} />
+            <Fila titulo="Método" valor={comoSePago(cobro) || '—'} />
+            {pago.regaloCents > 0 && pago.regaloCents < cobro.total_cents ? (
+              <>
+                <Fila titulo="Con tarjeta regalo" valor={formatEUR(pago.regaloCents)} />
+                {pago.efectivoCents > 0 ? <Fila titulo="En efectivo" valor={formatEUR(pago.efectivoCents)} /> : null}
+                {pago.tarjetaCents > 0 ? <Fila titulo="Con tarjeta" valor={formatEUR(pago.tarjetaCents)} /> : null}
+                {pago.bizumCents > 0 ? <Fila titulo="Por Bizum" valor={formatEUR(pago.bizumCents)} /> : null}
+                {pago.onlineCents > 0 ? <Fila titulo="Señal" valor={formatEUR(pago.onlineCents)} /> : null}
+              </>
+            ) : null}
             {cobro.profesionalNombre ? <Fila titulo="Profesional" valor={cobro.profesionalNombre} /> : null}
             {quien ? <Fila titulo="Lo cobró" valor={quien} /> : null}
             {cobro.descuento_cents ? <Fila titulo="Descuento" valor={`−${formatEUR(cobro.descuento_cents)}`} /> : null}
@@ -145,7 +157,7 @@ export function CobroDetalleHoja({ cobro, onCerrar, onCambio, onVerLibro }: {
       {anulando ? (
         <Dialogo
           titulo="Anular este cobro"
-          texto={`Queda anotado con tu nombre y el motivo.${cobro.cita_id ? ' La cita vuelve a estar por cobrar.' : ''}${conClub ? ' Sus fichas del club se quitan y, si se usó un vale, vuelve a valer.' : ''}`}
+          texto={alAnular}
           confirmar={ocupado ? 'Anulando…' : 'Anular cobro'}
           peligro ocupado={ocupado || motivo.trim().length < 3}
           onConfirmar={anular}

@@ -20,7 +20,7 @@ export const manualCaja: ManualContent = {
     },
     {
       titulo: 'Arqueo del día',
-      texto: 'Arriba ves lo cobrado hoy y por dónde ha entrado. Con la caja abierta, la línea del cajón dice lo que debería haber: cambio, más lo cobrado en efectivo, menos lo gastado de ahí. Al cerrar cuentas el dinero, y el resultado queda en Cierres.',
+      texto: 'Arriba ves lo cobrado hoy y por dónde ha entrado. Con la caja abierta, la línea del cajón dice lo que debería haber: cambio, más lo cobrado en efectivo, menos lo gastado de ahí. Lo que se paga con una tarjeta regalo va aparte: ese dinero entró al venderla. Al cerrar cuentas el dinero, y el resultado queda en Cierres.',
       captura: '/manuals/caja/arqueo.png',
       highlight: { top: '21%', left: '36%', width: '47%', height: '13%' },
     },

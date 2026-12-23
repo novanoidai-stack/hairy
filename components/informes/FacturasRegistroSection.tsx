@@ -17,7 +17,7 @@ import { supabase } from '@/lib/supabase';
 import { DESIGN_TOKENS as T } from '@/lib/designTokens';
 import { mensajeDeError } from '@/lib/errores';
 import { generarTicketPdf, descargarBlob } from '@/lib/caja/ticketPdf';
-import { METODO_LABEL } from '@/lib/caja/resumenDia';
+import { comoSePago, METODO_LABEL, regaloDe, type CobroDia } from '@/lib/caja/resumenDia';
 import { todasLasFilas } from '@/lib/datos/todasLasFilas';
 import { contar, formatEUR } from '@/lib/dinero';
 import { useResponsive } from '@/lib/hooks/useResponsive';
@@ -41,6 +41,7 @@ interface TicketRow {
   total_cents: number;
   propina_cents: number;
   descuento_cents: number;
+  /** Su codigo; si pago una tarjeta regalo, ya escrito. */
   metodo: string;
   cliente: string | null;
   servicio: string | null;
@@ -73,13 +74,9 @@ const PAGINA = 50;
 const eurCsv = (c: number) => (c / 100).toFixed(2);
 const metodoDe = (m: string) => METODO_LABEL[m] ?? m;
 
-type CobroCrudo = {
+type CobroCrudo = CobroDia & {
   id: string;
   cobrado_at: string | null;
-  total_cents: number | null;
-  propina_cents: number | null;
-  descuento_cents: number | null;
-  metodo: string | null;
   cliente_id: string | null;
   citas?: { clientes?: { nombre?: string | null } | null; servicios?: { nombre?: string | null } | null } | Array<{ clientes?: { nombre?: string | null } | null; servicios?: { nombre?: string | null } | null }> | null;
 };
@@ -114,7 +111,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
         const [cobrosRes, emisorRes] = await Promise.all([
           todasLasFilas<CobroCrudo>((a, b) => supabase
             .from('cobros')
-            .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, metodo, estado, cliente_id, citas!cobros_cita_id_fkey ( clientes ( nombre ), servicios ( nombre ) )')
+            .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, estado, cliente_id, tarjetas_regalo_movimientos ( importe_cents ), citas!cobros_cita_id_fkey ( clientes ( nombre ), servicios ( nombre ) )')
             .eq('negocio_id', negocioId)
             .eq('estado', 'completado')
             .gte('cobrado_at', desde.toISOString())
@@ -161,7 +158,7 @@ export function FacturasRegistroSection({ negocioId, desde, hasta, clientes, onA
             total_cents: c.total_cents ?? 0,
             propina_cents: c.propina_cents ?? 0,
             descuento_cents: c.descuento_cents ?? 0,
-            metodo: c.metodo ?? '',
+            metodo: regaloDe(c) > 0 ? comoSePago(c) : c.metodo ?? '',
             cliente: cita?.clientes?.nombre ?? (c.cliente_id ? clientes.get(c.cliente_id)?.nombre ?? null : null),
             servicio: cita?.servicios?.nombre ?? null,
             serie: t?.serie ?? null,

@@ -22,6 +22,8 @@ export interface Parte {
   llamada: Llamada;
   /** Lo que se paga por ella, sin contar la tarjeta regalo. Null: no se ha podido leer su precio. */
   cents: number | null;
+  /** Lo que de eso es propina: la tarjeta regalo no la paga. */
+  propinaCents: number;
   estado: EstadoParte;
   cobroId: string | null;
   /** Por que no, en una frase. */
@@ -29,7 +31,10 @@ export interface Parte {
 }
 
 export interface TarjetaDelCobro {
+  /** Lo que tiene que pagar de todo el ticket. */
   cents: number;
+  /** Lo que ya ha pagado, segun el servidor. Lo reparte el: de cada cobro, como mucho lo que vale. */
+  aplicadoCents: number;
   estado: 'pendiente' | 'sin_respuesta' | 'rechazada' | 'aplicada';
   motivo: string;
 }
@@ -41,12 +46,13 @@ export interface PuertosDeCobro {
   llamar: (l: Llamada) => Promise<string>;
   /** El cobro de algo que el servidor dice que ya esta cobrado. */
   cobroDe: (p: Parte) => Promise<string | null>;
-  descontarTarjeta: (cobroId: string) => Promise<void>;
+  /** Paga con la tarjeta hasta `cents` entre todos esos cobros y devuelve lo que ha puesto. Repetirla no gasta mas. */
+  descontarTarjeta: (cobroIds: string[], cents: number) => Promise<number>;
   frase: (e: unknown) => string;
 }
 
-export const parte = (p: Pick<Parte, 'nombre' | 'citaId' | 'llamada' | 'cents'> & { clienteId?: string | null }): Parte =>
-  ({ ...p, clienteId: p.clienteId ?? null, estado: 'por_cobrar', cobroId: null, motivo: '' });
+export const parte = (p: Pick<Parte, 'nombre' | 'citaId' | 'llamada' | 'cents'> & { clienteId?: string | null; propinaCents?: number }): Parte =>
+  ({ ...p, clienteId: p.clienteId ?? null, propinaCents: p.propinaCents ?? 0, estado: 'por_cobrar', cobroId: null, motivo: '' });
 
 const hecha = (p: Parte) => p.estado === 'cobrada' || p.estado === 'de_otro';
 
@@ -102,15 +108,16 @@ export async function avanzar(i: Intento, puertos: PuertosDeCobro): Promise<Inte
   const partes = [a, ...await Promise.all(resto.map((p) => cobrar(p, false)))];
 
   const t = i.tarjeta;
-  if (!t || t.estado === 'aplicada' || t.estado === 'rechazada') return { partes, tarjeta: t };
-  const suya = partes.find((p) => p.estado === 'cobrada');
+  if (!t || t.estado === 'aplicada') return { partes, tarjeta: t };
+  // Si ya dijo que no, al seguir se ha pedido por otro lado lo que iba a pagar: no se le vuelve a preguntar.
+  if (t.estado === 'rechazada') return { partes, tarjeta: t.aplicadoCents > 0 ? { ...t, cents: t.aplicadoCents, estado: 'aplicada', motivo: '' } : null };
   try {
-    const cobroId = suya ? suya.cobroId ?? await puertos.cobroDe(suya) : null;
-    if (!cobroId) return { partes, tarjeta: { ...t, estado: 'sin_respuesta', motivo: '' } };
-    await puertos.descontarTarjeta(cobroId);
-    return { partes, tarjeta: { ...t, estado: 'aplicada', motivo: '' } };
+    const cobros = await Promise.all(partes.filter((p) => p.estado === 'cobrada').map((p) => p.cobroId ?? puertos.cobroDe(p)));
+    if (cobros.some((id) => !id)) return { partes, tarjeta: { ...t, estado: 'sin_respuesta', motivo: '' } };
+    const aplicadoCents = await puertos.descontarTarjeta(cobros as string[], t.cents);
+    // Con alguna sin cobrar todavia, el resto lo pagara al cobrarla.
+    return { partes, tarjeta: { ...t, aplicadoCents, estado: aplicadoCents >= t.cents || partes.every(hecha) ? 'aplicada' : 'pendiente', motivo: '' } };
   } catch (e) {
-    if (String((e as { message?: unknown } | null)?.message ?? '').includes('tarjeta_ya_aplicada')) return { partes, tarjeta: { ...t, estado: 'aplicada', motivo: '' } };
     // El cobro ya esta hecho: mientras la tarjeta no diga que no, se puede volver a probar.
     return { partes, tarjeta: { ...t, estado: sinRespuesta(e) || niHaLlegado(e) ? 'sin_respuesta' : 'rechazada', motivo: puertos.frase(e) } };
   }
@@ -138,14 +145,31 @@ export const citasCobradas = (i: Intento) => i.partes.flatMap((p) => (hecha(p) &
 
 const suma = (partes: Parte[]): number | null => partes.reduce<number | null>((s, p) => (s === null || p.cents === null ? null : s + p.cents), 0);
 
-/** Lo que ha pagado ya la persona y lo que le falta, con la tarjeta regalo descontada una sola vez. */
+const nuestras = (i: Intento) => i.partes.filter((p) => p.estado !== 'de_otro');
+
+/** De esas partes, cuanto puede pagar la tarjeta. */
+function alcanza(t: TarjetaDelCobro, partes: Parte[]): number {
+  const total = suma(partes);
+  return total === null ? t.cents : Math.min(t.cents, total - partes.reduce((s, p) => s + p.propinaCents, 0));
+}
+
+/** Lo que pone la tarjeta regalo en este ticket. Si ha dicho que no, lo que ya hubiera puesto. */
+export function poneLaTarjeta(i: Intento): number {
+  if (!i.tarjeta) return 0;
+  return i.tarjeta.estado === 'aplicada' || i.tarjeta.estado === 'rechazada' ? i.tarjeta.aplicadoCents : alcanza(i.tarjeta, nuestras(i));
+}
+
+/**
+ * Lo que ha pagado ya la persona y lo que le falta. Lo que iba a pagar la tarjeta de las ya cobradas no se le ha pedido:
+ * si la tarjeta dice que no, eso tambien falta.
+ */
 export function cuentas(i: Intento): { cobradoCents: number | null; faltaCents: number | null } {
-  const tarjeta = i.tarjeta && i.tarjeta.estado !== 'rechazada' ? i.tarjeta.cents : 0;
-  const hechas = suma(i.partes.filter((p) => p.estado === 'cobrada'));
-  const todas = suma(i.partes.filter((p) => p.estado !== 'de_otro'));
+  const cobradas = i.partes.filter((p) => p.estado === 'cobrada');
+  const hechas = suma(cobradas);
+  const todas = suma(nuestras(i));
   if (hechas === null || todas === null) return { cobradoCents: null, faltaCents: null };
-  const pagado = Math.max(0, hechas - tarjeta);
-  return { cobradoCents: pagado, faltaCents: Math.max(0, todas - tarjeta) - pagado };
+  const pagado = hechas - (i.tarjeta ? alcanza(i.tarjeta, cobradas) : 0);
+  return { cobradoCents: pagado, faltaCents: todas - poneLaTarjeta(i) - pagado };
 }
 
 const euros = (cents: number) => formatEUR(cents, { decimales: 'auto' });
@@ -156,6 +180,7 @@ export function loQuePasa(i: Intento, metodo: string): { titulo: string; texto: 
   const faltan = i.partes.filter((p) => !hecha(p));
   const dudosas = faltan.filter((p) => p.estado === 'sin_respuesta');
   const { cobradoCents, faltaCents } = cuentas(i);
+  const t = i.tarjeta;
 
   if (faltan.length === i.partes.length) {
     const venta = i.partes[0].citaId === null;
@@ -169,36 +194,41 @@ export function loQuePasa(i: Intento, metodo: string): { titulo: string; texto: 
   if (faltan.length > 0) {
     const nombres = enLista(faltan.map((p) => p.nombre));
     const quePaso = [
+      cobradoCents === null ? 'Lo demás ya está cobrado.' : cobradoCents > 0 ? `Ya se han cobrado ${euros(cobradoCents)}.` : '',
+      t && t.aplicadoCents > 0 ? `La tarjeta regalo ha pagado ${euros(t.aplicadoCents)}.` : '',
+      t?.estado === 'rechazada' ? `${t.aplicadoCents > 0 ? 'Lo que le quedaba por pagar' : 'La tarjeta regalo no ha valido, y lo que iba a pagar'} también falta. ${t.motivo}` : '',
       ...faltan.filter((p) => p.estado === 'rechazada').map((p) => `${p.nombre}: ${p.motivo}`),
-      ...(dudosas.length > 0 ? [`De ${enLista(dudosas.map((p) => p.nombre))} no ha llegado respuesta. Vuelve a probar: si ya se había cobrado, no se cobra dos veces.`] : []),
-    ];
+      dudosas.length > 0 ? `De ${enLista(dudosas.map((p) => p.nombre))} no ha llegado respuesta. Vuelve a probar: si ya se había cobrado, no se cobra dos veces.` : '',
+      t?.estado === 'sin_respuesta' ? 'Tampoco se sabe si se ha descontado la tarjeta regalo.' : '',
+    ].filter(Boolean);
     return {
-      titulo: faltaCents === null ? `Falta cobrar ${nombres}` : `Falta cobrar ${euros(faltaCents)}`,
-      texto: [cobradoCents === null ? 'Lo demás ya está cobrado.' : `Ya se han cobrado ${euros(cobradoCents)}.`, ...quePaso].join(' '),
+      titulo: faltaCents ? `Falta cobrar ${euros(faltaCents)}` : `Falta cobrar ${nombres}`,
+      texto: quePaso.join(' '),
       boton: faltaCents === null ? 'Cobrar lo que falta' : faltaCents > 0 ? `Cobrar ${euros(faltaCents)} ${metodo}` : 'Terminar',
       salida: 'Dejarlo para luego',
     };
   }
 
-  if (i.tarjeta?.estado === 'rechazada') {
-    return {
-      titulo: 'La tarjeta regalo no ha valido',
-      texto: `${i.tarjeta.motivo} El cobro ya está hecho entero: pide los ${euros(i.tarjeta.cents)} que iba a pagar la tarjeta.`,
-      boton: 'Entendido', salida: null,
-    };
-  }
-  if (i.tarjeta && i.tarjeta.estado !== 'aplicada') {
+  if (t?.estado === 'rechazada' || t?.estado === 'sin_respuesta') {
+    const suyo = euros(alcanza(t, nuestras(i)) - t.aplicadoCents);
+    if (t.estado === 'rechazada') {
+      return {
+        titulo: 'La tarjeta regalo no ha valido',
+        texto: `${t.motivo} El cobro ya está hecho entero: pide los ${suyo} que iba a pagar la tarjeta.`,
+        boton: 'Entendido', salida: null,
+      };
+    }
     return {
       titulo: 'Cobrado, pero falta la tarjeta regalo',
-      texto: `No ha llegado respuesta al descontar ${euros(i.tarjeta.cents)}. Vuelve a probar: no se descuenta dos veces.`,
-      boton: `Descontar ${euros(i.tarjeta.cents)} de la tarjeta`, salida: 'Dejarlo así',
+      texto: `No ha llegado respuesta al descontar ${suyo}. Vuelve a probar: no se descuenta dos veces.`,
+      boton: `Descontar ${suyo} de la tarjeta`, salida: 'Dejarlo así',
     };
   }
 
   const otras = i.partes.filter((p) => p.estado === 'de_otro');
   return {
     titulo: otras.length === 1 ? 'Una ya estaba cobrada' : `${otras.length} ya estaban cobradas`,
-    texto: `${enLista(otras.map((p) => p.nombre))} se ${otras.length === 1 ? 'cobró' : 'cobraron'} en otro sitio.${cobradoCents === null ? '' : ` Aquí se han cobrado ${euros(cobradoCents)}: no pidas más.`}`,
+    texto: `${enLista(otras.map((p) => p.nombre))} se ${otras.length === 1 ? 'cobró' : 'cobraron'} en otro sitio.${cobradoCents === null ? '' : cobradoCents > 0 ? ` Aquí se han cobrado ${euros(cobradoCents)}: no pidas más.` : ' No pidas nada más.'}`,
     boton: 'Entendido', salida: null,
   };
 }

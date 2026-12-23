@@ -30,12 +30,13 @@ export type DiaCaja = {
   efectivoCents: number;
   tarjetaCents: number;
   otrosCents: number;
+  regaloCents: number;
   propinasCents: number;
 };
 
 export function descargarCajaDiariaCsv(dias: DiaCaja[]) {
-  const filas: Array<Array<string | number>> = [['Fecha', 'Cobros', 'Total (EUR)', 'Efectivo (EUR)', 'Tarjeta (EUR)', 'Bizum y online (EUR)', 'Propinas (EUR)']];
-  dias.forEach((d) => filas.push([d.fecha, d.cobros, decimal(d.totalCents), decimal(d.efectivoCents), decimal(d.tarjetaCents), decimal(d.otrosCents), decimal(d.propinasCents)]));
+  const filas: Array<Array<string | number>> = [['Fecha', 'Cobros', 'Total (EUR)', 'Efectivo (EUR)', 'Tarjeta (EUR)', 'Bizum y online (EUR)', 'Tarjeta regalo (EUR)', 'Propinas (EUR)']];
+  dias.forEach((d) => filas.push([d.fecha, d.cobros, decimal(d.totalCents), decimal(d.efectivoCents), decimal(d.tarjetaCents), decimal(d.otrosCents), decimal(d.regaloCents), decimal(d.propinasCents)]));
   descargar('caja_diaria.csv', filas);
 }
 

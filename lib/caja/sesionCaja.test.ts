@@ -58,9 +58,11 @@ Deno.test('el resumen del cierre trae ya el veredicto', () => {
     teorico_efectivo_cents: 19000,
     contado_efectivo_cents: 17000,
     descuadre_cents: -2000,
+    teorico_regalo_cents: 1700,
   });
 
   assertEquals(r.numeroZ, 7);
+  assertEquals(r.teoricoRegaloCents, 1700);
   assertEquals(r.gravedad, 'grave');
   assertEquals(r.texto.replace('\u00a0', ' '), 'Faltan 20,00 €.');
 });

@@ -82,6 +82,7 @@ const CODIGOS: Record<string, string> = {
   tarjeta_no_encontrada: 'No se encuentra esa tarjeta regalo.',
   tarjeta_caducada: 'La tarjeta regalo ha caducado.',
   saldo_insuficiente: 'En la tarjeta regalo ya no queda saldo para esto.',
+  tarjeta_regalo_ya_usada: 'Esa tarjeta regalo ya se ha usado. Para anular su venta, anula antes lo que se pagó con ella.',
   presupuesto_ya_cobrado: 'Ese presupuesto ya está cobrado.',
   presupuesto_no_encontrado: 'Ese presupuesto ya no existe.',
   presupuesto_sin_lineas: 'Ese presupuesto no tiene nada que cobrar.',

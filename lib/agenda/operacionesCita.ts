@@ -10,6 +10,7 @@ import { ejecutarAccion, type AccionPropuesta } from '@/lib/chispaOps';
 import { validarHorarioLaboral } from '@/lib/horarios';
 import { reportarError } from '@/lib/reportarError';
 import { obtenerNivelCliente } from '@/lib/fidelizacion';
+import type { CobroDia } from '@/lib/caja/resumenDia';
 import type { EstrategiaRetraso } from '@/lib/retrasos';
 import type { CitaFase } from './citaFases';
 import type { PagoCita } from './dineroCita';
@@ -270,12 +271,9 @@ export async function anularCobro(citaId: string, motivo: string): Promise<void>
   if (!res.ok) throw new Error(MOTIVOS_ANULAR[res.error ?? ''] ?? 'No se pudo anular el cobro.');
 }
 
-export interface CobroCita {
+export interface CobroCita extends CobroDia {
   id: string;
   total_cents: number;
-  propina_cents?: number | null;
-  descuento_cents?: number | null;
-  metodo?: string | null;
   cobrado_at?: string | null;
   estado?: string | null;
 }
@@ -283,7 +281,7 @@ export interface CobroCita {
 export async function cargarCobro(citaId: string): Promise<CobroCita | null> {
   const { data, error } = await supabase
     .from('cobros')
-    .select('id, total_cents, propina_cents, descuento_cents, metodo, cobrado_at, estado')
+    .select('id, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, cobrado_at, estado, tarjetas_regalo_movimientos(importe_cents)')
     .eq('cita_id', citaId)
     .eq('estado', 'completado')
     .order('created_at', { ascending: false })

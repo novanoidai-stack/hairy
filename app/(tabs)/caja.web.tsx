@@ -22,7 +22,7 @@ import {
   aPendiente, clasificarPendientes, ESTADOS_COBRABLES, estaPorCobrar, SENAL_PAGADA,
   type CitaPendiente, type Concepto, type FilaCitaBD,
 } from '@/lib/caja/pendientes';
-import { METODO_LABEL, resumenDia, variacionPct, type CobroDia } from '@/lib/caja/resumenDia';
+import { comoSePago, porFormaDePago, resumenDia, variacionPct, type CobroDia } from '@/lib/caja/resumenDia';
 import { elegirCandidatoUpsell, type ProductoUpsellCandidato } from '@/lib/upsellCandidato';
 import { manualCaja } from '@/lib/manuals/caja';
 import { CobroSheet } from '@/components/pos/CobroSheet';
@@ -45,8 +45,6 @@ type Vista = 'hoy' | 'gastos' | 'cierres' | 'presupuestos';
 type Presupuesto = { id: string; numero: number | null; contacto_nombre: string | null; total_cents: number; cita_id?: string | null };
 
 type CobroFila = CobroListado & ConCita & {
-  online_cents?: number | null;
-  bizum_cents?: number | null;
   cliente_id?: string | null;
   profesional_id?: string | null;
   sesion_caja_id?: string | null;
@@ -60,7 +58,7 @@ type CobroAbierto =
 type Linea = { nombre: string; precio: string; cantidad: string; ref_id?: string; tipo?: 'servicio' | 'producto' | 'suplemento' };
 
 // La cita trae sus pagos para saber que parte del cobro es una senal de otro dia.
-const CAMPOS_DINERO = 'total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, citas!cobros_cita_id_fkey(pagos(tipo, importe_cents, estado))';
+const CAMPOS_DINERO = 'total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, tarjetas_regalo_movimientos(importe_cents), citas!cobros_cita_id_fkey(pagos(tipo, importe_cents, estado))';
 // cobros no tiene clave ajena a clientes ni a profesionales: los nombres se piden aparte.
 const CAMPOS_COBRO = `id, cobrado_at, cita_id, cliente_id, profesional_id, idempotency_key, sesion_caja_id, ${CAMPOS_DINERO}`;
 
@@ -273,11 +271,14 @@ function CajaScreen() {
   };
 
   const descargarDia = () => {
-    const filas: Array<Array<string | number>> = [['Hora', voz('Clienta', 'Cliente'), 'Método', 'Total (€)', 'Efectivo (€)', 'Tarjeta (€)', 'Propina (€)']];
-    cobrosHoy.forEach((c) => filas.push([
-      format(parseISO(c.cobrado_at), 'HH:mm'), c.clienteNombre ?? '', METODO_LABEL[c.metodo ?? ''] ?? c.metodo ?? '',
-      decimal(c.total_cents), decimal(c.efectivo_cents), decimal(c.datafono_cents), decimal(c.propina_cents),
-    ]));
+    const filas: Array<Array<string | number>> = [['Hora', voz('Clienta', 'Cliente'), 'Método', 'Total (€)', 'Efectivo (€)', 'Tarjeta (€)', 'Tarjeta regalo (€)', 'Propina (€)']];
+    cobrosHoy.forEach((c) => {
+      const pago = porFormaDePago(c);
+      filas.push([
+        format(parseISO(c.cobrado_at), 'HH:mm'), c.clienteNombre ?? '', comoSePago(c),
+        decimal(c.total_cents), decimal(pago.efectivoCents), decimal(pago.tarjetaCents), decimal(pago.regaloCents), decimal(c.propina_cents),
+      ]);
+    });
     descargarCSV(`caja-cobros-${format(new Date(), 'yyyy-MM-dd')}.csv`, filas);
   };
 
@@ -368,6 +369,7 @@ function CajaScreen() {
                     dia.bizumCents ? <span key="b">Bizum <b>{formatEUR(dia.bizumCents, { decimales: 'auto' })}</b></span> : null,
                     dia.onlineCents ? <span key="o">Online <b>{formatEUR(dia.onlineCents, { decimales: 'auto' })}</b></span> : null,
                     dia.propinasCents ? <span key="p">Propinas <b>{formatEUR(dia.propinasCents, { decimales: 'auto' })}</b></span> : null,
+                    dia.regaloCents ? <span key="r">Tarjeta regalo <b>{formatEUR(dia.regaloCents, { decimales: 'auto' })}</b></span> : null,
                     dia.senalesCents ? <span key="s">Señales de otros días <b>{formatEUR(dia.senalesCents, { decimales: 'auto' })}</b></span> : null,
                   ].filter(Boolean).flatMap((n, i) => (i ? [<span key={`s${i}`}> · </span>, n] : [n]))}
                 </div>
@@ -442,7 +444,7 @@ function CajaScreen() {
                       key={c.id}
                       inicio={<span className="n-fila-hora">{format(parseISO(c.cobrado_at), 'H:mm')}</span>}
                       titulo={c.clienteNombre || voz('Sin clienta', 'Sin cliente')}
-                      detalle={[METODO_LABEL[c.metodo ?? ''] ?? c.metodo, c.profesionalNombre].filter(Boolean).join(' · ')}
+                      detalle={[comoSePago(c), c.profesionalNombre].filter(Boolean).join(' · ')}
                       importe
                       valor={formatEUR(c.total_cents, { decimales: 'auto' })}
                       onPress={() => setDetalle(c)}

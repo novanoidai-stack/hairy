@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertMatch } from 'jsr:@std/assert@0.224.0';
 import {
-  aTiempo, avanzar, citasCobradas, cobroPara, cobrosHechos, cuentas, loQuePasa, nadaCobrado, parte, quedaPorMandar, redondo, repartirTicket, SIN_RED,
-  sinRespuesta, type Intento, type Llamada, type PuertosDeCobro,
+  aTiempo, avanzar, citasCobradas, cobroPara, cobrosHechos, cuentas, loQuePasa, nadaCobrado, parte, poneLaTarjeta, quedaPorMandar, redondo,
+  repartirTicket, SIN_RED, sinRespuesta, type Intento, type Llamada, type PuertosDeCobro,
 } from './intentoCobro.ts';
 
 const corte = { message: 'TypeError: Failed to fetch', code: '' };
@@ -9,14 +9,19 @@ const no = (codigo: string) => ({ message: codigo, code: 'P0001' });
 // Los importes llevan el espacio duro antes del simbolo.
 const llano = (t: string) => t.replace(/\u00a0/g, ' ');
 
-/** Un servidor de mentira: cobra cada cita una vez y puede perder la respuesta de las que se le digan. */
-function servidor(o: { pierde?: string[]; noLlega?: string[]; rechaza?: Record<string, string>; deOtro?: string[]; tarjeta?: unknown[] } = {}) {
+/**
+ * Un servidor de mentira: cobra cada cita una vez y puede perder la respuesta de las que se le digan. La tarjeta paga de
+ * cada una como mucho lo que `vale`, sin la propina.
+ */
+function servidor(o: {
+  pierde?: string[]; noLlega?: string[]; rechaza?: Record<string, string>; deOtro?: string[]; tarjeta?: unknown[]; vale?: Record<string, number>;
+} = {}) {
   const cobradas = new Map<string, string>((o.deOtro ?? []).map((id) => [id, `otro-${id}`]));
   const pierde = [...(o.pierde ?? [])];
   const noLlega = [...(o.noLlega ?? [])];
   const tarjeta = [...(o.tarjeta ?? [])];
   const pedidas: string[] = [];
-  const descuentos: string[] = [];
+  const descuentos: string[][] = [];
   const una = (lista: string[], id: string) => { const n = lista.indexOf(id); if (n >= 0) lista.splice(n, 1); return n >= 0; };
   const puertos: PuertosDeCobro = {
     llamar: (l: Llamada) => {
@@ -29,10 +34,11 @@ function servidor(o: { pierde?: string[]; noLlega?: string[]; rechaza?: Record<s
       return una(pierde, id) ? Promise.reject(corte) : Promise.resolve(`k-${id}`);
     },
     cobroDe: (p) => Promise.resolve(cobradas.get(p.citaId ?? '') ?? null),
-    descontarTarjeta: (cobroId) => {
-      descuentos.push(cobroId);
+    descontarTarjeta: (cobroIds, cents) => {
+      descuentos.push(cobroIds);
       const e = tarjeta.shift();
-      return e ? Promise.reject(e) : Promise.resolve();
+      const valen = cobroIds.reduce((s, k) => s + (o.vale?.[k.slice(2)] ?? cents), 0);
+      return e ? Promise.reject(e) : Promise.resolve(Math.min(cents, valen));
     },
     frase: (e) => String((e as { message: string }).message),
   };
@@ -41,7 +47,7 @@ function servidor(o: { pierde?: string[]; noLlega?: string[]; rechaza?: Record<s
 
 const intento = (citas: Array<[string, number | null]>, tarjetaCents = 0): Intento => ({
   partes: citas.map(([id, cents]) => parte({ nombre: id, citaId: id, llamada: { rpc: 'crear_cobro_desde_cita', args: { p_cita_id: id } }, cents })),
-  tarjeta: tarjetaCents > 0 ? { cents: tarjetaCents, estado: 'pendiente', motivo: '' } : null,
+  tarjeta: tarjetaCents > 0 ? { cents: tarjetaCents, aplicadoCents: 0, estado: 'pendiente', motivo: '' } : null,
 });
 const estados = (i: Intento) => i.partes.map((p) => p.estado);
 
@@ -148,31 +154,83 @@ Deno.test('si la ya cobrada es la primera, que lleva los productos, no se da por
   assertEquals(s.pedidas, ['corte']);
 });
 
-Deno.test('la tarjeta regalo se descuenta una vez, y si no vale se dice cuanto hay que pedir', async () => {
-  const bien = servidor();
-  const r = await avanzar(intento([['corte', 1500], ['barba', 1000]], 700), bien.puertos);
+Deno.test('la tarjeta regalo se descuenta de una vez entre todas, y si no vale se dice cuanto hay que pedir', async () => {
+  const bien = servidor({ vale: { corte: 1500, barba: 1000 } });
+  const r = await avanzar(intento([['corte', 1500], ['barba', 1000]], 1800), bien.puertos);
   assert(redondo(r));
-  assertEquals(bien.descuentos, ['k-corte']);
+  assertEquals([bien.descuentos, r.tarjeta?.aplicadoCents], [[['k-corte', 'k-barba']], 1800]);
 
   const mal = servidor({ tarjeta: [no('tarjeta_caducada')] });
   const m = await avanzar(intento([['corte', 1500]], 700), mal.puertos);
   assert(!redondo(m) && !nadaCobrado(m) && !quedaPorMandar(m));
   assertMatch(llano(loQuePasa(m, '').texto), /El cobro ya está hecho entero: pide los 7 €/);
 
-  // Se corta al descontarla: repetir no vuelve a cobrar nada, y si ya se habia descontado se da por hecha.
-  const corta = servidor({ tarjeta: [corte, no('tarjeta_ya_aplicada')] });
+  // Se corta al descontarla: repetir no vuelve a cobrar nada, y el servidor contesta con lo que ya habia puesto.
+  const corta = servidor({ tarjeta: [corte] });
   const c = await avanzar(intento([['corte', 1500]], 700), corta.puertos);
   assertEquals([c.tarjeta?.estado, quedaPorMandar(c), llano(loQuePasa(c, '').boton)], ['sin_respuesta', true, 'Descontar 7 € de la tarjeta']);
   const c2 = await avanzar(c, corta.puertos);
   assert(redondo(c2));
-  assertEquals([corta.pedidas, corta.descuentos], [['corte'], ['k-corte', 'k-corte']]);
+  assertEquals([corta.pedidas, corta.descuentos], [['corte'], [['k-corte'], ['k-corte']]]);
 });
 
-Deno.test('lo que falta por pagar cuenta la tarjeta una sola vez', async () => {
-  const s = servidor({ noLlega: ['barba'] });
+Deno.test('con una sin cobrar, la tarjeta paga lo de las demas y el resto al repetir', async () => {
+  const s = servidor({ noLlega: ['barba'], vale: { corte: 1500, barba: 1500 } });
   const r = await avanzar(intento([['corte', 1500], ['barba', 1500]], 2500), s.puertos);
+  assertEquals([r.tarjeta?.estado, r.tarjeta?.aplicadoCents, poneLaTarjeta(r)], ['pendiente', 1500, 2500]);
   // De 30 € la tarjeta paga 25: la persona pone 5, y aun no los ha puesto.
   assertEquals(cuentas(r), { cobradoCents: 0, faltaCents: 500 });
+  const v = loQuePasa(r, 'en efectivo');
+  assertEquals([llano(v.titulo), llano(v.boton)], ['Falta cobrar 5 €', 'Cobrar 5 € en efectivo']);
+  assertMatch(llano(v.texto), /^La tarjeta regalo ha pagado 15 €\. De barba no ha llegado respuesta/);
+
+  const otra = await avanzar(r, s.puertos);
+  assert(redondo(otra));
+  assertEquals([otra.tarjeta?.aplicadoCents, s.descuentos], [2500, [['k-corte'], ['k-corte', 'k-barba']]]);
+});
+
+Deno.test('la propina no la paga la tarjeta', async () => {
+  const s = servidor({ noLlega: ['barba'], vale: { corte: 1700, barba: 1300 } });
+  const i = intento([['corte', 1900], ['barba', 1300]], 2500);
+  i.partes[0].propinaCents = 200;
+  assertEquals(cuentas(await avanzar(i, s.puertos)), { cobradoCents: 200, faltaCents: 500 });
+});
+
+Deno.test('si lo que falta lo paga la tarjeta, no se pide dinero', async () => {
+  const s = servidor({ noLlega: ['barba'], vale: { corte: 1500, barba: 1000 } });
+  const v = loQuePasa(await avanzar(intento([['corte', 1500], ['barba', 1000]], 2500), s.puertos), 'en efectivo');
+  assertEquals([v.titulo, v.boton], ['Falta cobrar barba', 'Terminar']);
+});
+
+Deno.test('si la tarjeta dice que no con el cobro a medias, lo suyo se pide y no se le vuelve a preguntar', async () => {
+  const s = servidor({ noLlega: ['barba'], tarjeta: [no('tarjeta_caducada')] });
+  const r = await avanzar(intento([['corte', 1500], ['barba', 1300]], 2500), s.puertos);
+  assertEquals([r.tarjeta?.estado, poneLaTarjeta(r)], ['rechazada', 0]);
+  assertEquals(cuentas(r), { cobradoCents: 0, faltaCents: 2800 });
+  assertMatch(loQuePasa(r, 'en efectivo').texto, /^La tarjeta regalo no ha valido, y lo que iba a pagar también falta\. tarjeta_caducada/);
+
+  const otra = await avanzar(r, s.puertos);
+  assert(redondo(otra));
+  assertEquals(s.descuentos.length, 1);
+
+  // Si ya habia pagado una parte, esa se queda.
+  const p = servidor({ noLlega: ['barba', 'cejas', 'cejas'], tarjeta: [undefined, no('saldo_insuficiente')], vale: { corte: 1500 } });
+  const uno = await avanzar(intento([['corte', 1500], ['barba', 1300], ['cejas', 500]], 2500), p.puertos);
+  const dos = await avanzar(uno, p.puertos);
+  assertEquals([estados(dos), dos.tarjeta?.estado, poneLaTarjeta(dos)], [['cobrada', 'cobrada', 'sin_respuesta'], 'rechazada', 1500]);
+  // De 33 € la tarjeta iba a pagar 25 y ha pagado 15. De lo cobrado, la persona solo ha puesto 3.
+  assertEquals(cuentas(dos), { cobradoCents: 300, faltaCents: 1500 });
+  const tres = await avanzar(dos, p.puertos);
+  assert(redondo(tres));
+  assertEquals([poneLaTarjeta(tres), p.descuentos.length], [1500, 2]);
+});
+
+Deno.test('de lo que cobro otra persona la tarjeta no paga nada', async () => {
+  const s = servidor({ deOtro: ['barba'], vale: { corte: 1500 } });
+  const r = await avanzar(intento([['corte', 1500], ['barba', 1000]], 2500), s.puertos);
+  assertEquals([s.descuentos, r.tarjeta?.estado, poneLaTarjeta(r)], [[['k-corte']], 'aplicada', 1500]);
+  assertEquals(cuentas(r), { cobradoCents: 0, faltaCents: 0 });
+  assertEquals(loQuePasa(r, 'en efectivo').texto, 'barba se cobró en otro sitio. No pidas nada más.');
 });
 
 Deno.test('sin saber los precios no se inventa ninguna cifra', async () => {
