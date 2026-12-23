@@ -21,6 +21,12 @@ function json(body: unknown, status: number, req: Request) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
 }
 
+// El motivo tecnico se queda en los registros: la pantalla solo necesita el codigo.
+function fallo(codigo: string, status: number, req: Request, causa?: string) {
+  console.error(codigo, causa || 'sin detalle');
+  return json({ error: codigo }, status, req);
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLES_PERMITIDOS = ['admin', 'recepcion', 'employee'];
 const COLORES_FICHA = ['#D83A00', '#c0260a', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6'];
@@ -40,7 +46,7 @@ async function enviarCorreo(o: { marca: MarcaCorreo; to: string; subject: string
   } catch (e) {
     console.error('smtp_error', String(e));
     try { await client.close(); } catch (_e) { /* noop */ }
-    return String(e);
+    return 'send_failed';
   }
 }
 
@@ -137,13 +143,13 @@ Deno.serve(async (req: Request) => {
     if (target.negocio_id !== negocioId) return json({ error: 'cross_tenant' }, 403, req);
 
     const { data: cuenta, error: cuentaErr } = await admin.auth.admin.getUserById(targetId);
-    if (cuentaErr || !cuenta?.user) return json({ error: 'link_failed', detail: cuentaErr?.message || '' }, 400, req);
+    if (cuentaErr || !cuenta?.user) return fallo('link_failed', 400, req, cuentaErr?.message);
 
     let html: string;
     if (cuenta.user.email_confirmed_at) {
       const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({ type: 'recovery', email: target.email });
       if (linkErr || !linkData?.properties?.hashed_token) {
-        return json({ error: 'link_failed', detail: linkErr?.message || '' }, 400, req);
+        return fallo('link_failed', 400, req, linkErr?.message);
       }
       html = correoContrasena({
         marca,
@@ -158,7 +164,7 @@ Deno.serve(async (req: Request) => {
 
     const err = await enviarCorreo({ marca, to: target.email, subject: asunto(`Tu acceso a ${salon}`), html });
     if (err === 'smtp_not_configured') return json({ error: 'smtp_not_configured' }, 500, req);
-    if (err) return json({ error: 'send_failed', detail: err }, 502, req);
+    if (err) return json({ error: 'send_failed' }, 502, req);
 
     return json({ ok: true, reenviado: true, email: target.email }, 200, req);
   }
@@ -185,7 +191,7 @@ Deno.serve(async (req: Request) => {
     // vinculo con la cuenta. Todo va en una sola llamada porque quien ya habia dado una cita o movido stock
     // no se podia borrar a mano: o fallaba, o se quedaba el correo ocupado y no habia forma de volver a invitarle.
     const { error: errBorrar } = await admin.rpc('borrar_cuenta_datos', { p_user_id: targetId });
-    if (errBorrar) return json({ error: 'delete_failed', detail: errBorrar.message }, 500, req);
+    if (errBorrar) return fallo('delete_failed', 500, req, errBorrar.message);
 
     return json({ ok: true, revocado: true, email: target.email }, 200, req);
   }
@@ -254,7 +260,7 @@ Deno.serve(async (req: Request) => {
     if (m.includes('already') || m.includes('registered') || m.includes('exists')) {
       return json({ error: 'email_exists' }, 409, req);
     }
-    return json({ error: 'create_failed', detail: linkErr?.message || 'link_generation_failed' }, 400, req);
+    return fallo('create_failed', 400, req, linkErr?.message);
   }
 
   const user = linkData.user;
@@ -262,7 +268,7 @@ Deno.serve(async (req: Request) => {
   // negocio, y ni se toca ni se deshace.
   const { data: previo, error: previoErr } = await admin.from('profiles').select('id').eq('id', user.id).maybeSingle();
   if (previo) return json({ error: 'email_exists' }, 409, req);
-  if (previoErr) return json({ error: 'create_failed', detail: previoErr.message }, 500, req);
+  if (previoErr) return fallo('create_failed', 500, req, previoErr.message);
 
   const deshacer = async () => {
     await admin.from('profiles').delete().eq('id', user.id);
@@ -282,7 +288,7 @@ Deno.serve(async (req: Request) => {
 
   if (pErr) {
     await deshacer();
-    return json({ error: 'profile_failed', detail: pErr.message }, 500, req);
+    return fallo('profile_failed', 500, req, pErr.message);
   }
 
   const errCorreo = await enviarCorreo({ marca, to: email, subject: asunto(`Únete al equipo de ${salon}`), html: await correoInvitacion(user.id, nombre) });
@@ -290,7 +296,7 @@ Deno.serve(async (req: Request) => {
     // Sin correo enviado no hay invitacion: se deshace para poder reintentar.
     await deshacer();
     if (errCorreo === 'smtp_not_configured') return json({ error: 'smtp_not_configured' }, 500, req);
-    return json({ error: 'send_failed', detail: errCorreo }, 502, req);
+    return json({ error: 'send_failed' }, 502, req);
   }
 
   // Vinculo con la ficha del profesional: se hace AQUI, no al guardar el
