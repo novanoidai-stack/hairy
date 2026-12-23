@@ -318,6 +318,16 @@
     }
   }
 
+  // Con la red a medias la ficha puede no leerse a la primera: se prueba tres veces. `sinLeer` no es «no tiene»: a un
+  // salon de siempre se le pedian otra vez sus datos. Se le deja entrar, que el programa sabe decir que no hay conexion.
+  function leerPerfil(quedan) {
+    return Promise.resolve(api && api.getProfile ? api.getProfile() : null).then(function (profile) {
+      var sinLeer = !profile && !!(api && api.perfilSinLeer && api.perfilSinLeer());
+      if (!sinLeer || !quedan) return { profile: profile, sinLeer: sinLeer };
+      return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return leerPerfil(quedan - 1); });
+    });
+  }
+
   // Despues de autenticar: demo -> demo; equipo -> elige; perfil incompleto -> completar;
   // free -> pantalla limitada; full -> software.
   function routeAfterAuth() {
@@ -325,7 +335,8 @@
     Promise.resolve(api && api.isStaff ? api.isStaff() : false).then(function (staff) {
       setProgress(50);
       ponerEstado('Verificando salón...');
-      Promise.resolve(api && api.getProfile ? api.getProfile() : null).then(function (profile) {
+      leerPerfil(2).then(function (leido) {
+        var profile = leido.profile;
         setProgress(75);
         ponerEstado('Preparando entorno...');
         var incomplete = !!(api && api.profileComplete && !api.profileComplete(profile));
@@ -371,6 +382,7 @@
         endLoading(function () {
           // El equipo Mecha elige destino (el panel admin no necesita datos de salon).
           if (staff) { showStage('paneChooser'); guardBackToLogin(); return; }
+          if (leido.sinLeer) { if (wantsDemo()) gotoDemo(); else gotoApp(); return; }
           // El perfil a medias se PRIMAN los datos, incluso viniendo a por la
           // demo: demo.html manda aqui a quien le falta telefono o salon
           // (acceso.html?next=demo) y si la intencion de demo saltase antes,

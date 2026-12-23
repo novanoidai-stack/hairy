@@ -331,21 +331,24 @@
   // Devuelve el objeto profile o null si no hay sesion / no existe fila.
   // Campos utiles: plan, negocio_id, nombre, nombre_negocio, telefono, codigo_postal.
   var perfilLeido = null;
+  // null puede ser «no tiene ficha» o «no se ha podido leer»: quien pregunta tiene que poder distinguirlo.
+  var perfilSinLeer = false;
   async function getProfile() {
     perfilLeido = null;
+    perfilSinLeer = false;
     try {
       var s = await client.auth.getUser();
       var uid = s && s.data && s.data.user && s.data.user.id;
-      if (!uid) return null;
+      if (!uid) { perfilSinLeer = !!(s && s.error && s.error.name !== 'AuthSessionMissingError'); return null; }
       var res = await client
         .from('profiles')
         .select('id, plan, role, negocio_id, nombre, nombre_negocio, phone, codigo_postal, email, codigo_referido, referido_por, descuento_pct, descuento_referido_aplicado, suscripcion_estado, trial_ends_at')
         .eq('id', uid)
         .maybeSingle();
-      if (res.error) return null;
+      if (res.error) { perfilSinLeer = true; return null; }
       perfilLeido = res.data || null;
       return perfilLeido;
-    } catch (e) { return null; }
+    } catch (e) { perfilSinLeer = true; return null; }
   }
 
   // Actualiza campos del perfil propio (RLS: "Users can update own profile").
@@ -472,6 +475,7 @@
     cambiarContrasena: cambiarContrasena,
     isStaff: isStaff,
     getProfile: getProfile,
+    perfilSinLeer: function () { return perfilSinLeer; },
     updateProfile: updateProfile,
     profileComplete: profileComplete,
     useDemoVisit: useDemoVisit,
