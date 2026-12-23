@@ -169,7 +169,8 @@ const server = http.createServer(async (req, res) => {
     const enc = encoding(req, type);
     const headers = { 'Content-Type': type, 'Cache-Control': cacheControl(pathname) };
     if (process.env.ESPEJO_CSP) {
-      const [csp] = cabeceras(VERCEL, { host: hostDeVercel(req), ruta: pathname }, 'Content-Security-Policy');
+      // Si casan dos reglas, en Vercel manda la ultima.
+      const csp = cabeceras(VERCEL, { host: hostDeVercel(req), ruta: pathname }, 'Content-Security-Policy').at(-1);
       // En local no hay https al que subir, y la base de datos puede ser la copia.
       if (csp) headers['Content-Security-Policy'] = csp.replace('; upgrade-insecure-requests', '').replaceAll(PRODUCCION, `${PRODUCCION} ${ESPEJO_BD} ${ESPEJO_BD.replace(/^http/, 'ws')}`.trim());
     }

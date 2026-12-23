@@ -59,6 +59,18 @@ test('todas llevan la CSP estricta, y solo una', () => {
   }
 });
 
+// `/app/club` es una pantalla del programa y `/app/club/<slug>`, la web de un negocio. Con la CSP de la web, el programa
+// se queda sin estilos al recargar: por el menu no se nota, porque no se vuelve a pedir la pagina.
+test('las pantallas del programa llevan la del programa, y solo una', () => {
+  const pantallas = [...readdirSync(path.join(RAIZ, 'app/(tabs)')), ...readdirSync(path.join(RAIZ, 'app'))].map((f) => /^([a-z][a-z-]*)\.web\.tsx$/.exec(f)?.[1]).filter(Boolean);
+  assert.ok(pantallas.includes('club') && pantallas.includes('inicio') && pantallas.length >= 17, `solo encuentro ${pantallas.length} pantallas`);
+  for (const ruta of ['/app', ...pantallas.map((p) => `/app/${p}`)]) {
+    const csp = cabeceras(vercel, { host: TODOS, ruta }, 'Content-Security-Policy');
+    assert.equal(csp.length, 1, `${ruta} recibe ${csp.length} CSP`);
+    assert.match(csp[0], /style-src 'self' 'unsafe-inline'/, ruta);
+  }
+});
+
 test('los enlaces que compone el programa existen en vercel.json', () => {
   const fuente = leer('lib/negocio/enlaces.ts');
   const largas = [...(/EN_LA_APP[^{]*\{([^}]+)\}/.exec(fuente)?.[1] ?? '').matchAll(/(\w+): '(\w+)'/g)];

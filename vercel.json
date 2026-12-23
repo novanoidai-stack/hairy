@@ -380,7 +380,7 @@
       ]
     },
     {
-      "source": "/app/(r|cita|pago|pagar|presupuesto|contacto|resena|inicio|club|tienda|domicilio)/:path*",
+      "source": "/app/(r|cita|pago|pagar|presupuesto|contacto|resena|inicio|club|tienda|domicilio)/(.+)",
       "headers": [
         {
           "key": "Content-Security-Policy",
