@@ -169,12 +169,14 @@
         var staff = chk[0] === true, profile = chk[1];
         revealShare(profile, staff);
         // Perfil completo antes de la demo, salvo el equipo Mecha: si falta algo, se completa y se vuelve.
-        if (!staff && api.profileComplete && !api.profileComplete(profile)) { location.href = 'acceso.html?next=demo'; return; }
+        // Si no se ha podido leer, dentro: la pagina de entrar tampoco podria y lo devolveria aqui, sin fin.
+        var sinLeer = !profile && !!(api.perfilSinLeer && api.perfilSinLeer());
+        if (!staff && !sinLeer && api.profileComplete && !api.profileComplete(profile)) { location.href = 'acceso.html?next=demo'; return; }
         api.useDemoVisit().then(function (res) {
           if (res && res.allowed) {
             try { sessionStorage.setItem(VISIT_FLAG, JSON.stringify({ allowed: true, remaining: res.remaining })); } catch (e) { /* contara otra visita */ }
             enterDemo();
-          } else if (res && res.reason === 'no_profile') {
+          } else if (sinLeer || (res && res.reason === 'no_profile')) {
             enterDemo();
           } else {
             showEnd();
