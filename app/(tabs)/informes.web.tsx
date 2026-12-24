@@ -18,6 +18,7 @@ import { CITA_STATUS, NEGOCIO_ID_FALLBACK } from '@/lib/constants';
 import { esActiva } from '@/lib/citasMetrics';
 import { todasLasFilas } from '@/lib/datos/todasLasFilas';
 import { aCentimos, centimosATexto, formatEUR } from '@/lib/dinero';
+import { regaloDe } from '@/lib/caja/resumenDia';
 import { ocupacion, type CitaMes } from '@/lib/equipo/numeros';
 import type { FilaBloqueo } from '@/lib/equipo/ausencias';
 import type { FilaCierre, FilaHorario } from '@/lib/equipo/turnos';
@@ -165,7 +166,7 @@ function InformesScreen() {
 
       const [cobros, citas, historico, clientes, profs, srvs, gastos, resenas, futuras, bloqueos, cierres, stock, cfg] = await Promise.all([
         todasLasFilas<CobroInforme & { id: string }>((a, b) => supabase.from('cobros')
-          .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, estado, profesional_id, cliente_id, cita_id')
+          .select('id, cobrado_at, total_cents, propina_cents, descuento_cents, efectivo_cents, datafono_cents, online_cents, bizum_cents, metodo, estado, profesional_id, cliente_id, cita_id, tarjetas_regalo_movimientos(importe_cents)')
           .eq('negocio_id', negocio).eq('estado', 'completado').gte('cobrado_at', desde).lte('cobrado_at', hasta)
           .order('cobrado_at').range(a, b) as unknown as PromiseLike<{ data: Array<CobroInforme & { id: string }> | null; error: unknown }>),
         todasLasFilas<Crudo['citas'][number]>((a, b) => supabase.from('citas')
@@ -310,7 +311,9 @@ function InformesScreen() {
     for (const c of cobrosRango(p.visto)) {
       const neto = (c.total_cents ?? 0) - (c.propina_cents ?? 0);
       if (c.cliente_id) sumar(porClienta, c.cliente_id, neto);
-      sumar(porMetodo, c.metodo ?? 'otros', neto);
+      const regalo = regaloDe(c);
+      if (regalo > 0) sumar(porMetodo, 'tarjeta_regalo', regalo);
+      if (regalo !== neto) sumar(porMetodo, c.metodo ?? 'otros', neto - regalo);
       const dia = new Date(c.cobrado_at as string).getDay();
       porDiaSemana[(dia + 6) % 7] += neto;
     }

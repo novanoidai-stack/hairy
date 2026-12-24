@@ -26,6 +26,8 @@ type SesionAbierta = {
   gastos_efectivo_cents?: number;
   /** Lo metido menos lo sacado a mano. Solo llega con la migracion caja_retiradas_e_ingresos. */
   movimientos_cents?: number;
+  /** Pagado con tarjetas regalo: por eso hay cobros que no estan en el cajon. */
+  regalo_cents?: number;
   cobros?: number;
 };
 
@@ -170,6 +172,7 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
               sesion.gastos_efectivo_cents ? `${formatEUR(sesion.gastos_efectivo_cents, { decimales: 'auto' })} gastados del cajón` : '',
               sesion.movimientos_cents ? `${formatEUR(sesion.movimientos_cents, { decimales: 'auto', signo: true })} a mano` : '',
               contar(sesion.cobros ?? 0, 'cobro'),
+              sesion.regalo_cents ? `${formatEUR(sesion.regalo_cents, { decimales: 'auto' })} con tarjeta regalo` : '',
             ].filter(Boolean).join(' · ')}
             cifra={formatEUR(efectivoEsperado(sesion), { decimales: 'auto' })}
             nota="en el cajón"
@@ -326,6 +329,7 @@ export function SesionCajaPanel({ cobrosHoy = 0, fueraDeArqueo = 0, onCambio }: 
             {resumen.teoricoDatafonoCents ? <Fila titulo="Tarjeta" valor={formatEUR(resumen.teoricoDatafonoCents)} /> : null}
             {resumen.teoricoBizumCents ? <Fila titulo="Bizum" valor={formatEUR(resumen.teoricoBizumCents)} /> : null}
             {resumen.teoricoOnlineCents ? <Fila titulo="Online" valor={formatEUR(resumen.teoricoOnlineCents)} /> : null}
+            {resumen.teoricoRegaloCents ? <Fila titulo="Tarjeta regalo" valor={formatEUR(resumen.teoricoRegaloCents)} /> : null}
           </Lista>
         </Hoja>
       ) : null}

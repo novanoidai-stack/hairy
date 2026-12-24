@@ -9,6 +9,7 @@ import { buscarClientas, buscarServicios } from '@/lib/agenda/buscadorCita';
 import { fmtEuros } from '@/lib/agenda/estadoCita';
 import { fianzaRetenida } from '@/lib/agenda/dineroCita';
 import { fraseHistorial, type FilaHistorial } from '@/lib/agenda/presentacionCita';
+import { comoSePago, regaloDe } from '@/lib/caja/resumenDia';
 import {
   citasEnReposo,
   conflictoEnCadena,
@@ -834,7 +835,7 @@ export function SeccionPagos({ v, onRefrescar, onAnular }: Comun & { onAnular: (
         {cita.cobrada && (
           <>
             {cobro && <Fila etiqueta="Cobrado">{fmtEuros(cobro.total_cents)}</Fila>}
-            {cobro?.metodo && <Fila etiqueta="Método">{METODOS[cobro.metodo] ?? cobro.metodo}</Fila>}
+            {cobro?.metodo && <Fila etiqueta="Método">{regaloDe(cobro) > 0 ? comoSePago(cobro) : METODOS[cobro.metodo] ?? cobro.metodo}</Fila>}
             {Number(cobro?.propina_cents) > 0 && <Fila etiqueta="Propina">{fmtEuros(cobro?.propina_cents ?? 0)}</Fila>}
             <Boton variante="peligro" onClick={onAnular}>Anular cobro</Boton>
           </>

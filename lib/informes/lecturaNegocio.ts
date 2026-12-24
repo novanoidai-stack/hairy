@@ -8,6 +8,7 @@
 //   - Si no hay base para comparar no se inventa un porcentaje: se devuelve null.
 //   - Lo perdido por ausencias se valora a precio de catalogo y se llama "se ha dejado de ingresar".
 import { esActiva, esCancelada, esNoShow } from '../citasMetrics';
+import type { ConRegalo } from '../caja/resumenDia';
 import { ingresosRealesCents, numCobros, propinasCents } from '../metricasNegocio';
 import { voz } from '../negocio/voz';
 import { local } from '../negocio/local';
@@ -71,7 +72,7 @@ export function periodoDe(tipo: TipoPeriodo, pasos: number, ahora: Date, medida?
   };
 }
 
-export type CobroInforme = {
+export type CobroInforme = ConRegalo & {
   id?: string;
   cobrado_at?: string | null;
   total_cents?: number | null;

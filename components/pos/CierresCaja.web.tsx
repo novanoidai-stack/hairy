@@ -25,7 +25,7 @@ type Cierre = {
 type InformeZ = {
   ok: boolean;
   error?: string;
-  totales?: { cobros: number; total_cents: number; efectivo_cents: number; datafono_cents: number; online_cents: number; propinas_cents: number; descuentos_cents: number };
+  totales?: { cobros: number; total_cents: number; efectivo_cents: number; datafono_cents: number; online_cents: number; bizum_cents: number; regalo_cents: number; propinas_cents: number; descuentos_cents: number };
   por_profesional?: Array<{ profesional_id: string | null; nombre: string | null; cobros: number; total_cents: number }>;
 };
 
@@ -112,7 +112,9 @@ export function CierresCaja() {
                 <Fila titulo="Cobros" valor={informe.totales.cobros} />
                 <Fila titulo="Efectivo" valor={formatEUR(informe.totales.efectivo_cents)} />
                 <Fila titulo="Tarjeta" valor={formatEUR(informe.totales.datafono_cents)} />
-                {informe.totales.online_cents ? <Fila titulo="Bizum y online" valor={formatEUR(informe.totales.online_cents)} /> : null}
+                {informe.totales.bizum_cents ? <Fila titulo="Bizum" valor={formatEUR(informe.totales.bizum_cents)} /> : null}
+                {informe.totales.online_cents ? <Fila titulo="Online" valor={formatEUR(informe.totales.online_cents)} /> : null}
+                {informe.totales.regalo_cents ? <Fila titulo="Tarjeta regalo" valor={formatEUR(informe.totales.regalo_cents)} /> : null}
                 {informe.totales.propinas_cents ? <Fila titulo="Propinas" valor={formatEUR(informe.totales.propinas_cents)} /> : null}
                 {informe.totales.descuentos_cents ? <Fila titulo="Descuentos" valor={formatEUR(informe.totales.descuentos_cents)} /> : null}
               </>

@@ -57,6 +57,8 @@ export type ResumenCierre = {
   teoricoDatafonoCents?: number;
   teoricoOnlineCents?: number;
   teoricoBizumCents?: number;
+  /** Pagado con tarjetas regalo. No esta en el cajon: entro al venderlas. */
+  teoricoRegaloCents?: number;
   gastosEfectivoCents?: number;
   movimientosCents?: number;
   gravedad: Gravedad;
@@ -73,6 +75,7 @@ export function resumenDeCierre(respuesta: {
   teorico_datafono_cents?: number;
   teorico_online_cents?: number;
   teorico_bizum_cents?: number;
+  teorico_regalo_cents?: number;
   gastos_efectivo_cents?: number;
   movimientos_cents?: number;
 }): ResumenCierre {
@@ -85,6 +88,7 @@ export function resumenDeCierre(respuesta: {
     teoricoDatafonoCents: respuesta.teorico_datafono_cents,
     teoricoOnlineCents: respuesta.teorico_online_cents,
     teoricoBizumCents: respuesta.teorico_bizum_cents,
+    teoricoRegaloCents: respuesta.teorico_regalo_cents,
     gastosEfectivoCents: respuesta.gastos_efectivo_cents,
     movimientosCents: respuesta.movimientos_cents,
     gravedad: gravedadDescuadre(respuesta.descuadre_cents),
