@@ -43,7 +43,7 @@ F=$(ssh casa-i7 'ls -1 /srv/copias/mecha/mecha-*.tar.zst.gpg | tail -1'); ssh ca
 
 ## Hacer una copia
 
-Corre sola cada día (`mecha-copia.timer`). Si el ordenador estaba apagado, al encenderlo. A mano:
+Corre sola cada día (`mecha-copia.timer`). Si el ordenador estaba apagado, al encenderlo, en cuanto haya red (`scripts/esperar-red.sh`). A mano:
 
 ```bash
 node scripts/copia-bd.mjs

@@ -13,11 +13,11 @@ mkdir -p "$DESTINO"
 cat > "$DESTINO/mecha-informe.service" <<UNIDAD
 [Unit]
 Description=Informe de la manana de Mecha por Telegram
-After=network-online.target
 
 [Service]
 Type=oneshot
 WorkingDirectory=$RAIZ
+ExecStartPre=/bin/bash scripts/esperar-red.sh api.telegram.org
 ExecStart=/bin/bash -lc 'node scripts/informe-matinal.mjs'
 UNIDAD
 

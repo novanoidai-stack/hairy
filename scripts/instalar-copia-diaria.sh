@@ -16,6 +16,7 @@ Description=Copia de la base de datos de Mecha
 [Service]
 Type=oneshot
 WorkingDirectory=$RAIZ
+ExecStartPre=/bin/bash scripts/esperar-red.sh api.supabase.com
 ExecStart=/bin/bash -lc 'node scripts/copia-bd.mjs'
 ${COPIA_FUERA:+Environment=COPIA_FUERA=$COPIA_FUERA}
 UNIDAD
