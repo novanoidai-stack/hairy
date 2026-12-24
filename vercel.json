@@ -69,6 +69,22 @@
       "destination": "/portal/n/:negocio/domicilio.html"
     },
     {
+      "source": "/recorrido",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<negocio>[a-z0-9-]+)\\.mechaa\\.es"
+        }
+      ],
+      "missing": [
+        {
+          "type": "host",
+          "value": "www\\.mechaa\\.es"
+        }
+      ],
+      "destination": "/portal/n/:negocio/recorrido.html"
+    },
+    {
       "source": "/:nombre(tienda|cartas|productos)",
       "has": [
         {
@@ -101,7 +117,7 @@
       "destination": "/portal/n/:negocio/:pagina.html"
     },
     {
-      "source": "/portal/n/:negocio/:pagina(inicio|reserva|club|tienda|domicilio|cita|pago|pagar|presupuesto|contacto|resena).html",
+      "source": "/portal/n/:negocio/:pagina(inicio|reserva|club|tienda|domicilio|recorrido|cita|pago|pagar|presupuesto|contacto|resena).html",
       "destination": "/portal/:pagina.html"
     },
     {
@@ -326,7 +342,7 @@
       ]
     },
     {
-      "source": "/((?!$|app/r/|app/cita/|app/pago/|app/pagar/|app/presupuesto/|app/contacto/|app/resena/|app/inicio/|app/club/|app/tienda/|app/domicilio/|(?:inicio|reservar|club|cartas|tienda|productos|domicilio)$|index\\.html|acceso\\.html|demo|barberos-a-domicilio|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
+      "source": "/((?!$|app/r/|app/cita/|app/pago/|app/pagar/|app/presupuesto/|app/contacto/|app/resena/|app/inicio/|app/club/|app/tienda/|app/domicilio/|(?:inicio|reservar|club|cartas|tienda|productos|domicilio|recorrido)$|index\\.html|acceso\\.html|demo|barberos-a-domicilio|reservar\\.html|terminos\\.html|privacidad\\.html|cookies\\.html|especificaciones\\.html|restablecer\\.html).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -394,6 +410,15 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://vtrggiogjrhqtwbhbgia.supabase.co https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://challenges.cloudflare.com https://vtrggiogjrhqtwbhbgia.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://sis.redsys.es https://sis-t.redsys.es:25443; object-src 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/recorrido",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://vtrggiogjrhqtwbhbgia.supabase.co https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://challenges.cloudflare.com https://vtrggiogjrhqtwbhbgia.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://sis.redsys.es https://sis-t.redsys.es:25443; object-src 'none'; upgrade-insecure-requests"
         }
       ]
     },

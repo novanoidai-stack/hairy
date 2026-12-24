@@ -55,6 +55,9 @@ export function datosDelHtml<T extends MarcaNegocio>(slug: string): T | null {
   }
 }
 
+/** `?ejemplo=1`: se ensena algo inventado, y la pagina lo dice. Lo entienden la tienda y la de barberos a domicilio. */
+export const esEjemplo = (): boolean => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ejemplo') === '1';
+
 const CON_RUTA_CORTA: Record<string, PaginaNegocio> = { r: 'reservar', inicio: 'inicio', club: 'club', tienda: 'tienda', domicilio: 'domicilio' };
 const CON_LA_MISMA = new Set(['cita', 'presupuesto', 'contacto', 'resena']);
 

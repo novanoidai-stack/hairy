@@ -375,6 +375,7 @@ details.plegable summary::-webkit-details-marker { display: none; }
 
 /* ------------------------------------------------------------- web de un negocio (sitio.tsx) */
 .sitio { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.tira-ejemplo { position: sticky; top: 0; z-index: 5; margin: 0; padding: 10px var(--lateral); background: var(--inverso); color: var(--sobre-inverso); font-size: 15px; font-weight: 500; text-align: center; text-wrap: balance; }
 .sitio-cabecera { display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) var(--lateral) 0; border-bottom: 1px solid var(--linea); background: var(--fondo); }
 .sitio-logo { display: inline-flex; align-items: center; min-height: 48px; color: var(--tinta); text-decoration: none; }
 .sitio-logo .logo { height: 48px; max-width: 220px; border-radius: 0; }

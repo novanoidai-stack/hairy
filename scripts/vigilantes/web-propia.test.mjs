@@ -16,14 +16,14 @@ const vercel = JSON.parse(leer('vercel.json'));
 const PROPIO = 'el-local.mechaa.es';
 const TODOS = 'www.mechaa.es';
 // El HTML que deja el build: el de todos siempre, y el de `el-local`.
-const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto', 'resena', 'inicio', 'club', 'tienda', 'domicilio'];
+const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto', 'resena', 'inicio', 'club', 'tienda', 'domicilio', 'recorrido'];
 const hechos = new Set(['/', '/index.html', '/acceso.html', '/privacidad.html', '/app/index.html', '/salones.html', '/salon.html',
   ...PAGINAS.map((p) => `/portal/${p}.html`), ...PAGINAS.map((p) => `/portal/n/el-local/${p}.html`)]);
 const ir = (host, ruta) => resolver(vercel, { host, ruta }, (f) => hechos.has(f));
 
 test('en su direccion, cada pagina corta es la suya', () => {
   assert.deepEqual(ir(PROPIO, '/'), { redirige: '/inicio', fijo: false });
-  const rutas = { '/inicio': 'inicio', '/reservar': 'reserva', '/club': 'club', '/cartas': 'tienda', '/tienda': 'tienda', '/productos': 'tienda', '/domicilio': 'domicilio', '/app/cita/abc': 'cita', '/app/pago/ok': 'pago', '/app/resena/el-local': 'resena' };
+  const rutas = { '/inicio': 'inicio', '/reservar': 'reserva', '/club': 'club', '/cartas': 'tienda', '/tienda': 'tienda', '/productos': 'tienda', '/domicilio': 'domicilio', '/recorrido': 'recorrido', '/app/cita/abc': 'cita', '/app/pago/ok': 'pago', '/app/resena/el-local': 'resena' };
   for (const [ruta, pagina] of Object.entries(rutas)) assert.deepEqual(ir(PROPIO, ruta), { fichero: `/portal/n/el-local/${pagina}.html` }, ruta);
 });
 
@@ -52,7 +52,7 @@ test('en www no cambia nada, y sin web propia estan las mismas paginas', () => {
 });
 
 test('todas llevan la CSP estricta, y solo una', () => {
-  for (const ruta of ['/inicio', '/reservar', '/club', '/cartas', '/tienda', '/productos', '/domicilio', '/app/club/x', '/app/tienda/x', '/app/inicio/x', '/app/domicilio/x', '/app/r/x']) {
+  for (const ruta of ['/inicio', '/reservar', '/club', '/cartas', '/tienda', '/productos', '/domicilio', '/recorrido', '/app/club/x', '/app/tienda/x', '/app/inicio/x', '/app/domicilio/x', '/app/r/x']) {
     const csp = cabeceras(vercel, { host: PROPIO, ruta }, 'Content-Security-Policy');
     assert.equal(csp.length, 1, `${ruta} recibe ${csp.length} CSP`);
     assert.ok(!csp[0].includes('unsafe-inline'), ruta);
@@ -140,6 +140,7 @@ test('sin nombre publico, que es opcional, nada de la cabecera dice «null»', (
 test('una seccion cerrada o la cita de alguien no salen en los buscadores', () => {
   assert.match(paginaDeNegocio(plantilla, piezas, 'club', web), /noindex/);
   assert.match(paginaDeNegocio(plantilla, piezas, 'cita', web), /noindex/);
+  assert.match(paginaDeNegocio(plantilla, piezas, 'recorrido', web), /noindex/);
   assert.match(paginaDeNegocio(plantilla, piezas, 'tienda', web), /href="https:\/\/el-local\.mechaa\.es\/cartas"/);
   assert.match(paginaDeTodos(plantilla, piezas, 'club'), /noindex/);
   assert.match(paginaDeNegocio(plantilla, piezas, 'inicio', { ...web, buscadores: false }), /noindex/);

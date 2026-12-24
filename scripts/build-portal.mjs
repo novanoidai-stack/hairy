@@ -33,7 +33,7 @@ const SALIDA = path.join(RAIZ, 'web', 'portal');
 const ASSETS = path.join(SALIDA, 'assets');
 
 // Una entrada por pagina. Si anades una, anade tambien su reescritura en vercel.json.
-export const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto', 'resena', 'inicio', 'club', 'tienda', 'domicilio'];
+export const PAGINAS = ['reserva', 'cita', 'pago', 'pagar', 'presupuesto', 'contacto', 'resena', 'inicio', 'club', 'tienda', 'domicilio', 'recorrido'];
 
 const ficheroEnv = path.join(RAIZ, '.env');
 if (existsSync(ficheroEnv)) process.loadEnvFile(ficheroEnv);

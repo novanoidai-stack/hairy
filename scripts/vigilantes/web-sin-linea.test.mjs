@@ -57,7 +57,7 @@ test('ninguna ruta recibe dos CSP: las reglas no se pisan', () => {
   const heredada = vercel().headers.find((h) => cspDe(h)?.includes('unsafe-inline'));
   const excluye = new RegExp(`^${heredada.source.replace(/\\\\/g, '\\')}$`);
   // Las paginas publicas de la clienta llevan su propia CSP estricta: ver portal-ligero.
-  const portal = ['/app/r/demo', '/app/cita/x', '/app/pago/x', '/app/pagar/x', '/app/presupuesto/x', '/app/contacto/x', '/app/resena/x', '/app/inicio/x', '/app/club/x', '/app/tienda/x', '/app/domicilio/x', '/inicio', '/reservar', '/club', '/cartas', '/tienda', '/productos', '/domicilio'];
+  const portal = ['/app/r/demo', '/app/cita/x', '/app/pago/x', '/app/pagar/x', '/app/presupuesto/x', '/app/contacto/x', '/app/resena/x', '/app/inicio/x', '/app/club/x', '/app/tienda/x', '/app/domicilio/x', '/inicio', '/reservar', '/club', '/cartas', '/tienda', '/productos', '/domicilio', '/recorrido'];
   for (const r of ['/', '/index.html', '/acceso.html', '/demo', '/demo.html', '/barberos-a-domicilio', '/barberos-a-domicilio.html', '/reservar.html', '/terminos.html', '/privacidad.html', '/cookies.html', '/especificaciones.html', '/restablecer.html', ...portal]) {
     assert.ok(!excluye.test(r), `${r} tambien cae en la regla heredada`);
   }

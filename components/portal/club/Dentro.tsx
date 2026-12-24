@@ -148,7 +148,15 @@ function useQuieto(): boolean {
 /** Las partes van en el historial: el boton de atras del movil vuelve a Inicio en vez de salir del club. */
 function useParte(): [Pestana, (p: Pestana) => void] {
   const deLaHistoria = () => (window.history.state?.club as Pestana | undefined) ?? 'inicio';
-  const [parte, setParte] = useState<Pestana>(deLaHistoria);
+  const [parte, setParte] = useState<Pestana>(() => {
+    // `?ver=mesa`: el recorrido abre el club en la parte de la que habla. Con Inicio debajo, para que atras funcione.
+    const ver = new URLSearchParams(window.location.search).get('ver');
+    if (!window.history.state?.club && (ver === 'mesa' || ver === 'sobres' || ver === 'premios')) {
+      window.history.replaceState({ club: 'inicio' }, '', window.location.pathname);
+      window.history.pushState({ club: ver }, '');
+    }
+    return deLaHistoria();
+  });
   useEffect(() => {
     const f = () => setParte(deLaHistoria());
     window.addEventListener('popstate', f);

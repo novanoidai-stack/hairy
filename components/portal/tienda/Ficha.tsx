@@ -7,6 +7,7 @@ import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
 import { obtenerTokenCaptcha, precargarCaptcha } from '@/lib/portal/captcha';
 import { fmtCentimos } from '@/lib/portal/cesta';
 import { leerLlave } from '@/lib/portal/llave';
+import { esEjemplo } from '@/lib/portal/sitio';
 import { ErrorPortal } from '@/lib/portal/red';
 import { normalizarTelefonoE164 } from '@/lib/portal/telefono';
 import { cabenAun, claveNueva, claveSinRespuesta, cuantasQuedan, fichasQueDa, sonCartas, textoTope, type Apartado, type Envio, type Producto, type TiendaPublica } from '@/lib/portal/tienda';
@@ -176,7 +177,7 @@ export function Ficha({ datos, p, mios, codigo, enlace, alApartar, alCambiar, al
     setEnviando(true);
     setFallo(null);
     try {
-      const captcha = llave ? undefined : await obtenerTokenCaptcha(datos.captcha_site_key, () => setCasilla(true));
+      const captcha = llave || esEjemplo() ? undefined : await obtenerTokenCaptcha(datos.captcha_site_key, () => setCasilla(true));
       setCasilla(false);
       clave.current ??= claveSinRespuesta(leerLocal(memoriaEnvio), Date.now()) ?? claveNueva();
       guardarLocal(memoriaEnvio, { clave: clave.current, cuando: Date.now() } satisfies Envio);

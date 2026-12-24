@@ -680,6 +680,10 @@ OAuth de terceros → es de Alexandro. El resto → Carlos. (Detalle en §6 del 
    - **Un cobro que se corta no se cobra dos veces.** Cobrar varias citas son varias llamadas: `lib/caja/intentoCobro.ts`
      lleva la cuenta de cuáles han contestado y la pantalla dice lo que falta. Repetir es seguro porque cada cita admite
      un solo cobro y la venta de mostrador lleva `p_clave`. Una llamada nueva que cobre necesita lo mismo.
+   - **Recorrido** (`/recorrido` en la web propia; `lib/portal/recorrido.ts`): el paseo que se manda a quien lleva el negocio, con
+     sus páginas dentro en marcos. Solo enseña lo que tiene encendido, y para que el club se pueda probar lleva la llave detrás
+     (`/recorrido#<llave>`). Su CSP es la única con `frame-src 'self'`. `?ejemplo=1` en la tienda y en `/domicilio` enseña cosas
+     inventadas (`lib/portal/ejemplo.ts`, que se baja aparte) y siempre lo dice. Nadie lo enlaza ni lo indexa.
    - Tablas nuevas con RLS y sin políticas, como la red: solo por funciones. Una pública nueva va en las DOS listas de la
      decisión 12.
 

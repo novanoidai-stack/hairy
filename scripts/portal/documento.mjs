@@ -22,6 +22,7 @@ const TITULOS = {
   club: ['Club', 'Tus fichas, tus premios y lo que puedes canjear.'],
   tienda: ['Tienda', 'Mira lo que hay y apártalo para recogerlo.'],
   domicilio: ['Barberos a domicilio', 'Pon tu código postal y elige quién va a tu casa.'],
+  recorrido: ['Lo nuevo', 'Un paseo de cinco minutos por todo lo nuevo.'],
 };
 
 const DE_NEGOCIO = {
@@ -33,6 +34,7 @@ const DE_NEGOCIO = {
   club: (w) => [`Club de ${w.nombre}`, 'Gana fichas en cada visita y cámbialas por premios.'],
   tienda: (w) => [`${w.paginas?.tienda || 'Tienda'} en ${w.nombre}`, 'Mira lo que hay, apártalo y recógelo en el local.'],
   domicilio: (w) => [`Barberos a domicilio de ${w.nombre}`, 'Pon tu código postal y elige quién va a tu casa.'],
+  recorrido: (w) => [`Lo nuevo de ${w.nombre}`, 'Un paseo de cinco minutos por todo lo nuevo. Las pantallas se tocan.'],
   cita: (w) => [`Tu cita en ${w.nombre}`, 'Mira, cambia o cancela tu cita.'],
   pago: (w) => [`Pago en ${w.nombre}`, 'Pago de tu cita.'],
   pagar: (w) => [`Pago en ${w.nombre}`, 'Pago de tu cita.'],

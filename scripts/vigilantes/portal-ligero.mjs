@@ -37,6 +37,7 @@ export const PRESUPUESTO = {
   club: { js: 49, css: 16 },
   tienda: { js: 37, css: 11 },
   domicilio: { js: 34, css: 11 },
+  recorrido: { js: 30, css: 11 },
 };
 
 const PLANTILLA = 'components/portal/plantilla.html';

@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { enlaceMapa, rutaNegocio, type MarcaNegocio, type PaginaNegocio } from '@/lib/negocio/enlaces';
 import { guardarLocal, leerLocal } from '@/lib/portal/almacen';
-import { datosDelHtml, quien } from '@/lib/portal/sitio';
+import { datosDelHtml, esEjemplo, quien } from '@/lib/portal/sitio';
 import { textosSitio } from '@/lib/portal/textos/sitio';
 import { ajustes, aplicarMarca, Contexto, useIdioma } from './base';
 import { Boton, Cargando, Logo, Pantalla } from './ui';
@@ -31,7 +31,8 @@ export interface Negocio<T> {
 /** Los datos publicos de una pagina: lo que trae el HTML o lo guardado se pinta ya, y lo de verdad llega detras. */
 export function useNegocio<T extends MarcaNegocio>(pagina: string, pedir: (slug: string) => Promise<T | null>, enElHtml = false): Negocio<T> {
   const { slug, propio } = useMemo(quien, []);
-  const memoria = `${pagina}:${slug}`;
+  // Lo inventado se guarda aparte: si no, la pagina de verdad lo ensenaria un momento al abrirla despues.
+  const memoria = `${pagina}:${slug}${esEjemplo() ? ':ejemplo' : ''}`;
   const [previo] = useState(() => datosDelHtml<T>(slug));
   const [carga, setCarga] = useState<Carga<T>>(() => {
     // `enElHtml`: el build ya dejo la pagina entera pintada con esos datos. Empezar por ellos evita que salte.
