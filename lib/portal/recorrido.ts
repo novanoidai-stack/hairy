@@ -78,7 +78,7 @@ export function pasosDe(datos: DatosRecorrido, almohadilla: string): Paso[] {
     { id: 'inicio', titulo: `Lo nuevo de ${datos.nombre ?? 'tu negocio'}`, vista: 'indice', texto: 'Un paseo de cinco minutos. Las pantallas son las de verdad, así que tócalas.' },
     {
       id: 'web', titulo: 'Tu web', marco: '/inicio',
-      texto: 'Servicios, precios, horario y el botón de reservar. Es la dirección que puedes poner en Instagram.',
+      texto: 'Servicios, precios, horario y el botón de reservar. Es la dirección que irá en Instagram el día que la estrenes.',
       toca: 'Baja por la página.',
     },
     ...(datos.aCasa ? [{
@@ -116,6 +116,7 @@ export function loQueFunciona({ paginas, red, aCasa }: DatosRecorrido): string[]
 /** Lo que solo puede dar el negocio: que hace falta y para que. */
 export function loQueFalta({ paginas, red, aCasa }: DatosRecorrido): [string, string][] {
   const falta: ([string, string] | false)[] = [
+    ['Una sola agenda', 'Si ahora apuntas las citas en otro sitio, las dos no se ven entre sí y se pueden pisar. Elige el día del cambio y repasa el horario antes de repartir la web.'],
     [aCasa ? 'Tus números' : 'Tus premios', aCasa
       ? 'Cuánto cobras por ir a una casa, a qué barrios vas y qué premios das en el club. Ahora hay unos puestos de prueba.'
       : 'Qué premios das en el club y cuántas fichas cuesta cada uno.'],

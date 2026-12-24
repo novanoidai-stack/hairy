@@ -37,8 +37,8 @@ test('los numeros salen de la cuenta', () => {
 
 test('lo que ya esta abierto deja de salir en lo que falta', () => {
   const abierta: DatosRecorrido = { ...todo, paginas: { ...todo.paginas, tienda: 'Cartas', domicilio: true } };
-  assert.equal(loQueFalta(todo).length, 5);
-  assert.deepEqual(loQueFalta(abierta).map(([que]) => que), ['Tus números', 'Un enlace de pago', 'Permiso para los sobres']);
+  assert.equal(loQueFalta(todo).length, 6);
+  assert.deepEqual(loQueFalta(abierta).map(([que]) => que), ['Una sola agenda', 'Tus números', 'Un enlace de pago', 'Permiso para los sobres']);
   assert.ok(loQueFunciona(abierta).includes('La tienda'));
   assert.ok(!loQueFunciona(base).some((x) => /casa|club|certificado/.test(x)));
 });
